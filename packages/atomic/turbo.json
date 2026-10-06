@@ -43,6 +43,7 @@
         "./src/**/*.ts",
         "!./src/components/*/index.ts",
         "!./src/components/*/lazy-index.ts",
+        "!./src/entry-points/**",
         "!./src/utils/custom-element-tags.ts",
         "!./src/**/*.spec.ts",
         "!./src/**/*.d.ts",
@@ -50,11 +51,16 @@
       ]
     },
     "build:indexes": {
-      "outputs": ["src/components/*/index.ts", "src/components/*/lazy-index.ts"],
+      "outputs": [
+        "src/components/*/index.ts",
+        "src/components/*/lazy-index.ts",
+        "src/entry-points/**"
+      ],
       "inputs": [
         "./src/**/*.ts",
         "!./src/components/*/index.ts",
         "!./src/components/*/lazy-index.ts",
+        "!./src/entry-points/**",
         "!./src/utils/custom-element-tags.ts",
         "!./src/**/*.spec.ts",
         "!./src/**/*.d.ts",
@@ -76,6 +82,7 @@
         "./scripts/lit-css-plugin.mjs",
         "!./src/components/*/index.ts",
         "!./src/components/*/lazy-index.ts",
+        "!./src/entry-points/**",
         "!./src/utils/custom-element-tags.ts",
         "!./src/**/*.spec.ts",
         "!./src/**/*.d.ts",
