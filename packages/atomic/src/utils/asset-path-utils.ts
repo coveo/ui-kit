@@ -12,9 +12,12 @@ export function getAssetPath(path: string): string {
 }
 
 export function parseAssetURL(url: string, assetPath = './assets') {
+  if (url.startsWith('data:')) {
+    return url;
+  }
   const [, protocol, remainder] = url.match(/^([a-z]+):\/\/(.*?)(\.svg)?$/) || [];
   if (!protocol) {
-    if (url.startsWith('./') || url.startsWith('../')) {
+    if (url.startsWith('./') || url.startsWith('../') || /^\/(?!\/)/.test(url)) {
       return url;
     }
     return null;

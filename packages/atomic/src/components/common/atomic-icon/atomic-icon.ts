@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import {css, LitElement, svg} from 'lit';
+import {css, LitElement, nothing} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
 import {unsafeSVG} from 'lit/directives/unsafe-svg.js';
@@ -36,7 +36,8 @@ export class AtomicIcon
           height: auto;
         }
 
-        > svg {
+        > svg,
+        > slot::slotted(svg) {
           width: 100%;
           max-height: 100%;
           aspect-ratio: 1 / 1;
@@ -66,6 +67,65 @@ export class AtomicIcon
   @state() error!: Error;
   @state()
   private svg: string | null = null;
+  @state()
+  private hasCustomContent = false;
+
+  private renderEnd = document.createComment('atomic-icon-custom-content');
+  private readonly customContentObserver = new MutationObserver(() =>
+    this.onCustomContentMutation()
+  );
+
+  constructor() {
+    super();
+    this.addEventListener('slotchange', () => this.updateCustomContent());
+  }
+
+  protected createRenderRoot() {
+    const root = super.createRenderRoot();
+    this.insertBefore(this.renderEnd, this.firstChild);
+    this.renderOptions.renderBefore = this.renderEnd;
+    return root;
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.customContentObserver.observe(this, {childList: true});
+    this.onCustomContentMutation();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.customContentObserver.disconnect();
+  }
+
+  private onCustomContentMutation() {
+    this.restoreRenderEnd();
+    this.updateCustomContent();
+  }
+
+  private restoreRenderEnd() {
+    if (this.renderEnd.parentNode === this) {
+      return;
+    }
+    this.renderEnd = document.createComment('atomic-icon-custom-content');
+    this.insertBefore(this.renderEnd, this.firstChild);
+    this.renderOptions.renderBefore = this.renderEnd;
+    this.requestUpdate();
+  }
+
+  private updateCustomContent() {
+    let hasCustomContent = false;
+    for (
+      let node = this.renderEnd.nextSibling;
+      node && !hasCustomContent;
+      node = node.nextSibling
+    ) {
+      hasCustomContent =
+        node instanceof SVGSVGElement ||
+        (node instanceof HTMLSlotElement && node.assignedElements({flatten: true}).length > 0);
+    }
+    this.hasCustomContent = hasCustomContent;
+  }
 
   private async fetchIcon(url: string) {
     try {
@@ -119,7 +179,10 @@ export class AtomicIcon
   @errorGuard()
   render() {
     this.ariaHidden = 'true';
-    return svg`${guard([this.svg], () => unsafeSVG(this.svg))}`;
+    if (this.hasCustomContent) {
+      return nothing;
+    }
+    return guard([this.svg], () => unsafeSVG(this.svg));
   }
 }
 

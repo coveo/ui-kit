@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import {html} from 'lit';
+import {html, type LitElement} from 'lit';
 import {beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
 import {page} from 'vitest/browser';
 import * as assetPathUtils from '@/src/utils/asset-path-utils';
@@ -284,5 +284,179 @@ describe('atomic-icon', () => {
       await setupElement('assets://icon.svg');
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
+  });
+});
+
+describe('atomic-icon with a child svg', () => {
+  const ATTR_SVG =
+    '<svg data-testid="attr" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  const renderedSvgs = (el: Element) =>
+    Array.from(el.querySelectorAll(':scope > svg')).map((s) => s.getAttribute('data-testid'));
+
+  const createSvg = (testId: string) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('data-testid', testId);
+    return svg;
+  };
+
+  const settle = async (el: AtomicIcon) => {
+    await tick();
+    await el.updateComplete;
+    await tick();
+  };
+
+  const renderInInterface = async <T extends LitElement>(
+    template: ReturnType<typeof html>,
+    selector: string
+  ) => {
+    const {element} = await renderInAtomicSearchInterface<T>({
+      template,
+      selector,
+      bindings: (bindings) => ({
+        ...bindings,
+        store: {
+          ...bindings.store,
+          state: {...bindings.store.state, iconAssetsPath: './assets'},
+        },
+      }),
+    });
+    return element;
+  };
+
+  const setup = async (template: ReturnType<typeof html>) => {
+    const el = await renderInInterface<AtomicIcon>(template, 'atomic-icon');
+    await settle(el);
+    return el;
+  };
+
+  it('renders the child svg when there is no icon', async () => {
+    const el = await setup(html`<atomic-icon><svg data-testid="child"></svg></atomic-icon>`);
+    expect(renderedSvgs(el)).toEqual(['child']);
+    expect(el.error).toBeUndefined();
+  });
+
+  it('renders only the child svg when the icon is also set', async () => {
+    const el = await setup(
+      html`<atomic-icon icon=${ATTR_SVG}><svg data-testid="child"></svg></atomic-icon>`
+    );
+    expect(renderedSvgs(el)).toEqual(['child']);
+  });
+
+  it('renders nothing and does not throw when there is neither a child svg nor an icon', async () => {
+    const el = await setup(html`<atomic-icon></atomic-icon>`);
+    await expect(el.initialize()).resolves.toBeUndefined();
+    await settle(el);
+    expect(el.querySelectorAll('svg')).toHaveLength(0);
+    expect(el.error).toBeUndefined();
+  });
+
+  it('renders only the child svg when the internal icon is also set', async () => {
+    const el = await setup(
+      html`<atomic-icon .internalIcon=${ATTR_SVG}><svg data-testid="child"></svg></atomic-icon>`
+    );
+    expect(renderedSvgs(el)).toEqual(['child']);
+  });
+
+  it('falls back to the internal icon when the child svg is removed', async () => {
+    const el = await setup(
+      html`<atomic-icon .internalIcon=${ATTR_SVG}><svg data-testid="child"></svg></atomic-icon>`
+    );
+    el.querySelector('[data-testid="child"]')!.remove();
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['attr']);
+  });
+
+  it('renders a child svg added after the first render', async () => {
+    const el = await setup(html`<atomic-icon icon=${ATTR_SVG}></atomic-icon>`);
+    expect(renderedSvgs(el)).toEqual(['attr']);
+    el.appendChild(createSvg('late'));
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['late']);
+  });
+
+  it('renders the new child svg when the child svg is replaced', async () => {
+    const el = await setup(
+      html`<atomic-icon icon=${ATTR_SVG}><svg data-testid="child"></svg></atomic-icon>`
+    );
+    el.querySelector('[data-testid="child"]')!.replaceWith(createSvg('replacement'));
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['replacement']);
+  });
+
+  it('falls back to the icon when the child svg is removed', async () => {
+    const el = await setup(
+      html`<atomic-icon icon=${ATTR_SVG}><svg data-testid="child"></svg></atomic-icon>`
+    );
+    el.querySelector('[data-testid="child"]')!.remove();
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['attr']);
+  });
+
+  it('keeps the child svg when the icon changes', async () => {
+    const el = await setup(
+      html`<atomic-icon icon=${ATTR_SVG}><svg data-testid="child"></svg></atomic-icon>`
+    );
+    const child = el.querySelector('[data-testid="child"]')!;
+    el.icon = '<svg data-testid="attr2"><rect/></svg>';
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['child']);
+    expect(child.isConnected).toBe(true);
+  });
+
+  it('renders the new content when innerHTML replaces the host content', async () => {
+    const el = await setup(html`<atomic-icon icon=${ATTR_SVG}></atomic-icon>`);
+    el.innerHTML = '<svg data-testid="inner"></svg>';
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['inner']);
+
+    el.innerHTML = '';
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['attr']);
+  });
+
+  it('hides the icon while a forwarded slot has an assigned svg', async () => {
+    const host = await renderInInterface<LitElement>(html`<div></div>`, 'div');
+    const shadowRoot = host.attachShadow({mode: 'open'});
+    shadowRoot.innerHTML = `<atomic-icon icon='${ATTR_SVG}'><slot name="icon"></slot></atomic-icon>`;
+    const el = shadowRoot.querySelector('atomic-icon')!;
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['attr']);
+
+    const slotted = createSvg('slotted');
+    slotted.setAttribute('slot', 'icon');
+    host.appendChild(slotted);
+    await settle(el);
+    expect(el.querySelector('slot')!.assignedElements()).toEqual([slotted]);
+    expect(renderedSvgs(el)).toEqual([]);
+
+    slotted.remove();
+    await settle(el);
+    expect(renderedSvgs(el)).toEqual(['attr']);
+  });
+
+  it('sizes and colors the child svg like an icon svg', async () => {
+    const wrapper = await renderInInterface<LitElement>(
+      html`<div style="color: rgb(255, 0, 0)">
+        <atomic-icon style="width: 40px" icon=${ATTR_SVG}></atomic-icon>
+        <atomic-icon style="width: 40px"
+          ><svg data-testid="child" width="64" height="64" viewBox="0 0 10 10">
+            <circle cx="5" cy="5" r="5" /></svg
+        ></atomic-icon>
+      </div>`,
+      'div'
+    );
+    const [attrIcon, childIcon] = Array.from(wrapper.querySelectorAll('atomic-icon'));
+    await settle(attrIcon);
+    await settle(childIcon);
+    const attrSvg = attrIcon.querySelector('svg')!.getBoundingClientRect();
+    const childSvg = childIcon.querySelector('svg')!.getBoundingClientRect();
+    expect({width: childSvg.width, height: childSvg.height}).toEqual({
+      width: attrSvg.width,
+      height: attrSvg.height,
+    });
+    expect(childSvg.width).toBe(40);
+    expect(getComputedStyle(childIcon.querySelector('circle')!).fill).toBe('rgb(255, 0, 0)');
   });
 });
