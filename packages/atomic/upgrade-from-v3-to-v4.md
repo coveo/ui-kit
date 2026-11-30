@@ -145,7 +145,7 @@ Before you upgrade, check the console of each page for Atomic errors and fix the
 
 #### Invalid component properties <!-- KIT-6802 -->
 
-An invalid property value on these components now sets the component's `error` and shows the error box. They used to log a `Prop validation failed` warning and keep rendering:
+An invalid property value on these components now sets the component's `error` and shows the error box. For a property that only Atomic checks, such as `heading-level`, they used to log a `Prop validation failed` warning and keep rendering:
 
 - `atomic-automatic-facet-generator`
 - `atomic-category-facet`
@@ -161,14 +161,14 @@ An invalid property value on these components now sets the component's `error` a
 
 ```html
 <!-- Logs a warning and renders the facet. -->
-<atomic-category-facet field="geographicalhierarchy" number-of-values="0"></atomic-category-facet>
+<atomic-category-facet field="geographicalhierarchy" heading-level="7"></atomic-category-facet>
 ```
 
 **Atomic Version 4**
 
 ```html
 <!-- An invalid value shows the error box, so set a valid one. -->
-<atomic-category-facet field="geographicalhierarchy" number-of-values="8"></atomic-category-facet>
+<atomic-category-facet field="geographicalhierarchy" heading-level="3"></atomic-category-facet>
 ```
 
 Before you upgrade, fix each `Prop validation failed` warning that v3 logs: the warning names the component and the property.
