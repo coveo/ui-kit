@@ -4,15 +4,11 @@ import {
   defineDidYouMean,
   defineFacetGenerator,
   defineInstantProducts,
-  defineNotifyTrigger,
   definePagination,
   defineProductEnrichment,
   defineProductList,
   defineProductView,
-  defineQueryTrigger,
-  defineRecentQueriesList,
   defineRecommendations,
-  defineRedirectionTrigger,
   defineSearchBox,
   defineSort,
   defineStandaloneSearchBox,
@@ -21,7 +17,8 @@ import {
 } from '@coveo/headless-react/ssr-commerce-next';
 
 export default {
-  // By default, the logger level is set to 'warn'. This level may not provide enough information for some server-side errors. To get more detailed error messages, set the logger level to a more verbose level, such as 'debug'.
+  // By default, the logger level is set to 'warn'. To get more detailed error
+  // messages while debugging, set it to a more verbose level such as 'debug'.
   // loggerOptions: {level: 'debug'},
   configuration: {
     ...getSampleCommerceEngineConfiguration(),
@@ -46,16 +43,23 @@ export default {
         slotId: 'ff5d8804-d398-4dd5-b68c-6a729c66454b',
       },
     }),
-    searchBox: defineSearchBox(),
-    recentQueriesList: defineRecentQueriesList(),
-    notifyTrigger: defineNotifyTrigger(),
-    queryTrigger: defineQueryTrigger(),
-    redirectionTrigger: defineRedirectionTrigger(),
+    searchBox: defineSearchBox({
+      options: {
+        highlightOptions: {
+          exactMatchDelimiters: {open: '<strong>', close: '</strong>'},
+        },
+      },
+    }),
     standaloneSearchBox: defineStandaloneSearchBox({
-      options: {redirectionUrl: '/search'},
+      options: {
+        redirectionUrl: '/search',
+        highlightOptions: {
+          exactMatchDelimiters: {open: '<strong>', close: '</strong>'},
+        },
+      },
     }),
     instantProducts: defineInstantProducts(),
-    pagination: definePagination({options: {pageSize: 9}}),
+    pagination: definePagination({options: {pageSize: 15}}),
     sort: defineSort(),
     productView: defineProductView(),
     didYouMean: defineDidYouMean(),
