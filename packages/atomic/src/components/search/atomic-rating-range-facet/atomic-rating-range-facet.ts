@@ -305,9 +305,7 @@ export class AtomicRatingRangeFacet extends LitElement implements InitializableC
         injectionDepth: this.injectionDepth,
         dependsOn: this.dependsOn,
       }),
-      AtomicRatingRangeFacet.propsSchema,
-      // TODO V4: KIT-5197 - Remove false
-      false
+      AtomicRatingRangeFacet.propsSchema
     );
   }
 

@@ -55,7 +55,7 @@ These components received errors without displaying them, so an invalid configur
 - `atomic-recs-result`
 - `atomic-result`
 
-`atomic-tab-manager` now replaces its tab bar with the error box when an `atomic-tab` child is invalid, for example when its `label` is missing or empty, and an `atomic-sort-expression` placed outside an `atomic-sort-dropdown` now sets its `error` property. The timeframe facets are ready to display the error of an invalid `atomic-timeframe` child, which will show once `atomic-timeframe` validation becomes fatal.
+`atomic-tab-manager` now replaces its tab bar with the error box when an `atomic-tab` child is invalid, for example when its `label` is missing or empty, and an `atomic-sort-expression` placed outside an `atomic-sort-dropdown` now sets its `error` property. The timeframe facets display the error of an invalid `atomic-timeframe` child.
 
 **Atomic Version 3**
 
@@ -142,6 +142,36 @@ A misconfigured component that used to be invisible in v3 can therefore show an 
 ```
 
 Before you upgrade, check the console of each page for Atomic errors and fix them.
+
+#### Invalid component properties <!-- KIT-6802 -->
+
+An invalid property value on these components now sets the component's `error` and shows the error box. They used to log a `Prop validation failed` warning and keep rendering:
+
+- `atomic-automatic-facet-generator`
+- `atomic-category-facet`
+- `atomic-color-facet`
+- `atomic-insight-facet`
+- `atomic-insight-timeframe-facet`
+- `atomic-rating-facet`
+- `atomic-rating-range-facet`
+- `atomic-timeframe`, whose error the parent timeframe facet shows
+- `atomic-timeframe-facet`
+
+**Atomic Version 3**
+
+```html
+<!-- Logs a warning and renders the facet. -->
+<atomic-category-facet field="geographicalhierarchy" number-of-values="0"></atomic-category-facet>
+```
+
+**Atomic Version 4**
+
+```html
+<!-- An invalid value shows the error box, so set a valid one. -->
+<atomic-category-facet field="geographicalhierarchy" number-of-values="8"></atomic-category-facet>
+```
+
+Before you upgrade, fix each `Prop validation failed` warning that v3 logs: the warning names the component and the property.
 
 ## Removals
 

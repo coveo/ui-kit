@@ -191,8 +191,7 @@ describe('atomic-rating-facet', () => {
   });
 
   describe('props validation', () => {
-    // TODO V4: KIT-5197 - Remove skip
-    it.skip.each<{
+    it.each<{
       prop:
         | 'displayValuesAs'
         | 'numberOfIntervals'
@@ -231,7 +230,7 @@ describe('atomic-rating-facet', () => {
       await element.updateComplete;
 
       expect(element.error).toBeDefined();
-      expect(element.error.message).toMatch(new RegExp(prop, 'i'));
+      expect(element.error?.message).toMatch(new RegExp(prop, 'i'));
     });
 
     it('should warn when both tabsIncluded and tabsExcluded are provided', async () => {
