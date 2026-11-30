@@ -74,7 +74,7 @@ export function RelatedDocumentList({
           .join(' - ');
         // Documents carry no client-facing id, and the list is static per render.
         return (
-          <li key={index} className={styles.documentRow}>
+          <li key={index} className={styles.documentRow} data-related-document="">
             <FileIcon className={styles.documentIcon} />
             <div className={styles.documentText}>
               {href ? (

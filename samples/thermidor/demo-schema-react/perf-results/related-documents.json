@@ -1,0 +1,1394 @@
+[
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 10,
+    "prompt": "perf research 10",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 5011,
+      "stateEventBytes": 3465,
+      "stateEventGzipBytes": 970,
+      "metadataBytes": 1009
+    },
+    "collapsed": {
+      "reactRenderMs": 0.6000000014901161,
+      "renderToPaintMs": 5.800000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 112,
+      "rows": 10
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 10,
+    "prompt": "perf research 10",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 5011,
+      "stateEventBytes": 3465,
+      "stateEventGzipBytes": 970,
+      "metadataBytes": 1009
+    },
+    "collapsed": {
+      "reactRenderMs": 1.9000000022351742,
+      "renderToPaintMs": 18.800000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 113,
+      "rows": 10
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 10,
+    "prompt": "perf research 10",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 5011,
+      "stateEventBytes": 3465,
+      "stateEventGzipBytes": 970,
+      "metadataBytes": 1009
+    },
+    "collapsed": {
+      "reactRenderMs": 0.3999999985098839,
+      "renderToPaintMs": 5.399999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 50,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 1.9999999962747097,
+      "renderToPaintMs": 12.299999997019768,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.06466298010973937,
+      "domElementsAdded": 97,
+      "rows": 10
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 10,
+    "prompt": "perf research 10",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 5011,
+      "stateEventBytes": 3465,
+      "stateEventGzipBytes": 970,
+      "metadataBytes": 1009
+    },
+    "collapsed": {
+      "reactRenderMs": 1,
+      "renderToPaintMs": 18.199999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 51,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 2.900000002235174,
+      "renderToPaintMs": 18.300000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.06466298010973937,
+      "domElementsAdded": 97,
+      "rows": 10
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 50,
+    "prompt": "perf research 50",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 15736,
+      "stateEventBytes": 14190,
+      "stateEventGzipBytes": 1940,
+      "metadataBytes": 5019
+    },
+    "collapsed": {
+      "reactRenderMs": 1.5,
+      "renderToPaintMs": 8.399999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 472,
+      "rows": 50
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 50,
+    "prompt": "perf research 50",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 15736,
+      "stateEventBytes": 14190,
+      "stateEventGzipBytes": 1940,
+      "metadataBytes": 5019
+    },
+    "collapsed": {
+      "reactRenderMs": 4.299999997019768,
+      "renderToPaintMs": 32,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 473,
+      "rows": 50
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 50,
+    "prompt": "perf research 50",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 15736,
+      "stateEventBytes": 14190,
+      "stateEventGzipBytes": 1941,
+      "metadataBytes": 5019
+    },
+    "collapsed": {
+      "reactRenderMs": 0.4000000022351742,
+      "renderToPaintMs": 5.300000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 66,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 2.8000000044703484,
+      "renderToPaintMs": 14,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.05210991083676269,
+      "domElementsAdded": 461,
+      "rows": 50
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 50,
+    "prompt": "perf research 50",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 15736,
+      "stateEventBytes": 14190,
+      "stateEventGzipBytes": 1940,
+      "metadataBytes": 5019
+    },
+    "collapsed": {
+      "reactRenderMs": 1.5,
+      "renderToPaintMs": 19.299999997019768,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 67,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 5.899999998509884,
+      "renderToPaintMs": 28.5,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.05210991083676269,
+      "domElementsAdded": 461,
+      "rows": 50
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 100,
+    "prompt": "perf research 100",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 29260,
+      "stateEventBytes": 27711,
+      "stateEventGzipBytes": 2895,
+      "metadataBytes": 10129
+    },
+    "collapsed": {
+      "reactRenderMs": 2.7000000029802322,
+      "renderToPaintMs": 11.300000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 922,
+      "rows": 100
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 100,
+    "prompt": "perf research 100",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 29260,
+      "stateEventBytes": 27711,
+      "stateEventGzipBytes": 2895,
+      "metadataBytes": 10129
+    },
+    "collapsed": {
+      "reactRenderMs": 6.800000000745058,
+      "renderToPaintMs": 40.599999997764826,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 923,
+      "rows": 100
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 100,
+    "prompt": "perf research 100",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 29260,
+      "stateEventBytes": 27711,
+      "stateEventGzipBytes": 2896,
+      "metadataBytes": 10129
+    },
+    "collapsed": {
+      "reactRenderMs": 0.4000000022351742,
+      "renderToPaintMs": 5.400000002235174,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 66,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 4.2000000067055225,
+      "renderToPaintMs": 18.399999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.08975891632373115,
+      "domElementsAdded": 911,
+      "rows": 100
+    }
+  },
+  {
+    "component": "ProductResearchCard",
+    "products": 1,
+    "documentsPerProduct": 100,
+    "prompt": "perf research 100",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 29260,
+      "stateEventBytes": 27711,
+      "stateEventGzipBytes": 2896,
+      "metadataBytes": 10129
+    },
+    "collapsed": {
+      "reactRenderMs": 1.199999999254942,
+      "renderToPaintMs": 21.300000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 67,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 7.899999998509884,
+      "renderToPaintMs": 34.600000001490116,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.08975891632373115,
+      "domElementsAdded": 911,
+      "rows": 100
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 2x10",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 7839,
+      "stateEventBytes": 6188,
+      "stateEventGzipBytes": 1276,
+      "metadataBytes": 2036
+    },
+    "collapsed": {
+      "reactRenderMs": 1.2999999970197678,
+      "renderToPaintMs": 11.199999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 223,
+      "rows": 20
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 2x10",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 7839,
+      "stateEventBytes": 6188,
+      "stateEventGzipBytes": 1275,
+      "metadataBytes": 2036
+    },
+    "collapsed": {
+      "reactRenderMs": 3.300000000745058,
+      "renderToPaintMs": 34,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 224,
+      "rows": 20
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 2x10",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 7839,
+      "stateEventBytes": 6188,
+      "stateEventGzipBytes": 1275,
+      "metadataBytes": 2036
+    },
+    "collapsed": {
+      "reactRenderMs": 0.5,
+      "renderToPaintMs": 8,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 99,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 2.0000000074505806,
+      "renderToPaintMs": 12.199999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.06736620920440298,
+      "domElementsAdded": 194,
+      "rows": 20
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 2x10",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 7839,
+      "stateEventBytes": 6188,
+      "stateEventGzipBytes": 1276,
+      "metadataBytes": 2036
+    },
+    "collapsed": {
+      "reactRenderMs": 1.5,
+      "renderToPaintMs": 26.399999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 100,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 4.300000000745058,
+      "renderToPaintMs": 23.700000002980232,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.0788346452291774,
+      "domElementsAdded": 194,
+      "rows": 20
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 2x50",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 29300,
+      "stateEventBytes": 27649,
+      "stateEventGzipBytes": 3024,
+      "metadataBytes": 10102
+    },
+    "collapsed": {
+      "reactRenderMs": 3.4999999962747097,
+      "renderToPaintMs": 17.100000001490116,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 943,
+      "rows": 100
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 2x50",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 29300,
+      "stateEventBytes": 27649,
+      "stateEventGzipBytes": 3024,
+      "metadataBytes": 10102
+    },
+    "collapsed": {
+      "reactRenderMs": 6.900000002235174,
+      "renderToPaintMs": 48.69999999925494,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 944,
+      "rows": 100
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 2x50",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 29300,
+      "stateEventBytes": 27649,
+      "stateEventGzipBytes": 3024,
+      "metadataBytes": 10102
+    },
+    "collapsed": {
+      "reactRenderMs": 0.8000000007450581,
+      "renderToPaintMs": 9.800000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 131,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 4.100000001490116,
+      "renderToPaintMs": 19.199999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.14755137030205118,
+      "domElementsAdded": 922,
+      "rows": 100
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 2x50",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 29300,
+      "stateEventBytes": 27649,
+      "stateEventGzipBytes": 3024,
+      "metadataBytes": 10102
+    },
+    "collapsed": {
+      "reactRenderMs": 1.699999999254942,
+      "renderToPaintMs": 29.900000002235174,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 132,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 7.900000002235174,
+      "renderToPaintMs": 38.30000000074506,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.14755137030205118,
+      "domElementsAdded": 922,
+      "rows": 100
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 2x100",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 56471,
+      "stateEventBytes": 54817,
+      "stateEventGzipBytes": 4888,
+      "metadataBytes": 20453
+    },
+    "collapsed": {
+      "reactRenderMs": 4.199999999254942,
+      "renderToPaintMs": 21.399999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 1843,
+      "rows": 200
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 2x100",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 56471,
+      "stateEventBytes": 54817,
+      "stateEventGzipBytes": 4887,
+      "metadataBytes": 20453
+    },
+    "collapsed": {
+      "reactRenderMs": 10.299999997019768,
+      "renderToPaintMs": 63.19999999925494,
+      "longTaskCount": 1,
+      "longTaskTotalMs": 50,
+      "longTaskMaxMs": 50,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 1844,
+      "rows": 200
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 2x100",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 56471,
+      "stateEventBytes": 54817,
+      "stateEventGzipBytes": 4888,
+      "metadataBytes": 20453
+    },
+    "collapsed": {
+      "reactRenderMs": 0.7999999970197678,
+      "renderToPaintMs": 9.400000002235174,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 131,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 6.199999988079071,
+      "renderToPaintMs": 25.100000001490116,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.15904664284872255,
+      "domElementsAdded": 1822,
+      "rows": 200
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 2,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 2x100",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 56471,
+      "stateEventBytes": 54817,
+      "stateEventGzipBytes": 4888,
+      "metadataBytes": 20453
+    },
+    "collapsed": {
+      "reactRenderMs": 1.6000000014901161,
+      "renderToPaintMs": 30.399999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 132,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 12.299999993294477,
+      "renderToPaintMs": 52.5,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.15904664284872255,
+      "domElementsAdded": 1822,
+      "rows": 200
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 3x10",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 10719,
+      "stateEventBytes": 9068,
+      "stateEventGzipBytes": 1572,
+      "metadataBytes": 3062
+    },
+    "collapsed": {
+      "reactRenderMs": 1.699999999254942,
+      "renderToPaintMs": 12.300000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 324,
+      "rows": 30
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 3x10",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 10719,
+      "stateEventBytes": 9068,
+      "stateEventGzipBytes": 1572,
+      "metadataBytes": 3062
+    },
+    "collapsed": {
+      "reactRenderMs": 3.699999999254942,
+      "renderToPaintMs": 35.80000000074506,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 325,
+      "rows": 30
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 3x10",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 10719,
+      "stateEventBytes": 9068,
+      "stateEventGzipBytes": 1572,
+      "metadataBytes": 3062
+    },
+    "collapsed": {
+      "reactRenderMs": 0.6999999992549419,
+      "renderToPaintMs": 9.699999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 134,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 2.699999988079071,
+      "renderToPaintMs": 15.199999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.07124072524333687,
+      "domElementsAdded": 290,
+      "rows": 30
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 3x10",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 10719,
+      "stateEventBytes": 9068,
+      "stateEventGzipBytes": 1571,
+      "metadataBytes": 3062
+    },
+    "collapsed": {
+      "reactRenderMs": 1.199999999254942,
+      "renderToPaintMs": 28.899999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 135,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 4.100000001490116,
+      "renderToPaintMs": 25.899999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.07124072524333687,
+      "domElementsAdded": 290,
+      "rows": 30
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 3x50",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 42882,
+      "stateEventBytes": 41231,
+      "stateEventGzipBytes": 4074,
+      "metadataBytes": 15155
+    },
+    "collapsed": {
+      "reactRenderMs": 3.400000002235174,
+      "renderToPaintMs": 19.5,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 1404,
+      "rows": 150
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 3x50",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 42882,
+      "stateEventBytes": 41231,
+      "stateEventGzipBytes": 4074,
+      "metadataBytes": 15155
+    },
+    "collapsed": {
+      "reactRenderMs": 10.00000000372529,
+      "renderToPaintMs": 57.80000000074506,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 1405,
+      "rows": 150
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 3x50",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 42882,
+      "stateEventBytes": 41231,
+      "stateEventGzipBytes": 4074,
+      "metadataBytes": 15155
+    },
+    "collapsed": {
+      "reactRenderMs": 0.8000000007450581,
+      "renderToPaintMs": 9.899999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 186,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 5.000000014901161,
+      "renderToPaintMs": 23.199999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.17036800421569573,
+      "domElementsAdded": 1383,
+      "rows": 150
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 3x50",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 42882,
+      "stateEventBytes": 41231,
+      "stateEventGzipBytes": 4074,
+      "metadataBytes": 15155
+    },
+    "collapsed": {
+      "reactRenderMs": 2.099999997764826,
+      "renderToPaintMs": 31.899999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 187,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 9.49999999254942,
+      "renderToPaintMs": 44.399999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.19737594307270234,
+      "domElementsAdded": 1383,
+      "rows": 150
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 3x100",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 83382,
+      "stateEventBytes": 81728,
+      "stateEventGzipBytes": 6860,
+      "metadataBytes": 30487
+    },
+    "collapsed": {
+      "reactRenderMs": 5.899999998509884,
+      "renderToPaintMs": 26.199999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 2754,
+      "rows": 300
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 3x100",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 83382,
+      "stateEventBytes": 81728,
+      "stateEventGzipBytes": 6861,
+      "metadataBytes": 30487
+    },
+    "collapsed": {
+      "reactRenderMs": 15.199999995529652,
+      "renderToPaintMs": 80.19999999925494,
+      "longTaskCount": 2,
+      "longTaskTotalMs": 115,
+      "longTaskMaxMs": 61,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 2755,
+      "rows": 300
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 3x100",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 83382,
+      "stateEventBytes": 81728,
+      "stateEventGzipBytes": 6861,
+      "metadataBytes": 30487
+    },
+    "collapsed": {
+      "reactRenderMs": 0.8000000007450581,
+      "renderToPaintMs": 10.199999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 186,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 7.599999997764826,
+      "renderToPaintMs": 28.900000002235174,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.18528588672946672,
+      "domElementsAdded": 2733,
+      "rows": 300
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 3,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 3x100",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 83382,
+      "stateEventBytes": 81728,
+      "stateEventGzipBytes": 6860,
+      "metadataBytes": 30487
+    },
+    "collapsed": {
+      "reactRenderMs": 2.400000002235174,
+      "renderToPaintMs": 33.400000002235174,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 187,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 14.199999999254942,
+      "renderToPaintMs": 72.10000000149012,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.18528588672946672,
+      "domElementsAdded": 2733,
+      "rows": 300
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 4x10",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 13609,
+      "stateEventBytes": 11958,
+      "stateEventGzipBytes": 1860,
+      "metadataBytes": 4087
+    },
+    "collapsed": {
+      "reactRenderMs": 1.7999999970197678,
+      "renderToPaintMs": 12.900000002235174,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 425,
+      "rows": 40
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 4x10",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 13609,
+      "stateEventBytes": 11958,
+      "stateEventGzipBytes": 1860,
+      "metadataBytes": 4087
+    },
+    "collapsed": {
+      "reactRenderMs": 4.700000002980232,
+      "renderToPaintMs": 39.30000000074506,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 426,
+      "rows": 40
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 4x10",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 13609,
+      "stateEventBytes": 11958,
+      "stateEventGzipBytes": 1860,
+      "metadataBytes": 4087
+    },
+    "collapsed": {
+      "reactRenderMs": 0.6999999992549419,
+      "renderToPaintMs": 9.899999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 173,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 2.800000000745058,
+      "renderToPaintMs": 15.899999998509884,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.08878599441591113,
+      "domElementsAdded": 387,
+      "rows": 40
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 10,
+    "prompt": "perf compare 4x10",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 13609,
+      "stateEventBytes": 11958,
+      "stateEventGzipBytes": 1860,
+      "metadataBytes": 4087
+    },
+    "collapsed": {
+      "reactRenderMs": 1.8999999985098839,
+      "renderToPaintMs": 30.299999997019768,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 174,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 5.700000002980232,
+      "renderToPaintMs": 30.900000002235174,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.08878599441591113,
+      "domElementsAdded": 387,
+      "rows": 40
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 4x50",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 56410,
+      "stateEventBytes": 54759,
+      "stateEventGzipBytes": 5126,
+      "metadataBytes": 20176
+    },
+    "collapsed": {
+      "reactRenderMs": 4.099999997764826,
+      "renderToPaintMs": 21.699999999254942,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 1865,
+      "rows": 200
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 4x50",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 56410,
+      "stateEventBytes": 54759,
+      "stateEventGzipBytes": 5126,
+      "metadataBytes": 20176
+    },
+    "collapsed": {
+      "reactRenderMs": 11.100000005215406,
+      "renderToPaintMs": 65.90000000223517,
+      "longTaskCount": 1,
+      "longTaskTotalMs": 51,
+      "longTaskMaxMs": 51,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 1866,
+      "rows": 200
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 4x50",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 56410,
+      "stateEventBytes": 54759,
+      "stateEventGzipBytes": 5126,
+      "metadataBytes": 20176
+    },
+    "collapsed": {
+      "reactRenderMs": 0.8999999985098839,
+      "renderToPaintMs": 10,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 237,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 5.9000000059604645,
+      "renderToPaintMs": 27.800000000745058,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.18413828875171467,
+      "domElementsAdded": 1843,
+      "rows": 200
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 50,
+    "prompt": "perf compare 4x50",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 56410,
+      "stateEventBytes": 54759,
+      "stateEventGzipBytes": 5126,
+      "metadataBytes": 20176
+    },
+    "collapsed": {
+      "reactRenderMs": 2.599999997764826,
+      "renderToPaintMs": 34.20000000298023,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 238,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 12.500000014901161,
+      "renderToPaintMs": 55.400000002235174,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.18413828875171467,
+      "domElementsAdded": 1843,
+      "rows": 200
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 4x100",
+    "layout": "list",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 110452,
+      "stateEventBytes": 108798,
+      "stateEventGzipBytes": 8804,
+      "metadataBytes": 40709
+    },
+    "collapsed": {
+      "reactRenderMs": 6.899999998509884,
+      "renderToPaintMs": 29.5,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 3665,
+      "rows": 400
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 4x100",
+    "layout": "list",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 110452,
+      "stateEventBytes": 108798,
+      "stateEventGzipBytes": 8803,
+      "metadataBytes": 40709
+    },
+    "collapsed": {
+      "reactRenderMs": 18.299999997019768,
+      "renderToPaintMs": 94.30000000074506,
+      "longTaskCount": 2,
+      "longTaskTotalMs": 131,
+      "longTaskMaxMs": 66,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 3666,
+      "rows": 400
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 4x100",
+    "layout": "grouped",
+    "cpuThrottling": 1,
+    "payload": {
+      "responseBytes": 110452,
+      "stateEventBytes": 108798,
+      "stateEventGzipBytes": 8804,
+      "metadataBytes": 40709
+    },
+    "collapsed": {
+      "reactRenderMs": 0.8999999985098839,
+      "renderToPaintMs": 10,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 241,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 9.999999988824129,
+      "renderToPaintMs": 36.100000001490116,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.2102235209565758,
+      "domElementsAdded": 3644,
+      "rows": 400
+    }
+  },
+  {
+    "component": "ComparisonTable",
+    "products": 4,
+    "documentsPerProduct": 100,
+    "prompt": "perf compare 4x100",
+    "layout": "grouped",
+    "cpuThrottling": 4,
+    "payload": {
+      "responseBytes": 110452,
+      "stateEventBytes": 108798,
+      "stateEventGzipBytes": 8805,
+      "metadataBytes": 40709
+    },
+    "collapsed": {
+      "reactRenderMs": 2.699999999254942,
+      "renderToPaintMs": 35.69999999925494,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0,
+      "domElementsAdded": 242,
+      "rows": 0
+    },
+    "expandAll": {
+      "reactRenderMs": 19.899999994784594,
+      "renderToPaintMs": 94,
+      "longTaskCount": 0,
+      "longTaskTotalMs": 0,
+      "longTaskMaxMs": 0,
+      "cumulativeLayoutShift": 0.2102235209565758,
+      "domElementsAdded": 3644,
+      "rows": 400
+    }
+  }
+]

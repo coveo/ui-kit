@@ -5,10 +5,12 @@ import {A2UIProductCard} from '../ProductCard/ProductCard.js';
 import {A2UISkeleton} from '../Skeleton/Skeleton.js';
 import {
   DEFAULT_MAX_LINKS,
-  RelatedDocumentList,
   toLinkLimit,
   visibleDocuments,
 } from '../RelatedDocuments/RelatedDocumentList.js';
+import {RelatedDocuments} from '../RelatedDocuments/RelatedDocuments.js';
+import {RelatedDocumentsProfiler} from '../RelatedDocuments/RelatedDocumentsProfiler.js';
+import type {RelatedDocumentsLayout} from '../RelatedDocuments/related-documents-prototype.js';
 import styles from './ProductResearchCard.module.css';
 
 export interface ProductResearchCardOptions {
@@ -17,6 +19,8 @@ export interface ProductResearchCardOptions {
    * `0`, a negative number or `NaN` hides the list, and `Infinity` lists every document.
    */
   maxLinks?: number;
+  /** How the card lays out its related documents: one row each, or grouped by document type. */
+  relatedDocumentsLayout?: RelatedDocumentsLayout;
 }
 
 /**
@@ -32,6 +36,7 @@ export interface ProductResearchCardOptions {
  */
 export function createProductResearchCard({
   maxLinks = DEFAULT_MAX_LINKS,
+  relatedDocumentsLayout = 'list',
 }: ProductResearchCardOptions = {}) {
   const linkLimit = toLinkLimit(maxLinks);
 
@@ -87,7 +92,9 @@ export function createProductResearchCard({
               <h3 id={documentsHeadingId} className={styles.documentsHeading}>
                 Documentation &amp; manuals
               </h3>
-              <RelatedDocumentList documents={documents} />
+              <RelatedDocumentsProfiler id="ProductResearchCard.relatedDocuments">
+                <RelatedDocuments documents={documents} layout={relatedDocumentsLayout} />
+              </RelatedDocumentsProfiler>
             </section>
           )}
         </div>

@@ -9,6 +9,7 @@ import {
 } from 'react';
 import {useConversations, useSession} from '../context/session.js';
 import {createThermidorCatalog} from '../a2ui/components.js';
+import {readRelatedDocumentsPrototypeOptions} from '../a2ui/RelatedDocuments/related-documents-prototype.js';
 import {ThermidorA2UIStream} from '../a2ui/surfaces.js';
 import {isBlocking, SessionRequestProvider, submitQuery} from '../a2ui/session-request.js';
 import {LandingPage} from './LandingPage/LandingPage.js';
@@ -16,9 +17,15 @@ import {ConversationPage} from './ConversationPage/index.js';
 import {TopBar} from './TopBar/TopBar.js';
 import {ConversationDrawer} from './ConversationDrawer/ConversationDrawer.js';
 
+// The related-documents prototype can override the layout and the limit from the URL.
+const relatedDocumentsPrototype = readRelatedDocumentsPrototypeOptions();
+const relatedDocumentsOptions = {
+  maxLinks: relatedDocumentsPrototype.maxLinks ?? 5,
+  relatedDocumentsLayout: relatedDocumentsPrototype.layout,
+};
 const catalog = createThermidorCatalog({
-  comparisonTable: {maxLinks: 5},
-  productResearchCard: {maxLinks: 5},
+  comparisonTable: relatedDocumentsOptions,
+  productResearchCard: relatedDocumentsOptions,
 });
 
 /**

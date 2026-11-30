@@ -5,10 +5,12 @@ import {ComparisonTablePropsSchema} from '@coveo/thermidor-schema/zod3';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
 import {
   DEFAULT_MAX_LINKS,
-  RelatedDocumentList,
   toLinkLimit,
   visibleDocuments,
 } from '../RelatedDocuments/RelatedDocumentList.js';
+import {RelatedDocuments} from '../RelatedDocuments/RelatedDocuments.js';
+import {RelatedDocumentsProfiler} from '../RelatedDocuments/RelatedDocumentsProfiler.js';
+import type {RelatedDocumentsLayout} from '../RelatedDocuments/related-documents-prototype.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import styles from './ComparisonTable.module.css';
 
@@ -19,6 +21,8 @@ export interface ComparisonTableOptions {
    * every document.
    */
   maxLinks?: number;
+  /** How each cell lays out its related documents: one row each, or grouped by document type. */
+  relatedDocumentsLayout?: RelatedDocumentsLayout;
 }
 
 const comparisonTableApi = {name: 'ComparisonTable', schema: ComparisonTablePropsSchema};
@@ -62,7 +66,7 @@ function ComparisonProductHeader({product}: {product: ComparisonProduct}) {
  * `{ path }` bindings.
  */
 const renderComparisonTable =
-  (linkLimit: number): ComparisonTableRender =>
+  (linkLimit: number, relatedDocumentsLayout: RelatedDocumentsLayout): ComparisonTableRender =>
   ({props}) => {
     const heading = props.heading ?? '';
     const summary = props.summary ?? '';
@@ -131,24 +135,30 @@ const renderComparisonTable =
                   </div>
                 ))}
               {documentsByProduct.some((documents) => documents.length > 0) && (
-                <div className={styles.row} role="row" style={{gridTemplateColumns}}>
-                  <div className={styles.labelCell} role="rowheader">
-                    Additional information
-                  </div>
-                  {products.map((product: ComparisonProduct, index: number) => (
-                    <div
-                      key={`documents-${product.productId}`}
-                      className={`${styles.valueCell} ${styles.documentsCell}`}
-                      role="cell"
-                    >
-                      {documentsByProduct[index].length > 0 ? (
-                        <RelatedDocumentList documents={documentsByProduct[index]} compact />
-                      ) : (
-                        '—'
-                      )}
+                <RelatedDocumentsProfiler id="ComparisonTable.relatedDocuments">
+                  <div className={styles.row} role="row" style={{gridTemplateColumns}}>
+                    <div className={styles.labelCell} role="rowheader">
+                      Additional information
                     </div>
-                  ))}
-                </div>
+                    {products.map((product: ComparisonProduct, index: number) => (
+                      <div
+                        key={`documents-${product.productId}`}
+                        className={`${styles.valueCell} ${styles.documentsCell}`}
+                        role="cell"
+                      >
+                        {documentsByProduct[index].length > 0 ? (
+                          <RelatedDocuments
+                            documents={documentsByProduct[index]}
+                            layout={relatedDocumentsLayout}
+                            compact
+                          />
+                        ) : (
+                          '—'
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </RelatedDocumentsProfiler>
               )}
             </div>
           </div>
@@ -166,9 +176,12 @@ const renderComparisonTable =
     );
   };
 
-export function createComparisonTable({maxLinks = DEFAULT_MAX_LINKS}: ComparisonTableOptions = {}) {
+export function createComparisonTable({
+  maxLinks = DEFAULT_MAX_LINKS,
+  relatedDocumentsLayout = 'list',
+}: ComparisonTableOptions = {}) {
   return createComponentImplementation(
     comparisonTableApi,
-    renderComparisonTable(toLinkLimit(maxLinks))
+    renderComparisonTable(toLinkLimit(maxLinks), relatedDocumentsLayout)
   );
 }

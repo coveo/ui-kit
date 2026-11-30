@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "playwright test --pass-with-no-tests",
-    "e2e:watch": "playwright test --ui"
+    "e2e:watch": "playwright test --ui",
+    "perf:related-documents": "playwright test --config playwright.perf.config.ts"
   },
   "dependencies": {
     "@a2ui/react": "0.16.1",

@@ -5,6 +5,7 @@ import {schemaDiscoveryEvents} from './templates/schema-response-discovery.js';
 import {schemaFallbackEvents} from './templates/schema-response-fallback.js';
 import {schemaComparisonEvents} from './templates/schema-response-comparison.js';
 import {schemaProductResearchEvents} from './templates/schema-response-product-research.js';
+import {matchPerfPrompt} from './templates/schema-response-related-documents-perf.js';
 import {
   INSTANT_PRODUCTS_ID,
   QUERY_SUGGESTIONS_ID,
@@ -345,6 +346,10 @@ function matchSchemaPrompt(
   mintSurfaceId?: (surfaceId: string) => string
 ): ConverseEvent[] {
   const normalized = message.trim().toLowerCase();
+  const perfEvents = matchPerfPrompt(normalized);
+  if (perfEvents) {
+    return perfEvents;
+  }
   const match = SCHEMA_PROMPT_TEMPLATE_MAP.find((entry) => entry.prompt === normalized);
   if (match) {
     return match.buildEvents(mintSurfaceId);

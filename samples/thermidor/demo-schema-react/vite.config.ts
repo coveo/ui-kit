@@ -116,6 +116,11 @@ export default defineConfig(({mode}) => {
 
   return {
     plugins: [react(), cartApi()],
+    // The `perf` mode (related-documents prototype) swaps in React's profiling build, so `<Profiler>`
+    // reports render times from a production bundle.
+    ...(mode === 'perf'
+      ? {resolve: {alias: [{find: /^react-dom\/client$/, replacement: 'react-dom/profiling'}]}}
+      : {}),
     server: {
       open: true,
       ...(useProxy && targets

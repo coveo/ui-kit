@@ -33,7 +33,7 @@ const PRODUCT_PROPERTIES = new Set([
 
 // The property set of the thermidor-schema `ProductResearchRelatedDocument` definition, which is
 // closed (`additionalProperties: false`).
-const RELATED_DOCUMENT_PROPERTIES = ['clickUri', 'filetype', 'size', 'title'];
+const RELATED_DOCUMENT_PROPERTIES = ['clickUri', 'filetype', 'metadata', 'size', 'title'];
 
 function eventData(event: ConverseEvent): Record<string, unknown> {
   return event.data as Record<string, unknown>;
