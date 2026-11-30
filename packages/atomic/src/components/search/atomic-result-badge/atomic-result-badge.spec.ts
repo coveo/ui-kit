@@ -176,6 +176,22 @@ describe('atomic-result-badge', () => {
       ]);
     });
 
+    it('should render the icon once an existing <svg> child is reassigned to the icon slot', async () => {
+      const {element, iconPart} = await renderComponent({
+        label: 'trending',
+        iconChild: html`<svg slot="other" data-testid="custom"></svg>`,
+      });
+      expect(iconPart()).toBeNull();
+
+      const svg = element.querySelector('[data-testid="custom"]')!;
+      svg.setAttribute('slot', 'icon');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await element.updateComplete;
+
+      const iconSlot = iconPart()!.querySelector<HTMLSlotElement>('slot[name="icon"]')!;
+      expect(iconSlot.assignedElements()).toEqual([svg]);
+    });
+
     it('should log a deprecation warning once when icon is a stringified SVG', async () => {
       const logger = {warn: vi.fn()};
       await renderComponent({label: 'trending', icon: '<svg>custom</svg>', logger});
