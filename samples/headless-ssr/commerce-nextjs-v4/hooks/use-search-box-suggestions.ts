@@ -69,7 +69,8 @@ export function useSearchBoxSuggestions({
       return;
     }
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) {
+      const {target} = event;
+      if (!(target instanceof Node && rootRef.current?.contains(target))) {
         close();
       }
     };

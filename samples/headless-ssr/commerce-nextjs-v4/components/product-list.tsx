@@ -45,7 +45,8 @@ export default function ProductList() {
             <button
               type="button"
               className="AddToCart"
-              onClick={() => addToCart(cartMethods!, cartState, item, methods)}
+              disabled={!cartMethods}
+              onClick={() => cartMethods && addToCart(cartMethods, cartState, item, methods)}
             >
               Add to cart{quantityInCart > 0 ? ` (${quantityInCart})` : ''}
             </button>
