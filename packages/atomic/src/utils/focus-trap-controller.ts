@@ -32,6 +32,12 @@ export interface FocusTrapOptions {
    * `undefined`, the scope is `document.body`.
    */
   scope?: () => Element | undefined;
+  /**
+   * Returns whether the host wants the trap to be active. It is read on every focus change, so a host that sets
+   * `active` only on its next update can still stop or start redirecting the focus right away. When omitted, the
+   * trap uses `active`.
+   */
+  isActive?: () => boolean;
 }
 
 /**
@@ -214,7 +220,8 @@ export class FocusTrapController implements ReactiveController {
 
   private onFocusChanged = (event: FocusEvent) => {
     const root = this.root;
-    if (!event.target || !this.isActive || !root) {
+    const isActive = this.options.isActive?.() ?? this.isActive;
+    if (!event.target || !isActive || !root) {
       return;
     }
 

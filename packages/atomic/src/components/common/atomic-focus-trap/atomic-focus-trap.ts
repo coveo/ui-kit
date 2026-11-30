@@ -57,6 +57,7 @@ export class AtomicFocusTrap extends LightDomMixin(LitElement) {
     container: () => this.container,
     disableHideSelf: () => !this.shouldHideSelf || this.disableHideSelf,
     scope: () => this.scope,
+    isActive: () => this.active,
   });
 
   protected firstUpdated() {
