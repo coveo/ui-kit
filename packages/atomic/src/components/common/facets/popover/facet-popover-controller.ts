@@ -10,9 +10,9 @@ import {when} from 'lit/directives/when.js';
 import {renderButton} from '@/src/components/common/button';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {multiClassMap, tw} from '@/src/directives/multi-class-map';
+import {FocusTrapController} from '@/src/utils/focus-trap-controller';
 import ArrowBottomIcon from '../../../../images/arrow-bottom-rounded.svg';
 import {type PopoverChildFacet, popoverClass} from './popover-type';
-import '@/src/components/common/atomic-focus-trap/atomic-focus-trap';
 import '@/src/components/common/atomic-icon/atomic-icon';
 
 export interface FacetPopoverHost extends LitElement {
@@ -28,12 +28,20 @@ export interface FacetPopoverHost extends LitElement {
 export class FacetPopoverController implements ReactiveController {
   private buttonRef: Ref<HTMLButtonElement> = createRef();
   private popupRef: Ref<HTMLDivElement> = createRef();
+  private focusTrapRootRef: Ref<HTMLDivElement> = createRef();
+  private focusTrap: FocusTrapController;
   private popperInstance?: PopperInstance;
   private isOpen = false;
   private childFacet?: PopoverChildFacet;
 
   constructor(private host: FacetPopoverHost) {
     host.addController(this);
+    this.focusTrap = new FocusTrapController(host, {
+      root: () => this.focusTrapRootRef.value,
+      source: () => this.buttonRef.value,
+      container: () => this.popupRef.value,
+      disableHideSelf: () => true,
+    });
   }
 
   public hostConnected() {
@@ -53,6 +61,8 @@ export class FacetPopoverController implements ReactiveController {
   }
 
   public hostUpdated() {
+    this.focusTrap.active = this.isOpen && !!this.focusTrapRootRef.value;
+
     if (!this.buttonRef.value || !this.popupRef.value) {
       return;
     }
@@ -101,14 +111,9 @@ export class FacetPopoverController implements ReactiveController {
     }
 
     return html`
-      <atomic-focus-trap
-        .source=${this.buttonRef.value}
-        .container=${this.popupRef.value}
-        .active=${this.isOpen}
-        .disableHideSelf=${true}
-      >
+      <div class="contents" ${ref(this.focusTrapRootRef)}>
         ${this.renderPopover()} ${when(this.isOpen, () => this.renderBackdrop())}
-      </atomic-focus-trap>
+      </div>
     `;
   }
 

@@ -68,7 +68,7 @@ describe('atomic-facet-popover', () => {
 
     const {element} = await renderInAtomicSearchInterface<AtomicFacetPopover>({
       template: html`<atomic-facet-popover>
-        <div>Test Facet</div>
+        <div>Test Facet <button>Facet value</button></div>
       </atomic-facet-popover>`,
       selector: 'atomic-facet-popover',
       bindings: (bindings) => {
@@ -297,6 +297,53 @@ describe('atomic-facet-popover', () => {
         const {placeholder} = locators.parts(element);
         expect(placeholder).toBeTruthy();
       });
+    });
+  });
+
+  describe('focus trap', () => {
+    let contentBehind: HTMLButtonElement;
+
+    const renderWithContentBehind = async () => {
+      const element = await renderPopover();
+      contentBehind = document.createElement('button');
+      element.before(contentBehind);
+      return element;
+    };
+
+    it('should not render an atomic-focus-trap', async () => {
+      const element = await renderPopover();
+
+      expect(element.shadowRoot?.querySelector('atomic-focus-trap')).toBeNull();
+    });
+
+    it('should not hide the content behind the closed popover', async () => {
+      await renderWithContentBehind();
+
+      expect(contentBehind.hasAttribute('inert')).toBe(false);
+      expect(contentBehind.hasAttribute('aria-hidden')).toBe(false);
+    });
+
+    it('should make the content behind the open popover inert and hidden from assistive technologies', async () => {
+      const element = await renderWithContentBehind();
+
+      await userEvent.click(locators.parts(element).button);
+
+      await vi.waitFor(() => {
+        expect(contentBehind.hasAttribute('inert')).toBe(true);
+        expect(contentBehind.getAttribute('aria-hidden')).toBe('true');
+      });
+    });
+
+    it('should return the focus to the popover button when it closes', async () => {
+      const element = await renderWithContentBehind();
+      const {button} = locators.parts(element);
+      await userEvent.click(button);
+      await vi.waitFor(() => expect(contentBehind.hasAttribute('inert')).toBe(true));
+      element.querySelector<HTMLButtonElement>('button')!.focus();
+
+      await userEvent.keyboard('{Escape}');
+
+      await vi.waitFor(() => expect(element.shadowRoot?.activeElement).toBe(button));
     });
   });
 
