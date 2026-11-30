@@ -109,6 +109,10 @@ export type SearchBoxSuggestionsBindings<SearchBoxController, Bindings = AnyBind
    */
   triggerSuggestions(): void;
   /**
+   * Renders the displayed suggestions again, without fetching new ones.
+   */
+  rerenderSuggestions(): void;
+  /**
    * Retrieves the current suggestions.
    */
   getSuggestions(): SearchBoxSuggestions[];

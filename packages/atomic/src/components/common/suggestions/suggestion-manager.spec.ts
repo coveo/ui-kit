@@ -52,4 +52,38 @@ describe('SuggestionManager', () => {
       expect(logger.warn).not.toHaveBeenCalled();
     });
   });
+
+  describe('#partialSuggestionBindings.rerenderSuggestions', () => {
+    const registerRenderItems = (manager: SuggestionManager<unknown>) => {
+      const renderItems = vi.fn(() => [{key: 'item', content: document.createElement('span')}]);
+      manager.registerSuggestions({position: 0, renderItems});
+      return renderItems;
+    };
+
+    it('should render the displayed suggestions again', async () => {
+      const {manager} = buildManager();
+      const renderItems = registerRenderItems(manager);
+      await manager.triggerSuggestions();
+      const displayed = manager.leftSuggestionElements;
+      renderItems.mockClear();
+
+      manager.partialSuggestionBindings.rerenderSuggestions();
+
+      expect(renderItems).toHaveBeenCalledOnce();
+      expect(manager.leftSuggestionElements).not.toBe(displayed);
+    });
+
+    it('should not render suggestions again once they are cleared', async () => {
+      const {manager} = buildManager();
+      const renderItems = registerRenderItems(manager);
+      await manager.triggerSuggestions();
+      manager.clearSuggestions();
+      renderItems.mockClear();
+
+      manager.partialSuggestionBindings.rerenderSuggestions();
+
+      expect(renderItems).not.toHaveBeenCalled();
+      expect(manager.hasSuggestions).toBe(false);
+    });
+  });
 });

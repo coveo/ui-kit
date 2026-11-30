@@ -60,6 +60,11 @@ export interface IconSlotControllerOptions extends InlineSvgIconWarningOptions {
    * Returns the logger of the engine the host is bound to, if any.
    */
   getLogger: () => IconSlotLogger | undefined;
+  /**
+   * Called whenever the slotted `<svg>` or its sanitized copy changes, for a host that draws the icon outside of its own
+   * render, such as search box suggestions.
+   */
+  onChange?: () => void;
 }
 
 const sanitizeSvg = (source: SVGSVGElement) => {
@@ -173,6 +178,7 @@ export class IconSlotController implements ReactiveController {
   private invalidate() {
     this.sanitizedSvg = undefined;
     this.host.requestUpdate();
+    this.options.onChange?.();
   }
 }
 

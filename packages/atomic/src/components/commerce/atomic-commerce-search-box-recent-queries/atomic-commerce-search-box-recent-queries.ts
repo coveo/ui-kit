@@ -58,6 +58,7 @@ export class AtomicCommerceSearchBoxRecentQueries
     slot: 'icon',
     getValue: () => this.icon,
     getLogger: () => this.bindings?.engine?.logger,
+    onChange: () => this.bindings?.rerenderSuggestions(),
   });
 
   /**

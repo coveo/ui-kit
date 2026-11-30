@@ -80,6 +80,7 @@ export class SuggestionManager<SearchBoxController> {
     | 'suggestedQuery'
     | 'clearSuggestions'
     | 'triggerSuggestions'
+    | 'rerenderSuggestions'
     | 'getSuggestions'
     | 'getSuggestionElements'
   > {
@@ -87,6 +88,11 @@ export class SuggestionManager<SearchBoxController> {
       suggestedQuery: () => this.suggestedQuery,
       clearSuggestions: () => this.clearSuggestions(),
       triggerSuggestions: () => this.triggerSuggestions(),
+      rerenderSuggestions: () => {
+        if (this.hasSuggestions) {
+          this.forceUpdate();
+        }
+      },
       getSuggestions: () => this.suggestions,
       getSuggestionElements: () => this.allSuggestionElements,
     };

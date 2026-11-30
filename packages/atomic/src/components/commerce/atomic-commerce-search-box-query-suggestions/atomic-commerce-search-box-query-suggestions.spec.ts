@@ -389,6 +389,18 @@ describe('atomic-commerce-search-box-query-suggestions', () => {
       }
     });
 
+    it('should render the displayed suggestions again when the svg changes', async () => {
+      const element = await renderWithIcon({
+        children: html`<svg slot="icon"><circle r="1"></circle></svg>`,
+      });
+      vi.mocked(element.bindings.rerenderSuggestions).mockClear();
+
+      element.querySelector('circle')!.setAttribute('r', '2');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(element.bindings.rerenderSuggestions).toHaveBeenCalledOnce();
+    });
+
     it('should log a deprecation warning once when icon is a stringified SVG', async () => {
       const engine = {dispatch: vi.fn(), logger: {warn: vi.fn()}};
       await renderWithIcon({icon: '<svg>custom</svg>', engine});
