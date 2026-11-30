@@ -1,4 +1,6 @@
 /**
+ * @vitest-environment jsdom
+ *
  * Regression test for a stale `clientId` with a custom `navigatorContextProvider`: a search
  * request carried `analytics.clientId: ""` with `analytics.capture: true`. The relay kept the
  * `clientId` from an earlier provider call, while `capture` came from a new one.

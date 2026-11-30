@@ -1,4 +1,6 @@
 /**
+ * @vitest-environment jsdom
+ *
  * Regression test for a stale `clientId` with a custom `navigatorContextProvider`: a commerce
  * request carried `clientId: ""` with `context.capture: true`, which the Commerce API rejects
  * with 412 `CLIENT_ID_REQUIRED`. The relay kept the `clientId` from an earlier provider call,
