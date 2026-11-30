@@ -8,10 +8,16 @@ import {FacetVisibilityController} from './facet-visibility-controller';
 class TestElement extends LitElement {
   @state() public error?: Error;
   @state() public facetHidden = false;
+  @state() public invalid = false;
 
   constructor() {
     super();
     new FacetVisibilityController(this, () => this.facetHidden);
+    this.addController({
+      hostUpdate: () => {
+        this.error = this.invalid ? new Error('invalid') : undefined;
+      },
+    });
   }
 
   render() {
@@ -37,22 +43,26 @@ describe('facet-visibility-controller', () => {
     expect(element.matches(':state(hidden)')).toBe(true);
   });
 
-  it('should not add the hidden state when the hidden facet has an error', async () => {
+  it('should remove the hidden state when an error is set during the update of a hidden facet', async () => {
     element.facetHidden = true;
-    element.error = new Error('invalid');
     await element.updateComplete;
 
+    element.invalid = true;
+    await element.updateComplete;
+
+    expect(element.error).toBeDefined();
     expect(element.matches(':state(hidden)')).toBe(false);
   });
 
-  it('should add the hidden state again once the error of a hidden facet clears', async () => {
+  it('should add the hidden state again when the error of a hidden facet clears during an update', async () => {
     element.facetHidden = true;
-    element.error = new Error('invalid');
+    element.invalid = true;
     await element.updateComplete;
 
-    element.error = undefined;
+    element.invalid = false;
     await element.updateComplete;
 
+    expect(element.error).toBeUndefined();
     expect(element.matches(':state(hidden)')).toBe(true);
   });
 });

@@ -117,7 +117,7 @@ If a test waits for the error box of one of these components, initialize the int
 
 #### Invalid component properties <!-- KIT-6802 -->
 
-An invalid property value now sets the component's `error` and shows the error box, on every Atomic component. These components used to log a `Prop validation failed` warning and keep rendering:
+An invalid property value now sets the component's `error` and shows the error box, on every Atomic component. For a property that only Atomic checks, such as `heading-level`, these components used to log a `Prop validation failed` warning and keep rendering:
 
 - `atomic-automatic-facet-generator`
 - `atomic-category-facet`
@@ -140,7 +140,7 @@ An invalid property value now sets the component's `error` and shows the error b
 - `atomic-result-list`
 - `atomic-result-rating`
 - `atomic-smart-snippet-suggestions`
-- `atomic-sort-expression`, whose error box shows inside `atomic-sort-dropdown
+- `atomic-sort-expression`, whose error box shows inside `atomic-sort-dropdown`
 - `atomic-timeframe`, whose error the parent timeframe facet shows
 - `atomic-timeframe-facet`
 
@@ -148,14 +148,14 @@ An invalid property value now sets the component's `error` and shows the error b
 
 ```html
 <!-- Logs a warning and renders the facet. -->
-<atomic-category-facet field="geographicalhierarchy" number-of-values="0"></atomic-category-facet>
+<atomic-category-facet field="geographicalhierarchy" heading-level="7"></atomic-category-facet>
 ```
 
 **Atomic Version 4**
 
 ```html
 <!-- An invalid value shows the error box, so set a valid one. -->
-<atomic-category-facet field="geographicalhierarchy" number-of-values="8"></atomic-category-facet>
+<atomic-category-facet field="geographicalhierarchy" heading-level="3"></atomic-category-facet>
 ```
 
 Before you upgrade, fix each `Prop validation failed` warning that v3 logs: the warning names the component and the property.

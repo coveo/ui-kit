@@ -7,7 +7,17 @@ import {HiddenStateController} from './hidden-state-controller';
 @customElement('test-hidden-state')
 class TestElement extends LitElement {
   @state() public error?: Error;
+  @state() public invalid = false;
   hiddenState = new HiddenStateController(this);
+
+  constructor() {
+    super();
+    this.addController({
+      hostUpdate: () => {
+        this.error = this.invalid ? new Error('invalid') : undefined;
+      },
+    });
+  }
 
   render() {
     return html`<div>content</div>`;
@@ -36,21 +46,23 @@ describe('HiddenStateController', () => {
     expect(element.matches(':state(empty)')).toBe(true);
   });
 
-  it('should not have the empty state while the host has an error', async () => {
-    element.error = new Error('invalid');
+  it('should remove the empty state when an error is set during the update of an empty host', async () => {
+    element.invalid = true;
     await element.updateComplete;
 
+    expect(element.error).toBeDefined();
     expect(element.matches(':state(empty)')).toBe(false);
     expect(element.hiddenState.isEmpty).toBe(true);
   });
 
-  it('should have the empty state again once the error of an empty host clears', async () => {
-    element.error = new Error('invalid');
+  it('should add the empty state again when the error of an empty host clears during an update', async () => {
+    element.invalid = true;
     await element.updateComplete;
 
-    element.error = undefined;
+    element.invalid = false;
     await element.updateComplete;
 
+    expect(element.error).toBeUndefined();
     expect(element.matches(':state(empty)')).toBe(true);
   });
 
