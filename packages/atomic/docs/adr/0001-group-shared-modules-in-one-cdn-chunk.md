@@ -132,6 +132,8 @@ Chosen option: C with N = 10.
 
 The `shared` cache group in `rsbuild.cdn.mjs` implements the decision. It sits next to the `dayjsLocales` group from #8681.
 
+Since [ADR 0003](./0003-share-one-runtime-across-the-cdn-entries.md), every entry imports one shared `runtime.js`. With one runtime, the helpers of `index.esm.js` share modules with the components, so `index.esm.js` also imports this chunk at startup.
+
 The build was verified as follows:
 
 - Every chunk is a plain map of module factories, so loading one runs nothing. The exceptions are five wrappers that import Headless and Bueno, which are unchanged.
@@ -143,5 +145,5 @@ The build was verified as follows:
 
 Revisit after adding many components or upgrading rsbuild or rspack:
 
-- Check that `index.esm.js` still imports only its two small chunks.
+- Check what `index.esm.js` imports at startup: `runtime.js`, this chunk and its own small chunks since ADR 0003.
 - Measure N = 10 against its neighbors again.
