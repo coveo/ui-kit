@@ -1,6 +1,6 @@
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
@@ -8,6 +8,9 @@ import {
   logDidYouMeanAutomatic,
   logDidYouMeanClick,
 } from './did-you-mean-insight-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockLogDidYouMeanClick = vi.fn();
 const mockLogDidYouMeanAutomatic = vi.fn();
@@ -56,18 +59,14 @@ describe('did you mean insight analytics actions', () => {
   });
 
   it('should log #logDidYouMeanClick with the right payload', async () => {
-    await logDidYouMeanClick()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    await logDidYouMeanClick()()(engine.dispatch, () => engine.state, extra);
 
     expect(mockLogDidYouMeanClick).toHaveBeenCalledTimes(1);
     expect(mockLogDidYouMeanClick.mock.calls[0][0]).toStrictEqual(expectedPayload);
   });
 
   it('should log #logDidYouMeanAutomatic with the right payload', async () => {
-    await logDidYouMeanAutomatic()()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logDidYouMeanAutomatic()()(engine.dispatch, () => engine.state, extra);
 
     expect(mockLogDidYouMeanAutomatic).toHaveBeenCalledTimes(1);
     expect(mockLogDidYouMeanAutomatic.mock.calls[0][0]).toStrictEqual(expectedPayload);

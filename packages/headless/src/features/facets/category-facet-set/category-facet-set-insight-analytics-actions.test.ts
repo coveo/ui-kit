@@ -1,10 +1,13 @@
 import {CoveoInsightClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../../app/store.js';
 import {buildMockCategoryFacetRequest} from '../../../test/mock-category-facet-request.js';
 import {buildMockInsightEngine} from '../../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../../test/mock-insight-state.js';
 import {getConfigurationInitialState} from '../../configuration/configuration-state.js';
 import {logCategoryFacetBreadcrumb} from './category-facet-set-insight-analytics-actions.js';
+import {buildMockRelay} from '../../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockLogBreadcrumbFacet = vi.fn();
 
@@ -52,7 +55,7 @@ describe('category facet set insight analytics actions', () => {
     await logCategoryFacetBreadcrumb({
       categoryFacetId: exampleFacetId,
       categoryFacetPath: examplePath,
-    })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    })()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       caseContext: {

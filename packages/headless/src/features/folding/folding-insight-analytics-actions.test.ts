@@ -1,5 +1,5 @@
 import {CoveoInsightClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine, type MockedInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {buildMockRaw} from '../../test/mock-raw.js';
@@ -11,6 +11,9 @@ import {
   logShowMoreFoldedResults,
 } from './folding-insight-analytics-actions.js';
 import {getFoldingInitialState} from './folding-state.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockLogShowMoreFoldedResults = vi.fn();
 const mockLogShowLessFoldedResults = vi.fn();
@@ -109,11 +112,7 @@ describe('folding insight analytics actions', () => {
   });
 
   it('should log #logShowMoreFoldedResults with the result payload', async () => {
-    await logShowMoreFoldedResults(exampleResult)()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logShowMoreFoldedResults(exampleResult)()(engine.dispatch, () => engine.state, extra);
 
     const mockToUse = mockLogShowMoreFoldedResults;
     expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -123,11 +122,7 @@ describe('folding insight analytics actions', () => {
   });
 
   it('should log #logShowLessFoldedResults', async () => {
-    await logShowLessFoldedResults()()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logShowLessFoldedResults()()(engine.dispatch, () => engine.state, extra);
 
     const mockToUse = mockLogShowLessFoldedResults;
     expect(mockToUse).toHaveBeenCalledTimes(1);

@@ -1,9 +1,12 @@
 import {CoveoInsightClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
 import {logInsightStaticFilterDeselect} from './static-filter-set-insight-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockOriginalStaticFilterDeselect = vi.fn();
 
@@ -40,7 +43,7 @@ describe('static filter set actions', () => {
     await logInsightStaticFilterDeselect({
       staticFilterId: examplestaticFilterId,
       staticFilterValue: examplestaticFilterValue,
-    })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    })()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       caseContext: {

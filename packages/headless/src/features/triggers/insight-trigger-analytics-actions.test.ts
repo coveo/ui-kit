@@ -1,10 +1,13 @@
 import {CoveoInsightClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine, type MockedInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
 import {logNotifyTrigger} from './insight-trigger-analytics-actions.js';
 import {getTriggerInitialState} from './triggers-state.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockLogTriggerNotify = vi.fn();
 
@@ -55,7 +58,7 @@ describe('the analytics related to the triggers feature in the insight use case'
   });
 
   it('should log #logNotifyTrigger when there are notifications', async () => {
-    await logNotifyTrigger()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    await logNotifyTrigger()()(engine.dispatch, () => engine.state, extra);
 
     const mockToUse = mockLogTriggerNotify;
     expect(mockToUse).toHaveBeenCalledTimes(1);

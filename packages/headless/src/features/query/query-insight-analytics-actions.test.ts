@@ -1,9 +1,12 @@
 import {CoveoInsightClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
 import {logSearchboxSubmit} from './query-insight-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockLogSearchboxSubmit = vi.fn();
 
@@ -36,7 +39,7 @@ describe('query insight analytics actions', () => {
       })
     );
 
-    await logSearchboxSubmit()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    await logSearchboxSubmit()()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       caseContext: {
