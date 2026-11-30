@@ -17,6 +17,8 @@ import {fetchIcon} from './fetch-icon';
  * The `atomic-icon` component displays an SVG icon with a 1:1 aspect ratio.
  *
  * This component can display an icon from those available in the Atomic package, from a specific location, or as an inline SVG element.
+ *
+ * @slot default - An `<svg>` element to display. It replaces the `icon` value.
  */
 @customElement('atomic-icon')
 @bindings()
@@ -49,7 +51,10 @@ export class AtomicIcon
   /**
    * The SVG icon to display.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * When the component has a child `<svg>` element, that element is displayed instead of this value.
+   *
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
+   * - Use a `data:` URL, to display an icon encoded in the URL.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
    * - Use a stringified SVG to display it directly.
    */
@@ -58,6 +63,7 @@ export class AtomicIcon
   /**
    * The SVG icon to display when `icon` is not set, in the same formats as `icon`.
    * Atomic templates use it for their own icons so that the value is not reflected to an attribute.
+   * A child `<svg>` element is displayed instead of this value, as it is for `icon`.
    *
    * @internal
    */
