@@ -7,6 +7,7 @@ import type {Bindings} from '@/src/components/search/atomic-search-interface/ato
 import {bindings} from '@/src/decorators/bindings';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import CloseIcon from '../../../images/close.svg';
 import SearchIcon from '../../../images/search.svg';
 import '@/src/components/common/atomic-icon/atomic-icon';
@@ -22,6 +23,9 @@ const numberOrPixelValuePattern = new RegExp(/^(?=.*(?:\d+|px)$).*$/);
  * @part ipx-close-icon - The close icon.
  * @part ipx-open-icon - The open icon.
  * @part container - The container div.
+ *
+ * @slot close-icon - An `<svg>` element to display as the close icon. It replaces the `closeIcon` value.
+ * @slot open-icon - An `<svg>` element to display as the open icon. It replaces the `openIcon` value.
  *
  * @cssprop --atomic-ipx-button-height - The height of the IPX button.
  */
@@ -62,11 +66,23 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
 
   /**
    * The close icon of the button.
+   *
+   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="close-icon">` child element instead.
+   *
+   * When the component has a `<svg slot="close-icon">` child element, that element is displayed instead of this value.
    */
   @property({type: String, reflect: true, useDefault: true}) public closeIcon = CloseIcon;
 
   /**
    * The open icon of the button.
+   *
+   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="open-icon">` child element instead.
+   *
+   * When the component has a `<svg slot="open-icon">` child element, that element is displayed instead of this value.
    */
   @property({type: String, reflect: true, useDefault: true}) public openIcon = SearchIcon;
 
@@ -80,6 +96,26 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
   @state() public error!: Error;
 
   private recommendationsLoaded = false;
+
+  constructor() {
+    super();
+
+    new IconSlotController(this, {
+      attribute: 'closeicon',
+      slot: 'close-icon',
+      defaultValue: CloseIcon,
+      getValue: () => this.closeIcon,
+      getLogger: () => this.bindings?.engine?.logger,
+    });
+
+    new IconSlotController(this, {
+      attribute: 'openicon',
+      slot: 'open-icon',
+      defaultValue: SearchIcon,
+      getValue: () => this.openIcon,
+      getLogger: () => this.bindings?.engine?.logger,
+    });
+  }
 
   public initialize() {}
 
@@ -113,13 +149,11 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
       },
     })(html`
       <span part="button-icon">
-        <atomic-icon
-          part="ipx-close-icon"
-          .internalIcon=${this.getIcon(this.closeIcon)}
+        <atomic-icon part="ipx-close-icon" .internalIcon=${this.getIcon(this.closeIcon)}
+          ><slot name="close-icon"></slot
         ></atomic-icon>
-        <atomic-icon
-          part="ipx-open-icon"
-          .internalIcon=${this.getIcon(this.openIcon)}
+        <atomic-icon part="ipx-open-icon" .internalIcon=${this.getIcon(this.openIcon)}
+          ><slot name="open-icon"></slot
         ></atomic-icon>
       </span>
       ${when(this.label, () => html`<span part="button-text">${this.label}</span>`)}
