@@ -79,6 +79,9 @@ const rsbuild = await rsbuildApi.createRsbuild({
         config.optimization ??= {};
         config.optimization.sideEffects = true;
         config.optimization.avoidEntryIife = true;
+        // One runtime for every entry, so a page that loads several entries runs each module once.
+        // Why: docs/adr/0003-share-one-runtime-across-the-cdn-entries.md
+        config.optimization.runtimeChunk = 'single';
 
         config.module ??= {};
         config.module.parser ??= {};
