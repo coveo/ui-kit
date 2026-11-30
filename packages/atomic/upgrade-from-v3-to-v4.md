@@ -49,3 +49,9 @@ Modified behaviors will be listed here.
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `resultContext`  | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
 | `productContext` | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+
+### Other components
+
+| Removed             | Replacement                                                                                        |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `atomic-focus-trap` | The native `<dialog>` element opened with `showModal()` <!-- decided 2026-11-25, not yet built --> |
