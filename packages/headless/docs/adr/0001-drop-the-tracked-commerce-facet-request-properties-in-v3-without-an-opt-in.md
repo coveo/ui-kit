@@ -38,6 +38,61 @@ Does Headless v3 need a flag to move to the simplified request, and what should 
 - Warnings reach only the customers who must act.
 - No public option to add in v3 and remove in v4.
 
+## Decision Outcome
+
+Option E (see Considered Options, at the end). Headless v3 offers no opt-in or opt-out:
+
+1. One v3 patch stops sending `isFieldExpanded` and hierarchical `retrieveCount` (Headless never sends `values[].retrieveCount`), and moves the count the API uses today to `numberOfValues`:
+   - `restoreCategoryFacets` (shared link) sends `numberOfValues: 8` instead of `retrieveCount: 8`.
+   - `selectCategoryFacetSearchResult` sends `numberOfValues: retrieveCount ?? initialNumberOfValues`. Three callers dispatch it: the facet search pick, category field suggestions and category filter suggestions. Filter suggestions clear every facet first, which leaves only the kept `retrieveCount`.
+2. Facet value search keeps sending `facetId` next to `field` until [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) is live everywhere. A v3 patch then sends `field` alone.
+3. v3 warns, once per engine and property, when a `preprocessRequest` hook adds or changes `isFieldExpanded`, hierarchical `retrieveCount` or `values[].retrieveCount`, which Command counts by presence, or leaves a facet value search with `facetId` but no `field`, which fails in June 2027. A dropped property found after the hook can only come from the hook. The other properties change no result and Command doesn't count them, so they never warn (the table's last column). The upgrade guide gets a row for the v4 removal.
+4. The December notice names the v3 release that ships items 1 and 3.
+5. Headless v4 ([KIT-6347](https://coveord.atlassian.net/browse/KIT-6347)) stops sending the never-read properties and those outside the request contract, keeps numerical `values[].endInclusive`, and removes the members v3 deprecated.
+
+### Rationale
+
+**Why not the opt-in.** A flag would switch nothing a customer sees: the properties it drops change no result. Off by default, nearly no store would turn it on, so nearly every store would stay on Command's list, and the option would still need documenting, testing in two request shapes, then removing in v4, itself a breaking change. Customers can try the v4 request with the v4 prerelease, planned for mid-January 2027.
+
+**Why drop in v3.** Command counts by presence. Keeping the request (option C) would ask Command to count by value instead, with tracking it hasn't built. Dropping the two tracked properties keeps every result the same, and nothing else in ui-kit reads them. Dropping the never-read properties too would not change the count and would widen the v3 change, so they wait for v4.
+
+**Why not the others.** Option B makes the same change plus an option to remove in v4. Option D drops the signed plan and leaves four months for a major upgrade.
+
+## Consequences
+
+- **Positive:** Upgrading to the latest v3 is enough for the request changes, and Command can count by presence. No result changes, and no option waits for removal in v4.
+- **Negative:** Customer code that reads `isFieldExpanded` or `retrieveCount` from the outgoing request, in a `preprocessRequest` hook or a proxy, sees them disappear in a v3 patch. The risk is low: `numberOfValues` carries the same count, `isFieldExpanded` is UI state the API only echoes, and the changeset says so. A proxy that rewrites the request gets no warning; the notice and the upgrade guide cover it. With a hook set, Headless checks each commerce request's facets after the hook. From June 2027, v3 releases without item 1 show fewer categories on a shared link and after a pick, and releases without [#9032](https://github.com/coveo/ui-kit/pull/9032) lose facet value search.
+- **Neutral:** Once the RFC's Headless approver agrees, criteria 2 and 3 of [KIT-6346](https://coveord.atlassian.net/browse/KIT-6346) and criterion 1 of [KIT-6347](https://coveord.atlassian.net/browse/KIT-6347) get reworded to match. Only the request changes: the engine state keeps the legacy properties until v4.
+
+## Implementation and Follow-up
+
+| Request property                                                                                                                                                                                                                                                                 | Commerce API today                                                                           | From June 2027                                                                                 | Headless v3                                                                                                                                                                | Headless v4 | v3 hook warning         |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------- |
+| `isFieldExpanded`                                                                                                                                                                                                                                                                | Copied back to the response, no other effect                                                 | Removed ([CCRE-4366](https://coveord.atlassian.net/browse/CCRE-4366))                          | Not sent                                                                                                                                                                   | Not sent    | Yes                     |
+| Hierarchical `retrieveCount` and `values[].retrieveCount`                                                                                                                                                                                                                        | Set the count under a selected category, ahead of `numberOfValues`                           | Ignored, `numberOfValues` counts ([CCRE-4366](https://coveord.atlassian.net/browse/CCRE-4366)) | Not sent, `numberOfValues` carries the count                                                                                                                               | Not sent    | Yes                     |
+| `facetId` on facet value search                                                                                                                                                                                                                                                  | Required until `field` is live ([CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358)) | Removed, `field` required ([CCRE-4368](https://coveord.atlassian.net/browse/CCRE-4368))        | Sent with `field` ([#9032](https://github.com/coveo/ui-kit/pull/9032)) until [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) is live everywhere, then not sent | Same as v3  | When `field` is missing |
+| Never-read properties ([CCRE-4360](https://coveord.atlassian.net/browse/CCRE-4360)), such as `facetId` on search and listing, `displayName`, `preventAutoSelect`, numerical `numberOfValues`, `interval`, `domain` and `freezeCurrentValues`, hierarchical `delimitingCharacter` | Ignored                                                                                      | Ignored                                                                                        | Sent                                                                                                                                                                       | Not sent    | No                      |
+| Outside the request contract: `initialNumberOfValues` (`1` on a manual numeric range), hierarchical `freezeCurrentValues`, and `isAutoSelected`, `isSuggested` and `moreValuesAvailable` on values restored from a shared link                                                   | Ignored                                                                                      | Ignored                                                                                        | Sent                                                                                                                                                                       | Not sent    | No                      |
+| Numerical `values[].endInclusive`                                                                                                                                                                                                                                                | Read                                                                                         | Kept ([CCRE-4371](https://coveord.atlassian.net/browse/CCRE-4371))                             | Sent                                                                                                                                                                       | Sent        | No                      |
+| `field`, `type`, `values`, regular and hierarchical `numberOfValues`, regular `freezeCurrentValues`                                                                                                                                                                              | Read                                                                                         | Read                                                                                           | Sent                                                                                                                                                                       | Sent        | No                      |
+
+Planned PRs, after acceptance:
+
+1. `v3`, patch: stop sending `isFieldExpanded` and `retrieveCount`, with the count fixes of item 1, tested through the shared link and the three callers of the pick. The changeset says what changes for code that reads the request.
+2. `v3`, minor: the hook warning and the upgrade guide row. PRs 1 and 2 ship before the notice.
+3. `v3`, patch, once [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) is live everywhere: facet value search sends `field` alone.
+4. `main`: v4 stops sending the never-read properties and those outside the request contract.
+5. `main`: v4 removes the members that [#9015](https://github.com/coveo/ui-kit/pull/9015) and [#9035](https://github.com/coveo/ui-kit/pull/9035) deprecated.
+6. `main`: Atomic v4 removes `atomic-commerce-timeframe-facet` ([KIT-6654](https://coveord.atlassian.net/browse/KIT-6654)).
+
+Asks to Command, after acceptance:
+
+- [CCRE-4362](https://coveord.atlassian.net/browse/CCRE-4362): counting by presence works for `isFieldExpanded` and `retrieveCount`. Don't count a facet value search that also sends `field`, or ship [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) before tracking starts.
+- [CCRE-4364](https://coveord.atlassian.net/browse/CCRE-4364): name the v3 release with PRs 1 and 2 in the notice.
+- [CCRE-4361](https://coveord.atlassian.net/browse/CCRE-4361): confirm that until June 2027 the API keeps counting categories with `numberOfValues` when `retrieveCount` is absent, and only echoes `isFieldExpanded`.
+
+Revisit this decision if the API rejects or starts acting on a property it ignores today, if it stops counting categories with `numberOfValues` when `retrieveCount` is absent, or if customer code turns out to read the dropped properties.
+
 ## Considered Options
 
 ### Option A: Opt-in flag, off by default
@@ -64,60 +119,8 @@ Does Headless v3 need a flag to move to the simplified request, and what should 
 - **Pros:** No change to the v3 request.
 - **Cons:** Departs from the signed plan. With v4 GA planned for 2027-01-29, every Headless commerce store gets about four months for a major upgrade, and Command's count lists every v3 store.
 
-### Option E: Drop only what Command tracks, with the count fixes
+### Option E (selected): Drop only what Command tracks, with the count fixes
 
-- **Summary:** v3 stops sending `isFieldExpanded` and `retrieveCount`, puts the count in `numberOfValues` on the two paths above, and warns on hooks that write a deprecated property. The never-read properties wait for v4.
+- **Summary:** v3 stops sending `isFieldExpanded` and `retrieveCount`, puts the count in `numberOfValues` where it was missing, and warns on hooks that write a property Command counts. The never-read properties wait for v4.
 - **Pros:** Upgrading is enough, and Command's planned count works as designed. Results stay identical. The smallest change that takes Headless off the list.
 - **Cons:** Code that reads `isFieldExpanded` or `retrieveCount` from the outgoing request sees them disappear in a v3 patch.
-
-## Decision Outcome
-
-Option E. Headless v3 offers no opt-in or opt-out:
-
-1. One v3 patch stops sending `isFieldExpanded` and hierarchical `retrieveCount` (Headless never sends `values[].retrieveCount`), and moves the count to `numberOfValues`. `restoreCategoryFacets` (shared link) sends `numberOfValues: 8` instead of `retrieveCount: 8`, and `selectCategoryFacetSearchResult` (facet search pick) sends the count it kept in `retrieveCount` as `numberOfValues`.
-2. Facet value search keeps sending `facetId` next to `field` until [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) is live everywhere. A v3 patch then sends `field` alone.
-3. v3 warns, once per engine and property, when a `preprocessRequest` hook adds or changes a facet request property that the RFC deprecates (the table's first four rows). A dropped property found after the hook can only come from the hook. Removing one never warns. The upgrade guide gets a row for the v4 removal.
-4. The December notice names the v3 release that ships items 1 and 3.
-5. Headless v4 ([KIT-6347](https://coveord.atlassian.net/browse/KIT-6347)) stops sending the never-read properties, keeps numerical `values[].endInclusive`, and removes the members v3 deprecated.
-
-### Rationale
-
-**Why not the opt-in.** A flag would switch nothing a customer sees: the properties it drops change no result. Off by default, nearly no store would turn it on, so nearly every store would stay on Command's list, and the option would still need documenting, testing in two request shapes, then removing in v4, itself a breaking change. Customers can try the v4 request with the v4 prerelease, planned for mid-January 2027.
-
-**Why drop in v3.** Command counts by presence. Keeping the request (option C) would ask Command to count by value instead, with tracking it hasn't built. Dropping the two tracked properties keeps every result the same, and nothing else in ui-kit reads them. Dropping the never-read properties too would not change the count and would widen the v3 change, so they wait for v4.
-
-**Why not the others.** Option B makes the same change plus an option to remove in v4. Option D drops the signed plan and leaves four months for a major upgrade.
-
-## Consequences
-
-- **Positive:** Upgrading to the latest v3 is enough for the request changes, and Command can count by presence. No result changes, and no option waits for removal in v4.
-- **Negative:** The RFC's Headless approver must agree to drop the opt-in, which changes criteria 2 and 3 of [KIT-6346](https://coveord.atlassian.net/browse/KIT-6346) and criterion 1 of [KIT-6347](https://coveord.atlassian.net/browse/KIT-6347). Customer code that reads `isFieldExpanded` or `retrieveCount` from the outgoing request, in a `preprocessRequest` hook or a proxy, sees them disappear in a v3 patch. The risk is low: `numberOfValues` carries the same count, `isFieldExpanded` is UI state the API only echoes, and the changeset says so. A proxy that rewrites the request gets no warning; the notice and the upgrade guide cover it. With a hook set, Headless checks each commerce request's facets after the hook. From June 2027, v3 releases without item 1 show fewer categories on a shared link and after a facet search pick, and releases without [#9032](https://github.com/coveo/ui-kit/pull/9032) lose facet value search.
-- **Neutral:** Only the request changes: the engine state keeps the legacy properties until v4.
-
-## Implementation and Follow-up
-
-| Request property                                                                                                                                                                                                                                                                 | Commerce API today                                                                           | From June 2027                                                                                 | Headless v3                                                                                                                                                                | Headless v4 |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `isFieldExpanded`                                                                                                                                                                                                                                                                | Copied back to the response, no other effect                                                 | Removed ([CCRE-4366](https://coveord.atlassian.net/browse/CCRE-4366))                          | Not sent                                                                                                                                                                   | Not sent    |
-| Hierarchical `retrieveCount` and `values[].retrieveCount`                                                                                                                                                                                                                        | Set the count under a selected category, ahead of `numberOfValues`                           | Ignored, `numberOfValues` counts ([CCRE-4366](https://coveord.atlassian.net/browse/CCRE-4366)) | Not sent, `numberOfValues` carries the count                                                                                                                               | Not sent    |
-| `facetId` on facet value search                                                                                                                                                                                                                                                  | Required until `field` is live ([CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358)) | Removed, `field` required ([CCRE-4368](https://coveord.atlassian.net/browse/CCRE-4368))        | Sent with `field` ([#9032](https://github.com/coveo/ui-kit/pull/9032)) until [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) is live everywhere, then not sent | Same as v3  |
-| Never-read properties ([CCRE-4360](https://coveord.atlassian.net/browse/CCRE-4360)), such as `facetId` on search and listing, `displayName`, `preventAutoSelect`, numerical `numberOfValues`, `interval`, `domain` and `freezeCurrentValues`, hierarchical `delimitingCharacter` | Ignored                                                                                      | Ignored                                                                                        | Sent                                                                                                                                                                       | Not sent    |
-| Numerical `values[].endInclusive`                                                                                                                                                                                                                                                | Read                                                                                         | Kept ([CCRE-4371](https://coveord.atlassian.net/browse/CCRE-4371))                             | Sent                                                                                                                                                                       | Sent        |
-| `field`, `type`, `values`, regular and hierarchical `numberOfValues`, regular `freezeCurrentValues`                                                                                                                                                                              | Read                                                                                         | Read                                                                                           | Sent, never warns                                                                                                                                                          | Sent        |
-
-Planned PRs, after acceptance:
-
-1. `v3`, patch: stop sending `isFieldExpanded` and `retrieveCount`, with the two count fixes. The changeset says what changes for code that reads the request.
-2. `v3`, minor: the hook warning and the upgrade guide row. PRs 1 and 2 ship before the notice.
-3. `v3`, patch, once [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) is live everywhere: facet value search sends `field` alone.
-4. `main`: v4 stops sending the never-read properties.
-5. `main`: v4 removes the members that [#9015](https://github.com/coveo/ui-kit/pull/9015) and [#9035](https://github.com/coveo/ui-kit/pull/9035) deprecated.
-6. `main`: Atomic v4 removes `atomic-commerce-timeframe-facet` ([KIT-6654](https://coveord.atlassian.net/browse/KIT-6654)).
-
-Asks to Command, after acceptance:
-
-- [CCRE-4362](https://coveord.atlassian.net/browse/CCRE-4362): counting by presence works for `isFieldExpanded` and `retrieveCount`. Don't count a facet value search that also sends `field`, or ship [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) before tracking starts.
-- [CCRE-4364](https://coveord.atlassian.net/browse/CCRE-4364): name the v3 release with PRs 1 and 2 in the notice.
-- [CCRE-4361](https://coveord.atlassian.net/browse/CCRE-4361): confirm that until June 2027 the API keeps counting categories with `numberOfValues` when `retrieveCount` is absent, and only echoes `isFieldExpanded`.
-
-Revisit this decision if the API rejects or starts acting on a property it ignores today, if it stops counting categories with `numberOfValues` when `retrieveCount` is absent, or if customer code turns out to read the dropped properties.
