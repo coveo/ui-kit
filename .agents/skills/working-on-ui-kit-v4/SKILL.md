@@ -49,7 +49,7 @@ Then start the branch from the base branch of the track: `git fetch origin`, the
 - **v3 track:** add `@deprecated` with "Use `<replacement>` instead" on every member, where the replacement exists on v3. Keep the old behaviour intact. Also emit a runtime warning through the existing helpers: `warnDeprecatedOnce` in Headless (`src/utils/deprecation.ts`), and `warnDeprecatedOnce` or `DeprecatedPropertyWarnings` in Atomic (`src/utils/deprecation-utils.ts`). They log through the engine logger once per engine (once per engine definition for SSR), not once per call, component or process.
 - **v4 track:** delete the member, its tests, its stories, its docs and its sample usage in the same PR. Do not leave a shim unless the story asks for one.
 - **Inferred public types:** when a change touches generics that customers rely on for IntelliSense (engine definitions, hooks, static and hydrated state), add `expectTypeOf` assertions in a `*.test-d.ts` file next to the code so the inference cannot regress silently. Vitest runs these files only when the package's Vitest config has a `typecheck` block, as `packages/thermidor/vitest.config.js` does; add one when the package lacks it.
-- **Samples:** `samples/**` folders without a suffix are the v3 reference and the "before" of the guide; never port them to the new API. A v4 sample lives in a `<sample>-v4` folder until GA, when it replaces the original. Keep samples minimal: the integration point only.
+- **Samples:** on `main`, an Atomic or Headless sample moves off a removed API in place, at the latest in the PR that removes it; the `v3` branch keeps its v3 version as the "before" of the guide. An SSR sample gets a `<sample>-v4` twin on the new SSR API instead, and the twin replaces the original in the PR that removes the legacy SSR API. Keep samples minimal: the integration point only.
 - **Docs in code:** update the module docs of the entry points you touch so the first example a customer reads matches the API.
 
 ## Step 3: Write the changeset
@@ -108,4 +108,4 @@ A no-release story that changes no file, such as most spikes, goes straight to S
 - Do not remove or rename a member in a PR to `v3`.
 - Do not bump `major` on the v3 or experimental tracks.
 - Do not reorganize folders or files in a v4 story unless the story is about that; a removal PR stays a removal.
-- Do not edit the v3 samples to the new API.
+- Do not port a sample on the `v3` branch to the new API, or an SSR sample in place on `main`: SSR samples get a `-v4` twin.
