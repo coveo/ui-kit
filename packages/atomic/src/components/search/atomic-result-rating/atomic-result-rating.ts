@@ -66,7 +66,7 @@ export class AtomicResultRating extends LitElement implements InitializableCompo
    * - `--atomic-rating-icon-active-color`
    * - `--atomic-rating-icon-inactive-color`
    */
-  @property({reflect: true}) public icon = Star;
+  @property({reflect: true, useDefault: true}) public icon = Star;
 
   @state() public bindings!: Bindings;
   @state() public error!: Error;

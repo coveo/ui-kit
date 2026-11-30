@@ -80,7 +80,7 @@ export class AtomicResultIcon extends LitElement implements InitializableCompone
     const backgroundColor = bgIcons[snakeToCamel(icon) as keyof typeof bgIcons] || 'transparent';
     return html`
       <atomic-icon
-        icon=${`assets://${icon}`}
+        .internalIcon=${`assets://${icon}`}
         class=${icon}
         title=${icon}
         style="background-color: ${backgroundColor}"

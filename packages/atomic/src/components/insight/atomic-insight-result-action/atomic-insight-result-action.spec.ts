@@ -8,6 +8,7 @@ import {
   buildMockInsightFoldedResult,
   renderInAtomicInsightResult,
 } from '@/vitest-utils/testing-helpers/fixtures/atomic/insight/atomic-insight-result-fixture';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {buildFakeInsightEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/engine';
 import {mockConsole} from '@/vitest-utils/testing-helpers/testing-utils/mock-console';
 import {
@@ -114,7 +115,7 @@ describe('atomic-insight-result-action', () => {
     });
     const iconElement = element.querySelector('atomic-icon');
 
-    expect(iconElement?.getAttribute('icon')).toBe(customIcon);
+    expect((iconElement as AtomicIcon | null | undefined)?.internalIcon).toBe(customIcon);
   });
 
   describe('when clicking the action button', () => {

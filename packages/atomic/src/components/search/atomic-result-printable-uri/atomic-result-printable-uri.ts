@@ -155,7 +155,7 @@ export class AtomicResultPrintableUri
     return html`
       <atomic-icon
         class="result-printable-uri-separator"
-        .icon=${Arrow}
+        .internalIcon=${Arrow}
         role="separator"
       ></atomic-icon>
     `;

@@ -186,7 +186,7 @@ describe('atomic-product-rating', () => {
       const icons = locators.getRatingIcons(element);
 
       icons?.forEach((icon) => {
-        expect(icon).toHaveAttribute('icon', customIcon);
+        expect(icon).toHaveProperty('internalIcon', customIcon);
       });
     });
   });

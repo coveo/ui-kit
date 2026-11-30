@@ -372,6 +372,41 @@ describe('atomic-rating-facet', () => {
     });
   });
 
+  describe('icon attributes', () => {
+    const getElementsWithSvgInAttributes = (root: Element) => {
+      const elements = [root, ...(root.shadowRoot?.querySelectorAll('*') ?? [])];
+      return elements.filter((el) =>
+        el.getAttributeNames().some((name) => el.getAttribute(name)?.includes('<svg'))
+      );
+    };
+
+    it('should not write any SVG to an attribute when rendered with the default icon', async () => {
+      const {element} = await renderRatingFacet();
+      await element.updateComplete;
+
+      expect(
+        element.shadowRoot?.querySelectorAll('[part~="value-rating-icon"]').length
+      ).toBeGreaterThan(0);
+      expect(getElementsWithSvgInAttributes(element)).toEqual([]);
+    });
+
+    it('should not set the icon attribute on the host when the icon is not set', async () => {
+      const {element} = await renderRatingFacet();
+
+      expect(element).not.toHaveAttribute('icon');
+    });
+
+    it('should reflect a custom icon set as a property to the host attribute', async () => {
+      const customIcon = '<svg>custom</svg>';
+      const {element} = await renderRatingFacet();
+
+      element.icon = customIcon;
+      await element.updateComplete;
+
+      expect(element).toHaveAttribute('icon', customIcon);
+    });
+  });
+
   describe('interaction', () => {
     it('should call toggleSelect when clicking checkbox value', async () => {
       mockedNumericFacet = buildFakeNumericFacet({

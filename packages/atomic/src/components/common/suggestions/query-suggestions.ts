@@ -50,7 +50,7 @@ export const renderQuerySuggestion = ({
         shouldShowIcon
           ? html`<atomic-icon
               part="query-suggestion-icon"
-              icon=${icon}
+              .internalIcon=${icon}
               class="mr-2 h-4 w-4 shrink-0"
             ></atomic-icon>`
           : nothing

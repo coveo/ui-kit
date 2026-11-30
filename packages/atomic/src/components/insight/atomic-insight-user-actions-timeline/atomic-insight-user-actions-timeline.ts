@@ -176,7 +176,7 @@ export class AtomicInsightUserActionsTimeline
           <atomic-icon
             part="toggle-following-sessions-icon"
             class=${iconClasses}
-            .icon=${icon}
+            .internalIcon=${icon}
           ></atomic-icon>
           <span class="truncate">${label}</span>
         `)}
@@ -206,7 +206,7 @@ export class AtomicInsightUserActionsTimeline
           <atomic-icon
             part="toggle-preceding-sessions-icon"
             class=${iconClasses}
-            .icon=${icon}
+            .internalIcon=${icon}
           ></atomic-icon>
           <span class="truncate">${label}</span>
         `)}

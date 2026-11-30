@@ -75,7 +75,7 @@ describe('atomic-result-icon', () => {
       const icon = getAtomicIcon();
 
       expect(icon).toBeDefined();
-      expect(icon?.getAttribute('icon')).toBe('assets://pdf');
+      expect((icon as AtomicIcon | null | undefined)?.internalIcon).toBe('assets://pdf');
       expect(icon?.getAttribute('title')).toBe('pdf');
     });
 
@@ -106,7 +106,7 @@ describe('atomic-result-icon', () => {
       const icon = getAtomicIcon();
 
       expect(icon).toBeDefined();
-      expect(icon?.getAttribute('icon')).toBe('assets://account');
+      expect((icon as AtomicIcon | null | undefined)?.internalIcon).toBe('assets://account');
       expect(icon?.getAttribute('title')).toBe('account');
     });
 
@@ -132,7 +132,7 @@ describe('atomic-result-icon', () => {
       const icon = getAtomicIcon();
 
       expect(icon).toBeDefined();
-      expect(icon?.getAttribute('icon')).toBe('assets://account');
+      expect((icon as AtomicIcon | null | undefined)?.internalIcon).toBe('assets://account');
     });
   });
 
@@ -156,7 +156,7 @@ describe('atomic-result-icon', () => {
       // The icon should still render with the default 'document' icon
       const icon = getAtomicIcon();
       expect(icon).toBeDefined();
-      expect(icon?.getAttribute('icon')).toBe('assets://document');
+      expect((icon as AtomicIcon | null | undefined)?.internalIcon).toBe('assets://document');
       expect(icon?.getAttribute('title')).toBe('document');
     });
   });
@@ -181,7 +181,7 @@ describe('atomic-result-icon', () => {
       // The icon should still render with the default 'document' icon
       const icon = getAtomicIcon();
       expect(icon).toBeDefined();
-      expect(icon?.getAttribute('icon')).toBe('assets://document');
+      expect((icon as AtomicIcon | null | undefined)?.internalIcon).toBe('assets://document');
     });
   });
 

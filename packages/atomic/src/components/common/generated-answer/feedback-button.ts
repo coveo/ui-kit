@@ -55,6 +55,6 @@ export const renderFeedbackButton: FunctionalComponent<FeedbackButtonProps> = ({
     @mousedown=${(e: MouseEvent) => createRipple(e, {color: rippleColor})}
     @click=${props.onClick}
   >
-    <atomic-icon class=${iconClassNames} .icon=${Thumbs} aria-hidden="true"></atomic-icon>
+    <atomic-icon class=${iconClassNames} .internalIcon=${Thumbs} aria-hidden="true"></atomic-icon>
   </button>`;
 };

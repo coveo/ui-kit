@@ -426,7 +426,7 @@ export class AtomicGeneratedAnswerFeedbackModal
   private renderSuccessMessage() {
     return html`
       <div slot="body" class=${multiClassMap({'my-4 flex flex-col items-center gap-4': true})}>
-        <atomic-icon icon=${Success} class=${multiClassMap({'w-48': true})}></atomic-icon>
+        <atomic-icon .internalIcon=${Success} class=${multiClassMap({'w-48': true})}></atomic-icon>
         <p
           class=${multiClassMap({'text-base': true})}
           role="status"

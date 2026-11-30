@@ -60,7 +60,7 @@ describe('#renderShowButton', () => {
     it('should render the arrow-bottom icon', async () => {
       const {icon} = await renderComponent({isCollapsed: true});
 
-      expect(icon).toHaveAttribute('icon', ArrowBottomIcon);
+      expect(icon).toHaveProperty('internalIcon', ArrowBottomIcon);
     });
   });
 
@@ -80,7 +80,7 @@ describe('#renderShowButton', () => {
     it('should render the arrow-top icon', async () => {
       const {icon} = await renderComponent({isCollapsed: false});
 
-      expect(icon).toHaveAttribute('icon', ArrowTopIcon);
+      expect(icon).toHaveProperty('internalIcon', ArrowTopIcon);
     });
   });
 
