@@ -328,6 +328,18 @@ describe('engine', () => {
         expect(warn).not.toHaveBeenCalled();
       });
 
+      it('when analytics are disabled and #capture is true, does not warn', () => {
+        options.configuration.analytics = {enabled: false};
+        const {engine, warn} = initEngineWithProvider({
+          clientId: 'b6ab9151-5886-48b5-b254-a381ed8f8a91',
+          capture: true,
+        });
+
+        void engine.navigatorContext;
+
+        expect(warn).not.toHaveBeenCalled();
+      });
+
       it('when #clientId is set and #capture is true, does not warn', () => {
         const {engine, warn} = initEngineWithProvider({
           clientId: 'b6ab9151-5886-48b5-b254-a381ed8f8a91',

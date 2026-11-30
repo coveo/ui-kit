@@ -293,6 +293,7 @@ export function buildCoreEngine<
     const navigatorContext = getNavigatorContext(relay, navigatorContextProvider);
     if (
       !hasWarnedAboutCaptureWithoutClientId &&
+      engine.state.configuration.analytics.enabled &&
       navigatorContext.capture === true &&
       !navigatorContext.clientId?.trim()
     ) {
