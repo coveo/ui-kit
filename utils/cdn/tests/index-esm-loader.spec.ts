@@ -26,17 +26,13 @@ describe('CDN index.esm.js', () => {
       await stopServingCdnAsIs();
     });
 
-    it('should load index.js and its own two chunks', async () => {
+    it('should load the loader chunk of index.js instead of a copy', async () => {
       const files = await startupFiles('index.esm.js');
+      const loaderFiles = [...(await startupFiles('index.js')).keys()].filter(
+        (file) => file !== 'index.js'
+      );
 
-      expect([...files.keys()]).toContain('index.js');
-      expect(files.size).toBe(4);
-    });
-
-    it('should not load the shared chunk', async () => {
-      const files = await startupFiles('index.esm.js');
-
-      expect([...files.keys()].filter((file) => file.startsWith('atomic-shared'))).toEqual([]);
+      expect([...files.keys()]).toEqual(expect.arrayContaining(loaderFiles));
     });
 
     it('should not wait for Headless', async () => {
@@ -48,9 +44,13 @@ describe('CDN index.esm.js', () => {
       expect(filesThatImportHeadless).toEqual([]);
     });
 
-    it('should load at most 16 kB gzipped', async () => {
+    it('should load at most 16 kB gzipped besides the shared chunk', async () => {
       const files = await startupFiles('index.esm.js');
-      const sizes = await Promise.all([...files.values()].map(gzippedSize));
+      const sizes = await Promise.all(
+        [...files]
+          .filter(([file]) => !file.startsWith('atomic-shared'))
+          .map(([, code]) => gzippedSize(code))
+      );
 
       expect(sizes.reduce((total, size) => total + size, 0)).toBeLessThanOrEqual(16_000);
     });

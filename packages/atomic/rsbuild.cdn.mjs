@@ -18,7 +18,6 @@ const packageMappings = generateExternalPackageMappings(__dirname);
 const sourceDir = join(__dirname, 'src');
 const litRuntime =
   /node_modules[\\/](?:lit|lit-html|lit-element|@lit[\\/](?:reactive-element|context)|tslib)[\\/]/;
-const cdnIndexEsmSource = join(sourceDir, 'cdn-index-esm.ts');
 
 const rsbuild = await rsbuildApi.createRsbuild({
   cwd: __dirname,
@@ -27,7 +26,6 @@ const rsbuild = await rsbuildApi.createRsbuild({
       entry: {
         // ⚠️  Changing these entry names affects CDN pointer files in ui-kit-cd.
         'atomic.esm': './src/cdn.ts',
-        // `index.esm.js` imports `./index.js`: renaming this entry breaks it.
         index: './src/loader.ts',
         'index.esm': './src/cdn-index-esm.ts',
       },
@@ -46,13 +44,8 @@ const rsbuild = await rsbuildApi.createRsbuild({
       cleanDistPath: true,
       sourceMap: {js: 'source-map'},
       externals: [
-        ({request, contextInfo}, callback) => {
+        ({request}, callback) => {
           if (!request) return callback();
-          // `index.esm.js` takes the loader from the CDN's `index.js` instead of bundling a second copy.
-          // Why: docs/adr/0004-export-the-cdn-loader-from-index-esm-js.md
-          if (request === './loader.js' && contextInfo?.issuer === cdnIndexEsmSource) {
-            return callback(null, './index.js');
-          }
           const mapping = packageMappings[request];
           if (mapping?.cdn) {
             return callback(null, mapping.cdn);

@@ -4,8 +4,8 @@ export * from './index.js';
 // On the CDN this helper loads Headless when it is called, so that this file doesn't wait for Headless before it runs.
 // An explicit export takes precedence over the one that `export *` brings in.
 export {bindLogDocumentOpenOnResult} from './cdn-bind-log-document-open-on-result.js';
-// The build leaves this import to the browser and points it at the CDN's `index.js`, the loader bundle next to this
-// file, so that a page gets one loader whichever of the two files it uses.
+// The CDN entries share one runtime (docs/adr/0003-share-one-runtime-across-the-cdn-entries.md), so this is the same
+// loader module that `index.js` exports, and a page gets one loader whichever of the two files it uses.
 export {
   applyPolyfills,
   atomicVersion,
