@@ -274,4 +274,14 @@ describe('atomic-did-you-mean', () => {
       expect(spy).toHaveBeenCalled();
     });
   });
+
+  it('should set an error when #queryCorrectionMode is invalid', async () => {
+    const {element} = await renderDidYouMean();
+
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
+    (element as any).queryCorrectionMode = 'invalid';
+    await element.updateComplete;
+
+    expect(element.error?.message).toContain('queryCorrectionMode');
+  });
 });

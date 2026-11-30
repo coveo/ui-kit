@@ -161,4 +161,13 @@ describe('atomic-insight-user-actions-toggle', () => {
       expect(logOpenUserActionsSpy).toHaveBeenCalled();
     });
   });
+
+  it.each<{prop: 'userId' | 'ticketCreationDateTime'}>([
+    {prop: 'userId'},
+    {prop: 'ticketCreationDateTime'},
+  ])('should set an error when #$prop is empty', async ({prop}) => {
+    const {element} = await renderUserActionsToggle({[prop]: ''});
+
+    expect(element.error?.message).toContain(prop);
+  });
 });

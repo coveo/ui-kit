@@ -219,4 +219,13 @@ describe('atomic-result-rating', () => {
       expect(getComputedStyle(path).stroke).toBe('none');
     });
   });
+
+  it('should set an error when #maxValueInIndex is invalid', async () => {
+    const element = await renderComponent({field: 'snrating'});
+
+    element.maxValueInIndex = 0;
+    await element.updateComplete;
+
+    expect(element.error?.message).toContain('maxValueInIndex');
+  });
 });
