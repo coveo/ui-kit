@@ -104,8 +104,7 @@ export class AtomicInsightUserActionsTimeline
         ticketCreationDateTime: this.ticketCreationDateTime,
         excludedCustomActions: this.excludedCustomActions,
       }),
-      AtomicInsightUserActionsTimeline.propsSchema,
-      false
+      AtomicInsightUserActionsTimeline.propsSchema
     );
   }
 

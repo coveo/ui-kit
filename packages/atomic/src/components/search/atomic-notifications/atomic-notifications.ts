@@ -73,9 +73,7 @@ export class AtomicNotifications
       () => ({
         headingLevel: this.headingLevel,
       }),
-      AtomicNotifications.schema,
-      // TODO V4: KIT-5197 - Remove false
-      false
+      AtomicNotifications.schema
     );
   }
 

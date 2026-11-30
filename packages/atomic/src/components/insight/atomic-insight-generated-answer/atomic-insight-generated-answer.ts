@@ -189,9 +189,7 @@ export class AtomicInsightGeneratedAnswer
     new ValidatePropsController(
       this,
       () => ({maxCollapsedHeight: this.maxCollapsedHeight}),
-      AtomicInsightGeneratedAnswer.propsSchema,
-      // TODO: V4: KIT-5197 - Remove skipValidation flag
-      false
+      AtomicInsightGeneratedAnswer.propsSchema
     );
   }
 

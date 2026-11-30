@@ -544,18 +544,6 @@ describe('atomic-generated-answer', () => {
     expect(mockedGeneratedAnswer.like).toHaveBeenCalled();
   });
 
-  it('should warn when maxCollapsedHeight is out of range', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const {element, container} = await renderGeneratedAnswer({
-      props: {collapsible: true},
-      generatedAnswerState: {isVisible: true, answer: 'Test'},
-    });
-    element.maxCollapsedHeight = 50;
-    await element.updateComplete;
-
-    expect(container).toBeInTheDocument();
-  });
-
   it('should call dislike when dislike button is clicked', async () => {
     const {dislikeButton} = await renderGeneratedAnswer({
       generatedAnswerState: {
@@ -1512,39 +1500,18 @@ describe('atomic-generated-answer', () => {
       expect(element.maxCollapsedHeight).toBe(20);
     });
 
-    it('should warn when maxCollapsedHeight is below minimum', async () => {
-      const {element} = await renderGeneratedAnswer({
-        props: {collapsible: true, maxCollapsedHeight: 5},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
-      await element.updateComplete;
-
-      expect(console.warn).toHaveBeenCalled();
-    });
-
-    it('should warn when maxCollapsedHeight is above maximum', async () => {
-      const {element} = await renderGeneratedAnswer({
-        props: {collapsible: true, maxCollapsedHeight: 35},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
-      await element.updateComplete;
-
-      expect(console.warn).toHaveBeenCalled();
-    });
-
-    it('should not warn when maxCollapsedHeight is within valid range', async () => {
+    it('should not set an error when maxCollapsedHeight is within valid range', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {collapsible: true, maxCollapsedHeight: 16},
         generatedAnswerState: {isVisible: true, answer: 'Test'},
       });
       await element.updateComplete;
 
-      expect(console.warn).not.toHaveBeenCalled();
+      expect(element.error).toBeUndefined();
     });
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when maxCollapsedHeight is invalid', async () => {
+  it('should set error when maxCollapsedHeight is invalid', async () => {
     const {element} = await renderGeneratedAnswer();
 
     expect(element.error).toBeUndefined();
@@ -1553,34 +1520,10 @@ describe('atomic-generated-answer', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/maxCollapsedHeight/i);
+    expect(element.error?.message).toMatch(/maxCollapsedHeight/i);
   });
 
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when maxCollapsedHeight is updated to invalid value', async () => {
-    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    const {element} = await renderGeneratedAnswer({
-      props: {maxCollapsedHeight: 16}, // Valid value
-    });
-
-    element.maxCollapsedHeight = 5; // Invalid value (below minimum)
-    await element.updateComplete;
-
-    expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed for component atomic-generated-answer'),
-      element
-    );
-    expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('maxCollapsedHeight'),
-      element
-    );
-
-    consoleWarnSpy.mockRestore();
-  });
-
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should throw error when maxCollapsedHeight is invalid after valid value', async () => {
+  it('should throw error when maxCollapsedHeight is invalid after valid value', async () => {
     const {element} = await renderGeneratedAnswer({
       props: {maxCollapsedHeight: 16}, // Valid value
     });
@@ -1591,7 +1534,7 @@ describe('atomic-generated-answer', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/maxCollapsedHeight/i);
+    expect(element.error?.message).toMatch(/maxCollapsedHeight/i);
   });
 
   describe('disableCitationAnchoring property', () => {

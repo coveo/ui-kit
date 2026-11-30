@@ -117,8 +117,7 @@ export class AtomicInsightSmartSnippetSuggestions
     new ValidatePropsController(
       this,
       () => ({headingLevel: this.headingLevel}),
-      AtomicInsightSmartSnippetSuggestions.propsSchema,
-      false
+      AtomicInsightSmartSnippetSuggestions.propsSchema
     );
   }
 

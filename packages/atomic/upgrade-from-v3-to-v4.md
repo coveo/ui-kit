@@ -117,15 +117,30 @@ If a test waits for the error box of one of these components, initialize the int
 
 #### Invalid component properties <!-- KIT-6802 -->
 
-An invalid property value on these components now sets the component's `error` and shows the error box. They used to log a `Prop validation failed` warning and keep rendering:
+An invalid property value now sets the component's `error` and shows the error box, on every Atomic component. These components used to log a `Prop validation failed` warning and keep rendering:
 
 - `atomic-automatic-facet-generator`
 - `atomic-category-facet`
 - `atomic-color-facet`
+- `atomic-did-you-mean`
+- `atomic-generated-answer`
 - `atomic-insight-facet`
+- `atomic-insight-generated-answer`
+- `atomic-insight-smart-snippet-suggestions`
 - `atomic-insight-timeframe-facet`
+- `atomic-insight-user-actions-timeline`
+- `atomic-insight-user-actions-toggle`
+- `atomic-ipx-recs-list`
+- `atomic-notifications`
 - `atomic-rating-facet`
 - `atomic-rating-range-facet`
+- `atomic-recs-list`
+- `atomic-result-date`
+- `atomic-result-image`
+- `atomic-result-list`
+- `atomic-result-rating`
+- `atomic-smart-snippet-suggestions`
+- `atomic-sort-expression`, whose error box shows inside `atomic-sort-dropdown
 - `atomic-timeframe`, whose error the parent timeframe facet shows
 - `atomic-timeframe-facet`
 

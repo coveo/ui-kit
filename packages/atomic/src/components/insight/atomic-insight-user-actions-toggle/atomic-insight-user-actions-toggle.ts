@@ -79,8 +79,7 @@ export class AtomicInsightUserActionsToggle
         userId: this.userId,
         ticketCreationDateTime: this.ticketCreationDateTime,
       }),
-      AtomicInsightUserActionsToggle.propsSchema,
-      false
+      AtomicInsightUserActionsToggle.propsSchema
     );
   }
 

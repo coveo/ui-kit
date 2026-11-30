@@ -299,9 +299,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     new ValidatePropsController(
       this,
       () => ({maxCollapsedHeight: this.maxCollapsedHeight}),
-      AtomicGeneratedAnswer.propsSchema,
-      // TODO: V4: KIT-5197 - Remove skipValidation flag
-      false
+      AtomicGeneratedAnswer.propsSchema
     );
   }
 

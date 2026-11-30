@@ -183,22 +183,6 @@ describe('atomic-result-rating', () => {
     expect(ratingContainer).toHaveAttribute('aria-label', '3.5 stars out of 5');
   });
 
-  // TODO V4: KIT-5197 - Remove this test (validation will set error in V4)
-  it('should log validation warning when maxValueInIndex is updated to invalid value', async () => {
-    const element = await renderComponent({
-      field: 'snrating',
-      maxValueInIndex: 5,
-    });
-
-    element.maxValueInIndex = 0;
-    await element.updateComplete;
-
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed for component atomic-result-rating'),
-      element
-    );
-  });
-
   describe('outline', () => {
     const getIconPath = async (root: ParentNode, state: 'active' | 'inactive') => {
       const selector = `.text-rating-icon-${state} svg path`;
