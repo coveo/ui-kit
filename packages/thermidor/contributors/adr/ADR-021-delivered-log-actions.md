@@ -131,7 +131,9 @@ Deduplication is the producer's, for every consumer of the Converse API.
     WebKit, checks it.
   - Older SDKs read `{"logOnly": true}` as a plain concurrent action, so they may abort repeated
     clicks and lose them on navigation, as today.
-- **Neutral:** an action whose answer writes state, such as `updateCart`, cannot be log-only.
+- **Neutral:** an action is log-only as long as the producer announces it so. `updateCart`, whose
+  answer writes nothing today, can be; once the producer wants it to steer the conversation, it
+  stops announcing it, with no client release.
 
 ## Implementation and Follow-up
 
@@ -156,8 +158,7 @@ Deduplication is the producer's, for every consumer of the Converse API.
 - **Summary:** the producer announces a log-only action as a concurrent action with
   `"logOnly": true`, and the session derives how to send it.
 - **Pros:** one announcement, read where ADR-020 already reads it. The flag states what the action
-  is, not how to send it. It says the action _only_ logs: `updateCart` also leads to an event, but
-  changes state, and is not one.
+  is, not how to send it. It says the action _only_ logs, for as long as the producer announces it.
 - **Cons:** a second kind of concurrent action, with rules of its own.
 
 ### Option B: transport flags, such as `"keepalive": true` and `"supersede": false`
