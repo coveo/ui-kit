@@ -13,6 +13,7 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {LightDomMixin} from '@/src/mixins/light-dom';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import AttachIcon from '../../../images/attach.svg';
 import CopyIcon from '../../../images/copy-dark.svg';
 import EmailIcon from '../../../images/email.svg';
@@ -38,6 +39,8 @@ export enum Actions {
  * @part result-action-container - The result action container
  * @part result-action-button - The result action button
  * @part result-action-icon - The result action icon
+ *
+ * @slot icon - An `<svg>` element to display as the action icon. It replaces the `icon` value.
  * @event atomicInsightResultActionClicked - Fired when the action button is clicked. The event detail contains the action type and the result object.
  */
 @customElement('atomic-insight-result-action')
@@ -53,10 +56,20 @@ export class AtomicInsightResultAction
       @apply flex items-center justify-center;
       @apply h-8 w-8;
     }
+
+    atomic-insight-result-action > svg[slot='icon'] {
+      display: none;
+    }
   `;
 
   /**
-   * The result action icon to display.
+   * The result action icon to display. When empty, the icon of the `action` is displayed.
+   *
+   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
+   *
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    */
   @property({type: String}) icon = '';
 
@@ -81,6 +94,12 @@ export class AtomicInsightResultAction
   @state() private currentTooltip = '';
 
   private itemContextController!: ItemContextController<Result>;
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
   private actions!: InsightAnalyticsActionCreators;
   private tooltipResetTimeout?: ReturnType<typeof setTimeout>;
 
@@ -176,6 +195,7 @@ export class AtomicInsightResultAction
         partPrefix: 'result-action',
         style: 'outline-neutral',
         icon: this.getIcon(),
+        iconSvg: this.iconSlot.svg,
         title: this.currentTooltip,
         onClick: () => this.onClick(),
       },

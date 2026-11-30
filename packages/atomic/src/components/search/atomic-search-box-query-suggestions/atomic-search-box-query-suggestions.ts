@@ -19,10 +19,13 @@ import type {
 import type {Bindings} from '@/src/components/search/atomic-search-interface/interfaces';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {SearchBoxSuggestionsComponent} from '@/src/decorators/types';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import SearchIcon from '../../../images/search.svg';
 
 /**
  * The `atomic-search-box-query-suggestions` component can be added as a child of an `atomic-search-box` component, allowing for the configuration of query suggestion behavior.
+ *
+ * @slot icon - An `<svg>` element to display next to each suggestion. It replaces the `icon` value.
  */
 @customElement('atomic-search-box-query-suggestions')
 export class AtomicSearchBoxQuerySuggestions
@@ -38,9 +41,18 @@ export class AtomicSearchBoxQuerySuggestions
    *
    * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly.
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
+   *
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    */
   @property() icon?: string;
+
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
 
   /**
    * The maximum number of suggestions that will be displayed if the user has typed something into the input field.
@@ -76,6 +88,7 @@ export class AtomicSearchBoxQuerySuggestions
   }
 
   public initialize(): SearchBoxSuggestions {
+    this.iconSlot.warn();
     const engine = this.bindings.engine as SearchEngine<{
       querySet: string;
       querySuggest: string;
@@ -130,6 +143,7 @@ export class AtomicSearchBoxQuerySuggestions
       ...partialItem,
       content: renderQuerySuggestion({
         icon,
+        iconSvg: this.iconSlot.svg,
         hasQuery,
         suggestion,
         hasMultipleKindOfSuggestions,

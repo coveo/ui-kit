@@ -1,6 +1,6 @@
 import type {Product} from '@coveo/headless/commerce';
 import type {i18n} from 'i18next';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderInAtomicProduct} from '@/vitest-utils/testing-helpers/fixtures/atomic/commerce/atomic-product-fixture';
@@ -46,6 +46,7 @@ describe('atomic-product-rating', () => {
       ratingDetailsField?: string;
       maxValueInIndex?: number;
       icon?: string;
+      iconChild?: TemplateResult;
       product?: Product | null;
     } = {}
   ) => {
@@ -56,7 +57,8 @@ describe('atomic-product-rating', () => {
         rating-details-field=${ifDefined(options.ratingDetailsField)}
         max-value-in-index=${ifDefined(options.maxValueInIndex)}
         icon=${ifDefined(options.icon)}
-      ></atomic-product-rating>`,
+        >${options.iconChild}</atomic-product-rating
+      >`,
       selector: 'atomic-product-rating',
       product: productToUse === null ? undefined : productToUse,
       bindings: (bindings) => {
@@ -281,5 +283,45 @@ describe('atomic-product-rating', () => {
       const ratingContainer = locators.getRatingContainer(element);
       expect(ratingContainer).toHaveAttribute('aria-label', '4 stars out of 10');
     });
+  });
+
+  describe('with an <svg slot="icon"> child', () => {
+    it('should draw a clone of the svg in every rating icon', async () => {
+      const element = await renderComponent({
+        iconChild: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector(':scope > [data-testid="custom"]');
+      const svgs = Array.from(locators.getRatingIcons(element)).map((icon) =>
+        icon.querySelector(':scope > svg')
+      );
+
+      expect(svgs).toHaveLength(10);
+      for (const svg of svgs) {
+        expect(svg).toHaveAttribute('data-testid', 'custom');
+        expect(svg).not.toBe(source);
+      }
+    });
+
+    it('should hide the svg itself', async () => {
+      const element = await renderComponent({
+        iconChild: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+
+      expect(element.querySelector(':scope > [data-testid="custom"]')).not.toBeVisible();
+    });
+  });
+
+  it('should log a deprecation warning once when icon is a stringified SVG', async () => {
+    const element = await renderComponent({icon: '<svg>custom</svg>'});
+
+    expect(element.bindings.engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('<svg slot="icon">')
+    );
+  });
+
+  it('should not log a deprecation warning for the default icon', async () => {
+    const element = await renderComponent();
+
+    expect(element.bindings.engine.logger.warn).not.toHaveBeenCalled();
   });
 });

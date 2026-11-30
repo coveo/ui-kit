@@ -1,5 +1,5 @@
 import {buildRecentQueriesList} from '@coveo/headless';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
 import {page} from 'vitest/browser';
@@ -102,6 +102,65 @@ describe('atomic-search-box-recent-queries', () => {
         recentQueriesList: expect.any(Object),
       });
       expect(customEvent).toBeInstanceOf(CustomEvent);
+    });
+  });
+
+  describe('with an <svg slot="icon"> child', () => {
+    const renderWithIcon = async ({
+      children,
+      icon,
+      engine,
+    }: {children?: TemplateResult; icon?: string; engine?: unknown} = {}) => {
+      const {element} = await renderInAtomicSearchBox<AtomicSearchBoxRecentQueries>({
+        template: html`<atomic-search-box-recent-queries .icon=${icon}
+          >${children}</atomic-search-box-recent-queries
+        >`,
+        selector: 'atomic-search-box-recent-queries',
+        bindings: {
+          getSuggestions: vi.fn(() => Array(2)),
+          searchBoxController: {
+            state: {value: '', suggestions: [{highlightedValue: 'query', rawValue: 'query'}]},
+            selectSuggestion: vi.fn(),
+          } as never,
+          ...(engine ? {engine: engine as never} : {}),
+        },
+      });
+      return element;
+    };
+
+    it('should draw a clone of the svg in the icon of each suggestion', async () => {
+      const element = await renderWithIcon({
+        children: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector('[data-testid="custom"]');
+      const svgs = element
+        .initialize()
+        .renderItems()
+        .map((item) => (item.content as HTMLElement).querySelector('atomic-icon'))
+        .filter((icon) => icon !== null)
+        .map((icon) => icon.querySelector(':scope > svg'));
+
+      expect(svgs.length).toBeGreaterThan(0);
+      for (const svg of svgs) {
+        expect(svg).toHaveAttribute('data-testid', 'custom');
+        expect(svg).not.toBe(source);
+      }
+    });
+
+    it('should log a deprecation warning once when icon is a stringified SVG', async () => {
+      const engine = {dispatch: vi.fn(), logger: {warn: vi.fn()}};
+      await renderWithIcon({icon: '<svg>custom</svg>', engine});
+
+      expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+    });
+
+    it('should not log a deprecation warning when icon is an assets:// value', async () => {
+      const engine = {dispatch: vi.fn(), logger: {warn: vi.fn()}};
+      await renderWithIcon({icon: 'assets://search', engine});
+
+      expect(engine.logger.warn).not.toHaveBeenCalled();
     });
   });
 });
