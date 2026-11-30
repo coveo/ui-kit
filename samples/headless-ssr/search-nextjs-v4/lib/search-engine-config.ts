@@ -37,6 +37,8 @@ export const config = {
   // messages while debugging, set it to a more verbose level such as 'debug'.
   // loggerOptions: {level: 'debug'},
   configuration: {
+    // The public sample credentials and their default search hub, which the tabs' expressions target:
+    // under the `BarcaKnowledge` hub, the Countries and Videos tabs return no results.
     ...sampleConfiguration,
     // Used internally in https://github.com/coveo/ui-kit for testing purposes, not needed in your own implementation.
     // When MOCK_API_URL is set (e.g. during e2e tests), route all search requests
