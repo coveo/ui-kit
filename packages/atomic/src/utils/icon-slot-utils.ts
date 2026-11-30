@@ -85,7 +85,11 @@ const sanitizeSvg = (source: SVGSVGElement) => {
  * `cloneIcon` clones wherever the icon is drawn.
  */
 export class IconSlotController implements ReactiveController {
-  private readonly childObserver = new MutationObserver(() => this.updateSource());
+  private readonly childObserver = new MutationObserver((records) => {
+    if (records.some(({target}) => target === this.host || target.parentNode === this.host)) {
+      this.updateSource();
+    }
+  });
   private readonly sourceObserver = new MutationObserver(() => this.invalidate());
   private currentSource: SVGSVGElement | null = null;
   private sanitizedSvg: SVGSVGElement | null | undefined;
@@ -98,8 +102,12 @@ export class IconSlotController implements ReactiveController {
   }
 
   hostConnected() {
-    this.childObserver.observe(this.host, {childList: true});
-    this.updateSource();
+    this.childObserver.observe(this.host, {
+      childList: true,
+      subtree: true,
+      attributeFilter: ['slot'],
+    });
+    this.updateSource(true);
   }
 
   hostDisconnected() {
@@ -145,9 +153,9 @@ export class IconSlotController implements ReactiveController {
     return null;
   }
 
-  private updateSource() {
+  private updateSource(force = false) {
     const source = this.findSource();
-    if (source === this.currentSource) {
+    if (!force && source === this.currentSource) {
       return;
     }
     this.currentSource = source;

@@ -187,6 +187,67 @@ describe('icon-slot-utils', () => {
       }
     });
 
+    it('should draw an existing svg once it is assigned to the slot', async () => {
+      const {element} = await setup(html`<svg data-testid="assigned"></svg>`);
+      element.querySelector('svg')!.setAttribute('slot', 'icon');
+      await settle(element);
+      expect(element.iconSlot.source).toBe(element.querySelector('svg'));
+      expect(drawnSvgs(element).map((s) => s.getAttribute('data-testid'))).toEqual([
+        'assigned',
+        'assigned',
+      ]);
+    });
+
+    it('should stop drawing the slotted svg once its slot attribute is removed', async () => {
+      const {element} = await setup(html`<svg slot="icon"></svg>`);
+      element.querySelector('svg')!.removeAttribute('slot');
+      await settle(element);
+      expect(element.iconSlot.source).toBeNull();
+      expect(drawnSvgs(element)).toHaveLength(0);
+    });
+
+    it('should stop drawing the slotted svg once it is assigned to another slot', async () => {
+      const {element} = await setup(html`<svg slot="icon"></svg>`);
+      element.querySelector('svg')!.setAttribute('slot', 'other');
+      await settle(element);
+      expect(element.iconSlot.source).toBeNull();
+      expect(drawnSvgs(element)).toHaveLength(0);
+    });
+
+    describe('when the host is removed and appended again', () => {
+      const reattach = async (element: TestIconSlotElement, whileDetached = () => {}) => {
+        const parent = element.parentNode!;
+        element.remove();
+        whileDetached();
+        parent.appendChild(element);
+        await settle(element);
+      };
+
+      it('should draw the updated content when the slotted svg changes afterwards', async () => {
+        const {element} = await setup(html`<svg slot="icon"><circle r="1"></circle></svg>`);
+        await reattach(element);
+        element.querySelector('circle')!.setAttribute('r', '2');
+        await settle(element);
+        for (const svg of drawnSvgs(element)) {
+          expect(svg.querySelector('circle')!.getAttribute('r')).toBe('2');
+        }
+      });
+
+      it('should draw the changes made to the slotted svg while detached', async () => {
+        const {element} = await setup(html`<svg slot="icon"><circle r="1"></circle></svg>`);
+        await reattach(element, () => element.querySelector('circle')!.setAttribute('r', '3'));
+        for (const svg of drawnSvgs(element)) {
+          expect(svg.querySelector('circle')!.getAttribute('r')).toBe('3');
+        }
+      });
+
+      it('should stop drawing a slotted svg removed while detached', async () => {
+        const {element} = await setup(html`<svg slot="icon"></svg>`);
+        await reattach(element, () => element.querySelector('svg')!.remove());
+        expect(drawnSvgs(element)).toHaveLength(0);
+      });
+    });
+
     it('should log a deprecation warning when the property holds a customer stringified SVG', async () => {
       const {element, logger} = await setup();
       element.icon = CUSTOM_SVG;
