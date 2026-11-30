@@ -288,13 +288,29 @@ export function buildCoreEngine<
     reducerManager.addCrossReducer(options.crossReducer);
   }
   const logger = thunkExtraArguments.logger;
+  let hasWarnedAboutCaptureWithoutClientId = false;
+  const getCheckedNavigatorContext = (relay: Relay) => {
+    const navigatorContext = getNavigatorContext(relay, navigatorContextProvider);
+    if (
+      !hasWarnedAboutCaptureWithoutClientId &&
+      engine.state.configuration.analytics.enabled &&
+      navigatorContext.capture === true &&
+      !navigatorContext.clientId?.trim()
+    ) {
+      hasWarnedAboutCaptureWithoutClientId = true;
+      logger.warn(
+        'The navigator context sets capture to true but has no clientId, so requests are sent with capture set to false. Make the navigatorContextProvider return capture: false until a clientId is available.'
+      );
+    }
+    return navigatorContext;
+  };
   const thunkExtraArgumentsWithRelay: CoreExtraArguments & ExtraArguments = {
     ...thunkExtraArguments,
     get relay() {
       return getRelayInstanceFromState(engine.state, navigatorContextProvider);
     },
     get navigatorContext() {
-      return getNavigatorContext(this.relay, navigatorContextProvider);
+      return getCheckedNavigatorContext(this.relay);
     },
   };
   const store = createStore(options, thunkExtraArgumentsWithRelay, reducerManager);
@@ -330,7 +346,7 @@ export function buildCoreEngine<
     },
 
     get navigatorContext() {
-      return getNavigatorContext(this.relay, navigatorContextProvider);
+      return getCheckedNavigatorContext(this.relay);
     },
 
     logger,

@@ -296,5 +296,60 @@ describe('engine', () => {
       expect(context.location).toHaveLength(urlLimit);
       expect(context.referrer).toHaveLength(urlLimit);
     });
+
+    describe('when the custom provider sets #capture without a #clientId', () => {
+      function initEngineWithProvider(context: {clientId: string; capture?: boolean}) {
+        options.navigatorContextProvider = buildMockNavigatorContextProvider(context);
+        const engine = initEngine();
+        const warn = vi.spyOn(engine.logger, 'warn');
+        return {engine, warn};
+      }
+
+      it.each([
+        {title: 'empty', clientId: ''},
+        {title: 'blank', clientId: '  '},
+      ])('when #clientId is $title and #capture is true, warns once', ({clientId}) => {
+        const {engine, warn} = initEngineWithProvider({clientId, capture: true});
+
+        void engine.navigatorContext;
+        void engine.navigatorContext;
+
+        expect(warn).toHaveBeenCalledTimes(1);
+      });
+
+      it.each([
+        {title: 'false', capture: false},
+        {title: 'undefined', capture: undefined},
+      ])('when #clientId is empty and #capture is $title, does not warn', ({capture}) => {
+        const {engine, warn} = initEngineWithProvider({clientId: '', capture});
+
+        void engine.navigatorContext;
+
+        expect(warn).not.toHaveBeenCalled();
+      });
+
+      it('when analytics are disabled and #capture is true, does not warn', () => {
+        options.configuration.analytics = {enabled: false};
+        const {engine, warn} = initEngineWithProvider({
+          clientId: 'b6ab9151-5886-48b5-b254-a381ed8f8a91',
+          capture: true,
+        });
+
+        void engine.navigatorContext;
+
+        expect(warn).not.toHaveBeenCalled();
+      });
+
+      it('when #clientId is set and #capture is true, does not warn', () => {
+        const {engine, warn} = initEngineWithProvider({
+          clientId: 'b6ab9151-5886-48b5-b254-a381ed8f8a91',
+          capture: true,
+        });
+
+        void engine.navigatorContext;
+
+        expect(warn).not.toHaveBeenCalled();
+      });
+    });
   });
 });

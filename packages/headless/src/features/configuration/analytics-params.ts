@@ -9,6 +9,8 @@ export const fromAnalyticsStateToAnalyticsParams = (
   navigatorContext: NavigatorContext,
   eventDescription?: EventDescription
 ): AnalyticsParam => {
+  const shouldCapture =
+    Boolean(navigatorContext.clientId?.trim()) && (navigatorContext.capture ?? true);
   return {
     analytics: {
       clientId: navigatorContext.clientId,
@@ -26,7 +28,7 @@ export const fromAnalyticsStateToAnalyticsParams = (
       ...(s.deviceId && {deviceId: s.deviceId}),
       ...(s.trackingId && {trackingId: s.trackingId}),
       ...{
-        capture: navigatorContext.capture ?? navigatorContext.clientId !== '',
+        capture: shouldCapture,
       },
       ...{source: getAnalyticsSource(s)},
     },
