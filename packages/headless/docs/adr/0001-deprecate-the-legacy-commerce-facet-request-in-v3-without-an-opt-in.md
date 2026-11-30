@@ -19,9 +19,9 @@ related:
 
 The Commerce API is simplifying its facet contract ([Simplified facet API](https://coveord.atlassian.net/wiki/spaces/PRODUCT/pages/6988333057/Simplified+facet+API) RFC, [detailed proposal](https://coveord.atlassian.net/wiki/x/QwCWnwE)). Command Control Core (Command), which owns the API, sends the deprecation notice in December 2026 and deploys the breaking changes in June 2027 ([deprecation brief](https://coveord.atlassian.net/wiki/spaces/PRODUCT/pages/7016874001/Simplified+Commerce+Facet+API), [CCRE-4356](https://coveord.atlassian.net/browse/CCRE-4356)). The API keeps accepting the request properties it deprecates, and ignores them.
 
-In the signed plan, upgrading Headless is enough to comply: RFC step 2, the PM's sign-off and the brief's first required action all expect a Headless release before the notice.
+In the signed plan, upgrading Headless is enough for most customers to comply: RFC step 2, the PM's sign-off and the brief's first required action all expect a Headless release before the notice.
 
-[KIT-6346](https://coveord.atlassian.net/browse/KIT-6346) asks Headless v3 for an opt-in to the simplified facet API and a warning on the legacy contract (criteria 2 and 3), as the Headless sign-off on the RFC suggested "in case of breaking change". Headless v3 already handles everything else ([#9015](https://github.com/coveo/ui-kit/pull/9015), [#9032](https://github.com/coveo/ui-kit/pull/9032), [#9035](https://github.com/coveo/ui-kit/pull/9035)).
+[KIT-6346](https://coveord.atlassian.net/browse/KIT-6346) asks Headless v3 for an opt-in to the simplified facet API and a warning on the legacy contract (criteria 2 and 3), as the Headless sign-off on the RFC suggested "in case of breaking change". Headless v3 already absorbs the other changes ([#9032](https://github.com/coveo/ui-kit/pull/9032), [#9035](https://github.com/coveo/ui-kit/pull/9035)), except the commerce date facet: the API removes it without a replacement, so customers who use it must drop it ([#9015](https://github.com/coveo/ui-kit/pull/9015)).
 
 What is left is the request body, which customers see only in a `preprocessRequest` hook or behind a proxy. It carries properties that the API ignores or stops reading in June 2027, and Command will contact the organizations still sending the removed ones ([CCRE-4362](https://coveord.atlassian.net/browse/CCRE-4362), [CCRE-4365](https://coveord.atlassian.net/browse/CCRE-4365)).
 
@@ -35,7 +35,7 @@ Does Headless v3 need a flag to move to the simplified request, and what should 
 
 ## Decision Drivers
 
-- Upgrading to the latest v3 is enough to comply, as signed.
+- Upgrading to the latest v3 is enough to comply with the request changes, as signed.
 - No breaking change in v3. Removing a request property breaks code that reads the request in a hook or a proxy, even when results don't change.
 - Warnings reach only the customers who must act.
 - No public option to add in v3 and remove in v4.
@@ -70,7 +70,7 @@ Does Headless v3 need a flag to move to the simplified request, and what should 
 ### Option E: Keep the v3 request, fix two counts, warn on hooks
 
 - **Summary:** v3 keeps its request, fixes the two counts above, and warns on hooks that write a deprecated property. v4 stops sending the deprecated properties.
-- **Pros:** Upgrading to the latest v3 is enough, with the same results after June 2027. Nothing breaks in v3. The warning reaches only hooks that rely on a deprecated property, such as one that sets `retrieveCount` to show more categories. No new option.
+- **Pros:** Upgrading to the latest v3 is enough for the request, with the same results after June 2027. Nothing breaks in v3. The warning reaches only hooks that rely on a deprecated property, such as one that sets `retrieveCount` to show more categories. No new option.
 - **Cons:** Departs from the RFC sign-off, and Command must count by value.
 
 ## Decision Outcome
@@ -92,7 +92,7 @@ RFC step 2 also asks Headless to stop sending the deleted properties: v3 meets t
 
 ## Consequences
 
-- **Positive:** Upgrading to the latest v3 is enough, nothing breaks in v3, and no option waits for removal in v4.
+- **Positive:** Upgrading to the latest v3 is enough for the request changes, nothing breaks in v3, and no option waits for removal in v4.
 - **Negative:** The RFC's Headless approver must agree to drop the opt-in, which changes criteria 2 and 3 of [KIT-6346](https://coveord.atlassian.net/browse/KIT-6346) and criterion 1 of [KIT-6347](https://coveord.atlassian.net/browse/KIT-6347). Command must count by value, or every v3 store lands on its contact list. A proxy that rewrites the request gets no warning; the notice and the upgrade guide cover it. With a hook set, Headless compares each commerce request's facets before and after it. From June 2027, v3 releases without the fixes show fewer categories on the two paths above, and releases without [#9032](https://github.com/coveo/ui-kit/pull/9032) lose facet value search.
 - **Neutral:** The engine state keeps the legacy properties until v4.
 
@@ -117,7 +117,7 @@ Planned PRs, after acceptance:
 
 Asks to Command, after acceptance:
 
-- [CCRE-4362](https://coveord.atlassian.net/browse/CCRE-4362): count by value, not by presence: a hierarchical `retrieveCount` that doesn't match `numberOfValues`, including a missing `numberOfValues`, and a facet value search without `field`. Not `isFieldExpanded`, which changes no result.
+- [CCRE-4362](https://coveord.atlassian.net/browse/CCRE-4362): count by value, not by presence: a facet value search without `field`, and, under a selected category, a hierarchical `retrieveCount` that doesn't match `numberOfValues`, including a missing `numberOfValues`. Without a selected category the API counts with `numberOfValues` alone, so a mismatch there, such as the `retrieveCount` a v3 engine keeps after a category facet is cleared, changes no result. Neither does `isFieldExpanded`.
 - [CCRE-4364](https://coveord.atlassian.net/browse/CCRE-4364): name the v3 release with PRs 1 and 2 in the notice.
 - [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358): ship `field` on facet value search before the v4 GA.
 
