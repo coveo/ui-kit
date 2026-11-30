@@ -272,8 +272,11 @@ describe('atomic-modal', () => {
         const backdrop = parts(element).backdrop;
         expect(backdrop).toBeTruthy();
 
-        // Click a corner: the modal box slides in over the centre while it animates open.
-        await userEvent.click(backdrop!, {position: {x: 10, y: 10}});
+        // The modal box slides in over the backdrop centre; wait for it to settle before clicking.
+        await Promise.all(
+          (parts(element).container as HTMLElement).getAnimations().map((a) => a.finished)
+        );
+        await userEvent.click(backdrop!);
 
         expect(closeSpy).toHaveBeenCalledOnce();
       });
