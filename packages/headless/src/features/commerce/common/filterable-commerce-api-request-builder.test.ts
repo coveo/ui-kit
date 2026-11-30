@@ -16,6 +16,10 @@ import {
   type CommerceFacetSlice,
   getCommerceFacetSetInitialState,
 } from '../facets/facet-set/facet-set-state.js';
+import type {
+  CategoryFacetRequest,
+  CategoryFacetValueRequest,
+} from '../facets/facet-set/interfaces/request.js';
 import {getCommercePaginationInitialState} from '../pagination/pagination-state.js';
 import {SortBy, type SortCriterion, SortDirection} from '../sort/sort.js';
 import {getCommerceSortInitialState} from '../sort/sort-state.js';
@@ -26,6 +30,32 @@ import {
 import {buildPaginatedCommerceAPIRequest} from './paginated-commerce-api-request-builder.js';
 
 vi.mock('./paginated-commerce-api-request-builder.js');
+
+const idleCategory = (
+  value: string,
+  children: CategoryFacetValueRequest[] = []
+): CategoryFacetValueRequest => ({value, state: 'idle', children});
+
+const selectedCategory = (value: string): CategoryFacetValueRequest => ({
+  value,
+  state: 'selected',
+  children: [],
+});
+
+const buildCategoryFacetSlice = (config: Partial<CategoryFacetRequest>): CommerceFacetSlice => {
+  const request: CategoryFacetRequest = {
+    facetId: '',
+    field: '',
+    type: 'hierarchical',
+    delimitingCharacter: '|',
+    isFieldExpanded: false,
+    preventAutoSelect: false,
+    values: [],
+    ...config,
+  };
+
+  return {request};
+};
 
 describe('#buildFilterableCommerceAPIRequest', () => {
   let state: StateNeededForFilterableCommerceAPIRequest;
@@ -129,6 +159,20 @@ describe('#buildFilterableCommerceAPIRequest', () => {
       expect(request.facets).toEqual([facet1.request, facet2.request]);
     });
 
+    it('does not change #state.commerceFacetSet', () => {
+      state.commerceFacetSet![facetId2] = buildCategoryFacetSlice({
+        facetId: facetId2,
+        numberOfValues: 3,
+        retrieveCount: 8,
+        values: [selectedCategory('Accessories')],
+      });
+      const facetSetBeforeRequest = structuredClone(state.commerceFacetSet);
+
+      buildFilterableCommerceAPIRequest(state, navigatorContext);
+
+      expect(state.commerceFacetSet).toEqual(facetSetBeforeRequest);
+    });
+
     it('when #state.commerceFacetSet[e].values is empty, does not include #state.commerceFacetSet[e] in the #facets array', () => {
       const facetId3 = 'some-facet-id-3';
       const facet3 = buildMockCommerceFacetSlice({
@@ -174,6 +218,82 @@ describe('#buildFilterableCommerceAPIRequest', () => {
           state: 'selected',
         },
       ]);
+    });
+
+    describe('when #state.commerceFacetSet[f] is a hierarchical facet', () => {
+      const getCategoryFacetInRequest = () =>
+        buildFilterableCommerceAPIRequest(state, navigatorContext).facets?.find(
+          (facet) => facet.facetId === facetId2
+        );
+
+      const setCategoryFacet = (request: Partial<CategoryFacetRequest>) => {
+        state.commerceFacetSet![facetId2] = buildCategoryFacetSlice({
+          facetId: facetId2,
+          ...request,
+        });
+      };
+
+      it('keeps #retrieveCount and #isFieldExpanded in the corresponding element of the #facets array', () => {
+        setCategoryFacet({
+          numberOfValues: 3,
+          retrieveCount: 8,
+          isFieldExpanded: true,
+          values: [selectedCategory('Accessories')],
+        });
+
+        expect(getCategoryFacetInRequest()).toMatchObject({
+          retrieveCount: 8,
+          isFieldExpanded: true,
+        });
+      });
+
+      it('when no value is selected, sets #numberOfValues to #state.commerceFacetSet[f].request.numberOfValues', () => {
+        setCategoryFacet({
+          numberOfValues: 3,
+          retrieveCount: 8,
+          values: [idleCategory('Accessories', [idleCategory('Hats')])],
+        });
+
+        expect(getCategoryFacetInRequest()?.numberOfValues).toBe(3);
+      });
+
+      it('when a value is selected, sets #numberOfValues to #state.commerceFacetSet[f].request.retrieveCount', () => {
+        setCategoryFacet({
+          numberOfValues: 3,
+          retrieveCount: 8,
+          values: [selectedCategory('Accessories')],
+        });
+
+        expect(getCategoryFacetInRequest()?.numberOfValues).toBe(8);
+      });
+
+      it('when a nested value is selected, sets #numberOfValues to #state.commerceFacetSet[f].request.retrieveCount', () => {
+        setCategoryFacet({
+          numberOfValues: 3,
+          retrieveCount: 8,
+          values: [idleCategory('Accessories', [selectedCategory('Hats')])],
+        });
+
+        expect(getCategoryFacetInRequest()?.numberOfValues).toBe(8);
+      });
+
+      it('when a value is selected and #state.commerceFacetSet[f].request.numberOfValues is undefined, sets #numberOfValues to #state.commerceFacetSet[f].request.retrieveCount', () => {
+        setCategoryFacet({
+          retrieveCount: 8,
+          values: [selectedCategory('Accessories')],
+        });
+
+        expect(getCategoryFacetInRequest()?.numberOfValues).toBe(8);
+      });
+
+      it('when a value is selected and #state.commerceFacetSet[f].request.retrieveCount is undefined, sets #numberOfValues to #state.commerceFacetSet[f].request.numberOfValues', () => {
+        setCategoryFacet({
+          numberOfValues: 3,
+          values: [selectedCategory('Accessories')],
+        });
+
+        expect(getCategoryFacetInRequest()?.numberOfValues).toBe(3);
+      });
     });
   });
 

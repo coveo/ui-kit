@@ -7,6 +7,11 @@ import type {
   FacetOrderSection,
   ManualRangeSection,
 } from '../../../state/state-sections.js';
+import type {
+  AnyFacetRequest,
+  AnyFacetValueRequest,
+  CategoryFacetRequest,
+} from '../facets/facet-set/interfaces/request.js';
 import {SortBy, type SortCriterion} from '../sort/sort.js';
 import {
   buildPaginatedCommerceAPIRequest,
@@ -50,7 +55,34 @@ function getFacets(state: StateNeededForFilterableCommerceAPIRequest) {
           }
         : state.commerceFacetSet![facetId].request;
     })
-    .filter((facet) => facet && facet.values.length > 0);
+    .filter((facet) => facet && facet.values.length > 0)
+    .map(withCategoryCountInNumberOfValues);
+}
+
+/**
+ * Under a selected category, the Commerce API counts the child values with `retrieveCount` today, and with
+ * `numberOfValues` once it stops reading `retrieveCount`. Sending the same count in both keeps the response the same
+ * before and after.
+ */
+function withCategoryCountInNumberOfValues(
+  facet: AnyFacetRequest & Pick<CategoryFacetRequest, 'retrieveCount'>
+): AnyFacetRequest {
+  if (
+    facet.type !== 'hierarchical' ||
+    facet.retrieveCount === undefined ||
+    !hasSelectedValue(facet.values)
+  ) {
+    return facet;
+  }
+
+  return {...facet, numberOfValues: facet.retrieveCount};
+}
+
+function hasSelectedValue(values: AnyFacetValueRequest[]): boolean {
+  return values.some(
+    (value) =>
+      value.state === 'selected' || ('children' in value && hasSelectedValue(value.children))
+  );
 }
 
 function getSort(appliedSort: SortCriterion): SortParam['sort'] | undefined {
