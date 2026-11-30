@@ -42,9 +42,9 @@ Does Headless v3 need a flag to move to the simplified request, and what should 
 
 Option E (see Considered Options, at the end). Headless v3 offers no opt-in or opt-out:
 
-1. One v3 patch stops sending `isFieldExpanded` and hierarchical `retrieveCount` (Headless never sends `values[].retrieveCount`), and moves the count the API uses today to `numberOfValues`:
-   - `restoreCategoryFacets` (shared link) sends `numberOfValues: 8` instead of `retrieveCount: 8`.
-   - `selectCategoryFacetSearchResult` sends `numberOfValues: retrieveCount ?? initialNumberOfValues`. Three callers dispatch it: the facet search pick, category field suggestions and category filter suggestions. Filter suggestions clear every facet first, which leaves only the kept `retrieveCount`.
+1. One v3 patch stops sending `isFieldExpanded` and hierarchical `retrieveCount` (Headless never sends `values[].retrieveCount`). Under a selected category, the request sends the count the API uses today as `numberOfValues`: the state's `retrieveCount` when it has one, otherwise `numberOfValues` as before. Two paths need it:
+   - A shared link (`restoreCategoryFacets`) sends `numberOfValues: 8` instead of `retrieveCount: 8`.
+   - A pick (`selectCategoryFacetSearchResult`) sends `numberOfValues: retrieveCount ?? initialNumberOfValues`. Three callers dispatch it: the facet search pick, category field suggestions and category filter suggestions. Filter suggestions clear every facet first, which leaves only the kept `retrieveCount`.
 2. Facet value search keeps sending `facetId` next to `field` until [CCRE-4358](https://coveord.atlassian.net/browse/CCRE-4358) is live everywhere. A v3 patch then sends `field` alone.
 3. v3 warns, once per engine and property, when a `preprocessRequest` hook adds or changes `isFieldExpanded`, hierarchical `retrieveCount` or `values[].retrieveCount`, which Command counts by presence, or leaves a facet value search with `facetId` but no `field`, which fails in June 2027. A dropped property found after the hook can only come from the hook. The other properties change no result and Command doesn't count them, so they never warn (the table's last column). The upgrade guide gets a row for the v4 removal.
 4. The December notice names the v3 release that ships items 1 and 3.
