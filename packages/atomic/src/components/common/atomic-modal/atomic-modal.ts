@@ -136,6 +136,8 @@ export class AtomicModal extends LitElement implements InitializableComponent<An
     source: () => this.source ?? this.focusedElementBeforeOpen,
     container: () => this.container ?? this,
     scope: () => this.scope ?? this.bindings?.interfaceElement ?? document.body,
+    // Keep the error message rendered in place of the dialog visible.
+    disableHideSelf: () => !!this.error,
   });
   private headerId = randomID('atomic-modal-header-');
   private shouldRender = false;
@@ -190,6 +192,12 @@ export class AtomicModal extends LitElement implements InitializableComponent<An
         `
       )}
     `;
+  }
+
+  updated() {
+    if (!this.dialog.value?.isConnected) {
+      this.setFocusTrapActive(false);
+    }
   }
 
   disconnectedCallback() {

@@ -345,6 +345,19 @@ describe('atomic-modal', () => {
           expect(contentBehind.getAttribute('aria-hidden')).toBe('true');
         });
 
+        it('should restore the content behind the open modal when the modal renders an error', async () => {
+          const {element} = await renderWithBodyButton();
+          await openFrom(element, opener);
+
+          element.error = new Error('Test error');
+          await element.updateComplete;
+
+          expect(contentBehind.hasAttribute('inert')).toBe(false);
+          expect(contentBehind.hasAttribute('aria-hidden')).toBe(false);
+          await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+          expect(element.hasAttribute('aria-hidden')).toBe(false);
+        });
+
         it('should return the focus to the element focused when the modal opened, when it closes', async () => {
           const {element} = await renderWithBodyButton();
           await openFrom(element, opener);
