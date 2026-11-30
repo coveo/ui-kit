@@ -414,6 +414,9 @@ describe('atomic-insight-timeframe-facet', () => {
       await vi.waitFor(() => expect(element.error?.message).toContain('atomic-timeframe'));
       await element.updateComplete;
 
+      const timeframe = element.querySelector('atomic-timeframe')!;
+      expect(element.error?.cause).toBe(timeframe.error);
+
       expect(element.matches(':state(hidden)')).toBe(false);
       expect(element.shadowRoot?.querySelector('atomic-component-error')?.checkVisibility()).toBe(
         true
