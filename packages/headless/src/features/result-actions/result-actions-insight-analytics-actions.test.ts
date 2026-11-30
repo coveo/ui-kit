@@ -1,7 +1,6 @@
-import {createRelay} from '@coveo/relay';
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {buildMockRaw} from '../../test/mock-raw.js';
@@ -15,13 +14,13 @@ import {
   logCopyToClipboard,
   logFeedItemTextPost,
 } from './result-actions-insight-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
 const mockLogCopyToClipboard = vi.fn();
 const mockLogCaseSendEmail = vi.fn();
 const mockLogFeedItemTextPost = vi.fn();
 const emit = vi.fn();
-
-vi.mock('@coveo/relay');
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics');
 vi.mocked(CoveoInsightClient).mockImplementation(function () {
@@ -29,15 +28,6 @@ vi.mocked(CoveoInsightClient).mockImplementation(function () {
   this.logCopyToClipboard = mockLogCopyToClipboard;
   this.logCaseSendEmail = mockLogCaseSendEmail;
   this.logFeedItemTextPost = mockLogFeedItemTextPost;
-});
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
 });
 
 const exampleSubject = 'example subject';
@@ -134,11 +124,7 @@ describe('result actions insight analytics actions', () => {
 
     describe('logCopyToClipboard', () => {
       it('should call coveo.analytics.logCopyToClipboard properly', async () => {
-        await logCopyToClipboard(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCopyToClipboard(testResult)()(engine.dispatch, () => engine.state, extra);
 
         expect(mockLogCopyToClipboard).toHaveBeenCalledTimes(1);
         expect(mockLogCopyToClipboard.mock.calls[0][0]).toStrictEqual(expectedDocumentInfo);
@@ -149,11 +135,7 @@ describe('result actions insight analytics actions', () => {
 
     describe('logCaseSendEmail', () => {
       it('should call coveo.analytics.logCaseSendEmail properly', async () => {
-        await logCaseSendEmail(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCaseSendEmail(testResult)()(engine.dispatch, () => engine.state, extra);
 
         expect(mockLogCaseSendEmail).toHaveBeenCalledTimes(1);
         expect(mockLogCaseSendEmail.mock.calls[0][0]).toStrictEqual(expectedDocumentInfo);
@@ -164,11 +146,7 @@ describe('result actions insight analytics actions', () => {
 
     describe('logFeedItemTextPost', () => {
       it('should call coveo.analytics.logFeedItemTextPost properly', async () => {
-        await logFeedItemTextPost(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logFeedItemTextPost(testResult)()(engine.dispatch, () => engine.state, extra);
 
         expect(mockLogFeedItemTextPost).toHaveBeenCalledTimes(1);
         expect(mockLogFeedItemTextPost.mock.calls[0][0]).toStrictEqual(expectedDocumentInfo);
@@ -197,11 +175,7 @@ describe('result actions insight analytics actions', () => {
 
     describe('logCopyToClipboard', () => {
       it('should call relay.emit properly', async () => {
-        await logCopyToClipboard(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCopyToClipboard(testResult)()(engine.dispatch, () => engine.state, extra);
         await clearMicrotaskQueue();
 
         expect(emit).toHaveBeenCalledTimes(1);
@@ -211,11 +185,7 @@ describe('result actions insight analytics actions', () => {
 
     describe('logCaseSendEmail', () => {
       it('should call relay.emit properly', async () => {
-        await logCaseSendEmail(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCaseSendEmail(testResult)()(engine.dispatch, () => engine.state, extra);
         await clearMicrotaskQueue();
 
         expect(emit).toHaveBeenCalledTimes(1);
@@ -225,11 +195,7 @@ describe('result actions insight analytics actions', () => {
 
     describe('logFeedItemTextPost', () => {
       it('should call relay.emit properly', async () => {
-        await logFeedItemTextPost(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logFeedItemTextPost(testResult)()(engine.dispatch, () => engine.state, extra);
         await clearMicrotaskQueue();
 
         expect(emit).toHaveBeenCalledTimes(1);

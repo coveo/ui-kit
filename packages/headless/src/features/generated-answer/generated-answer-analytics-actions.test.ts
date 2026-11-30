@@ -1,6 +1,5 @@
-import {createRelay} from '@coveo/relay';
 import {CoveoSearchPageClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import type {GeneratedAnswerCitation} from '../../controllers/generated-answer/headless-generated-answer.js';
 import {buildMockSearchEngine, type MockedSearchEngine} from '../../test/mock-engine-v2.js';
 import {buildMockSearchResponse} from '../../test/mock-search-response.js';
@@ -27,6 +26,7 @@ import {
   logRetryGeneratedAnswer,
 } from './generated-answer-analytics-actions.js';
 import {getGeneratedAnswerInitialState} from './generated-answer-state.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
 const mockLogFunction = vi.fn();
 const mockMakeGeneratedAnswerFeedbackSubmit = vi.fn(() => ({
@@ -75,17 +75,7 @@ const mockMakeGeneratedAnswerFeedbackSubmitV2 = vi.fn(() => ({
   log: mockLogFunction,
 }));
 const emit = vi.fn();
-
-vi.mock('@coveo/relay');
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
-});
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics');
 const mockCoveoSearchPageClient = vi.mocked(CoveoSearchPageClient);
@@ -206,11 +196,7 @@ describe('generated answer analytics actions', () => {
     };
 
     it('should log #logRetryGeneratedAnswer', async () => {
-      await logRetryGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logRetryGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockMakeRetryGeneratedAnswer;
 
@@ -222,7 +208,7 @@ describe('generated answer analytics actions', () => {
       await logOpenGeneratedAnswerSource(exampleCitation.id)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerCitationClick;
@@ -244,7 +230,7 @@ describe('generated answer analytics actions', () => {
       await logOpenGeneratedAnswerSource(exampleCitation.id, exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerCitationClick;
@@ -268,7 +254,7 @@ describe('generated answer analytics actions', () => {
       await logOpenGeneratedAnswerSource(exampleCitation.id, exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(mockMakeGeneratedAnswerCitationClick).toHaveBeenCalledTimes(1);
@@ -287,7 +273,7 @@ describe('generated answer analytics actions', () => {
       await logOpenGeneratedAnswerFollowUpSource(exampleCitation.id, exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(mockMakeGeneratedAnswerFollowupOpenSource).toHaveBeenCalledTimes(1);
@@ -311,7 +297,7 @@ describe('generated answer analytics actions', () => {
       await logHoverCitation(exampleCitation.id, hoverDuration)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerSourceHover;
@@ -332,7 +318,7 @@ describe('generated answer analytics actions', () => {
       await logHoverCitation(exampleCitation.id, hoverDuration, exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerSourceHover;
@@ -354,7 +340,7 @@ describe('generated answer analytics actions', () => {
       await logHoverCitation(exampleCitation.id, hoverDuration, exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(mockMakeGeneratedAnswerSourceHover).toHaveBeenCalledTimes(1);
@@ -369,11 +355,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logLikeGeneratedAnswer with the right payload', async () => {
-      await logLikeGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logLikeGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockMakeLikeGeneratedAnswer;
 
@@ -388,7 +370,7 @@ describe('generated answer analytics actions', () => {
       await logLikeGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeLikeGeneratedAnswer;
@@ -406,7 +388,7 @@ describe('generated answer analytics actions', () => {
       await logLikeGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(mockMakeLikeGeneratedAnswer).toHaveBeenCalledTimes(1);
@@ -418,11 +400,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logDislikeGeneratedAnswer with the right payload', async () => {
-      await logDislikeGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logDislikeGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockMakeDislikeGeneratedAnswer;
 
@@ -437,7 +415,7 @@ describe('generated answer analytics actions', () => {
       await logDislikeGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeDislikeGeneratedAnswer;
@@ -455,7 +433,7 @@ describe('generated answer analytics actions', () => {
       await logDislikeGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(mockMakeDislikeGeneratedAnswer).toHaveBeenCalledTimes(1);
@@ -470,7 +448,7 @@ describe('generated answer analytics actions', () => {
       await logGeneratedAnswerFeedback(exampleFeedback)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerFeedbackSubmitV2;
@@ -490,7 +468,7 @@ describe('generated answer analytics actions', () => {
           answerGenerated,
           undefined,
           answerGenerated ? true : undefined
-        )()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+        )()(engine.dispatch, () => engine.state, extra);
 
         const mockToUse = mockMakeGeneratedAnswerStreamEnd;
 
@@ -508,7 +486,7 @@ describe('generated answer analytics actions', () => {
       await logGeneratedAnswerStreamEnd(true, undefined, false)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerStreamEnd;
@@ -542,7 +520,7 @@ describe('generated answer analytics actions', () => {
       await logGeneratedAnswerStreamEnd(true, undefined, false)()(
         newEngine.dispatch,
         () => newEngine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerStreamEnd;
@@ -560,7 +538,7 @@ describe('generated answer analytics actions', () => {
       await logGeneratedAnswerStreamEnd(true, exampleProvidedAnswerId, true)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerStreamEnd;
@@ -580,7 +558,7 @@ describe('generated answer analytics actions', () => {
       await logGeneratedAnswerStreamEnd(true, exampleProvidedAnswerId, true)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(mockMakeGeneratedAnswerStreamEnd).toHaveBeenCalledTimes(1);
@@ -594,11 +572,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerShowAnswers with the right payload', async () => {
-      await logGeneratedAnswerShowAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerShowAnswers()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockMakeGeneratedAnswerShowAnswers;
 
@@ -610,11 +584,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerHideAnswers with the right payload', async () => {
-      await logGeneratedAnswerHideAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerHideAnswers()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockMakeGeneratedAnswerHideAnswers;
 
@@ -626,11 +596,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerExpand with the right payload', async () => {
-      await logGeneratedAnswerExpand()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerExpand()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockMakeGeneratedAnswerExpand;
 
@@ -642,11 +608,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerCollapse with the right payload', async () => {
-      await logGeneratedAnswerCollapse()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerCollapse()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockMakeGeneratedAnswerCollapse;
 
@@ -658,11 +620,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logCopyGeneratedAnswer with the right payload', async () => {
-      await logCopyGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logCopyGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockMakeGeneratedAnswerCopyToClipboard;
 
@@ -677,7 +635,7 @@ describe('generated answer analytics actions', () => {
       await logCopyGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockMakeGeneratedAnswerCopyToClipboard;
@@ -695,7 +653,7 @@ describe('generated answer analytics actions', () => {
       await logCopyGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(mockMakeGeneratedAnswerCopyToClipboard).toHaveBeenCalledTimes(1);
@@ -728,7 +686,7 @@ describe('generated answer analytics actions', () => {
       await logOpenGeneratedAnswerSource(exampleCitation.id)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -739,7 +697,7 @@ describe('generated answer analytics actions', () => {
       await logOpenGeneratedAnswerSource(exampleCitation.id, exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -764,7 +722,7 @@ describe('generated answer analytics actions', () => {
       await logHoverCitation(exampleCitation.id, hoverDuration)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -777,7 +735,7 @@ describe('generated answer analytics actions', () => {
       await logHoverCitation(exampleCitation.id, hoverDuration, exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -798,11 +756,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logLikeGeneratedAnswer with the right payload', async () => {
-      await logLikeGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logLikeGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -812,7 +766,7 @@ describe('generated answer analytics actions', () => {
       await logLikeGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -826,11 +780,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logDislikeGeneratedAnswer with the right payload', async () => {
-      await logDislikeGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logDislikeGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -840,7 +790,7 @@ describe('generated answer analytics actions', () => {
       await logDislikeGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -857,7 +807,7 @@ describe('generated answer analytics actions', () => {
       await logGeneratedAnswerFeedback(exampleFeedback)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -865,55 +815,35 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerShowAnswers with the right payload', async () => {
-      await logGeneratedAnswerShowAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerShowAnswers()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logGeneratedAnswerHideAnswers with the right payload', async () => {
-      await logGeneratedAnswerHideAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerHideAnswers()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logGeneratedAnswerExpand with the right payload', async () => {
-      await logGeneratedAnswerExpand()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerExpand()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logGeneratedAnswerCollapse with the right payload', async () => {
-      await logGeneratedAnswerCollapse()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerCollapse()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logCopyGeneratedAnswer with the right payload', async () => {
-      await logCopyGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logCopyGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -923,7 +853,7 @@ describe('generated answer analytics actions', () => {
       await logCopyGeneratedAnswer(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -942,7 +872,7 @@ describe('generated answer analytics actions', () => {
           answerGenerated,
           undefined,
           answerGenerated ? true : undefined
-        )()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+        )()(engine.dispatch, () => engine.state, extra);
 
         expect(emit).toHaveBeenCalledTimes(1);
         expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -953,7 +883,7 @@ describe('generated answer analytics actions', () => {
       await logGeneratedAnswerStreamEnd(true, exampleProvidedAnswerId, true)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -967,11 +897,7 @@ describe('generated answer analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerResponseLinked with the response id and answer id', async () => {
-      await logGeneratedAnswerResponseLinked()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerResponseLinked()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -981,7 +907,7 @@ describe('generated answer analytics actions', () => {
       await logGeneratedAnswerResponseLinked(exampleProvidedAnswerId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);

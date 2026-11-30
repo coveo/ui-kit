@@ -1,6 +1,5 @@
-import {createRelay} from '@coveo/relay';
 import type {CaseAssistClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockCaseAssistState} from '../../test/mock-case-assist-state.js';
 import {buildMockCaseAssistEngine, type MockedCaseAssistEngine} from '../../test/mock-engine-v2.js';
 import {getCaseFieldInitialState} from '../case-field/case-field-state.js';
@@ -20,6 +19,7 @@ import {
   logSolveCase,
   logUpdateCaseField,
 } from './case-assist-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
 const mockLogEnterInterface = vi.fn();
 const mockLogMoveToNextCaseStep = vi.fn();
@@ -33,17 +33,7 @@ const mockLogRateDocumentSuggestion = vi.fn();
 const mockLogQuickviewDocumentSuggestion = vi.fn();
 
 const emit = vi.fn();
-
-vi.mock('@coveo/relay');
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
-});
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics', () => {
   const mockCaseAssistClient = vi.fn().mockImplementation(function (this: CaseAssistClient) {
@@ -189,7 +179,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logCaseStart with the right payload', async () => {
-      await logCaseStart()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logCaseStart()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogEnterInterface;
 
@@ -202,7 +192,7 @@ describe('generated answer insight analytics actions', () => {
       await logCaseNextStage({stageName: exampleStageName})()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogMoveToNextCaseStep;
@@ -215,7 +205,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logCreateCase with the right payload', async () => {
-      await logCreateCase()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logCreateCase()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogCaseCreated;
 
@@ -224,7 +214,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logSolveCase with the right payload', async () => {
-      await logSolveCase()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logSolveCase()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogCaseSolved;
 
@@ -233,7 +223,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logAbandonCase with the right payload', async () => {
-      await logAbandonCase()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logAbandonCase()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogCaseCancelled;
 
@@ -242,11 +232,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logUpdateCaseField with the right payload', async () => {
-      await logUpdateCaseField(exampleField)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logUpdateCaseField(exampleField)()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogUpdateCaseField;
 
@@ -261,7 +247,7 @@ describe('generated answer insight analytics actions', () => {
       await logAutoSelectCaseField(exampleClassificationId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogSelectFieldSuggestion;
@@ -280,7 +266,7 @@ describe('generated answer insight analytics actions', () => {
       await logClassificationClick(exampleClassificationId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogSelectFieldSuggestion;
@@ -296,7 +282,7 @@ describe('generated answer insight analytics actions', () => {
       await logDocumentSuggestionClick(exampleUniqueId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogSelectDocumentSuggestion;
@@ -312,7 +298,7 @@ describe('generated answer insight analytics actions', () => {
       await logQuickviewDocumentSuggestionClick(exampleUniqueId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogQuickviewDocumentSuggestion;
@@ -328,7 +314,7 @@ describe('generated answer insight analytics actions', () => {
       await logDocumentSuggestionOpen(exampleUniqueId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogSelectDocumentSuggestion;
@@ -345,7 +331,7 @@ describe('generated answer insight analytics actions', () => {
       await logDocumentSuggestionRating(exampleUniqueId, exampleRatingValue)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogRateDocumentSuggestion;
@@ -378,39 +364,35 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logCaseStart with the right payload', async () => {
-      await logCaseStart()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logCaseStart()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logCreateCase with the right payload', async () => {
-      await logCreateCase()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logCreateCase()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logSolveCase with the right payload', async () => {
-      await logSolveCase()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logSolveCase()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logAbandonCase with the right payload', async () => {
-      await logAbandonCase()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logAbandonCase()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logUpdateCaseField with the right payload', async () => {
-      await logUpdateCaseField(exampleField)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logUpdateCaseField(exampleField)()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -420,7 +402,7 @@ describe('generated answer insight analytics actions', () => {
       await logAutoSelectCaseField(exampleClassificationId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -431,7 +413,7 @@ describe('generated answer insight analytics actions', () => {
       await logClassificationClick(exampleClassificationId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -442,7 +424,7 @@ describe('generated answer insight analytics actions', () => {
       await logDocumentSuggestionClick(exampleUniqueId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -453,7 +435,7 @@ describe('generated answer insight analytics actions', () => {
       await logQuickviewDocumentSuggestionClick(exampleUniqueId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -464,7 +446,7 @@ describe('generated answer insight analytics actions', () => {
       await logDocumentSuggestionOpen(exampleUniqueId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -475,7 +457,7 @@ describe('generated answer insight analytics actions', () => {
       await logDocumentSuggestionRating(exampleUniqueId, 1)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);

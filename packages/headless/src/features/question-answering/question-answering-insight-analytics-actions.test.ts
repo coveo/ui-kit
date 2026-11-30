@@ -1,6 +1,5 @@
-import {createRelay} from '@coveo/relay';
 import {CoveoInsightClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine, type MockedInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {buildMockRaw} from '../../test/mock-raw.js';
@@ -26,6 +25,7 @@ import {
   logSmartSnippetFeedback,
 } from './question-answering-insight-analytics-actions.js';
 import {getQuestionAnsweringInitialState} from './question-answering-state.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
 const mockLogExpandSmartSnippet = vi.fn();
 const mockLogCollapseSmartSnippet = vi.fn();
@@ -41,17 +41,7 @@ const mockLogCollapseSmartSnippetSuggestion = vi.fn();
 const mockLogOpenSmartSnippetSuggestionSource = vi.fn();
 const mockLogOpenSmartSnippetSuggestionInlineLink = vi.fn();
 const emit = vi.fn();
-
-vi.mock('@coveo/relay');
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
-});
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics');
 vi.mocked(CoveoInsightClient).mockImplementation(function () {
@@ -213,11 +203,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logExpandSmartSnippet with the case payload', async () => {
-      await logExpandSmartSnippet()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logExpandSmartSnippet()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogExpandSmartSnippet;
       expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -225,11 +211,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logCollapseSmartSnippet with the case payload', async () => {
-      await logCollapseSmartSnippet()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logCollapseSmartSnippet()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogCollapseSmartSnippet;
       expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -237,7 +219,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logLikeSmartSnippet with the case payload', async () => {
-      await logLikeSmartSnippet()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logLikeSmartSnippet()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogLikeSmartSnippet;
       expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -245,11 +227,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logDislikeSmartSnippet with the case payload', async () => {
-      await logDislikeSmartSnippet()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logDislikeSmartSnippet()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogDislikeSmartSnippet;
       expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -257,11 +235,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logOpenSmartSnippetSource with the right payload', async () => {
-      await logOpenSmartSnippetSource()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logOpenSmartSnippetSource()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogOpenSmartSnippetSource;
       expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -277,7 +251,7 @@ describe('question answering insight analytics actions', () => {
       await logOpenSmartSnippetInlineLink(exampleInlineLink)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogOpenSmartSnippetInlineLink;
@@ -292,11 +266,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logOpenSmartSnippetFeedbackModal with the case payload', async () => {
-      await logOpenSmartSnippetFeedbackModal()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logOpenSmartSnippetFeedbackModal()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogOpenSmartSnippetFeedbackModal;
       expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -304,11 +274,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logCloseSmartSnippetFeedbackModal with the case payload', async () => {
-      await logCloseSmartSnippetFeedbackModal()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logCloseSmartSnippetFeedbackModal()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogCloseSmartSnippetFeedbackModal;
       expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -316,11 +282,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logSmartSnippetFeedback with the right payload', async () => {
-      await logSmartSnippetFeedback(exampleFeedback)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logSmartSnippetFeedback(exampleFeedback)()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogSmartSnippetFeedback;
       expect(mockToUse).toHaveBeenCalledTimes(1);
@@ -333,7 +295,7 @@ describe('question answering insight analytics actions', () => {
       await logSmartSnippetDetailedFeedback(exampleFeedbackDetails)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const expectedFeedbackReason = 'other';
@@ -348,7 +310,7 @@ describe('question answering insight analytics actions', () => {
     it('should log #logExpandSmartSnippetSuggestion with the right payload', async () => {
       await logExpandSmartSnippetSuggestion({
         questionAnswerId: exampleQuestionAnswerId,
-      })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      })()(engine.dispatch, () => engine.state, extra);
 
       const expectedRelatedQuestionPayload = {
         question: exampleRelatedQuestion.question,
@@ -365,7 +327,7 @@ describe('question answering insight analytics actions', () => {
     it('should log #logCollapseSmartSnippetSuggestion with the right payload', async () => {
       await logCollapseSmartSnippetSuggestion({
         questionAnswerId: exampleQuestionAnswerId,
-      })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      })()(engine.dispatch, () => engine.state, extra);
 
       const expectedRelatedQuestionPayload = {
         question: exampleRelatedQuestion.question,
@@ -382,7 +344,7 @@ describe('question answering insight analytics actions', () => {
     it('should log #logOpenSmartSnippetSuggestionSource with the right payload', async () => {
       await logOpenSmartSnippetSuggestionSource({
         questionAnswerId: exampleQuestionAnswerId,
-      })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      })()(engine.dispatch, () => engine.state, extra);
 
       const expectedRelatedQuestionPayload = {
         question: exampleRelatedQuestion.question,
@@ -401,7 +363,7 @@ describe('question answering insight analytics actions', () => {
       await logOpenSmartSnippetSuggestionInlineLink(
         {questionAnswerId: exampleQuestionAnswerId},
         exampleInlineLink
-      )()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      )()(engine.dispatch, () => engine.state, extra);
 
       const expectedRelatedQuestionPayload = {
         question: exampleRelatedQuestion.question,
@@ -439,51 +401,35 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logExpandSmartSnippet with the case payload', async () => {
-      await logExpandSmartSnippet()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logExpandSmartSnippet()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logCollapseSmartSnippet with the case payload', async () => {
-      await logCollapseSmartSnippet()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logCollapseSmartSnippet()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logLikeSmartSnippet with the case payload', async () => {
-      await logLikeSmartSnippet()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      await logLikeSmartSnippet()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logDislikeSmartSnippet with the case payload', async () => {
-      await logDislikeSmartSnippet()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logDislikeSmartSnippet()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logOpenSmartSnippetSource with the right payload', async () => {
-      await logOpenSmartSnippetSource()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logOpenSmartSnippetSource()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -493,7 +439,7 @@ describe('question answering insight analytics actions', () => {
       await logOpenSmartSnippetInlineLink(exampleInlineLink)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -501,11 +447,7 @@ describe('question answering insight analytics actions', () => {
     });
 
     it('should log #logSmartSnippetFeedback with the right payload', async () => {
-      await logSmartSnippetFeedback(exampleFeedback)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logSmartSnippetFeedback(exampleFeedback)()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -515,7 +457,7 @@ describe('question answering insight analytics actions', () => {
       await logSmartSnippetDetailedFeedback(exampleFeedbackDetails)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -525,7 +467,7 @@ describe('question answering insight analytics actions', () => {
     it('should log #logExpandSmartSnippetSuggestion with the right payload', async () => {
       await logExpandSmartSnippetSuggestion({
         questionAnswerId: exampleQuestionAnswerId,
-      })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      })()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -534,7 +476,7 @@ describe('question answering insight analytics actions', () => {
     it('should log #logCollapseSmartSnippetSuggestion with the right payload', async () => {
       await logCollapseSmartSnippetSuggestion({
         questionAnswerId: exampleQuestionAnswerId,
-      })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      })()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -543,7 +485,7 @@ describe('question answering insight analytics actions', () => {
     it('should log #logOpenSmartSnippetSuggestionSource with the right payload', async () => {
       await logOpenSmartSnippetSuggestionSource({
         questionAnswerId: exampleQuestionAnswerId,
-      })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      })()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -553,7 +495,7 @@ describe('question answering insight analytics actions', () => {
       await logOpenSmartSnippetSuggestionInlineLink(
         {questionAnswerId: exampleQuestionAnswerId},
         exampleInlineLink
-      )()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+      )()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();

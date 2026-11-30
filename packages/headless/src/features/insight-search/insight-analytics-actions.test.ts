@@ -1,7 +1,6 @@
-import {createRelay} from '@coveo/relay';
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {clearMicrotaskQueue} from '../../test/unit-test-utils.js';
@@ -11,13 +10,13 @@ import {
   logInsightCreateArticle,
   logOpenUserActions,
 } from './insight-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
 const mockLogCreateArticle = vi.fn();
 const mockLogExpandtoFullUI = vi.fn();
 const mockLogOpenUserActions = vi.fn();
 const emit = vi.fn();
-
-vi.mock('@coveo/relay');
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics');
 vi.mocked(CoveoInsightClient).mockImplementation(function () {
@@ -25,15 +24,6 @@ vi.mocked(CoveoInsightClient).mockImplementation(function () {
   this.logExpandToFullUI = mockLogExpandtoFullUI;
   this.logCreateArticle = mockLogCreateArticle;
   this.logOpenUserActions = mockLogOpenUserActions;
-});
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
 });
 
 const exampleSubject = 'example subject';
@@ -80,7 +70,7 @@ describe('insight analytics actions', () => {
         await logInsightCreateArticle(exampleCreateArticleMetadata)()(
           engine.dispatch,
           () => engine.state,
-          {} as ThunkExtraArguments
+          extra
         );
 
         const expectedPayload = {
@@ -100,11 +90,7 @@ describe('insight analytics actions', () => {
 
     describe('logOpenUserActions', () => {
       it('should call coveo.analytics.logOpenUserActions properly', async () => {
-        await logOpenUserActions()()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logOpenUserActions()()(engine.dispatch, () => engine.state, extra);
 
         const expectedPayload = {
           caseContext: {
@@ -125,7 +111,7 @@ describe('insight analytics actions', () => {
         await logExpandToFullUI('c__FullSearch', 'openFullSearchButton')()(
           engine.dispatch,
           () => engine.state,
-          {} as ThunkExtraArguments
+          extra
         );
 
         const expectedPayload = {
@@ -166,7 +152,7 @@ describe('insight analytics actions', () => {
         await logInsightCreateArticle(exampleCreateArticleMetadata)()(
           engine.dispatch,
           () => engine.state,
-          {} as ThunkExtraArguments
+          extra
         );
         await clearMicrotaskQueue();
 
@@ -177,11 +163,7 @@ describe('insight analytics actions', () => {
 
     describe('logExpandToFullUI', () => {
       it('should call relay.emit properly', async () => {
-        await logExpandToFullUI('', '')()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logExpandToFullUI('', '')()(engine.dispatch, () => engine.state, extra);
         await clearMicrotaskQueue();
 
         expect(emit).toHaveBeenCalledTimes(1);
