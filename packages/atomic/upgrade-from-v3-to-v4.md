@@ -115,6 +115,34 @@ These components displayed their error as soon as they received it, even before 
 
 If a test waits for the error box of one of these components, initialize the interface first.
 
+#### Errors on hidden facets and empty components <!-- KIT-6801 -->
+
+These components hide themselves when they have nothing to show: a facet with no values, or an empty breadbox, notification area or "did you mean" message. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
+
+- `atomic-breadbox`
+- `atomic-did-you-mean`
+- `atomic-notifications`
+- `atomic-refine-modal`
+- every facet that hides itself when it has no values
+
+A misconfigured component that used to be invisible in v3 can therefore show an error box on your page in v4.
+
+**Atomic Version 3**
+
+```html
+<!-- number-of-values must be at least 1. On a query that returns no author values, the facet stays hidden and only the console shows the error. -->
+<atomic-facet field="author" number-of-values="0"></atomic-facet>
+```
+
+**Atomic Version 4**
+
+```html
+<!-- The same facet shows the error box on every query, so set a valid value. -->
+<atomic-facet field="author" number-of-values="5"></atomic-facet>
+```
+
+Before you upgrade, check the console of each page for Atomic errors and fix them.
+
 ## Removals
 
 ### Interface components
