@@ -43,6 +43,8 @@ export interface NavigatorContext {
  * This provider is essential for retrieving navigation-related data such as referrer, userAgent, location, and clientId, which are crucial for handling both server-side and client-side API requests effectively.
  *
  * Note: The implementation specifics of the navigator context provider depend on the Node.js framework being used. It is the developer's responsibility to define and implement the navigator context provider to ensure accurate navigation context is available in the application. If the user fails to provide a navigator context provider, a warning will be logged either in the server or the browser console.
+ *
+ * Headless calls the provider each time it needs a value, which can be several times for a single request, so that each request uses the current context. The provider should therefore be fast, and should return the same values until the context actually changes. For example, it should read an existing visitor ID rather than generate a new one on each call.
  */
 export type NavigatorContextProvider = () => NavigatorContext;
 export type BrowserNavigatorContextProvider = (clientId: string) => NavigatorContext;
