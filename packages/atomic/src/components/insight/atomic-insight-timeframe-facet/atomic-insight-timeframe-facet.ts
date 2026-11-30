@@ -214,8 +214,7 @@ export class AtomicInsightTimeframeFacet
         headingLevel: this.headingLevel,
         sortCriteria: this.sortCriteria as string,
       }),
-      AtomicInsightTimeframeFacet.propsSchema,
-      false
+      AtomicInsightTimeframeFacet.propsSchema
     );
   }
 

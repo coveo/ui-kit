@@ -198,8 +198,7 @@ describe('atomic-rating-range-facet', () => {
     consoleWarnSpy.mockRestore();
   });
 
-  // TODO V4: KIT-5197 - unskip
-  describe.skip('props validation', () => {
+  describe('props validation', () => {
     it('should set error when field prop is missing', async () => {
       const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -219,7 +218,7 @@ describe('atomic-rating-range-facet', () => {
       await element.updateComplete;
 
       expect(element.error).toBeDefined();
-      expect(element.error.message).toContain('minimum value of 1 not respected');
+      expect(element.error?.message).toContain('minimum value of 1 not respected');
     });
   });
 

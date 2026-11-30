@@ -280,8 +280,7 @@ export class AtomicTimeframeFacet extends LitElement implements InitializableCom
         max: this.max,
         sortCriteria: this.sortCriteria as string,
       }),
-      AtomicTimeframeFacet.propsSchema,
-      false
+      AtomicTimeframeFacet.propsSchema
     );
   }
 

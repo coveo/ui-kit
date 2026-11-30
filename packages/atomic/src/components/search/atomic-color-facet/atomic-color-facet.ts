@@ -452,8 +452,7 @@ export class AtomicColorFacet extends LitElement implements InitializableCompone
         tabsExcluded: this.tabsExcluded,
         tabsIncluded: this.tabsIncluded,
       }),
-      AtomicColorFacet.propsSchema,
-      false
+      AtomicColorFacet.propsSchema
     );
   }
 

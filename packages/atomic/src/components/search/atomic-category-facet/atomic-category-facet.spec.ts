@@ -424,54 +424,24 @@ describe('atomic-category-facet', () => {
     });
   });
 
-  // TODO V4: KIT-5197 - Remove skip and enable validation errors
-  it.skip('should set error when field is not provided', async () => {
+  it('should set error when field is not provided', async () => {
     const {element} = await renderCategoryFacet({field: ''});
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/field/i);
+    expect(element.error?.message).toMatch(/field/i);
   });
 
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when field is empty', async () => {
-    await renderCategoryFacet({field: ''});
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed'),
-      expect.anything()
-    );
-  });
-
-  // TODO V4: KIT-5197 - Remove skip and enable validation errors
-  it.skip('should set error when numberOfValues is less than 1', async () => {
+  it('should set error when numberOfValues is less than 1', async () => {
     const {element} = await renderCategoryFacet({numberOfValues: 0});
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/numberOfValues/i);
+    expect(element.error?.message).toMatch(/numberOfValues/i);
   });
 
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when numberOfValues is less than 1', async () => {
-    await renderCategoryFacet({numberOfValues: 0});
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed'),
-      expect.anything()
-    );
-  });
-
-  // TODO V4: KIT-5197 - Remove skip and enable validation errors
-  it.skip('should set error when sortCriteria is invalid', async () => {
+  it('should set error when sortCriteria is invalid', async () => {
     const {element} = await renderCategoryFacet({
       sortCriteria: 'invalid' as 'alphanumeric',
     });
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/sortCriteria/i);
-  });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when sortCriteria is invalid', async () => {
-    await renderCategoryFacet({sortCriteria: 'invalid' as 'alphanumeric'});
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed'),
-      expect.anything()
-    );
+    expect(element.error?.message).toMatch(/sortCriteria/i);
   });
 
   it('should log warning when both tabsIncluded and tabsExcluded are provided', async () => {

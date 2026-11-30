@@ -407,8 +407,7 @@ export class AtomicCategoryFacet extends LitElement implements InitializableComp
         injectionDepth: this.injectionDepth,
         delimitingCharacter: this.delimitingCharacter,
       }),
-      AtomicCategoryFacet.propsSchema,
-      false
+      AtomicCategoryFacet.propsSchema
     );
   }
 
