@@ -53,6 +53,7 @@ pnpm dev           # Start development server with hot reload
 pnpm build         # Build for production
 pnpm build:ts      # TypeScript compilation
 pnpm build:vite    # Vite production build
+pnpm e2e           # Playwright smoke tests, with the Coveo APIs mocked
 ```
 
 ## Key Implementation Details
