@@ -6,12 +6,7 @@ interface TabCommonProps {
 
 export default function TabCommon({label, isActive, onSelect}: TabCommonProps) {
   return (
-    <button
-      type="button"
-      role="tab"
-      aria-selected={isActive}
-      onClick={() => !isActive && onSelect?.()}
-    >
+    <button type="button" aria-pressed={isActive} onClick={() => !isActive && onSelect?.()}>
       {isActive ? <strong>{label}</strong> : label}
     </button>
   );

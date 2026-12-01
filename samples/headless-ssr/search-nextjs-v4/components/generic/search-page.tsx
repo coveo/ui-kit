@@ -40,7 +40,7 @@ export default function SearchPage({staticState}: {staticState: SearchStaticStat
         staticState={staticState.controllers.searchBox.state}
         controller={hydratedState?.controllers.searchBox}
       />
-      <div role="tablist">
+      <div role="group" aria-label="Tabs">
         <Tab
           label="All"
           staticState={staticState.controllers.tabAll.state}

@@ -11,7 +11,7 @@ export default function Tabs() {
   ];
 
   return (
-    <div role="tablist">
+    <div role="group" aria-label="Tabs">
       {tabs.map(({label, state, methods}) => (
         <TabCommon
           key={label}
