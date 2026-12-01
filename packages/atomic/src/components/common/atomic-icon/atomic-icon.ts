@@ -9,16 +9,18 @@ import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {watch} from '@/src/decorators/watch';
 import {LightDomMixin} from '@/src/mixins/light-dom';
-import {parseAssetURL} from '@/src/utils/asset-path-utils';
+import {decodeSvgDataURL, parseAssetURL} from '@/src/utils/asset-path-utils';
 import type {AnyBindings} from '../interface/bindings';
 import {fetchIcon} from './fetch-icon';
+
+const RENDER_END_MARKER = 'atomic-icon-custom-content';
 
 /**
  * The `atomic-icon` component displays an SVG icon with a 1:1 aspect ratio.
  *
  * This component can display an icon from those available in the Atomic package, from a specific location, or as an inline SVG element.
  *
- * @slot default - An `<svg>` element to display. It replaces the `icon` value.
+ * @slot default - A direct child `<svg>` element to display. It replaces the `icon` value.
  */
 @customElement('atomic-icon')
 @bindings()
@@ -54,7 +56,7 @@ export class AtomicIcon
    * When the component has a child `<svg>` element, that element is displayed instead of this value.
    *
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
-   * - Use a `data:` URL, to display an icon encoded in the URL.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
    * - Use a stringified SVG to display it directly.
    */
@@ -76,7 +78,7 @@ export class AtomicIcon
   @state()
   private hasCustomContent = false;
 
-  private renderEnd = document.createComment('atomic-icon-custom-content');
+  private renderEnd = document.createComment(RENDER_END_MARKER);
   private readonly customContentObserver = new MutationObserver(() =>
     this.onCustomContentMutation()
   );
@@ -88,8 +90,7 @@ export class AtomicIcon
 
   protected createRenderRoot() {
     const root = super.createRenderRoot();
-    this.insertBefore(this.renderEnd, this.firstChild);
-    this.renderOptions.renderBefore = this.renderEnd;
+    this.attachRenderEnd();
     return root;
   }
 
@@ -113,10 +114,30 @@ export class AtomicIcon
     if (this.renderEnd.parentNode === this) {
       return;
     }
-    this.renderEnd = document.createComment('atomic-icon-custom-content');
-    this.insertBefore(this.renderEnd, this.firstChild);
-    this.renderOptions.renderBefore = this.renderEnd;
+    this.attachRenderEnd();
     this.requestUpdate();
+  }
+
+  /**
+   * Reuses a marker that is already in the content (from `cloneNode`, prerendered markup or
+   * reparsed `innerHTML`) and removes the stale render output before it, so that output is
+   * not mistaken for custom content.
+   */
+  private attachRenderEnd() {
+    const existingMarker = Array.from(this.childNodes).find(
+      (node): node is Comment =>
+        node.nodeType === Node.COMMENT_NODE && node.nodeValue === RENDER_END_MARKER
+    );
+    if (existingMarker) {
+      while (existingMarker.previousSibling) {
+        existingMarker.previousSibling.remove();
+      }
+      this.renderEnd = existingMarker;
+    } else {
+      this.renderEnd = document.createComment(RENDER_END_MARKER);
+      this.insertBefore(this.renderEnd, this.firstChild);
+    }
+    this.renderOptions.renderBefore = this.renderEnd;
   }
 
   private updateCustomContent() {
@@ -157,7 +178,7 @@ export class AtomicIcon
       return null;
     }
     const url = parseAssetURL(icon, this.bindings.store.state.iconAssetsPath);
-    const svg = url ? await this.fetchIcon(url) : icon;
+    const svg = url ? await this.fetchIcon(url) : (decodeSvgDataURL(icon) ?? icon);
 
     if (svg) {
       this.validateSVG(svg);

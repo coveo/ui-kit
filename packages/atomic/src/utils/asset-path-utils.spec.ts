@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {parseAssetURL} from './asset-path-utils';
+import {decodeSvgDataURL, parseAssetURL} from './asset-path-utils';
 
 describe('parseAssetURL', () => {
   it('works with relative urls', () => {
@@ -24,13 +24,9 @@ describe('parseAssetURL', () => {
     expect(parseAssetURL('assets://attachment.svg')).toBe('/assets/attachment.svg');
   });
 
-  it('works with data urls', () => {
-    const dataUrl =
-      'data:image/svg+xml,%3Csvg xmlns%3D%22http://www.w3.org/2000/svg%22%3E%3C/svg%3E';
-    expect(parseAssetURL(dataUrl)).toBe(dataUrl);
-    expect(parseAssetURL('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=')).toBe(
-      'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='
-    );
+  it('returns null for data urls, which are decoded instead of fetched', () => {
+    expect(parseAssetURL('data:image/svg+xml,%3Csvg%3E%3C/svg%3E')).toBeNull();
+    expect(parseAssetURL('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=')).toBeNull();
   });
 
   it('works with root-relative urls', () => {
@@ -43,5 +39,39 @@ describe('parseAssetURL', () => {
 
   it('returns null for a stringified SVG', () => {
     expect(parseAssetURL('<svg><path d="M0 0"/></svg>')).toBeNull();
+  });
+});
+
+describe('decodeSvgDataURL', () => {
+  it('should decode a percent-encoded svg data url', () => {
+    expect(
+      decodeSvgDataURL(
+        'data:image/svg+xml,%3Csvg xmlns%3D%22http://www.w3.org/2000/svg%22%3E%3C/svg%3E'
+      )
+    ).toBe('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+  });
+
+  it('should decode a base64 svg data url', () => {
+    expect(decodeSvgDataURL('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=')).toBe('<svg></svg>');
+  });
+
+  it('should decode a base64 svg data url with a charset as UTF-8', () => {
+    expect(decodeSvgDataURL('data:image/svg+xml;charset=utf-8;base64,PHN2Zz7DqTwvc3ZnPg==')).toBe(
+      '<svg>é</svg>'
+    );
+  });
+
+  it('should return null for a data url that is not an svg', () => {
+    expect(decodeSvgDataURL('data:image/png;base64,iVBORw0KGgo=')).toBeNull();
+  });
+
+  it('should return null for a malformed payload', () => {
+    expect(decodeSvgDataURL('data:image/svg+xml,%E0%A4%A')).toBeNull();
+    expect(decodeSvgDataURL('data:image/svg+xml;base64,@@@')).toBeNull();
+  });
+
+  it('should return null for a value that is not a data url', () => {
+    expect(decodeSvgDataURL('<svg></svg>')).toBeNull();
+    expect(decodeSvgDataURL('./icon.svg')).toBeNull();
   });
 });
