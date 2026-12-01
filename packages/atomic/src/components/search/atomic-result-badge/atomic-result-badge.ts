@@ -74,20 +74,20 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
   /**
    * The field to display in the badge.
    *
-   * Not compatible with `label`, slotted elements nor multi-value fields.
+   * Not compatible with `label`, elements in the default slot nor multi-value fields.
    */
   @property({type: String, reflect: true}) public field?: string;
 
   /**
    * The text to display in the badge.
    *
-   * Not compatible with `field` nor slotted elements.
+   * Not compatible with `field` nor elements in the default slot.
    */
   @property({type: String, reflect: true}) public label?: string;
 
   /**
    * Specifies an icon to display at the left-end of the badge.
-   * This can be used in conjunction with `field`, `label` or slotted elements.
+   * This can be used in conjunction with `field`, `label` or elements in the default slot.
    *
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
    * - Use a `data:` URL, to display an icon encoded in the URL.
