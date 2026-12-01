@@ -256,9 +256,7 @@ describe('core breadcrumb manager', () => {
       children: [],
       state: 'selected',
       moreValuesAvailable: false,
-      isAutoSelected: false,
       isLeafValue: true,
-      isSuggested: false,
       numberOfResults: 10,
     };
 

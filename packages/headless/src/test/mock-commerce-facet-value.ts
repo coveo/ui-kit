@@ -11,9 +11,6 @@ export function buildMockCommerceRegularFacetValue(
     value: '',
     state: 'idle',
     numberOfResults: 0,
-    isAutoSelected: false,
-    isSuggested: false,
-    moreValuesAvailable: false,
     ...config,
   };
 }
@@ -24,9 +21,6 @@ export function buildMockCommerceNumericFacetValue(
   return {
     end: 0,
     endInclusive: false,
-    isAutoSelected: false,
-    isSuggested: false,
-    moreValuesAvailable: false,
     numberOfResults: 0,
     start: 0,
     state: 'idle',
@@ -39,9 +33,7 @@ export function buildMockCategoryFacetValue(
 ): CategoryFacetValue {
   return {
     children: [],
-    isAutoSelected: false,
     isLeafValue: false,
-    isSuggested: false,
     moreValuesAvailable: false,
     numberOfResults: 0,
     path: [],

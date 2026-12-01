@@ -125,6 +125,8 @@ function restoreCategoryFacets(
 function restoreFacet(facetId: string) {
   // eslint-disable-next-line @cspell/spellchecker
   // TODO CAPI-966: Only set facet field
+  // TODO: PR 4 of docs/adr/0001-keep-the-commerce-facet-request-in-v3-without-an-opt-in.md stops sending
+  // `isFieldExpanded` and `preventAutoSelect`; remove them here then.
   return {
     facetId,
     field: facetId,
@@ -136,6 +138,8 @@ function restoreFacet(facetId: string) {
 function restoreFacetValue() {
   // eslint-disable-next-line @cspell/spellchecker
   // TODO CAPI-966: Only set facet value state
+  // TODO: PR 4 of docs/adr/0001-keep-the-commerce-facet-request-in-v3-without-an-opt-in.md stops sending
+  // `isAutoSelected`, `isSuggested` and `moreValuesAvailable` on facet values; remove them here then.
   return {
     state: 'selected' as FacetValueState,
     isAutoSelected: false,
