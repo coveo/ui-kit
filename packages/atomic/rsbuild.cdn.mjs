@@ -27,7 +27,7 @@ const rsbuild = await rsbuildApi.createRsbuild({
         // ⚠️  Changing these entry names affects CDN pointer files in ui-kit-cd.
         'atomic.esm': './src/cdn.ts',
         index: './src/loader.ts',
-        'index.esm': './src/index.ts',
+        'index.esm': './src/cdn-index-esm.ts',
       },
       tsconfigPath: './tsconfig.lit.json',
       decorators: {version: 'legacy'},
@@ -75,6 +75,8 @@ const rsbuild = await rsbuildApi.createRsbuild({
 
         config.experiments ??= {};
         config.experiments.outputModule = true;
+        // A dynamic `import()` of an external package stays a dynamic import in the output.
+        config.externalsType = 'module-import';
 
         config.optimization ??= {};
         config.optimization.sideEffects = true;

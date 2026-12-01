@@ -88,5 +88,5 @@ It removes the cause instead of one symptom, and no measured page gets slower. O
   | Script tag and a custom component      | +1 [+1, +13]                         | −5 [−12, −1]  |
   | Script tag and a loader call, finished | 8 of 28 loads before, 14 of 14 after |               |
 
-- Review C again if `index.esm.js` stops waiting for Headless: `atomic-shared` would then be what custom components wait for.
+- Review C again if `index.esm.js` stops waiting for Headless: `atomic-shared` would then be what custom components wait for. Done in [ADR 0004](./0004-export-the-cdn-loader-from-index-esm-js.md), which stops `index.esm.js` from waiting for Headless: keeping `atomic-shared` out of the entries defined custom components about 500 ms sooner but delayed their bindings and the first result by 30 to 40 ms on mobile, so `index.esm.js` still imports it.
 - Revisit D if an entry must start in a single request again. Untested idea: ui-kit-cd's pointer files could import `runtime.js` next to the entry, so the browser fetches both at once.

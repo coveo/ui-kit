@@ -132,7 +132,7 @@ Chosen option: C with N = 10.
 
 The `shared` cache group in `rsbuild.cdn.mjs` implements the decision. It sits next to the `dayjsLocales` group from #8681.
 
-Since [ADR 0003](./0003-share-one-runtime-across-the-cdn-entries.md), every entry imports one shared `runtime.js`. With one runtime, the helpers of `index.esm.js` share modules with the components, so `index.esm.js` also imports this chunk at startup.
+Since [ADR 0003](./0003-share-one-runtime-across-the-cdn-entries.md), every entry imports one shared `runtime.js`. With one runtime, the helpers of `index.esm.js` share modules with the components, so `index.esm.js` also imports this chunk at startup. Since [ADR 0004](./0004-export-the-cdn-loader-from-index-esm-js.md), `index.esm.js` also exports the loader, through the shared runtime, and no longer imports Headless.
 
 The build was verified as follows:
 
@@ -145,5 +145,5 @@ The build was verified as follows:
 
 Revisit after adding many components or upgrading rsbuild or rspack:
 
-- Check what `index.esm.js` imports at startup: `runtime.js`, this chunk and its own small chunks since ADR 0003.
+- If the budget test in `utils/cdn/tests/index-esm-loader.spec.ts` fails, check what `index.esm.js` loads at startup. It fails when the startup files import Headless, or exceed 16 kB gzipped besides this chunk.
 - Measure N = 10 against its neighbors again.
