@@ -102,8 +102,8 @@ agent-gateway:
 
 - **accepts a log-only action at any time and from any surface the session held, as long as it holds
   the session**, outside the turn slot, and announces an action as log-only only once it does. The
-  action's `analyticsRef` carries what the event needs, so the producer does not look the surface
-  up;
+  action's `analyticsRef` carries the turn and the position, so the producer does not look the
+  surface up;
 - **logs the interaction even when the client is gone**: after an unload, the browser may drop the
   connection once the answer starts;
 - **answers it with an empty run**, `RUN_STARTED` then `RUN_FINISHED`, so an SDK that does not read
@@ -190,7 +190,7 @@ agent-gateway:
 - **Pros:** the fact is visible and typed in the contract, for every consumer.
 - **Cons:** the package cannot read the schema (ADR-019, Option B), and the schema has no kind of
   action today; its lookup annotation (thermidor-schema ADR-020) was withdrawn for its cost. The
-  RFC carries `analyticsRef` on existing actions instead.
+  RFC carries `analyticsRef` on ordinary actions instead.
 
 ### Option D: `navigator.sendBeacon`
 
