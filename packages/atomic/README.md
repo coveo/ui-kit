@@ -34,6 +34,8 @@ customElements.get('atomic-search-box') ??
   customElements.define('atomic-search-box', AtomicSearchBox);
 ```
 
+Register a tag this way when your app inserts it outside an Angular template or a React component, for example in HTML set through `innerHTML` or in an element made with `document.createElement`. The search, commerce, insight and recommendation interfaces wait for every Atomic tag inside them to be defined before `initialize()` resolves, so a tag that nothing registers stops the first search.
+
 You must import a value (the component class) from the entry point, and use it. These entry points are pure re-exports, so bundlers drop them, along with the component they re-export, when none of their exports are used. A bare import therefore registers nothing once bundled:
 
 ```ts
