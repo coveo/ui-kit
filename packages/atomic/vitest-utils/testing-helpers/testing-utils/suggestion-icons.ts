@@ -5,7 +5,7 @@ import type {SearchBoxSuggestionElement} from '@/src/components/common/suggestio
 import {renderInAtomicSearchInterface} from '../fixtures/atomic/search/atomic-search-interface-fixture';
 
 /**
- * An `atomic-icon` value that `atomic-icon` fetches, like any URL, without a network request.
+ * An `atomic-icon` value that `atomic-icon` decodes locally, without a network request, rather than displaying it as inline markup.
  */
 export const DATA_URL_ICON = `data:image/svg+xml,${encodeURIComponent(
   '<svg data-testid="url-icon"><rect width="1" height="1"></rect></svg>'
