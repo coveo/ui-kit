@@ -11,6 +11,15 @@ const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
+ * The domain on which this sample stores and removes the `coveo_visitorId` cookie: a browser removes a
+ * cookie only on the domain it was stored on. Unset, the cookie belongs to the current host. Coveo's
+ * browser libraries store it on the site's registrable domain (`example.com`, not `www.example.com`),
+ * so on a site that spans subdomains, or that also runs those libraries, set it to that domain, from
+ * your configuration.
+ */
+const CLIENT_ID_COOKIE_DOMAIN: string | undefined = undefined;
+
+/**
  * Builds the navigator context of a page request: the visitor's browser as Coveo should see it. It
  * also returns the headers that the page response must carry.
  *
@@ -29,10 +38,16 @@ export function getNavigatorContext(request: Request, url: URL) {
       cookieClientId && UUID_PATTERN.test(cookieClientId) ? cookieClientId : crypto.randomUUID();
     headers.append(
       'Set-Cookie',
-      serializeCookie(CLIENT_ID_COOKIE_NAME, clientId, {maxAge: ONE_YEAR_IN_SECONDS})
+      serializeCookie(CLIENT_ID_COOKIE_NAME, clientId, {
+        maxAge: ONE_YEAR_IN_SECONDS,
+        domain: CLIENT_ID_COOKIE_DOMAIN,
+      })
     );
   } else if (cookieClientId !== undefined) {
-    headers.append('Set-Cookie', serializeCookie(CLIENT_ID_COOKIE_NAME, '', {maxAge: 0}));
+    headers.append(
+      'Set-Cookie',
+      serializeCookie(CLIENT_ID_COOKIE_NAME, '', {maxAge: 0, domain: CLIENT_ID_COOKIE_DOMAIN})
+    );
   }
 
   const navigatorContext = buildNavigatorContext({

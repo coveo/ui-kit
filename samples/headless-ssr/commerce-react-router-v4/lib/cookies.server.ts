@@ -16,16 +16,17 @@ export function readCookie(request: Request, name: string) {
 
 /**
  * Returns the value of a `Set-Cookie` header that stores a cookie for the whole site, or removes it
- * when `maxAge` is 0.
+ * when `maxAge` is 0. Without a `domain`, the cookie belongs to the current host only.
  */
 export function serializeCookie(
   name: string,
   value: string,
-  {maxAge, httpOnly = false}: {maxAge: number; httpOnly?: boolean}
+  {maxAge, httpOnly = false, domain}: {maxAge: number; httpOnly?: boolean; domain?: string}
 ) {
   return [
     `${name}=${encodeURIComponent(value)}`,
     'Path=/',
+    ...(domain ? [`Domain=${domain}`] : []),
     `Max-Age=${maxAge}`,
     'SameSite=Lax',
     ...(httpOnly ? ['HttpOnly'] : []),
