@@ -8,19 +8,19 @@ export class SearchPageObject {
   }
 
   get searchBox() {
-    return this.page.getByPlaceholder('search');
+    return this.page.getByRole('searchbox', {name: 'Search'});
   }
 
   get searchButton() {
     return this.page.getByRole('button', {name: 'Search', exact: true});
   }
 
-  get suggestionsContainer() {
-    return this.page.getByText('Suggestions :');
+  get suggestions() {
+    return this.page.getByRole('listbox').getByRole('option');
   }
 
-  get suggestions() {
-    return this.page.getByText('Suggestions :').locator('li >> button');
+  get instantProducts() {
+    return this.page.locator('.InstantProduct');
   }
 
   get productList() {
@@ -28,11 +28,10 @@ export class SearchPageObject {
   }
 
   get productItems() {
-    const productList = this.productList;
-    return productList.getByRole('listitem').all();
+    return this.productList.getByRole('listitem');
   }
 
   get resultSummary() {
-    return this.page.getByText(/Showing results \d+ - \d+ of/);
+    return this.page.locator('.Summary');
   }
 }
