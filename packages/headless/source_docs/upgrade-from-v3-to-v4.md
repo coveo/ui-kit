@@ -31,7 +31,7 @@ Run the Node.js processes that load Headless, such as your server-side rendering
 
 ### ECMAScript 2022 output <!-- KIT-6735 -->
 
-The Headless v4 CDN bundles and CommonJS build are compiled to ECMAScript 2022, like its npm ES modules already were in v3. They now contain syntax such as class fields, which every browser in the Coveo browser support policy runs.
+The Headless v4 CDN bundles and CommonJS build are compiled to ECMAScript 2022, like its npm ES modules already were in v3. They now contain syntax such as class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs.
 
 **Headless Version 3**
 

@@ -24,7 +24,7 @@ Run the build, the tests and any server-side code of your project on Node.js 24.
 
 ### ECMAScript 2022 output <!-- KIT-6735 -->
 
-The Atomic v4 npm build is compiled to ECMAScript 2022, like its CDN bundles already were in v3. It now contains syntax such as class fields and class static blocks, which every browser in the Coveo browser support policy runs. The Headless dependency moves to ES2022 too, and Atomic React and Atomic Angular already targeted ES2022.
+The Atomic v4 npm build is compiled to ECMAScript 2022, like its CDN bundles already were in v3. It now contains syntax such as class fields and class static blocks, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The Headless dependency moves to ES2022 too, and Atomic React and Atomic Angular already targeted ES2022.
 
 **Atomic Version 3**
 

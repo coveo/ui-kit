@@ -39,6 +39,15 @@ const rsbuild = await rsbuildApi.createRsbuild({
     },
     output: {
       target: 'web',
+      // The browsers that rslib's `es2022` syntax maps to, so that the CDN and npm builds share one declared
+      // target instead of the CDN following Rsbuild's default browserslist.
+      overrideBrowserslist: [
+        'chrome >= 94',
+        'edge >= 94',
+        'firefox >= 93',
+        'safari >= 16.4',
+        'ios_saf >= 16.4',
+      ],
       distPath: {root: 'cdn', js: '', css: ''},
       filename: {js: '[name].js'},
       cleanDistPath: true,
