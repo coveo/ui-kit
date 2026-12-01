@@ -26,7 +26,7 @@ Both pages show a search box, tabs, an author facet and a result list, and:
 
 ## Prerequisites
 
-- Node.js 20 or later (LTS recommended)
+- Node.js 24 (24.11.0 or later)
 - pnpm
 
 ## Getting started

@@ -8,9 +8,23 @@
 
 ## Requirements
 
+### Node.js 24 <!-- KIT-6387 -->
+
+Atomic, Atomic React and Atomic Angular v4 require Node.js 24 and no longer support Node.js 20 or 22. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
+
+**Atomic Version 3**
+
+Node.js 20 (20.9.0 or later), 22 (22.11.0 or later) or 24 (24.11.0 or later).
+
+**Atomic Version 4**
+
+Node.js 24 (24.11.0 or later).
+
+Run the build, the tests and any server-side code of your project on Node.js 24.11.0 or later.
+
 <!-- TODO: KIT-6388 -->
 
-The minimum versions that Atomic v4 requires will be listed here.
+The other minimum versions that Atomic v4 requires will be listed here.
 
 ## Modified behaviors
 
