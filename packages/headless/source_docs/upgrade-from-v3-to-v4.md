@@ -39,7 +39,7 @@ CDN bundles and CommonJS build: ES2020. npm ES modules: ES2022.
 
 **Headless Version 4**
 
-ES2024 everywhere.
+ES2024 everywhere, except the internal bundle built for Quantic, which stays ES2020.
 
 If your project parses or re-bundles Headless, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 

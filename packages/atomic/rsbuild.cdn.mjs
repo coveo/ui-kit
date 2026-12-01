@@ -39,8 +39,9 @@ const rsbuild = await rsbuildApi.createRsbuild({
     },
     output: {
       target: 'web',
-      // The browsers that rslib's `es2024` syntax maps to, so that the CDN and npm builds share one declared
-      // target instead of the CDN following Rsbuild's default browserslist.
+      // The browsers that rslib's `es2024` syntax maps to (`ESX_TO_BROWSERSLIST.es2024` in @rslib/core@1.0.7,
+      // minus its `node` entry), so that the CDN and npm builds share one declared target instead of the CDN
+      // following Rsbuild's default browserslist. Re-check this list when upgrading @rslib/core.
       overrideBrowserslist: [
         'chrome >= 112',
         'edge >= 112',
