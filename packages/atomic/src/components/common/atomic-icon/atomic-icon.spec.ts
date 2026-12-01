@@ -444,6 +444,45 @@ describe('atomic-icon', () => {
       expect(child.isConnected).toBe(true);
     });
 
+    describe('when the content is replaced before the first update', () => {
+      let wrapper: LitElement;
+
+      const connectIcon = () => {
+        const el = document.createElement('atomic-icon');
+        el.icon = ATTR_SVG;
+        wrapper.appendChild(el);
+        return el;
+      };
+
+      beforeEach(async () => {
+        wrapper = await renderInInterface<LitElement>(html`<div></div>`, 'div');
+      });
+
+      it('should render the new svg when innerHTML replaces the content', async () => {
+        const el = connectIcon();
+        el.innerHTML = '<svg data-testid="inner"></svg>';
+        await expect(el.updateComplete).resolves.toBe(true);
+        await settle(el);
+        expect(renderedSvgs(el)).toEqual(['inner']);
+      });
+
+      it('should render the new svg when replaceChildren replaces the content', async () => {
+        const el = connectIcon();
+        el.replaceChildren(createSvg('replaced'));
+        await expect(el.updateComplete).resolves.toBe(true);
+        await settle(el);
+        expect(renderedSvgs(el)).toEqual(['replaced']);
+      });
+
+      it('should render the icon when replaceChildren empties the content', async () => {
+        const el = connectIcon();
+        el.replaceChildren();
+        await expect(el.updateComplete).resolves.toBe(true);
+        await settle(el);
+        expect(renderedSvgs(el)).toEqual(['attr']);
+      });
+    });
+
     it('should render the new content when innerHTML replaces the host content', async () => {
       const el = await setup(html`<atomic-icon icon=${ATTR_SVG}></atomic-icon>`);
       el.innerHTML = '<svg data-testid="inner"></svg>';

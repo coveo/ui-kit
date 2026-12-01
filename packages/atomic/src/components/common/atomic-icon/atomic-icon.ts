@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import {css, LitElement, nothing} from 'lit';
+import {css, LitElement, nothing, type PropertyValues} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {guard} from 'lit/directives/guard.js';
 import {unsafeSVG} from 'lit/directives/unsafe-svg.js';
@@ -103,6 +103,18 @@ export class AtomicIcon
   disconnectedCallback() {
     super.disconnectedCallback();
     this.customContentObserver.disconnect();
+  }
+
+  /**
+   * Repairs the marker before rendering when the content was replaced before the observer ran,
+   * so Lit never renders before a detached marker.
+   */
+  protected willUpdate(changedProperties: PropertyValues) {
+    super.willUpdate(changedProperties);
+    if (this.renderEnd.parentNode !== this) {
+      this.attachRenderEnd();
+      this.updateCustomContent();
+    }
   }
 
   private onCustomContentMutation() {
