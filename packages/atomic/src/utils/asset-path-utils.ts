@@ -29,7 +29,8 @@ export function parseAssetURL(url: string, assetPath = './assets') {
 }
 
 export function decodeSvgDataURL(url: string): string | null {
-  const [, parameters, payload] = url.match(/^data:image\/svg\+xml((?:;[^,]*)?),(.*)$/is) || [];
+  const [, parameters, payload] =
+    url.match(/^data:image\/svg\+xml((?:;[^,]*)?),([^#]*)(?:#.*)?$/is) || [];
   if (payload === undefined) {
     return null;
   }

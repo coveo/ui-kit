@@ -65,6 +65,20 @@ describe('decodeSvgDataURL', () => {
     );
   });
 
+  it('should ignore the fragment of a base64 svg data url', () => {
+    expect(decodeSvgDataURL('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=#icon')).toBe('<svg></svg>');
+  });
+
+  it('should ignore the fragment of a percent-encoded svg data url', () => {
+    expect(decodeSvgDataURL('data:image/svg+xml,%3Csvg%3E%3C/svg%3E#icon')).toBe('<svg></svg>');
+  });
+
+  it('should keep encoded # characters in a percent-encoded svg data url', () => {
+    expect(decodeSvgDataURL('data:image/svg+xml,%3Csvg fill="%23ff0000"%3E%3C/svg%3E#icon')).toBe(
+      '<svg fill="#ff0000"></svg>'
+    );
+  });
+
   it('should return null for a data url that is not an svg', () => {
     expect(decodeSvgDataURL('data:image/png;base64,iVBORw0KGgo=')).toBeNull();
   });
