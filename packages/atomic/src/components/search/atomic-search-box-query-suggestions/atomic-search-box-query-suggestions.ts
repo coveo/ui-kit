@@ -41,7 +41,7 @@ export class AtomicSearchBoxQuerySuggestions
    * The SVG icon to display.
    *
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
-   * - Use a `data:` URL, to display an icon encoded in the URL.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
    * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
    *
