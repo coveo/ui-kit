@@ -61,7 +61,12 @@ export class FacetPopoverController implements ReactiveController {
   }
 
   public hostUpdated() {
-    this.focusTrap.active = this.isOpen && !!this.focusTrapRootRef.value;
+    // A search error or an empty facet removes the open popover. Close it, so that it doesn't come back open and take
+    // the focus.
+    if (this.isOpen && !this.focusTrapRootRef.value) {
+      this.isOpen = false;
+    }
+    this.focusTrap.active = this.isOpen;
 
     if (!this.buttonRef.value || !this.popupRef.value) {
       return;

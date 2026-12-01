@@ -345,6 +345,25 @@ describe('atomic-facet-popover', () => {
 
       await vi.waitFor(() => expect(element.shadowRoot?.activeElement).toBe(button));
     });
+
+    it('should come back closed, without taking the focus, when a search error removed the open popover', async () => {
+      const element = await renderWithContentBehind();
+      await userEvent.click(locators.parts(element).button);
+      await vi.waitFor(() => expect(contentBehind.hasAttribute('inert')).toBe(true));
+
+      element.searchStatusState = {...element.searchStatusState, hasError: true};
+      await element.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(contentBehind.hasAttribute('inert')).toBe(false);
+      contentBehind.focus();
+      element.searchStatusState = {...element.searchStatusState, hasError: false};
+      await element.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(document.activeElement).toBe(contentBehind);
+      expect(contentBehind.hasAttribute('inert')).toBe(false);
+      expect(locators.parts(element).button.getAttribute('aria-expanded')).toBe('false');
+    });
   });
 
   describe('when updated', () => {
