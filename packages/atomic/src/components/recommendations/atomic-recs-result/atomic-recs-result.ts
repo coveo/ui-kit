@@ -20,6 +20,7 @@ import type {
 } from '@/src/components/common/layout/item-layout-utils';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {RecsStore} from '@/src/components/recommendations/atomic-recs-interface/store';
+import type {AtomicIpxResultLink} from '@/src/components/ipx/atomic-ipx-result-link/atomic-ipx-result-link';
 import type {AtomicResultLink} from '@/src/components/search/atomic-result-link/atomic-result-link';
 import {booleanConverter} from '@/src/converters/boolean-converter';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
@@ -185,7 +186,9 @@ export class AtomicRecsResult extends ChildrenUpdateCompleteMixin(LitElement) {
 
   public clickLinkContainer = () => {
     this.shadowRoot
-      ?.querySelector<AtomicResultLink>('.link-container > atomic-result-link')
+      ?.querySelector<AtomicResultLink | AtomicIpxResultLink>(
+        '.link-container > :is(atomic-result-link, atomic-ipx-result-link)'
+      )
       ?.clickLink?.();
   };
 

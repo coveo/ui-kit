@@ -215,6 +215,17 @@ describe('atomic-search-box-instant-results', () => {
           expect(link.clickLink).toHaveBeenCalledExactlyOnceWith({newTab: true});
         });
 
+        it('should call #clickLink on an atomic-ipx-result-link', () => {
+          const ipxLink = Object.assign(document.createElement('atomic-ipx-result-link'), {
+            clickLink: vi.fn(),
+          });
+          attachShadowContent(itemElement, ipxLink);
+
+          selectItem(itemElement);
+
+          expect(ipxLink.clickLink).toHaveBeenCalledExactlyOnceWith({newTab: false});
+        });
+
         it('should find the atomic-result when the event target contains it', () => {
           const wrapper = document.createElement('div');
           wrapper.appendChild(itemElement);

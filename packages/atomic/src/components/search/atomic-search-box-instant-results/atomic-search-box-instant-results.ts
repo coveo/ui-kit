@@ -27,6 +27,7 @@ import type {
   SearchBoxSuggestionsBindings,
 } from '@/src/components/common/suggestions/suggestions-types';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/interfaces';
+import type {AtomicIpxResultLink} from '@/src/components/ipx/atomic-ipx-result-link/atomic-ipx-result-link';
 import type {AtomicResultLink} from '@/src/components/search/atomic-result-link/atomic-result-link';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {SearchBoxSuggestionsComponent} from '@/src/decorators/types';
@@ -115,10 +116,14 @@ export class AtomicSearchBoxInstantResults
     }
   }
 
-  private getLink(el: HTMLElement): AtomicResultLink | null {
+  private getLink(el: HTMLElement): AtomicResultLink | AtomicIpxResultLink | null {
     const atomicResult = el.tagName === 'ATOMIC-RESULT' ? el : el?.querySelector('atomic-result');
 
-    return atomicResult?.shadowRoot?.querySelector<AtomicResultLink>('atomic-result-link') || null;
+    return (
+      atomicResult?.shadowRoot?.querySelector<AtomicResultLink | AtomicIpxResultLink>(
+        ':is(atomic-result-link, atomic-ipx-result-link)'
+      ) || null
+    );
   }
 
   private renderItems(): SearchBoxSuggestionElement[] {

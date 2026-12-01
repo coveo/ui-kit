@@ -250,6 +250,20 @@ describe('atomic-result', () => {
       expect(clickLinkSpy.mock.contexts[0]).toBe(link);
     });
 
+    it('should call #clickLink on an atomic-ipx-result-link in the link container', async () => {
+      const linkContent = document.createDocumentFragment();
+      linkContent.appendChild(document.createElement('atomic-ipx-result-link'));
+      const element = await renderResult({linkContent});
+      const link = Object.assign(
+        element.shadowRoot!.querySelector('.link-container > atomic-ipx-result-link')!,
+        {clickLink: vi.fn()}
+      );
+
+      element.clickLinkContainer();
+
+      expect(link.clickLink).toHaveBeenCalledExactlyOnceWith();
+    });
+
     it('should call #clickLink without options', async () => {
       const element = await renderResult({linkContent: buildLinkContent()});
 
