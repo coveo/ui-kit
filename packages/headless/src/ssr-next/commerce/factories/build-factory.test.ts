@@ -135,6 +135,31 @@ describe('buildFactory', () => {
     expect(mockDispatch).toHaveBeenCalledWith({type: 'search-action'});
   });
 
+  it('should build the parameter manager after every other controller, whatever their order in the definition', async () => {
+    const definition = {
+      parameterManager: defineMockCommerceController(),
+      context: defineMockCommerceController(),
+      controller1: defineMockCommerceController(),
+    };
+    const factory = buildFactory(definition, mockEngineOptions);
+
+    await factory(SolutionType.listing)({
+      navigatorContext: mockNavigatorContext,
+      context: {
+        country: 'CA',
+        currency: 'USD',
+        language: 'en',
+        view: {url: 'https://example.com'},
+      },
+    });
+
+    const [parameterManagerBuild] = definition.parameterManager.build.mock.invocationCallOrder;
+    const [contextBuild] = definition.context.build.mock.invocationCallOrder;
+    const [controller1Build] = definition.controller1.build.mock.invocationCallOrder;
+    expect(parameterManagerBuild).toBeGreaterThan(contextBuild);
+    expect(parameterManagerBuild).toBeGreaterThan(controller1Build);
+  });
+
   it('should  call #augmentCommerceEngineOptions with the correct params', async () => {
     const mockedAugmentCommerceEngineOptions = vi.spyOn(
       augmentCommerceEngineOptions,
