@@ -29,8 +29,9 @@ The session cannot meet that today:
 - **An ordinary action is withheld during a request** (ADR-018). A click during a streaming answer,
   exactly when new products appear, is lost.
 - **A concurrent action can be aborted** (ADR-020). Only the latest dispatch per source node is
-  kept, so a second click on the same `ProductList` aborts the first one's request. ADR-020 names a
-  click log as an uncached concurrent action, so it would be aborted this way.
+  kept, so a click on any product of a `ProductList`, the same one or another, aborts the previous
+  click's request. ADR-020 names a click log as an uncached concurrent action, so it would be
+  aborted this way.
 - **A page unload cancels a request in flight.** A click usually navigates away, and the browser
   cancels a pending `fetch` when the document unloads, unless it was made with `keepalive`.
 - **The package names `productClick`.** `create-session.ts` exempts it by name from the rule that
