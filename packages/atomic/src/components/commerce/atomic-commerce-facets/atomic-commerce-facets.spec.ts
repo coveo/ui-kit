@@ -4,7 +4,6 @@ import {
   buildSearch,
   type CategoryFacet,
   type Context,
-  type DateFacet,
   type FacetGenerator,
   type NumericFacet,
   type ProductListing,
@@ -21,7 +20,6 @@ import {createAppLoadedListener} from '@/src/components/common/interface/store';
 import {renderInAtomicCommerceInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/commerce/atomic-commerce-interface-fixture';
 import {buildFakeCategoryFacet} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/category-facet-controller';
 import {buildFakeContext} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/context-controller';
-import {buildFakeDateFacet} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/date-facet-subcontroller';
 import type {buildFakeCommerceEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/engine';
 import {buildFakeRegularFacet} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/facet-controller';
 import {buildFakeFacetGenerator} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/facet-generator-subcontroller';
@@ -42,7 +40,6 @@ describe('atomic-commerce-facets', () => {
   let mockedRegularFacet: RegularFacet;
   let mockedNumericFacet: NumericFacet;
   let mockedCategoryFacet: CategoryFacet;
-  let mockedDateFacet: DateFacet;
   let mockedProductListing: ProductListing;
   let mockedSearch: Search;
   let mockedAppLoaded: MockInstance<typeof createAppLoadedListener>;
@@ -59,9 +56,6 @@ describe('atomic-commerce-facets', () => {
     });
     mockedCategoryFacet = buildFakeCategoryFacet({
       state: {displayName: 'Category Facet'},
-    });
-    mockedDateFacet = buildFakeDateFacet({
-      state: {displayName: 'Date Facet'},
     });
     mockedContext = buildFakeContext({});
     mockedSummary = buildFakeSummary({
@@ -85,11 +79,11 @@ describe('atomic-commerce-facets', () => {
       },
     });
     mockedFacetGenerator = buildFakeFacetGenerator({
-      state: [mockedRegularFacet, mockedNumericFacet, mockedCategoryFacet, mockedDateFacet].map(
+      state: [mockedRegularFacet, mockedNumericFacet, mockedCategoryFacet].map(
         (facet) => facet.state.facetId
       ),
       implementation: {
-        facets: [mockedRegularFacet, mockedNumericFacet, mockedCategoryFacet, mockedDateFacet],
+        facets: [mockedRegularFacet, mockedNumericFacet, mockedCategoryFacet],
       },
     });
     mockedAppLoaded = vi.mocked(createAppLoadedListener);
@@ -143,9 +137,6 @@ describe('atomic-commerce-facets', () => {
       },
       get categoryFacet() {
         return element.querySelector('atomic-commerce-category-facet')!;
-      },
-      get timeframeFacet() {
-        return element.querySelector('atomic-commerce-timeframe-facet')!;
       },
       header(facet: string) {
         return page.getByLabelText(new RegExp(`(Expand|Collapse) the ${facet} facet`), {
@@ -204,14 +195,12 @@ describe('atomic-commerce-facets', () => {
         regularFacet: regularFacets,
         numericFacet: numericFacets,
         categoryFacet: categoryFacets,
-        timeframeFacet: timeframeFacets,
       } = await renderCommerceFacets({isAppLoaded: true});
 
       expect(placeholders).toHaveLength(0);
       expect(regularFacets).toBeInTheDocument();
       expect(numericFacets).toBeInTheDocument();
       expect(categoryFacets).toBeInTheDocument();
-      expect(timeframeFacets).toBeInTheDocument();
     });
 
     it('should not render a facet with empty values', async () => {
@@ -250,7 +239,6 @@ describe('atomic-commerce-facets', () => {
       await expect.element(header('Regular Facet')).toHaveAttribute('aria-expanded', 'true');
       await expect.element(header('Numeric Facet')).toHaveAttribute('aria-expanded', 'true');
       await expect.element(header('Category Facet')).toHaveAttribute('aria-expanded', 'false');
-      await expect.element(header('Date Facet')).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('should not collapse any facets when collapseFacetsAfter is -1', async () => {
@@ -261,7 +249,6 @@ describe('atomic-commerce-facets', () => {
       await expect.element(header('Regular Facet')).toHaveAttribute('aria-expanded', 'true');
       await expect.element(header('Numeric Facet')).toHaveAttribute('aria-expanded', 'true');
       await expect.element(header('Category Facet')).toHaveAttribute('aria-expanded', 'true');
-      await expect.element(header('Date Facet')).toHaveAttribute('aria-expanded', 'true');
     });
 
     it('should collapse all facets when collapseFacetsAfter is 0', async () => {
@@ -272,7 +259,6 @@ describe('atomic-commerce-facets', () => {
       await expect.element(header('Regular Facet')).toHaveAttribute('aria-expanded', 'false');
       await expect.element(header('Numeric Facet')).toHaveAttribute('aria-expanded', 'false');
       await expect.element(header('Category Facet')).toHaveAttribute('aria-expanded', 'false');
-      await expect.element(header('Date Facet')).toHaveAttribute('aria-expanded', 'false');
     });
   });
 
@@ -325,13 +311,11 @@ describe('atomic-commerce-facets', () => {
       },
     });
 
-    const {regularFacet, numericFacet, categoryFacet, timeframeFacet} =
-      await renderCommerceFacets();
+    const {regularFacet, numericFacet, categoryFacet} = await renderCommerceFacets();
 
     expect(regularFacet).not.toBeInTheDocument();
     expect(numericFacet).not.toBeInTheDocument();
     expect(categoryFacet).not.toBeInTheDocument();
-    expect(timeframeFacet).not.toBeInTheDocument();
   });
 
   describe('#shouldCollapseFacet', () => {
@@ -354,19 +338,20 @@ describe('atomic-commerce-facets', () => {
           hasActiveValues: true,
         },
       });
-      mockedDateFacet = buildFakeDateFacet({
+      const mockedLastFacet = buildFakeRegularFacet({
         state: {
-          displayName: 'Date Facet',
+          facetId: 'last-facet-id',
+          displayName: 'Last Facet',
           hasActiveValues: false,
         },
       });
 
       mockedFacetGenerator = buildFakeFacetGenerator({
-        state: [mockedRegularFacet, mockedNumericFacet, mockedCategoryFacet, mockedDateFacet].map(
+        state: [mockedRegularFacet, mockedNumericFacet, mockedCategoryFacet, mockedLastFacet].map(
           (facet) => facet.state.facetId
         ),
         implementation: {
-          facets: [mockedRegularFacet, mockedNumericFacet, mockedCategoryFacet, mockedDateFacet],
+          facets: [mockedRegularFacet, mockedNumericFacet, mockedCategoryFacet, mockedLastFacet],
         },
       });
 
@@ -382,7 +367,7 @@ describe('atomic-commerce-facets', () => {
       // Third facet has active values, should stay expanded even though it exceeds the limit
       await expect.element(header('Category Facet')).toHaveAttribute('aria-expanded', 'true');
       // Fourth facet has no active values and exceeds limit, should collapse
-      await expect.element(header('Date Facet')).toHaveAttribute('aria-expanded', 'false');
+      await expect.element(header('Last Facet')).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('should keep all facets with active values expanded when collapseFacetsAfter is 0', async () => {
