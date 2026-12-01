@@ -309,6 +309,7 @@ describe('atomic-modal', () => {
           await vi.waitFor(() => {
             element.shadowRoot?.querySelector('article')?.dispatchEvent(new Event('animationend'));
             expect(element.contains(document.activeElement)).toBe(true);
+            expect(contentBehind.hasAttribute('inert')).toBe(true);
           });
         };
 
