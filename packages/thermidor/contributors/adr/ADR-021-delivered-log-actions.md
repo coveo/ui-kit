@@ -146,7 +146,10 @@ agent-gateway:
   keeps, so a click on a surface it evicted still counts.
 - `announced-actions.ts` reads `logOnly`; the concurrent lane sends log-only actions outside
   `Lanes`, with `keepalive`; `create-session.ts` drops `PRODUCT_CLICK`.
-- The README's "Concurrent and cached actions" section documents log-only actions, and ADR-020's
+- The README's "Concurrent and cached actions" section documents log-only actions. The README's
+  restored-session paragraph, the `readOnly` TSDoc in `src/session/types.ts`,
+  `contributors/architecture.md` and ADR-018 stop naming `productClick` as the exception to the
+  read-only rule: a restored surface sends the actions its producer announces as log-only. ADR-020's
   mention of a click log is amended by this decision.
 - agent-gateway documents `logOnly` in `docs/commerce-protocol.md`, under `concurrentActions`, as a
   promise any consumer can keep: send every dispatch, never abort one, make it outlive the view that
