@@ -30,9 +30,10 @@ export default function ProductVariants({methods, product}: ProductVariantsProps
     return null;
   }
 
-  const totalVariants = product.totalNumberOfChildren ?? variants.length;
+  // `totalNumberOfChildren` counts the whole group, the displayed product included.
+  const groupSize = product.totalNumberOfChildren ?? variants.length + 1;
   const visibleVariants = variants.slice(0, MAX_VISIBLE_VARIANTS);
-  const remaining = totalVariants - visibleVariants.length;
+  const remaining = groupSize - 1 - visibleVariants.length;
 
   const onSelectVariant = (child: ChildProduct): void => {
     methods?.promoteChildToParent(child);

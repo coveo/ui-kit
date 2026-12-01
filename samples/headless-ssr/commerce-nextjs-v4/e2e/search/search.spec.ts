@@ -14,6 +14,11 @@ test.describe('search page', () => {
     await expect(search.resultSummary).toContainText(/Showing results \d+ - \d+ of \d+/);
   });
 
+  test('should count the other variants of a product that have no thumbnail', async ({search}) => {
+    // Chino khakis is one of 8 products in its group: 5 of the 7 others get a thumbnail.
+    await expect(search.productItems.filter({hasText: 'Chino khakis'})).toContainText('and 2 more');
+  });
+
   test.describe('when entering a query', () => {
     test.beforeEach(async ({search}) => {
       await search.searchBox.fill('shoes');
