@@ -18,6 +18,8 @@ import type {
 } from '@/src/components/common/layout/item-layout-utils';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {SearchStore} from '@/src/components/search/atomic-search-interface/store';
+import type {AtomicIpxResultLink} from '@/src/components/ipx/atomic-ipx-result-link/atomic-ipx-result-link';
+import type {AtomicResultLink} from '@/src/components/search/atomic-result-link/atomic-result-link';
 import type {
   InteractiveResultContextEvent,
   ResultContextEvent,
@@ -192,8 +194,10 @@ export class AtomicResult extends ChildrenUpdateCompleteMixin(LitElement) {
 
   public clickLinkContainer = () => {
     this.shadowRoot
-      ?.querySelector<HTMLAnchorElement>('.link-container > atomic-result-link a:not([slot])')
-      ?.click();
+      ?.querySelector<AtomicResultLink | AtomicIpxResultLink>(
+        '.link-container > :is(atomic-result-link, atomic-ipx-result-link)'
+      )
+      ?.clickLink?.();
   };
 
   public async connectedCallback() {
