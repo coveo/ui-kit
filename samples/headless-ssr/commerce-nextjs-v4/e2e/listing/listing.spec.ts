@@ -74,6 +74,18 @@ test.describe('listing page', () => {
     });
   });
 
+  test.describe('when only instant products match the query', () => {
+    test('should not point the search box at a missing listbox', async ({search}) => {
+      await search.removeQuerySuggestions();
+
+      await search.searchBox.fill('shoes');
+
+      await expect(search.instantProducts.first()).toBeVisible();
+      await expect(search.searchBox).toHaveAttribute('aria-expanded', 'false');
+      await expect(search.searchBox).not.toHaveAttribute('aria-controls');
+    });
+  });
+
   test.describe('when changing the sort order', () => {
     test('should apply the selected sort and add it to the URL', async ({page, sort}) => {
       await expect(sort.sortSelect).toBeEnabled();

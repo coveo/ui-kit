@@ -34,4 +34,11 @@ export class SearchPageObject {
   get resultSummary() {
     return this.page.locator('.Summary');
   }
+
+  /** Answers query suggestion requests with no suggestions, while instant products still match. */
+  async removeQuerySuggestions() {
+    await this.page.route(/\/commerce\/v2\/search\/querySuggest/, async (route) =>
+      route.fulfill({response: await route.fetch(), json: {completions: []}})
+    );
+  }
 }

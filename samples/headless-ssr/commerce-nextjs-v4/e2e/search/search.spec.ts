@@ -81,6 +81,18 @@ test.describe('search page', () => {
     });
   });
 
+  test.describe('when only instant products match the query', () => {
+    test('should not point the search box at a missing listbox', async ({search}) => {
+      await search.removeQuerySuggestions();
+
+      await search.searchBox.fill('shoes');
+
+      await expect(search.instantProducts.first()).toBeVisible();
+      await expect(search.searchBox).toHaveAttribute('aria-expanded', 'false');
+      await expect(search.searchBox).not.toHaveAttribute('aria-controls');
+    });
+  });
+
   test.describe('when selecting the second page', () => {
     test('should show that page and add it to the URL', async ({page, search}) => {
       const secondPage = page.getByRole('radio', {name: '2', exact: true});

@@ -43,8 +43,11 @@ export default function StandaloneSearchBox() {
     nav.onInputChange();
   };
 
-  const showDropdown =
-    nav.isOpen && (state.suggestions.length > 0 || instantProductsState.products.length > 0);
+  const hasSuggestions = state.suggestions.length > 0;
+  const hasInstantProducts = instantProductsState.products.length > 0;
+  const showDropdown = nav.isOpen && (hasSuggestions || hasInstantProducts);
+  // The listbox renders only with query suggestions, so the combobox points at it only then.
+  const showListbox = nav.isOpen && hasSuggestions;
 
   return (
     <div className="SearchBox" ref={nav.rootRef}>
@@ -54,8 +57,8 @@ export default function StandaloneSearchBox() {
           type="search"
           role="combobox"
           aria-label="Search"
-          aria-expanded={showDropdown}
-          aria-controls={suggestionsListId(ID_PREFIX)}
+          aria-expanded={showListbox}
+          aria-controls={showListbox ? suggestionsListId(ID_PREFIX) : undefined}
           aria-activedescendant={
             nav.activeIndex >= 0 ? suggestionOptionId(ID_PREFIX, nav.activeIndex) : undefined
           }
@@ -96,7 +99,7 @@ export default function StandaloneSearchBox() {
           idPrefix={ID_PREFIX}
           suggestions={state.suggestions}
           activeIndex={nav.activeIndex}
-          showInstantProducts={instantProductsState.products.length > 0}
+          showInstantProducts={hasInstantProducts}
           onHighlightSuggestion={nav.highlight}
           onSelectSuggestion={(rawValue) => {
             methods?.selectSuggestion(rawValue);
