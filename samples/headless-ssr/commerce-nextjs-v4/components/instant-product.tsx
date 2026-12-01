@@ -2,6 +2,7 @@ import type {Product} from '@coveo/headless-react/ssr-commerce-next';
 import Image from 'next/image';
 import {useRouter} from 'next/navigation';
 import {useCommerceContext, useInstantProducts} from '@/lib/commerce-engine';
+import {effectivePrice} from '@/utils/effective-price';
 import {formatCurrency} from '@/utils/format-currency';
 import {productUrl} from '@/utils/product-url';
 
@@ -24,6 +25,7 @@ export default function InstantProducts() {
     <ul className="InstantProducts">
       {state.products.map((product) => {
         const image = product.ec_images?.[0];
+        const price = effectivePrice(product);
         return (
           <li key={product.ec_product_id} className="InstantProduct">
             <button
@@ -47,9 +49,9 @@ export default function InstantProducts() {
               )}
               <span className="InstantProductInfo">
                 <span className="InstantProductName">{product.ec_name}</span>
-                {product.ec_price != null && (
+                {price != null && (
                   <span className="InstantProductPrice">
-                    {formatCurrency(product.ec_price, contextState.language, contextState.currency)}
+                    {formatCurrency(price, contextState.language, contextState.currency)}
                   </span>
                 )}
               </span>

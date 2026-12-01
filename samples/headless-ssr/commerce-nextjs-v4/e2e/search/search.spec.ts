@@ -25,6 +25,11 @@ test.describe('search page', () => {
       await expect(search.instantProducts.first()).toBeVisible();
     });
 
+    test('should show the promotional price of an instant product', async ({search}) => {
+      // The third instant product costs $315.00, or $284.00 on promotion.
+      await expect(search.instantProducts.nth(2)).toContainText('$284.00');
+    });
+
     test.describe('when clicking a suggestion', () => {
       let suggestionValue: string;
 
