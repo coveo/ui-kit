@@ -98,11 +98,6 @@ test.describe('search page', () => {
   });
 
   test('selects the facet values of the URL', async ({page}) => {
-    // Fails until Headless fixes `fetchStaticState()`: it builds the built-in `context` controller after
-    // restoring `searchParams`, and `setContext` resets the facets, the sort and the page of the first
-    // request. The parameter manager still reports them, so the browser does not request them either.
-    test.fail();
-
     await page.goto('/search?f-ec_brand=Adidas');
 
     await expect(page.getByRole('checkbox', {name: "Deselect facet value 'Adidas'"})).toBeChecked();
