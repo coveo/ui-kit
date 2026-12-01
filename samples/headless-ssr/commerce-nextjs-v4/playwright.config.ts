@@ -1,5 +1,12 @@
 import {defineConfig, devices} from '@playwright/test';
 
+// Override both to run the suite next to another app or mock server, for example
+// `PORT=3101 MOCK_API_PORT=9101 pnpm e2e`.
+const PORT = process.env.PORT ?? '3000';
+const MOCK_API_PORT = process.env.MOCK_API_PORT ?? '9090';
+const BASE_URL = `http://localhost:${PORT}`;
+const MOCK_API_URL = `http://localhost:${MOCK_API_PORT}`;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -8,7 +15,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: [['html'], ['../../../utils/ci/playwright-record-reporter.mjs']],
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
   },
   projects: [
@@ -20,10 +27,24 @@ export default defineConfig({
   expect: {
     timeout: 7 * 1000,
   },
-  webServer: {
-    command: 'npm run prod',
-    port: 3000,
-    timeout: 120 * 1000,
-    reuseExistingServer: !process.env.CI,
-  },
+  webServer: [
+    {
+      // Standalone Express server powered by @mswjs/http-middleware.
+      command: 'node mocks/mock-server.mjs',
+      url: `${MOCK_API_URL}/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30 * 1000,
+      env: {MOCK_API_PORT},
+    },
+    {
+      // Run the production build so tests exercise the same output users ship.
+      // MOCK_API_URL is read at runtime, both by the server and — through the
+      // global published by the root layout — by the browser.
+      command: 'pnpm start',
+      url: BASE_URL,
+      reuseExistingServer: false,
+      timeout: 120 * 1000,
+      env: {MOCK_API_URL, PORT},
+    },
+  ],
 });

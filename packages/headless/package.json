@@ -108,7 +108,7 @@
     "coveo.analytics": "workspace:*",
     "dayjs": "catalog:",
     "exponential-backoff": "catalog:",
-    "fast-equals": "6.2.2",
+    "fast-equals": "6.4.1",
     "headers-polyfill": "5.0.1",
     "navigator.sendbeacon": "0.0.20",
     "pino": "10.4.0",
@@ -141,6 +141,6 @@
     }
   },
   "engines": {
-    "node": "^20.9.0 || ^22.11.0 || ^24.11.0"
+    "node": "^24.11.0"
   }
 }
