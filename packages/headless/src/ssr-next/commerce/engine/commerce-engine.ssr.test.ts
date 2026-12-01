@@ -1,5 +1,6 @@
 import type {CommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
 import type {NavigatorContext} from '../../../app/navigator-context-provider.js';
+import {buildFieldsSortCriterion, SortDirection} from '../../../features/commerce/sort/sort.js';
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import {defineMockCommerceController} from '../../../test/mock-ssr-controller-definitions.js';
 import {defineRecommendations} from '../controllers/recommendations/headless-recommendations.ssr.js';
@@ -338,6 +339,58 @@ describe('Commerce Engine SSR', () => {
       expect(recommendationRequest?.body.context).toEqual(
         expect.objectContaining({product: {productId: 'product-123'}})
       );
+    });
+
+    describe('parameters of the URL', () => {
+      const searchParams = {
+        f: {ec_brand: ['Adidas']},
+        sortCriteria: buildFieldsSortCriterion([
+          {name: 'ec_price', direction: SortDirection.Ascending},
+        ]),
+        page: 2,
+      };
+
+      const expectedRequestParameters = {
+        facets: [
+          expect.objectContaining({
+            facetId: 'ec_brand',
+            values: [expect.objectContaining({value: 'Adidas', state: 'selected'})],
+          }),
+        ],
+        sort: {sortCriteria: 'fields', fields: [{field: 'ec_price', direction: 'asc'}]},
+        page: 2,
+      };
+
+      it('should send the facets, sort and page of the URL in the search request', async () => {
+        const {searchEngineDefinition} = defineCommerceEngine(definitionOptions);
+
+        await searchEngineDefinition.fetchStaticState({
+          navigatorContext: mockNavigatorContext,
+          context,
+          searchParams: {q: 'shoes', ...searchParams},
+        });
+
+        expect(commerceRequests).toHaveLength(1);
+        expect(commerceRequests[0].url).toContain('/search');
+        expect(commerceRequests[0].body).toMatchObject({
+          query: 'shoes',
+          ...expectedRequestParameters,
+        });
+      });
+
+      it('should send the facets, sort and page of the URL in the listing request', async () => {
+        const {listingEngineDefinition} = defineCommerceEngine(definitionOptions);
+
+        await listingEngineDefinition.fetchStaticState({
+          navigatorContext: mockNavigatorContext,
+          context,
+          searchParams,
+        });
+
+        expect(commerceRequests).toHaveLength(1);
+        expect(commerceRequests[0].url).toContain('/listing');
+        expect(commerceRequests[0].body).toMatchObject(expectedRequestParameters);
+      });
     });
 
     describe('recommendation slots of a listing page', () => {
