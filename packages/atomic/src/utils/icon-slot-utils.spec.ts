@@ -60,6 +60,7 @@ describe('icon-slot-utils', () => {
       '../icon.svg',
       '/icon.svg',
       'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+      'data:image/svg+xml,%3Csvg%3E%3C%2Fsvg%3E',
       'assets://star',
       '',
       undefined,
@@ -69,6 +70,10 @@ describe('icon-slot-utils', () => {
 
     it('should return true for a stringified SVG', () => {
       expect(isInlineSvgIcon(CUSTOM_SVG)).toBe(true);
+    });
+
+    it('should return true for a data: URL that is not an SVG, which atomic-icon displays as a string', () => {
+      expect(isInlineSvgIcon('data:image/png;base64,iVBORw0KGgo=')).toBe(true);
     });
   });
 
@@ -84,7 +89,7 @@ describe('icon-slot-utils', () => {
       const logger = buildLogger();
       warnOnInlineSvgIcon(logger, host, CUSTOM_SVG, options);
       expect(logger.warn).toHaveBeenCalledWith(
-        '[Deprecated] A stringified SVG in the `next-button-icon` property of `atomic-test-host` is deprecated and will be removed in Atomic v4. Pass the SVG as a child element instead, for example `<svg slot="next-button-icon">...</svg>`, or as a `data:` URL.'
+        '[Deprecated] A stringified SVG in the `next-button-icon` property of `atomic-test-host` is deprecated and will be removed in Atomic v4. Pass the SVG as a child element instead, for example `<svg slot="next-button-icon">...</svg>`, or as a `data:image/svg+xml` URL.'
       );
     });
 

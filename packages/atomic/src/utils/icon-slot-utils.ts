@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify';
 import {nothing, type ReactiveController, type ReactiveControllerHost} from 'lit';
 import {Directive, directive} from 'lit/directive.js';
-import {parseAssetURL} from './asset-path-utils';
+import {decodeSvgDataURL, parseAssetURL} from './asset-path-utils';
 import {warnDeprecatedOnce} from './deprecation-utils';
 
 interface IconSlotLogger {
@@ -9,11 +9,17 @@ interface IconSlotLogger {
 }
 
 /**
- * Whether `atomic-icon` displays an icon value as inline SVG markup rather than fetching it, that is, whether the value
- * is neither a URL nor an `assets://` value.
+ * Whether `atomic-icon` displays an icon value as inline SVG markup rather than fetching or decoding it, that is,
+ * whether the value is neither a URL, an `assets://` value nor a `data:image/svg+xml` URL. Like `atomic-icon`, it treats
+ * any other `data:` URL as inline markup.
  */
 export function isInlineSvgIcon(value: unknown): value is string {
-  return typeof value === 'string' && value.trim() !== '' && parseAssetURL(value) === null;
+  return (
+    typeof value === 'string' &&
+    value.trim() !== '' &&
+    parseAssetURL(value) === null &&
+    decodeSvgDataURL(value) === null
+  );
 }
 
 export interface InlineSvgIconWarningOptions {
@@ -48,7 +54,7 @@ export function warnOnInlineSvgIcon(
   warnDeprecatedOnce(
     logger,
     `A stringified SVG in the \`${attribute}\` property of \`${host.tagName.toLowerCase()}\``,
-    `Pass the SVG as a child element instead, for example \`<svg slot="${slot}">...</svg>\`, or as a \`data:\` URL.`
+    `Pass the SVG as a child element instead, for example \`<svg slot="${slot}">...</svg>\`, or as a \`data:image/svg+xml\` URL.`
   );
 }
 
