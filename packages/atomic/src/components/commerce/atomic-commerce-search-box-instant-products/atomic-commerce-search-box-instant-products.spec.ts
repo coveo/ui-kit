@@ -251,9 +251,19 @@ describe('atomic-commerce-search-box-instant-products', () => {
           };
 
           const selectItem = (target: HTMLElement, init: MouseEventInit = {}) => {
-            const onSelect = (event: Event) => items[0].onSelect?.(event as MouseEvent);
+            let error: unknown;
+            const onSelect = (event: Event) => {
+              try {
+                items[0].onSelect?.(event as MouseEvent);
+              } catch (e) {
+                error = e;
+              }
+            };
             target.addEventListener('click', onSelect, {once: true});
             target.dispatchEvent(new MouseEvent('click', init));
+            if (error) {
+              throw error;
+            }
           };
 
           beforeEach(() => {
@@ -299,7 +309,10 @@ describe('atomic-commerce-search-box-instant-products', () => {
           });
 
           it('should not throw when the atomic-product-link is not upgraded yet', () => {
-            attachShadowContent(itemElement, document.createElement('atomic-product-link'));
+            attachShadowContent(
+              itemElement,
+              Object.assign(document.createElement('atomic-product-link'), {clickLink: undefined})
+            );
 
             expect(() => selectItem(itemElement)).not.toThrow();
           });
