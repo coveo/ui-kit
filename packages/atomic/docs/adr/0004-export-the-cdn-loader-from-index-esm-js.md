@@ -36,7 +36,7 @@ The decision is how the CDN main entry exposes the loader so that it is a usable
 
 ## Decision Drivers
 
-- A script gets the loader from `index.esm.js` as fast as it gets it from `index.js` today. Otherwise the main entry is the slow way to get the loader, and `index.js` has to stay.
+- A script gets the loader from `index.esm.js` as fast as it gets it from `index.js` in the same build. Otherwise the main entry is the slow way to get the loader, and `index.js` has to stay.
 - No kind of page that exists today gets slower than it is today.
 - A page never registers a component twice, and both files give the same loader. When `index.esm.js` bundled component code with a runtime of its own, in Atomic 3.54 and 3.55, pages that used it next to `atomic.esm.js` registered tags twice and stopped initializing (#7416).
 - The npm entry points don't change in v3.
@@ -90,7 +90,7 @@ Option A against ADR 0003 alone, on ADR 0001's harness. Median of the per-round 
 
 Before it runs, `index.esm.js` loads 60.6 kB gzipped with A. With ADR 0003 alone it loaded 55.4 kB, then waited for Headless (187 kB).
 
-Options C and D were measured in the same way, against A: C was within noise of A everywhere (custom component defined −14 ms [−38, +1], loader through `index.esm.js` +3 ms [−3, +8], mobile). D defined the custom component 508 ms sooner than A, and delayed its bindings by 33 ms [29, 42] and the first result by 30 ms [16, 39], mobile.
+Options C and D were measured in the same way, against A: C was within noise of A everywhere (custom component defined −14 ms [−38, +1], loader through `index.esm.js` +3 ms [−3, +8], mobile). D, against C in one run, defined the custom component 508 ms sooner [502, 523], and delayed its bindings by 36 ms [21, 42] and the first result by 30 ms [8, 41], mobile.
 
 Method: ADR 0001's harness, with a local HTTP/2 server, gzip, production's pointer files, recorded API answers and an empty cache for every load. The builds were interleaved over 7 rounds and compared round by round. Mobile is Lighthouse's throttling: 150 ms latency, 1.6 Mbps and a 4× slower CPU. The fast connection is 40 ms and 10 Mbps.
 
@@ -117,7 +117,7 @@ Chosen option: A, on top of ADR 0003. `index.esm.js` re-exports the loader throu
   - v4 can retire `index.js` without touching `index.esm.js`.
 - **Negative:**
   - `index.esm.js` loads 60.6 kB at startup, 49.1 kB of it `atomic-shared`. A page with Atomic components needs that chunk anyway.
-  - The CDN has its own `bindLogDocumentOpenOnResult`. Its event wiring must be kept in step with the npm helper's, and an event that fires before Headless has loaded is handled once it has.
+  - The CDN has its own `bindLogDocumentOpenOnResult`. Its event wiring must be kept in step with the npm helper's, and an event that fires before Headless has loaded is handled once it has. If Headless fails to load, the helper logs one error and drops those events.
 - **Neutral:**
   - The npm entry points don't change. The npm package gains the two CDN-only modules, which no entry point imports, as it already has `cdn.js`.
   - ui-kit-cd's pointer files don't change, and neither do `atomic.esm.js` and `index.js`.
@@ -126,10 +126,10 @@ Chosen option: A, on top of ADR 0003. `index.esm.js` re-exports the loader throu
 
 - **Source.** `src/cdn-index-esm.ts` is the CDN-only source of `index.esm.js`. It re-exports `src/index.ts`, then the five loader exports from `./loader.js`. The shared runtime makes them the same functions as `index.js`'s.
 - **Headless on demand.** `src/cdn-bind-log-document-open-on-result.ts` replaces the npm helper in the CDN entry only.
-  - It attaches its listeners at once and forwards each event to Headless's interactive result once Headless has loaded, so no event is lost. A page that has an engine to pass in has already loaded Headless.
+  - It attaches its listeners at once and forwards each event to Headless's interactive result once Headless has loaded, so an event that fires while Headless loads is still logged. If Headless fails to load, it logs one error and drops the events. A page that has an engine to pass in has already loaded Headless.
   - It repeats the npm helper's twenty lines of event wiring, so that the npm helper and what bundlers make of it stay as they are.
-  - `externalsType: 'module-import'` keeps its `import()` of Headless a dynamic import in the build.
-  - `index.esm.js` starts the Headless download as soon as it runs, without waiting for it. Atomic's components need Headless too, and on a busy live page they ask for it later.
+  - `externalsType: 'module-import'` keeps its `import()` of Headless a dynamic import in the build. It applies to the whole CDN build, but changes no other file: with and without it, 436 of the 437 JavaScript files are byte-identical, `index.esm.js` being the exception.
+  - `index.esm.js` starts loading Headless as soon as it runs, without waiting for it: its `import()` fetches Headless and runs it. Atomic's components need Headless too, and on a busy live page they ask for it later.
 - **Tests.**
   - CDN tests check that `index.esm.js` exports `index.js`'s own `defineCustomElements`, that it exports everything `index.js` exports, and that it loads `index.js`'s loader chunk instead of a copy.
   - A budget test checks that `index.esm.js`'s startup files don't import Headless and stay at or under 16 kB gzipped besides `atomic-shared`.

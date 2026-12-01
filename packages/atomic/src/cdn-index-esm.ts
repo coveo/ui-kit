@@ -15,6 +15,6 @@ export {
 } from './loader.js';
 
 // Atomic's components need Headless too, and on a busy live page they ask for it about a second after this file runs.
-// The static import that this file no longer has used to start that download early; this keeps the early start
+// The static import that this file no longer has used to fetch and run Headless early; this keeps that early start
 // without making the file wait for Headless.
 import('@coveo/headless').catch(() => {});
