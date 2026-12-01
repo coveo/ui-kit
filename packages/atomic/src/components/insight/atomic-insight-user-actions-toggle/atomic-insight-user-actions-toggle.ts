@@ -101,6 +101,7 @@ export class AtomicInsightUserActionsToggle
 
   private loadModal() {
     if (this.modalRef) {
+      this.modalRef.openButton = this.buttonRef;
       return;
     }
 
