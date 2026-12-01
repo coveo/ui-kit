@@ -262,9 +262,9 @@ Removals outside server-side rendering will be listed here.
 
 The commerce sub-package re-exports the Headless commerce members, so the members that Headless v4 removes are also removed here.
 
-| Removed                                                                                                             | Replacement                                                                     |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `DateFacet`, `DateFacetState`, `DateFacetValue`, `loadDateFacetActions` and the `'dateRange'` member of `FacetType` | None: the Commerce API removes date range facets in June 2027 <!-- KIT-6839 --> |
+| Removed                                                                                                                                                                                                                                                                                                    | Replacement                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `DateFacet`, `DateFacetState`, `DateFacetValue`, `loadDateFacetActions`, `DateFacetActionCreators`, `ToggleSelectDateFacetValuePayload`, `ToggleExcludeDateFacetValuePayload`, `UpdateDateFacetValuesPayload`, the `'dateRange'` member of `FacetType`, and the `df` and `dfExcluded` keys of `Parameters` | None: the Commerce API removes date range facets in June 2027 <!-- KIT-6839 --> |
 
 ### Server-side rendering
 
