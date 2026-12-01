@@ -72,10 +72,16 @@ function getUseCaseDir(prefix, useCase) {
 }
 
 /**
+ * The Quantic bundle runs in Salesforce Lightning Locker, which is why it also gets the shims injected in
+ * {@link quanticUmd}. It keeps its own target so that raising the CDN and CommonJS target can't change it.
+ */
+const quanticTarget = ['es2020'];
+
+/**
  * @type {import('esbuild').BuildOptions}
  */
 const base = {
-  target: ['es2020'],
+  target: ['es2022'],
   bundle: true,
   tsconfig: './src/tsconfig.build.json',
   define: {
@@ -194,6 +200,7 @@ const quanticUmd = Object.entries(quanticUseCaseEntries).map((entry) => {
       entryPoints: [entryPoint],
       outfile,
       format: 'cjs',
+      target: quanticTarget,
       banner: {
         js: `${base.banner.js}`,
       },
