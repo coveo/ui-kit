@@ -52,6 +52,6 @@ Modified behaviors will be listed here.
 
 ### Other components
 
-| Removed             | Replacement                                                                                        |
-| ------------------- | -------------------------------------------------------------------------------------------------- |
+| Removed             | Replacement                                                                                                                                         |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `atomic-focus-trap` | The native `<dialog>` element opened with `showModal()`, or the `inert` attribute on the content to hide <!-- decided 2026-11-25, not yet built --> |
