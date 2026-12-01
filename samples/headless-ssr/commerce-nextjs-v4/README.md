@@ -32,7 +32,7 @@ The pages and components are those of `commerce-nextjs`; the integration with He
 
 ## Prerequisites
 
-- Node.js 20+ (LTS recommended)
+- Node.js 24 (24.11.0 or later)
 - pnpm
 
 ## Getting started

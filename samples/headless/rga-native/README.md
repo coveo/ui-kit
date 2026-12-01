@@ -9,7 +9,7 @@ This is a minimal example showing how to interact with controller to receive a g
 
 ## Prerequisites
 
-- Node.js 22+
+- Node.js 24 (24.11.0 or later)
 
 NOTE: this is only required if you wish to run `npm start` and to test locally. The code itself is designed to run without node directly in a browser.
 

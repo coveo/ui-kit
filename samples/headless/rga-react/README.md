@@ -11,7 +11,7 @@ This sample demonstrates a minimal set of interactions with Headless RGA in a Re
 
 ## Prerequisites
 
-- Node.js 22+ (LTS recommended)
+- Node.js 24 (24.11.0 or later)
 - pnpm 10+
 
 ## Getting Started
