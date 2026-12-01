@@ -46,8 +46,8 @@ catalogs:
       specifier: 2.2.20
       version: 2.2.20
     '@coveo/relay-event-types':
-      specifier: 20.7.1
-      version: 20.7.1
+      specifier: 23.1.0
+      version: 23.1.0
     '@coveo/thermidor-schema':
       specifier: 1.0.0-beta.56
       version: 1.0.0-beta.56
@@ -365,7 +365,7 @@ importers:
         version: link:../headless
       '@coveo/relay-event-types':
         specifier: 'catalog:'
-        version: 20.7.1
+        version: 23.1.0
       '@lit/context':
         specifier: 1.1.6
         version: 1.1.6
@@ -1180,7 +1180,7 @@ importers:
         version: link:../relay
       '@coveo/relay-event-types':
         specifier: 'catalog:'
-        version: 20.7.1
+        version: 23.1.0
       '@reduxjs/toolkit':
         specifier: 'catalog:'
         version: 2.15.0(@types/react@19.3.0)(react@19.3.1)
@@ -1392,7 +1392,7 @@ importers:
         version: link:../platform-mock-api
       '@coveo/relay-event-types':
         specifier: 'catalog:'
-        version: 20.7.1
+        version: 23.1.0
       '@octokit/graphql':
         specifier: 9.0.5
         version: 9.0.5
@@ -2089,7 +2089,7 @@ importers:
     devDependencies:
       '@coveo/relay-event-types':
         specifier: 'catalog:'
-        version: 20.7.1
+        version: 23.1.0
       '@react-router/dev':
         specifier: 'catalog:'
         version: 8.5.2(@react-router/serve@8.5.2(react-router@8.5.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3))(react-router@8.5.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)(typescript@6.0.3)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
@@ -3746,8 +3746,8 @@ packages:
   '@coveo/platform-client@69.8.0':
     resolution: {integrity: sha512-iOGyH6GVEmX736pWWF7Ad0I61uxMFDk82/zUsRdoZcY5eYEyTGn/ynWwrEFspou+jEsucRBE8Pefuqk1ToKzAw==}
 
-  '@coveo/relay-event-types@20.7.1':
-    resolution: {integrity: sha512-0lWg1LBgAtG6Hn7pHD0bSvjTg8cmN7ROJFXdIoe2KaTz5XRS/xIIJO21ZjipJKdEpfX4IOzyle1zNRdVU4WgQQ==}
+  '@coveo/relay-event-types@23.1.0':
+    resolution: {integrity: sha512-xFEMoD5FI8FDxX0PEam8JNumQEABPVIvi5pVrtUdS9y2nfpC1XF2+osqfG8dRntHT23vWZNh+V5g4WeLoBSPJw==}
 
   '@coveo/semantic-monorepo-tools@2.7.1':
     resolution: {integrity: sha512-yPUdpPgoZWxX/lyhQWaskwGXS4ZFLsOK4QVUyD+1BtOk/827vqw93Q7UD4aumuYMVKTDnGjjHOEmHl07nzUvYw==}
@@ -18640,7 +18640,7 @@ snapshots:
       query-string-cjs: query-string@7.1.3
       query-string-esm: query-string@9.5.1
 
-  '@coveo/relay-event-types@20.7.1': {}
+  '@coveo/relay-event-types@23.1.0': {}
 
   '@coveo/semantic-monorepo-tools@2.7.1(supports-color@10.2.2)':
     dependencies:

@@ -60,7 +60,7 @@ catalog:
   '@angular/platform-server': 22.3.0
   '@angular/router': 22.3.0
   '@coveo/atomic-component-health-check': 2.2.20
-  '@coveo/relay-event-types': 20.7.1
+  '@coveo/relay-event-types': 23.1.0
   '@coveo/thermidor-schema': 1.0.0-beta.56
   '@playwright/mcp': 0.0.86
   '@playwright/test': 1.65.1
