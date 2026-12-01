@@ -1,5 +1,5 @@
 ---
-status: Proposed
+status: Accepted
 date: 2026-11-30
 related:
   - ./ADR-009-architecture-decision-charter-v2.md
