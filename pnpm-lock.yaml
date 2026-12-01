@@ -1981,6 +1981,40 @@ importers:
     linkDirectory: false
     publishDirectory: publish
 
+  samples/headless-ssr/commerce-express-v4:
+    dependencies:
+      '@coveo/headless':
+        specifier: workspace:*
+        version: link:../../../packages/headless
+      express:
+        specifier: 'catalog:'
+        version: 5.3.0(supports-color@10.2.2)
+    devDependencies:
+      '@coveo/platform-mock-api':
+        specifier: workspace:*
+        version: link:../../../packages/platform-mock-api
+      '@msw/playwright':
+        specifier: 'catalog:'
+        version: 0.6.7(msw@2.15.0(@types/node@24.19.2)(typescript@6.0.3))
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.1
+      '@types/express':
+        specifier: 5.0.6
+        version: 5.0.6
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      esbuild:
+        specifier: 'catalog:'
+        version: 0.28.2
+      msw:
+        specifier: 'catalog:'
+        version: 2.15.0(@types/node@24.19.2)(typescript@6.0.3)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
   samples/headless-ssr/commerce-nextjs:
     dependencies:
       '@coveo/headless-react':

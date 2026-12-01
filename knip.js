@@ -150,6 +150,9 @@ export default {
     'samples/headless-ssr/commerce-express': {
       entry: ['src/server.ts'],
     },
+    'samples/headless-ssr/commerce-express-v4': {
+      entry: ['src/server.ts'],
+    },
     'samples/headless-ssr/commerce-nextjs': {
       // `mock-server.mjs` is a test utility, not exported publicly nor imported internally, so Knip cannot trace it.
       entry: ['mocks/mock-server.mjs'],
