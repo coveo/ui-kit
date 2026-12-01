@@ -293,8 +293,17 @@ function loadCommerceFacetReducers(
 }
 
 const canShowLessValues = (request: AnyFacetRequest | undefined) => {
+  if (!request) {
+    return false;
+  }
+
+  // Numeric facets get their initial count from the response's `numberOfValues`, which the Commerce
+  // API stops returning in June 2027: without it, they have no shorter list to go back to.
+  if (request.type === 'numericalRange' && request.initialNumberOfValues === undefined) {
+    return false;
+  }
+
   return (
-    !!request &&
     request.values.length > (request.initialNumberOfValues ?? 1) &&
     request.values.some((v) => v.state === 'idle')
   );
