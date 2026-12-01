@@ -29,6 +29,20 @@ Node.js 24 (24.11.0 or later).
 
 Run the Node.js processes that load Headless, such as your server-side rendering server and your tests, on Node.js 24.11.0 or later.
 
+### ECMAScript 2024 output <!-- KIT-6735 -->
+
+Headless v4 is compiled to ECMAScript 2024. The CDN bundles and CommonJS build move from ES2020, so they now contain syntax such as class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The npm ES modules move from ES2022, so their code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless uses neither.
+
+**Headless Version 3**
+
+CDN bundles and CommonJS build: ES2020. npm ES modules: ES2022.
+
+**Headless Version 4**
+
+ES2024 everywhere, except the internal bundle built for Quantic, which stays ES2020.
+
+If your project parses or re-bundles Headless, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+
 <!-- TODO: KIT-6388 -->
 
 The minimum TypeScript version for v4 will be listed here.

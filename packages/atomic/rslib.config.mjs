@@ -12,7 +12,7 @@ const {version: headlessVersion} = JSON.parse(
 
 const shared = {
   bundle: false,
-  syntax: 'es2021',
+  syntax: 'es2024',
   redirect: {
     style: {
       path: true,

@@ -22,6 +22,20 @@ Node.js 24 (24.11.0 or later).
 
 Run the build, the tests and any server-side code of your project on Node.js 24.11.0 or later.
 
+### ECMAScript 2024 output <!-- KIT-6735 -->
+
+Atomic, Atomic React and Atomic Angular v4 are compiled to ECMAScript 2024. The Atomic npm build moves from ES2021, so it now contains syntax such as class fields and class static blocks, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The Atomic CDN bundles, Atomic React and Atomic Angular move from ES2022: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Atomic uses neither. The Headless dependency moves to ES2024 too.
+
+**Atomic Version 3**
+
+npm build (`dist/esm` and `dist/cjs`): ES2021. CDN bundles, Atomic React and Atomic Angular: ES2022.
+
+**Atomic Version 4**
+
+ES2024 everywhere.
+
+If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+
 <!-- TODO: KIT-6388 -->
 
 The other minimum versions that Atomic v4 requires will be listed here.
