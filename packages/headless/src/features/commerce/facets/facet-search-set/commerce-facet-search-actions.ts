@@ -122,10 +122,13 @@ export function getFacetIdWithCommerceFieldSuggestionNamespace(facetId: string):
 export function getFacetSearchField(
   facetId: string,
   state: CoreStateNeededForFacetSearch & Partial<FieldSuggestionsOrderSection>
-): string | undefined {
+): string {
   const facetIdWithoutNamespace = getFacetIdWithoutCommerceFieldSuggestionNamespace(facetId);
+  // A commerce facet's ID is its field, so the ID stands in once the facet has left the state.
   return (
     state.commerceFacetSet[facetIdWithoutNamespace]?.request.field ||
-    state.fieldSuggestionsOrder?.find((facet) => facet.facetId === facetIdWithoutNamespace)?.field
+    state.fieldSuggestionsOrder?.find((facet) => facet.facetId === facetIdWithoutNamespace)
+      ?.field ||
+    facetIdWithoutNamespace
   );
 }
