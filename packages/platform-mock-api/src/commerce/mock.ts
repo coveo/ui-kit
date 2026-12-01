@@ -1,6 +1,7 @@
 import type {HttpHandler} from 'msw';
 import {EndpointHarness, type MockApi} from '../_base.js';
 import type {APIErrorWithStatusCode} from '../_common/error.js';
+import {baseResponse as baseBadgesResponse} from './badges-response.js';
 import {commerceEnableResultsTransformer} from './enable-results-transformer.js';
 import type {FacetSearchResponse} from './facet-transformer.js';
 import {richResponse as baseListingResponse} from './listing-response.js';
@@ -18,6 +19,11 @@ const baseFacetSearchResponse: FacetSearchResponse = {
   moreValuesAvailable: false,
 };
 
+// No redirection trigger: a standalone search box goes to its own redirection URL.
+const baseSearchRedirectResponse: {redirect: string | null} = {
+  redirect: null,
+};
+
 export class MockCommerceApi implements MockApi {
   readonly searchEndpoint;
   readonly recommendationEndpoint;
@@ -25,6 +31,8 @@ export class MockCommerceApi implements MockApi {
   readonly productSuggestEndpoint;
   readonly productListingEndpoint;
   readonly facetSearchEndpoint;
+  readonly searchRedirectEndpoint;
+  readonly badgesEndpoint;
 
   constructor(basePath: string = 'https://:orgId.org.coveo.com') {
     this.searchEndpoint = new EndpointHarness<CommerceSearchResponse | APIErrorWithStatusCode>(
@@ -62,6 +70,19 @@ export class MockCommerceApi implements MockApi {
       `${basePath}/rest/organizations/:orgId/commerce/v2/facet`,
       baseFacetSearchResponse
     );
+
+    this.searchRedirectEndpoint = new EndpointHarness(
+      'POST',
+      `${basePath}/rest/organizations/:orgId/commerce/v2/search/redirect`,
+      baseSearchRedirectResponse
+    );
+
+    // Product enrichment badges: the Commerce API takes the tracking ID in the path.
+    this.badgesEndpoint = new EndpointHarness(
+      'POST',
+      `${basePath}/rest/organizations/:orgId/commerce/v2/tracking-ids/:trackingId/badges`,
+      baseBadgesResponse
+    );
   }
 
   get handlers(): HttpHandler[] {
@@ -72,6 +93,8 @@ export class MockCommerceApi implements MockApi {
       this.recommendationEndpoint.generateHandler(),
       this.productListingEndpoint.generateHandler(),
       this.facetSearchEndpoint.generateHandler(),
+      this.searchRedirectEndpoint.generateHandler(),
+      this.badgesEndpoint.generateHandler(),
     ];
   }
 
@@ -82,5 +105,7 @@ export class MockCommerceApi implements MockApi {
     this.productSuggestEndpoint.clear();
     this.productListingEndpoint.clear();
     this.facetSearchEndpoint.clear();
+    this.searchRedirectEndpoint.clear();
+    this.badgesEndpoint.clear();
   }
 }
