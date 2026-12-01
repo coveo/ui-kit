@@ -12,7 +12,7 @@ describe('#loadCoreFacetActions', () => {
     expect(engine.addReducers).toHaveBeenCalledWith({commerceFacetSet});
   });
 
-  it('returns only the action creators that the Commerce API acts on', () => {
+  it('returns the remaining core facet action creators', () => {
     const engine = buildMockCommerceEngine(buildMockCommerceState());
 
     const actions = loadCoreFacetActions(engine);
