@@ -131,8 +131,9 @@ agent-gateway:
   - It relies on `keepalive` with a CORS preflight, supported in current engines and already relied
     on by Relay. A test that clicks a product and navigates at once, in Chromium, Firefox and
     WebKit, checks it.
-  - Older SDKs read `{"logOnly": true}` as a plain concurrent action, so they may abort repeated
-    clicks and lose them on navigation, as today.
+  - Older SDKs read `{"logOnly": true}` as a plain concurrent action: they send it beside the turn,
+    abort it on a second dispatch from the same node, lose it on navigation, and list it in
+    `concurrentRequests` and `concurrentFailures`, which a renderer may show.
 - **Neutral:** an action is log-only as long as the producer announces it so. `updateCart`, whose
   answer writes nothing today, can be; once the producer wants it to steer the conversation, it
   stops announcing it, with no client release.
