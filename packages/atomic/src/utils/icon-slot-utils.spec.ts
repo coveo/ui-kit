@@ -166,7 +166,9 @@ describe('icon-slot-utils', () => {
       const before = drawnSvgs(element);
       element.requestUpdate();
       await element.updateComplete;
-      expect(drawnSvgs(element)).toEqual(before);
+      const after = drawnSvgs(element);
+      expect(after).toHaveLength(before.length);
+      after.forEach((svg, index) => expect(svg).toBe(before[index]));
     });
 
     it('should draw a slotted svg added after the first render', async () => {
