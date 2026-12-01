@@ -42,34 +42,34 @@ packages:
 
 catalog:
   '@ag-ui/client': 0.0.59
-  chromatic: 18.14.5
+  chromatic: 18.15.2
   '@msw/playwright': 0.6.7
   '@mswjs/http-middleware': ^0.10.3
   msw: 2.15.0
-  '@angular-devkit/build-angular': 22.2.7
-  '@angular/animations': 22.2.6
-  '@angular/build': 22.2.7
-  '@angular/cli': 22.2.7
-  '@angular/common': 22.2.6
-  '@angular/compiler': 22.2.6
-  '@angular/compiler-cli': 22.2.6
-  '@angular/core': 22.2.6
-  '@angular/forms': 22.2.6
-  '@angular/platform-browser': 22.2.6
-  '@angular/platform-browser-dynamic': 22.2.6
-  '@angular/platform-server': 22.2.6
-  '@angular/router': 22.2.6
+  '@angular-devkit/build-angular': 22.3.0
+  '@angular/animations': 22.3.0
+  '@angular/build': 22.3.0
+  '@angular/cli': 22.3.0
+  '@angular/common': 22.3.0
+  '@angular/compiler': 22.3.0
+  '@angular/compiler-cli': 22.3.0
+  '@angular/core': 22.3.0
+  '@angular/forms': 22.3.0
+  '@angular/platform-browser': 22.3.0
+  '@angular/platform-browser-dynamic': 22.3.0
+  '@angular/platform-server': 22.3.0
+  '@angular/router': 22.3.0
   '@coveo/atomic-component-health-check': 2.2.20
   '@coveo/relay-event-types': 20.7.1
   '@coveo/thermidor-schema': 1.0.0-beta.56
-  '@playwright/mcp': 0.0.85
+  '@playwright/mcp': 0.0.86
   '@playwright/test': 1.65.1
-  '@react-router/dev': 8.5.1
-  '@react-router/fs-routes': 8.5.1
-  '@react-router/node': 8.5.1
-  '@react-router/serve': 8.5.1
-  '@reduxjs/toolkit': 2.14.0
-  'react-router': 8.5.1
+  '@react-router/dev': 8.5.2
+  '@react-router/fs-routes': 8.5.2
+  '@react-router/node': 8.5.2
+  '@react-router/serve': 8.5.2
+  '@reduxjs/toolkit': 2.15.0
+  'react-router': 8.5.2
   '@rollup/plugin-commonjs': 29.0.3
   '@rollup/plugin-json': 6.1.0
   '@rollup/plugin-node-resolve': 16.0.3
@@ -89,7 +89,7 @@ catalog:
   '@vitest/browser-playwright': 4.1.12
   abortcontroller-polyfill: 1.7.8
   dayjs: 1.11.23
-  dompurify: 3.4.18
+  dompurify: 3.5.0
   dotenv: 18.0.10
   esbuild: 0.28.2
   esbuild-plugin-umd-wrapper: 3.0.0
@@ -110,12 +110,12 @@ catalog:
   postcss: 8.5.33
   prettier: 3.10.1
   publint: 0.3.25
-  puppeteer: 25.18.0
+  puppeteer: 25.18.1
   playwright: 1.65.1
   rxjs: 7.8.2
   react: 19.3.1
   react-dom: 19.3.1
-  rollup: 4.68.5
+  rollup: 4.68.8
   rollup-plugin-string: 3.0.0
   rollup-plugin-node-polyfills: 0.2.1
   size-limit: 14.3.0
