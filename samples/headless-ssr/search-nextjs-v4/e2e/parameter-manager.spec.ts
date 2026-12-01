@@ -15,10 +15,10 @@ for (const route of routes) {
     test.describe('when a query is submitted on a page loaded without search parameters', () => {
       const query = 'abc';
       let initialResults: string[];
-      let historyLengthAfterGoto: number;
+      let historyLengthAtStart: number;
 
       test.beforeEach(async ({page}) => {
-        historyLengthAfterGoto = await gotoAndHydrate(page, `/${route}`);
+        historyLengthAtStart = await gotoAndHydrate(page, `/${route}`);
         initialResults = await getResultTitles(page);
 
         await submitQuery(page, query);
@@ -32,7 +32,7 @@ for (const route of routes) {
       });
 
       test('adds one history entry', async ({page}) => {
-        expect(await getHistoryLength(page)).toBe(historyLengthAfterGoto + 1);
+        expect(await getHistoryLength(page)).toBe(historyLengthAtStart + 1);
       });
 
       test.describe('after going back', () => {
@@ -71,10 +71,10 @@ for (const route of routes) {
       });
 
       test.describe('after hydration', () => {
-        let historyLengthAfterGoto: number;
+        let historyLengthAtStart: number;
 
         test.beforeEach(async ({page}) => {
-          historyLengthAfterGoto = await gotoAndHydrate(page, url);
+          historyLengthAtStart = await gotoAndHydrate(page, url);
           await page.waitForTimeout(1000);
         });
 
@@ -91,7 +91,7 @@ for (const route of routes) {
         });
 
         test('adds no history entry', async ({page}) => {
-          expect(await getHistoryLength(page)).toBe(historyLengthAfterGoto);
+          expect(await getHistoryLength(page)).toBe(historyLengthAtStart);
         });
       });
     });
@@ -106,10 +106,10 @@ for (const route of routes) {
       });
 
       test.describe('after hydration', () => {
-        let historyLengthAfterGoto: number;
+        let historyLengthAtStart: number;
 
         test.beforeEach(async ({page}) => {
-          historyLengthAfterGoto = await gotoAndHydrate(page, url);
+          historyLengthAtStart = await gotoAndHydrate(page, url);
           await page.waitForTimeout(1000);
         });
 
@@ -119,7 +119,7 @@ for (const route of routes) {
 
         test('removes the empty query from the URL without a history entry', async ({page}) => {
           expect(new URL(page.url()).searchParams.has('q')).toBe(false);
-          expect(await getHistoryLength(page)).toBe(historyLengthAfterGoto);
+          expect(await getHistoryLength(page)).toBe(historyLengthAtStart);
         });
       });
     });

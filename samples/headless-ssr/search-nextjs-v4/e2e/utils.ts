@@ -8,6 +8,12 @@ export const timestampSelector = '#timestamp';
 export const resultListSelector = '.result-list li';
 export const searchBoxSelector = '.search-box input';
 
+declare global {
+  interface Window {
+    historyLengthAtStart?: number;
+  }
+}
+
 export async function waitForHydration(page: Page) {
   await expect(page.locator('#hydrated-indicator')).toBeChecked();
 }
@@ -15,13 +21,16 @@ export async function waitForHydration(page: Page) {
 /**
  * Loads a page and waits until it is hydrated.
  *
- * @returns The length of the history once the page is loaded, before the hydration can change it.
+ * @returns The length of the history when the page started, read before its scripts ran, so that an
+ *  entry added while the page loads or hydrates is counted.
  */
 export async function gotoAndHydrate(page: Page, url: string) {
+  await page.addInitScript(() => {
+    window.historyLengthAtStart = window.history.length;
+  });
   await page.goto(url);
-  const historyLength = await getHistoryLength(page);
   await waitForHydration(page);
-  return historyLength;
+  return page.evaluate(() => window.historyLengthAtStart ?? Number.NaN);
 }
 
 export function getHistoryLength(page: Page) {
