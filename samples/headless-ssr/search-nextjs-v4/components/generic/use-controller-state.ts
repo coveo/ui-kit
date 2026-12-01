@@ -10,12 +10,15 @@ interface Subscribable<TState> {
 
 /**
  * Returns the state of a controller: its static state until the page is hydrated, then the state of the
- * live controller.
+ * live controller. When a new static state arrives, it is returned until its own controller is in.
  */
 export function useControllerState<TState>(staticState: TState, controller?: Subscribable<TState>) {
-  const [state, setState] = useState(staticState);
+  const [live, setLive] = useState<{controller: Subscribable<TState>; state: TState}>();
 
-  useEffect(() => controller?.subscribe(() => setState({...controller.state})), [controller]);
+  useEffect(
+    () => controller?.subscribe(() => setLive({controller, state: controller.state})),
+    [controller]
+  );
 
-  return state;
+  return controller && live?.controller === controller ? live.state : staticState;
 }

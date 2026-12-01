@@ -69,19 +69,25 @@ test.describe('client ID', () => {
       });
     }
 
-    test('starts tracking on the same page once the visitor accepts', async ({page, context}) => {
-      await gotoAndHydrate(page, '/react');
+    for (const route of routes) {
+      test(`starts tracking on the ${route} page once the visitor accepts`, async ({
+        page,
+        context,
+      }) => {
+        await gotoAndHydrate(page, `/${route}`);
 
-      await page.getByRole('button', {name: 'Accept analytics'}).click();
-      // The refresh hides the banner and brings a new static state, which hydrates a new engine.
-      await expect(page.getByRole('region', {name: 'Analytics consent'})).toBeHidden();
-      await waitForHydration(page);
-      const clientId = await readClientIdCookie(context);
-      expect(clientId).toMatch(uuidPattern);
+        await page.getByRole('button', {name: 'Accept analytics'}).click();
+        // The refresh hides the banner and brings a new static state in the same render: the page is
+        // hydrated again once the engine of that state, which has the client ID, is in.
+        await expect(page.getByRole('region', {name: 'Analytics consent'})).toBeHidden();
+        await waitForHydration(page);
+        const clientId = await readClientIdCookie(context);
+        expect(clientId).toMatch(uuidPattern);
 
-      const {analytics} = await searchRequestBody(page);
+        const {analytics} = await searchRequestBody(page);
 
-      expect(analytics.clientId).toBe(clientId);
-    });
+        expect(analytics.clientId).toBe(clientId);
+      });
+    }
   });
 });
