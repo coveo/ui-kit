@@ -41,6 +41,7 @@ This sample demonstrates a minimal set of interactions with Headless RGA in a Re
 ```bash
 pnpm run dev       # Start development server
 pnpm run build     # Build for production
+pnpm run e2e       # Run the Playwright smoke test on the build, with a mocked API
 ```
 
 ## Usage
