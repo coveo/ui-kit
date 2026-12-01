@@ -36,7 +36,7 @@ pnpm install
 pnpm dev      # start the dev server (http://localhost:3000)
 pnpm build    # production build
 pnpm start    # serve the production build (http://localhost:3000)
-pnpm e2e      # end-to-end tests (Playwright, deterministic mock server)
+pnpm e2e      # end-to-end tests (Playwright, mock server), after pnpm build
 ```
 
 Open [http://localhost:3000/generic](http://localhost:3000/generic) or [http://localhost:3000/react](http://localhost:3000/react). No credentials are required: the sample uses the public `searchuisamples` organization.
