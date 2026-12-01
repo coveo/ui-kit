@@ -59,21 +59,16 @@ export const defaultState = {
       ],
     },
     {
-      facetId: 'dateRange',
-      facetDisplayName: 'Date Range',
-      field: 'dateRange',
-      type: 'dateRange',
+      facetId: 'color',
+      facetDisplayName: 'Color',
+      field: 'color',
+      type: 'regular',
       values: [
         {
           value: {
-            start: '2023-01-01T00:00:00Z',
-            end: '2023-12-31T23:59:59Z',
+            value: 'Red',
             numberOfResults: 1,
             state: 'selected',
-            endInclusive: true,
-            moreValuesAvailable: false,
-            isSuggested: false,
-            isAutoSelected: false,
           },
           deselect: vi.fn(),
         },

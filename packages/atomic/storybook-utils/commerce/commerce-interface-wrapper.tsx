@@ -68,7 +68,6 @@ export const hideFacetTypesHook = async (
 ): Promise<void> => {
   const allFacetTypes = [
     'atomic-commerce-facet',
-    'atomic-commerce-timeframe-facet',
     'atomic-commerce-numeric-facet',
     'atomic-commerce-category-facet',
   ];
