@@ -1,8 +1,9 @@
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
-import {join, matchesGlob} from 'node:path';
+import {dirname, join, matchesGlob} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import ts from 'typescript';
 import {describe, expect, it} from 'vitest';
-import {entryPointSource, listLitComponents} from './generate-lit-exports.mjs';
+import {entryPointSource, listLitComponents, toPascalCase} from './generate-lit-exports.mjs';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
@@ -22,11 +23,47 @@ function registeredTags(directory) {
     .map((match) => match[1]);
 }
 
+/**
+ * Lists the names a built module exports, following its `export * from` re-exports.
+ *
+ * @param {string} file A `.js` module or a `.d.ts` declaration file.
+ * @returns {string[]}
+ */
+function exportedNames(file) {
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+  return source.statements.flatMap((statement) => {
+    if (ts.isExportDeclaration(statement)) {
+      if (statement.exportClause && ts.isNamedExports(statement.exportClause)) {
+        return statement.exportClause.elements.map(({name}) => name.text);
+      }
+      const target = statement.moduleSpecifier.text;
+      return statement.exportClause
+        ? [statement.exportClause.name.text]
+        : exportedNames(
+            join(dirname(file), file.endsWith('.d.ts') ? target.replace(/\.js$/, '.d.ts') : target)
+          );
+    }
+    const isExported =
+      ts.canHaveModifiers(statement) &&
+      ts.getModifiers(statement)?.some(({kind}) => kind === ts.SyntaxKind.ExportKeyword);
+    return isExported && ts.isClassDeclaration(statement) && statement.name
+      ? [statement.name.text]
+      : [];
+  });
+}
+
 describe('package entry points', () => {
   it('should map each per-component entry point to its generated re-export', () => {
     expect(manifest.exports['./components/*']).toEqual({
       types: './dist/types/entry-points/*.d.ts',
       import: './dist/esm/entry-points/*.js',
+    });
+  });
+
+  it('should keep the entry point of every component class', () => {
+    expect(manifest.exports['./components']).toEqual({
+      types: './dist/types/components/index.d.ts',
+      import: './dist/esm/components/index.js',
     });
   });
 
@@ -53,5 +90,56 @@ describe('package entry points', () => {
       .filter(({target}) => !existsSync(join(packageRoot, 'src', `${target}.ts`)));
 
     expect(missing).toEqual([]);
+  });
+
+  describe('in the npm build', () => {
+    const components = listLitComponents().map(({component}) => component);
+
+    it('should resolve every entry point to a built module', () => {
+      const unresolved = components.filter((component) => {
+        const file = fileURLToPath(import.meta.resolve(`@coveo/atomic/components/${component}`));
+        return (
+          file !== join(packageRoot, 'dist/esm/entry-points', `${component}.js`) ||
+          !existsSync(file)
+        );
+      });
+
+      expect(
+        unresolved,
+        'These entry points have no built module. Run `pnpm run build:lit` first'
+      ).toEqual([]);
+    });
+
+    it('should resolve the types of every entry point to a declaration file', () => {
+      const unresolved = components.filter((component) => {
+        const {resolvedModule} = ts.resolveModuleName(
+          `@coveo/atomic/components/${component}`,
+          join(packageRoot, 'consumer.ts'),
+          {module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler},
+          ts.sys
+        );
+        return (
+          resolvedModule?.resolvedFileName !==
+          join(packageRoot, 'dist/types/entry-points', `${component}.d.ts`)
+        );
+      });
+
+      expect(unresolved).toEqual([]);
+    });
+
+    it('should export the component class from each entry point and its declaration file', () => {
+      const missing = components.flatMap((component) =>
+        [`dist/esm/entry-points/${component}.js`, `dist/types/entry-points/${component}.d.ts`]
+          .filter((file) => {
+            const absolute = join(packageRoot, file);
+            return (
+              !existsSync(absolute) || !exportedNames(absolute).includes(toPascalCase(component))
+            );
+          })
+          .map((file) => `${toPascalCase(component)} in ${file}`)
+      );
+
+      expect(missing).toEqual([]);
+    });
   });
 });

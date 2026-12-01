@@ -46,7 +46,7 @@ function isLitComponent(filePath) {
   return content.includes('LitElement');
 }
 
-function toPascalCase(name) {
+export function toPascalCase(name) {
   return name
     .split('-')
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
