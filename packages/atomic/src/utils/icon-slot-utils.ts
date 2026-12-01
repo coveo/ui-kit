@@ -48,7 +48,7 @@ export function warnOnInlineSvgIcon(
   warnDeprecatedOnce(
     logger,
     `A stringified SVG in the \`${attribute}\` property of \`${host.tagName.toLowerCase()}\``,
-    `Pass the SVG as a child element instead, for example \`<svg slot="${slot}">...</svg>\`.`
+    `Pass the SVG as a child element instead, for example \`<svg slot="${slot}">...</svg>\`, or as a \`data:\` URL.`
   );
 }
 

@@ -84,7 +84,7 @@ describe('icon-slot-utils', () => {
       const logger = buildLogger();
       warnOnInlineSvgIcon(logger, host, CUSTOM_SVG, options);
       expect(logger.warn).toHaveBeenCalledWith(
-        '[Deprecated] A stringified SVG in the `next-button-icon` property of `atomic-test-host` is deprecated and will be removed in Atomic v4. Pass the SVG as a child element instead, for example `<svg slot="next-button-icon">...</svg>`.'
+        '[Deprecated] A stringified SVG in the `next-button-icon` property of `atomic-test-host` is deprecated and will be removed in Atomic v4. Pass the SVG as a child element instead, for example `<svg slot="next-button-icon">...</svg>`, or as a `data:` URL.'
       );
     });
 
