@@ -18,16 +18,6 @@ const baseFacetSearchResponse: FacetSearchResponse = {
   moreValuesAvailable: false,
 };
 
-interface SearchRedirectResponse {
-  redirect: string | null;
-}
-
-// The standalone search box asks this endpoint where to send a query; `null` means no query pipeline
-// redirection trigger applies, so the search box sends the visitor to its own search page.
-const baseSearchRedirectResponse: SearchRedirectResponse = {
-  redirect: null,
-};
-
 export class MockCommerceApi implements MockApi {
   readonly searchEndpoint;
   readonly recommendationEndpoint;
@@ -35,7 +25,6 @@ export class MockCommerceApi implements MockApi {
   readonly productSuggestEndpoint;
   readonly productListingEndpoint;
   readonly facetSearchEndpoint;
-  readonly searchRedirectEndpoint;
 
   constructor(basePath: string = 'https://:orgId.org.coveo.com') {
     this.searchEndpoint = new EndpointHarness<CommerceSearchResponse | APIErrorWithStatusCode>(
@@ -73,12 +62,6 @@ export class MockCommerceApi implements MockApi {
       `${basePath}/rest/organizations/:orgId/commerce/v2/facet`,
       baseFacetSearchResponse
     );
-
-    this.searchRedirectEndpoint = new EndpointHarness<SearchRedirectResponse>(
-      'POST',
-      `${basePath}/rest/organizations/:orgId/commerce/v2/search/redirect`,
-      baseSearchRedirectResponse
-    );
   }
 
   get handlers(): HttpHandler[] {
@@ -89,7 +72,6 @@ export class MockCommerceApi implements MockApi {
       this.recommendationEndpoint.generateHandler(),
       this.productListingEndpoint.generateHandler(),
       this.facetSearchEndpoint.generateHandler(),
-      this.searchRedirectEndpoint.generateHandler(),
     ];
   }
 
@@ -100,6 +82,5 @@ export class MockCommerceApi implements MockApi {
     this.productSuggestEndpoint.clear();
     this.productListingEndpoint.clear();
     this.facetSearchEndpoint.clear();
-    this.searchRedirectEndpoint.clear();
   }
 }

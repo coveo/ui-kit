@@ -35,6 +35,11 @@ app.options('*splat', (_req, res) => res.sendStatus(204));
 
 // Playwright polls this route to know when the server is ready.
 app.get('/health', (_req, res) => res.status(200).send('ok'));
+// The standalone search box asks where to send a query when it is submitted. `null` means that no
+// query pipeline redirection trigger applies, so the search box goes to its own search page.
+app.post('/rest/organizations/:orgId/commerce/v2/search/redirect', (_req, res) =>
+  res.json({redirect: null})
+);
 app.use(createMiddleware(...api.handlers));
 
 app.listen(port, () => console.log(`Mock API server running at ${baseUrl}`));
