@@ -1,6 +1,5 @@
 import type {
   CategoryFacetValue,
-  DateFacetValue,
   BreadcrumbManager as HeadlessBreadcrumbManager,
   NumericFacetValue,
   RegularFacetValue,
@@ -11,11 +10,7 @@ interface BreadcrumbManagerProps {
   controller: HeadlessBreadcrumbManager;
 }
 
-type FacetBreadcrumbValue =
-  | CategoryFacetValue
-  | RegularFacetValue
-  | NumericFacetValue
-  | DateFacetValue;
+type FacetBreadcrumbValue = CategoryFacetValue | RegularFacetValue | NumericFacetValue;
 
 export default function BreadcrumbManager(props: BreadcrumbManagerProps) {
   const {controller} = props;
@@ -38,8 +33,6 @@ export default function BreadcrumbManager(props: BreadcrumbManagerProps) {
         return (value as RegularFacetValue).value;
       case 'numericalRange':
         return (value as NumericFacetValue).start + ' - ' + (value as NumericFacetValue).end;
-      case 'dateRange':
-        return (value as DateFacetValue).start + ' - ' + (value as DateFacetValue).end;
       default:
         return null;
     }
