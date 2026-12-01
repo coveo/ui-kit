@@ -23,3 +23,15 @@ export function shouldRevalidatePage({
   }
   return defaultShouldRevalidate;
 }
+
+/**
+ * Whether the root loader runs again. Its data (the cart count and the analytics consent) changes
+ * only through the actions, so a navigation, such as a change of the search parameters, keeps it and
+ * completes without waiting for the server.
+ */
+export function shouldRevalidateRoot({
+  formMethod,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  return formMethod !== undefined && defaultShouldRevalidate;
+}

@@ -1,5 +1,5 @@
 import {expect, test} from './fixtures';
-import {productList, readCookie, waitForCommerceRequest, waitForHydration} from './utils';
+import {cartLink, productList, readCookie, waitForCommerceRequest, waitForHydration} from './utils';
 
 const CLIENT_ID_COOKIE_NAME = 'coveo_visitorId';
 const RETURNING_CLIENT_ID = '3f2b1a9c-0d4e-4f6a-8b7c-9d0e1f2a3b4c';
@@ -25,6 +25,19 @@ test.describe('navigator context', () => {
     const body: unknown = (await searchRequest).postDataJSON();
     expect(body).not.toHaveProperty('clientId');
     expect(body).toMatchObject({context: {capture: false}});
+  });
+
+  test('sends no analytics event for a visitor who has not accepted analytics', async ({
+    page,
+    network,
+  }) => {
+    await page.goto('/listings/surf-accessories');
+
+    // Adding a product from a listing sends a click event and a cart event for a tracked visitor.
+    await productList(page).getByRole('button', {name: 'Add one to cart'}).first().click();
+    await expect(cartLink(page)).toHaveText('Cart (1)');
+
+    expect(network.analyticsEvents).toEqual([]);
   });
 
   test('keeps the client ID of a returning visitor who accepted analytics', async ({

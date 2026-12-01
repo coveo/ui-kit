@@ -1,3 +1,6 @@
+// A production site sends its cookies over HTTPS only. `pnpm dev` keeps them on plain HTTP.
+const SECURE = process.env.NODE_ENV === 'production';
+
 /**
  * Returns the value of a cookie of the request, or `undefined` when the request does not have it.
  */
@@ -20,5 +23,12 @@ export function serializeCookie(
   value: string,
   {maxAge, httpOnly = false}: {maxAge: number; httpOnly?: boolean}
 ) {
-  return `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax${httpOnly ? '; HttpOnly' : ''}`;
+  return [
+    `${name}=${encodeURIComponent(value)}`,
+    'Path=/',
+    `Max-Age=${maxAge}`,
+    'SameSite=Lax',
+    ...(httpOnly ? ['HttpOnly'] : []),
+    ...(SECURE ? ['Secure'] : []),
+  ].join('; ');
 }

@@ -31,7 +31,7 @@ The `external-services/` folder simulates the storefront's own systems: the cart
 
 ## Prerequisites
 
-- Node.js 20 or later (LTS recommended)
+- Node.js 22.22 or later, as React Router 8 requires
 - pnpm
 
 ## Getting started
@@ -50,8 +50,8 @@ No credentials are required: the sample uses the public `searchuisamples` organi
 
 This sample doubles as a minimal reproducible example for troubleshooting.
 
-- **Where to change the configuration**: the engine configuration lives in `lib/commerce-engine-config.ts`. It calls `getSampleCommerceEngineConfiguration()` for the public sample credentials and tracking ID. Replace `organizationId`, `accessToken` and `analytics.trackingId` with the values that reproduce your issue.
-- **Request facts**: the loaders in `app/routes/` pass the facts of each request to `fetchStaticState()`. To reproduce an issue with a per-user search token, return it from `lib/access-token.server.ts`. The storefronts the context dropdown offers are in `lib/storefront-contexts.ts`, and the page URLs that the merchandising rules target are in `lib/storefront.server.ts`.
+- **Where to change the configuration**: the engine configuration lives in `lib/commerce-engine-config.ts`. It calls `getSampleCommerceEngineConfiguration()` for the public sample credentials and tracking ID. Replace `organizationId`, `accessToken` and `analytics.trackingId` with the values that reproduce your issue. The pages send that access token to the browser with their static state, so use a public API key or a search token.
+- **Request facts**: the loaders in `app/routes/` pass the facts of each request to `fetchStaticState()`. The access token comes from `lib/access-token.server.ts`, which returns the one of the engine configuration: to reproduce an issue with a per-user search token, return it from there. The storefronts the context dropdown offers are in `lib/storefront-contexts.ts`, and the page URLs that the merchandising rules target are in `lib/storefront.server.ts`.
 - **Safe to modify**: `lib/commerce-engine-config.ts` (configuration and controllers), and any component in `app/components/` or route in `app/routes/` to reproduce a specific UI scenario.
 - **Scaffolding you can usually ignore**: `playwright.config.ts`, `e2e/`, `mocks/` and `lib/mock-api-url.ts` (tests), `external-services/` (simulated storefront systems), and the analytics banner (`app/components/analytics-consent-banner.tsx`), which stands for your consent tool.
 - **Credentials**: the `accessToken` and `organizationId` are the **public `searchuisamples` sample credentials**, safe to share with customers or partners. They are not internal credentials.

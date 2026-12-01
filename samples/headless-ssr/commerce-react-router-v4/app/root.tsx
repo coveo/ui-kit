@@ -3,6 +3,7 @@ import {Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData} fro
 import externalCartService from '@/external-services/external-cart-service';
 import {hasAnsweredAnalyticsConsent} from '@/lib/analytics-consent.server';
 import {MOCK_API_URL_GLOBAL} from '@/lib/mock-api-url';
+import {shouldRevalidateRoot} from '@/lib/revalidation';
 import type {Route} from './+types/root';
 import AnalyticsConsentBanner from './components/analytics-consent-banner';
 import Header from './components/header';
@@ -25,6 +26,8 @@ export const loader = async ({request}: Route.LoaderArgs) => {
     mockApiUrl: process.env.MOCK_API_URL,
   };
 };
+
+export const shouldRevalidate = shouldRevalidateRoot;
 
 export function Layout({children}: {children: ReactNode}) {
   const rootData = useRouteLoaderData<typeof loader>('root');

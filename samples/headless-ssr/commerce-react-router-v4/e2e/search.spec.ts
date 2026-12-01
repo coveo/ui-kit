@@ -80,6 +80,23 @@ test.describe('search page', () => {
     });
   });
 
+  test('keeps a change made while the URL of the previous one is pending', async ({page}) => {
+    await page.goto('/search');
+    await waitForHydration(page);
+
+    await page.getByRole('checkbox', {name: "Select facet value 'Adidas'"}).click();
+    await page
+      .getByRole('combobox', {name: 'Sort by:'})
+      .selectOption({label: 'Price (Low to High)'});
+
+    await expect(page).toHaveURL(/[?&]f-ec_brand=Adidas/);
+    await expect(page).toHaveURL(/[?&]sortCriteria=/);
+    await expect(page.getByRole('checkbox', {name: "Deselect facet value 'Adidas'"})).toBeChecked();
+    await expect(
+      page.getByRole('combobox', {name: 'Sort by:'}).getByRole('option', {selected: true})
+    ).toHaveText('Price (Low to High)');
+  });
+
   test('selects the facet values of the URL', async ({page}) => {
     // Fails until Headless fixes `fetchStaticState()`: it builds the built-in `context` controller after
     // restoring `searchParams`, and `setContext` resets the facets, the sort and the page of the first

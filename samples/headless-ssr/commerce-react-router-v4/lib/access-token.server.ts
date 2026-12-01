@@ -1,13 +1,14 @@
-import {getSampleCommerceEngineConfiguration} from '@coveo/headless-react/ssr-commerce-next';
+import engineConfig from './commerce-engine-config';
 
 /**
- * Returns the access token of a page request, which the page passes to `fetchStaticState()`. The
- * static state then hands it to the browser.
+ * Returns the access token of a page request, which the page passes to `fetchStaticState()`. It takes
+ * precedence over the token of the engine configuration, and the static state hands it to the browser.
  *
- * This sample uses the public API key of the `searchuisamples` organization. With search token
- * authentication, generate a token for the visitor here instead (see https://docs.coveo.com/en/56/):
- * it is sent to the browser, so use a short-lived search token, never an API key with more privileges.
+ * This sample returns the token of the engine configuration (`lib/commerce-engine-config.ts`). With
+ * search token authentication, generate a token for the visitor here instead (see
+ * https://docs.coveo.com/en/56/): it is sent to the browser, so use a short-lived search token, never
+ * an API key with more privileges.
  */
 export function getAccessToken() {
-  return getSampleCommerceEngineConfiguration().accessToken;
+  return engineConfig.configuration.accessToken;
 }

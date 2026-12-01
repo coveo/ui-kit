@@ -50,6 +50,9 @@ export default {
   // verbose level, such as 'debug'.
   // loggerOptions: {level: 'debug'},
   configuration: {
+    // The public credentials of the `searchuisamples` organization. Each page sends this access token
+    // to the browser with its static state (see `lib/access-token.server.ts`), so use a public API key
+    // or a short-lived search token, never an API key with more privileges.
     ...sampleConfiguration,
     // Used internally in https://github.com/coveo/ui-kit for testing purposes, not needed in your own implementation.
     // When MOCK_API_URL is set (e.g. during e2e tests), route all Commerce API calls

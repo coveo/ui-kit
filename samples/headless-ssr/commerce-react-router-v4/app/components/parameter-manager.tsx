@@ -18,31 +18,41 @@ export default function ParameterManager() {
   const {state, methods} = useParameterManager();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  // The URL, in its serialized form, on which the URL and Headless last agreed.
-  const syncedUrl = useRef<string | null>(null);
+  // The URL of the browser, in its serialized form, when this component last looked at it.
+  const lastUrl = useRef<string | null>(null);
+  // The URL this component navigated to, until the browser is there.
+  const expectedUrl = useRef<string | null>(null);
 
   // Sync the `q` parameter with recent queries in localStorage
   usePersistQuery(searchParams.get('q'));
 
+  // Runs again after each navigation (`searchParams`) and each change in Headless (`state.parameters`).
   useEffect(() => {
     if (methods === undefined) {
       return;
     }
 
+    // The URL comes from the browser rather than from `searchParams`: React Router renders a
+    // navigation as a transition, so a change in Headless can render before the URL it navigated to.
     const location = new URL(window.location.href);
-    const urlParameters = deserialize(searchParams);
+    const urlParameters = deserialize(location.searchParams);
     const url = serialize(urlParameters, location);
     const headlessUrl = serialize(state.parameters, location);
 
-    if (url === headlessUrl) {
-      syncedUrl.current = url;
-    } else if (url !== syncedUrl.current) {
-      // The URL changed, for example with the back button: Headless follows it.
-      syncedUrl.current = url;
-      methods.synchronize(urlParameters);
-    } else {
+    if (url !== lastUrl.current) {
+      lastUrl.current = url;
+      const isOwnNavigation = url === expectedUrl.current;
+      expectedUrl.current = null;
+      if (!isOwnNavigation && url !== headlessUrl) {
+        // The visitor changed the URL, for example with the back button: Headless follows it.
+        methods.synchronize(urlParameters);
+        return;
+      }
+    }
+
+    if (headlessUrl !== (expectedUrl.current ?? url)) {
       // Headless changed, for example after a facet selection: the URL follows it.
-      syncedUrl.current = headlessUrl;
+      expectedUrl.current = headlessUrl;
       const {pathname, search} = new URL(headlessUrl);
       navigate(`${pathname}${search}`, {preventScrollReset: true});
     }
