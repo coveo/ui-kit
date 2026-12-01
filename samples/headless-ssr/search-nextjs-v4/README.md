@@ -31,8 +31,16 @@ Both pages show a search box, tabs, an author facet and a result list, and:
 
 ## Getting started
 
+The sample runs on the `@coveo/headless` and `@coveo/headless-react` builds of this repository. From the repository root, install and build what it needs:
+
 ```bash
 pnpm install
+pnpm turbo build --filter='@samples/headless-ssr-search-nextjs-v4^...'
+```
+
+Then, from this folder:
+
+```bash
 pnpm dev      # start the dev server (http://localhost:3000)
 pnpm build    # production build
 pnpm start    # serve the production build (http://localhost:3000)
@@ -53,7 +61,7 @@ This sample doubles as a minimal reproducible example for troubleshooting.
 
 ## Reproducing against a specific version
 
-To reproduce an issue against a specific Coveo UI Kit version, install it after scaffolding:
+The sample uses the workspace builds of `@coveo/headless` and `@coveo/headless-react`. To reproduce an issue against a published version, replace `workspace:*` with that version in `package.json`, or run:
 
 ```bash
 pnpm add @coveo/headless@<version> @coveo/headless-react@<version>
