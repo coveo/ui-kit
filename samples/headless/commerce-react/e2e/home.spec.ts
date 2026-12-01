@@ -12,11 +12,13 @@ test.describe('Home Page', () => {
     const searchBox = page.getByLabel('Enter query');
     await searchBox.press('Enter');
 
-    const productList = page.locator('css=.ProductList');
-    await expect(productList).toBeVisible();
+    // `.ProductList` is the home page's recommendation list; the search page shows `.ResultList`.
+    await expect(page).toHaveURL(/\/search/);
+    const resultList = page.locator('css=.ResultList');
+    await expect(resultList).toBeVisible();
 
-    const productItems = await productList.getByRole('listitem').all();
-    expect(productItems.length).toBeGreaterThan(0);
+    const resultItems = await resultList.getByRole('listitem').all();
+    expect(resultItems.length).toBeGreaterThan(0);
   });
 
   test('should display the facets', async ({page}) => {

@@ -1,5 +1,5 @@
 import type {BrowserContext} from '@playwright/test';
-import {expect, test} from './cart.fixture';
+import {expect, test} from '../fixtures';
 
 test.describe('default', () => {
   const seededItems = [
