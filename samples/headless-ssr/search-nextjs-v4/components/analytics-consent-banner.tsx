@@ -2,14 +2,19 @@
 
 import {CLIENT_ID_COOKIE_NAME} from '@coveo/headless/ssr-next';
 import {useRouter} from 'next/navigation';
-import {ANALYTICS_CONSENT_COOKIE_NAME, CLIENT_ID_COOKIE_DOMAIN} from '@/lib/analytics-consent';
+import {
+  ANALYTICS_CONSENT_COOKIE_NAME,
+  CLIENT_ID_COOKIE_DOMAIN,
+  SECURE_COOKIES,
+} from '@/lib/analytics-consent';
 
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 const setCookie = (name: string, value: string, domain?: string) => {
   const domainAttribute = domain ? `;domain=${domain}` : '';
+  const secureAttribute = SECURE_COOKIES ? ';Secure' : '';
   // oxlint-disable-next-line no-document-cookie -- the Cookie Store API is not available in every browser
-  document.cookie = `${name}=${value};path=/${domainAttribute};max-age=${ONE_YEAR_IN_SECONDS};SameSite=Lax`;
+  document.cookie = `${name}=${value};path=/${domainAttribute};max-age=${ONE_YEAR_IN_SECONDS};SameSite=Lax${secureAttribute}`;
 };
 
 /**

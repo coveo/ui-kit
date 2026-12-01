@@ -12,3 +12,9 @@ export const ANALYTICS_CONSENT_COOKIE_NAME = 'analytics_consent';
  * help.example.com), or that also runs those libraries, set it to that domain, from your configuration.
  */
 export const CLIENT_ID_COOKIE_DOMAIN: string | undefined = undefined;
+
+/**
+ * Whether the proxy and the banner store and remove their cookies with the `Secure` attribute. A
+ * production site sends its cookies over HTTPS only; `pnpm dev` keeps them on plain HTTP.
+ */
+export const SECURE_COOKIES = process.env.NODE_ENV === 'production';
