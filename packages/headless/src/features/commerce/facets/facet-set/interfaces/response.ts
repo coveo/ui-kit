@@ -15,16 +15,6 @@ interface InitialNumberOfValuesProperty {
 
 interface SharedFacetValueProperties {
   numberOfResults: number;
-  /**
-   * @deprecated The Commerce API stops returning this property in June 2027, with no replacement. This property will
-   * be removed in the next major version.
-   */
-  isAutoSelected: boolean;
-  /**
-   * @deprecated The Commerce API stops returning this property in June 2027, with no replacement. This property will
-   * be removed in the next major version.
-   */
-  isSuggested: boolean;
 }
 
 export interface CategoryFacetValue extends BaseFacetValue, SharedFacetValueProperties {
@@ -45,20 +35,12 @@ export type RegularFacetResponse = BaseFacetResponse<RegularFacetValue, 'regular
 
 export interface RegularFacetValue extends BaseFacetValue, SharedFacetValueProperties {
   value: string;
-  /**
-   * @deprecated Use the facet's `moreValuesAvailable` property instead.
-   */
-  moreValuesAvailable: boolean;
 }
 
 interface RangeFacetValue<T> extends BaseFacetValue, SharedFacetValueProperties {
   start: T;
   end: T;
   endInclusive: boolean;
-  /**
-   * @deprecated Use the facet's `moreValuesAvailable` property instead.
-   */
-  moreValuesAvailable: boolean;
 }
 
 interface BaseFacetResponse<Value extends BaseFacetValue, Type extends FacetType> {

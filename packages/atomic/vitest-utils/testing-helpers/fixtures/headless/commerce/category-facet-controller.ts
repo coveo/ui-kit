@@ -18,8 +18,6 @@ const defaultValues: CategoryFacetValue[] = [
         path: ['Electronics', 'Laptops'],
         children: [],
         isLeafValue: true,
-        isAutoSelected: false,
-        isSuggested: false,
       },
       {
         value: 'Smartphones',
@@ -29,13 +27,9 @@ const defaultValues: CategoryFacetValue[] = [
         path: ['Electronics', 'Smartphones'],
         children: [],
         isLeafValue: true,
-        isAutoSelected: false,
-        isSuggested: false,
       },
     ],
     isLeafValue: false,
-    isAutoSelected: false,
-    isSuggested: false,
   },
   {
     value: 'Clothing',
@@ -52,8 +46,6 @@ const defaultValues: CategoryFacetValue[] = [
         path: ['Clothing', 'Mens'],
         children: [],
         isLeafValue: true,
-        isAutoSelected: false,
-        isSuggested: false,
       },
       {
         value: 'Womens',
@@ -63,13 +55,9 @@ const defaultValues: CategoryFacetValue[] = [
         path: ['Clothing', 'Womens'],
         children: [],
         isLeafValue: true,
-        isAutoSelected: false,
-        isSuggested: false,
       },
     ],
     isLeafValue: false,
-    isAutoSelected: false,
-    isSuggested: false,
   },
 ];
 
