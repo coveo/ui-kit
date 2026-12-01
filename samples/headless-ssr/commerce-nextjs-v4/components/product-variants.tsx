@@ -25,13 +25,12 @@ interface ProductVariantsProps {
  */
 export default function ProductVariants({methods, product}: ProductVariantsProps) {
   const variants = product.children.filter((child) => child.permanentid !== product.permanentid);
-  const totalVariants = product.totalNumberOfChildren ?? variants.length;
-
-  // Only products that belong to a multi-variant group have something to show.
-  if (totalVariants <= 1 || variants.length === 0) {
+  // Only products with other variants in their group have something to show.
+  if (variants.length === 0) {
     return null;
   }
 
+  const totalVariants = product.totalNumberOfChildren ?? variants.length;
   const visibleVariants = variants.slice(0, MAX_VISIBLE_VARIANTS);
   const remaining = totalVariants - visibleVariants.length;
 
