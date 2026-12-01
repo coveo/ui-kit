@@ -12,7 +12,8 @@ import {FocusTrapController} from '@/src/utils/focus-trap-controller';
  * it hides sibling elements from assistive technologies and restricts tab focus
  * to its descendants.
  *
- * @deprecated Will be removed in Atomic v4. Use the native `<dialog>` element opened with `showModal()` instead.
+ * @deprecated Will be removed in Atomic v4. Use the native `<dialog>` element opened with `showModal()`, or set the
+ * `inert` attribute on the content to hide, instead.
  */
 @customElement('atomic-focus-trap')
 export class AtomicFocusTrap extends LightDomMixin(LitElement) {
@@ -68,7 +69,7 @@ export class AtomicFocusTrap extends LightDomMixin(LitElement) {
     warnDeprecatedOnce(
       console,
       'The `atomic-focus-trap` component',
-      'Use the native `<dialog>` element opened with `showModal()` instead.'
+      'Use the native `<dialog>` element opened with `showModal()`, or set the `inert` attribute on the content to hide, instead.'
     );
   }
 

@@ -427,7 +427,7 @@ describe('atomic-focus-trap', () => {
       );
       expect(deprecationWarnings).toEqual([
         [
-          '[Deprecated] The `atomic-focus-trap` component is deprecated and will be removed in Atomic v4. Use the native `<dialog>` element opened with `showModal()` instead.',
+          '[Deprecated] The `atomic-focus-trap` component is deprecated and will be removed in Atomic v4. Use the native `<dialog>` element opened with `showModal()`, or set the `inert` attribute on the content to hide, instead.',
         ],
       ]);
     });
