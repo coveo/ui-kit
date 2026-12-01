@@ -3,6 +3,7 @@ import {html} from 'lit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {page} from 'vitest/browser';
 import {renderInAtomicResult} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-result-fixture';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {buildFakeResult} from '@/vitest-utils/testing-helpers/fixtures/headless/search/result';
 import {AtomicResultIcon} from './atomic-result-icon';
 import './atomic-result-icon';
