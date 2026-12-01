@@ -58,10 +58,11 @@ export class AtomicInsightResultAction
     }
 
     atomic-insight-result-action > svg[slot='icon'] {
-      position: absolute;
-      width: 0;
-      height: 0;
-      overflow: hidden;
+      position: absolute !important;
+      width: 0 !important;
+      height: 0 !important;
+      overflow: hidden !important;
+      visibility: hidden !important;
     }
   `;
 

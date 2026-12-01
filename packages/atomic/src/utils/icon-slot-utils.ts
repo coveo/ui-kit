@@ -75,6 +75,7 @@ export interface IconSlotControllerOptions extends InlineSvgIconWarningOptions {
 const sanitizeSvg = (source: SVGSVGElement) => {
   const fragment = DOMPurify.sanitize(source.outerHTML, {
     USE_PROFILES: {svg: true, svgFilters: true},
+    FORBID_ATTR: ['tabindex'],
     RETURN_DOM_FRAGMENT: true,
   });
   const svg = fragment.firstElementChild;
@@ -143,8 +144,8 @@ export class IconSlotController implements ReactiveController {
   }
 
   /**
-   * A sanitized copy of the slotted `<svg>`, to clone wherever the icon is drawn. It stays the same object until the
-   * slotted `<svg>` changes.
+   * A sanitized copy of the slotted `<svg>`, without `tabindex` since the icon is decorative, to clone wherever the icon is
+   * drawn. It stays the same object until the slotted `<svg>` changes.
    */
   public get svg() {
     if (this.sanitizedSvg === undefined) {

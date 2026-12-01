@@ -4,6 +4,11 @@ import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderInAtomicProduct} from '@/vitest-utils/testing-helpers/fixtures/atomic/commerce/atomic-product-fixture';
+import {
+  expectHiddenIconSource,
+  gradientIconChild,
+  paintedCenterColor,
+} from '@/vitest-utils/testing-helpers/testing-utils/hidden-icon-source';
 import {buildFakeProduct} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/product';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {AtomicProductRating} from './atomic-product-rating';
@@ -310,13 +315,31 @@ describe('atomic-product-rating', () => {
       expect(element.querySelector(':scope > [data-testid="custom"]')).not.toBeVisible();
     });
 
-    it('should not hide the svg with display: none, so its copies can use the gradients it defines', async () => {
-      const element = await renderComponent({
-        iconChild: html`<svg slot="icon" data-testid="custom"></svg>`,
-      });
-      const source = element.querySelector(':scope > [data-testid="custom"]')!;
+    it('should hide a focusable, labelled and inline-sized svg from view, focus and assistive technologies', async () => {
+      const element = await renderComponent({iconChild: gradientIconChild});
 
-      expect(getComputedStyle(source).display).not.toBe('none');
+      expectHiddenIconSource(element.querySelector(':scope > [data-testid="custom"]')!);
+    });
+
+    it('should not make the copies of a focusable svg focusable', async () => {
+      const element = await renderComponent({iconChild: gradientIconChild});
+      const copies = Array.from(locators.getRatingIcons(element)).map((icon) =>
+        icon.querySelector(':scope > svg')!
+      );
+
+      for (const copy of copies) {
+        expect(copy).not.toHaveAttribute('tabindex');
+      }
+    });
+
+    it('should paint the gradients the svg defines in its copies', async () => {
+      const element = await renderComponent({iconChild: gradientIconChild});
+
+      expect(await paintedCenterColor(locators.getRatingIcons(element)[0])).toEqual({
+        red: 255,
+        green: 0,
+        blue: 0,
+      });
     });
 
     it('should keep an svg appended after the first render when the rendered content changes', async () => {

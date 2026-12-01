@@ -17,6 +17,11 @@ import {
   type InsightResultActionClickedEvent,
 } from './atomic-insight-result-action';
 import './atomic-insight-result-action';
+import {
+  expectHiddenIconSource,
+  gradientIconChild,
+  paintedCenterColor,
+} from '@/vitest-utils/testing-helpers/testing-utils/hidden-icon-source';
 
 vi.mock('@coveo/headless/insight', {spy: true});
 
@@ -139,11 +144,16 @@ describe('atomic-insight-result-action', () => {
       expect(element.querySelector(':scope > [data-testid="custom"]')).not.toBeVisible();
     });
 
-    it('should not hide the svg with display: none, so its copy can use the gradients it defines', async () => {
-      const {element} = await renderComponent({iconChild});
-      const source = element.querySelector(':scope > [data-testid="custom"]')!;
+    it('should hide a focusable, labelled and inline-sized svg from view, focus and assistive technologies', async () => {
+      const {element} = await renderComponent({iconChild: gradientIconChild});
 
-      expect(getComputedStyle(source).display).not.toBe('none');
+      expectHiddenIconSource(element.querySelector(':scope > [data-testid="custom"]')!);
+    });
+
+    it('should paint the gradients the svg defines in its copy', async () => {
+      const {parts} = await renderComponent({iconChild: gradientIconChild});
+
+      expect(await paintedCenterColor(parts.icon!)).toEqual({red: 255, green: 0, blue: 0});
     });
 
     it('should keep an svg appended after the first render when the rendered content changes', async () => {

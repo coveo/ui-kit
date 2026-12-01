@@ -44,10 +44,11 @@ export class AtomicProductRating
     ratingStyles,
     css`
       atomic-product-rating > svg[slot='icon'] {
-        position: absolute;
-        width: 0;
-        height: 0;
-        overflow: hidden;
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        visibility: hidden !important;
       }
     `,
   ];
