@@ -366,6 +366,37 @@ describe('atomic-focus-trap', () => {
     });
   });
 
+  describe('when the focus moves in the same task as an active change', () => {
+    it('should not redirect the focus inside when active was just set to false', async () => {
+      const outsideButton = document.createElement('button');
+      document.body.appendChild(outsideButton);
+      const element = await renderFocusTrap({active: true});
+
+      element.active = false;
+      outsideButton.focus();
+      await element.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(document.activeElement).toBe(outsideButton);
+
+      document.body.removeChild(outsideButton);
+    });
+
+    it('should redirect the focus inside when active was just set to true', async () => {
+      const outsideButton = document.createElement('button');
+      document.body.appendChild(outsideButton);
+      const element = await renderFocusTrap({active: false});
+
+      element.active = true;
+      outsideButton.focus();
+
+      expect(document.activeElement).toBe(element.querySelector('button'));
+
+      await element.updateComplete;
+      document.body.removeChild(outsideButton);
+    });
+  });
+
   describe('when added to the DOM (#connectedCallback)', () => {
     it('should add focusin event listener', async () => {
       const addEventListenerSpy = vi.spyOn(document, 'addEventListener');
