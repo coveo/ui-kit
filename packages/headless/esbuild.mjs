@@ -223,9 +223,10 @@ function resolveEsm(moduleName) {
 
 /**
  * Absolute path for a package subpath. `packages: 'external'` does not externalize absolute
- * paths, so aliasing to one keeps the module bundled. Required for the unbundled ESM modules of
- * coveo.analytics: left as bare specifiers they would emit `require()` of an `.mjs` file, which
- * throws `ERR_REQUIRE_ESM` on the older Node versions this package still supports.
+ * paths, so aliasing to one keeps the module bundled. Used for the unbundled ESM modules of
+ * coveo.analytics: left as bare specifiers they would make the CommonJS build `require()` an
+ * `.mjs` file. Node.js 24 loads it, but CommonJS loaders that implement their own module system,
+ * such as some test runners, may not. Drop it with the CommonJS build (KIT-4248).
  *
  * @param {string} subpath
  */
