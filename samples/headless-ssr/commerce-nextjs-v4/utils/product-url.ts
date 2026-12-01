@@ -1,4 +1,5 @@
 import type {Product} from '@coveo/headless-react/ssr-commerce-next';
+import {effectivePrice} from '@/utils/effective-price';
 
 // The only image host that `next.config.mjs` allows for `next/image`.
 const IMAGE_HOST = 'https://images.barca.group/';
@@ -15,8 +16,9 @@ export interface ProductSummary {
 export function productUrl(product: Product) {
   const params = new URLSearchParams();
   params.set('name', product.ec_name ?? product.ec_product_id ?? '');
-  if (product.ec_price != null) {
-    params.set('price', String(product.ec_price));
+  const price = effectivePrice(product);
+  if (price != null) {
+    params.set('price', String(price));
   }
   const image = product.ec_images?.[0];
   if (image) {

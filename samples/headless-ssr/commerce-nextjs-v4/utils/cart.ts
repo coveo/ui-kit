@@ -7,6 +7,7 @@ import type {
   ProductList,
 } from '@coveo/headless-react/ssr-commerce-next';
 import * as externalCartAPI from '@/actions/external-cart-api';
+import {effectivePrice} from '@/utils/effective-price';
 
 type HeadlessSSRCart = Omit<HeadlessCart, 'state' | 'subscribe'>;
 
@@ -31,9 +32,11 @@ export async function addToCart(
   product: HeadlessProduct,
   methods: Omit<InstantProducts | ProductList, 'state' | 'subscribe'> | undefined
 ) {
-  const {ec_product_id: productId, ec_name: name, ec_price: price} = product;
+  const {ec_product_id: productId, ec_name: name} = product;
+  // The price the product list shows, promotional price included.
+  const price = effectivePrice(product);
   // A cart item needs the product ID and price, which a catalog can leave empty.
-  if (productId === null || price === null) {
+  if (productId == null || price == null) {
     return;
   }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import type {Product} from '@coveo/headless-react/ssr-commerce-next';
+import {effectivePrice} from '@/utils/effective-price';
 import {formatCurrency} from '@/utils/format-currency';
 
 interface ProductPriceProps {
@@ -15,24 +16,21 @@ interface ProductPriceProps {
  * original base price, struck through.
  */
 export default function ProductPrice({product, language, currency}: ProductPriceProps) {
-  const price = product.ec_price;
-  const promoPrice = product.ec_promo_price;
+  const basePrice = product.ec_price;
+  const price = effectivePrice(product);
 
-  if (promoPrice != null && price != null && promoPrice < price) {
+  if (price == null) {
+    return <span className="ProductPrice ProductPriceUnavailable">Price not available</span>;
+  }
+
+  if (basePrice != null && price < basePrice) {
     return (
       <span className="ProductPrice ProductPrice--discounted">
-        <span className="ProductPricePromo">{formatCurrency(promoPrice, language, currency)}</span>
-        <s className="ProductPriceOriginal">{formatCurrency(price, language, currency)}</s>
+        <span className="ProductPricePromo">{formatCurrency(price, language, currency)}</span>
+        <s className="ProductPriceOriginal">{formatCurrency(basePrice, language, currency)}</s>
       </span>
     );
   }
 
-  const effectivePrice = price ?? promoPrice;
-  if (effectivePrice != null) {
-    return (
-      <span className="ProductPrice">{formatCurrency(effectivePrice, language, currency)}</span>
-    );
-  }
-
-  return <span className="ProductPrice ProductPriceUnavailable">Price not available</span>;
+  return <span className="ProductPrice">{formatCurrency(price, language, currency)}</span>;
 }
