@@ -4,17 +4,12 @@ import {
   deselectAllValuesInCoreFacet,
   updateCoreFacetFreezeCurrentValues,
 } from '../../../../features/commerce/facets/core-facet/core-facet-actions.js';
-import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-} from '../../../../features/commerce/facets/date-facet/date-facet-actions.js';
 import {commerceFacetOrderReducer as facetOrder} from '../../../../features/commerce/facets/facet-order/commerce-facet-order-slice.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../../../../features/commerce/facets/facet-set/facet-set-slice.js';
 import type {
   AnyFacetResponse,
   AnyFacetValueResponse,
   CategoryFacetValue,
-  DateFacetValue,
   NumericFacetValue,
   RegularFacetValue,
 } from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
@@ -31,7 +26,6 @@ import type {CommerceAppState} from '../../../../state/commerce-app-state.js';
 import {buildMockCommerceFacetRequest} from '../../../../test/mock-commerce-facet-request.js';
 import {
   buildMockCategoryFacetResponse,
-  buildMockCommerceDateFacetResponse,
   buildMockCommerceNumericFacetResponse,
   buildMockCommerceRegularFacetResponse,
 } from '../../../../test/mock-commerce-facet-response.js';
@@ -52,7 +46,6 @@ import {
 
 vi.mock('../../../../features/commerce/facets/core-facet/core-facet-actions');
 vi.mock('../../../../features/commerce/facets/numeric-facet/numeric-facet-actions');
-vi.mock('../../../../features/commerce/facets/date-facet/date-facet-actions');
 vi.mock('../../../../features/commerce/facets/regular-facet/regular-facet-actions');
 
 describe('core breadcrumb manager', () => {
@@ -253,32 +246,6 @@ describe('core breadcrumb manager', () => {
     describe.each([
       ['selected', toggleSelectNumericFacetValue],
       ['excluded', toggleExcludeNumericFacetValue],
-    ])('#deselect when facet is %s', generateDeselectionTestCases(breadcrumb));
-  });
-
-  describe('date facet breadcrumbs', () => {
-    const breadcrumb = {
-      start: '2020',
-      end: '2021',
-      state: 'selected',
-    } as DateFacetValue;
-
-    beforeEach(() => {
-      setFacetsState(
-        buildMockCommerceDateFacetResponse({
-          facetId,
-          values: [{start: '2019', end: '2020', state: 'idle'}, breadcrumb] as DateFacetValue[],
-        })
-      );
-    });
-
-    it('generates breadcrumbs', () => {
-      expectBreadcrumbToBePresentInState(breadcrumb);
-    });
-
-    describe.each([
-      ['selected', toggleSelectDateFacetValue],
-      ['excluded', toggleExcludeDateFacetValue],
     ])('#deselect when facet is %s', generateDeselectionTestCases(breadcrumb));
   });
 

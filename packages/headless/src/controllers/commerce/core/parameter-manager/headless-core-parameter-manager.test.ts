@@ -181,26 +181,6 @@ describe('parameter manager', () => {
         },
         page: 1,
         perPage: 2,
-        df: {
-          year: [
-            {
-              state: 'selected' as FacetValueState,
-              start: '2010/01/01',
-              end: '2011/01/01',
-              endInclusive: false,
-            },
-          ],
-        },
-        dfExcluded: {
-          expires: [
-            {
-              state: 'excluded' as FacetValueState,
-              start: '2010/01/01',
-              end: '2011/01/01',
-              endInclusive: false,
-            },
-          ],
-        },
         f: {
           size: ['small', 'medium'],
         },

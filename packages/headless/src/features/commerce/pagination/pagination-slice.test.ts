@@ -8,10 +8,6 @@ import {
   deselectAllValuesInCoreFacet,
 } from '../facets/core-facet/core-facet-actions.js';
 import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-} from '../facets/date-facet/date-facet-actions.js';
-import {
   toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
 } from '../facets/numeric-facet/numeric-facet-actions.js';
@@ -299,14 +295,6 @@ describe('pagination slice', () => {
     {
       actionName: '#toggleExcludeNumericFacetValue',
       action: toggleExcludeNumericFacetValue,
-    },
-    {
-      actionName: '#toggleSelectDateFacetValue',
-      action: toggleSelectDateFacetValue,
-    },
-    {
-      actionName: '#toggleExcludeDateFacetValue',
-      action: toggleExcludeDateFacetValue,
     },
     {
       actionName: '#toggleSelectCategoryFacetValue',

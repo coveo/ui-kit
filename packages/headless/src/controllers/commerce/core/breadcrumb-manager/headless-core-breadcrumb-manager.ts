@@ -9,10 +9,6 @@ import {
   deselectAllValuesInCoreFacet,
   updateCoreFacetFreezeCurrentValues,
 } from '../../../../features/commerce/facets/core-facet/core-facet-actions.js';
-import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-} from '../../../../features/commerce/facets/date-facet/date-facet-actions.js';
 import {commerceFacetOrderReducer as facetOrder} from '../../../../features/commerce/facets/facet-order/commerce-facet-order-slice.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../../../../features/commerce/facets/facet-set/facet-set-slice.js';
 import type {FacetType} from '../../../../features/commerce/facets/facet-set/interfaces/common.js';
@@ -21,7 +17,6 @@ import type {
   AnyFacetValueResponse,
   BaseFacetValue,
   CategoryFacetResponse,
-  DateFacetResponse,
   NumericFacetResponse,
   RegularFacetResponse,
 } from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
@@ -123,10 +118,6 @@ const actions: Record<FacetType, ActionCreators> = {
     toggleSelectActionCreator: toggleSelectNumericFacetValue,
     toggleExcludeActionCreator: toggleExcludeNumericFacetValue,
   },
-  dateRange: {
-    toggleSelectActionCreator: toggleSelectDateFacetValue,
-    toggleExcludeActionCreator: toggleExcludeDateFacetValue,
-  },
   hierarchical: {
     toggleSelectActionCreator: deselectAllValuesInCoreFacet,
   },
@@ -162,9 +153,7 @@ export function buildCoreBreadcrumbManager(
         : getValuesForNonCategoryFacet(facet),
   });
 
-  const getValuesForNonCategoryFacet = (
-    facet: RegularFacetResponse | NumericFacetResponse | DateFacetResponse
-  ) => {
+  const getValuesForNonCategoryFacet = (facet: RegularFacetResponse | NumericFacetResponse) => {
     return facet.values
       .filter((value) => value.state !== 'idle')
       .map((selection) => ({

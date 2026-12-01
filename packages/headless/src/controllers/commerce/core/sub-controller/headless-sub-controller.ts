@@ -21,7 +21,6 @@ import {
 } from '../breadcrumb-manager/headless-core-breadcrumb-manager.js';
 import type {FetchProductsActionCreator} from '../common.js';
 import {buildCategoryFacet} from '../facets/category/headless-commerce-category-facet.js';
-import {buildCommerceDateFacet} from '../facets/date/headless-commerce-date-facet.js';
 import {
   buildFacetGenerator,
   type FacetGenerator,
@@ -260,8 +259,6 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
           buildCommerceRegularFacet(engine, {...options, ...commonOptions}),
         buildNumericFacet: (_engine, options) =>
           buildCommerceNumericFacet(engine, {...options, ...commonOptions}),
-        buildDateFacet: (_engine, options) =>
-          buildCommerceDateFacet(engine, {...options, ...commonOptions}),
         buildCategoryFacet: (_engine, options) =>
           buildCategoryFacet(engine, {...options, ...commonOptions}),
         fetchProductsActionCreator,
