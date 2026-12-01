@@ -38,6 +38,12 @@ export default defineConfig({
     {
       ...shared,
       format: 'cjs',
+      source: {
+        entry: {
+          // `./components/*` has no `require` condition, so nothing could load CommonJS copies.
+          index: ['!./src/entry-points/**'],
+        },
+      },
       output: {
         distPath: {
           root: './dist/cjs',
