@@ -65,7 +65,7 @@ This sample uses a build script to copy Atomic assets (themes, translations, ico
 "build:assets": "node ../../../utils/ci/copy-files.mjs ..."
 ```
 
-The assets are copied before starting the dev server to ensure all resources are available.
+The `dev` and `build:vite` scripts run it first, so both the dev server and the production build have these assets.
 
 ### Component Usage
 
