@@ -73,6 +73,62 @@ describe('SuggestionManager', () => {
       expect(manager.leftSuggestionElements).not.toBe(displayed);
     });
 
+    describe('when a suggestion is selected with the keyboard', () => {
+      const content = (text: string) => {
+        const span = document.createElement('span');
+        span.textContent = text;
+        return span;
+      };
+
+      const selectFirstSuggestion = async () => {
+        const {manager} = buildManager();
+        const renderItems = vi.fn(() => [
+          {key: 'a', query: 'a', content: content('old a')},
+          {key: 'b', query: 'b', content: content('old b')},
+        ]);
+        manager.registerSuggestions({position: 0, renderItems});
+        await manager.triggerSuggestions();
+
+        const panel = document.createElement('ul');
+        for (const {key, query} of manager.leftSuggestionElements) {
+          const option = document.createElement('li');
+          option.id = `option-${key}`;
+          option.setAttribute('data-query', query!);
+          panel.appendChild(option);
+        }
+        manager.leftPanel = panel;
+        await manager.focusValue(panel.firstElementChild as HTMLElement);
+        return {manager, renderItems};
+      };
+
+      it('should draw the new content of the displayed suggestions in the selected panel', async () => {
+        const {manager, renderItems} = await selectFirstSuggestion();
+        renderItems.mockReturnValue([{key: 'a', query: 'a', content: content('new a')}]);
+
+        manager.partialSuggestionBindings.rerenderSuggestions();
+
+        expect(
+          manager.leftSuggestionElements.map(({key, content}) => [
+            key,
+            (content as HTMLElement).textContent,
+          ])
+        ).toEqual([
+          ['a', 'new a'],
+          ['b', 'old b'],
+        ]);
+      });
+
+      it('should keep the selected suggestion active', async () => {
+        const {manager, renderItems} = await selectFirstSuggestion();
+        renderItems.mockReturnValue([{key: 'a', query: 'a', content: content('new a')}]);
+
+        manager.partialSuggestionBindings.rerenderSuggestions();
+
+        expect(manager.activeDescendant).toBe('option-a');
+        expect(manager.keyboardActiveDescendant).toBe('option-a');
+      });
+    });
+
     it('should not render suggestions again once they are cleared', async () => {
       const {manager} = buildManager();
       const renderItems = registerRenderItems(manager);

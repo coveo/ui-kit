@@ -88,11 +88,7 @@ export class SuggestionManager<SearchBoxController> {
       suggestedQuery: () => this.suggestedQuery,
       clearSuggestions: () => this.clearSuggestions(),
       triggerSuggestions: () => this.triggerSuggestions(),
-      rerenderSuggestions: () => {
-        if (this.hasSuggestions) {
-          this.forceUpdate();
-        }
-      },
+      rerenderSuggestions: () => this.rerenderSuggestions(),
       getSuggestions: () => this.suggestions,
       getSuggestionElements: () => this.allSuggestionElements,
     };
@@ -380,6 +376,40 @@ export class SuggestionManager<SearchBoxController> {
   public forceUpdate() {
     this.updateSuggestionElements(this.suggestedQuery);
     this.ownerSearchBoxProps.getHost().requestUpdate();
+  }
+
+  /**
+   * Renders the displayed suggestions again without changing which ones are displayed in the panel the user is
+   * navigating, so its active descendant stays in place. That panel only takes the new content of its items.
+   */
+  public rerenderSuggestions() {
+    if (!this.hasSuggestions) {
+      return;
+    }
+
+    const isLeftPanelInFocus = this.isPanelInFocus(this.leftPanel, this.suggestedQuery);
+    const isRightPanelInFocus = this.isPanelInFocus(this.rightPanel, this.suggestedQuery);
+    this.leftSuggestionElements = isLeftPanelInFocus
+      ? this.rerenderContent(this.leftSuggestionElements, this.leftSuggestions)
+      : this.getAndFilterLeftSuggestionElements();
+    this.rightSuggestionElements = isRightPanelInFocus
+      ? this.rerenderContent(this.rightSuggestionElements, this.rightSuggestions)
+      : this.getSuggestionElements(this.rightSuggestions);
+    this.ownerSearchBoxProps.getHost().requestUpdate();
+  }
+
+  private rerenderContent(
+    displayed: SearchBoxSuggestionElement[],
+    suggestions: SearchBoxSuggestions[]
+  ) {
+    const contentByKey = new Map(
+      suggestions
+        .flatMap((suggestion) => suggestion.renderItems())
+        .map(({key, content}) => [key, content])
+    );
+    return displayed.map((item) =>
+      contentByKey.has(item.key) ? {...item, content: contentByKey.get(item.key)!} : item
+    );
   }
 
   private isPanelInFocus(panel: HTMLElement | undefined, query: string): boolean {
