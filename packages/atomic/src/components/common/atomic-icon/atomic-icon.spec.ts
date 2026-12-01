@@ -119,6 +119,29 @@ describe('atomic-icon', () => {
     });
   });
 
+  describe('when neither icon nor internalIcon is set', () => {
+    it('renders nothing without an error', async () => {
+      const {element} = await renderInAtomicSearchInterface<AtomicIcon>({
+        template: html`<atomic-icon></atomic-icon>`,
+        selector: 'atomic-icon',
+        bindings: (bindings) => ({
+          ...bindings,
+          store: {
+            ...bindings.store,
+            state: {...bindings.store.state, iconAssetsPath: './assets'},
+          },
+        }),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(parseAssetURLMock).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(element.error).toBeUndefined();
+      expect(element.querySelector('svg')).toBeNull();
+      expect(element.querySelector('atomic-component-error')).toBeNull();
+    });
+  });
+
   describe('#internalIcon', () => {
     const setupElementWithInternalIcon = async (internalIcon: string, icon?: string) => {
       const {element} = await renderInAtomicSearchInterface<AtomicIcon>({
