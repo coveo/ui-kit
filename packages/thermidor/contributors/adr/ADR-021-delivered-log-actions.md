@@ -121,7 +121,7 @@ agent-gateway:
 ## Consequences
 
 - **Positive:** a click is delivered while an answer streams, when the shopper clicks twice, and
-  when it navigates away. A new log-only action is an announcement from the producer.
+  when they navigate away. A new log-only action is an announcement from the producer.
 - **Negative:**
   - A log-only action is lost when it is withheld (no session token yet, or a payload the contracts
     reject), when the session has expired at the producer, when the network fails, or when the
