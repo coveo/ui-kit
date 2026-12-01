@@ -13,7 +13,7 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {LightDomMixin} from '@/src/mixins/light-dom';
-import {IconSlotController} from '@/src/utils/icon-slot-utils';
+import {IconSlotController, renderBeforeChildren} from '@/src/utils/icon-slot-utils';
 import AttachIcon from '../../../images/attach.svg';
 import CopyIcon from '../../../images/copy-dark.svg';
 import EmailIcon from '../../../images/email.svg';
@@ -58,9 +58,18 @@ export class AtomicInsightResultAction
     }
 
     atomic-insight-result-action > svg[slot='icon'] {
-      display: none;
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
     }
   `;
+
+  protected createRenderRoot() {
+    const root = super.createRenderRoot();
+    renderBeforeChildren(this, this.renderOptions);
+    return root;
+  }
 
   /**
    * The result action icon to display. When empty, the icon of the `action` is displayed.

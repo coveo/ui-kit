@@ -309,6 +309,28 @@ describe('atomic-product-rating', () => {
 
       expect(element.querySelector(':scope > [data-testid="custom"]')).not.toBeVisible();
     });
+
+    it('should not hide the svg with display: none, so its copies can use the gradients it defines', async () => {
+      const element = await renderComponent({
+        iconChild: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector(':scope > [data-testid="custom"]')!;
+
+      expect(getComputedStyle(source).display).not.toBe('none');
+    });
+
+    it('should keep an svg appended after the first render when the rendered content changes', async () => {
+      const element = await renderComponent();
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('slot', 'icon');
+      element.append(svg);
+      await element.updateComplete;
+
+      element.error = new Error('error');
+      await element.updateComplete;
+
+      expect(svg.parentNode).toBe(element);
+    });
   });
 
   it('should log a deprecation warning once when icon is a stringified SVG', async () => {

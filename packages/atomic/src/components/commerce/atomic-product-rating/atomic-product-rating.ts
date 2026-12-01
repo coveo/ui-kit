@@ -10,7 +10,7 @@ import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types.js';
 import {LightDomMixin} from '@/src/mixins/light-dom';
-import {IconSlotController} from '@/src/utils/icon-slot-utils';
+import {IconSlotController, renderBeforeChildren} from '@/src/utils/icon-slot-utils';
 import Star from '../../../images/star.svg';
 import {renderRating} from '../../common/atomic-rating/rating';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface.js';
@@ -44,10 +44,19 @@ export class AtomicProductRating
     ratingStyles,
     css`
       atomic-product-rating > svg[slot='icon'] {
-        display: none;
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
       }
     `,
   ];
+
+  protected createRenderRoot() {
+    const root = super.createRenderRoot();
+    renderBeforeChildren(this, this.renderOptions);
+    return root;
+  }
 
   /**
    * The numerical field whose values you want to display as a rating.
