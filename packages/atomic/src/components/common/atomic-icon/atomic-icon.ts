@@ -86,11 +86,11 @@ export class AtomicIcon
   }
 
   private async getIcon() {
-    if (!this.bindings) {
+    const icon = this.icon ?? this.internalIcon;
+    if (!this.bindings || !icon) {
       return null;
     }
-    const icon = this.icon ?? this.internalIcon;
-    const url = parseAssetURL(icon!, this.bindings.store.state.iconAssetsPath);
+    const url = parseAssetURL(icon, this.bindings.store.state.iconAssetsPath);
     const svg = url ? await this.fetchIcon(url) : icon;
 
     if (svg) {
