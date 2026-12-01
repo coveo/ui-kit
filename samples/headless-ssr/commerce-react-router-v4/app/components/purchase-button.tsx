@@ -1,26 +1,18 @@
-import {useEffect} from 'react';
 import {useFetcher} from 'react-router';
+import {useCartAction} from '@/app/hooks/use-cart-action';
 import type {action} from '@/app/routes/cart.purchase';
-import {useCart} from '@/lib/commerce-engine';
 
 export default function PurchaseButton() {
   const fetcher = useFetcher<typeof action>();
-  const {methods} = useCart();
-
   // Once the external cart has completed the purchase, the Headless cart sends the purchase event and
   // empties itself.
-  useEffect(() => {
-    if (fetcher.data && methods) {
-      methods.purchase({
-        id: fetcher.data.transactionId,
-        revenue: fetcher.data.transactionRevenue,
-      });
-    }
-  }, [fetcher.data, methods]);
+  const {canAct} = useCartAction(fetcher.data, (cart, purchase) =>
+    cart.purchase({id: purchase.transactionId, revenue: purchase.transactionRevenue})
+  );
 
   return (
     <fetcher.Form method="post" action="/cart/purchase">
-      <button type="submit" disabled={!methods || fetcher.state !== 'idle'}>
+      <button type="submit" disabled={!canAct}>
         Purchase
       </button>
     </fetcher.Form>

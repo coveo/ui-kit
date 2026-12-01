@@ -65,4 +65,13 @@ test.describe('listing page', () => {
     await expect(page).toHaveURL(/\/search\?q=kayak$/);
     await expect(page.locator('.Summary')).toHaveText(/for kayak$/);
   });
+
+  test('sends a query from the standalone search box with the Enter key', async ({page}) => {
+    await waitForHydration(page);
+
+    await page.getByRole('searchbox').fill('kayak');
+    await page.getByRole('searchbox').press('Enter');
+
+    await expect(page).toHaveURL(/\/search\?q=kayak$/);
+  });
 });

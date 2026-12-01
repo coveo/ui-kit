@@ -9,30 +9,25 @@ export default function SearchBox() {
   const {state: recentQueriesState, methods: recentQueriesController} = useRecentQueriesList();
   const {state: instantProductsState, methods: instantProductsController} = useInstantProducts();
 
-  const [isInputFocused, setIsInputFocused] = useState(false);
-  const [isSelectingSuggestion, setIsSelectingSuggestion] = useState(false);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
 
   // Sync recent queries from localStorage when the component loads
   useInitializeRecentQueries(recentQueriesController?.updateRecentQueries);
 
   const onSearchBoxInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsSelectingSuggestion(true);
     methods?.updateText(e.target.value);
     instantProductsController?.updateQuery(e.target.value);
   };
 
-  const handleFocus = () => {
-    setIsInputFocused(true);
-  };
-
-  const handleBlur = () => {
-    if (!isSelectingSuggestion) {
-      setIsInputFocused(false);
+  // The panel stays open while the focus is anywhere in the search box, its buttons included.
+  const onBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) {
+      setIsPanelOpen(false);
     }
   };
 
   return (
-    <div>
+    <div onFocus={() => setIsPanelOpen(true)} onBlur={onBlur}>
       <input
         type="search"
         aria-label="searchbox"
@@ -44,8 +39,6 @@ export default function SearchBox() {
           }
         }}
         onChange={(e) => onSearchBoxInputChange(e)}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
       ></input>
       {state.value !== '' && (
         <span>
@@ -64,8 +57,10 @@ export default function SearchBox() {
         Search
       </button>
 
-      {isInputFocused && (
-        <>
+      {isPanelOpen && (
+        // Keeps the focus in the search box when the visitor clicks in the panel: some browsers do not
+        // focus a button they click.
+        <div onMouseDown={(e) => e.preventDefault()}>
           {recentQueriesState.queries.length > 0 && <RecentQueries />}
           {state.suggestions.length > 0 && (
             <ul>
@@ -85,7 +80,7 @@ export default function SearchBox() {
             </ul>
           )}
           {instantProductsState.products.length > 0 && <InstantProducts />}
-        </>
+        </div>
       )}
     </div>
   );

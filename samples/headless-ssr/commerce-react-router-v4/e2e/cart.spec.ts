@@ -17,6 +17,28 @@ test.describe('cart page', () => {
     ).toContainText('Chino khakis');
   });
 
+  test('sends one change of the cart at a time', async ({page}) => {
+    // Each change rewrites the whole cart cookie, so a change sent before the previous one is done
+    // would overwrite it. Slowing the changes down shows the other cart buttons waiting.
+    await page.route(
+      (url) => url.pathname.startsWith('/cart/add'),
+      async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await route.continue();
+      }
+    );
+    await page.goto('/listings/surf-accessories');
+    const addButtons = productList(page).getByRole('button', {name: 'Add one to cart'});
+
+    await addButtons.nth(0).click();
+    await expect(addButtons.nth(1)).toBeDisabled();
+    await addButtons.nth(1).click();
+
+    await expect(cartLink(page)).toHaveText('Cart (2)');
+    await page.goto('/cart');
+    await expect(page.getByRole('list', {name: 'Cart items'}).getByRole('listitem')).toHaveCount(2);
+  });
+
   test.describe('after adding a product from a listing page', () => {
     test.beforeEach(async ({page}) => {
       await page.goto('/listings/surf-accessories');
@@ -105,5 +127,24 @@ test.describe('product page', () => {
     await page.getByRole('button', {name: 'Remove one from cart'}).click();
     await expect(page.getByText('In cart: 1')).toBeVisible();
     await expect(cartLink(page)).toHaveText('Cart (1)');
+  });
+
+  test('does not bring back a removed unit when the page hydrates again', async ({
+    page,
+    network,
+  }) => {
+    await page.goto('/products/SP00021_00001?name=Blue+Lagoon+Mat&price=1000');
+    await page.getByRole('button', {name: 'Add one to cart'}).click();
+    await expect(page.getByText('In cart: 1')).toBeVisible();
+    await page.getByRole('button', {name: 'Remove one from cart'}).click();
+    await expect(page.getByText('In cart: 1')).toBeHidden();
+
+    // Accepting analytics gives the page a new static state, which it hydrates again: the hydrated
+    // page sends the product view event.
+    await page.getByRole('button', {name: 'Accept analytics'}).click();
+    await expect.poll(() => network.analyticsEvents.length).toBeGreaterThan(0);
+
+    await expect(page.getByText(/In cart/)).toBeHidden();
+    await expect(cartLink(page)).toHaveText('Cart');
   });
 });

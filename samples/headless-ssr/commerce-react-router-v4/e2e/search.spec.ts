@@ -22,6 +22,22 @@ test.describe('search page', () => {
       await expect(page.getByRole('button', {name: 'coveo platform'})).toBeVisible();
     });
 
+    test('searches for the suggestion the visitor clicks', async ({page}) => {
+      await page.getByRole('searchbox').fill('coveo');
+      await page.getByRole('button', {name: 'coveo platform'}).click();
+
+      await expect(page).toHaveURL(/[?&]q=coveo(\+|%20)platform/);
+    });
+
+    test('closes the suggestions when the focus leaves the search box', async ({page}) => {
+      await page.getByRole('searchbox').fill('coveo');
+      await expect(page.getByRole('button', {name: 'coveo platform'})).toBeVisible();
+
+      await page.getByRole('heading', {name: 'Search', exact: true}).click();
+
+      await expect(page.getByRole('button', {name: 'coveo platform'})).toBeHidden();
+    });
+
     test('sends the query from the browser and keeps it in the URL', async ({page}) => {
       const searchRequest = waitForCommerceRequest(page, 'search');
       await page.getByRole('searchbox').fill('shoes');

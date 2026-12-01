@@ -5,6 +5,7 @@ import type {
   RegularFacetValue,
 } from '@coveo/headless-react/ssr-commerce-next';
 import {useEffect, useRef, useState} from 'react';
+import HighlightedText from './highlighted-text';
 
 export default function RegularFacet({
   controller,
@@ -35,12 +36,6 @@ export default function RegularFacet({
     controller?.facetSearch.updateText(e.target.value);
     controller?.facetSearch.search();
     setShowFacetSearchResults(true);
-  };
-
-  const highlightFacetSearchResult = (displayValue: string): string => {
-    const query = state.facetSearch.query;
-    const regex = new RegExp(query, 'gi');
-    return displayValue.replace(regex, (match) => `<mark>${match}</mark>`);
   };
 
   const onClickFacetSearchResult = (value: BaseFacetSearchResult): void => {
@@ -126,12 +121,9 @@ export default function RegularFacet({
                 type="checkbox"
               ></input>
               <label className="FacetSearchResultLabel" htmlFor={checkboxId}>
-                <span
-                  className="FacetSearchResultName"
-                  dangerouslySetInnerHTML={{
-                    __html: highlightFacetSearchResult(value.displayValue),
-                  }}
-                ></span>
+                <span className="FacetSearchResultName">
+                  <HighlightedText text={value.displayValue} query={state.facetSearch.query} />
+                </span>
               </label>
               <span className="FacetSearchResultNumberOfProducts"> ({value.count})</span>
             </li>

@@ -3,7 +3,9 @@
  *
  * For the sake of simplicity, the cart lives in a cookie of the visitor's browser: each visitor has a
  * cart of their own, and the server keeps no state. The functions that change the cart return the
- * `Set-Cookie` header that stores the new cart. In a real storefront, they call the commerce system.
+ * `Set-Cookie` header that stores the new cart, so two changes sent at once would overwrite each
+ * other: the cart buttons send one at a time (see `app/hooks/use-cart-action.ts`). In a real
+ * storefront, these functions call the commerce system.
  */
 import {readCookie, serializeCookie} from '@/lib/cookies.server';
 

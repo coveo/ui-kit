@@ -5,6 +5,7 @@ import type {
   CategoryFacet as HeadlessCategoryFacet,
 } from '@coveo/headless-react/ssr-commerce-next';
 import {useEffect, useRef, useState} from 'react';
+import HighlightedText from './highlighted-text';
 
 export default function CategoryFacet({
   controller,
@@ -41,12 +42,6 @@ export default function CategoryFacet({
     setShowFacetSearchResults(false);
     controller?.facetSearch.clear();
     focusFacetSearchInput();
-  };
-
-  const highlightFacetSearchResult = (displayValue: string): string => {
-    const query = state.facetSearch.query;
-    const regex = new RegExp(query, 'gi');
-    return displayValue.replace(regex, (match) => `<mark>${match}</mark>`);
   };
 
   const onClickFacetSearchResult = (value: CategoryFacetSearchResult): void => {
@@ -129,12 +124,12 @@ export default function CategoryFacet({
                 type="checkbox"
               ></input>
               <label className="FacetSearchResultLabel" htmlFor={checkboxId}>
-                <span
-                  className="FacetSearchResultName"
-                  dangerouslySetInnerHTML={{
-                    __html: highlightFacetSearchResult(value.displayValue),
-                  }}
-                ></span>
+                <span className="FacetSearchResultName">
+                  <HighlightedText
+                    text={value.displayValue}
+                    query={state.facetSearch.query ?? ''}
+                  />
+                </span>
                 {value.path.length > 0 && (
                   <span className="FacetSearchResultCategory">
                     {' '}
