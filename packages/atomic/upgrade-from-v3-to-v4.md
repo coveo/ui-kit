@@ -130,15 +130,15 @@ A misconfigured component that used to be invisible in v3 can therefore show an 
 **Atomic Version 3**
 
 ```html
-<!-- number-of-values must be at least 1. On a query that returns no author values, the facet stays hidden and only the console shows the error. -->
-<atomic-facet field="author" number-of-values="0"></atomic-facet>
+<!-- heading-level must be between 0 and 6. On a query that returns no author values, the facet stays hidden and only the console shows the error. -->
+<atomic-facet field="author" heading-level="7"></atomic-facet>
 ```
 
 **Atomic Version 4**
 
 ```html
-<!-- The same facet shows the error box on every query, so set a valid value. -->
-<atomic-facet field="author" number-of-values="5"></atomic-facet>
+<!-- The invalid facet shows the error box on every query, so remove heading-level or set a valid value. -->
+<atomic-facet field="author"></atomic-facet>
 ```
 
 Before you upgrade, check the console of each page for Atomic errors and fix them.
