@@ -142,6 +142,10 @@ agent-gateway:
 - agent-gateway ships first: it accepts log-only actions as above, then announces `productClick` and
   the RFC's new `documentClick` as log-only. The package ships after, since it drops the exemption
   of `productClick` by name.
+- A rollback reverts the package before agent-gateway, the reverse of the rollout. A session
+  restored afterwards still holds the log-only announcements, so it sends its clicks beside a
+  running turn, which a gateway without log-only actions refuses with `ACTION_IN_FLIGHT`; the
+  session does not retry them. These clicks are lost until those sessions end.
 - agent-gateway reads a click's response from its `analyticsRef`, instead of from the surfaces it
   keeps, so a click on a surface it evicted still counts.
 - `announced-actions.ts` reads `logOnly`; the concurrent lane sends log-only actions outside
