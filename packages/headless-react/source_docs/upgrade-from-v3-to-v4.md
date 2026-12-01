@@ -30,9 +30,9 @@ Node.js 24 (24.11.0 or later).
 
 Run your server-side rendering server, your build and your tests on Node.js 24.11.0 or later.
 
-### ECMAScript 2023 output <!-- KIT-6735 -->
+### ECMAScript 2024 output <!-- KIT-6735 -->
 
-Headless React v4 is compiled to ECMAScript 2023. It moves from ES2022, which differs from ES2023 only by hashbang (`#!`) lines, so its code doesn't change. Headless moves to ES2023 too: see "ECMAScript 2023 output" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
+Headless React v4 is compiled to ECMAScript 2024. It moves from ES2022, so its code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless React uses neither. Headless moves to ES2024 too: see "ECMAScript 2024 output" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
 
 **Headless Version 3**
 
@@ -40,9 +40,9 @@ ES2022.
 
 **Headless Version 4**
 
-ES2023.
+ES2024.
 
-If your project parses or re-bundles Headless React, make sure that its tools accept ES2023. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2023 syntax.
+If your project parses or re-bundles Headless React, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
 <!-- TODO: KIT-6388 -->
 

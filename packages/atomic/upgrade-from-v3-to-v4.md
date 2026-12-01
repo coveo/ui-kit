@@ -22,9 +22,9 @@ Node.js 24 (24.11.0 or later).
 
 Run the build, the tests and any server-side code of your project on Node.js 24.11.0 or later.
 
-### ECMAScript 2023 output <!-- KIT-6735 -->
+### ECMAScript 2024 output <!-- KIT-6735 -->
 
-Atomic, Atomic React and Atomic Angular v4 are compiled to ECMAScript 2023. The Atomic npm build moves from ES2021, so it now contains syntax such as class fields and class static blocks, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The Atomic CDN bundles, Atomic React and Atomic Angular move from ES2022, which differs from ES2023 only by hashbang (`#!`) lines. The Headless dependency moves to ES2023 too.
+Atomic, Atomic React and Atomic Angular v4 are compiled to ECMAScript 2024. The Atomic npm build moves from ES2021, so it now contains syntax such as class fields and class static blocks, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The Atomic CDN bundles, Atomic React and Atomic Angular move from ES2022: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Atomic uses neither. The Headless dependency moves to ES2024 too.
 
 **Atomic Version 3**
 
@@ -32,9 +32,9 @@ npm build (`dist/esm` and `dist/cjs`): ES2021. CDN bundles, Atomic React and Ato
 
 **Atomic Version 4**
 
-ES2023 everywhere.
+ES2024 everywhere.
 
-If your project parses or re-bundles Atomic, make sure that its tools accept ES2023. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2023 syntax.
+If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
 <!-- TODO: KIT-6388 -->
 
