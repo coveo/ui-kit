@@ -150,7 +150,7 @@ describe('atomic-notifications', () => {
       });
 
       const iconElement = element.shadowRoot?.querySelector('atomic-icon');
-      expect(iconElement).toHaveAttribute('icon', customIcon);
+      expect(iconElement).toHaveProperty('internalIcon', customIcon);
     });
   });
 

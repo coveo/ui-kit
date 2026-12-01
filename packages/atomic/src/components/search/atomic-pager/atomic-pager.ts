@@ -93,7 +93,12 @@ export class AtomicPager
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
    * - Use a stringified SVG to display it directly.
    */
-  @property({reflect: true, attribute: 'previous-button-icon', type: String})
+  @property({
+    reflect: true,
+    useDefault: true,
+    attribute: 'previous-button-icon',
+    type: String,
+  })
   previousButtonIcon: string = ArrowLeftIcon;
 
   /**
@@ -103,7 +108,12 @@ export class AtomicPager
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
    * - Use a stringified SVG to display it directly.
    */
-  @property({reflect: true, attribute: 'next-button-icon', type: String})
+  @property({
+    reflect: true,
+    useDefault: true,
+    attribute: 'next-button-icon',
+    type: String,
+  })
   nextButtonIcon: string = ArrowRightIcon;
 
   protected ariaMessage = new AriaLiveRegionController(this, 'atomic-pager');

@@ -51,7 +51,11 @@ export const renderRecentQuery = ({
     part="recent-query-content"
     class="pointer-events-none flex items-center text-left break-all"
   >
-    <atomic-icon part="recent-query-icon" icon=${icon} class="mr-2 h-4 w-4 shrink-0"></atomic-icon>
+    <atomic-icon
+      part="recent-query-icon"
+      .internalIcon=${icon}
+      class="mr-2 h-4 w-4 shrink-0"
+    ></atomic-icon>
 
     ${when(
       hasQuery,

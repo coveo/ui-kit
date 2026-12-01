@@ -103,7 +103,7 @@ export class AtomicNotifications
         class="bg-background border-neutral-dark flex items-center rounded-md border p-6 shadow-lg"
       >
         <atomic-icon
-          icon=${this.icon ?? InfoIcon}
+          .internalIcon=${this.icon ?? InfoIcon}
           part="icon"
           class="text-neutral-dark mr-6 h-7 w-7"
         ></atomic-icon>

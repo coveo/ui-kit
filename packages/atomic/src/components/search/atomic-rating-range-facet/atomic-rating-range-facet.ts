@@ -210,7 +210,7 @@ export class AtomicRatingRangeFacet extends LitElement implements InitializableC
    * - `--atomic-rating-icon-active-color`
    * - `--atomic-rating-icon-inactive-color`
    */
-  @property({reflect: true, type: String})
+  @property({reflect: true, useDefault: true, type: String})
   public icon = Star;
 
   /**

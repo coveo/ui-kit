@@ -53,6 +53,14 @@ export class AtomicIcon
    */
   @property({type: String, reflect: true}) icon!: string;
 
+  /**
+   * The SVG icon to display when `icon` is not set, in the same formats as `icon`.
+   * Atomic templates use it for their own icons so that the value is not reflected to an attribute.
+   *
+   * @internal
+   */
+  @property({attribute: false}) internalIcon?: string;
+
   @state() bindings!: AnyBindings;
   @state() public error?: Error;
   @state()
@@ -77,11 +85,12 @@ export class AtomicIcon
   }
 
   private async getIcon() {
-    if (!this.bindings) {
+    const icon = this.icon ?? this.internalIcon;
+    if (!this.bindings || !icon) {
       return null;
     }
-    const url = parseAssetURL(this.icon, this.bindings.store.state.iconAssetsPath);
-    const svg = url ? await this.fetchIcon(url) : this.icon;
+    const url = parseAssetURL(icon, this.bindings.store.state.iconAssetsPath);
+    const svg = url ? await this.fetchIcon(url) : icon;
 
     if (svg) {
       this.validateSVG(svg);
@@ -95,6 +104,7 @@ export class AtomicIcon
   }
 
   @watch('icon')
+  @watch('internalIcon')
   public async updateIcon() {
     const svgPromise = this.getIcon();
     this.svg = await svgPromise;

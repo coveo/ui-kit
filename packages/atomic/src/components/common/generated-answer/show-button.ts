@@ -35,7 +35,7 @@ export const renderShowButton: FunctionalComponent<ShowButtonProps> = ({props}) 
     <atomic-icon
       part="answer-show-icon"
       class="ml-2 w-3.5"
-      icon=${props.isCollapsed ? ArrowBottomIcon : ArrowTopIcon}
+      .internalIcon=${props.isCollapsed ? ArrowBottomIcon : ArrowTopIcon}
     ></atomic-icon>
   `)}`;
 };

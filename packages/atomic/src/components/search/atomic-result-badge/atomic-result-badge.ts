@@ -97,7 +97,7 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
     return html`
       <atomic-icon
         part="result-badge-icon"
-        .icon=${this.icon!}
+        .internalIcon=${this.icon!}
         class="h-3 w-3 fill-current"
       ></atomic-icon>
     `;

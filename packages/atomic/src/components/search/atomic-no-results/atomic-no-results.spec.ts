@@ -186,7 +186,7 @@ describe('atomic-no-results', () => {
     it('should render an icon', async () => {
       const {element, parts} = await renderNoResults();
       expect(parts(element).icon).toBeInTheDocument();
-      expect(parts(element).icon).toHaveAttribute('icon', MagnifyingGlassIcon);
+      expect(parts(element).icon).toHaveProperty('internalIcon', MagnifyingGlassIcon);
     });
 
     it('should render the correct part attribute on the "no results" text', async () => {
