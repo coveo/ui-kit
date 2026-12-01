@@ -101,7 +101,9 @@ export function useSearchBoxSuggestions({
 
       case 'ArrowUp':
         event.preventDefault();
-        if (suggestions.length > 0) {
+        if (!isOpen) {
+          setIsOpen(true);
+        } else if (suggestions.length > 0) {
           highlight(activeIndex <= 0 ? suggestions.length - 1 : activeIndex - 1);
         }
         break;

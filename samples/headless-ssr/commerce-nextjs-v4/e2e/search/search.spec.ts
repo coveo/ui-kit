@@ -49,6 +49,18 @@ test.describe('search page', () => {
       });
     });
 
+    test.describe('when pressing Escape, then ArrowUp and Enter', () => {
+      test('should search for the query, not a hidden suggestion', async ({page, search}) => {
+        await search.searchBox.press('Escape');
+        await expect(search.suggestions.first()).toBeHidden();
+        await search.searchBox.press('ArrowUp');
+        await search.searchBox.press('Enter');
+
+        await expect(search.resultSummary).toContainText('for shoes');
+        await expect(page).toHaveURL(/[?&]q=shoes/);
+      });
+    });
+
     test.describe('when clicking the search button', () => {
       test('should search for the query', async ({page, search}) => {
         await search.searchButton.click();
