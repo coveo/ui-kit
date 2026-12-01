@@ -7,7 +7,6 @@ import {buildMockCategoryFacetSearch} from '../../../../test/mock-category-facet
 import {buildMockCommerceFacetRequest} from '../../../../test/mock-commerce-facet-request.js';
 import {
   buildMockCategoryFacetResponse,
-  buildMockCommerceDateFacetResponse,
   buildMockCommerceNumericFacetResponse,
   buildMockCommerceRegularFacetResponse,
 } from '../../../../test/mock-commerce-facet-response.js';
@@ -53,9 +52,6 @@ describe('SSR FacetGenerator', () => {
       state.facetOrder.push(facetId);
       let response: AnyFacetResponse;
       switch (type) {
-        case 'dateRange':
-          response = buildMockCommerceDateFacetResponse({facetId, type});
-          break;
         case 'hierarchical':
           response = buildMockCategoryFacetResponse({facetId, type});
           break;
@@ -135,10 +131,6 @@ describe('SSR FacetGenerator', () => {
             type: 'hierarchical',
           },
           {
-            facetId: 'date-facet',
-            type: 'dateRange',
-          },
-          {
             facetId: 'numeric-facet',
             type: 'numericalRange',
           },
@@ -159,7 +151,7 @@ describe('SSR FacetGenerator', () => {
         expect(facetGenerator).toBeTruthy();
       });
       it('#state is an array containing the state of each facet', () => {
-        expect(facetGenerator.state.length).toBe(4);
+        expect(facetGenerator.state.length).toBe(3);
         expect(
           facetGenerator.state.map((facet) => ({
             facetId: facet.facetId,

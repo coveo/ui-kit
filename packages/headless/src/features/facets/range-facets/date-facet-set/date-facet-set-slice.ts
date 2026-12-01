@@ -98,7 +98,7 @@ function buildDateFacetRequest(config: RegisterDateFacetActionCreatorPayload): D
   };
 }
 
-export function convertToDateRangeRequests(values: DateFacetValue[]): DateRangeRequest[] {
+function convertToDateRangeRequests(values: DateFacetValue[]): DateRangeRequest[] {
   return values.map((value) => {
     const {numberOfResults: _numberOfResults, ...rest} = value;
     return rest;

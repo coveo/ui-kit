@@ -2,17 +2,12 @@
 
 import type {
   CategoryFacetValue,
-  DateFacetValue,
   NumericFacetValue,
   RegularFacetValue,
 } from '@coveo/headless-react/ssr-commerce-next';
 import {useBreadcrumbManager} from '@/lib/commerce-engine';
 
-type FacetBreadcrumbValue =
-  | CategoryFacetValue
-  | RegularFacetValue
-  | NumericFacetValue
-  | DateFacetValue;
+type FacetBreadcrumbValue = CategoryFacetValue | RegularFacetValue | NumericFacetValue;
 
 export default function BreadcrumbManager() {
   const {state, methods} = useBreadcrumbManager();
@@ -25,8 +20,6 @@ export default function BreadcrumbManager() {
         return (value as RegularFacetValue).value;
       case 'numericalRange':
         return (value as NumericFacetValue).start + ' - ' + (value as NumericFacetValue).end;
-      case 'dateRange':
-        return (value as DateFacetValue).start + ' - ' + (value as DateFacetValue).end;
       default:
         return null;
     }

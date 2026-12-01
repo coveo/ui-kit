@@ -103,10 +103,6 @@ describe('commerce facet-order slice', () => {
           numeric_facet_1: [],
           numeric_facet_2: [],
         },
-        df: {
-          date_facet_1: [],
-          date_facet_2: [],
-        },
         cf: {
           category_facet_1: [],
           category_facet_2: [],
@@ -119,8 +115,6 @@ describe('commerce facet-order slice', () => {
         'regular_facet_2',
         'numeric_facet_1',
         'numeric_facet_2',
-        'date_facet_1',
-        'date_facet_2',
         'category_facet_1',
         'category_facet_2',
       ]);

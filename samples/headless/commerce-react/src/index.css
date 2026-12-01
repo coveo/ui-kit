@@ -389,8 +389,7 @@ main {
 /* Each facet is a <fieldset>; strip the default chrome */
 .RegularFacet,
 .NumericFacet,
-.CategoryFacet,
-.DateFacet {
+.CategoryFacet {
   border: none;
   margin: 0;
   padding: 0;

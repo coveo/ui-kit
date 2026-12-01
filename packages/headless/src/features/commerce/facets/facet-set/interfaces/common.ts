@@ -17,8 +17,5 @@ export type CategoryFacetDelimitingCharacter = {
 
 /**
  * The type of a commerce facet.
- *
- * The `'dateRange'` type is deprecated: the Commerce API removes date range facets in June 2027, with no
- * replacement, and the next major version removes it from this type.
  */
-export type FacetType = 'regular' | 'dateRange' | 'numericalRange' | 'hierarchical';
+export type FacetType = 'regular' | 'numericalRange' | 'hierarchical';

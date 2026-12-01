@@ -35,14 +35,6 @@ export interface CategoryFacetValue extends BaseFacetValue, SharedFacetValueProp
   moreValuesAvailable: boolean;
 }
 
-export type DateFacetResponse = BaseFacetResponse<DateFacetValue, 'dateRange'>;
-
-/**
- * @deprecated The Commerce API removes date range facets in June 2027, with no replacement. This type will be
- * removed in the next major version.
- */
-export type DateFacetValue = RangeFacetValue<string>;
-
 export type NumericFacetResponse = BaseFacetResponse<NumericFacetValue, 'numericalRange'> &
   NumericFacetExtraProperties;
 
@@ -85,22 +77,16 @@ export interface BaseFacetValue {
   state: FacetValueState;
 }
 
-export type AnyFacetValueResponse =
-  | RegularFacetValue
-  | NumericFacetValue
-  | DateFacetValue
-  | CategoryFacetValue;
+export type AnyFacetValueResponse = RegularFacetValue | NumericFacetValue | CategoryFacetValue;
 
 type MappedFacetResponse = {
   [T in FacetType]: T extends 'numericalRange'
     ? NumericFacetResponse
     : T extends 'regular'
       ? RegularFacetResponse
-      : T extends 'dateRange'
-        ? DateFacetResponse
-        : T extends 'hierarchical'
-          ? CategoryFacetResponse
-          : never;
+      : T extends 'hierarchical'
+        ? CategoryFacetResponse
+        : never;
 };
 
 export type AnyFacetResponse = MappedFacetResponse[FacetType];

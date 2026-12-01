@@ -258,6 +258,14 @@ Rename the hook where you destructure it; it no longer shadows React's own `useC
 
 Removals outside server-side rendering will be listed here.
 
+### Commerce
+
+The commerce sub-package re-exports the Headless commerce members, so the members that Headless v4 removes are also removed here.
+
+| Removed                                                                                                             | Replacement                                                                     |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `DateFacet`, `DateFacetState`, `DateFacetValue`, `loadDateFacetActions` and the `'dateRange'` member of `FacetType` | None: the Commerce API removes date range facets in June 2027 <!-- KIT-6839 --> |
+
 ### Server-side rendering
 
 | Removed                                                                                       | Replacement                                                                                         |
