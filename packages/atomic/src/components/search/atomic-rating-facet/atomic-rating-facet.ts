@@ -78,7 +78,7 @@ import {IconSlotController} from '@/src/utils/icon-slot-utils';
  * @part value-link - The facet value when display is 'link'.
  * @part value-link-selected - The selected facet value when display is 'link'.
  *
- * @slot icon - An `<svg>` element to display as the rating icon. It replaces the `icon` value.
+ * @slot icon - An `<svg>` element to display as the rating icon. It replaces the `icon` value. The component copies it into each rating icon, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes and the `--atomic-rating-icon-*` variables.
  */
 @customElement('atomic-rating-facet')
 @bindings()

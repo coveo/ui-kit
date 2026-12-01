@@ -28,7 +28,7 @@ import type {Bindings} from '../atomic-search-interface/interfaces';
  *
  * @cssState empty - Hides the element when there are no notifications to display.
  *
- * @slot icon - An `<svg>` element to display at the left-end of each notification. It replaces the `icon` value.
+ * @slot icon - An `<svg>` element to display at the left-end of each notification. It replaces the `icon` value. The component copies it into each notification, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes, such as `fill="currentColor"`.
  */
 @customElement('atomic-notifications')
 @bindings()

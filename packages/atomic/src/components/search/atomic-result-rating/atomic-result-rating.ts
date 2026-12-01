@@ -27,7 +27,7 @@ import Star from '../../../images/star.svg';
  * @cssprop --atomic-rating-icon-inactive-color - Color of the icon when inactive.
  * @cssprop --atomic-rating-icon-outline - Outline color of the icon.
  *
- * @slot icon - An `<svg>` element to display as the rating icon. It replaces the `icon` value.
+ * @slot icon - An `<svg>` element to display as the rating icon. It replaces the `icon` value. The component copies it into each rating icon, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes and the `--atomic-rating-icon-*` variables.
  */
 @customElement('atomic-result-rating')
 @bindings()

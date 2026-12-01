@@ -26,7 +26,7 @@ import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerc
 /**
  * The `atomic-commerce-search-box-query-suggestions` component can be added as a child of an `atomic-commerce-search-box` component, allowing for the configuration of query suggestion behavior.
  *
- * @slot icon - An `<svg>` element to display next to each suggestion. It replaces the `icon` value.
+ * @slot icon - An `<svg>` element to display next to each suggestion. It replaces the `icon` value. The component copies it into each suggestion, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes, such as `fill="currentColor"`.
  */
 @customElement('atomic-commerce-search-box-query-suggestions')
 export class AtomicCommerceSearchBoxQuerySuggestions

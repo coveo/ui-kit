@@ -40,7 +40,7 @@ export enum Actions {
  * @part result-action-button - The result action button
  * @part result-action-icon - The result action icon
  *
- * @slot icon - An `<svg>` element to display as the action icon. It replaces the `icon` value.
+ * @slot icon - An `<svg>` element to display as the action icon. It replaces the `icon` value. The component copies it into the button icon, so page CSS, `::slotted` and `slotchange` don't reach the copy: style it with its own attributes, such as `fill="currentColor"`.
  * @event atomicInsightResultActionClicked - Fired when the action button is clicked. The event detail contains the action type and the result object.
  */
 @customElement('atomic-insight-result-action')

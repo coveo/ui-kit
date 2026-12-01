@@ -25,7 +25,7 @@ import type {Bindings} from '../atomic-search-interface/interfaces';
 /**
  * The `atomic-search-box-recent-queries` component can be added as a child of an `atomic-search-box` component, allowing for the configuration of recent query suggestions.
  *
- * @slot icon - An `<svg>` element to display next to each suggestion. It replaces the `icon` value.
+ * @slot icon - An `<svg>` element to display next to each suggestion. It replaces the `icon` value. The component copies it into each suggestion, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes, such as `fill="currentColor"`.
  */
 @customElement('atomic-search-box-recent-queries')
 export class AtomicSearchBoxRecentQueries
