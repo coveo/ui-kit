@@ -34,7 +34,7 @@ npm build (`dist/esm` and `dist/cjs`): ES2021. CDN bundles, Atomic React and Ato
 
 ES2024 everywhere.
 
-If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
 <!-- TODO: KIT-6388 -->
 
