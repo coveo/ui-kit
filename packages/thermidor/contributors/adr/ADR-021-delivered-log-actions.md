@@ -102,9 +102,9 @@ agent-gateway:
 - **accepts a log-only action at any time and from any surface the session held**, outside the turn
   slot, and announces an action as log-only only once it does;
 - **logs the interaction even when the client is gone**: after an unload, the browser may drop the
-  connection once the answer starts.
-
-Deduplication is the producer's, for every consumer of the Converse API.
+  connection once the answer starts;
+- **answers it with an empty run**, `RUN_STARTED` then `RUN_FINISHED`, so an SDK that does not read
+  `logOnly` reads the answer as any other run.
 
 ## Impact on the Charter
 
@@ -138,16 +138,19 @@ Deduplication is the producer's, for every consumer of the Converse API.
 ## Implementation and Follow-up
 
 - agent-gateway ships first: it accepts log-only actions as above, then announces `productClick` and
-  `documentClick` as log-only. The package ships after, since it drops the exemption of
-  `productClick` by name.
+  the RFC's new `documentClick` as log-only. The package ships after, since it drops the exemption
+  of `productClick` by name.
 - `announced-actions.ts` reads `logOnly`; the concurrent lane sends log-only actions outside
   `Lanes`, with `keepalive`; `create-session.ts` drops `PRODUCT_CLICK`.
 - The README's "Concurrent and cached actions" section documents log-only actions, and ADR-020's
   mention of a click log is amended by this decision.
 - agent-gateway documents `logOnly` in `docs/commerce-protocol.md`, under `concurrentActions`, as a
   promise any consumer can keep: send every dispatch, never abort one, make it outlive the view that
-  sent it, and apply nothing from its answer. Its `ConcurrentActionsMetadata` gains `logOnly`. The
-  Explore team, which owns agent-gateway, reviews this ADR.
+  sent it, and apply nothing from its answer. It documents there how it throttles and limits
+  log-only actions. Its `ConcurrentActionsMetadata` gains `logOnly`. The Explore team, which owns
+  agent-gateway, reviews this ADR.
+- Where repeated dispatches are dropped is a decision of its own. Until it is made, the session
+  sends every dispatch; a decision that drops repeats in the session amends this ADR.
 - How the app's own pages dispatch actions, such as `productView` and `purchase`, is decided in
   KIT-6813.
 
