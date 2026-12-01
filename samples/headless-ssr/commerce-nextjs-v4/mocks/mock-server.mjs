@@ -1,16 +1,23 @@
 import express from 'express';
 import {createMiddleware} from '@mswjs/http-middleware';
 import {MockCommerceApi} from '@coveo/platform-mock-api';
-import {commerceFacetTransformer, recommendationResponses} from '@coveo/platform-mock-api/commerce';
+import {
+  commerceFacetTransformer,
+  commercePaginationTransformer,
+  recommendationResponses,
+} from '@coveo/platform-mock-api/commerce';
 
 const port = Number.parseInt(process.env.MOCK_API_PORT ?? '9090', 10);
 const baseUrl = `http://localhost:${port}`;
 
 const api = new MockCommerceApi(baseUrl);
-// The Commerce API answers a facet selection with the value selected; without this, the
-// response would deselect what the visitor just selected.
-api.searchEndpoint.addRequestTransformer(commerceFacetTransformer);
-api.productListingEndpoint.addRequestTransformer(commerceFacetTransformer);
+// The Commerce API answers with the facet values, page and page size of the request; without
+// these, each response would undo the visitor's facet selection and reset the pagination.
+api.searchEndpoint.addRequestTransformer(commerceFacetTransformer, commercePaginationTransformer);
+api.productListingEndpoint.addRequestTransformer(
+  commerceFacetTransformer,
+  commercePaginationTransformer
+);
 // Products with IDs, which the product links of the recommendation slots need.
 api.recommendationEndpoint.mock(() => recommendationResponses.richResponse);
 

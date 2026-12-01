@@ -71,6 +71,20 @@ test.describe('search page', () => {
     });
   });
 
+  test.describe('when selecting the second page', () => {
+    test('should show that page and add it to the URL', async ({page, search}) => {
+      const secondPage = page.getByRole('radio', {name: '2', exact: true});
+      await expect(secondPage).toBeEnabled();
+
+      await page.locator('.SelectPage', {hasText: /^2$/}).click();
+
+      // The page size is 15, so the second page starts with the 16th product.
+      await expect(search.resultSummary).toContainText('Showing results 16 - ');
+      await expect(secondPage).toBeChecked();
+      await expect(page).toHaveURL(/[?&]page=1/);
+    });
+  });
+
   test.describe('facets', () => {
     test('should display the facets', async ({facet}) => {
       await expect(facet.facetsSection).toBeVisible();
