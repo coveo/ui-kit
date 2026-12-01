@@ -14,9 +14,11 @@ export const CART_COOKIE = 'headless-cart';
 export const CART_COOKIE_MAX_AGE = 60 * 60 * 24;
 
 /**
- * Validates the shape of a value parsed from the (user-controlled) cookie.
- * Anything that isn't a well-formed cart item is dropped, so a tampered cookie
- * can never inject unexpected data into a render or the engine state.
+ * Validates a value parsed from the (user-controlled) cookie, with the rules
+ * Headless applies to cart items: a non-empty product ID and a price and
+ * quantity of 0 or more. Anything else is dropped, so a tampered cookie can
+ * never inject unexpected data into a render, nor make `fetchStaticState()`
+ * reject the cart.
  */
 function isCartItem(value: unknown): value is CartItem {
   return (
@@ -24,12 +26,15 @@ function isCartItem(value: unknown): value is CartItem {
     value !== null &&
     'productId' in value &&
     typeof value.productId === 'string' &&
+    value.productId !== '' &&
     'name' in value &&
     typeof value.name === 'string' &&
     'price' in value &&
     typeof value.price === 'number' &&
+    value.price >= 0 &&
     'quantity' in value &&
-    typeof value.quantity === 'number'
+    typeof value.quantity === 'number' &&
+    value.quantity >= 0
   );
 }
 

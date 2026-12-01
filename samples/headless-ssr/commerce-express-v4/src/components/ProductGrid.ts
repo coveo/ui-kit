@@ -12,7 +12,7 @@ function quantityInCart(cartState: CartState, productId: string): number {
   return cartState.items.find((item) => item.productId === productId)?.quantity ?? 0;
 }
 
-function renderProductCard(product: Product, cartState: CartState): string {
+function renderProductCard(product: Product, cartState: CartState, currency: string): string {
   const imageUrl = product.ec_thumbnails?.[0] ?? product.ec_images?.[0] ?? '';
   const name = product.ec_name ?? 'Unknown product';
   const price = product.ec_promo_price ?? product.ec_price;
@@ -31,7 +31,7 @@ function renderProductCard(product: Product, cartState: CartState): string {
         ${image}
         <span class="ProductName">${escapeHtml(name)}</span>
       </a>
-      ${typeof price === 'number' ? `<div class="ProductPrice">${formatCurrency(price)}</div>` : ''}
+      ${typeof price === 'number' ? `<div class="ProductPrice">${formatCurrency(price, currency)}</div>` : ''}
       ${description ? `<p class="ProductDescription">${escapeHtml(description)}</p>` : ''}
       <button type="button" class="AddToCart" data-product-id="${escapeHtml(productId)}"${
         productId ? '' : ' disabled'
@@ -40,21 +40,25 @@ function renderProductCard(product: Product, cartState: CartState): string {
   `;
 }
 
-function renderProductCards(products: Product[], cartState: CartState): string {
-  return products.map((product) => renderProductCard(product, cartState)).join('');
+function renderProductCards(products: Product[], cartState: CartState, currency: string): string {
+  return products.map((product) => renderProductCard(product, cartState, currency)).join('');
 }
 
-export function renderProductGrid(state: ProductListState, cartState: CartState): string {
+export function renderProductGrid(
+  state: ProductListState,
+  cartState: CartState,
+  currency: string
+): string {
   const {products} = state;
   return `
-    <ul id="product-grid" class="ProductList" aria-label="Product List">${renderProductCards(products, cartState)}</ul>
+    <ul id="product-grid" class="ProductList" aria-label="Product List">${renderProductCards(products, cartState, currency)}</ul>
     <div id="no-products" class="NoProducts" style="display: ${products.length === 0 ? 'block' : 'none'};">
       No products found. Try adjusting your search.
     </div>
   `;
 }
 
-export function hydrateProductGrid(productList: ProductList, cart: Cart) {
+export function hydrateProductGrid(productList: ProductList, cart: Cart, currency: string) {
   const grid = getElement('product-grid', HTMLUListElement);
   const noProducts = getElement('no-products', HTMLDivElement);
   if (!grid) return;
@@ -66,7 +70,7 @@ export function hydrateProductGrid(productList: ProductList, cart: Cart) {
     if (noProducts) {
       noProducts.style.display = hasProducts ? 'none' : 'block';
     }
-    grid.innerHTML = hasProducts ? renderProductCards(products, cart.state) : '';
+    grid.innerHTML = hasProducts ? renderProductCards(products, cart.state, currency) : '';
   };
 
   // Event delegation keeps the click handler stable across re-renders.

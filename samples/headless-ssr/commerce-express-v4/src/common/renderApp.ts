@@ -47,7 +47,7 @@ export const renderApp = (staticState: AppStaticState, activePath = '/search') =
               ${renderSort(controllers.sort.state)}
             </div>
 
-            ${renderProductGrid(controllers.productList.state, cartState)}
+            ${renderProductGrid(controllers.productList.state, cartState, currency)}
 
             ${renderPagination(controllers.pagination.state)}
 

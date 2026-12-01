@@ -13,7 +13,7 @@
  * See client.ts for client-side hydration details.
  */
 import {buildParameterSerializer, type SSRContextOptions} from '@coveo/headless/ssr-commerce-next';
-import express, {type Request} from 'express';
+import express, {type Request, type Response} from 'express';
 import {renderApp} from './common/renderApp.js';
 import {renderHtml} from './common/renderHtml.js';
 import {parseCartItems} from './lib/cart.js';
@@ -48,6 +48,19 @@ const deserializeParameters = (req: Request) => {
 // data as untrusted end-to-end and sanitize/encode it at every sink.
 const getCartItems = (req: Request) => parseCartItems(req.headers.cookie);
 
+// A hand-edited or truncated query string can fail to decode or to pass the
+// validation of `fetchStaticState()` (for example `?page=-1`). When the request
+// has one, it is sent back to the same page without it; otherwise the failure is
+// a server error.
+const handleFetchError = (req: Request, res: Response, error: unknown) => {
+  console.error(`Error fetching the static state of ${req.originalUrl}:`, error);
+  if (req.url.includes('?')) {
+    res.redirect(req.path);
+    return;
+  }
+  res.status(500).send('Internal Server Error');
+};
+
 app.get('/', (_req, res) => {
   res.redirect('/search');
 });
@@ -63,8 +76,7 @@ app.get('/search', async (req, res) => {
 
     res.send(renderHtml(renderApp(staticState, '/search'), staticState));
   } catch (error) {
-    console.error('Error fetching search static state:', error);
-    res.status(500).send('Internal Server Error');
+    handleFetchError(req, res, error);
   }
 });
 
@@ -88,8 +100,7 @@ app.get('/listing/:listingId', async (req, res) => {
 
     res.send(renderHtml(renderApp(staticState, `/listing/${listingId}`), staticState));
   } catch (error) {
-    console.error('Error fetching listing static state:', error);
-    res.status(500).send('Internal Server Error');
+    handleFetchError(req, res, error);
   }
 });
 

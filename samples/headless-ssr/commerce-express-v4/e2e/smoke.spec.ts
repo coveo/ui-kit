@@ -186,6 +186,15 @@ test.describe('URL deep-linking', () => {
     await page.locator('.FacetValueCheckbox').first().check();
     await expect(page).toHaveURL(/[?&]f-/);
   });
+
+  test('drops a query string that fails to decode or validate', async ({page}) => {
+    for (const query of ['?page=-1', '?sortCriteria=%25']) {
+      const response = await page.goto(`/search${query}`);
+      expect(response?.status()).toBe(200);
+      await expect(page).toHaveURL(/\/search$/);
+      await expect(page.locator('.ProductCard').first()).toBeVisible();
+    }
+  });
 });
 
 test.describe('product listing page', () => {
@@ -210,6 +219,25 @@ test.describe('cart', () => {
     await page.context().clearCookies();
     await page.goto('/search');
     await expect(page.locator('.ProductCard').first()).toBeVisible();
+  });
+
+  test('drops cart cookie items that Headless would reject', async ({page}) => {
+    const items = [
+      {productId: '', name: 'Tampered', price: -1, quantity: -1},
+      {productId: 'SP01057_00001', name: 'Kayaker Canoe', price: 800, quantity: 2},
+    ];
+    await page.context().addCookies([
+      {
+        name: 'headless-cart',
+        value: encodeURIComponent(JSON.stringify(items)),
+        domain: 'localhost',
+        path: '/',
+      },
+    ]);
+
+    const response = await page.goto('/search');
+    expect(response?.status()).toBe(200);
+    await expect(page.locator('#cart-count')).toHaveText('2');
   });
 
   test('shows the cart toggle with the badge hidden when empty', async ({page}) => {

@@ -33,7 +33,7 @@ function wireControllers(controllers: AppControllers) {
   if ('searchBox' in controllers) {
     hydrateSearch(controllers.searchBox, controllers.instantProducts, currency);
   }
-  hydrateProductGrid(controllers.productList, controllers.cart);
+  hydrateProductGrid(controllers.productList, controllers.cart, currency);
   hydrateSummary(controllers.summary);
   hydrateFacets(controllers.facetGenerator);
   hydrateSort(controllers.sort);
