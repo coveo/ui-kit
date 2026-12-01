@@ -81,7 +81,7 @@ const quanticTarget = ['es2020'];
  * @type {import('esbuild').BuildOptions}
  */
 const base = {
-  target: ['es2022'],
+  target: ['es2023'],
   bundle: true,
   tsconfig: './src/tsconfig.build.json',
   define: {

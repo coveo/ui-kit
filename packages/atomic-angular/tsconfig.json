@@ -7,7 +7,7 @@
     "module": "ES2022",
     "moduleResolution": "Bundler",
     "esModuleInterop": true,
-    "target": "ES2022",
+    "target": "ES2023",
     "paths": {
       "atomic-angular": ["dist/atomic-angular/atomic-angular", "dist/atomic-angular"]
     },

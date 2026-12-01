@@ -29,9 +29,9 @@ Node.js 24 (24.11.0 or later).
 
 Run the Node.js processes that load Headless, such as your server-side rendering server and your tests, on Node.js 24.11.0 or later.
 
-### ECMAScript 2022 output <!-- KIT-6735 -->
+### ECMAScript 2023 output <!-- KIT-6735 -->
 
-The Headless v4 CDN bundles and CommonJS build are compiled to ECMAScript 2022, like its npm ES modules already were in v3. They now contain syntax such as class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs.
+Headless v4 is compiled to ECMAScript 2023. The CDN bundles and CommonJS build move from ES2020, so they now contain syntax such as class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The npm ES modules move from ES2022, which differs from ES2023 only by hashbang (`#!`) lines, so their code doesn't change.
 
 **Headless Version 3**
 
@@ -39,9 +39,9 @@ CDN bundles and CommonJS build: ES2020. npm ES modules: ES2022.
 
 **Headless Version 4**
 
-ES2022 everywhere.
+ES2023 everywhere.
 
-If your project parses or re-bundles Headless, make sure that its tools accept ES2022. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2022 syntax.
+If your project parses or re-bundles Headless, make sure that its tools accept ES2023. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2023 syntax.
 
 <!-- TODO: KIT-6388 -->
 

@@ -5,7 +5,7 @@
     "moduleResolution": "Bundler",
     "module": "ES2022",
     "jsx": "react",
-    "target": "ES2022"
+    "target": "ES2023"
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }
