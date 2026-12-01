@@ -478,7 +478,7 @@ describe('atomic-pager', () => {
     });
 
     const atomicIcon = element.shadowRoot?.querySelector('[part="previous-button-icon"]');
-    expect(atomicIcon).toHaveAttribute('icon', icon);
+    expect(atomicIcon).toHaveProperty('internalIcon', icon);
   });
 
   it('should be able to render a custom icon for the next button', async () => {
@@ -488,7 +488,51 @@ describe('atomic-pager', () => {
     });
 
     const atomicIcon = element.shadowRoot?.querySelector('[part="next-button-icon"]');
-    expect(atomicIcon).toHaveAttribute('icon', icon);
+    expect(atomicIcon).toHaveProperty('internalIcon', icon);
+  });
+
+  describe('icon attributes', () => {
+    const getElementsWithSvgInAttributes = (root: Element) => {
+      const elements = [root, ...(root.shadowRoot?.querySelectorAll('*') ?? [])];
+      return elements.filter((el) =>
+        el.getAttributeNames().some((name) => el.getAttribute(name)?.includes('<svg'))
+      );
+    };
+
+    it('should not write any SVG to an attribute when rendered with default icons', async () => {
+      const element = await renderPager();
+      await element.updateComplete;
+
+      expect(element.shadowRoot?.querySelectorAll('atomic-icon').length).toBeGreaterThan(0);
+      expect(getElementsWithSvgInAttributes(element)).toEqual([]);
+      await expect
+        .poll(() =>
+          [...element.shadowRoot!.querySelectorAll('atomic-icon')].every((icon) =>
+            icon.querySelector('svg')
+          )
+        )
+        .toBe(true);
+    });
+
+    it('should not set the icon attributes on the host when they are not set', async () => {
+      const element = await renderPager();
+
+      expect(element).not.toHaveAttribute('previous-button-icon');
+      expect(element).not.toHaveAttribute('next-button-icon');
+    });
+
+    it('should reflect custom icons set as properties to the host attributes', async () => {
+      const previousIcon = '<svg>custom-previous-icon</svg>';
+      const nextIcon = '<svg>custom-next-icon</svg>';
+      const element = await renderPager();
+
+      element.previousButtonIcon = previousIcon;
+      element.nextButtonIcon = nextIcon;
+      await element.updateComplete;
+
+      expect(element).toHaveAttribute('previous-button-icon', previousIcon);
+      expect(element).toHaveAttribute('next-button-icon', nextIcon);
+    });
   });
 
   it('should render all expected parts', async () => {

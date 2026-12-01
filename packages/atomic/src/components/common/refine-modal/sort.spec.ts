@@ -2,6 +2,7 @@ import type {i18n} from 'i18next';
 import {html} from 'lit';
 import {userEvent} from 'storybook/test';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {renderRefineModalSortSection} from './sort';
@@ -108,6 +109,6 @@ describe('#renderRefineModalSortSection', () => {
   it('should set the icon source to SortIcon', async () => {
     const {selectIcon} = await renderComponent();
 
-    expect(selectIcon?.getAttribute('icon')).toMatch(/<svg/);
+    expect((selectIcon as AtomicIcon | null | undefined)?.internalIcon).toMatch(/<svg/);
   });
 });

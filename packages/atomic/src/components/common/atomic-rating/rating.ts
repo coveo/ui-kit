@@ -39,7 +39,7 @@ export const renderRating: FunctionalComponent<RatingProps> = ({props}) => {
       height: iconSize,
     };
     return html`<atomic-icon
-      icon=${props.icon}
+      .internalIcon=${props.icon}
       class=${multiClassMap(iconClass)}
       style=${styleMap(iconStyle)}
       part="value-rating-icon"

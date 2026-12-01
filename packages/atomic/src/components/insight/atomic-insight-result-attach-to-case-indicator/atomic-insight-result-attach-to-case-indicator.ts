@@ -72,7 +72,7 @@ export class AtomicInsightResultAttachToCaseIndicator
       <atomic-icon
         part="icon"
         class="flex w-5 justify-center"
-        .icon=${AttachIcon}
+        .internalIcon=${AttachIcon}
         title=${this.bindings.i18n.t('result-is-attached')}
       ></atomic-icon>
     `;

@@ -226,7 +226,7 @@ export class AtomicRatingFacet extends LitElement implements InitializableCompon
    * - `--atomic-rating-icon-active-color`
    * - `--atomic-rating-icon-inactive-color`
    */
-  @property({reflect: true, type: String})
+  @property({reflect: true, useDefault: true, type: String})
   public icon = Star;
 
   /**

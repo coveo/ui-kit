@@ -63,12 +63,12 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
   /**
    * The close icon of the button.
    */
-  @property({type: String, reflect: true}) public closeIcon = CloseIcon;
+  @property({type: String, reflect: true, useDefault: true}) public closeIcon = CloseIcon;
 
   /**
    * The open icon of the button.
    */
-  @property({type: String, reflect: true}) public openIcon = SearchIcon;
+  @property({type: String, reflect: true, useDefault: true}) public openIcon = SearchIcon;
 
   /**
    * Whether the IPX modal is open.
@@ -113,8 +113,14 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
       },
     })(html`
       <span part="button-icon">
-        <atomic-icon part="ipx-close-icon" .icon=${this.getIcon(this.closeIcon)}></atomic-icon>
-        <atomic-icon part="ipx-open-icon" .icon=${this.getIcon(this.openIcon)}></atomic-icon>
+        <atomic-icon
+          part="ipx-close-icon"
+          .internalIcon=${this.getIcon(this.closeIcon)}
+        ></atomic-icon>
+        <atomic-icon
+          part="ipx-open-icon"
+          .internalIcon=${this.getIcon(this.openIcon)}
+        ></atomic-icon>
       </span>
       ${when(this.label, () => html`<span part="button-text">${this.label}</span>`)}
     `);

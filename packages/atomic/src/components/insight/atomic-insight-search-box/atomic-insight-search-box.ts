@@ -368,7 +368,7 @@ export class AtomicInsightSearchBox
     })(html`
       <atomic-icon
         part="submit-icon"
-        .icon=${SearchSlimIcon}
+        .internalIcon=${SearchSlimIcon}
         class="my-auto mr-0 ml-4 h-4 w-4"
       ></atomic-icon>
       ${renderSearchBoxTextArea({

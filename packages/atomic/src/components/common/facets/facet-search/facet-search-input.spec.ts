@@ -2,6 +2,7 @@ import {html} from 'lit';
 import {userEvent} from 'storybook/test';
 import {beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 import {page} from 'vitest/browser';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {type FacetSearchInputProps, renderFacetSearchInput} from './facet-search-input';
@@ -95,7 +96,9 @@ describe('renderFacetSearchInput', () => {
     const el = await renderComponent();
     const searchIcon = locators.searchIcon(el);
 
-    await expect(locators.clearButtonIcon.getAttribute('icon')).toMatchSnapshot();
-    await expect(searchIcon.getAttribute('icon')).toMatchSnapshot();
+    await expect(
+      (locators.clearButtonIcon as AtomicIcon | null | undefined)?.internalIcon
+    ).toMatchSnapshot();
+    await expect((searchIcon as AtomicIcon | null | undefined)?.internalIcon).toMatchSnapshot();
   });
 });

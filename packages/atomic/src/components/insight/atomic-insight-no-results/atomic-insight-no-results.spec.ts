@@ -139,7 +139,7 @@ describe('atomic-insight-no-results', () => {
   it('should render an icon', async () => {
     const {icon} = await renderNoResults();
     expect(icon).toBeInTheDocument();
-    expect(icon).toHaveAttribute('icon', MagnifyingGlassIcon);
+    expect(icon).toHaveProperty('internalIcon', MagnifyingGlassIcon);
   });
 
   it('should render the correct part attribute on the "no results" text', async () => {

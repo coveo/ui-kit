@@ -25,7 +25,7 @@ export const renderPagerPreviousButton: FunctionalComponent<PagerNavigationButto
     },
   })(
     html`<atomic-icon
-      icon=${props.icon}
+      .internalIcon=${props.icon}
       part="previous-button-icon"
       class="w-5 align-middle"
     ></atomic-icon>`
@@ -43,7 +43,7 @@ export const renderPagerNextButton: FunctionalComponent<PagerNavigationButtonPro
     },
   })(
     html`<atomic-icon
-      icon=${props.icon}
+      .internalIcon=${props.icon}
       part="next-button-icon"
       class="w-5 align-middle"
     ></atomic-icon>`

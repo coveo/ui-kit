@@ -26,7 +26,7 @@ export const renderIconButton: FunctionalComponent<IconButtonProps> = ({props}) 
         },
       })(html`
         <atomic-icon
-          icon=${props.icon}
+          .internalIcon=${props.icon}
           class="h-4 w-4 shrink-0"
           part="${props.partPrefix}-icon"
         ></atomic-icon>

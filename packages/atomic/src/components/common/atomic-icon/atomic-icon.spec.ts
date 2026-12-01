@@ -119,6 +119,104 @@ describe('atomic-icon', () => {
     });
   });
 
+  describe('when neither icon nor internalIcon is set', () => {
+    it('renders nothing without an error', async () => {
+      const {element} = await renderInAtomicSearchInterface<AtomicIcon>({
+        template: html`<atomic-icon></atomic-icon>`,
+        selector: 'atomic-icon',
+        bindings: (bindings) => ({
+          ...bindings,
+          store: {
+            ...bindings.store,
+            state: {...bindings.store.state, iconAssetsPath: './assets'},
+          },
+        }),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(parseAssetURLMock).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(element.error).toBeUndefined();
+      expect(element.querySelector('svg')).toBeNull();
+      expect(element.querySelector('atomic-component-error')).toBeNull();
+    });
+  });
+
+  describe('#internalIcon', () => {
+    const setupElementWithInternalIcon = async (internalIcon: string, icon?: string) => {
+      const {element} = await renderInAtomicSearchInterface<AtomicIcon>({
+        template: html`<atomic-icon .internalIcon=${internalIcon} .icon=${icon}></atomic-icon>`,
+        selector: 'atomic-icon',
+        bindings: (bindings) => ({
+          ...bindings,
+          store: {
+            ...bindings.store,
+            state: {...bindings.store.state, iconAssetsPath: './assets'},
+          },
+        }),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return element;
+    };
+
+    it('renders a sanitized inline SVG', async () => {
+      parseAssetURLMock.mockReturnValue(null);
+      await setupElementWithInternalIcon(
+        "<svg data-testid='mocked-icon'><script data-testid=\"script\" role>alert('xss')</script><circle cx='50' cy='50' r='40' /></svg>"
+      );
+
+      await expect.element(locators.svg).toBeInTheDocument();
+      await expect.element(locators.svg).toContainHTML('<circle cx="50" cy="50" r="40" />');
+      await expect.element(locators.svg.getByTestId('script')).not.toBeInTheDocument();
+    });
+
+    it('does not write the icon to an attribute', async () => {
+      parseAssetURLMock.mockReturnValue(null);
+      const element = await setupElementWithInternalIcon(
+        "<svg data-testid='mocked-icon'><circle cx='50' cy='50' r='40' /></svg>"
+      );
+
+      await expect.element(locators.svg).toBeInTheDocument();
+      expect(element.hasAttribute('icon')).toBe(false);
+      expect(
+        element.getAttributeNames().some((name) => element.getAttribute(name)?.includes('<svg'))
+      ).toBe(false);
+    });
+
+    it('fetches and renders the SVG icon from an asset URL', async () => {
+      parseAssetURLMock.mockReturnValue('/assets/user.svg');
+      fetchMock.mockResolvedValue(successfulResponse);
+
+      await setupElementWithInternalIcon('assets://user.svg');
+
+      expect(parseAssetURLMock).toHaveBeenCalledWith('assets://user.svg', './assets');
+      expect(fetchMock).toHaveBeenCalledWith('/assets/user.svg');
+      await expect.element(locators.svg).toContainHTML('<circle cx="50" cy="50" r="40" />');
+    });
+
+    it('re-renders when it changes', async () => {
+      parseAssetURLMock.mockReturnValue(null);
+      const element = await setupElementWithInternalIcon('<svg data-testid="first-icon"></svg>');
+      await expect.element(page.getByTestId('first-icon')).toBeInTheDocument();
+
+      element.internalIcon = '<svg data-testid="second-icon"></svg>';
+
+      await expect.element(page.getByTestId('second-icon')).toBeInTheDocument();
+      await expect.element(page.getByTestId('first-icon')).not.toBeInTheDocument();
+    });
+
+    it('uses the icon property instead when both are set', async () => {
+      parseAssetURLMock.mockReturnValue(null);
+      await setupElementWithInternalIcon(
+        '<svg data-testid="internal-icon"></svg>',
+        '<svg data-testid="public-icon"></svg>'
+      );
+
+      await expect.element(page.getByTestId('public-icon')).toBeInTheDocument();
+      await expect.element(page.getByTestId('internal-icon')).not.toBeInTheDocument();
+    });
+  });
+
   describe('caching', () => {
     it('should cache fetch requests for the same URL', async () => {
       parseAssetURLMock.mockReturnValue('/assets/star.svg');

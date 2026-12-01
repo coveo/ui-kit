@@ -312,7 +312,7 @@ describe('atomic-commerce-pager', () => {
     });
 
     const atomicIcon = element.shadowRoot?.querySelector('[part="previous-button-icon"]');
-    expect(atomicIcon).toHaveAttribute('icon', icon);
+    expect(atomicIcon).toHaveProperty('internalIcon', icon);
   });
 
   it('should be able to render a custom icon for the next button', async () => {
@@ -322,7 +322,7 @@ describe('atomic-commerce-pager', () => {
     });
 
     const atomicIcon = element.shadowRoot?.querySelector('[part="next-button-icon"]');
-    expect(atomicIcon).toHaveAttribute('icon', icon);
+    expect(atomicIcon).toHaveProperty('internalIcon', icon);
   });
 
   it('should render every part', async () => {
