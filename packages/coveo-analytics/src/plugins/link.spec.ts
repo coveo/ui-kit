@@ -4,6 +4,15 @@ import {CoveoLinkParam, LinkPlugin} from './link';
 import {createAnalyticsClientMock} from '../../tests/analyticsClientMock';
 import {v4 as uuidv4} from 'uuid';
 
+// Freeze Date so the code under test and the expectations read the same second.
+beforeEach(() => {
+  vi.useFakeTimers({toFake: ['Date'], now: new Date('2026-11-23T06:16:13.999Z')});
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 function currentSecsSinceEpoch() {
   return Math.floor(Date.now() / 1000);
 }

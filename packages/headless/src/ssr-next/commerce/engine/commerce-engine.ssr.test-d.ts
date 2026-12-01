@@ -3,6 +3,7 @@ import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine
 import type {Controller} from '../../../controllers/controller/headless-controller.js';
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import type {EngineDefinition, EngineStaticState} from '../../common/types/engine.js';
+import {defineBreadcrumbManager} from '../controllers/breadcrumb-manager/headless-core-breadcrumb-manager.ssr.js';
 import {defineDidYouMean} from '../controllers/did-you-mean/headless-did-you-mean.ssr.js';
 import {defineProductEnrichment} from '../controllers/product-enrichment/headless-product-enrichment.ssr.js';
 import {defineProductList} from '../controllers/product-list/headless-product-list.ssr.js';
@@ -271,6 +272,23 @@ describe('the static and hydrated states of a commerce engine definition', () =>
     expectTypeOf<Shape<SolutionType.standalone>>().toExtend<Standalone>();
     expectTypeOf<NonNullable<Search['searchParams']>>().toHaveProperty('q');
     expectTypeOf<NonNullable<Listing['searchParams']>>().not.toHaveProperty('q');
+  });
+
+  it('should type each controller state as the server sends it, with no functions', () => {
+    const {searchEngineDefinition: definition} = defineCommerceEngine({
+      configuration: getSampleCommerceEngineConfiguration(),
+      controllers: {breadcrumbManager: defineBreadcrumbManager()},
+    });
+    type StaticBreadcrumb = InferStaticState<
+      typeof definition
+    >['controllers']['breadcrumbManager']['state']['facetBreadcrumbs'][number];
+    type HydratedBreadcrumb = InferHydratedState<
+      typeof definition
+    >['controllers']['breadcrumbManager']['state']['facetBreadcrumbs'][number];
+
+    expectTypeOf<StaticBreadcrumb['values'][number]>().not.toHaveProperty('deselect');
+    expectTypeOf<StaticBreadcrumb['values'][number]>().toHaveProperty('value');
+    expectTypeOf<HydratedBreadcrumb['values'][number]>().toHaveProperty('deselect');
   });
 
   it('should be named after the controllers and the kind of page of the definition', () => {

@@ -8,9 +8,23 @@
 
 ## Requirements
 
+### Node.js 24 <!-- KIT-6387 -->
+
+Atomic, Atomic React and Atomic Angular v4 require Node.js 24 and no longer support Node.js 20 or 22. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
+
+**Atomic Version 3**
+
+Node.js 20 (20.9.0 or later), 22 (22.11.0 or later) or 24 (24.11.0 or later).
+
+**Atomic Version 4**
+
+Node.js 24 (24.11.0 or later).
+
+Run the build, the tests and any server-side code of your project on Node.js 24.11.0 or later.
+
 <!-- TODO: KIT-6388 -->
 
-The minimum versions that Atomic v4 requires will be listed here.
+The other minimum versions that Atomic v4 requires will be listed here.
 
 ## Modified behaviors
 
@@ -142,6 +156,34 @@ A misconfigured component that used to be invisible in v3 can therefore show an 
 ```
 
 Before you upgrade, check the console of each page for Atomic errors and fix them.
+
+### Entry points
+
+#### `defineCustomElements` and esbuild <!-- KIT-6719 -->
+
+<!-- decided 2026-11-23, not yet built -->
+
+`@coveo/atomic` now also exports `defineCustomElements`, so that one entry point holds the whole API. `@coveo/atomic/loader` still exports it.
+
+**Atomic Version 3**
+
+```ts
+import {initializeBindings} from '@coveo/atomic';
+import {defineCustomElements} from '@coveo/atomic/loader';
+```
+
+**Atomic Version 4**
+
+```ts
+import {defineCustomElements, initializeBindings} from '@coveo/atomic';
+```
+
+`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular and Atomic React import those same files, and once esbuild keeps a file, it keeps their import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.20 MB to 2.59 MB and the registered components from 26 to 203. In an app without a wrapper, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+
+Build your app with a bundler that drops the unused imports:
+
+- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. If you keep Angular CLI's default builder (`@angular/build:application`), import only types from `@coveo/atomic`. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
+- **React apps and apps without a wrapper:** Vite or Rsbuild.
 
 ## Removals
 

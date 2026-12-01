@@ -122,13 +122,23 @@ export const buildFactory =
       enabledRecommendationControllers
     );
 
-    const controllers: Record<string, Controller> = buildControllerDefinitions({
-      definitionsMap: controllerDefinitions ?? {},
-      engine,
-      solutionType,
-      buildConfig: buildOptions,
-      enableResults,
-    });
+    const buildControllers = (definitionsMap: CommerceControllerDefinitionsMap) =>
+      buildControllerDefinitions({
+        definitionsMap,
+        engine,
+        solutionType,
+        buildConfig: buildOptions,
+        enableResults,
+      });
+
+    // The parameter manager restores the parameters of the URL, so it is built after every other
+    // controller: building the context dispatches `setContext`, which resets the facets, the sort
+    // and the pagination.
+    const {parameterManager, ...otherDefinitions} = controllerDefinitions;
+    const controllers: Record<string, Controller> = {
+      ...buildControllers(otherDefinitions),
+      ...(parameterManager && buildControllers({parameterManager})),
+    };
 
     buildOptions.searchActions?.forEach((action) => {
       engine.dispatch(action);

@@ -1,4 +1,5 @@
-import {type BrowserContext, expect, type Page, test} from '@playwright/test';
+import type {BrowserContext, Page} from '@playwright/test';
+import {expect, isAnalyticsEvent, test} from '../fixtures';
 import {CartPageObject} from '../page-objects/cart.page';
 import {SearchPageObject} from '../page-objects/search.page';
 
@@ -22,8 +23,6 @@ const nextCommerceRequest = (page: Page) =>
   page.waitForRequest(
     (request) => request.url().includes('/commerce/v2/') && request.method() === 'POST'
   );
-
-const isAnalyticsEvent = (url: string) => url.includes('/events/v1');
 
 const addFirstProductToCart = async (page: Page, context: BrowserContext) => {
   await new CartPageObject(page).addToCartButton.first().click();
