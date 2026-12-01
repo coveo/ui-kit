@@ -313,7 +313,9 @@ describe('atomic-modal', () => {
           });
         };
 
-        const renderWithBodyButton = async (options: {source?: HTMLElement} = {}) => {
+        const renderWithBodyButton = async (
+          options: {source?: HTMLElement; container?: HTMLElement} = {}
+        ) => {
           const result = await renderModal(options);
           result.element.querySelector('[slot="body"]')!.innerHTML = '<button>Inside</button>';
           result.element.before(contentBehind);
@@ -344,6 +346,34 @@ describe('atomic-modal', () => {
 
           expect(contentBehind.hasAttribute('inert')).toBe(true);
           expect(contentBehind.getAttribute('aria-hidden')).toBe('true');
+        });
+
+        it('should not hide the content outside the interface element while the modal is open', async () => {
+          const outside = document.createElement('button');
+          document.body.append(outside);
+          const {element} = await renderWithBodyButton();
+
+          await openFrom(element, opener);
+
+          expect(outside.hasAttribute('inert')).toBe(false);
+          expect(outside.hasAttribute('aria-hidden')).toBe(false);
+          outside.remove();
+        });
+
+        it('should hide the container when the modal closes, when specified', async () => {
+          const container = document.createElement('div');
+          document.body.append(container);
+          const {element} = await renderWithBodyButton({container});
+          await openFrom(element, opener);
+
+          element.isOpen = false;
+
+          await vi.waitFor(() => {
+            expect(container.getAttribute('aria-hidden')).toBe('true');
+            expect(container.getAttribute('tabindex')).toBe('-1');
+          });
+          expect(element.hasAttribute('aria-hidden')).toBe(false);
+          container.remove();
         });
 
         it('should restore the content behind the open modal when the modal renders an error', async () => {
