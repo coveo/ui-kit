@@ -260,8 +260,15 @@ function cast<K extends CommerceSearchParametersKey>(
   return [key, decode ? decodeURIComponent(value) : value];
 }
 
+// Links from v3 can still carry these retired facet keys; wiping them keeps them from following every navigation.
+const retiredFacetParametersRegex = /^(df|dfExcluded|lf)-.+$/;
+
 function isValidSearchParam(key: string) {
-  return commerceFacetsRegex.exec(key) !== null || isValidBasicKey(key);
+  return (
+    commerceFacetsRegex.exec(key) !== null ||
+    isValidBasicKey(key) ||
+    retiredFacetParametersRegex.test(key)
+  );
 }
 
 function isSortPair(

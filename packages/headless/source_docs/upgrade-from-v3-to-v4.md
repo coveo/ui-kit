@@ -483,7 +483,7 @@ The flag applies to every request that the controllers of the definition send, s
 
 Commerce location facets were a retired experimental feature. A v3 patch already removed their runtime, the `'location'` member of the `FacetType` union and the `lf` key of the `Parameters` type. Version 4 removes the deprecated members that remained.
 
-The Commerce API removes date range facets in June 2027, with no replacement, so version 4 also removes the commerce date facet members that v3 deprecated. The facet generator no longer builds date range facets, and the `df` and `dfExcluded` URL parameters are ignored.
+The Commerce API removes date range facets in June 2027, with no replacement, so version 4 also removes the commerce date facet members that v3 deprecated. The facet generator no longer builds date range facets, and the `df` and `dfExcluded` URL parameters are ignored and removed from the URL, like the `lf` parameters of the retired location facets.
 
 In June 2027, the Commerce API also stops returning the `isAutoSelected` and `isSuggested` facet value properties, and `moreValuesAvailable` on regular and numeric facet values. It already ignores the request properties that two core facet action creators set. Version 4 removes these members as well.
 
