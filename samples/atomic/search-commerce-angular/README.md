@@ -18,7 +18,7 @@ This sample demonstrates how to integrate Coveo Atomic components into an Angula
 
 ## Prerequisites
 
-- Node.js 18+ (LTS recommended)
+- Node.js 24 (24.11.0 or later)
 - npm 9+
 
 ## Getting Started

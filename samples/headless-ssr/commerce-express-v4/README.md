@@ -22,7 +22,7 @@ The v4 twin of [`commerce-express`](../commerce-express/): the same commerce pag
 
 ## Prerequisites
 
-- Node.js 22.14+ or 24.11+, as the repository requires (see its `.nvmrc`)
+- Node.js 24 (24.11.0 or later)
 - pnpm
 
 ## Getting started
