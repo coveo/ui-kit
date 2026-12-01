@@ -5,6 +5,11 @@ import {renderInAtomicSearchBox} from '@/vitest-utils/testing-helpers/fixtures/a
 import {renderInAtomicSearchInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-search-interface-fixture';
 import type {AtomicSearchBoxQuerySuggestions} from './atomic-search-box-query-suggestions';
 import './atomic-search-box-query-suggestions';
+import {
+  DATA_URL_ICON,
+  displaySuggestionIcons,
+  iconSvgs,
+} from '@/vitest-utils/testing-helpers/testing-utils/suggestion-icons';
 
 vi.mock('@coveo/headless', {spy: true});
 
@@ -150,6 +155,27 @@ describe('atomic-search-box-query-suggestions', () => {
         expect(circle).toHaveAttribute('r', '2');
       }
     });
+
+    it.each([
+      ['the default icon', undefined],
+      ['a URL icon', DATA_URL_ICON],
+    ])(
+      'should keep the svg that atomic-icon renders from %s when reconnected without a slotted svg',
+      async (_, icon) => {
+        const element = await renderWithIcon({icon});
+        const displayed = element.initialize().renderItems();
+        vi.mocked(element.bindings.getSuggestionElements).mockReturnValue(displayed);
+        const icons = await displaySuggestionIcons(displayed);
+        const ownSvgs = icons.map((atomicIcon) => iconSvgs(atomicIcon)[0]);
+
+        const parent = element.parentNode!;
+        element.remove();
+        parent.appendChild(element);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(icons.map((atomicIcon) => iconSvgs(atomicIcon)[0])).toEqual(ownSvgs);
+      }
+    );
 
     it('should log a deprecation warning once when icon is a stringified SVG', async () => {
       const engine = {dispatch: vi.fn(), logger: {warn: vi.fn()}};

@@ -180,7 +180,8 @@ export class AtomicCommerceSearchBoxRecentQueries
           iconSvg: this.iconSlot.svg,
           query,
           value,
-        })
+        }),
+        this.iconSlot.svg
       ),
       onSelect: () => {
         if (this.bindings.isStandalone) {

@@ -147,7 +147,8 @@ export class AtomicCommerceSearchBoxQuerySuggestions
           hasQuery,
           suggestion,
           hasMultipleKindOfSuggestions,
-        })
+        }),
+        this.iconSlot.svg
       ),
       onSelect: () => {
         this.bindings.searchBoxController.selectSuggestion(suggestion.rawValue);
