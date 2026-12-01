@@ -8,8 +8,8 @@
     "dev": "pnpm build:assets && pnpm dev:vite",
     "dev:vite": "vite",
     "build": "pnpm build:ts && pnpm build:vite",
-    "build:ts": "pnpm --filter @coveo/ci if-not-cdn -- \"tsc -b\"",
-    "build:vite": "pnpm --filter @coveo/ci if-not-cdn -- \"vite build\""
+    "build:ts": "pnpm --filter @coveo/ci if-not-cdn \"tsc -b\"",
+    "build:vite": "pnpm --filter @coveo/ci if-not-cdn \"vite build\""
   },
   "dependencies": {
     "@coveo/atomic-react": "workspace:*",

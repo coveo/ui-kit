@@ -5,7 +5,7 @@
   "scripts": {
     "build:assets": "node ../../../utils/ci/copy-files.mjs ../../../packages/atomic-react/dist/assets public/assets ../../../packages/atomic-react/dist/lang public/lang",
     "dev": "pnpm run build:assets && next dev",
-    "build": "pnpm --filter @coveo/ci if-not-cdn -- \"pnpm run build:assets && next build\"",
+    "build": "pnpm --filter @coveo/ci if-not-cdn \"pnpm run build:assets && next build\"",
     "start": "next start",
     "lint": "next lint"
   },
