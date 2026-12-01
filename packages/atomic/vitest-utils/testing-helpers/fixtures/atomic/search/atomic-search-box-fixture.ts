@@ -98,7 +98,6 @@ export const defaultBindings = {
   } as unknown as SearchBox | StandaloneSearchBox,
   getSuggestions: vi.fn(() => Array(1)),
   triggerSuggestions: vi.fn(),
-  rerenderSuggestions: vi.fn(),
   getSuggestionElements: vi.fn(() => []),
   suggestedQuery: vi.fn(() => 'the query'),
   clearSuggestions: vi.fn(),

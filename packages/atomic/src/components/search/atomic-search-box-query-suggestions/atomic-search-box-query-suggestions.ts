@@ -19,6 +19,7 @@ import type {
 import type {Bindings} from '@/src/components/search/atomic-search-interface/interfaces';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {SearchBoxSuggestionsComponent} from '@/src/decorators/types';
+import {SuggestionIcons} from '@/src/components/common/suggestions/suggestions-utils';
 import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import SearchIcon from '../../../images/search.svg';
 
@@ -52,8 +53,11 @@ export class AtomicSearchBoxQuerySuggestions
     slot: 'icon',
     getValue: () => this.icon,
     getLogger: () => this.bindings?.engine?.logger,
-    onChange: () => this.bindings?.rerenderSuggestions(),
+    onChange: () =>
+      this.suggestionIcons.refresh(this.bindings?.getSuggestionElements() ?? [], this.iconSlot.svg),
   });
+
+  private suggestionIcons = new SuggestionIcons();
 
   /**
    * The maximum number of suggestions that will be displayed if the user has typed something into the input field.
@@ -142,13 +146,15 @@ export class AtomicSearchBoxQuerySuggestions
 
     return {
       ...partialItem,
-      content: renderQuerySuggestion({
-        icon,
-        iconSvg: this.iconSlot.svg,
-        hasQuery,
-        suggestion,
-        hasMultipleKindOfSuggestions,
-      }),
+      content: this.suggestionIcons.track(
+        renderQuerySuggestion({
+          icon,
+          iconSvg: this.iconSlot.svg,
+          hasQuery,
+          suggestion,
+          hasMultipleKindOfSuggestions,
+        })
+      ),
       onSelect: () => {
         this.bindings.searchBoxController.selectSuggestion(suggestion.rawValue);
       },

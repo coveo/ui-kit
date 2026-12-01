@@ -19,3 +19,40 @@ export function elementHasNoQuery(el: SearchBoxSuggestionElement): boolean {
 export function elementHasQuery(el: SearchBoxSuggestionElement): boolean {
   return !!el.query && el.query.trim() !== '';
 }
+
+/**
+ * Tracks the suggestion contents a provider renders, so that a change to the provider's slotted icon `<svg>` can
+ * replace the icon of the displayed suggestions in place, without rendering them again. The displayed suggestions and
+ * the active descendant stay the same, whatever the provider would render now.
+ */
+export class SuggestionIcons {
+  private readonly contents = new WeakSet<Element>();
+
+  /**
+   * Marks a suggestion content as rendered by this provider.
+   */
+  public track<T extends Element>(content: T) {
+    this.contents.add(content);
+    return content;
+  }
+
+  /**
+   * Replaces the `<svg>` in each `atomic-icon` of the displayed suggestions this provider rendered with a clone of
+   * `svg`, or removes it when there's no `svg`.
+   */
+  public refresh(displayed: SearchBoxSuggestionElement[], svg: SVGSVGElement | null) {
+    for (const {content} of displayed) {
+      if (!(content instanceof Element) || !this.contents.has(content)) {
+        continue;
+      }
+      for (const icon of content.querySelectorAll('atomic-icon')) {
+        for (const clone of icon.querySelectorAll(':scope > svg')) {
+          clone.remove();
+        }
+        if (svg) {
+          icon.append(svg.cloneNode(true));
+        }
+      }
+    }
+  }
+}

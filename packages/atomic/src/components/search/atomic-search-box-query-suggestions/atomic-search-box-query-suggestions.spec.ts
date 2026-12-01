@@ -132,16 +132,23 @@ describe('atomic-search-box-query-suggestions', () => {
       }
     });
 
-    it('should render the displayed suggestions again when the svg changes', async () => {
+    it('should replace the icon of the displayed suggestions when the svg changes', async () => {
       const element = await renderWithIcon({
         children: html`<svg slot="icon"><circle r="1"></circle></svg>`,
       });
-      vi.mocked(element.bindings.rerenderSuggestions).mockClear();
+      const displayed = element.initialize().renderItems();
+      vi.mocked(element.bindings.getSuggestionElements).mockReturnValue(displayed);
 
       element.querySelector('circle')!.setAttribute('r', '2');
       await new Promise((resolve) => setTimeout(resolve, 0));
 
-      expect(element.bindings.rerenderSuggestions).toHaveBeenCalledOnce();
+      const circles = displayed.map((item) =>
+        (item.content as HTMLElement).querySelector('atomic-icon > svg > circle')
+      );
+      expect(circles.length).toBeGreaterThan(0);
+      for (const circle of circles) {
+        expect(circle).toHaveAttribute('r', '2');
+      }
     });
 
     it('should log a deprecation warning once when icon is a stringified SVG', async () => {

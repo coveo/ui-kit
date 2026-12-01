@@ -10,6 +10,7 @@ import type {SearchBoxSuggestionsComponent} from '@/src/decorators/types';
 import {AriaLiveRegionController} from '@/src/utils/accessibility-utils';
 import {SafeStorage, StorageItems} from '@/src/utils/local-storage-utils';
 import {once} from '@/src/utils/utils';
+import {SuggestionIcons} from '@/src/components/common/suggestions/suggestions-utils';
 import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import Clock from '../../../images/clock.svg';
 import {
@@ -58,8 +59,11 @@ export class AtomicCommerceSearchBoxRecentQueries
     slot: 'icon',
     getValue: () => this.icon,
     getLogger: () => this.bindings?.engine?.logger,
-    onChange: () => this.bindings?.rerenderSuggestions(),
+    onChange: () =>
+      this.suggestionIcons.refresh(this.bindings?.getSuggestionElements() ?? [], this.iconSlot.svg),
   });
+
+  private suggestionIcons = new SuggestionIcons();
 
   /**
    * The maximum number of suggestions to display when the user types in the input field.
@@ -170,12 +174,14 @@ export class AtomicCommerceSearchBoxRecentQueries
     const partialItem = getPartialRecentQueryElement(value, this.bindings.i18n);
     return {
       ...partialItem,
-      content: renderRecentQuery({
-        icon: this.icon || Clock,
-        iconSvg: this.iconSlot.svg,
-        query,
-        value,
-      }),
+      content: this.suggestionIcons.track(
+        renderRecentQuery({
+          icon: this.icon || Clock,
+          iconSvg: this.iconSlot.svg,
+          query,
+          value,
+        })
+      ),
       onSelect: () => {
         if (this.bindings.isStandalone) {
           this.bindings.searchBoxController.updateText(value);

@@ -147,16 +147,63 @@ describe('atomic-search-box-recent-queries', () => {
       }
     });
 
-    it('should render the displayed suggestions again when the svg changes', async () => {
-      const element = await renderWithIcon({
-        children: html`<svg slot="icon"><circle r="1"></circle></svg>`,
+    describe('when a displayed recent query no longer matches the search box value', () => {
+      const displayApple = async () => {
+        vi.mocked(buildRecentQueriesList).mockReturnValue(
+          buildFakeRecentQueriesList({queries: ['apple', 'banana']})
+        );
+        const element = await renderWithIcon({
+          children: html`<svg slot="icon"><circle r="1"></circle></svg>`,
+        });
+        const displayed = element.initialize().renderItems();
+        vi.mocked(element.bindings.getSuggestionElements).mockReturnValue(displayed);
+        const {searchBoxController} = element.bindings;
+        element.bindings = {
+          ...element.bindings,
+          searchBoxController: {
+            ...searchBoxController,
+            state: {...searchBoxController.state, value: 'apple'},
+          } as typeof searchBoxController,
+        };
+        const iconOf = (query: string) =>
+          (displayed.find((item) => item.query === query)!.content as HTMLElement).querySelector(
+            'atomic-icon'
+          )!;
+        return {element, iconOf};
+      };
+
+      it('should not render it anymore', async () => {
+        const {element} = await displayApple();
+
+        expect(
+          element
+            .initialize()
+            .renderItems()
+            .map(({query}) => query)
+        ).not.toContain('banana');
       });
-      vi.mocked(element.bindings.rerenderSuggestions).mockClear();
 
-      element.querySelector('circle')!.setAttribute('r', '2');
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      it('should replace its icon when the svg changes', async () => {
+        const {element, iconOf} = await displayApple();
 
-      expect(element.bindings.rerenderSuggestions).toHaveBeenCalledOnce();
+        element.querySelector('circle')!.setAttribute('r', '2');
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        for (const query of ['apple', 'banana']) {
+          expect(iconOf(query).querySelector(':scope > svg > circle')).toHaveAttribute('r', '2');
+        }
+      });
+
+      it('should remove its icon when the svg is removed', async () => {
+        const {element, iconOf} = await displayApple();
+
+        element.querySelector('svg')!.remove();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        for (const query of ['apple', 'banana']) {
+          expect(iconOf(query).querySelector(':scope > svg')).toBeNull();
+        }
+      });
     });
 
     it('should log a deprecation warning once when icon is a stringified SVG', async () => {
