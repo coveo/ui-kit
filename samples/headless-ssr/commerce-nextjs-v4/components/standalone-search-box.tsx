@@ -52,6 +52,7 @@ export default function StandaloneSearchBox() {
         <input
           className="SearchBoxInput"
           type="search"
+          role="combobox"
           aria-label="Search"
           aria-expanded={showDropdown}
           aria-controls={suggestionsListId(ID_PREFIX)}

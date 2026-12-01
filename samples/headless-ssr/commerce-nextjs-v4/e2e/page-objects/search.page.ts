@@ -8,7 +8,7 @@ export class SearchPageObject {
   }
 
   get searchBox() {
-    return this.page.getByRole('searchbox', {name: 'Search'});
+    return this.page.getByRole('combobox', {name: 'Search'});
   }
 
   get searchButton() {

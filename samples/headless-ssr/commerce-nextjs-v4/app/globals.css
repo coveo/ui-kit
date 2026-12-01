@@ -9,7 +9,8 @@
  * Brand tokens are derived from the Coveo logo and website
  * (https://www.coveo.com/en/company/brand):
  *   - Coveo Navy  #333357  → primary surfaces of emphasis, buttons, active states
- *   - Coveo Coral #F05245  → the signature accent (prices, links, active filters)
+ *   - Coveo Coral #F05245  → the signature accent (prices, links, active filters);
+ *     text uses the darker --accent-text, which keeps a 4.5:1 contrast
  *   - Coveo's web typeface is Gibson (Adobe Fonts); it is referenced first in the
  *     font stack and falls back to the closest free faces (Plus Jakarta Sans / Inter).
  */
@@ -22,6 +23,7 @@
   --brand-strong: #29293f;
   --accent: #f05245; /* Coveo coral */
   --accent-strong: #d83f34;
+  --accent-text: #bf3328; /* coral for text: 4.5:1 or more on every surface */
   --on-brand: #ffffff;
 
   /* Neutrals */
@@ -34,7 +36,7 @@
   /* Text */
   --text: #2b2c3a;
   --muted: #5f6377;
-  --faint: #9498aa; /* counts, captions */
+  --faint: #686c80; /* counts, captions: 4.5:1 or more on every surface */
 
   /* Tints */
   --brand-soft: rgba(51, 51, 87, 0.06);
@@ -93,7 +95,7 @@ h4 {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
@@ -469,7 +471,7 @@ input[type='radio'] {
 .Suggestions mark,
 .RecentQueries mark {
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -526,7 +528,7 @@ input[type='radio'] {
 }
 
 .InstantProductLink:hover .InstantProductName {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .InstantProductPrice {
@@ -593,7 +595,7 @@ input[type='radio'] {
   background: transparent;
   border-radius: var(--radius-sm);
   padding: 2px 4px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -715,7 +717,7 @@ input[type='radio'] {
 }
 
 .Breadcrumbs > div button:hover {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .Breadcrumbs ul {
@@ -734,7 +736,7 @@ input[type='radio'] {
   gap: 6px;
   border: 1px solid transparent;
   background: var(--accent-soft);
-  color: var(--accent-strong);
+  color: var(--accent-text);
   border-radius: var(--radius-pill);
   padding: 5px 12px;
   font-size: 0.82rem;
@@ -821,7 +823,7 @@ input[type='radio'] {
 }
 
 .ProductLink:hover .ProductName {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The price is the one place we let the coral accent carry real weight. */
@@ -997,6 +999,12 @@ input[type='radio'] {
   height: 0;
 }
 
+/* The radio is invisible, so its label shows the keyboard focus. */
+.SelectPage:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .SelectPage:has(input:checked) {
   background: var(--brand);
   color: var(--on-brand);
@@ -1099,7 +1107,7 @@ input[type='radio'] {
 .LinkButton {
   border: none;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 0;
   font-size: 0.82rem;
   font-weight: 600;
