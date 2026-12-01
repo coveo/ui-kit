@@ -749,10 +749,6 @@
     <name>quantic_WhyGeneratedAnswerWasNotHelpful</name>
   </customLabels>
   <customLabels>
-    <label>La réponse générée est cachée</label>
-    <name>quantic_GeneratedAnswerIsHidden</name>
-  </customLabels>
-  <customLabels>
     <label>Réponse générée par l'IA : {{0}}</label>
     <name>quantic_AnswerGenerated</name>
   </customLabels>

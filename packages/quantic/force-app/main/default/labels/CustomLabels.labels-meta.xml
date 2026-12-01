@@ -1359,13 +1359,6 @@
     <shortDescription>Tell us why the generated answer was not helpful.</shortDescription>
   </labels>
   <labels>
-    <fullName>quantic_GeneratedAnswerIsHidden</fullName>
-    <value>Generated answer is hidden</value>
-    <language>en_US</language>
-    <protected>false</protected>
-    <shortDescription>Generated answer is hidden</shortDescription>
-  </labels>
-  <labels>
     <fullName>quantic_AnswerGenerated</fullName>
     <value>AI-generated answer: {{0}}</value>
     <language>en_US</language>

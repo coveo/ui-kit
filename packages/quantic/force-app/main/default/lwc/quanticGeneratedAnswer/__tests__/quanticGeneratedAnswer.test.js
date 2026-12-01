@@ -111,7 +111,6 @@ const initialSearchStatusState = {
 let searchStatusState = initialSearchStatusState;
 
 const initialGeneratedAnswerState = {
-  isVisible: true,
   cannotAnswer: false,
 };
 let generatedAnswerState = initialGeneratedAnswerState;
@@ -301,7 +300,6 @@ describe('c-quantic-generated-answer', () => {
         exampleEngine,
         {
           initialState: {
-            isVisible: true,
             responseFormat: {
               contentFormat: ['text/markdown', 'text/plain'],
             },

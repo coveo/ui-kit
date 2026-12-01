@@ -2,7 +2,6 @@ import answerGenerated from '@salesforce/label/c.quantic_AnswerGenerated';
 import couldNotGenerateAnAnswer from '@salesforce/label/c.quantic_CouldNotGenerateAnAnswer';
 import feedbackHelpUsImprove from '@salesforce/label/c.quantic_FeedbackHelpUsImprove';
 import generatedAnswerForYou from '@salesforce/label/c.quantic_GeneratedAnswerForYou';
-import generatedAnswerIsHidden from '@salesforce/label/c.quantic_GeneratedAnswerIsHidden';
 import showLess from '@salesforce/label/c.quantic_GeneratedAnswerShowLess';
 import showMore from '@salesforce/label/c.quantic_GeneratedAnswerShowMore';
 import generatingAnswer from '@salesforce/label/c.quantic_GeneratingAnswer';
@@ -125,7 +124,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
     couldNotGenerateAnAnswer,
     feedbackHelpUsImprove,
     generatingAnswer,
-    generatedAnswerIsHidden,
     answerGenerated,
     rgaDisclaimer,
     rgaDisclaimerAnnouncement,
@@ -192,7 +190,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   buildHeadlessGeneratedAnswerController(engine) {
     return this.headless.buildGeneratedAnswer(engine, {
       initialState: {
-        isVisible: true,
         responseFormat: {
           contentFormat: ['text/markdown', 'text/plain'],
         },
@@ -235,10 +232,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   }
 
   getGeneratedAnswerStatus() {
-    if (!this.state.isVisible) {
-      return this.labels.generatedAnswerIsHidden;
-    }
-
     if (this.hasRetryableError) {
       return this.labels.couldNotGenerateAnAnswer;
     }
@@ -381,10 +374,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
     return this?.state?.isStreaming;
   }
 
-  get isVisible() {
-    return this.state.isVisible;
-  }
-
   /**
    * Returns the generated answer controller narrowed to `GeneratedAnswerWithFollowUps`, or `null` if follow-ups are not available.
    * @returns {GeneratedAnswerWithFollowUps | null}
@@ -447,14 +436,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
 
   get hasRetryableError() {
     return !this?.searchStatusState?.hasError && this.state?.error?.isRetryable;
-  }
-
-  get generatedAnswerHeaderClass() {
-    const headerBaseClass =
-      'generated-answer__card-header slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-p-horizontal_large slds-p-vertical_small';
-    return this.isVisible
-      ? `${headerBaseClass} slds-border_bottom`
-      : headerBaseClass;
   }
 
   get citationFields() {
