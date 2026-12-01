@@ -99,8 +99,10 @@ A failure is only a development warning, and is not retried. Like any concurrent
 
 agent-gateway:
 
-- **accepts a log-only action at any time and from any surface the session held**, outside the turn
-  slot, and announces an action as log-only only once it does;
+- **accepts a log-only action at any time and from any surface the session held, as long as it holds
+  the session**, outside the turn slot, and announces an action as log-only only once it does. The
+  action's `analyticsRef` carries what the event needs, so the producer does not look the surface
+  up;
 - **logs the interaction even when the client is gone**: after an unload, the browser may drop the
   connection once the answer starts;
 - **answers it with an empty run**, `RUN_STARTED` then `RUN_FINISHED`, so an SDK that does not read
@@ -121,8 +123,8 @@ agent-gateway:
   when it navigates away. A new log-only action is an announcement from the producer.
 - **Negative:**
   - A log-only action is lost when it is withheld (no session token yet, or a payload the contracts
-    reject), when the network fails, or when the browser rejects it. A producer that does not
-    deduplicate counts every dispatch.
+    reject), when the session has expired at the producer, when the network fails, or when the
+    browser rejects it. A producer that does not deduplicate counts every dispatch.
   - A document may keep 64 KiB of `keepalive` bodies in flight, shared with its other scripts; a
     request over it is rejected. A click carries its request context, a few kilobytes unless the
     cart is large, so only a burst reaches it. Accepted, as in Relay.
@@ -140,6 +142,8 @@ agent-gateway:
 - agent-gateway ships first: it accepts log-only actions as above, then announces `productClick` and
   the RFC's new `documentClick` as log-only. The package ships after, since it drops the exemption
   of `productClick` by name.
+- agent-gateway reads a click's response from its `analyticsRef`, instead of from the surfaces it
+  keeps, so a click on a surface it evicted still counts.
 - `announced-actions.ts` reads `logOnly`; the concurrent lane sends log-only actions outside
   `Lanes`, with `keepalive`; `create-session.ts` drops `PRODUCT_CLICK`.
 - The README's "Concurrent and cached actions" section documents log-only actions, and ADR-020's
