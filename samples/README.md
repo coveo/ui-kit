@@ -55,6 +55,7 @@ Server-side rendering with Headless controllers for improved performance and SEO
 | [search-nextjs](./headless-ssr/search-nextjs/)                       | Search SSR with Next.js App Router                        | Next.js      | Search   |
 | [search-nextjs-v4](./headless-ssr/search-nextjs-v4/)                 | Search SSR (Headless V4 preview)                          | Next.js      | Search   |
 | [commerce-express](./headless-ssr/commerce-express/)                 | Commerce SSR with a generic Express server (no framework) | Express      | Commerce |
+| [commerce-express-v4](./headless-ssr/commerce-express-v4/)           | Commerce SSR with Express (Headless V4 preview)           | Express      | Commerce |
 | [commerce-react-router](./headless-ssr/commerce-react-router/)       | Commerce SSR with React Router                            | React Router | Commerce |
 | [commerce-react-router-v4](./headless-ssr/commerce-react-router-v4/) | Commerce SSR (Headless V4 preview)                        | React Router | Commerce |
 
