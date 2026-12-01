@@ -505,6 +505,13 @@ describe('atomic-pager', () => {
 
       expect(element.shadowRoot?.querySelectorAll('atomic-icon').length).toBeGreaterThan(0);
       expect(getElementsWithSvgInAttributes(element)).toEqual([]);
+      await expect
+        .poll(() =>
+          [...element.shadowRoot!.querySelectorAll('atomic-icon')].every((icon) =>
+            icon.querySelector('svg')
+          )
+        )
+        .toBe(true);
     });
 
     it('should not set the icon attributes on the host when they are not set', async () => {

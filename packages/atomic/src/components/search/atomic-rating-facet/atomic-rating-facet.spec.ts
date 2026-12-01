@@ -388,6 +388,13 @@ describe('atomic-rating-facet', () => {
         element.shadowRoot?.querySelectorAll('[part~="value-rating-icon"]').length
       ).toBeGreaterThan(0);
       expect(getElementsWithSvgInAttributes(element)).toEqual([]);
+      await expect
+        .poll(() =>
+          [...element.shadowRoot!.querySelectorAll('atomic-icon')].every((icon) =>
+            icon.querySelector('svg')
+          )
+        )
+        .toBe(true);
     });
 
     it('should not set the icon attribute on the host when the icon is not set', async () => {
