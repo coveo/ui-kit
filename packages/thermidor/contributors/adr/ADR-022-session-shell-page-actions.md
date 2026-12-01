@@ -106,7 +106,7 @@ import type {SessionShellAction} from '@coveo/thermidor-schema';
 const productViewAction: SessionShellAction = {
   event: {
     name: 'productView',
-    context: {productId: 'prod-hiking-boot-1', name: 'Merrell Moab 3 Waterproof', price: 149.99},
+    context: {productId: 'prod-hiking-boot-1', name: 'Waterproof Hiking Boot', price: 149.99},
   },
 };
 void session.dispatchAction(productViewAction);
@@ -133,8 +133,6 @@ the session's request context, its `capture` consent included:
 "action": {
   "name": "purchase",
   "timestamp": "2026-11-30T14:09:00.123Z",
-  "actionId": null,
-  "wantResponse": false,
   "context": {
     "products": [{"productId": "prod-hiking-boot-1", "quantity": 1, "price": 149.99}],
     "transaction": {"id": "order-1042", "revenue": 149.99}
