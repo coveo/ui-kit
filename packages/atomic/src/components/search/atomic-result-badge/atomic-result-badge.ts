@@ -89,7 +89,8 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
    * Specifies an icon to display at the left-end of the badge.
    * This can be used in conjunction with `field`, `label` or slotted elements.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
+   * - Use a `data:` URL, to display an icon encoded in the URL.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
    * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
    *
