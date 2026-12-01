@@ -16,11 +16,14 @@ Headless, Headless React and Atomic (with Atomic React and Atomic Angular) have 
 
 ### Node.js 24 <!-- KIT-6387 -->
 
-The packages above require Node.js 24 and no longer support Node.js 20 or 22. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
+The packages above require Node.js 24 and no longer support earlier Node.js versions. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
 
 **Version released with UI-Kit 3**
 
-Node.js 20 (20.9.0 or later), 22 (22.11.0 or later) or 24 (24.11.0 or later).
+Node.js 20 (20.9.0 or later), 22 (22.11.0 or later) or 24 (24.11.0 or later), except:
+
+- `coveo.analytics` and `@coveo/atomic-legacy`: Node.js 22 (22.11.0 or later) or 24 (24.11.0 or later).
+- `@coveo/create-ui`: Node.js 22 (22.12.0 or later) or 24 (24.11.0 or later).
 
 **Version released with UI-Kit 4**
 
