@@ -165,6 +165,7 @@ export default {
       // Not present during static analysis in CI.
       ignoreUnresolved: [/^\.\/\+types\/.+/],
     },
+    'samples/headless-ssr/search-nextjs-v4': {},
     'samples/atomic/commerce-vite': {
       // Knip cannot load vite.config.js because it throws when @coveo/atomic
       // build artifacts (dist/lang, dist/assets) are missing. Disable the Vite

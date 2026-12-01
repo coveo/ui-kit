@@ -1,6 +1,6 @@
-import {expect, test} from './search.fixture';
+import {expect, test} from '../fixtures';
 
-test.describe('default', () => {
+test.describe('search page', () => {
   test.beforeEach(async ({page}) => {
     await page.goto('/search');
   });
@@ -9,101 +9,122 @@ test.describe('default', () => {
     await expect(search.searchBox).toBeVisible();
   });
 
+  test('should server-render the products and the results summary', async ({search}) => {
+    await expect(search.productItems.first()).toBeVisible();
+    await expect(search.resultSummary).toContainText(/Showing results \d+ - \d+ of \d+/);
+  });
+
+  test('should count the other variants of a product that have no thumbnail', async ({search}) => {
+    // Chino khakis is one of 8 products in its group: 5 of the 7 others get a thumbnail.
+    await expect(search.productItems.filter({hasText: 'Chino khakis'})).toContainText('and 2 more');
+  });
+
   test.describe('when entering a query', () => {
-    let initialProducts: string = '';
-
     test.beforeEach(async ({search}) => {
-      initialProducts = (await search.productList.textContent()) || '';
-
-      const searchBox = search.searchBox;
-      await searchBox.fill('shoes');
-
-      const suggestionsContainer = search.suggestionsContainer;
-      await expect(suggestionsContainer).toBeVisible();
+      await search.searchBox.fill('shoes');
+      await expect(search.suggestions.first()).toBeVisible();
     });
 
-    test('should display suggestions', async ({search}) => {
-      const suggestions = search.suggestions;
-      expect(await suggestions.count()).toBeGreaterThan(0);
+    test('should display query suggestions and instant products', async ({search}) => {
+      expect(await search.suggestions.count()).toBeGreaterThan(0);
+      await expect(search.instantProducts.first()).toBeVisible();
+    });
+
+    test('should show the promotional price of an instant product', async ({search}) => {
+      // The third instant product costs $315.00, or $284.00 on promotion.
+      await expect(search.instantProducts.nth(2)).toContainText('$284.00');
     });
 
     test.describe('when clicking a suggestion', () => {
       let suggestionValue: string;
-      test.beforeEach(async ({facet, search}) => {
-        const suggestions = search.suggestions;
-        suggestionValue = (await suggestions.first().textContent()) || 'no value found';
-        await suggestions.first().click();
 
-        await facet.facetLoading.waitFor({state: 'visible'});
-        await facet.facetLoading.waitFor({state: 'hidden'});
+      test.beforeEach(async ({search}) => {
+        suggestionValue = (await search.suggestions.first().textContent()) ?? '';
+        await search.suggestions.first().click();
       });
 
-      test('should update query', async ({search}) => {
-        const searchBox = search.searchBox;
-        await expect(searchBox).toHaveValue(suggestionValue);
-      });
-
-      test('should update the results summary', async ({search}) => {
-        const resultSummary = search.resultSummary;
-        await expect(resultSummary).toBeVisible();
-      });
-
-      test('should update the result list', async ({search}) => {
-        const productListContents = await search.productList.textContent();
-
-        expect(productListContents).not.toEqual(initialProducts);
+      test('should search for the suggestion', async ({page, search}) => {
+        await expect(search.searchBox).toHaveValue(suggestionValue);
+        await expect(search.resultSummary).toContainText(`for ${suggestionValue}`);
+        expect(new URL(page.url()).searchParams.get('q')).toBe(suggestionValue);
       });
     });
 
-    test.describe('when clicking search button', () => {
-      test.beforeEach(async ({facet, search}) => {
-        search.searchButton.click();
+    test.describe('when pressing Enter', () => {
+      test('should search for the query', async ({page, search}) => {
+        await search.searchBox.press('Enter');
 
-        await facet.facetLoading.waitFor({state: 'visible'});
-        await facet.facetLoading.waitFor({state: 'hidden'});
+        await expect(search.resultSummary).toContainText('for shoes');
+        await expect(page).toHaveURL(/[?&]q=shoes/);
       });
+    });
 
-      test('should update product results', async ({search}) => {
-        const productListContents = await search.productList.textContent();
+    test.describe('when pressing Escape, then ArrowUp and Enter', () => {
+      test('should search for the query, not a hidden suggestion', async ({page, search}) => {
+        await search.searchBox.press('Escape');
+        await expect(search.suggestions.first()).toBeHidden();
+        await search.searchBox.press('ArrowUp');
+        await search.searchBox.press('Enter');
 
-        expect(productListContents).not.toEqual(initialProducts);
+        await expect(search.resultSummary).toContainText('for shoes');
+        await expect(page).toHaveURL(/[?&]q=shoes/);
       });
+    });
 
-      test('should update result summary', async ({search}) => {
-        const resultSummary = search.resultSummary;
-        await expect(resultSummary).toBeVisible();
+    test.describe('when clicking the search button', () => {
+      test('should search for the query', async ({page, search}) => {
+        await search.searchButton.click();
+
+        await expect(search.resultSummary).toContainText('for shoes');
+        await expect(page).toHaveURL(/[?&]q=shoes/);
       });
     });
   });
 
-  test.describe('Facets', () => {
+  test.describe('when only instant products match the query', () => {
+    test('should not point the search box at a missing listbox', async ({search}) => {
+      await search.removeQuerySuggestions();
+
+      await search.searchBox.fill('shoes');
+
+      await expect(search.instantProducts.first()).toBeVisible();
+      await expect(search.searchBox).toHaveAttribute('aria-expanded', 'false');
+      await expect(search.searchBox).not.toHaveAttribute('aria-controls');
+    });
+  });
+
+  test.describe('when selecting the second page', () => {
+    test('should show that page and add it to the URL', async ({page, search}) => {
+      const secondPage = page.getByRole('radio', {name: '2', exact: true});
+      await expect(secondPage).toBeEnabled();
+
+      await page.locator('.SelectPage', {hasText: /^2$/}).click();
+
+      // The page size is 15, so the second page starts with the 16th product.
+      await expect(search.resultSummary).toContainText('Showing results 16 - ');
+      await expect(secondPage).toBeChecked();
+      await expect(page).toHaveURL(/[?&]page=1/);
+    });
+  });
+
+  test.describe('facets', () => {
     test('should display the facets', async ({facet}) => {
-      const facetsSection = facet.facetsSection;
-      await expect(facetsSection).toBeVisible();
+      await expect(facet.facetsSection).toBeVisible();
+      await expect(facet.firstRegularFacetValue).toBeVisible();
     });
 
     test.describe('when a facet value is selected', () => {
-      let initialResultSummary: string | null;
-      test.beforeEach(async ({search, facet}) => {
-        initialResultSummary = await search.resultSummary.textContent();
-
-        const firstFacet = facet.firstFacet;
-        await firstFacet.click();
-
-        const facetLoading = facet.facetLoading;
-        await facetLoading.waitFor({state: 'visible'});
-        await facetLoading.waitFor({state: 'hidden'});
+      test.beforeEach(async ({facet}) => {
+        await facet.firstRegularFacetValue.click();
       });
 
-      test('should update results', async ({search}) => {
-        const productItems = await search.productItems;
-        expect(productItems.length).toBeGreaterThan(0);
-
-        expect(initialResultSummary).not.toEqual(await search.resultSummary.textContent());
+      test('should be checked and show its breadcrumb', async ({facet}) => {
+        await expect(facet.firstRegularFacetValue).toBeChecked();
+        await expect(facet.breadcrumbs).toBeVisible();
       });
 
-      test('should be checked after clicking', async ({facet}) => {
-        await expect(facet.firstFacet).toBeChecked();
+      test('should add the selection to the URL', async ({page}) => {
+        await expect(page).toHaveURL(/[?&]f-/);
       });
     });
   });
