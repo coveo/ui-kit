@@ -24,8 +24,8 @@ const numberOrPixelValuePattern = new RegExp(/^(?=.*(?:\d+|px)$).*$/);
  * @part ipx-open-icon - The open icon.
  * @part container - The container div.
  *
- * @slot close-icon - An `<svg>` element to display as the close icon. It replaces the `closeIcon` value.
- * @slot open-icon - An `<svg>` element to display as the open icon. It replaces the `openIcon` value.
+ * @slot close-icon - An `<svg>` element to display as the close icon. It replaces the `closeicon` value. The `<svg>` should have a `viewBox`; it is sized to the button icon.
+ * @slot open-icon - An `<svg>` element to display as the open icon. It replaces the `openicon` value. The `<svg>` should have a `viewBox`; it is sized to the button icon.
  *
  * @cssprop --atomic-ipx-button-height - The height of the IPX button.
  */
