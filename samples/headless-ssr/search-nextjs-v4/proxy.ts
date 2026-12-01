@@ -1,5 +1,5 @@
 import {type NextRequest, NextResponse} from 'next/server';
-import {ANALYTICS_CONSENT_COOKIE_NAME} from '@/lib/analytics-consent';
+import {ANALYTICS_CONSENT_COOKIE_NAME, CLIENT_ID_COOKIE_DOMAIN} from '@/lib/analytics-consent';
 
 // The cookie Coveo uses for the client ID. `@coveo/headless/ssr-next` exports it as `CLIENT_ID_COOKIE_NAME`;
 // it is spelled out here to keep the proxy bundle free of the library.
@@ -34,7 +34,11 @@ export default function proxy(request: NextRequest) {
   if (!hasAnalyticsConsent(request)) {
     const response = NextResponse.next({request: {headers: requestHeaders}});
     if (request.cookies.has(CLIENT_ID_COOKIE_NAME)) {
-      response.cookies.delete({name: CLIENT_ID_COOKIE_NAME, path: '/'});
+      response.cookies.delete({
+        name: CLIENT_ID_COOKIE_NAME,
+        domain: CLIENT_ID_COOKIE_DOMAIN,
+        path: '/',
+      });
     }
     return response;
   }
@@ -46,6 +50,7 @@ export default function proxy(request: NextRequest) {
 
   const response = NextResponse.next({request: {headers: requestHeaders}});
   response.cookies.set(CLIENT_ID_COOKIE_NAME, clientId, {
+    domain: CLIENT_ID_COOKIE_DOMAIN,
     maxAge: ONE_YEAR_IN_SECONDS,
     path: '/',
     sameSite: 'lax',
