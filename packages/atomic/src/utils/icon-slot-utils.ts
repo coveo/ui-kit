@@ -1,7 +1,6 @@
 import DOMPurify from 'dompurify';
 import {nothing, type ReactiveController, type ReactiveControllerHost} from 'lit';
 import {Directive, directive} from 'lit/directive.js';
-import {decodeSvgDataURL, parseAssetURL} from './asset-path-utils';
 import {warnDeprecatedOnce} from './deprecation-utils';
 
 interface IconSlotLogger {
@@ -9,17 +8,11 @@ interface IconSlotLogger {
 }
 
 /**
- * Whether `atomic-icon` displays an icon value as inline SVG markup rather than fetching or decoding it, that is,
- * whether the value is neither a URL, an `assets://` value nor a `data:image/svg+xml` URL. Like `atomic-icon`, it treats
- * any other `data:` URL as inline markup.
+ * Whether an icon value is markup, such as a stringified SVG, that `atomic-icon` displays inline. A URL, an `assets://`
+ * value or a `data:` URL is not, and neither is a value such as `star`, which is not an icon in any form.
  */
 export function isInlineSvgIcon(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    value.trim() !== '' &&
-    parseAssetURL(value) === null &&
-    decodeSvgDataURL(value) === null
-  );
+  return typeof value === 'string' && value.trimStart().startsWith('<');
 }
 
 export interface InlineSvgIconWarningOptions {

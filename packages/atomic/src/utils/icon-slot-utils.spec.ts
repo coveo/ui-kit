@@ -61,20 +61,25 @@ describe('icon-slot-utils', () => {
       '/icon.svg',
       'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
       'data:image/svg+xml,%3Csvg%3E%3C%2Fsvg%3E',
+      'data:image/png;base64,iVBORw0KGgo=',
       'assets://star',
+      'star',
+      'icons/star.svg',
+      '//cdn.example.com/icon.svg',
+      'HTTPS://example.com/icon.svg',
+      ' https://example.com/icon.svg',
       '',
       undefined,
     ])('should return false for %s', (value) => {
       expect(isInlineSvgIcon(value)).toBe(false);
     });
 
-    it('should return true for a stringified SVG', () => {
-      expect(isInlineSvgIcon(CUSTOM_SVG)).toBe(true);
-    });
-
-    it('should return true for a data: URL that is not an SVG, which atomic-icon displays as a string', () => {
-      expect(isInlineSvgIcon('data:image/png;base64,iVBORw0KGgo=')).toBe(true);
-    });
+    it.each([CUSTOM_SVG, `  ${CUSTOM_SVG}`, `<?xml version="1.0" encoding="UTF-8"?>${CUSTOM_SVG}`])(
+      'should return true for the markup %s',
+      (value) => {
+        expect(isInlineSvgIcon(value)).toBe(true);
+      }
+    );
   });
 
   describe('#warnOnInlineSvgIcon', () => {
@@ -104,6 +109,7 @@ describe('icon-slot-utils', () => {
       ['the built-in default', DEFAULT_SVG],
       ['a URL', 'https://example.com/icon.svg'],
       ['an assets:// value', 'assets://star'],
+      ['a value that is not markup', 'star'],
       ['no value', undefined],
     ])('should not log a warning for %s', (_, value) => {
       const logger = buildLogger();
