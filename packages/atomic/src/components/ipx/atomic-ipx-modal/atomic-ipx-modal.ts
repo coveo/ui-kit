@@ -48,11 +48,6 @@ export class AtomicIpxModal extends LitElement {
     css`
       @reference '../../../utils/tailwind.global.tw.css';
 
-      atomic-focus-trap {
-        @apply contents;
-        height: inherit;
-      }
-
       :host {
         width: var(--atomic-ipx-width, 31.25rem);
         height: var(--atomic-ipx-height, 43.75rem);
