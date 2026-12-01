@@ -187,12 +187,13 @@ test.describe('URL deep-linking', () => {
     await expect(page).toHaveURL(/[?&]f-/);
   });
 
-  test('drops a query string that fails to decode or validate', async ({page}) => {
+  test('renders without a query string that fails to decode or validate', async ({page}) => {
     for (const query of ['?page=-1', '?sortCriteria=%25']) {
       const response = await page.goto(`/search${query}`);
       expect(response?.status()).toBe(200);
-      await expect(page).toHaveURL(/\/search$/);
       await expect(page.locator('.ProductCard').first()).toBeVisible();
+      // After hydration, the parameter manager drops the parameters it did not apply.
+      await expect(page).toHaveURL(/\/search$/);
     }
   });
 });

@@ -12,8 +12,12 @@
  *
  * See client.ts for client-side hydration details.
  */
-import {buildParameterSerializer, type SSRContextOptions} from '@coveo/headless/ssr-commerce-next';
-import express, {type Request, type Response} from 'express';
+import {
+  buildParameterSerializer,
+  type CommerceSearchParameters,
+  type SSRContextOptions,
+} from '@coveo/headless/ssr-commerce-next';
+import express, {type Request} from 'express';
 import {renderApp} from './common/renderApp.js';
 import {renderHtml} from './common/renderHtml.js';
 import {parseCartItems} from './lib/cart.js';
@@ -33,10 +37,17 @@ const DEFAULT_CONTEXT: SSRContextOptions = {
   currency: 'USD',
 };
 
-const deserializeParameters = (req: Request) => {
+// A hand-edited or truncated query string can fail to decode, or to pass the
+// validation of `fetchStaticState()` (for example `?page=-1`). The routes then
+// render the page without search parameters, and the parameter manager cleans
+// up the URL after hydration.
+const deserializeParameters = (req: Request): CommerceSearchParameters => {
   const {deserialize} = buildParameterSerializer();
-  const url = new URL(req.url, `http://${req.headers.host ?? 'localhost'}`);
-  return deserialize(url.searchParams);
+  try {
+    return deserialize(new URL(req.url, `http://${req.headers.host ?? 'localhost'}`).searchParams);
+  } catch {
+    return {};
+  }
 };
 
 // Restores the cart from the external cart system (a cookie in this sample; see
@@ -48,35 +59,28 @@ const deserializeParameters = (req: Request) => {
 // data as untrusted end-to-end and sanitize/encode it at every sink.
 const getCartItems = (req: Request) => parseCartItems(req.headers.cookie);
 
-// A hand-edited or truncated query string can fail to decode or to pass the
-// validation of `fetchStaticState()` (for example `?page=-1`). When the request
-// has one, it is sent back to the same page without it; otherwise the failure is
-// a server error.
-const handleFetchError = (req: Request, res: Response, error: unknown) => {
-  console.error(`Error fetching the static state of ${req.originalUrl}:`, error);
-  if (req.url.includes('?')) {
-    res.redirect(req.path);
-    return;
-  }
-  res.status(500).send('Internal Server Error');
-};
-
 app.get('/', (_req, res) => {
   res.redirect('/search');
 });
 
 app.get('/search', async (req, res) => {
-  try {
-    const staticState = await searchEngineDefinition.fetchStaticState({
+  const fetchStaticState = (searchParams: CommerceSearchParameters) =>
+    searchEngineDefinition.fetchStaticState({
       navigatorContext: getNavigatorContext(req),
       context: {...DEFAULT_CONTEXT, view: {url: 'https://sports.barca.group/search'}},
       cart: {items: getCartItems(req)},
-      searchParams: deserializeParameters(req),
+      searchParams,
     });
+
+  try {
+    const staticState = await fetchStaticState(deserializeParameters(req)).catch(() =>
+      fetchStaticState({})
+    );
 
     res.send(renderHtml(renderApp(staticState, '/search'), staticState));
   } catch (error) {
-    handleFetchError(req, res, error);
+    console.error('Error fetching search static state:', error);
+    res.status(500).send('Internal Server Error');
   }
 });
 
@@ -87,20 +91,26 @@ app.get('/listing/:listingId', async (req, res) => {
     return;
   }
 
-  try {
-    const staticState = await listingEngineDefinition.fetchStaticState({
+  const fetchStaticState = (searchParams: CommerceSearchParameters) =>
+    listingEngineDefinition.fetchStaticState({
       navigatorContext: getNavigatorContext(req),
       context: {
         ...DEFAULT_CONTEXT,
         view: {url: `https://sports.barca.group/browse/promotions/${listingId}`},
       },
       cart: {items: getCartItems(req)},
-      searchParams: deserializeParameters(req),
+      searchParams,
     });
+
+  try {
+    const staticState = await fetchStaticState(deserializeParameters(req)).catch(() =>
+      fetchStaticState({})
+    );
 
     res.send(renderHtml(renderApp(staticState, `/listing/${listingId}`), staticState));
   } catch (error) {
-    handleFetchError(req, res, error);
+    console.error('Error fetching listing static state:', error);
+    res.status(500).send('Internal Server Error');
   }
 });
 
