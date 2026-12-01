@@ -139,6 +139,8 @@ These components hide themselves when they have nothing to show: a facet with no
 - `atomic-refine-modal`
 - every facet that hides itself when it has no values
 
+When a query returns no results at all, the search layout still hides the whole facet column, error boxes included.
+
 A misconfigured component that used to be invisible in v3 can therefore show an error box on your page in v4.
 
 **Atomic Version 3**
@@ -151,7 +153,7 @@ A misconfigured component that used to be invisible in v3 can therefore show an 
 **Atomic Version 4**
 
 ```html
-<!-- The invalid facet shows the error box on every query, so remove heading-level or set a valid value. -->
+<!-- The invalid facet shows the error box on every query that returns results, so remove heading-level or set a valid value. -->
 <atomic-facet field="author"></atomic-facet>
 ```
 
