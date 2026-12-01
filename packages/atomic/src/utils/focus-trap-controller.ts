@@ -35,7 +35,7 @@ export interface FocusTrapOptions {
   /**
    * Returns whether the host wants the trap to be active. It is read on every focus change, so a host that sets
    * `active` only on its next update can still stop or start redirecting the focus right away. When omitted, the
-   * trap uses `active`.
+   * trap uses `active`. Only for `atomic-focus-trap`; remove it with the element in v4 (KIT-6750).
    */
   isActive?: () => boolean;
 }
@@ -82,7 +82,8 @@ export class FocusTrapController implements ReactiveController {
 
   /**
    * Sets `active` without running the activation or deactivation sequence, for a host that is already active on its
-   * first update and only redirects the focus until `active` changes.
+   * first update and only redirects the focus until `active` changes. Only for `atomic-focus-trap`; remove it with the
+   * element in v4 (KIT-6750).
    */
   public syncActive(value: boolean) {
     this.isActive = value;
@@ -98,7 +99,8 @@ export class FocusTrapController implements ReactiveController {
   }
 
   /**
-   * Runs the activation sequence without changing `active`. Prefer setting `active`.
+   * Runs the activation sequence without changing `active`. Prefer setting `active`. Only for `atomic-focus-trap`;
+   * remove it with the element in v4 (KIT-6750).
    *
    * @param isInitialLoad - Whether to skip moving the focus into the root.
    */
@@ -119,7 +121,8 @@ export class FocusTrapController implements ReactiveController {
   }
 
   /**
-   * Runs the deactivation sequence without changing `active`. Prefer setting `active`.
+   * Runs the deactivation sequence without changing `active`. Prefer setting `active`. Only for `atomic-focus-trap`;
+   * remove it with the element in v4 (KIT-6750).
    *
    * @param isInitialLoad - Whether to skip focusing the source.
    */
