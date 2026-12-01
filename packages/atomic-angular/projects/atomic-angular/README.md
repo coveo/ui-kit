@@ -2,6 +2,14 @@
 
 This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.1.0.
 
+## Bundlers
+
+We recommend building Atomic Angular apps with [Nx's Angular Rspack builder](https://www.npmjs.com/package/@nx/angular-rspack) (`@nx/angular-rspack`), with Atomic Angular 3.11.36 or later. Angular CLI's default builder (`@angular/build:application`) uses esbuild, which bundles Atomic components that your templates don't use: about 0.7 MB more JavaScript on a small page.
+
+Starting with Atomic v4, an app built with Angular CLI's default builder that imports a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, bundles and registers every Atomic component. If you keep that builder, import only types from `@coveo/atomic`.
+
+Don't switch to Angular's webpack-based `browser` builder (`@angular-devkit/build-angular:browser`) instead: Angular CLI deprecates it.
+
 ## Code scaffolding
 
 Run `ng generate component component-name --project atomic-angular` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module --project atomic-angular`.

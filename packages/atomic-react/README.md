@@ -14,9 +14,13 @@ The integration of React-based projects (using JSX) with Web based components ca
 
 The library is also available in the Coveo CDN as an `IIFE` (Immediately Invoked Function Expression). This is an approach that we recommend only for quick prototyping and testing, and that can be used with very minimal front-end tooling and build tools.
 
-We recommend against using the `IIFE` approach in production. The browser has to download the entire library code, regardless of which components are actually used. We rather recommend using a bundler in this situation (for example Webpack).
+We recommend against using the `IIFE` approach in production. The browser has to download the entire library code, regardless of which components are actually used. We rather recommend using a bundler in this situation (see [Bundlers](#bundlers)).
 
 You can read more about this approach [below](#usage-with-cdn-scripts--iife-).
+
+## Bundlers
+
+We recommend building Atomic React apps with [Vite](https://vite.dev/) or [Rsbuild](https://rsbuild.rs/). We no longer recommend [esbuild](https://esbuild.github.io/) or tools built on it: they bundle Atomic components that your app doesn't use, about 0.7 MB more JavaScript on a small page.
 
 ## Usage
 

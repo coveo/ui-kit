@@ -19,6 +19,18 @@ The `@coveo/atomic` package exposes the following entry points:
 - `@coveo/atomic/assets`: exports the SVG icons used by Coveo Atomic.
 - `@coveo/atomic/lang`: exports the localization files used by Coveo Atomic.
 
+## Bundlers
+
+When you install Atomic from npm, your bundler decides which components end up in your app. We no longer recommend [esbuild](https://esbuild.github.io/), or tools built on it such as Angular CLI's default builder (`@angular/build:application`). When esbuild splits code into several files, it keeps every file that a dynamic `import()` names, even when the code holding that `import()` never runs ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)), so it can bundle Atomic components that your app doesn't use.
+
+| Your app                 | Recommended bundler                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Atomic without a wrapper | [Vite](https://vite.dev/) or [Rsbuild](https://rsbuild.rs/)                                                                         |
+| Atomic React             | Vite or Rsbuild                                                                                                                     |
+| Atomic Angular           | [Nx's Angular Rspack builder](https://www.npmjs.com/package/@nx/angular-rspack) (`@nx/angular-rspack`), with Atomic 3.67.0 or later |
+
+Starting with Atomic v4, `@coveo/atomic` also exports `defineCustomElements`. An app built with esbuild that imports a value from `@coveo/atomic`, such as `initializeBindings`, then bundles and registers every Atomic component. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+
 ## Getting Started
 
 Once you have cloned the repo, follow the instructions in the top-level [README.md](../../README.md) to install dependencies and link packages.
