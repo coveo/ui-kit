@@ -65,21 +65,24 @@ describe('commerce facet-order slice', () => {
       expect(state).toEqual(facetIds);
     });
 
-    it('excludes facets with an unsupported type from the facet order', () => {
-      const response = responseBuilder();
-      response.response.facets = [
-        buildMockCommerceRegularFacetResponse({facetId: 'facetA'}),
-        {
-          ...buildMockCommerceRegularFacetResponse({facetId: 'locationFacet'}),
-          type: 'location',
-        } as unknown as AnyFacetResponse,
-      ];
+    it.each(['location', 'dateRange'])(
+      'excludes facets with the unsupported "%s" type from the facet order',
+      (type) => {
+        const response = responseBuilder();
+        response.response.facets = [
+          buildMockCommerceRegularFacetResponse({facetId: 'facetA'}),
+          {
+            ...buildMockCommerceRegularFacetResponse({facetId: 'unsupportedFacet'}),
+            type,
+          } as unknown as AnyFacetResponse,
+        ];
 
-      // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- <>
-      dispatchMock(action(response as any, ''));
+        // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- <>
+        dispatchMock(action(response as any, ''));
 
-      expect(state).toEqual(['facetA']);
-    });
+        expect(state).toEqual(['facetA']);
+      }
+    );
   });
 
   describe.each([
