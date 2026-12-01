@@ -2255,7 +2255,23 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
-  samples/headless/rga-native: {}
+  samples/headless/rga-native:
+    devDependencies:
+      '@coveo/headless':
+        specifier: workspace:*
+        version: link:../../../packages/headless
+      '@coveo/platform-mock-api':
+        specifier: workspace:*
+        version: link:../../../packages/platform-mock-api
+      '@msw/playwright':
+        specifier: 'catalog:'
+        version: 0.6.7(msw@2.15.0(@types/node@24.19.2)(typescript@6.0.3))
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.1
+      msw:
+        specifier: 'catalog:'
+        version: 2.15.0(@types/node@24.19.2)(typescript@6.0.3)
 
   samples/headless/rga-react:
     dependencies:

@@ -147,6 +147,11 @@ export default {
       // wired into the UI, so Knip should not flag them as unused files.
       ignore: ['src/components/show-more/**', 'src/components/products-per-page/**'],
     },
+    'samples/headless/rga-native': {
+      // The e2e test serves Headless's CDN bundle from packages/headless/cdn by path, so
+      // nothing imports the package. It stays a devDependency so Turbo builds it first.
+      ignoreDependencies: ['@coveo/headless'],
+    },
     'samples/headless-ssr/commerce-express': {
       entry: ['src/server.ts'],
     },
