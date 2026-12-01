@@ -1,7 +1,6 @@
-import {createRelay} from '@coveo/relay';
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {buildMockRaw} from '../../test/mock-raw.js';
@@ -11,25 +10,16 @@ import {buildMockSearchState} from '../../test/mock-search-state.js';
 import {clearMicrotaskQueue} from '../../test/unit-test-utils.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
 import {logDocumentOpen} from './result-insight-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
 const mockLogDocumentOpen = vi.fn();
 const emit = vi.fn();
-
-vi.mock('@coveo/relay');
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics');
 vi.mocked(CoveoInsightClient).mockImplementation(function () {
   this.disable = () => {};
   this.logDocumentOpen = mockLogDocumentOpen;
-});
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
 });
 
 const exampleSubject = 'example subject';
@@ -126,11 +116,7 @@ describe('result insight analytics actions', () => {
 
     describe('logDocumentOpen', () => {
       it('should call coveo.analytics.logDocumentOpen properly', async () => {
-        await logDocumentOpen(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logDocumentOpen(testResult)()(engine.dispatch, () => engine.state, extra);
 
         expect(mockLogDocumentOpen).toHaveBeenCalledTimes(1);
         expect(mockLogDocumentOpen.mock.calls[0][0]).toStrictEqual(expectedDocumentInfo);
@@ -159,11 +145,7 @@ describe('result insight analytics actions', () => {
 
     describe('logDocumentOpen', () => {
       it('should call relay.emit properly', async () => {
-        await logDocumentOpen(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logDocumentOpen(testResult)()(engine.dispatch, () => engine.state, extra);
         await clearMicrotaskQueue();
 
         expect(emit).toHaveBeenCalledTimes(1);

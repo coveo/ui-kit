@@ -1,7 +1,6 @@
-import {createRelay} from '@coveo/relay';
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {buildMockRaw} from '../../test/mock-raw.js';
@@ -11,26 +10,18 @@ import {buildMockSearchState} from '../../test/mock-search-state.js';
 import {clearMicrotaskQueue} from '../../test/unit-test-utils.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
 import {logDocumentQuickview} from './result-preview-insight-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
-vi.mock('@coveo/relay');
 vi.mock('coveo.analytics');
 
 const mockLogDocumentQuickview = vi.fn();
 const emit = vi.fn();
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics');
 vi.mocked(CoveoInsightClient).mockImplementation(function () {
   this.disable = () => {};
   this.logDocumentQuickview = mockLogDocumentQuickview;
-});
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
 });
 
 const exampleSubject = 'example subject';
@@ -116,11 +107,7 @@ describe('#logDocumentQuickview', () => {
     });
 
     it('should call coveo.analytics.logDocumentQuickview properly', async () => {
-      await logDocumentQuickview(testResult)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logDocumentQuickview(testResult)()(engine.dispatch, () => engine.state, extra);
       await clearMicrotaskQueue();
 
       expect(mockLogDocumentQuickview).toHaveBeenCalledTimes(1);
@@ -147,11 +134,7 @@ describe('#logDocumentQuickview', () => {
     });
 
     it('should call relay.emit properly', async () => {
-      await logDocumentQuickview(testResult)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logDocumentQuickview(testResult)()(engine.dispatch, () => engine.state, extra);
       await clearMicrotaskQueue();
 
       expect(emit).toHaveBeenCalledTimes(1);

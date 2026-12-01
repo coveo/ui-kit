@@ -1,6 +1,5 @@
-import {createRelay} from '@coveo/relay';
 import {CoveoInsightClient} from 'coveo.analytics';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine, type MockedInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {buildMockSearchResponse} from '../../test/mock-search-response.js';
@@ -23,6 +22,7 @@ import {
   logRetryGeneratedAnswer,
 } from './generated-answer-insight-analytics-actions.js';
 import {getGeneratedAnswerInitialState} from './generated-answer-state.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
 const mockLogGeneratedAnswerFeedbackSubmit = vi.fn();
 const mockLogRetryGeneratedAnswer = vi.fn();
@@ -38,17 +38,7 @@ const mockLogGeneratedAnswerExpand = vi.fn();
 const mockLogGeneratedAnswerCollapse = vi.fn();
 const mockLogGeneratedAnswerFeedbackSubmitV2 = vi.fn();
 const emit = vi.fn();
-
-vi.mock('@coveo/relay');
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
-});
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics');
 vi.mocked(CoveoInsightClient).mockImplementation(function () {
@@ -166,11 +156,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logRetryGeneratedAnswer with the right payload', async () => {
-      await logRetryGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logRetryGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogRetryGeneratedAnswer;
 
@@ -182,7 +168,7 @@ describe('generated answer insight analytics actions', () => {
       await logOpenGeneratedAnswerSource(exampleCitationId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogGeneratedAnswerCitationClick;
@@ -206,7 +192,7 @@ describe('generated answer insight analytics actions', () => {
       await logHoverCitation(exampleCitationId, exampleHoverTime)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogHoverCitation;
@@ -222,11 +208,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logLikeGeneratedAnswer with the right payload', async () => {
-      await logLikeGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logLikeGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogLikeGeneratedAnswer;
       const expectedMetadata = {
@@ -238,11 +220,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logDislikeGeneratedAnswer with the right payload', async () => {
-      await logDislikeGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logDislikeGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogDislikeGeneratedAnswer;
       const expectedMetadata = {
@@ -257,7 +235,7 @@ describe('generated answer insight analytics actions', () => {
       await logGeneratedAnswerFeedback(exampleFeedback)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogGeneratedAnswerFeedbackSubmitV2;
@@ -276,7 +254,7 @@ describe('generated answer insight analytics actions', () => {
           answerGenerated,
           undefined,
           answerGenerated ? true : undefined
-        )()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+        )()(engine.dispatch, () => engine.state, extra);
 
         const mockToUse = mockLogGeneratedAnswerStreamEnd;
         const expectedMetadata = {
@@ -294,7 +272,7 @@ describe('generated answer insight analytics actions', () => {
       await logGeneratedAnswerStreamEnd(true, undefined, false)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       const mockToUse = mockLogGeneratedAnswerStreamEnd;
@@ -309,11 +287,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerShowAnswers with the right payload', async () => {
-      await logGeneratedAnswerShowAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerShowAnswers()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogGeneratedAnswerShowAnswers;
       const expectedMetadata = {
@@ -325,11 +299,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerHideAnswers with the right payload', async () => {
-      await logGeneratedAnswerHideAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerHideAnswers()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogGeneratedAnswerHideAnswers;
       const expectedMetadata = {
@@ -341,11 +311,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerExpand with the right payload', async () => {
-      await logGeneratedAnswerExpand()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerExpand()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogGeneratedAnswerExpand;
 
@@ -359,11 +325,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerCollapse with the right payload', async () => {
-      await logGeneratedAnswerCollapse()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerCollapse()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogGeneratedAnswerCollapse;
 
@@ -377,11 +339,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logCopyGeneratedAnswer with the right payload', async () => {
-      await logCopyGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logCopyGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       const mockToUse = mockLogCopyGeneratedAnswer;
       const expectedMetadata = {
@@ -415,7 +373,7 @@ describe('generated answer insight analytics actions', () => {
       await logOpenGeneratedAnswerSource(exampleCitationId)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -427,7 +385,7 @@ describe('generated answer insight analytics actions', () => {
       await logHoverCitation(exampleCitationId, exampleHoverTime)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -435,22 +393,14 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logLikeGeneratedAnswer with the right payload', async () => {
-      await logLikeGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logLikeGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logDislikeGeneratedAnswer with the right payload', async () => {
-      await logDislikeGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logDislikeGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -460,7 +410,7 @@ describe('generated answer insight analytics actions', () => {
       await logGeneratedAnswerFeedback(exampleFeedback)()(
         engine.dispatch,
         () => engine.state,
-        {} as ThunkExtraArguments
+        extra
       );
 
       expect(emit).toHaveBeenCalledTimes(1);
@@ -468,55 +418,35 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerShowAnswers with the right payload', async () => {
-      await logGeneratedAnswerShowAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerShowAnswers()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logGeneratedAnswerHideAnswers with the right payload', async () => {
-      await logGeneratedAnswerHideAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerHideAnswers()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logGeneratedAnswerExpand with the right payload', async () => {
-      await logGeneratedAnswerExpand()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerExpand()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logGeneratedAnswerCollapse with the right payload', async () => {
-      await logGeneratedAnswerCollapse()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerCollapse()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
 
     it('should log #logCopyGeneratedAnswer with the right payload', async () => {
-      await logCopyGeneratedAnswer()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logCopyGeneratedAnswer()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
@@ -527,7 +457,7 @@ describe('generated answer insight analytics actions', () => {
         await logGeneratedAnswerStreamEnd(answerGenerated)()(
           engine.dispatch,
           () => engine.state,
-          {} as ThunkExtraArguments
+          extra
         );
 
         expect(emit).toHaveBeenCalledTimes(1);
@@ -536,11 +466,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logGeneratedAnswerResponseLinked with the response id and answer id', async () => {
-      await logGeneratedAnswerResponseLinked()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+      await logGeneratedAnswerResponseLinked()()(engine.dispatch, () => engine.state, extra);
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();

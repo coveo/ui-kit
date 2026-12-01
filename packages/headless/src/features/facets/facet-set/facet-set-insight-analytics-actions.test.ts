@@ -1,6 +1,6 @@
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../../app/store.js';
 import {buildMockInsightEngine} from '../../../test/mock-engine-v2.js';
 import {buildMockFacetRequest} from '../../../test/mock-facet-request.js';
 import {buildMockFacetSlice} from '../../../test/mock-facet-slice.js';
@@ -15,6 +15,9 @@ import {
   logFacetShowMore,
   logFacetUpdateSort,
 } from './facet-set-insight-analytics-actions.js';
+import {buildMockRelay} from '../../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockLogBreadcrumbFacet = vi.fn();
 const mockLogFacetSelect = vi.fn();
@@ -93,7 +96,7 @@ describe('facet set insight analytics actions', () => {
     await logFacetBreadcrumb({
       facetId: exampleFacetId,
       facetValue: exampleValue,
-    })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    })()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       ...baseExpectedPayload,
@@ -108,7 +111,7 @@ describe('facet set insight analytics actions', () => {
     await logFacetSelect({
       facetId: exampleFacetId,
       facetValue: exampleValue,
-    })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    })()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       ...baseExpectedPayload,
@@ -123,7 +126,7 @@ describe('facet set insight analytics actions', () => {
     await logFacetDeselect({
       facetId: exampleFacetId,
       facetValue: exampleValue,
-    })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    })()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       ...baseExpectedPayload,
@@ -138,7 +141,7 @@ describe('facet set insight analytics actions', () => {
     await logFacetUpdateSort({
       facetId: exampleFacetId,
       sortCriterion: exampleSortCriterion,
-    })()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    })()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       ...baseExpectedPayload,
@@ -150,11 +153,7 @@ describe('facet set insight analytics actions', () => {
   });
 
   it('should log #logFacetClearAll with the right payload', async () => {
-    await logFacetClearAll(exampleFacetId)()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logFacetClearAll(exampleFacetId)()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = baseExpectedPayload;
 
@@ -163,11 +162,7 @@ describe('facet set insight analytics actions', () => {
   });
 
   it('should log #logFacetShowMore with the right payload', async () => {
-    await logFacetShowMore(exampleFacetId)()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logFacetShowMore(exampleFacetId)()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = baseExpectedPayload;
 
@@ -176,11 +171,7 @@ describe('facet set insight analytics actions', () => {
   });
 
   it('should log #logFacetShowLess with the right payload', async () => {
-    await logFacetShowLess(exampleFacetId)()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logFacetShowLess(exampleFacetId)()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = baseExpectedPayload;
 

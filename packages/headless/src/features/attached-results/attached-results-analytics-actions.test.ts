@@ -1,7 +1,6 @@
-import {createRelay} from '@coveo/relay';
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
 import {buildMockRaw} from '../../test/mock-raw.js';
@@ -17,13 +16,13 @@ import {
   logCitationDocumentAttach,
   logCitationDocumentDetach,
 } from './attached-results-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 
 const mockLogCaseAttach = vi.fn();
 const mockLogCaseDetach = vi.fn();
 const mockLogGeneratedAnswerCitationDocumentAttach = vi.fn();
 const emit = vi.fn();
-
-vi.mock('@coveo/relay');
+const extra = {relay: buildMockRelay({emit})} as unknown as CoreExtraArguments;
 
 vi.mock('coveo.analytics');
 vi.mocked(CoveoInsightClient).mockImplementation(function () {
@@ -31,15 +30,6 @@ vi.mocked(CoveoInsightClient).mockImplementation(function () {
   this.logCaseAttach = mockLogCaseAttach;
   this.logCaseDetach = mockLogCaseDetach;
   this.logGeneratedAnswerCitationDocumentAttach = mockLogGeneratedAnswerCitationDocumentAttach;
-});
-
-vi.mocked(createRelay).mockReturnValue({
-  emit,
-  getMeta: vi.fn(),
-  on: vi.fn(),
-  off: vi.fn(),
-  updateConfig: vi.fn(),
-  version: 'foo',
 });
 
 const exampleSubject = 'example subject';
@@ -178,11 +168,7 @@ describe('attached results analytics actions', () => {
 
     describe('#logCaseAttach', () => {
       it('should call coveo.analytics.logCaseAttach properly', async () => {
-        await logCaseAttach(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCaseAttach(testResult)()(engine.dispatch, () => engine.state, extra);
 
         expect(mockLogCaseAttach).toHaveBeenCalledTimes(1);
         expect(mockLogCaseAttach.mock.calls[0][0]).toStrictEqual(expectedDocumentInfo);
@@ -193,11 +179,7 @@ describe('attached results analytics actions', () => {
 
     describe('#logCaseDetach', () => {
       it('should call coveo.analytics.logCaseDetach properly', async () => {
-        await logCaseDetach(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCaseDetach(testResult)()(engine.dispatch, () => engine.state, extra);
 
         expect(mockLogCaseDetach).toHaveBeenCalledTimes(1);
         expect(mockLogCaseDetach.mock.calls[0][0]).toStrictEqual(testResult.raw.urihash);
@@ -207,11 +189,7 @@ describe('attached results analytics actions', () => {
 
     describe('#logCitationDocumentAttach', () => {
       it('should call coveo.analytics.logGeneratedAnswerCitationDocumentAttach with the expected payload', async () => {
-        await logCitationDocumentAttach(testCitation)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCitationDocumentAttach(testCitation)()(engine.dispatch, () => engine.state, extra);
 
         expect(mockLogGeneratedAnswerCitationDocumentAttach).toHaveBeenCalledTimes(1);
         expect(mockLogGeneratedAnswerCitationDocumentAttach.mock.calls[0][0]).toStrictEqual(
@@ -228,11 +206,7 @@ describe('attached results analytics actions', () => {
 
     describe('#logCitationDocumentDetach', () => {
       it('should call coveo.analytics.logCaseDetach properly', async () => {
-        await logCitationDocumentDetach(testCitation)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCitationDocumentDetach(testCitation)()(engine.dispatch, () => engine.state, extra);
 
         expect(mockLogCaseDetach).toHaveBeenCalledTimes(1);
         expect(mockLogCaseDetach.mock.calls[0][0]).toStrictEqual(testCitation.fields.urihash);
@@ -262,11 +236,7 @@ describe('attached results analytics actions', () => {
 
     describe('#logCaseAttach', () => {
       it('should call relay.emit properly', async () => {
-        await logCaseAttach(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCaseAttach(testResult)()(engine.dispatch, () => engine.state, extra);
         await clearMicrotaskQueue();
 
         expect(emit).toHaveBeenCalledTimes(1);
@@ -276,11 +246,7 @@ describe('attached results analytics actions', () => {
 
     describe('#logCaseDetach', () => {
       it('should call relay.emit properly', async () => {
-        await logCaseDetach(testResult)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCaseDetach(testResult)()(engine.dispatch, () => engine.state, extra);
 
         await clearMicrotaskQueue();
 
@@ -291,11 +257,7 @@ describe('attached results analytics actions', () => {
 
     describe('#logCitationDocumentDetach', () => {
       it('should call relay.emit properly', async () => {
-        await logCitationDocumentDetach(testCitation)()(
-          engine.dispatch,
-          () => engine.state,
-          {} as ThunkExtraArguments
-        );
+        await logCitationDocumentDetach(testCitation)()(engine.dispatch, () => engine.state, extra);
         await clearMicrotaskQueue();
 
         expect(emit).toHaveBeenCalledTimes(1);

@@ -1,6 +1,6 @@
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import type {InsightAppState} from '../../state/insight-app-state.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
@@ -14,6 +14,9 @@ import {
   logInsightInterfaceLoad,
   logQueryError,
 } from './insight-search-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockCoveoInsightClient = vi.mocked(CoveoInsightClient);
 
@@ -78,7 +81,7 @@ describe('insight search analytics actions', () => {
     await logContextChanged(exampleCaseId, exampleCaseNumber)()(
       engine.dispatch,
       () => engine.state,
-      {} as ThunkExtraArguments
+      extra
     );
 
     const expectedPayload = {
@@ -95,7 +98,7 @@ describe('insight search analytics actions', () => {
   });
 
   it('should log #logFetchMoreResults with the right payload', async () => {
-    await logFetchMoreResults()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    await logFetchMoreResults()()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       caseContext: {
@@ -122,11 +125,7 @@ describe('insight search analytics actions', () => {
       message: exampleErrorMessage,
       statusCode: 400,
     };
-    await logQueryError(exampleError)()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logQueryError(exampleError)()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       caseContext: {
@@ -148,11 +147,7 @@ describe('insight search analytics actions', () => {
   });
 
   it('should log #logInterfaceLoad with the right payload', async () => {
-    await logInsightInterfaceLoad()()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logInsightInterfaceLoad()()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       caseContext: {
@@ -172,11 +167,7 @@ describe('insight search analytics actions', () => {
     state.configuration.analytics.analyticsMode = 'legacy';
     engine = buildMockInsightEngine(state);
 
-    await logInsightInterfaceChange()()(
-      engine.dispatch,
-      () => engine.state,
-      {} as ThunkExtraArguments
-    );
+    await logInsightInterfaceChange()()(engine.dispatch, () => engine.state, extra);
 
     const expectedPayload = {
       caseContext: {

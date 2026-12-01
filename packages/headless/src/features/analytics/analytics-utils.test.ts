@@ -1,11 +1,11 @@
-import {createRelay} from '@coveo/relay';
-import type {MockInstance} from 'vitest';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {Relay} from '@coveo/relay';
+import type {CoreExtraArguments} from '../../app/store.js';
 import {buildMockAnalyticsState} from '../../test/mock-analytics-state.js';
 import {buildMockSearchEngine, type MockedSearchEngine} from '../../test/mock-engine-v2.js';
 import {createMockRecommendationState} from '../../test/mock-recommendation-state.js';
 import {buildMockResult} from '../../test/mock-result.js';
 import {buildMockResultWithFolding} from '../../test/mock-result-with-folding.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
 import {createMockState} from '../../test/mock-state.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
 import {getRecommendationInitialState} from '../recommendation/recommendation-state.js';
@@ -15,8 +15,6 @@ import {
   partialDocumentInformation,
   partialRecommendationInformation,
 } from './analytics-utils.js';
-
-vi.mock('@coveo/relay');
 
 /* cSpell:ignore CAJS */
 
@@ -185,9 +183,9 @@ describe('analytics-utils', () => {
   describe('#makeAnalytics', () => {
     let engine: MockedSearchEngine;
     let analyticsMode: 'legacy' | 'next';
-    let relayEmitSpy: MockInstance;
+    let relay: Relay;
+    let extra: CoreExtraArguments;
     const fakeCAJSLog = vi.fn();
-    const createRelayMocked = vi.mocked(createRelay);
     const baseMakeAnalyticParams = {
       prefix: 'analytics/noop',
       __legacy__getBuilder: () =>
@@ -200,21 +198,10 @@ describe('analytics-utils', () => {
       analyticsPayloadBuilder: () => ({'🥔': '🍅'}),
       analyticsType: '🥖',
     };
-    function buildMockRelay() {
-      relayEmitSpy = vi.fn();
-      createRelayMocked.mockReturnValue({
-        emit: relayEmitSpy as unknown as ReturnType<typeof createRelay>['emit'],
-        on: vi.fn(),
-        off: vi.fn(),
-        getMeta: vi.fn(),
-        updateConfig: vi.fn(),
-        version: 'test',
-      });
-    }
-
     beforeEach(() => {
       vi.resetAllMocks();
-      buildMockRelay();
+      relay = buildMockRelay();
+      extra = {relay} as unknown as CoreExtraArguments;
       engine = buildMockSearchEngine(
         createMockState({
           configuration: {
@@ -237,10 +224,10 @@ describe('analytics-utils', () => {
             ...additionalMakeAnalyticParamsForRelay,
           });
 
-          await action()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+          await action()(engine.dispatch, () => engine.state, extra);
 
           expect(fakeCAJSLog).not.toHaveBeenCalled();
-          expect(relayEmitSpy).toHaveBeenCalled();
+          expect(relay.emit).toHaveBeenCalled();
         });
       });
 
@@ -257,7 +244,7 @@ describe('analytics-utils', () => {
             await engine.dispatch(action);
 
             expect(fakeCAJSLog).not.toHaveBeenCalled();
-            expect(relayEmitSpy).not.toHaveBeenCalled();
+            expect(relay.emit).not.toHaveBeenCalled();
           });
         }
       );
@@ -274,10 +261,10 @@ describe('analytics-utils', () => {
           ...additionalMakeAnalyticParamsForRelay,
         });
 
-        await action()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+        await action()(engine.dispatch, () => engine.state, extra);
 
         expect(fakeCAJSLog).toHaveBeenCalled();
-        expect(relayEmitSpy).not.toHaveBeenCalled();
+        expect(relay.emit).not.toHaveBeenCalled();
       });
     });
   });
@@ -388,7 +375,9 @@ describe('analytics-utils', () => {
 
         // Should not throw during execution, even if analytics fails
         await expect(
-          prepared.action()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments)
+          prepared.action()(engine.dispatch, () => engine.state, {
+            relay: buildMockRelay(),
+          } as unknown as CoreExtraArguments)
         ).resolves.not.toThrow();
       });
     });

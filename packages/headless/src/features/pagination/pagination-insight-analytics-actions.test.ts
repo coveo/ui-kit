@@ -1,6 +1,6 @@
 import {CoveoInsightClient} from 'coveo.analytics';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
-import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
+import type {CoreExtraArguments} from '../../app/store.js';
 import type {InsightAppState} from '../../state/insight-app-state.js';
 import {buildMockInsightEngine} from '../../test/mock-engine-v2.js';
 import {buildMockInsightState} from '../../test/mock-insight-state.js';
@@ -11,6 +11,9 @@ import {
   logPageNumber,
   logPagePrevious,
 } from './pagination-insight-analytics-actions.js';
+import {buildMockRelay} from '../../test/mock-relay.js';
+
+const extra = {relay: buildMockRelay()} as unknown as CoreExtraArguments;
 
 const mockLogPagerNumber = vi.fn();
 const mockLogPagerNext = vi.fn();
@@ -71,21 +74,21 @@ describe('pagination insight analytics actions', () => {
   });
 
   it('should log #logPagerNumber with the right payload', async () => {
-    await logPageNumber()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    await logPageNumber()()(engine.dispatch, () => engine.state, extra);
 
     expect(mockLogPagerNumber).toHaveBeenCalledTimes(1);
     expect(mockLogPagerNumber.mock.calls[0][0]).toStrictEqual(expectedPayload);
   });
 
   it('should log #logPagerNext with the right payload', async () => {
-    await logPageNext()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    await logPageNext()()(engine.dispatch, () => engine.state, extra);
 
     expect(mockLogPagerNext).toHaveBeenCalledTimes(1);
     expect(mockLogPagerNext.mock.calls[0][0]).toStrictEqual(expectedPayload);
   });
 
   it('should log #logPagerPrevious with the right payload', async () => {
-    await logPagePrevious()()(engine.dispatch, () => engine.state, {} as ThunkExtraArguments);
+    await logPagePrevious()()(engine.dispatch, () => engine.state, extra);
 
     expect(mockLogPagerPrevious).toHaveBeenCalledTimes(1);
     expect(mockLogPagerPrevious.mock.calls[0][0]).toStrictEqual(expectedPayload);

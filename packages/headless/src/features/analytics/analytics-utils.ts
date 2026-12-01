@@ -25,7 +25,6 @@ import type {
   PartialDocumentInformation,
 } from 'coveo.analytics/dist/definitions/searchPage/searchPageEvents.js';
 import type {Logger} from 'pino';
-import {getRelayInstanceFromState} from '../../api/analytics/analytics-relay-client.js';
 import {
   CaseAssistAnalyticsProvider,
   configureCaseAssistAnalytics,
@@ -46,6 +45,7 @@ import type {GeneratedAnswerCitation} from '../../api/generated-answer/generated
 import type {PreprocessRequest} from '../../api/preprocess-request.js';
 import type {Raw} from '../../api/search/search/raw.js';
 import type {Result} from '../../api/search/search/result.js';
+import type {AdditionalCoreExtraArguments} from '../../app/store.js';
 import type {ThunkExtraArguments} from '../../app/thunk-extra-arguments.js';
 import type {RecommendationAppState} from '../../state/recommendation-app-state.js';
 import type {SearchAppState} from '../../state/search-app-state.js';
@@ -119,7 +119,7 @@ export type CaseAssistAction = PreparableAnalyticsAction<StateNeededByCaseAssist
 
 type AsyncThunkAnalyticsOptions<T extends StateNeededBySearchAnalyticsProvider> = {
   state: T;
-  extra: ThunkExtraArguments;
+  extra: ThunkExtraArguments & Pick<AdditionalCoreExtraArguments, 'relay'>;
 };
 
 function makeInstantlyCallable<T extends object>(action: T) {
@@ -407,20 +407,21 @@ const internalMakeAnalyticsAction = <
       logger,
       disableBrowserPrivacySignals,
     }) => {
-      const loggers: ((state: LegacyStateNeeded & StateNeeded) => Promise<void>)[] = [];
+      const loggers: ((
+        options: AsyncThunkAnalyticsOptions<LegacyStateNeeded & StateNeeded>
+      ) => Promise<void>)[] = [];
       const analyticsAction: {
         log: (
           options: AsyncThunkAnalyticsOptions<LegacyStateNeeded & StateNeeded>
         ) => Promise<void>;
         description?: EventDescription;
       } = {
-        log: async ({state}) => {
+        log: async (options) => {
           for (const log of loggers) {
-            await log(state);
+            await log(options);
           }
         },
       };
-      const state = getState();
       const client = analyticsConfigurator({
         getState,
         logger,
@@ -431,7 +432,7 @@ const internalMakeAnalyticsAction = <
       });
       const builder = await __legacy__getBuilder(client, getState());
       analyticsAction.description = builder?.description;
-      loggers.push(async (state: LegacyStateNeeded & StateNeeded) => {
+      loggers.push(async ({state}) => {
         if (shouldSendLegacyEvent(state)) {
           await logLegacyEvent<LegacyStateNeeded, LegacyProvider>(
             builder,
@@ -442,11 +443,10 @@ const internalMakeAnalyticsAction = <
           );
         }
       });
-      const {emit} = getRelayInstanceFromState(state);
-      loggers.push(async (state: LegacyStateNeeded & StateNeeded) => {
+      loggers.push(async ({state, extra}) => {
         if (shouldSendNextEvent(state) && analyticsType && analyticsPayloadBuilder) {
           const payload = analyticsPayloadBuilder(state);
-          await logNextEvent(emit, analyticsType, payload);
+          await logNextEvent(extra.relay.emit, analyticsType, payload);
         }
       });
       return analyticsAction;
