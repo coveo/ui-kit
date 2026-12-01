@@ -23,7 +23,6 @@ import {buildFakeSearchStatus} from '@/vitest-utils/testing-helpers/fixtures/hea
 import {buildFakeTabManager} from '@/vitest-utils/testing-helpers/fixtures/headless/search/tab-manager-controller';
 import type {AtomicGeneratedAnswer} from './atomic-generated-answer';
 import './atomic-generated-answer';
-import {userEvent} from 'vitest/browser';
 
 vi.mock('@coveo/headless', {spy: true});
 vi.mock('@/src/components/common/generated-answer/render-answer-content', {
@@ -58,7 +57,6 @@ describe('atomic-generated-answer', () => {
       buildFakeGeneratedAnswer({
         answer: 'Test answer',
         citations: [],
-        isVisible: true,
         ...generatedAnswerState,
       }),
       generatedAnswerOverrides
@@ -88,7 +86,6 @@ describe('atomic-generated-answer', () => {
 
     const {element} = await renderInAtomicSearchInterface<AtomicGeneratedAnswer>({
       template: html`<atomic-generated-answer
-        .withToggle=${props.withToggle ?? false}
         .collapsible=${props.collapsible ?? false}
         .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
         .answerConfigurationId=${props.answerConfigurationId}
@@ -112,9 +109,6 @@ describe('atomic-generated-answer', () => {
       },
       get headerLabel() {
         return element.shadowRoot?.querySelector('[part="header-label"]')!;
-      },
-      get toggle() {
-        return element.shadowRoot?.querySelector('[part="toggle"]')!;
       },
       get generatedContainer() {
         return element.shadowRoot?.querySelector('[part="generated-container"]');
@@ -200,7 +194,6 @@ describe('atomic-generated-answer', () => {
     ({
       answer: 'Follow up answer',
       citations: [],
-      isVisible: true,
       isStreaming: false,
       isLoading: false,
       liked: false,
@@ -222,7 +215,6 @@ describe('atomic-generated-answer', () => {
     followUpAnswers?: FollowUpAnswerEntry[];
     stateOverrides?: Partial<GeneratedAnswerState>;
   } = {}) => ({
-    isVisible: true,
     answer: 'Test answer',
     ...stateOverrides,
     followUpAnswers: {
@@ -281,7 +273,6 @@ describe('atomic-generated-answer', () => {
         answer: undefined,
         cannotAnswer: true,
         citations: [],
-        isVisible: true,
         ...generatedAnswerState,
       });
 
@@ -302,7 +293,6 @@ describe('atomic-generated-answer', () => {
 
       const {element} = await renderInAtomicSearchInterface<AtomicGeneratedAnswer>({
         template: html`<atomic-generated-answer
-          .withToggle=${props.withToggle ?? false}
           .collapsible=${props.collapsible ?? false}
           .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
           .answerConfigurationId=${props.answerConfigurationId}
@@ -328,9 +318,6 @@ describe('atomic-generated-answer', () => {
         },
         get headerLabel() {
           return element.shadowRoot?.querySelector('[part="header-label"]')!;
-        },
-        get toggle() {
-          return element.shadowRoot?.querySelector('[part="toggle"]')!;
         },
         get generatedContent() {
           return element.shadowRoot?.querySelector('[part="generated-content"]')!;
@@ -362,66 +349,10 @@ describe('atomic-generated-answer', () => {
       expect(generatedContent).toBeInTheDocument();
     });
 
-    it('should render the custom no-answer message slot when visible', async () => {
-      const {customMessageSlot, article} = await renderGeneratedAnswerWithCustomMessage({
-        generatedAnswerState: {isVisible: true},
-      });
+    it('should render the custom no-answer message slot', async () => {
+      const {customMessageSlot, article} = await renderGeneratedAnswerWithCustomMessage();
       expect(article).toBeInTheDocument();
       expect(customMessageSlot).toBeInTheDocument();
-    });
-
-    it('should not render the custom no-answer message when hidden', async () => {
-      const {article} = await renderGeneratedAnswerWithCustomMessage({
-        generatedAnswerState: {isVisible: false},
-      });
-      expect(article).not.toBeInTheDocument();
-    });
-
-    describe('with toggle functionality', () => {
-      it('should render the toggle button when withToggle is true', async () => {
-        const {toggle} = await renderGeneratedAnswerWithCustomMessage({
-          props: {withToggle: true},
-        });
-        expect(toggle).toBeInTheDocument();
-        expect(toggle).not.toHaveClass('hidden');
-      });
-
-      it('should show custom message when toggle is checked', async () => {
-        const {article, toggle} = await renderGeneratedAnswerWithCustomMessage({
-          props: {withToggle: true},
-          generatedAnswerState: {isVisible: true},
-        });
-        expect(toggle).toBeChecked();
-        expect(article).toBeInTheDocument();
-      });
-
-      it('should call show() when toggle is checked', async () => {
-        const {element, toggle} = await renderGeneratedAnswerWithCustomMessage({
-          props: {withToggle: true},
-          generatedAnswerState: {isVisible: false},
-        });
-
-        const showSpy = vi.spyOn(element.generatedAnswer, 'show');
-
-        await userEvent.click(toggle);
-        await element.updateComplete;
-
-        expect(showSpy).toHaveBeenCalled();
-      });
-
-      it('should call hide() when toggle is unchecked', async () => {
-        const {element, toggle} = await renderGeneratedAnswerWithCustomMessage({
-          props: {withToggle: true},
-          generatedAnswerState: {isVisible: true},
-        });
-
-        const hideSpy = vi.spyOn(element.generatedAnswer, 'hide');
-
-        await userEvent.click(toggle);
-        await element.updateComplete;
-
-        expect(hideSpy).toHaveBeenCalled();
-      });
     });
 
     it('should render the generated-container part with custom message slot', async () => {
@@ -432,41 +363,17 @@ describe('atomic-generated-answer', () => {
     });
   });
 
-  describe('when withToggle is true', () => {
-    it('should render the toggle button', async () => {
-      const {toggle} = await renderGeneratedAnswer({
-        props: {withToggle: true},
-      });
-      expect(toggle).toBeInTheDocument();
-      expect(toggle).not.toHaveClass('hidden');
-    });
-
-    it('should have the toggle checked by default', async () => {
-      const {toggle} = await renderGeneratedAnswer({
-        props: {withToggle: true},
-      });
-      expect(toggle).toBeChecked();
-    });
-  });
-
-  it('should hide the toggle button when withToggle is false', async () => {
-    const {toggle} = await renderGeneratedAnswer({
-      props: {withToggle: false},
-    });
-    expect(toggle).toBeNull();
-  });
-
-  describe('when answer is visible', () => {
+  describe('when there is an answer', () => {
     it('should render the generated container', async () => {
       const {generatedContainer} = await renderGeneratedAnswer({
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
       expect(generatedContainer).toBeInTheDocument();
     });
 
     it('should render the generated content', async () => {
       const {generatedContent} = await renderGeneratedAnswer({
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
       expect(generatedContent).toBeInTheDocument();
     });
@@ -474,7 +381,6 @@ describe('atomic-generated-answer', () => {
     it('should render the feedback buttons when not streaming', async () => {
       const {feedbackButtons} = await renderGeneratedAnswer({
         generatedAnswerState: {
-          isVisible: true,
           isStreaming: false,
           answer: 'Test',
         },
@@ -483,17 +389,9 @@ describe('atomic-generated-answer', () => {
     });
   });
 
-  it('should not render the generated container when answer is hidden', async () => {
-    const {generatedContainer} = await renderGeneratedAnswer({
-      generatedAnswerState: {isVisible: false, answer: 'Test answer'},
-    });
-    expect(generatedContainer).not.toBeInTheDocument();
-  });
-
   it('should render the retry button when there is a retryable error', async () => {
     const {retryContainer} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: undefined,
         error: {isRetryable: true, message: 'Error'},
       },
@@ -514,7 +412,6 @@ describe('atomic-generated-answer', () => {
   it('should render citations label when citations are available', async () => {
     const {citationsLabel} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         citations: [
           {
@@ -535,7 +432,6 @@ describe('atomic-generated-answer', () => {
   it('should call like when like button is clicked', async () => {
     const {likeButton} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test',
         isStreaming: false,
       },
@@ -548,7 +444,7 @@ describe('atomic-generated-answer', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     const {element, container} = await renderGeneratedAnswer({
       props: {collapsible: true},
-      generatedAnswerState: {isVisible: true, answer: 'Test'},
+      generatedAnswerState: {answer: 'Test'},
     });
     element.maxCollapsedHeight = 50;
     await element.updateComplete;
@@ -559,7 +455,6 @@ describe('atomic-generated-answer', () => {
   it('should call dislike when dislike button is clicked', async () => {
     const {dislikeButton} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test',
         isStreaming: false,
       },
@@ -571,7 +466,6 @@ describe('atomic-generated-answer', () => {
   it('should render copy button when answer is present', async () => {
     const {copyButton} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         isStreaming: false,
       },
@@ -582,7 +476,6 @@ describe('atomic-generated-answer', () => {
   it('should not render copy button when streaming', async () => {
     const {copyButton} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         isStreaming: true,
       },
@@ -593,7 +486,6 @@ describe('atomic-generated-answer', () => {
   it('should handle citations with empty title', async () => {
     const {element, citationElements} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         citations: [
           {
@@ -621,7 +513,6 @@ describe('atomic-generated-answer', () => {
     vi.mocked(buildInteractiveCitation).mockReturnValue(mockCitation);
     const {citationElements} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         citations: [
           {
@@ -643,7 +534,6 @@ describe('atomic-generated-answer', () => {
   it('should render disclaimer when answer is visible', async () => {
     const {disclaimer} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         isStreaming: false,
       },
@@ -654,7 +544,6 @@ describe('atomic-generated-answer', () => {
   it('should describe the answer container with the disclaimer when answer is visible', async () => {
     const {container} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         isStreaming: false,
       },
@@ -666,31 +555,10 @@ describe('atomic-generated-answer', () => {
     ).toBe('SMALL');
   });
 
-  it('should not describe the answer container with the disclaimer when answer is hidden', async () => {
-    const {container} = await renderGeneratedAnswer({
-      generatedAnswerState: {
-        isVisible: false,
-        answer: 'Test answer',
-      },
-    });
-    expect(container).not.toHaveAttribute('aria-describedby');
-  });
-
-  it('should not render disclaimer when answer is hidden', async () => {
-    const {disclaimer} = await renderGeneratedAnswer({
-      generatedAnswerState: {
-        isVisible: false,
-        answer: 'Test answer',
-      },
-    });
-    expect(disclaimer).not.toBeInTheDocument();
-  });
-
   it('should render show more button when collapsible and content is tall', async () => {
     const renderedAnswer = await renderGeneratedAnswer({
       props: {collapsible: true},
       generatedAnswerState: {
-        isVisible: true,
         answer: 'A'.repeat(1000), // Long text
       },
     });
@@ -706,7 +574,6 @@ describe('atomic-generated-answer', () => {
     const {showMoreButton} = await renderGeneratedAnswer({
       props: {collapsible: true},
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Short text',
       },
     });
@@ -718,7 +585,6 @@ describe('atomic-generated-answer', () => {
     await renderGeneratedAnswer({
       props: {collapsible: false, maxCollapsedHeight: 16},
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Short text',
       },
     });
@@ -732,7 +598,6 @@ describe('atomic-generated-answer', () => {
     const renderedAnswer = await renderGeneratedAnswer({
       props: {collapsible: true, maxCollapsedHeight: 16},
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Long text',
       },
     });
@@ -750,7 +615,6 @@ describe('atomic-generated-answer', () => {
     const renderedAnswer = await renderGeneratedAnswer({
       props: {collapsible: true, maxCollapsedHeight: 16},
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
       },
     });
@@ -783,24 +647,9 @@ describe('atomic-generated-answer', () => {
     expect(requestUpdateSpy).toHaveBeenCalled();
   });
 
-  it('should toggle visibility when toggle is clicked when toggle is activated and deactivated', async () => {
-    const {toggle} = await renderGeneratedAnswer({
-      props: {withToggle: true},
-      generatedAnswerState: {
-        isVisible: true,
-        answer: 'Test answer',
-      },
-    });
-
-    expect(toggle).toBeChecked();
-    await userEvent.click(toggle);
-    await expect(mockedGeneratedAnswer.hide).toHaveBeenCalled();
-  });
-
   it('should not render component when error is not retryable', async () => {
     const {container} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: undefined,
         error: {isRetryable: false, message: 'Non-retryable error'},
       },
@@ -820,7 +669,6 @@ describe('atomic-generated-answer', () => {
   it('should not render the generated answer card when the answer streaming only contains blank chunks', async () => {
     const {container} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: '   ',
         citations: [],
         isStreaming: true,
@@ -833,7 +681,6 @@ describe('atomic-generated-answer', () => {
   it('should not render feedback buttons when streaming', async () => {
     const {feedbackButtons} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test',
         isStreaming: true,
       },
@@ -844,7 +691,6 @@ describe('atomic-generated-answer', () => {
   it('should render feedback buttons when not streaming and answer exists', async () => {
     const {feedbackButtons} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test',
         isStreaming: false,
       },
@@ -855,7 +701,6 @@ describe('atomic-generated-answer', () => {
   it('should call retry when retry button is clicked', async () => {
     const {retryButton} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: undefined,
         error: {isRetryable: true, message: 'Error'},
       },
@@ -871,7 +716,6 @@ describe('atomic-generated-answer', () => {
   it('should call buildInteractiveCitation for each citation', async () => {
     await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         citations: [
           {
@@ -893,7 +737,6 @@ describe('atomic-generated-answer', () => {
   it('should render citation popover for citations', async () => {
     const {element} = await renderGeneratedAnswer({
       generatedAnswerState: {
-        isVisible: true,
         answer: 'Test answer',
         citations: [
           {
@@ -918,7 +761,7 @@ describe('atomic-generated-answer', () => {
     it('should pass answerConfigurationId to buildGeneratedAnswer when provided', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {answerConfigurationId: 'test-config-id'},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
       await element.updateComplete;
 
@@ -932,7 +775,7 @@ describe('atomic-generated-answer', () => {
 
     it('should not pass answerConfigurationId when not provided', async () => {
       await renderGeneratedAnswer({
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
@@ -948,7 +791,7 @@ describe('atomic-generated-answer', () => {
     it('should pass agentId to buildGeneratedAnswer when provided', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {agentId: 'test-agent-id'},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
       await element.updateComplete;
 
@@ -962,7 +805,7 @@ describe('atomic-generated-answer', () => {
 
     it('should not pass agentId when not provided', async () => {
       await renderGeneratedAnswer({
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
@@ -1462,7 +1305,7 @@ describe('atomic-generated-answer', () => {
     it('should parse comma-separated fields and pass to buildGeneratedAnswer', async () => {
       await renderGeneratedAnswer({
         props: {fieldsToIncludeInCitations: 'author,date,custom_field'},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
@@ -1476,7 +1319,7 @@ describe('atomic-generated-answer', () => {
     it('should handle empty fieldsToIncludeInCitations', async () => {
       await renderGeneratedAnswer({
         props: {fieldsToIncludeInCitations: ''},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
@@ -1490,7 +1333,7 @@ describe('atomic-generated-answer', () => {
     it('should trim whitespace from field names', async () => {
       await renderGeneratedAnswer({
         props: {fieldsToIncludeInCitations: ' field1 , field2 , field3 '},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
@@ -1506,7 +1349,7 @@ describe('atomic-generated-answer', () => {
     it('should use maxCollapsedHeight when collapsible is true', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {collapsible: true, maxCollapsedHeight: 20},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(element.maxCollapsedHeight).toBe(20);
@@ -1515,7 +1358,7 @@ describe('atomic-generated-answer', () => {
     it('should warn when maxCollapsedHeight is below minimum', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {collapsible: true, maxCollapsedHeight: 5},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
       await element.updateComplete;
 
@@ -1525,7 +1368,7 @@ describe('atomic-generated-answer', () => {
     it('should warn when maxCollapsedHeight is above maximum', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {collapsible: true, maxCollapsedHeight: 35},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
       await element.updateComplete;
 
@@ -1535,7 +1378,7 @@ describe('atomic-generated-answer', () => {
     it('should not warn when maxCollapsedHeight is within valid range', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {collapsible: true, maxCollapsedHeight: 16},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
       await element.updateComplete;
 
@@ -1597,7 +1440,7 @@ describe('atomic-generated-answer', () => {
   describe('disableCitationAnchoring property', () => {
     it('should have disableCitationAnchoring as false by default', async () => {
       const {element} = await renderGeneratedAnswer({
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        generatedAnswerState: {answer: 'Test'},
       });
 
       expect(element.disableCitationAnchoring).toBe(false);
@@ -1607,7 +1450,6 @@ describe('atomic-generated-answer', () => {
       const {citationElements} = await renderGeneratedAnswer({
         props: {disableCitationAnchoring: false},
         generatedAnswerState: {
-          isVisible: true,
           answer: 'Test answer',
           citations: [
             {
@@ -1634,7 +1476,6 @@ describe('atomic-generated-answer', () => {
       const {citationElements} = await renderGeneratedAnswer({
         props: {disableCitationAnchoring: true},
         generatedAnswerState: {
-          isVisible: true,
           answer: 'Test answer',
           citations: [
             {
@@ -1661,7 +1502,6 @@ describe('atomic-generated-answer', () => {
       const {citationElements} = await renderGeneratedAnswer({
         props: {disableCitationAnchoring: true},
         generatedAnswerState: {
-          isVisible: true,
           answer: 'Test answer',
           citations: [
             {
@@ -1710,7 +1550,7 @@ describe('atomic-generated-answer', () => {
       const {container} = await renderGeneratedAnswer({
         props: {tabsExcluded: []},
         tabManagerState: {activeTab: 'AnyTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).toBeInTheDocument();
@@ -1720,7 +1560,7 @@ describe('atomic-generated-answer', () => {
       const {container} = await renderGeneratedAnswer({
         props: {tabsExcluded: ['ExcludedTab1', 'ExcludedTab2']},
         tabManagerState: {activeTab: 'AllowedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).toBeInTheDocument();
@@ -1730,7 +1570,7 @@ describe('atomic-generated-answer', () => {
       const {container} = await renderGeneratedAnswer({
         props: {tabsExcluded: ['ExcludedTab1', 'ExcludedTab2']},
         tabManagerState: {activeTab: 'ExcludedTab1'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).not.toBeInTheDocument();
@@ -1740,7 +1580,7 @@ describe('atomic-generated-answer', () => {
       const {container} = await renderGeneratedAnswer({
         props: {tabsExcluded: ['OnlyExcludedTab']},
         tabManagerState: {activeTab: 'OnlyExcludedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).not.toBeInTheDocument();
@@ -1750,7 +1590,7 @@ describe('atomic-generated-answer', () => {
       const {element, container} = await renderGeneratedAnswer({
         props: {tabsExcluded: ['ExcludedTab']},
         tabManagerState: {activeTab: 'AllowedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).toBeInTheDocument();
@@ -1766,7 +1606,7 @@ describe('atomic-generated-answer', () => {
       const {element} = await renderGeneratedAnswer({
         props: {tabsExcluded: ['ExcludedTab']},
         tabManagerState: {activeTab: 'ExcludedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       const containerBefore = element.shadowRoot?.querySelector('[part="container"]');
@@ -1784,7 +1624,7 @@ describe('atomic-generated-answer', () => {
       const {element} = await renderGeneratedAnswer({
         props: {tabsExcluded: ['ExcludedTab']},
         tabManagerState: {activeTab: 'AllowedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       const disableSpy = vi.spyOn(element.generatedAnswer, 'disable');
@@ -1800,7 +1640,7 @@ describe('atomic-generated-answer', () => {
       const {element} = await renderGeneratedAnswer({
         props: {tabsExcluded: ['ExcludedTab']},
         tabManagerState: {activeTab: 'ExcludedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       const enableSpy = vi.spyOn(element.generatedAnswer, 'enable');
@@ -1818,7 +1658,7 @@ describe('atomic-generated-answer', () => {
       const {container} = await renderGeneratedAnswer({
         props: {tabsIncluded: []},
         tabManagerState: {activeTab: 'AnyTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).toBeInTheDocument();
@@ -1828,7 +1668,7 @@ describe('atomic-generated-answer', () => {
       const {container} = await renderGeneratedAnswer({
         props: {tabsIncluded: ['IncludedTab1', 'IncludedTab2']},
         tabManagerState: {activeTab: 'IncludedTab1'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).toBeInTheDocument();
@@ -1838,7 +1678,7 @@ describe('atomic-generated-answer', () => {
       const {container} = await renderGeneratedAnswer({
         props: {tabsIncluded: ['IncludedTab1', 'IncludedTab2']},
         tabManagerState: {activeTab: 'OtherTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).not.toBeInTheDocument();
@@ -1848,7 +1688,7 @@ describe('atomic-generated-answer', () => {
       const {container} = await renderGeneratedAnswer({
         props: {tabsIncluded: ['OnlyIncludedTab']},
         tabManagerState: {activeTab: 'OnlyIncludedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).toBeInTheDocument();
@@ -1858,7 +1698,7 @@ describe('atomic-generated-answer', () => {
       const {element, container} = await renderGeneratedAnswer({
         props: {tabsIncluded: ['IncludedTab']},
         tabManagerState: {activeTab: 'IncludedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(container).toBeInTheDocument();
@@ -1874,7 +1714,7 @@ describe('atomic-generated-answer', () => {
       const {element} = await renderGeneratedAnswer({
         props: {tabsIncluded: ['IncludedTab1', 'IncludedTab2']},
         tabManagerState: {activeTab: 'OtherTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       const containerBefore = element.shadowRoot?.querySelector('[part="container"]');
@@ -1892,7 +1732,7 @@ describe('atomic-generated-answer', () => {
       const {element} = await renderGeneratedAnswer({
         props: {tabsIncluded: ['IncludedTab']},
         tabManagerState: {activeTab: 'IncludedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       const disableSpy = vi.spyOn(element.generatedAnswer, 'disable');
@@ -1908,7 +1748,7 @@ describe('atomic-generated-answer', () => {
       const {element} = await renderGeneratedAnswer({
         props: {tabsIncluded: ['IncludedTab']},
         tabManagerState: {activeTab: 'OtherTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       const enableSpy = vi.spyOn(element.generatedAnswer, 'enable');
@@ -1935,7 +1775,7 @@ describe('atomic-generated-answer', () => {
           tabsExcluded: ['ExcludedTab'],
         },
         tabManagerState: {activeTab: 'AnyTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(consoleWarnSpy).toHaveBeenCalledWith(
@@ -1950,7 +1790,7 @@ describe('atomic-generated-answer', () => {
           tabsExcluded: ['IncludedTab'], // Same tab in both - excluded should win
         },
         tabManagerState: {activeTab: 'IncludedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       // According to shouldDisplayOnCurrentTab, excludes take precedence
@@ -1961,7 +1801,7 @@ describe('atomic-generated-answer', () => {
       await renderGeneratedAnswer({
         props: {tabsIncluded: ['IncludedTab']},
         tabManagerState: {activeTab: 'IncludedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(consoleWarnSpy).not.toHaveBeenCalled();
@@ -1971,7 +1811,7 @@ describe('atomic-generated-answer', () => {
       await renderGeneratedAnswer({
         props: {tabsExcluded: ['ExcludedTab']},
         tabManagerState: {activeTab: 'AllowedTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(consoleWarnSpy).not.toHaveBeenCalled();
@@ -1981,7 +1821,7 @@ describe('atomic-generated-answer', () => {
       await renderGeneratedAnswer({
         props: {tabsIncluded: [], tabsExcluded: []},
         tabManagerState: {activeTab: 'AnyTab'},
-        generatedAnswerState: {isVisible: true, answer: 'Test answer'},
+        generatedAnswerState: {answer: 'Test answer'},
       });
 
       expect(consoleWarnSpy).not.toHaveBeenCalled();

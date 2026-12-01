@@ -6,13 +6,11 @@ import type {
 } from '@coveo/headless';
 import type {ReactiveController, ReactiveControllerHost} from 'lit';
 import type {AnyBindings} from '@/src/components/common/interface/bindings';
-import {type GeneratedAnswerData, SafeStorage, StorageItems} from '@/src/utils/local-storage-utils';
 import type {AtomicGeneratedAnswerFeedbackModal} from '../atomic-generated-answer-feedback-modal/atomic-generated-answer-feedback-modal';
 import '@/src/components/common/atomic-generated-answer-feedback-modal/atomic-generated-answer-feedback-modal';
 import {markdownToPlainText} from './generated-content/markdown-utils';
 
 export interface GeneratedAnswerControllerOptions {
-  withToggle?: boolean;
   getGeneratedAnswer: () => GeneratedAnswer | undefined;
   getGeneratedAnswerState: () => Partial<GeneratedAnswerState> | undefined;
   getSearchStatusState: () => Partial<SearchStatusState> | undefined;
@@ -21,12 +19,10 @@ export interface GeneratedAnswerControllerOptions {
 
 /**
  * Reactive controller managing shared logic for generated answer components.
- * Handles storage, modal interactions, feedback, and clipboard operations.
+ * Handles modal interactions, feedback, and clipboard operations.
  */
 export class GeneratedAnswerController implements ReactiveController {
   private host: ReactiveControllerHost & HTMLElement;
-  private storage: SafeStorage = new SafeStorage();
-  private _data: GeneratedAnswerData;
   private modalRef?: AtomicGeneratedAnswerFeedbackModal;
   private options: GeneratedAnswerControllerOptions;
 
@@ -36,20 +32,11 @@ export class GeneratedAnswerController implements ReactiveController {
   ) {
     this.host = host;
     this.options = options;
-    this._data = this.readStoredData();
     host.addController(this);
   }
 
   hostConnected(): void {
     // Controller is ready when host connects
-  }
-
-  get data(): GeneratedAnswerData {
-    return this._data;
-  }
-
-  set data(newData: GeneratedAnswerData) {
-    this._data = newData;
   }
 
   /**
@@ -65,27 +52,6 @@ export class GeneratedAnswerController implements ReactiveController {
   }
 
   /**
-   * Reads stored visibility data from local storage.
-   */
-  public readStoredData(): GeneratedAnswerData {
-    const {withToggle} = this.options;
-    const storedData = this.storage.getParsedJSON<GeneratedAnswerData>(
-      StorageItems.GENERATED_ANSWER_DATA,
-      {isVisible: true}
-    );
-
-    // Ensures answer is visible when toggle is hidden and visibility is false in storage
-    return {isVisible: (withToggle && storedData.isVisible) || !withToggle};
-  }
-
-  /**
-   * Writes visibility data to local storage.
-   */
-  public writeStoredData(data: GeneratedAnswerData): void {
-    this.storage.setJSON(StorageItems.GENERATED_ANSWER_DATA, data);
-  }
-
-  /**
    * Generates a status message describing the current state of the generated answer.
    */
   public getGeneratedAnswerStatus(): string {
@@ -96,15 +62,10 @@ export class GeneratedAnswerController implements ReactiveController {
       return '';
     }
 
-    const isHidden = !state.isVisible;
     const isGenerating = !!state.isStreaming;
     const hasNonEmptyAnswer = !!state.answer?.trim();
     const hasError = !!state.error?.message;
     const cannotAnswer = !!state.cannotAnswer;
-
-    if (isHidden) {
-      return bindings.i18n.t('generated-answer-hidden');
-    }
 
     if (isGenerating) {
       return bindings.i18n.t('generating-answer');
@@ -131,10 +92,9 @@ export class GeneratedAnswerController implements ReactiveController {
   public isStatusAssertive(): boolean {
     const state = this.options.getGeneratedAnswerState();
     if (!state) return false;
-    const isHidden = !state.isVisible;
     const isGenerating = !!state.isStreaming;
     const hasError = !!state.error?.message;
-    return !isHidden && !isGenerating && hasError;
+    return !isGenerating && hasError;
   }
 
   /**
@@ -159,24 +119,9 @@ export class GeneratedAnswerController implements ReactiveController {
     return isAnswerEmpty && hasNoCitations && hasNoRetryableError;
   }
 
-  /**
-   * Checks if the answer is currently visible.
-   */
-  public get isAnswerVisible(): boolean {
-    return !!this.options.getGeneratedAnswerState()?.isVisible;
-  }
-
   public get followUpConversationId(): string | undefined {
     return (this.options.getGeneratedAnswerState() as GeneratedAnswerWithFollowUpsState)
       ?.followUpAnswers?.conversationId;
-  }
-
-  /**
-   * Gets the tooltip text for the toggle button.
-   */
-  public getToggleTooltip(): string {
-    const key = this.isAnswerVisible ? 'generated-answer-toggle-on' : 'generated-answer-toggle-off';
-    return this.options.getBindings().i18n.t(key);
   }
 
   /**
