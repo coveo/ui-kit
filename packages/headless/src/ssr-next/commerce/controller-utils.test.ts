@@ -168,5 +168,15 @@ describe('commerce controller-utils', () => {
       expect(staticState.searchActions[0]).not.toBe(searchActions[0]);
       expect(staticState.searchActions[1]).not.toBe(searchActions[1]);
     });
+
+    it('should leave the functions of the controller states out, as its type says', () => {
+      const controller = buildMockControllerWithInitialState(mockEngine, {
+        initialState: {values: [{value: 'Nike', deselect: () => {}}]},
+      });
+
+      const staticState = createStaticState({searchActions, controllers: {controller}});
+
+      expect(staticState.controllers.controller.state).toStrictEqual({values: [{value: 'Nike'}]});
+    });
   });
 });
