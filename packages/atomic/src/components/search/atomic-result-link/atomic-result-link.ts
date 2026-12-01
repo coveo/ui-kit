@@ -96,7 +96,7 @@ export class AtomicResultLink
    * Does nothing if the link isn't rendered yet.
    *
    * @param options - The click options.
-   * @param options.newTab - Whether to open the link in a new tab, as with a Ctrl or Cmd click. The link's `target` is set to `_blank` for this click only.
+   * @param options.newTab - Whether to open the link in a new tab, as with a Ctrl or Cmd click. The link's `target` is set to `_blank` for this click only. Call it from a user event handler: browsers block a new tab opened outside one, but the click is still logged.
    */
   public clickLink(options?: {newTab?: boolean}): void {
     clickItemLink(this.anchorRef.value, options);
