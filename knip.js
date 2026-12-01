@@ -150,6 +150,9 @@ export default {
     'samples/headless-ssr/commerce-express': {
       entry: ['src/server.ts'],
     },
+    'samples/headless-ssr/commerce-express-v4': {
+      entry: ['src/server.ts'],
+    },
     'samples/headless-ssr/commerce-nextjs': {
       // `mock-server.mjs` is a test utility, not exported publicly nor imported internally, so Knip cannot trace it.
       entry: ['mocks/mock-server.mjs'],
@@ -160,6 +163,7 @@ export default {
       // Not present during static analysis in CI.
       ignoreUnresolved: [/^\.\/\+types\/.+/],
     },
+    'samples/headless-ssr/search-nextjs-v4': {},
     'samples/atomic/commerce-vite': {
       // Knip cannot load vite.config.js because it throws when @coveo/atomic
       // build artifacts (dist/lang, dist/assets) are missing. Disable the Vite

@@ -18,7 +18,7 @@ export default function FacetGenerator(props: IFacetGeneratorProps) {
   }, [controller]);
 
   // To keep the sample simple and focused, only regular (checkbox) facets are
-  // rendered. Numeric, date, and hierarchical facets each need their own UI.
+  // rendered. Numeric and hierarchical facets each need their own UI.
   if (!facetState.some((facet) => facet.type === 'regular')) {
     return null;
   }

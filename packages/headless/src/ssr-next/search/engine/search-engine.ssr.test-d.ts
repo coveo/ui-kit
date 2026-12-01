@@ -4,6 +4,8 @@ import type {Controller} from '../../../controllers/controller/headless-controll
 import type {ContextPayload} from '../../../features/context/context-state.js';
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import type {EngineDefinition} from '../../common/types/engine.js';
+import {defineBreadcrumbManager} from '../controllers/breadcrumb-manager/headless-breadcrumb-manager.ssr.js';
+import {defineAutomaticFacetGenerator} from '../controllers/facets/automatic-facet-generator/headless-automatic-facet-generator.ssr.js';
 import {defineResultList} from '../controllers/result-list/headless-result-list.ssr.js';
 import {defineSearchBox} from '../controllers/search-box/headless-search-box.ssr.js';
 import type {InferHydratedState, InferStaticState} from '../types/controller-definition.js';
@@ -110,6 +112,30 @@ describe('the static and hydrated states of a search engine definition', () => {
       expectTypeOf(hydratedState.controllers.parameterManager).toHaveProperty('synchronize');
     }
     expectTypeOf(readParameterManager).toBeFunction();
+  });
+
+  it('should type each controller state as the server sends it, with no functions', () => {
+    const {searchEngineDefinition: definition} = defineSearchEngine({
+      configuration: getSampleSearchEngineConfiguration(),
+      controllers: {
+        breadcrumbManager: defineBreadcrumbManager(),
+        automaticFacetGenerator: defineAutomaticFacetGenerator({options: {}}),
+      },
+    });
+    type StaticControllers = InferStaticState<typeof definition>['controllers'];
+    type HydratedControllers = InferHydratedState<typeof definition>['controllers'];
+    type StaticBreadcrumb =
+      StaticControllers['breadcrumbManager']['state']['facetBreadcrumbs'][number];
+    type HydratedBreadcrumb =
+      HydratedControllers['breadcrumbManager']['state']['facetBreadcrumbs'][number];
+    type StaticAutomaticFacet =
+      StaticControllers['automaticFacetGenerator']['state']['automaticFacets'][number];
+
+    expectTypeOf<StaticBreadcrumb['values'][number]>().not.toHaveProperty('deselect');
+    expectTypeOf<StaticBreadcrumb['values'][number]>().toHaveProperty('value');
+    expectTypeOf<HydratedBreadcrumb['values'][number]>().toHaveProperty('deselect');
+    expectTypeOf<StaticAutomaticFacet>().not.toHaveProperty('toggleSelect');
+    expectTypeOf<StaticAutomaticFacet['state']>().toHaveProperty('values');
   });
 
   it('should name exactly the defined controllers and the baked-in parameter manager and context', () => {

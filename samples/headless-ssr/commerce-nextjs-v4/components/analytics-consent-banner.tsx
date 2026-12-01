@@ -31,8 +31,8 @@ export default function AnalyticsConsentBanner() {
   };
 
   return (
-    <div role="region" aria-label="Analytics consent">
-      <span>This store uses a cookie to measure how visitors search and shop. </span>
+    <div className="ConsentBanner" role="region" aria-label="Analytics consent">
+      <span>This store uses a cookie to measure how visitors search and shop.</span>
       <button type="button" onClick={() => answer('granted')}>
         Accept analytics
       </button>
