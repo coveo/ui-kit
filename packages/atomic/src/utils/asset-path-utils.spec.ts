@@ -55,6 +55,10 @@ describe('decodeSvgDataURL', () => {
     expect(decodeSvgDataURL('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=')).toBe('<svg></svg>');
   });
 
+  it('should decode a base64 svg data url with percent-encoded padding', () => {
+    expect(decodeSvgDataURL('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4%3D')).toBe('<svg></svg>');
+  });
+
   it('should decode a base64 svg data url with a charset as UTF-8', () => {
     expect(decodeSvgDataURL('data:image/svg+xml;charset=utf-8;base64,PHN2Zz7DqTwvc3ZnPg==')).toBe(
       '<svg>é</svg>'

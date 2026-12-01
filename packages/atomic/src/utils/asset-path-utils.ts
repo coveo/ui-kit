@@ -35,7 +35,9 @@ export function decodeSvgDataURL(url: string): string | null {
   }
   try {
     if (/;base64$/i.test(parameters)) {
-      return new TextDecoder().decode(Uint8Array.from(atob(payload), (char) => char.charCodeAt(0)));
+      return new TextDecoder().decode(
+        Uint8Array.from(atob(decodeURIComponent(payload)), (char) => char.charCodeAt(0))
+      );
     }
     return decodeURIComponent(payload);
   } catch {
