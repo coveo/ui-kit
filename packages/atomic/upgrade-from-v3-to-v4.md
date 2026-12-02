@@ -131,18 +131,20 @@ If a test waits for the error box of one of these components, initialize the int
 
 #### Errors on hidden facets and empty components <!-- KIT-6801 -->
 
-These components hide themselves when they have nothing to show: a facet with no values, an empty breadbox, notification area or "did you mean" message, or a closed refine modal. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
+These components hide themselves when they have nothing to show: a facet with no values, an empty breadbox, notification area or "did you mean" message, a closed refine modal, or a field condition whose conditions are not met. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
 
 - `atomic-breadbox`
 - `atomic-category-facet`
 - `atomic-color-facet`
 - `atomic-did-you-mean`
 - `atomic-facet`
+- `atomic-field-condition`
 - `atomic-insight-facet`
 - `atomic-insight-numeric-facet`
 - `atomic-insight-timeframe-facet`
 - `atomic-notifications`
 - `atomic-numeric-facet`
+- `atomic-product-field-condition`
 - `atomic-rating-facet`
 - `atomic-rating-range-facet`
 - `atomic-refine-modal`
@@ -167,6 +169,8 @@ A misconfigured component that used to be invisible in v3 can therefore show an 
 ```
 
 Before you upgrade, check the console of each page for Atomic errors and fix them.
+
+`atomic-field-condition` and `atomic-product-field-condition` no longer set the `hidden` attribute when their conditions are not met. They now use the `empty` custom state, like the other components in the list above. If your CSS or tests select them with `[hidden]`, select `:state(empty)` instead.
 
 #### Invalid component properties <!-- KIT-6802 -->
 
