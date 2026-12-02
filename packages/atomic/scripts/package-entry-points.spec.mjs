@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {dirname, join, matchesGlob} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -83,6 +84,21 @@ describe('package entry points', () => {
     const generated = listLitComponents().map(({component}) => component);
 
     expect(generated.sort()).toEqual(registeredTags(join(packageRoot, 'src/components')).sort());
+  });
+
+  it('should list the components in the same order whatever the locale', () => {
+    const listIn = (locale) =>
+      execFileSync(
+        process.execPath,
+        [
+          '--input-type=module',
+          '--eval',
+          "import {listLitComponents} from './scripts/generate-lit-exports.mjs'; console.log(JSON.stringify(listLitComponents()));",
+        ],
+        {cwd: packageRoot, encoding: 'utf8', env: {...process.env, LC_ALL: locale}}
+      );
+
+    expect(listIn('cs_CZ.UTF-8')).toEqual(listIn('en_US.UTF-8'));
   });
 
   it('should point each entry point at an existing component module', () => {

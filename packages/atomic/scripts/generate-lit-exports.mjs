@@ -64,8 +64,9 @@ export function listLitComponents() {
         const componentPath = path.join(componentsDir, file.name, `${file.name}.ts`);
         return file.isDirectory() && existsSync(componentPath) && isLitComponent(componentPath);
       })
-      .map((file) => ({dir, component: file.name}))
-      .sort((a, b) => a.component.localeCompare(b.component));
+      .map((file) => file.name)
+      .sort()
+      .map((component) => ({dir, component}));
   });
 }
 
