@@ -261,7 +261,7 @@ export class AtomicCommerceInterface
 
     this.addEventListener('atomic/initializeComponent', this.handleInitialization as EventListener);
 
-    this.addEventListener('atomic/scrollToTop', this.scrollToTop);
+    this.addEventListener('atomic/scrollToTop', this.#scrollToTop);
   }
 
   public disconnectedCallback() {
@@ -277,7 +277,7 @@ export class AtomicCommerceInterface
       'atomic/initializeComponent',
       this.handleInitialization as EventListener
     );
-    this.removeEventListener('atomic/scrollToTop', this.scrollToTop);
+    this.removeEventListener('atomic/scrollToTop', this.#scrollToTop);
   }
 
   /**
@@ -601,7 +601,7 @@ export class AtomicCommerceInterface
     this.urlManager.synchronize(this.fragment);
   };
 
-  private scrollToTop = () => {
+  #scrollToTop = () => {
     const scrollContainerElement = document.querySelector(this.scrollContainer);
     if (!scrollContainerElement) {
       console.warn(

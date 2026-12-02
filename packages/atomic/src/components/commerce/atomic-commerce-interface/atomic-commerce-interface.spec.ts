@@ -241,6 +241,12 @@ describe('atomic-commerce-interface', () => {
       expect(addEventListenerSpy).toHaveBeenCalledWith('atomic/scrollToTop', expect.any(Function));
     });
 
+    it('should not expose a scrollToTop method on the element', async () => {
+      const element = await setupElement();
+
+      expect('scrollToTop' in element).toBe(false);
+    });
+
     describe("when an 'atomic/scrollToTop' event is dispatched", () => {
       it('should log a warning when no element in the DOM matches the scrollContainer selector', async () => {
         const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});

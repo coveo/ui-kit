@@ -331,7 +331,7 @@ export class AtomicSearchInterface
     this.removeEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
   }
 
-  // TODO - (v4) KIT-4991: Remove.
+  // TODO - (v4): Remove. No story covers the search interface yet.
   /**
    * Scrolls the element that `scroll-container` selects into view.
    *
