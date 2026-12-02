@@ -29,4 +29,15 @@ test.describe('Home Page', () => {
     const facetsSection = page.getByRole('group', {name: 'Brand'});
     await expect(facetsSection).toBeVisible();
   });
+
+  test('should change the number of products per page', async ({page}) => {
+    await page.goto('/');
+    await page.getByLabel('Enter query').press('Enter');
+
+    const productsPerPage = page.locator('css=.ProductsPerPage');
+    await expect(productsPerPage.getByRole('radio', {name: '12'})).toBeChecked();
+
+    await productsPerPage.getByText('24', {exact: true}).click();
+    await expect(productsPerPage.getByRole('radio', {name: '24'})).toBeChecked();
+  });
 });

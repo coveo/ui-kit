@@ -10,7 +10,7 @@ export default function ProductsPerPage(props: IProductsPerPageProps) {
 
   const [state, setState] = useState(controller.state);
 
-  const options = [5, 10, 20, 50, 0];
+  const options = [12, 24, 48];
 
   useEffect(() => {
     controller.subscribe(() => setState(controller.state));
@@ -24,9 +24,7 @@ export default function ProductsPerPage(props: IProductsPerPageProps) {
         return (
           <span key={id}>
             <input
-              checked={
-                state.pageSize === pageSize || (pageSize === 0 && !options.includes(state.pageSize))
-              }
+              checked={state.pageSize === pageSize}
               id={id}
               name={`pageSize-${pageSize}`}
               onChange={() => controller.setPageSize(pageSize)}
@@ -34,7 +32,7 @@ export default function ProductsPerPage(props: IProductsPerPageProps) {
               value={pageSize}
             />
             <label className="ProductsPerPageOption" htmlFor={id}>
-              {pageSize === 0 ? 'Default' : pageSize}
+              {pageSize}
             </label>
           </span>
         );
