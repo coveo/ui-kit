@@ -138,11 +138,27 @@ export function buildFacetGenerator(
 
   const {state: _state, ...restOfBaseController} = baseController;
 
+  // Building a regular or category facet registers its facet search, and the subscription reads
+  // `state` on every dispatch, so a read during a build returns the last state instead of
+  // building the same facet again.
+  let isBuildingFacets = false;
+  let lastState: FacetGeneratorState = [];
+
+  const getFacets = () => {
+    const wasBuildingFacets = isBuildingFacets;
+    isBuildingFacets = true;
+    try {
+      return baseController.facets;
+    } finally {
+      isBuildingFacets = wasBuildingFacets;
+    }
+  };
+
   return {
     ...restOfBaseController,
 
     getFacetController: <T extends FacetType>(facetId: string, facetType: T) => {
-      const controller = baseController.facets.find(
+      const controller = getFacets().find(
         (f) => f.state.facetId === facetId && f.type === facetType
       );
 
@@ -150,7 +166,10 @@ export function buildFacetGenerator(
     },
 
     get state() {
-      return baseController.facets.map((facet) => facet.state);
+      if (!isBuildingFacets) {
+        lastState = getFacets().map((facet) => facet.state);
+      }
+      return lastState;
     },
   };
 }
