@@ -131,7 +131,7 @@ If a test waits for the error box of one of these components, initialize the int
 
 #### Errors on hidden facets and empty components <!-- KIT-6801 -->
 
-These components hide themselves when they have nothing to show: a facet with no values, an empty breadbox, notification area or "did you mean" message, a closed refine modal, or a field condition whose conditions are not met. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
+These components hide themselves in some states: a facet with no values or disabled by an unmet `depends-on`, an empty breadbox, notification area or "did you mean" message, a closed refine modal, or a field condition whose conditions are not met. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
 
 - `atomic-breadbox`
 - `atomic-category-facet`
@@ -150,9 +150,14 @@ These components hide themselves when they have nothing to show: a facet with no
 - `atomic-refine-modal`
 - `atomic-timeframe-facet`
 
-When a query returns no results at all, the search layout still hides the whole facet column, error boxes included.
+A closed `atomic-refine-modal` with an error shows its box where the modal sits, right before `atomic-refine-toggle`. This happens on desktop too, where the search layout hides the toggle.
 
-A misconfigured component that used to be invisible in v3 can therefore show an error box on your page in v4.
+Two cases still hide the error box:
+
+- When a query returns no results at all, the search layout hides the whole facet column.
+- A facet inside `atomic-facet-popover` stays hidden when it has no values, because the popover renders nothing then.
+
+A misconfigured component that used to be invisible in v3 can show an error box on your page in v4.
 
 **Atomic Version 3**
 
