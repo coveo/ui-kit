@@ -302,7 +302,7 @@ export class AtomicSearchInterface
 
     this.addEventListener('atomic/initializeComponent', this.handleInitialization as EventListener);
 
-    this.addEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
+    this.addEventListener('atomic/scrollToTop', this.#scrollToTop);
   }
 
   public willUpdate(changedProperties: Map<string, unknown>) {
@@ -328,24 +328,7 @@ export class AtomicSearchInterface
       'atomic/initializeComponent',
       this.handleInitialization as EventListener
     );
-    this.removeEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
-  }
-
-  // TODO - (v4) KIT-6864: Remove.
-  /**
-   * Scrolls the element that `scroll-container` selects into view.
-   *
-   * @deprecated Call `scrollIntoView()` on the element that `scroll-container` selects instead.
-   */
-  public scrollToTop() {
-    if (this.engine) {
-      warnDeprecatedOnce(
-        this.engine.logger,
-        'The `scrollToTop` method of `atomic-search-interface`',
-        'Call `scrollIntoView()` on the element that `scroll-container` selects instead.'
-      );
-    }
-    this.scrollContainerIntoView();
+    this.removeEventListener('atomic/scrollToTop', this.#scrollToTop);
   }
 
   /**
@@ -512,7 +495,7 @@ export class AtomicSearchInterface
     this.interfaceController.onComponentInitializing(event);
   };
 
-  private scrollContainerIntoView = () => {
+  #scrollToTop = () => {
     const scrollContainerElement = document.querySelector(this.scrollContainer);
     if (!scrollContainerElement) {
       this.bindings.engine.logger.warn(
