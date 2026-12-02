@@ -14,6 +14,7 @@ import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {AriaLiveRegionController} from '@/src/utils/accessibility-utils';
 import {HiddenStateController} from '@/src/utils/hidden-state-controller';
+import {cloneIcon, IconSlotController} from '@/src/utils/icon-slot-utils';
 import InfoIcon from '../../../images/info.svg';
 import type {Bindings} from '../atomic-search-interface/interfaces';
 
@@ -26,6 +27,8 @@ import type {Bindings} from '../atomic-search-interface/interfaces';
  * @part text - The text of the notification.
  *
  * @cssState empty - Hides the element when there are no notifications to display.
+ *
+ * @slot icon - An `<svg>` element to display at the left-end of each notification. It replaces the `icon` value. The component copies it into each notification, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes, such as `fill="currentColor"`.
  */
 @customElement('atomic-notifications')
 @bindings()
@@ -47,11 +50,21 @@ export class AtomicNotifications extends LitElement implements InitializableComp
   /**
    * Specifies an icon to display at the left-end of a notification.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
+   *
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    */
   @property({type: String, reflect: true}) icon?: string;
+
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
 
   @bindStateToController('notifyTrigger')
   @state()
@@ -102,7 +115,8 @@ export class AtomicNotifications extends LitElement implements InitializableComp
           .internalIcon=${this.icon ?? InfoIcon}
           part="icon"
           class="text-neutral-dark mr-6 h-7 w-7"
-        ></atomic-icon>
+          >${cloneIcon(this.iconSlot.svg)}</atomic-icon
+        >
         <span part="text" class="text-on-background text-base leading-5"> ${text} </span>
       </div>
     `;

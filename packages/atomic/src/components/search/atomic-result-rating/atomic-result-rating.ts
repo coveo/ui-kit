@@ -14,6 +14,7 @@ import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types.js';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import Star from '../../../images/star.svg';
 
 /**
@@ -25,6 +26,8 @@ import Star from '../../../images/star.svg';
  * @cssprop --atomic-rating-icon-active-color - Color of the icon when active.
  * @cssprop --atomic-rating-icon-inactive-color - Color of the icon when inactive.
  * @cssprop --atomic-rating-icon-outline - Outline color of the icon.
+ *
+ * @slot icon - An `<svg>` element to display as the rating icon. It replaces the `icon` value. The component copies it into each rating icon, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes and the `--atomic-rating-icon-*` variables.
  */
 @customElement('atomic-result-rating')
 @bindings()
@@ -56,9 +59,12 @@ export class AtomicResultRating extends LitElement implements InitializableCompo
   /**
    * The SVG icon to use to display the rating.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly.
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
+   *
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    *
    * When using a custom icon, at least part of your icon should have the color set to `fill="currentColor"`.
    * This part of the SVG will take on the colors set in the following [variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties):
@@ -67,6 +73,14 @@ export class AtomicResultRating extends LitElement implements InitializableCompo
    * - `--atomic-rating-icon-inactive-color`
    */
   @property({reflect: true, useDefault: true}) public icon = Star;
+
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    defaultValue: Star,
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
 
   @state() public bindings!: Bindings;
   @state() public error!: Error;
@@ -124,6 +138,7 @@ export class AtomicResultRating extends LitElement implements InitializableCompo
           props: {
             i18n: this.bindings.i18n,
             icon: this.icon,
+            iconSvg: this.iconSlot.svg,
             numberOfTotalIcons: this.maxValueInIndex,
             numberOfActiveIcons: this.numberOfStars!,
             iconSize: 0.875,

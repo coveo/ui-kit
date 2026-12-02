@@ -1,5 +1,5 @@
 import {type Product, ProductTemplatesHelpers} from '@coveo/headless/commerce';
-import {html, LitElement} from 'lit';
+import {css, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller.js';
@@ -10,6 +10,7 @@ import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types.js';
 import {LightDomMixin} from '@/src/mixins/light-dom';
+import {IconSlotController, renderBeforeChildren} from '@/src/utils/icon-slot-utils';
 import Star from '../../../images/star.svg';
 import {renderRating} from '../../common/atomic-rating/rating';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface.js';
@@ -23,6 +24,8 @@ import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerc
  * @cssprop --atomic-rating-icon-active-color - Color of the icon when active.
  * @cssprop --atomic-rating-icon-inactive-color - Color of the icon when inactive.
  * @cssprop --atomic-rating-icon-outline - Outline color of the icon.
+ *
+ * @slot icon - An `<svg>` element to display as the rating icon. It replaces the `icon` value. The component copies it into each rating icon, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes and the `--atomic-rating-icon-*` variables.
  */
 @customElement('atomic-product-rating')
 @bindings()
@@ -37,7 +40,24 @@ export class AtomicProductRating
 
   @state() private product!: Product;
 
-  static styles = ratingStyles;
+  static styles = [
+    ratingStyles,
+    css`
+      atomic-product-rating > svg[slot='icon'] {
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        overflow: hidden !important;
+        visibility: hidden !important;
+      }
+    `,
+  ];
+
+  protected createRenderRoot() {
+    const root = super.createRenderRoot();
+    renderBeforeChildren(this, this.renderOptions);
+    return root;
+  }
 
   /**
    * The numerical field whose values you want to display as a rating.
@@ -59,9 +79,12 @@ export class AtomicProductRating
   /**
    * The SVG icon to use to display the rating.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly.
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
+   *
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    *
    * When using a custom icon, at least part of your icon should have the color set to `fill="currentColor"`.
    * This part of the SVG will take on the colors set in the following [variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties):
@@ -70,6 +93,14 @@ export class AtomicProductRating
    * - `--atomic-rating-icon-inactive-color`
    */
   @property({reflect: true, useDefault: true}) public icon = Star;
+
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    defaultValue: Star,
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
 
   @state() private numberOfStars: number | null = null;
   @state() private ratingDetails: string | number | null = null;
@@ -134,6 +165,7 @@ export class AtomicProductRating
               props: {
                 i18n: this.bindings.i18n,
                 icon: this.icon,
+                iconSvg: this.iconSlot.svg,
                 numberOfTotalIcons: this.maxValueInIndex,
                 numberOfActiveIcons: this.numberOfStars!,
                 iconSize: 0.875,
