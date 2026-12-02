@@ -18,6 +18,7 @@
   "type": "module",
   "sideEffects": [
     "./dist/esm/components/*/*/*.js",
+    "./dist/esm/entry-points/*.js",
     "./dist/esm/index.js",
     "./dist/esm/loader.js",
     "./dist/cjs/loader.cjs"

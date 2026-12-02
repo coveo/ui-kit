@@ -19,39 +19,24 @@ The `@coveo/atomic` package exposes the following entry points:
 - `@coveo/atomic/assets`: exports the SVG icons used by Coveo Atomic.
 - `@coveo/atomic/lang`: exports the localization files used by Coveo Atomic.
 - `@coveo/atomic/components`: exports every Coveo Atomic component class.
-- `@coveo/atomic/components/<tag-name>`: exports a single Coveo Atomic component class (e.g., `@coveo/atomic/components/atomic-facet`).
+- `@coveo/atomic/components/<tag-name>`: registers a single Coveo Atomic component and exports its class (e.g., `@coveo/atomic/components/atomic-facet`).
 
 ### Per-component entry points
 
-If you build with esbuild, as Angular CLI's default `application` builder does, import each class from `@coveo/atomic/components/<tag-name>` rather than from `@coveo/atomic/components`: through that barrel, esbuild also bundles components your app doesn't use, which Rollup, Rolldown (Vite) and webpack leave out. This only shrinks apps that register Atomic components themselves, since `@coveo/atomic-react` and `@coveo/atomic-angular` import every class from the barrel. Importing a component class this way registers that component, along with the components it renders internally:
+Import `@coveo/atomic/components/<tag-name>` to register one component, along with the components it renders internally:
 
 ```ts
-import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';
-import {AtomicSearchBox} from '@coveo/atomic/components/atomic-search-box';
-
-// The imports already define both tags, so `customElements.define` never runs. These lines
-// still use each class, which keeps the imports in a production build.
-customElements.get('atomic-facet') ?? customElements.define('atomic-facet', AtomicFacet);
-customElements.get('atomic-search-box') ??
-  customElements.define('atomic-search-box', AtomicSearchBox);
+import '@coveo/atomic/components/atomic-facet';
+import '@coveo/atomic/components/atomic-search-box';
 ```
 
 The components of `@coveo/atomic-react` and `@coveo/atomic-angular` register the tag they wrap. Register every other tag this way: raw tags in JSX, in an Angular template or in HTML (set through `innerHTML`, or made with `document.createElement`), and tags inside a `<template>`, such as the content of a result template. The search, commerce, insight and recommendation interfaces wait for every Atomic tag inside them to be defined before `initialize()` resolves, so an unregistered tag stops the first search. That wait skips the content of `<template>` elements: an unregistered tag there blocks nothing, but stays an inert element in each rendered result.
 
-With `@coveo/atomic-react`, use its ES module build, which an `import` loads: it shares the component modules with these entry points. Its CommonJS build, which `require` loads, bundles its own copy of the components, so the same tags get defined twice, which throws before any `customElements.get` check runs.
+Each entry point also exports its component class, for example `import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';`.
 
-You must import a value (the component class) from the entry point, and use it. These entry points are pure re-exports, so production builds drop them, along with the component they re-export, when none of their exports are used. A bare import therefore registers nothing in production. It can still work on a dev server that keeps every dependency import, such as Vite's, so check the production build:
+If you build with esbuild, as Angular CLI's default `application` builder does, register the components you use this way rather than importing their classes from `@coveo/atomic/components`: through that barrel, esbuild also bundles components your app doesn't use, which Rollup, Rolldown (Vite), webpack and Rspack leave out.
 
-```ts
-// ❌ Registers nothing in a production build: the bundler removes this import.
-import '@coveo/atomic/components/atomic-facet';
-
-// ✅ Registers atomic-facet, because AtomicFacet is used.
-import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';
-customElements.get('atomic-facet') ?? customElements.define('atomic-facet', AtomicFacet);
-```
-
-The `customElements.get` check keeps `customElements.define` from throwing, since the import has already defined the tag. Exporting the class instead is not enough: bundlers remove exports that nothing imports, along with the entry point.
+With `@coveo/atomic-react`, use its ES module build, which an `import` loads: it shares the component modules with these entry points. Its CommonJS build, which `require` loads, bundles its own copy of the components, so the same tags get defined twice, which throws.
 
 ## Getting Started
 

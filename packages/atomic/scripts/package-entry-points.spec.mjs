@@ -72,8 +72,8 @@ describe('package entry points', () => {
     });
   });
 
-  it('should not declare the per-component entry points as side-effectful', () => {
-    expect(isSideEffectful('./dist/esm/entry-points/atomic-facet.js')).toBe(false);
+  it('should declare the per-component entry points as side-effectful', () => {
+    expect(isSideEffectful('./dist/esm/entry-points/atomic-facet.js')).toBe(true);
   });
 
   it('should keep the component modules side-effectful', () => {
