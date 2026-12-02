@@ -50,7 +50,7 @@ export class AtomicSegmentedFacetScrollable
   `;
 
   @state() public bindings!: Bindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   public searchStatus!: SearchStatus;
   @bindStateToController('searchStatus')
@@ -94,8 +94,8 @@ export class AtomicSegmentedFacetScrollable
     }
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     if (this.searchStatusState.hasError) {
       return nothing;

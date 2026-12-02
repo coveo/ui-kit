@@ -8,8 +8,6 @@ export const parametersDefinition = {
   nfExcluded: new RecordValue(),
   mnf: new RecordValue(),
   mnfExcluded: new RecordValue(),
-  df: new RecordValue(),
-  dfExcluded: new RecordValue(),
   sortCriteria: new RecordValue(),
   page: new NumberValue({min: 0}),
   perPage: new NumberValue({min: 1}),

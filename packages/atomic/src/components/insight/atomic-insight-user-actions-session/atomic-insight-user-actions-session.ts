@@ -7,6 +7,7 @@ import {renderButton} from '@/src/components/common/button';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
+import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import Flag from '../../../images/flag.svg';
@@ -54,8 +55,7 @@ export class AtomicInsightUserActionsSession
   @state()
   public bindings!: InsightBindings;
 
-  @state()
-  public error!: Error;
+  @state() public error?: Error;
 
   /**
    * The start time of the session as a Unix timestamp.
@@ -178,6 +178,7 @@ export class AtomicInsightUserActionsSession
   }
 
   @bindingGuard()
+  @errorGuard()
   public render() {
     const isShowMoreActionsButtonVisible =
       !this.areActionsAfterCaseCreationVisible && !!this.userActionsAfterCaseCreation.length;

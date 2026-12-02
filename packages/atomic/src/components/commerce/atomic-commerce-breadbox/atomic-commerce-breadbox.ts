@@ -10,7 +10,6 @@ import {
   type CategoryFacetValue,
   type Context,
   type ContextState,
-  type DateFacetValue,
   type NumericFacetValue,
   type ProductListing,
   type RegularFacetValue,
@@ -39,10 +38,9 @@ import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
 import {AriaLiveRegionController, FocusTargetController} from '@/src/utils/accessibility-utils';
-import {parseDate} from '@/src/utils/date-utils';
 import {getFieldValueCaption} from '@/src/utils/field-utils';
 
-type AnyFacetValue = RegularFacetValue | NumericFacetValue | DateFacetValue | CategoryFacetValue;
+type AnyFacetValue = BreadcrumbManagerState['facetBreadcrumbs'][number]['values'][number]['value'];
 
 /**
  * The `atomic-commerce-breadbox` component creates breadcrumbs that display a summary of the currently active facet values.
@@ -112,7 +110,7 @@ export class AtomicCommerceBreadbox
   @state()
   public breadcrumbManagerState!: BreadcrumbManagerState;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
   @state() private isCollapsed = true;
   @state() private showMoreText = '';
 
@@ -277,13 +275,6 @@ export class AtomicCommerceBreadbox
             field: field,
             manualRanges: [],
             formatter: this.getNumberFormatter(field),
-          }),
-        ];
-      case 'dateRange':
-        return [
-          this.bindings.i18n.t('to', {
-            start: parseDate((value.value as DateFacetValue).start).format('YYYY-MM-DD'),
-            end: parseDate((value.value as DateFacetValue).end).format('YYYY-MM-DD'),
           }),
         ];
       case 'hierarchical':

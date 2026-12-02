@@ -38,7 +38,7 @@ export class AtomicProductDescription
   @state()
   bindings!: CommerceBindings;
 
-  public error!: Error;
+  @state() public error?: Error;
 
   private productController = createProductContextController(this);
 
@@ -127,8 +127,8 @@ export class AtomicProductDescription
     return this.productController.item;
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     const productDescription = this.product?.[this.field] ?? null;
 

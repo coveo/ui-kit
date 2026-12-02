@@ -8,15 +8,168 @@
 
 ## Requirements
 
+### Node.js 24 <!-- KIT-6387 -->
+
+Atomic, Atomic React and Atomic Angular v4 require Node.js 24 and no longer support Node.js 20 or 22. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
+
+**Atomic Version 3**
+
+Node.js 20 (20.9.0 or later), 22 (22.11.0 or later) or 24 (24.11.0 or later).
+
+**Atomic Version 4**
+
+Node.js 24 (24.11.0 or later).
+
+Run the build, the tests and any server-side code of your project on Node.js 24.11.0 or later.
+
+### ECMAScript 2024 output <!-- KIT-6735 -->
+
+Atomic, Atomic React and Atomic Angular v4 are compiled to ECMAScript 2024. The Atomic npm build moves from ES2021, so it now contains syntax such as class fields and class static blocks, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The Atomic CDN bundles, Atomic React and Atomic Angular move from ES2022: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Atomic uses neither. The Headless dependency moves to ES2024 too.
+
+**Atomic Version 3**
+
+npm build (`dist/esm` and `dist/cjs`): ES2021. CDN bundles, Atomic React and Atomic Angular: ES2022.
+
+**Atomic Version 4**
+
+ES2024 everywhere.
+
+If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+
 <!-- TODO: KIT-6388 -->
 
-The minimum versions that Atomic v4 requires will be listed here.
+The other minimum versions that Atomic v4 requires will be listed here.
 
 ## Modified behaviors
 
 <!-- TODO: KIT-6388 -->
 
 Modified behaviors will be listed here.
+
+### Components
+
+#### `error` on Atomic components <!-- KIT-6755 -->
+
+The `error` property of every Atomic component that can receive an error is now typed `Error | undefined`, where `undefined` means that the component has no error, and a change to it re-renders the component.
+
+**Atomic Version 3**
+
+```ts
+const facet = document.querySelector('atomic-facet')!;
+console.error(facet.error.message);
+```
+
+**Atomic Version 4**
+
+```ts
+const facet = document.querySelector('atomic-facet')!;
+if (facet.error) {
+  console.error(facet.error.message);
+}
+```
+
+Check that `error` is defined before you read it, and compare it with `undefined` rather than `null`.
+
+#### Component errors that used to be swallowed <!-- KIT-6756 -->
+
+These components received errors without displaying them, so an invalid configuration went unnoticed. They now replace their content with the error box and log the error, like the other Atomic components:
+
+- `atomic-insight-result`
+- `atomic-insight-result-quickview-action`
+- `atomic-insight-user-actions-session`
+- `atomic-insight-user-actions-timeline`
+- `atomic-ipx-tab`
+- `atomic-quickview`
+- `atomic-recs-result`
+- `atomic-result`
+
+`atomic-tab-manager` now replaces its tab bar with the error box when an `atomic-tab` child is invalid, for example when its `label` is missing or empty, and an `atomic-sort-expression` placed outside an `atomic-sort-dropdown` now sets its `error` property. The timeframe facets are ready to display the error of an invalid `atomic-timeframe` child, which will show once `atomic-timeframe` validation becomes fatal.
+
+**Atomic Version 3**
+
+```html
+<!-- Renders the quickview button and ignores the invalid sandbox. -->
+<atomic-quickview sandbox="allow-scripts"></atomic-quickview>
+```
+
+**Atomic Version 4**
+
+```html
+<!-- Without allow-same-origin, the component shows the error box. -->
+<atomic-quickview sandbox="allow-scripts allow-same-origin"></atomic-quickview>
+```
+
+The error logged to the console tells you what to fix.
+
+#### Component errors shown once the interface initializes <!-- KIT-6756 -->
+
+These components displayed their error as soon as they received it, even before their interface initialized. Like the other Atomic components, they now display it once the interface initializes, and render nothing before that:
+
+- `atomic-commerce-query-error`
+- `atomic-commerce-refine-toggle`
+- `atomic-commerce-sort-dropdown`
+- `atomic-generated-answer-feedback-modal`
+- `atomic-insight-full-search-button`
+- `atomic-insight-generate-answer-button`
+- `atomic-insight-query-error`
+- `atomic-insight-refine-toggle`
+- `atomic-insight-result-action`
+- `atomic-insight-result-attach-to-case-action`
+- `atomic-insight-result-attach-to-case-indicator`
+- `atomic-insight-result-children`
+- `atomic-insight-search-box`
+- `atomic-insight-smart-snippet`
+- `atomic-insight-smart-snippet-feedback-modal`
+- `atomic-insight-smart-snippet-suggestions`
+- `atomic-insight-tab`
+- `atomic-insight-user-actions-modal`
+- `atomic-insight-user-actions-toggle`
+- `atomic-ipx-refine-toggle`
+- `atomic-product-description`
+- `atomic-product-numeric-field-value`
+- `atomic-product-price`
+- `atomic-query-error`
+- `atomic-recs-error`
+- `atomic-refine-toggle`
+- `atomic-result-badge`
+- `atomic-result-children`
+- `atomic-segmented-facet-scrollable`
+- `atomic-smart-snippet-collapse-wrapper`
+- `atomic-smart-snippet-expandable-answer`
+- `atomic-smart-snippet-feedback-modal`
+- `atomic-smart-snippet-source`
+- `atomic-smart-snippet-suggestions`
+- `atomic-sort-dropdown`
+
+If a test waits for the error box of one of these components, initialize the interface first.
+
+### Entry points
+
+#### `defineCustomElements` and esbuild <!-- KIT-6719 -->
+
+<!-- decided 2026-11-23, not yet built -->
+
+`@coveo/atomic` now also exports `defineCustomElements`, so that one entry point holds the whole API. `@coveo/atomic/loader` still exports it.
+
+**Atomic Version 3**
+
+```ts
+import {initializeBindings} from '@coveo/atomic';
+import {defineCustomElements} from '@coveo/atomic/loader';
+```
+
+**Atomic Version 4**
+
+```ts
+import {defineCustomElements, initializeBindings} from '@coveo/atomic';
+```
+
+`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular and Atomic React import those same files, and once esbuild keeps a file, it keeps their import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.20 MB to 2.59 MB and the registered components from 26 to 203. In an app without a wrapper, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+
+Build your app with a bundler that drops the unused imports:
+
+- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. If you keep Angular CLI's default builder (`@angular/build:application`), import only types from `@coveo/atomic`. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
+- **React apps and apps without a wrapper:** Vite or Rsbuild.
 
 ## Removals
 
@@ -28,13 +181,15 @@ Modified behaviors will be listed here.
 | `store` and `registerFieldsToInclude()` on `atomic-insight-interface`                                                              | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight` <!-- decided 2026-10-31, not yet built --> |
 | The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` | `updateLocale({language, country, currency})`, where each property is optional <!-- decided 2026-10-31, not yet built -->                                                                       |
 | The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
+| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                            | None: nothing sets it, so it never holds an error                                                                                                                                               |
+| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                          | None: nothing sets it, so it never holds an error                                                                                                                                               |
 
 ### Facets
 
-| Removed                           | Replacement                                                                                                                      |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-popover`                  | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts <!-- decided 2026-10-31, not yet built --> |
-| `atomic-commerce-timeframe-facet` | None: the Commerce API removes date range facets in June 2027 <!-- decided 2026-11-18, not yet built -->                         |
+| Removed                                             | Replacement                                                                                                                                                                         |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-popover`                                    | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts <!-- decided 2026-10-31, not yet built -->                                                    |
+| `atomic-commerce-timeframe-facet` <!-- KIT-6654 --> | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
 
 ### Search box suggestions
 

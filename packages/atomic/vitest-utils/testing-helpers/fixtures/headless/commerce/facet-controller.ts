@@ -6,18 +6,12 @@ const defaultValues: RegularFacetValue[] = [
   {
     value: 'value-1',
     numberOfResults: 15,
-    moreValuesAvailable: false,
     state: 'idle',
-    isAutoSelected: false,
-    isSuggested: false,
   },
   {
     value: 'value-2',
     numberOfResults: 8,
-    moreValuesAvailable: false,
     state: 'idle',
-    isAutoSelected: false,
-    isSuggested: false,
   },
 ];
 

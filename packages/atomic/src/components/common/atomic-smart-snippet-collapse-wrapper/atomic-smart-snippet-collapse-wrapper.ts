@@ -60,8 +60,7 @@ export class AtomicSmartSnippetCollapseWrapper
   @state()
   bindings!: Bindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   /**
    * The maximum height in pixels.
@@ -166,8 +165,8 @@ export class AtomicSmartSnippetCollapseWrapper
     this.classList.toggle('invisible', isInvisible);
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`
       <div

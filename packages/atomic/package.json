@@ -102,7 +102,7 @@
     "dompurify": "catalog:",
     "escape-html": "1.0.3",
     "i18next": "catalog:",
-    "i18next-http-backend": "4.0.10",
+    "i18next-http-backend": "4.1.1",
     "lit": "catalog:",
     "marked": "catalog:"
   },
@@ -115,12 +115,12 @@
     "@rollup/plugin-replace": "catalog:",
     "@rslib/core": "1.0.7",
     "@size-limit/preset-small-lib": "catalog:",
-    "@storybook/addon-a11y": "10.6.7",
-    "@storybook/addon-docs": "10.6.7",
-    "@storybook/addon-mcp": "10.6.7",
-    "@storybook/addon-vitest": "10.6.7",
+    "@storybook/addon-a11y": "10.6.8",
+    "@storybook/addon-docs": "10.6.8",
+    "@storybook/addon-mcp": "10.6.8",
+    "@storybook/addon-vitest": "10.6.8",
     "@storybook/icons": "2.2.0",
-    "@storybook/web-components-vite": "10.6.7",
+    "@storybook/web-components-vite": "10.6.8",
     "@tailwindcss/postcss": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/escape-html": "1.0.4",
@@ -144,8 +144,8 @@
     "remark-gfm": "4.0.1",
     "shadow-dom-testing-library": "1.14.2",
     "size-limit": "catalog:",
-    "storybook": "10.6.7",
-    "storybook-addon-pseudo-states": "10.6.7",
+    "storybook": "10.6.8",
+    "storybook-addon-pseudo-states": "10.6.8",
     "tailwindcss": "4.3.5",
     "ts-dedent": "catalog:",
     "ts-lit-plugin": "2.0.2",
@@ -164,7 +164,7 @@
     }
   },
   "engines": {
-    "node": "^20.9.0 || ^22.11.0 || ^24.11.0"
+    "node": "^24.11.0"
   },
   "customElements": "custom-elements.json",
   "msw": {

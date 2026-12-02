@@ -5,9 +5,10 @@
   "scripts": {
     "build:assets": "node ../../../utils/ci/copy-files.mjs ../../../packages/atomic-react/dist/assets public/assets ../../../packages/atomic-react/dist/lang public/lang",
     "dev": "pnpm run build:assets && next dev",
-    "build": "pnpm --filter @coveo/ci if-not-cdn -- \"pnpm run build:assets && next build\"",
+    "build": "pnpm --filter @coveo/ci if-not-cdn \"pnpm run build:assets && next build\"",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@coveo/atomic": "workspace:*",
@@ -18,9 +19,13 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@coveo/platform-mock-api": "workspace:*",
+    "@msw/playwright": "catalog:",
+    "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "msw": "catalog:",
     "typescript": "catalog:"
   }
 }

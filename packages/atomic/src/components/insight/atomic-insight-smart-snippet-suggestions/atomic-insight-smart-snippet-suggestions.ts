@@ -82,7 +82,7 @@ export class AtomicInsightSmartSnippetSuggestions
   static styles: CSSResultGroup = styles;
 
   @state() public bindings!: InsightBindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   @bindStateToController('smartSnippetQuestionsList')
   @state()
@@ -127,8 +127,8 @@ export class AtomicInsightSmartSnippetSuggestions
     this.smartSnippetQuestionsList = buildSmartSnippetQuestionsList(this.bindings.engine);
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   public render() {
     const shouldDisplay = this.smartSnippetQuestionsListState.questions.length > 0;
 
