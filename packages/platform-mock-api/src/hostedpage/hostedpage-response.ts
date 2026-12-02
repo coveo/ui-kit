@@ -22,7 +22,7 @@ export const organizationId = 'mockorg';
 
 export const accessToken = 'mock-access-token';
 
-const html = `<atomic-search-interface id="${searchInterfaceId}" disable-analytics>
+const html = `<atomic-search-interface id="${searchInterfaceId}" analytics="false">
   <atomic-search-layout>
     <atomic-layout-section section="search">
       <atomic-search-box></atomic-search-box>
