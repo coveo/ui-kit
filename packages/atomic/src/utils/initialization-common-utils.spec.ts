@@ -109,8 +109,8 @@ describe('#waitForAtomicChildrenToBeDefined', () => {
     expect(console.warn).toHaveBeenCalledTimes(2);
     expect(console.warn).toHaveBeenCalledWith(
       [
-        'atomic-search-interface: initialize() is still waiting for <atomic-did-you-mean> to be defined.',
-        'If your app inserts this tag outside an Angular template or a React component, register it:',
+        'atomic-search-interface: initialization is still waiting for <atomic-did-you-mean> to be defined.',
+        "If this tag doesn't come from an Atomic React or Atomic Angular component, register it:",
         "  import {AtomicDidYouMean} from '@coveo/atomic/components/atomic-did-you-mean';",
         "  customElements.get('atomic-did-you-mean') ?? customElements.define('atomic-did-you-mean', AtomicDidYouMean);",
       ].join('\n')

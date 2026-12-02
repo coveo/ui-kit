@@ -132,8 +132,8 @@ function undefinedTagMessage(interfaceTag: string, tag: string) {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join('');
   return [
-    `${interfaceTag}: initialize() is still waiting for <${tag}> to be defined.`,
-    'If your app inserts this tag outside an Angular template or a React component, register it:',
+    `${interfaceTag}: initialization is still waiting for <${tag}> to be defined.`,
+    "If this tag doesn't come from an Atomic React or Atomic Angular component, register it:",
     `  import {${className}} from '@coveo/atomic/components/${tag}';`,
     `  customElements.get('${tag}') ?? customElements.define('${tag}', ${className});`,
   ].join('\n');
