@@ -7,9 +7,13 @@ import {
   it,
   type Mock,
   type MockInstance,
+  onTestFinished,
   vi,
 } from 'vitest';
 import {registerAutoloader} from './index';
+import {warnOnHydratedShadowRoot} from './stencil-deprecations';
+
+vi.mock('./stencil-deprecations', {spy: true});
 
 const mockCustomElementsRegistry = new Map<string, CustomElementConstructor>();
 
@@ -209,6 +213,32 @@ describe('autoloader', () => {
         });
 
         expect(await warningsAboutStencilElement()).toEqual([]);
+      });
+
+      it('should not leave an unhandled rejection when the deprecation warning fails', async () => {
+        vi.mocked(warnOnHydratedShadowRoot).mockImplementationOnce(() => {
+          throw new Error('warning failed');
+        });
+        const unhandledRejection = vi.fn();
+        window.addEventListener('unhandledrejection', unhandledRejection);
+        onTestFinished(() => window.removeEventListener('unhandledrejection', unhandledRejection));
+        // A rejection is reported in a task of its own, after the promise jobs.
+        const nextTask = () =>
+          new Promise<void>((resolve) => {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = () => resolve();
+            channel.port2.postMessage(undefined);
+          });
+
+        const element = await setupComponent(() =>
+          document.createElement('stencil-element-without-warnings')
+        );
+        await hydrate(element, '<x-test-component></x-test-component>');
+        await vi.waitFor(() => expect(warnOnHydratedShadowRoot).toHaveBeenCalled());
+        await nextTask();
+        await nextTask();
+
+        expect(unhandledRejection).not.toHaveBeenCalled();
       });
     });
 

@@ -1,8 +1,10 @@
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {registerAutoloader} from './autoloader/index.js';
+import {warnOnStencilLoaderArguments} from './autoloader/stencil-deprecations.js';
 import {defineCustomElements} from './loader';
 
 vi.mock('./autoloader/index.js', () => ({registerAutoloader: vi.fn()}));
+vi.mock('./autoloader/stencil-deprecations.js', {spy: true});
 vi.mock('./versions.js', () => ({atomicVersion: '0.0.0', headlessVersion: '0.0.0'}));
 
 describe('loader', () => {
@@ -65,6 +67,15 @@ describe('loader', () => {
       it('should watch the whole document when no root is passed', async () => {
         await defineCustomElements(window);
 
+        expect(registerAutoloader).toHaveBeenCalledExactlyOnceWith(undefined);
+      });
+
+      it('should resolve when the deprecation warning fails', async () => {
+        vi.mocked(warnOnStencilLoaderArguments).mockImplementationOnce(() => {
+          throw new Error('warning failed');
+        });
+
+        await expect(defineCustomElements(window)).resolves.toBeUndefined();
         expect(registerAutoloader).toHaveBeenCalledExactlyOnceWith(undefined);
       });
     });

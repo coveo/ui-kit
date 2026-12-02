@@ -50,8 +50,9 @@ export function registerAutoloader(
           childList: true,
         });
         if (hasAtomicComponents(atomicElement.shadowRoot)) {
-          const {warnOnHydratedShadowRoot} = await import('./stencil-deprecations.js');
-          warnOnHydratedShadowRoot(atomicElement);
+          await import('./stencil-deprecations.js')
+            .then(({warnOnHydratedShadowRoot}) => warnOnHydratedShadowRoot(atomicElement))
+            .catch(() => {});
         }
       }
     });

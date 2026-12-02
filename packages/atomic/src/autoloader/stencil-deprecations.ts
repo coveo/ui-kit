@@ -1,5 +1,6 @@
 // The loader and the autoloader import this module only when a deprecated path runs, so that the deprecation helper
-// stays out of the loader's initial bundle.
+// stays out of the loader's initial bundle. They ignore a failure to load it: a warning must not stop the components from
+// loading.
 import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
 
 export function warnOnStencilLoaderArguments() {
