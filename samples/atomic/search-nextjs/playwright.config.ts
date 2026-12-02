@@ -21,11 +21,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // The build also copies the translations and icons that Atomic loads from public/,
-    // which a Turbo cache hit on the build task does not restore.
-    command: `pnpm run build && pnpm run start --port ${PORT}`,
+    command: `pnpm run start --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
-    timeout: 3 * 60 * 1000,
   },
 });
