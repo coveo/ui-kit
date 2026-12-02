@@ -1,24 +1,20 @@
-import type {CoreEngine} from '../../../../app/engine.js';
 import type {SearchEngine} from '../../../../app/search-engine/search-engine.js';
 import {
   buildSearchParameterManager,
   type SearchParameterManager,
 } from '../../../../controllers/search-parameter-manager/headless-search-parameter-manager.js';
-import {advancedSearchQueriesReducer as advancedSearchQueries} from '../../../../features/advanced-search-queries/advanced-search-queries-slice.js';
-import {configurationReducer as configuration} from '../../../../features/configuration/configuration-slice.js';
-import {debugReducer as debug} from '../../../../features/debug/debug-slice.js';
-import {facetOptionsReducer as facetOptions} from '../../../../features/facet-options/facet-options-slice.js';
-import {automaticFacetSetReducer as automaticFacetSet} from '../../../../features/facets/automatic-facet-set/automatic-facet-set-slice.js';
-import {categoryFacetSetReducer as categoryFacetSet} from '../../../../features/facets/category-facet-set/category-facet-set-slice.js';
-import {facetSetReducer as facetSet} from '../../../../features/facets/facet-set/facet-set-slice.js';
-import {dateFacetSetReducer as dateFacetSet} from '../../../../features/facets/range-facets/date-facet-set/date-facet-set-slice.js';
-import {numericFacetSetReducer as numericFacetSet} from '../../../../features/facets/range-facets/numeric-facet-set/numeric-facet-set-slice.js';
-import {paginationReducer as pagination} from '../../../../features/pagination/pagination-slice.js';
-import {queryReducer as query} from '../../../../features/query/query-slice.js';
-import {sortCriteriaReducer as sortCriteria} from '../../../../features/sort-criteria/sort-criteria-slice.js';
-import {staticFilterSetReducer as staticFilterSet} from '../../../../features/static-filter-set/static-filter-set-slice.js';
-import {tabSetReducer as tabSet} from '../../../../features/tab-set/tab-set-slice.js';
-import {loadReducerError} from '../../../../utils/errors.js';
+import {loadAdvancedSearchQueryActions} from '../../../../features/advanced-search-queries/advanced-search-queries-actions-loader.js';
+import {loadFacetOptionsActions} from '../../../../features/facet-options/facet-options-actions-loader.js';
+import {loadAutomaticFacetSetActions} from '../../../../features/facets/automatic-facet-set/automatic-facet-set-actions-loader.js';
+import {loadCategoryFacetSetActions} from '../../../../features/facets/category-facet-set/category-facet-set-actions-loader.js';
+import {loadFacetSetActions} from '../../../../features/facets/facet-set/facet-set-actions-loader.js';
+import {loadDateFacetSetActions} from '../../../../features/facets/range-facets/date-facet-set/date-facet-actions-loader.js';
+import {loadNumericFacetSetActions} from '../../../../features/facets/range-facets/numeric-facet-set/numeric-facet-actions-loader.js';
+import {loadPaginationActions} from '../../../../features/pagination/pagination-actions-loader.js';
+import {loadQueryActions} from '../../../../features/query/query-actions-loader.js';
+import {loadSortCriteriaActions} from '../../../../features/sort-criteria/sort-criteria-actions-loader.js';
+import {loadStaticFilterSetActions} from '../../../../features/static-filter-set/static-filter-set-actions-loader.js';
+import {loadTabSetActions} from '../../../../features/tab-set/tab-set-actions-loader.js';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
 export * from '../../../../controllers/search-parameter-manager/headless-search-parameter-manager.js';
@@ -37,9 +33,7 @@ export interface SearchParameterManagerDefinition extends ControllerDefinition<
 export function defineSearchParameterManager(): SearchParameterManagerDefinition {
   return {
     build: (engine, {buildConfig}) => {
-      if (!loadSearchParameterManagerReducers(engine)) {
-        throw loadReducerError;
-      }
+      loadSearchParameterManagerSlices(engine);
       return buildSearchParameterManager(engine, {
         initialState: {parameters: buildConfig.searchParams ?? {}},
       });
@@ -47,24 +41,18 @@ export function defineSearchParameterManager(): SearchParameterManagerDefinition
   };
 }
 
-function loadSearchParameterManagerReducers(
-  engine: CoreEngine
-): engine is CoreEngine<SearchParameterManager> {
-  engine.addReducers({
-    advancedSearchQueries,
-    automaticFacetSet,
-    categoryFacetSet,
-    configuration,
-    dateFacetSet,
-    debug,
-    facetOptions,
-    facetSet,
-    numericFacetSet,
-    pagination,
-    query,
-    sortCriteria,
-    staticFilterSet,
-    tabSet,
-  });
-  return true;
+// The search engine registers `configuration` and `debug` itself.
+function loadSearchParameterManagerSlices(engine: SearchEngine) {
+  loadAdvancedSearchQueryActions(engine);
+  loadAutomaticFacetSetActions(engine);
+  loadCategoryFacetSetActions(engine);
+  loadDateFacetSetActions(engine);
+  loadFacetOptionsActions(engine);
+  loadFacetSetActions(engine);
+  loadNumericFacetSetActions(engine);
+  loadPaginationActions(engine);
+  loadQueryActions(engine);
+  loadSortCriteriaActions(engine);
+  loadStaticFilterSetActions(engine);
+  loadTabSetActions(engine);
 }

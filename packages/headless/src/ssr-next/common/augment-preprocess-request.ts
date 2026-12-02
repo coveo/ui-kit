@@ -1,12 +1,12 @@
-import type {
-  PlatformClientOrigin,
-  PlatformRequestOptions,
-  PreprocessRequest,
-  RequestMetadata,
-} from '../../api/preprocess-request.js';
+import type {EngineConfiguration} from '../../app/engine-configuration.js';
 import {buildLogger, type LoggerOptions} from '../../app/logger.js';
 import type {NavigatorContext} from '../../app/navigator-context-provider.js';
-import {isBrowser} from '../../utils/runtime.js';
+import {isBrowser} from './utils.js';
+
+type PreprocessRequest = NonNullable<EngineConfiguration['preprocessRequest']>;
+type PlatformRequestOptions = Parameters<PreprocessRequest>[0];
+type PlatformClientOrigin = Parameters<PreprocessRequest>[1];
+type RequestMetadata = Parameters<PreprocessRequest>[2];
 
 export interface AugmentPreprocessRequestOptions {
   navigatorContext: NavigatorContext;

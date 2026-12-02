@@ -160,6 +160,12 @@ describe('SSR FacetGenerator', () => {
         ).toEqual(facetsInEngineState);
       });
 
+      it('#state equals the state of each client facet controller', () => {
+        expect(facetGenerator.state).toEqual(
+          generatedCSRFacetControllers.map((controller) => controller.state)
+        );
+      });
+
       it('#getFacetController returns facet controller for the given facet id and type', () => {
         for (const facetInEngineState of facetsInEngineState) {
           const {facetId, type} = facetInEngineState;

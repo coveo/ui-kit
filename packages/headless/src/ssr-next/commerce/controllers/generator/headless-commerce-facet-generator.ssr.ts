@@ -1,12 +1,10 @@
 import type {BaseFacetSearchResult} from '../../../../api/search/facet-search/base/base-facet-search-response.js';
 import type {CategoryFacetSearchResult} from '../../../../api/search/facet-search/category-facet-search/category-facet-search-response.js';
 import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engine.js';
-import {stateKey} from '../../../../app/state-key.js';
 import type {
   CategoryFacet,
   CategoryFacetState,
 } from '../../../../controllers/commerce/core/facets/category/headless-commerce-category-facet.js';
-import {getCategoryFacetState} from '../../../../controllers/commerce/core/facets/category/headless-commerce-category-facet.js';
 import type {
   FacetGenerator as CSRFacetGenerator,
   MappedGeneratedFacetController,
@@ -16,40 +14,18 @@ import type {
   CoreCommerceFacet,
   FacetType,
 } from '../../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
-import {getCoreFacetState} from '../../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
 import type {
   NumericFacet,
   NumericFacetState,
   NumericFacetValue,
 } from '../../../../controllers/commerce/core/facets/numeric/headless-commerce-numeric-facet.js';
-import {getNumericFacetState} from '../../../../controllers/commerce/core/facets/numeric/headless-commerce-numeric-facet.js';
 import type {
   RegularFacet,
   RegularFacetState,
 } from '../../../../controllers/commerce/core/facets/regular/headless-commerce-regular-facet.js';
-import {getRegularFacetState} from '../../../../controllers/commerce/core/facets/regular/headless-commerce-regular-facet.js';
-import {
-  facetResponseSelector as listingFacetResponseSelector,
-  isFacetLoadingResponseSelector as listingIsFacetLoadingResponseSelector,
-} from '../../../../controllers/commerce/product-listing/facets/headless-product-listing-facet-options.js';
 import {buildProductListing} from '../../../../controllers/commerce/product-listing/headless-product-listing.js';
-import {
-  facetResponseSelector as searchFacetResponseSelector,
-  isFacetLoadingResponseSelector as searchIsFacetLoadingResponseSelector,
-} from '../../../../controllers/commerce/search/facets/headless-search-facet-options.js';
 import {buildSearch} from '../../../../controllers/commerce/search/headless-search.js';
-import {facetRequestSelector} from '../../../../features/commerce/facets/facet-set/facet-set-selector.js';
-import type {CategoryFacetRequest} from '../../../../features/commerce/facets/facet-set/interfaces/request.js';
-import type {
-  AnyFacetResponse,
-  RegularFacetValue,
-} from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
-import {manualNumericFacetSelector} from '../../../../features/commerce/facets/numeric-facet/manual-numeric-facet-selectors.js';
-import {manualNumericFacetReducer as manualNumericFacetSet} from '../../../../features/commerce/facets/numeric-facet/manual-numeric-facet-slice.js';
-import {categoryFacetSearchStateSelector} from '../../../../features/facets/facet-search-set/category/category-facet-search-state-selector.js';
-import {specificFacetSearchStateSelector} from '../../../../features/facets/facet-search-set/specific/specific-facet-search-state-selector.js';
-import type {ManualRangeSection} from '../../../../state/state-sections.js';
-import {loadReducerError} from '../../../../utils/errors.js';
+import type {RegularFacetValue} from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
 import type {ResolvedEnableResults} from '../../types/build.js';
 import {SolutionType} from '../../types/controller-constants.js';
 import type {SearchAndListingControllerDefinition} from '../../types/controller-definitions.js';
@@ -153,33 +129,7 @@ export function buildFacetGenerator(
   engine: CommerceEngine,
   options: FacetGeneratorOptions
 ): FacetGenerator {
-  if (!loadFacetGeneratorReducers(engine)) {
-    throw loadReducerError;
-  }
-
-  const getEngineState = () => engine[stateKey];
   const {solutionType, enableResults} = options.props;
-
-  const getFacetResponseSelector = (facetId: string) => {
-    return solutionType === SolutionType.listing
-      ? listingFacetResponseSelector(getEngineState(), facetId)
-      : searchFacetResponseSelector(getEngineState(), facetId);
-  };
-
-  const isFacetLoadingResponseSelector =
-    solutionType === SolutionType.listing
-      ? listingIsFacetLoadingResponseSelector(getEngineState())
-      : searchIsFacetLoadingResponseSelector(getEngineState());
-
-  const createFacetState = (facetResponseSelector: AnyFacetResponse) => {
-    const facetId = facetResponseSelector.facetId;
-    return getCoreFacetState(
-      facetId,
-      facetRequestSelector(getEngineState(), facetId),
-      facetResponseSelector,
-      isFacetLoadingResponseSelector
-    );
-  };
 
   const baseController =
     solutionType === SolutionType.listing
@@ -200,40 +150,7 @@ export function buildFacetGenerator(
     },
 
     get state() {
-      const facetResponseSelectors = baseController.state
-        .map(getFacetResponseSelector)
-        .filter((selector) => selector !== undefined);
-
-      return facetResponseSelectors.map((selector) => {
-        const facetResponseSelector = selector!;
-        const facetId = facetResponseSelector.facetId;
-        switch (facetResponseSelector.type) {
-          case 'hierarchical':
-            return getCategoryFacetState(
-              createFacetState(facetResponseSelector) as CategoryFacetState,
-              categoryFacetSearchStateSelector(getEngineState(), facetId),
-              facetRequestSelector(getEngineState(), facetId) as CategoryFacetRequest
-            );
-          case 'numericalRange':
-            return getNumericFacetState(
-              createFacetState(facetResponseSelector) as NumericFacetState,
-              facetResponseSelector,
-              manualNumericFacetSelector(getEngineState(), facetId)
-            );
-          case 'regular':
-            return getRegularFacetState(
-              createFacetState(facetResponseSelector) as RegularFacetState,
-              specificFacetSearchStateSelector(getEngineState(), facetId)
-            );
-        }
-      });
+      return baseController.facets.map((facet) => facet.state);
     },
   };
-}
-
-function loadFacetGeneratorReducers(
-  engine: CommerceEngine
-): engine is CommerceEngine<ManualRangeSection> {
-  engine.addReducers({manualNumericFacetSet});
-  return true;
 }
