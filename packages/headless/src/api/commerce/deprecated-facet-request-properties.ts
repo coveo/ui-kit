@@ -1,5 +1,5 @@
 import type {Logger} from 'pino';
-import type {PreprocessRequest} from '../preprocess-request.js';
+import {type PreprocessRequest, unwrapPreprocessRequest} from '../preprocess-request.js';
 import type {CommerceApiMethod} from './commerce-metadata.js';
 
 type JsonObject = Record<string, unknown>;
@@ -20,17 +20,27 @@ const methodsWithFacets = new Set<string>([
   facetSearchMethod,
 ] satisfies CommerceApiMethod[]);
 
+const loggedWarningsByHook = new WeakMap<PreprocessRequest, Set<Warning>>();
+
 /**
  * Wraps a `preprocessRequest` hook so that the engine logs a deprecation warning when the hook changes a commerce request
  * in a way that returns different results once the Commerce API removes its legacy facet request properties: a
  * hierarchical facet whose `retrieveCount` differs from `numberOfValues` under a selected value, or a facet value
- * search without `field`. The Commerce API flags the same two cases in its usage tracking. Each warning is logged once.
+ * search without `field`. The Commerce API flags the same two cases in its usage tracking.
+ *
+ * Each warning is logged once per integrator hook, so once per engine definition when server-side rendering builds an
+ * engine and a Headless wrapper for each request. A Headless wrapper that calls no integrator hook is returned as is.
  */
 export function warnOnDeprecatedFacetRequestProperties(
   preprocessRequest: PreprocessRequest,
   logger: Logger
 ): PreprocessRequest {
-  const loggedWarnings = new Set<Warning>();
+  const integratorHook = unwrapPreprocessRequest(preprocessRequest);
+  if (!integratorHook) {
+    return preprocessRequest;
+  }
+
+  const loggedWarnings = getLoggedWarnings(integratorHook);
 
   return async (request, clientOrigin, metadata) => {
     const method = metadata?.method;
@@ -61,6 +71,16 @@ export function warnOnDeprecatedFacetRequestProperties(
 
     return processedRequest;
   };
+}
+
+function getLoggedWarnings(integratorHook: PreprocessRequest): Set<Warning> {
+  let loggedWarnings = loggedWarningsByHook.get(integratorHook);
+  if (!loggedWarnings) {
+    loggedWarnings = new Set();
+    loggedWarningsByHook.set(integratorHook, loggedWarnings);
+  }
+
+  return loggedWarnings;
 }
 
 function findWarnings(

@@ -1,4 +1,6 @@
 import {describe, expect, it, type Mock, vi} from 'vitest';
+import {CommerceAPIClient} from '../../../api/commerce/commerce-api-client.js';
+import type {PreprocessRequest} from '../../../api/preprocess-request.js';
 import type {CommerceEngineOptions} from '../../../app/commerce-engine/commerce-engine.js';
 import * as commerceEngine from '../../../app/commerce-engine/commerce-engine.js';
 import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
@@ -12,6 +14,7 @@ import {SolutionType} from '../types/controller-constants.js';
 import {buildFactory} from './build-factory.js';
 
 vi.mock('../../../app/logger.js');
+vi.mock('../../../api/commerce/commerce-api-client.js', {spy: true});
 
 describe('buildFactory', () => {
   const mockLogger = {
@@ -471,6 +474,47 @@ describe('buildFactory', () => {
       await build();
 
       expect(mockLogger.warn).toHaveBeenCalled();
+    });
+  });
+
+  describe('deprecated commerce facet request warnings', () => {
+    it('should log each warning once for all the engines built from one definition', async () => {
+      const preprocessRequest: PreprocessRequest = (request) => ({
+        ...request,
+        body: JSON.stringify({
+          facets: [
+            {
+              field: 'ec_category',
+              type: 'hierarchical',
+              numberOfValues: 3,
+              retrieveCount: 20,
+              values: [{value: 'Surf', state: 'selected', children: []}],
+            },
+          ],
+        }),
+      });
+      const build = buildFactory(mockEmptyDefinition, {
+        ...mockEngineOptions,
+        configuration: {...mockEngineOptions.configuration, preprocessRequest},
+      })(SolutionType.listing);
+
+      await build();
+      await build();
+
+      const apiClientOptions = vi.mocked(CommerceAPIClient).mock.calls.map(([options]) => options);
+      for (const {preprocessRequest: engineHook} of apiClientOptions) {
+        await engineHook(
+          {url: 'https://example.com', method: 'POST', body: JSON.stringify({facets: []})},
+          'commerceApiFetch',
+          {method: 'listing'}
+        );
+      }
+
+      const deprecationWarnings = mockLogger.warn.mock.calls.filter(([message]) =>
+        String(message).startsWith('[Deprecated]')
+      );
+      expect(apiClientOptions).toHaveLength(2);
+      expect(deprecationWarnings).toHaveLength(1);
     });
   });
 });

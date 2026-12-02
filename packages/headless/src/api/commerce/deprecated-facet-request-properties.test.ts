@@ -1,5 +1,11 @@
 import {type Logger, pino} from 'pino';
-import type {PlatformRequestOptions, RequestMetadata} from '../preprocess-request.js';
+import {
+  type PlatformRequestOptions,
+  type PreprocessRequest,
+  type PreprocessRequestWrapper,
+  type RequestMetadata,
+  wrappedPreprocessRequest,
+} from '../preprocess-request.js';
 import {warnOnDeprecatedFacetRequestProperties} from './deprecated-facet-request-properties.js';
 
 type Body = Record<string, unknown>;
@@ -84,15 +90,22 @@ describe('#warnOnDeprecatedFacetRequestProperties', () => {
       change(facets.find((facet) => facet.type === type)!);
     });
 
-  const setRetrieveCount = changeFacet('hierarchical', (facet) => {
-    facet.retrieveCount = 20;
-  });
+  const setRetrieveCount = () =>
+    changeFacet('hierarchical', (facet) => {
+      facet.retrieveCount = 20;
+    });
 
   const run = async (
-    hook: (request: PlatformRequestOptions) => PlatformRequestOptions,
+    hook: PreprocessRequest,
     metadata: RequestMetadata = {method: 'search'},
-    request = buildRequest()
-  ) => warnOnDeprecatedFacetRequestProperties(hook, logger)(request, 'commerceApiFetch', metadata);
+    request = buildRequest(),
+    engineLogger = logger
+  ) =>
+    warnOnDeprecatedFacetRequestProperties(hook, engineLogger)(
+      request,
+      'commerceApiFetch',
+      metadata
+    );
 
   const warnings = () => vi.mocked(logger.warn).mock.calls.map(([message]) => message);
 
@@ -134,7 +147,7 @@ describe('#warnOnDeprecatedFacetRequestProperties', () => {
 
   describe('when the hook makes #retrieveCount and #numberOfValues differ under a selected category', () => {
     it.each([
-      {case: 'changes #retrieveCount', hook: setRetrieveCount},
+      {case: 'changes #retrieveCount', hook: setRetrieveCount()},
       {
         case: 'changes #numberOfValues',
         hook: changeFacet('hierarchical', (facet) => {
@@ -343,7 +356,7 @@ describe('#warnOnDeprecatedFacetRequestProperties', () => {
     });
 
     it('warns when the hook makes the counts of a selected category differ', async () => {
-      await runFacetSearch(setRetrieveCount);
+      await runFacetSearch(setRetrieveCount());
 
       expect(warnings()).toEqual([retrieveCountWarning]);
     });
@@ -368,15 +381,58 @@ describe('#warnOnDeprecatedFacetRequestProperties', () => {
     expect(warnings()).toEqual([retrieveCountWarning, facetSearchFieldWarning]);
   });
 
+  it('logs each warning once per hook, however many engines use it', async () => {
+    const hook = setRetrieveCount();
+    const otherEngineLogger = pino({level: 'silent'});
+    vi.spyOn(otherEngineLogger, 'warn');
+
+    await run(hook);
+    await run(hook, {method: 'search'}, buildRequest(), otherEngineLogger);
+
+    expect(warnings()).toEqual([retrieveCountWarning]);
+    expect(otherEngineLogger.warn).not.toHaveBeenCalled();
+  });
+
+  it('logs each warning again for another hook', async () => {
+    await run(setRetrieveCount());
+    await run(setRetrieveCount());
+
+    expect(warnings()).toEqual([retrieveCountWarning, retrieveCountWarning]);
+  });
+
+  describe('when a Headless wrapper calls the hook, as server-side rendering does for each request', () => {
+    const wrap = (hook?: PreprocessRequest): PreprocessRequestWrapper => {
+      const wrapper: PreprocessRequestWrapper = (request, clientOrigin, metadata) =>
+        hook ? hook(request, clientOrigin, metadata) : request;
+      wrapper[wrappedPreprocessRequest] = hook;
+      return wrapper;
+    };
+
+    it('logs each warning once per wrapped hook', async () => {
+      const hook = setRetrieveCount();
+
+      await run(wrap(hook));
+      await run(wrap(hook));
+
+      expect(warnings()).toEqual([retrieveCountWarning]);
+    });
+
+    it('returns the wrapper as is when it wraps no hook', () => {
+      const wrapper = wrap();
+
+      expect(warnOnDeprecatedFacetRequestProperties(wrapper, logger)).toBe(wrapper);
+    });
+  });
+
   describe('when the request is not checked', () => {
     it('does not warn for a commerce request without facets', async () => {
-      await run(setRetrieveCount, {method: 'recommendations'});
+      await run(setRetrieveCount(), {method: 'recommendations'});
 
       expect(logger.warn).not.toHaveBeenCalled();
     });
 
     it('does not warn for a request to another API', async () => {
-      await warnOnDeprecatedFacetRequestProperties(setRetrieveCount, logger)(
+      await warnOnDeprecatedFacetRequestProperties(setRetrieveCount(), logger)(
         buildRequest(),
         'searchApiFetch',
         {method: 'search'}
