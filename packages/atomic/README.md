@@ -38,10 +38,10 @@ The components of `@coveo/atomic-react` and `@coveo/atomic-angular` register the
 
 With `@coveo/atomic-react`, use its ES module build, which an `import` loads: it shares the component modules with these entry points. Its CommonJS build, which `require` loads, bundles its own copy of the components, so the same tags get defined twice, which throws before any `customElements.get` check runs.
 
-You must import a value (the component class) from the entry point, and use it. These entry points are pure re-exports, so bundlers drop them, along with the component they re-export, when none of their exports are used. A bare import therefore registers nothing once bundled:
+You must import a value (the component class) from the entry point, and use it. These entry points are pure re-exports, so production builds drop them, along with the component they re-export, when none of their exports are used. A bare import therefore registers nothing in production. It can still work on a dev server that keeps every dependency import, such as Vite's, so check the production build:
 
 ```ts
-// ❌ Registers nothing once bundled: the bundler removes this import.
+// ❌ Registers nothing in a production build: the bundler removes this import.
 import '@coveo/atomic/components/atomic-facet';
 
 // ✅ Registers atomic-facet, because AtomicFacet is used.
