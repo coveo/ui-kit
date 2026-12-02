@@ -695,29 +695,17 @@ describe('atomic-insight-generated-answer', () => {
     });
   });
 
-  it('should set error when maxCollapsedHeight is invalid', async () => {
+  it.each([
+    {case: 'below the minimum', invalidValue: 5},
+    {case: 'above the maximum', invalidValue: 35},
+  ])('should set error when maxCollapsedHeight is $case', async ({invalidValue}) => {
     const {element} = await renderGeneratedAnswer();
 
     expect(element.error).toBeUndefined();
 
-    element.maxCollapsedHeight = 5; // Below minimum
+    element.maxCollapsedHeight = invalidValue;
     await element.updateComplete;
 
-    expect(element.error).toBeDefined();
-    expect(element.error?.message).toMatch(/maxCollapsedHeight/i);
-  });
-
-  it('should throw error when maxCollapsedHeight is invalid after valid value', async () => {
-    const {element} = await renderGeneratedAnswer({
-      props: {maxCollapsedHeight: 16}, // Valid value
-    });
-
-    expect(element.error).toBeUndefined();
-
-    element.maxCollapsedHeight = 35; // Invalid value (above maximum)
-    await element.updateComplete;
-
-    expect(element.error).toBeDefined();
     expect(element.error?.message).toMatch(/maxCollapsedHeight/i);
   });
 

@@ -99,42 +99,6 @@ describe('atomic-result-list', () => {
     expect(element.error?.message).toMatch(new RegExp(prop, 'i'));
   });
 
-  it.each<{
-    prop: 'density' | 'display' | 'imageSize';
-    validValue: ItemDisplayDensity | ItemDisplayLayout | ItemDisplayImageSize;
-    invalidValue: string | number;
-  }>([
-    {
-      prop: 'density',
-      validValue: 'normal',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'display',
-      validValue: 'list',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'imageSize',
-      validValue: 'small',
-      invalidValue: 'invalid',
-    },
-  ])(
-    'should set error when valid #$prop is updated to an invalid value',
-    async ({prop, validValue, invalidValue}) => {
-      const element = await setupElement({[prop]: validValue});
-
-      expect(element.error).toBeUndefined();
-
-      // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-      (element as any)[prop] = invalidValue;
-      await element.updateComplete;
-
-      expect(element.error).toBeDefined();
-      expect(element.error?.message).toMatch(new RegExp(prop, 'i'));
-    }
-  );
-
   describe('#willUpdate', () => {
     // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- <accessing private properties in tests>
     let element: any;

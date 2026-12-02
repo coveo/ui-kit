@@ -159,8 +159,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   private static readonly fieldsToIncludeInCitationsConverter = createLegacyArrayStringConverter();
 
   private readonly DEFAULT_COLLAPSED_HEIGHT = 16;
-  private readonly MAX_COLLAPSED_HEIGHT = 32;
-  private readonly MIN_COLLAPSED_HEIGHT = 9;
   private readonly REQUIRED_FIELDS_TO_INCLUDE_IN_CITATIONS = ['filetype'];
 
   private resizeObserver?: ResizeObserver;
@@ -592,18 +590,8 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     return fields.concat(this.REQUIRED_FIELDS_TO_INCLUDE_IN_CITATIONS);
   }
 
-  private validateMaxCollapsedHeight(): number {
-    const isValid =
-      this.maxCollapsedHeight >= this.MIN_COLLAPSED_HEIGHT &&
-      this.maxCollapsedHeight <= this.MAX_COLLAPSED_HEIGHT;
-
-    if (!isValid) {
-      console.warn(
-        `max-collapsed-height (${this.maxCollapsedHeight}rem) is out of the valid range (${this.MIN_COLLAPSED_HEIGHT}rem - ${this.MAX_COLLAPSED_HEIGHT}rem). Falling back to default value (${this.DEFAULT_COLLAPSED_HEIGHT}rem).`
-      );
-    }
-
-    return isValid ? this.maxCollapsedHeight : this.DEFAULT_COLLAPSED_HEIGHT;
+  private get collapsedHeight(): number {
+    return this.maxCollapsedHeight ?? this.DEFAULT_COLLAPSED_HEIGHT;
   }
 
   private toggleClass(element: Element, className: string, condition: boolean) {
@@ -646,7 +634,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   private updateAnswerHeight() {
     const container = this.getAnswerContainer() as HTMLElement;
     const footer = this.getAnswerFooter();
-    const maxHeight = this.validateMaxCollapsedHeight();
+    const maxHeight = this.collapsedHeight;
 
     if (!container || !footer) {
       return;
@@ -769,7 +757,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     return (
       this.collapsible &&
       !this.areFollowUpsEnabled &&
-      (this.fullAnswerHeight ?? 0) > this.validateMaxCollapsedHeight()
+      (this.fullAnswerHeight ?? 0) > this.collapsedHeight
     );
   }
 

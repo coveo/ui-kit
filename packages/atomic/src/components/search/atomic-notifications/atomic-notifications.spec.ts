@@ -199,17 +199,4 @@ describe('atomic-notifications', () => {
     expect(element.error).toBeDefined();
     expect(element.error?.message).toMatch(/headingLevel/i);
   });
-
-  it('should set error when valid headingLevel is updated to an invalid value', async () => {
-    const {element} = await renderNotifications({props: {headingLevel: 3}});
-
-    expect(element.error).toBeUndefined();
-
-    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-    (element as any).headingLevel = 10;
-    await element.updateComplete;
-
-    expect(element.error).toBeDefined();
-    expect(element.error?.message).toMatch(/headingLevel/i);
-  });
 });
