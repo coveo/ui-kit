@@ -1,8 +1,10 @@
-import type {
-  PlatformClientOrigin,
-  PlatformRequestOptions,
-  PreprocessRequest,
-  RequestMetadata,
+import {
+  type PlatformClientOrigin,
+  type PlatformRequestOptions,
+  type PreprocessRequest,
+  type PreprocessRequestWrapper,
+  type RequestMetadata,
+  wrappedPreprocessRequest,
 } from '../../api/preprocess-request.js';
 import {buildLogger, type LoggerOptions} from '../../app/logger.js';
 import type {NavigatorContext} from '../../app/navigator-context-provider.js';
@@ -16,7 +18,7 @@ export interface AugmentPreprocessRequestOptions {
 
 const AUGMENTED_MARKER = Symbol('augmentedWithForwardedFor');
 
-interface AugmentedPreprocessRequest extends PreprocessRequest {
+interface AugmentedPreprocessRequest extends PreprocessRequestWrapper {
   [AUGMENTED_MARKER]?: boolean;
 }
 
@@ -52,6 +54,7 @@ export function augmentPreprocessRequestWithForwardedFor(options: AugmentPreproc
   };
 
   augmentedFunction[AUGMENTED_MARKER] = true;
+  augmentedFunction[wrappedPreprocessRequest] = options.preprocessRequest;
 
   return augmentedFunction;
 }

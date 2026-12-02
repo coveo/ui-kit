@@ -1,6 +1,7 @@
 import type {StateFromReducersMapObject} from '@reduxjs/toolkit';
 import type {Logger} from 'pino';
 import {CommerceAPIClient} from '../../api/commerce/commerce-api-client.js';
+import {warnOnDeprecatedFacetRequestProperties} from '../../api/commerce/deprecated-facet-request-properties.js';
 import {NoopPreprocessRequest} from '../../api/preprocess-request.js';
 import {
   updateAnalyticsConfiguration,
@@ -184,8 +185,12 @@ function validateConfiguration(configuration: CommerceEngineConfiguration, logge
 }
 
 function createCommerceAPIClient(configuration: CommerceEngineConfiguration, logger: Logger) {
+  const {preprocessRequest} = configuration;
+
   return new CommerceAPIClient({
     logger,
-    preprocessRequest: configuration.preprocessRequest || NoopPreprocessRequest,
+    preprocessRequest: preprocessRequest
+      ? warnOnDeprecatedFacetRequestProperties(preprocessRequest, logger)
+      : NoopPreprocessRequest,
   });
 }

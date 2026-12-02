@@ -1,6 +1,10 @@
 import type {Logger} from 'pino';
 import {describe, expect, it, vi} from 'vitest';
-import type {PlatformRequestOptions, PreprocessRequest} from '../../api/preprocess-request.js';
+import {
+  type PlatformRequestOptions,
+  type PreprocessRequest,
+  unwrapPreprocessRequest,
+} from '../../api/preprocess-request.js';
 import * as loggerModule from '../../app/logger.js';
 import type {NavigatorContext} from '../../app/navigator-context-provider.js';
 import {
@@ -104,6 +108,25 @@ describe('#augmentPreprocessRequestWithForwardedFor', () => {
     expect(loggerWarn).toHaveBeenCalledWith(
       expect.stringContaining('Unable to set x-forwarded-for header')
     );
+  });
+
+  it('should keep a reference to the original preprocessRequest', () => {
+    const original: PreprocessRequest = (request) => request;
+
+    const augmented = augmentPreprocessRequestWithForwardedFor({
+      preprocessRequest: original,
+      navigatorContext: {forwardedFor: '1.2.3.4'} as NavigatorContext,
+    });
+
+    expect(unwrapPreprocessRequest(augmented)).toBe(original);
+  });
+
+  it('should keep no reference when no original preprocessRequest is provided', () => {
+    const augmented = augmentPreprocessRequestWithForwardedFor({
+      navigatorContext: {forwardedFor: '1.2.3.4'} as NavigatorContext,
+    });
+
+    expect(unwrapPreprocessRequest(augmented)).toBeUndefined();
   });
 
   describe('augmentation prevention', () => {
