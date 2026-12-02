@@ -23,6 +23,6 @@ export default defineConfig({
   webServer: {
     command: `pnpm run start --port ${PORT}`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 });
