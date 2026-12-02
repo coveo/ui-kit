@@ -12,7 +12,7 @@ import {
   initializeWithHeadless,
   getHeadlessBundle,
 } from 'c/quanticHeadlessLoader';
-import {getAbsoluteHeight, warnDeprecatedPropertyOnce} from 'c/quanticUtils';
+import {getAbsoluteHeight} from 'c/quanticUtils';
 import {LightningElement, api} from 'lwc';
 
 /** @typedef {import("coveo").SearchEngine} SearchEngine */
@@ -22,7 +22,6 @@ import {LightningElement, api} from 'lwc';
 /** @typedef {import("coveo").SearchStatus} SearchStatus */
 /** @typedef {import("coveo").Result} Result */
 
-const COMPONENT_NAME = 'c-quantic-smart-snippet';
 const DEFAULT_MAX_COLLAPSED_HEIGHT = 250;
 const FEEDBACK_LIKED_STATE = 'liked';
 const FEEDBACK_DISLIKED_STATE = 'disliked';
@@ -49,35 +48,7 @@ export default class QuanticSmartSnippet extends LightningElement {
    * @type {number}
    * @defaultValue `250`
    */
-  @api
-  get maxCollapsedHeight() {
-    return this._maxCollapsedHeight;
-  }
-  set maxCollapsedHeight(value) {
-    this._maxCollapsedHeight = value;
-  }
-  /**
-   * The maximum height an answer can have in pixels. Any part of an answer exceeding this height will be hidden by default and expandable via a "show more" button.
-   * @api
-   * @type {number}
-   * @defaultValue `250`
-   * @deprecated Use `maxCollapsedHeight` instead.
-   */
-  @api
-  get maximumSnippetHeight() {
-    return this._maxCollapsedHeight;
-  }
-  set maximumSnippetHeight(value) {
-    warnDeprecatedPropertyOnce(
-      COMPONENT_NAME,
-      'maximumSnippetHeight',
-      'maxCollapsedHeight'
-    );
-    this._maxCollapsedHeight = value;
-  }
-
-  /** @type {number} */
-  _maxCollapsedHeight = DEFAULT_MAX_COLLAPSED_HEIGHT;
+  @api maxCollapsedHeight = DEFAULT_MAX_COLLAPSED_HEIGHT;
 
   /** @type {SmartSnippet} */
   smartSnippet;

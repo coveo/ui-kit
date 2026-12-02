@@ -2,7 +2,6 @@
 // @ts-ignore
 import QuanticRefineToggle from 'c/quanticRefineToggle';
 import * as mockHeadlessLoader from 'c/quanticHeadlessLoader';
-import {warnDeprecatedPropertyOnce} from 'c/quanticUtils';
 import {cleanup, buildCreateTestComponent, flushPromises} from 'c/testUtils';
 
 jest.mock('c/quanticHeadlessLoader');
@@ -21,7 +20,6 @@ jest.mock('c/quanticUtils', () => ({
   },
   getFirstFocusableElement: jest.fn(),
   getLastFocusableElement: jest.fn(),
-  warnDeprecatedPropertyOnce: jest.fn(),
 }));
 
 /** @type {Object} */
@@ -391,9 +389,22 @@ describe('c-quantic-refine-toggle', () => {
   describe('the refine toggle tooltip', () => {
     const exampleTooltip = 'Filters';
 
-    describe('when the property buttonTooltip is set', () => {
+    describe('when the property tooltip is not set', () => {
+      it('should display the default tooltip on the refine button', async () => {
+        const element = createTestComponent();
+        await flushPromises();
+
+        const refineToggleButton = element.shadowRoot.querySelector(
+          selectors.refineToggleButton
+        );
+
+        expect(refineToggleButton.title).toBe('c.quantic_SortAndFilters');
+      });
+    });
+
+    describe('when the property tooltip is set', () => {
       it('should display the tooltip on the refine button', async () => {
-        const element = createTestComponent({buttonTooltip: exampleTooltip});
+        const element = createTestComponent({tooltip: exampleTooltip});
         await flushPromises();
 
         const refineToggleButton = element.shadowRoot.querySelector(
@@ -401,41 +412,6 @@ describe('c-quantic-refine-toggle', () => {
         );
 
         expect(refineToggleButton.title).toBe(exampleTooltip);
-        expect(warnDeprecatedPropertyOnce).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('when both buttonTooltip and the deprecated title are set', () => {
-      it('should display the buttonTooltip value on the refine button', async () => {
-        const element = createTestComponent({
-          buttonTooltip: exampleTooltip,
-          title: 'Deprecated tooltip',
-        });
-        await flushPromises();
-
-        const refineToggleButton = element.shadowRoot.querySelector(
-          selectors.refineToggleButton
-        );
-
-        expect(refineToggleButton.title).toBe(exampleTooltip);
-      });
-    });
-
-    describe('when the deprecated property title is set', () => {
-      it('should display the tooltip on the refine button and warn about the deprecation', async () => {
-        const element = createTestComponent({title: exampleTooltip});
-        await flushPromises();
-
-        const refineToggleButton = element.shadowRoot.querySelector(
-          selectors.refineToggleButton
-        );
-
-        expect(refineToggleButton.title).toBe(exampleTooltip);
-        expect(warnDeprecatedPropertyOnce).toHaveBeenCalledWith(
-          'c-quantic-refine-toggle',
-          'title',
-          'buttonTooltip'
-        );
       });
     });
   });

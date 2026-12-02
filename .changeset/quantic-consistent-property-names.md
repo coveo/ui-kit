@@ -1,5 +1,7 @@
 ---
-"@coveo/quantic": minor
+"@coveo/quantic": major
 ---
 
-Added consistent names for three properties and deprecated the old ones, which now log a console warning and will be removed in the next major version. In `quantic-result-link`, use `field` instead of `displayedField`. In `quantic-refine-toggle`, use `buttonTooltip` instead of `title`. In `quantic-smart-snippet`, use `maxCollapsedHeight` instead of `maximumSnippetHeight`. The internal `searchBoxStyle` style module is renamed to `quanticSearchBoxStyles` so it can no longer collide with a component in the `c` namespace.
+Three Quantic properties are renamed to match the rest of the library, and the old names are removed. In `c-quantic-result-link`, use `field` instead of `displayedField`. In `c-quantic-refine-toggle`, use `tooltip` instead of `title`. In `c-quantic-smart-snippet`, use `max-collapsed-height` instead of `maximum-snippet-height`.
+
+See the upgrade guide, "Quantic property renames".

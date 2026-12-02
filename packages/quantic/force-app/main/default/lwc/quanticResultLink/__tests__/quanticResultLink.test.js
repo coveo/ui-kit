@@ -303,43 +303,6 @@ describe('c-quantic-result-link', () => {
     });
   });
 
-  describe('with a custom value for the deprecated displayedField property', () => {
-    let warnSpy;
-
-    beforeEach(() => {
-      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      warnSpy.mockRestore();
-    });
-
-    it('should display the correct field as the link text and warn about the deprecation', async () => {
-      const customFieldToDisplay = 'exampleField';
-
-      const element = createTestComponent({
-        result: {
-          ...exampleResult,
-          raw: {[customFieldToDisplay]: 'exampleValue'},
-        },
-        displayedField: customFieldToDisplay,
-      });
-      await flushPromises();
-
-      const quanticTextFieldComponent = element.shadowRoot.querySelector(
-        selectors.quanticTextField
-      );
-
-      expect(quanticTextFieldComponent.field).toBe(customFieldToDisplay);
-      expect(element.field).toBe(customFieldToDisplay);
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining(
-          'The "displayedField" property of c-quantic-result-link is deprecated'
-        )
-      );
-    });
-  });
-
   describe('with the default value for the field property', () => {
     describe('when the title field exists on the result', () => {
       it('should display the title field as the link text', async () => {

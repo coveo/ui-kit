@@ -37,4 +37,10 @@ None yet.
 
 ## Removals
 
-None yet.
+### Quantic property renames <!-- SFINT-7078 -->
+
+| Removed                                             | Replacement          |
+| --------------------------------------------------- | -------------------- |
+| `displayedField` on `c-quantic-result-link`         | `field`              |
+| `title` on `c-quantic-refine-toggle`                | `tooltip`            |
+| `maximumSnippetHeight` on `c-quantic-smart-snippet` | `maxCollapsedHeight` |

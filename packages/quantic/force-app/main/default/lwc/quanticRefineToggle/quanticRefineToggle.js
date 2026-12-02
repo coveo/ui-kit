@@ -9,10 +9,7 @@ import {
   registerComponentForInit,
   getAllFacetsFromStore,
 } from 'c/quanticHeadlessLoader';
-import {warnDeprecatedPropertyOnce} from 'c/quanticUtils';
 import {LightningElement, api} from 'lwc';
-
-const COMPONENT_NAME = 'c-quantic-refine-toggle';
 
 /** @typedef {import("coveo").SearchEngine} SearchEngine */
 /** @typedef {import("coveo").QuerySummary} QuerySummary */
@@ -35,7 +32,7 @@ const COMPONENT_NAME = 'c-quantic-refine-toggle';
  * @category Search
  * @category Insight Panel
  * @example
- * <c-quantic-refine-toggle engine-id={engineId} hide-sort full-screen button-tooltip="Filters" disable-dynamic-navigation>
+ * <c-quantic-refine-toggle engine-id={engineId} hide-sort full-screen tooltip="Filters" disable-dynamic-navigation>
  *   <div slot="refine-title">Custom Title</div>
  *   <div slot="button-content">
  *     Custom Label
@@ -73,20 +70,11 @@ export default class QuanticRefineToggle extends LightningElement {
    */
   @api fullScreen = false;
   /**
-   * The tooltip displayed when hovering the toggle button.
+   * The tooltip displayed when hovering the toggle button. When it isn't set, the tooltip is `'Sort & Filters'`.
    * @api
    * @type {string}
-   * @defaultValue `'Sort & Filters'`
    */
-  @api buttonTooltip;
-  /**
-   * The tooltip displayed when hovering the toggle button.
-   * @api
-   * @type {string}
-   * @defaultValue `'Sort & Filters'`
-   * @deprecated Use `buttonTooltip` instead.
-   */
-  @api title;
+  @api tooltip;
   /**
    * Indicates whether to disable the dynamic navigation feature according to [the Dynamic Navigation Experience](https://docs.coveo.com/en/3383/leverage-machine-learning/about-dynamic-navigation-experience-dne).
    * @api
@@ -117,9 +105,6 @@ export default class QuanticRefineToggle extends LightningElement {
   renderedFacets = {};
 
   connectedCallback() {
-    if (this.title !== undefined) {
-      warnDeprecatedPropertyOnce(COMPONENT_NAME, 'title', 'buttonTooltip');
-    }
     registerComponentForInit(this, this.engineId);
     this.addEventListener('quantic__renderfacet', this.handleRenderFacetEvent);
   }
@@ -326,7 +311,7 @@ export default class QuanticRefineToggle extends LightningElement {
   get buttonTitle() {
     return this.refineButtonDisabled
       ? this.labels.noFiltersAvailableForThisQuery
-      : (this.buttonTooltip ?? this.title ?? this.labels.sortAndFilters);
+      : (this.tooltip ?? this.labels.sortAndFilters);
   }
 
   /**
