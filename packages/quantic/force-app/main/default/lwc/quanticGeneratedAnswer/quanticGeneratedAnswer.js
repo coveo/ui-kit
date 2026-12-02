@@ -77,6 +77,7 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   @api collapsible = false;
   /**
    * Whether the generated answer can be toggled on or off.
+   * @deprecated The generated answer is always shown in v4. Remove this property. To save space, set `collapsible` instead. `collapsible` has no effect when an `agent-id` is set and follow-up questions are enabled.
    * @api
    * @type {boolean}
    * @default {false}
@@ -204,16 +205,11 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   };
 
   buildHeadlessGeneratedAnswerController(engine) {
-    let initialVisibility = true;
-    if (this.withToggle) {
-      const storedGeneratedAnswerData = this.readStoredData();
-      if (storedGeneratedAnswerData?.isVisible === false) {
-        initialVisibility = false;
-      }
-    }
     return this.headless.buildGeneratedAnswer(engine, {
       initialState: {
-        isVisible: initialVisibility,
+        ...(this.withToggle && {
+          isVisible: this.readStoredData()?.isVisible !== false,
+        }),
         responseFormat: {
           contentFormat: ['text/markdown', 'text/plain'],
         },

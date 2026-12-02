@@ -224,6 +224,15 @@ describe('generated answer', () => {
         expect(logGeneratedAnswerShowAnswers).toHaveBeenCalled();
       });
     });
+
+    it('should log a deprecation warning once per engine', () => {
+      generatedAnswer.show();
+      generatedAnswer.show();
+
+      expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('[Deprecated] `show()` is deprecated')
+      );
+    });
   });
 
   describe('#hide', () => {
@@ -253,6 +262,15 @@ describe('generated answer', () => {
         generatedAnswer.hide();
         expect(logGeneratedAnswerHideAnswers).toHaveBeenCalled();
       });
+    });
+
+    it('should log a deprecation warning once per engine', () => {
+      generatedAnswer.hide();
+      generatedAnswer.hide();
+
+      expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('[Deprecated] `hide()` is deprecated')
+      );
     });
   });
 
@@ -362,6 +380,22 @@ describe('generated answer', () => {
         initGeneratedAnswer({initialState: {isVisible: false}});
         expect(setIsVisible).toHaveBeenCalledWith(false);
       });
+
+      it('should log a deprecation warning', () => {
+        initGeneratedAnswer({initialState: {isVisible: true}});
+
+        expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+          expect.stringContaining(
+            '[Deprecated] The `isVisible` option of `initialState` is deprecated'
+          )
+        );
+      });
+    });
+
+    it('should not log a deprecation warning when #isVisible is not set', () => {
+      initGeneratedAnswer({initialState: {isEnabled: true}});
+
+      expect(engine.logger.warn).not.toHaveBeenCalled();
     });
 
     describe('when #responseFormat is set', () => {

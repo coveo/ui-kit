@@ -303,7 +303,6 @@ describe('c-quantic-generated-answer', () => {
         exampleEngine,
         {
           initialState: {
-            isVisible: true,
             responseFormat: {
               contentFormat: ['text/markdown', 'text/plain'],
             },
@@ -315,6 +314,18 @@ describe('c-quantic-generated-answer', () => {
       expect(functionsMocks.buildSearchStatus).toHaveBeenCalledTimes(1);
       expect(functionsMocks.buildSearchStatus).toHaveBeenCalledWith(
         exampleEngine
+      );
+    });
+
+    it('should pass the initial visibility only when withToggle is true', async () => {
+      createTestComponent({...defaultOptions, withToggle: true});
+      await flushPromises();
+
+      expect(functionsMocks.buildGeneratedAnswer).toHaveBeenCalledWith(
+        exampleEngine,
+        expect.objectContaining({
+          initialState: expect.objectContaining({isVisible: true}),
+        })
       );
     });
 

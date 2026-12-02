@@ -34,7 +34,10 @@ import type {Bindings} from '@/src/components/search/atomic-search-interface/ato
 import {arrayConverter} from '@/src/converters/array-converter';
 import {booleanConverter} from '@/src/converters/boolean-converter';
 import {createLegacyArrayStringConverter} from '@/src/converters/legacy-array-string-converter';
-import {warnOnCommaSeparatedFieldList} from '@/src/utils/deprecation-utils';
+import {
+  DeprecatedPropertyWarnings,
+  warnOnCommaSeparatedFieldList,
+} from '@/src/utils/deprecation-utils';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -166,9 +169,19 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   private resizeObserver?: ResizeObserver;
   private fullAnswerHeight?: number;
   private controller!: GeneratedAnswerController;
+  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
+    {
+      property: 'withToggle',
+      attribute: 'with-toggle',
+      defaultValue: false,
+      instruction:
+        'The generated answer is always shown in v4. Remove this attribute. To save space, set `collapsible` instead.',
+    },
+  ]);
 
   /**
    * Whether to render a toggle button that lets the user hide or show the answer.
+   * @deprecated The generated answer is always shown in v4. Remove this attribute. To save space, set `collapsible` instead.
    */
   @property({
     type: Boolean,
@@ -326,7 +339,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
 
     this.generatedAnswer = buildGeneratedAnswer(this.bindings.engine, {
       initialState: {
-        isVisible: this.controller.data.isVisible,
+        ...(this.withToggle && {isVisible: this.controller.data.isVisible}),
         isEnabled: shouldDisplayOnCurrentTab(
           this.tabsIncluded,
           this.tabsExcluded,
@@ -360,6 +373,8 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   }
 
   protected willUpdate(changedProperties: PropertyValueMap<this>) {
+    this.deprecatedPropertyWarnings.track(changedProperties);
+    this.deprecatedPropertyWarnings.warn(this.bindings?.engine?.logger);
     warnOnCommaSeparatedFieldList(
       this,
       this.bindings?.engine?.logger,

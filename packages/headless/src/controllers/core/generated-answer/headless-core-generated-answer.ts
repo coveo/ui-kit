@@ -65,10 +65,12 @@ export interface GeneratedAnswer extends Controller {
   sendFeedback(feedback: GeneratedAnswerFeedback): void;
   /**
    * Displays the generated answer.
+   * @deprecated The generated answer is always shown in v4. To save space, use `collapse()` and `expand()` instead.
    */
   show(): void;
   /**
    * Hides the generated answer.
+   * @deprecated The generated answer is always shown in v4. To save space, use `collapse()` and `expand()` instead.
    */
   hide(): void;
   /**
@@ -129,6 +131,7 @@ export interface GeneratedAnswerPropsInitialState {
   initialState?: {
     /**
      * Sets the component visibility state on load.
+     * @deprecated The generated answer is always shown in v4. Remove this option. To save space, use the `expanded` option instead.
      */
     isVisible?: boolean;
     /**
@@ -186,6 +189,11 @@ export function buildCoreGeneratedAnswer(
 
   const isVisible = props.initialState?.isVisible;
   if (isVisible !== undefined) {
+    warnDeprecatedOnce(
+      engine.logger,
+      'The `isVisible` option of `initialState`',
+      'The generated answer is always shown in v4. Remove this option.'
+    );
     dispatch(setIsVisible(isVisible));
   }
   const isEnabled = props.initialState?.isEnabled;
@@ -263,6 +271,11 @@ export function buildCoreGeneratedAnswer(
     },
 
     show() {
+      warnDeprecatedOnce(
+        engine.logger,
+        '`show()`',
+        'The generated answer is always shown in v4. To save space, use `collapse()` and `expand()` instead.'
+      );
       if (!this.state.isVisible) {
         dispatch(setIsVisible(true));
         dispatch(analyticsClient.logGeneratedAnswerShowAnswers());
@@ -270,6 +283,11 @@ export function buildCoreGeneratedAnswer(
     },
 
     hide() {
+      warnDeprecatedOnce(
+        engine.logger,
+        '`hide()`',
+        'The generated answer is always shown in v4. To save space, use `collapse()` and `expand()` instead.'
+      );
       if (this.state.isVisible) {
         dispatch(setIsVisible(false));
         dispatch(analyticsClient.logGeneratedAnswerHideAnswers());

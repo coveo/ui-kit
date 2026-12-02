@@ -175,6 +175,42 @@ describe('atomic-insight-generated-answer', () => {
     expect(container).not.toBeInTheDocument();
   });
 
+  describe('withToggle deprecation', () => {
+    it('should log a deprecation warning when withToggle is true', async () => {
+      const engine = buildFakeInsightEngine();
+      await renderGeneratedAnswer({engine, props: {withToggle: true}});
+
+      expect(engine.logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          '[Deprecated] The `with-toggle` property of `atomic-insight-generated-answer`'
+        )
+      );
+    });
+
+    it('should not log a deprecation warning when withToggle is false', async () => {
+      const engine = buildFakeInsightEngine();
+      await renderGeneratedAnswer({engine});
+
+      expect(engine.logger.warn).not.toHaveBeenCalledWith(expect.stringContaining('`with-toggle`'));
+    });
+
+    it('should not pass isVisible in the initial state when withToggle is false', async () => {
+      await renderGeneratedAnswer();
+
+      expect(vi.mocked(buildGeneratedAnswer).mock.lastCall?.[1]?.initialState).not.toHaveProperty(
+        'isVisible'
+      );
+    });
+
+    it('should pass isVisible in the initial state when withToggle is true', async () => {
+      await renderGeneratedAnswer({props: {withToggle: true}});
+
+      expect(vi.mocked(buildGeneratedAnswer).mock.lastCall?.[1]?.initialState).toHaveProperty(
+        'isVisible'
+      );
+    });
+  });
+
   describe('when withToggle is true', () => {
     it('should render the toggle button', async () => {
       const {toggle} = await renderGeneratedAnswer({
