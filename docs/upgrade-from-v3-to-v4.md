@@ -33,8 +33,39 @@ Run the build, the tests and any server-side code that uses these packages on No
 
 ## Modified behaviors
 
-None yet.
+### Quantic query correction default <!-- SFINT-5828 -->
+
+`c-quantic-did-you-mean` now uses the `next` query correction system by default instead of `legacy`, in search pages and in Insight Panels. `next` uses machine learning, sends one request instead of two, and needs a Query Suggestion model in your Coveo organization.
+
+**Quantic Version 3**
+
+```html
+<!-- uses legacy -->
+<c-quantic-did-you-mean engine-id="{engineId}"></c-quantic-did-you-mean>
+```
+
+**Quantic Version 4**
+
+```html
+<c-quantic-did-you-mean
+  engine-id="{engineId}"
+  query-correction-mode="legacy"
+></c-quantic-did-you-mean>
+```
+
+If your organization has no Query Suggestion model, set `query-correction-mode="legacy"` to keep corrections working.
+
+### Reinstalling Quantic from npm <!-- SFINT-7083 -->
+
+The npm install copies Quantic into the `quantic` folder of your Salesforce project but never deletes files from it. Components removed in v4 can stay behind and import labels that no longer exist, so the next deploy fails. Delete the `quantic` folder before you install Quantic v4.
 
 ## Removals
 
-None yet.
+### Quantic APIs and labels <!-- SFINT-7083 -->
+
+| Removed                                                                                                                                                                                                                                                                                                                                                                                          | Replacement                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `result` on `c-quantic-result-action`                                                                                                                                                                                                                                                                                                                                                            | None. The property did nothing; remove `result={result}`.                                                                                         |
+| `RecentQueryUtils.formatRecentQuery` from `c/quanticUtils`                                                                                                                                                                                                                                                                                                                                       | `getHeadlessBundle(engineId).HighlightUtils.highlightString()` from `c/quanticHeadlessLoader`                                                     |
+| The internal `c-quantic-radio-buttons-group` component                                                                                                                                                                                                                                                                                                                                           | `lightning-radio-group` with `type="button"` for text options, or a `lightning-button-group` of `lightning-button-icon-stateful` for icon options |
+| The `quantic_Previous`, `quantic_Next`, `quantic_Irrelevant`, `quantic_Inaccurate`, `quantic_OutOfDate`, `quantic_Harmful`, `quantic_Feedback`, `quantic_WhyGeneratedAnswerWasNotHelpful`, `quantic_ThisAnswerWasHelpful`, `quantic_ThisAnswerWasNotHelpful`, `quantic_ShowingResultsOf_zero`, `quantic_ShowingResultsOfWithQuery_zero` custom labels, and their French and Spanish translations | None. Define your own custom label if one of your components imports them.                                                                        |
