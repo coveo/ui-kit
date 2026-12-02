@@ -4,6 +4,9 @@ metadata:
   name: atomic-react
   title: '@coveo/atomic-react'
   description: React specific wrapper for the Atomic component library
+  links:
+    - url: https://www.npmjs.com/package/@coveo/atomic-react
+      title: npm package
 spec:
   type: library
   lifecycle: production

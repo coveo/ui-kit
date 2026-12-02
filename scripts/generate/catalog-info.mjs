@@ -108,6 +108,24 @@ function toYaml(doc) {
 }
 
 /**
+ * Builds the Backstage `metadata.links` of a package.
+ * @param {object} manifest - parsed package.json
+ * @returns {{url: string, title: string}[]}
+ */
+function getComponentLinks(manifest) {
+  const links = [
+    {
+      url: `https://www.npmjs.com/package/${manifest.name}`,
+      title: 'npm package',
+    },
+  ];
+  if (manifest.homepage?.startsWith('https://docs.coveo.com/')) {
+    links.push({url: manifest.homepage, title: 'Documentation'});
+  }
+  return links;
+}
+
+/**
  * Generates a catalog-info.yaml for a single package.
  * @param {object} manifest - parsed package.json
  * @param {Record<string, string>} config - parsed catalog-info.config.yaml
@@ -124,6 +142,7 @@ function generateComponentYaml(manifest, config, relations) {
       name: componentName,
       title: manifest.name,
       description: manifest.description.trim(),
+      links: getComponentLinks(manifest),
     },
     spec: {
       type: config.type || 'library',
