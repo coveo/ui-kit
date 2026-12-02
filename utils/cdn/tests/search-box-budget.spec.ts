@@ -1,7 +1,9 @@
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import atomicPackage from '../../../packages/atomic/package.json';
 import {serveCdnAsIs, stopServingCdnAsIs} from './serve-cdn-as-is.js';
 
-const atomic = '/atomic/v3/';
+// `deploy-local-cdn.mjs` names the folder after Atomic's version, so a major bump moves it.
+const atomic = `/atomic/v${atomicPackage.version.split('.')[0]}/`;
 
 /**
  * Gzipped bytes of the Atomic files that `atomic.esm.js` loads at startup, which every CDN page downloads. Moving
