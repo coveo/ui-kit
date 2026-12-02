@@ -4,7 +4,7 @@ import {
   type PagerState,
   type SearchStatusState,
 } from '@coveo/headless';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
 import {page} from 'vitest/browser';
@@ -57,7 +57,11 @@ describe('atomic-pager', () => {
     searchStatusState,
     isAppLoaded = true,
     containerWidth,
+    children,
+    logger,
   }: {
+    children?: TemplateResult;
+    logger?: {warn: MockInstance};
     props?: Partial<{
       numberOfPages: number;
       previousButtonIcon: string;
@@ -84,7 +88,8 @@ describe('atomic-pager', () => {
             number-of-pages=${ifDefined(props.numberOfPages)}
             previous-button-icon=${ifDefined(props.previousButtonIcon)}
             next-button-icon=${ifDefined(props.nextButtonIcon)}
-          ></atomic-pager>
+            >${children}</atomic-pager
+          >
         </div>
       `,
       selector: 'atomic-pager',
@@ -95,7 +100,13 @@ describe('atomic-pager', () => {
           focusOnNextNewResult: vi.fn(),
         };
         bindings.store.state.loadingFlags = [];
-        return bindings;
+        if (!logger) {
+          return bindings;
+        }
+        return {
+          ...bindings,
+          engine: {...bindings.engine, logger} as unknown as typeof bindings.engine,
+        };
       },
     });
 
@@ -538,6 +549,40 @@ describe('atomic-pager', () => {
 
       expect(element).toHaveAttribute('previous-button-icon', previousIcon);
       expect(element).toHaveAttribute('next-button-icon', nextIcon);
+    });
+  });
+
+  describe.each([
+    {slot: 'previous-button-icon', property: 'previousButtonIcon'},
+    {slot: 'next-button-icon', property: 'nextButtonIcon'},
+  ] as const)('with an <svg slot="$slot"> child', ({slot, property}) => {
+    it('should assign the svg to a slot inside the icon', async () => {
+      const element = await renderPager({
+        children: html`<svg slot=${slot} data-testid="custom"></svg>`,
+      });
+      const atomicIcon = element.shadowRoot!.querySelector(`[part="${slot}"]`)!;
+      const iconSlot = atomicIcon.querySelector<HTMLSlotElement>(`slot[name="${slot}"]`)!;
+
+      expect(iconSlot.assignedElements()).toEqual([
+        element.querySelector('[data-testid="custom"]'),
+      ]);
+    });
+
+    it(`should log a deprecation warning once when ${property} is a stringified SVG`, async () => {
+      const logger = {warn: vi.fn()};
+      await renderPager({props: {[property]: '<svg>custom</svg>'}, logger});
+
+      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining(`<svg slot="${slot}">`)
+      );
+    });
+
+    it(`should not log a deprecation warning when ${property} is a URL or the default`, async () => {
+      const logger = {warn: vi.fn()};
+      await renderPager({props: {[property]: 'https://example.com/icon.svg'}, logger});
+      await renderPager({logger});
+
+      expect(logger.warn).not.toHaveBeenCalled();
     });
   });
 

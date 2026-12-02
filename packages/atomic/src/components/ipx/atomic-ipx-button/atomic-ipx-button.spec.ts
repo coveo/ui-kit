@@ -1,5 +1,5 @@
-import {html} from 'lit';
-import {describe, expect, it} from 'vitest';
+import {html, type TemplateResult} from 'lit';
+import {describe, expect, it, vi} from 'vitest';
 import {fixture} from '@/vitest-utils/testing-helpers/fixture';
 import type {AtomicIpxButton} from './atomic-ipx-button';
 import './atomic-ipx-button';
@@ -9,17 +9,17 @@ describe('atomic-ipx-button', () => {
     label,
     closeIcon,
     openIcon,
+    children,
   }: {
     label?: string;
     closeIcon?: string;
     openIcon?: string;
+    children?: TemplateResult;
   } = {}) => {
     const element = await fixture<AtomicIpxButton>(html`
-      <atomic-ipx-button
-        .label=${label}
-        .closeIcon=${closeIcon}
-        .openIcon=${openIcon}
-      ></atomic-ipx-button>
+      <atomic-ipx-button .label=${label} .closeIcon=${closeIcon} .openIcon=${openIcon}
+        >${children}</atomic-ipx-button
+      >
     `);
 
     return {
@@ -106,6 +106,52 @@ describe('atomic-ipx-button', () => {
     it('should accept a custom open icon', async () => {
       const {element} = await renderButton({openIcon: customSvg});
       expect(element.openIcon).toBe(customSvg);
+    });
+
+    it.each([
+      {slot: 'close-icon', part: 'closeIcon'},
+      {slot: 'open-icon', part: 'openIcon'},
+    ] as const)(
+      'should assign an <svg slot="$slot"> child to a slot inside the icon',
+      async ({slot, part}) => {
+        const {element, parts} = await renderButton({
+          children: html`<svg slot=${slot} data-testid="custom"></svg>`,
+        });
+        const iconSlot = parts[part]!.querySelector<HTMLSlotElement>(`slot[name="${slot}"]`)!;
+
+        expect(iconSlot.assignedElements()).toEqual([
+          element.querySelector('[data-testid="custom"]'),
+        ]);
+      }
+    );
+
+    it.each([
+      {property: 'closeIcon', slot: 'close-icon'},
+      {property: 'openIcon', slot: 'open-icon'},
+    ] as const)(
+      'should log a deprecation warning once when $property is a stringified SVG',
+      async ({property, slot}) => {
+        const logger = {warn: vi.fn()};
+        const {element} = await renderButton();
+        element.bindings = {engine: {logger}} as unknown as AtomicIpxButton['bindings'];
+        element[property] = customSvg;
+        await element.updateComplete;
+        element.requestUpdate();
+        await element.updateComplete;
+
+        expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+          expect.stringContaining(`<svg slot="${slot}">`)
+        );
+      }
+    );
+
+    it('should not log a deprecation warning for the default icons', async () => {
+      const logger = {warn: vi.fn()};
+      const element = await fixture<AtomicIpxButton>(html`<atomic-ipx-button></atomic-ipx-button>`);
+      element.bindings = {engine: {logger}} as unknown as AtomicIpxButton['bindings'];
+      await element.updateComplete;
+
+      expect(logger.warn).not.toHaveBeenCalled();
     });
   });
 

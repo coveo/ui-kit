@@ -32,6 +32,7 @@ import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {InitializeBindingsMixin} from '@/src/mixins/bindings-mixin';
 import {AriaLiveRegionController, FocusTargetController} from '@/src/utils/accessibility-utils';
 import {buildCustomEvent} from '@/src/utils/event-utils';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import ArrowLeftIcon from '../../../images/arrow-left-rounded.svg';
 import ArrowRightIcon from '../../../images/arrow-right-rounded.svg';
 
@@ -46,6 +47,9 @@ import ArrowRightIcon from '../../../images/arrow-right-rounded.svg';
  * @part next-button - The next page button.
  * @part previous-button-icon - The icon displayed on the "previous page" button.
  * @part next-button-icon - The icon displayed on the "next page" button.
+ *
+ * @slot previous-button-icon - An `<svg>` element to display on the "previous page" button. It replaces the `previous-button-icon` value.
+ * @slot next-button-icon - An `<svg>` element to display on the "next page" button. It replaces the `next-button-icon` value.
  *
  * @event atomic/scrollToTop - Emitted when the user clicks any of the buttons rendered by the component.
  */
@@ -89,9 +93,12 @@ export class AtomicPager
   /**
    * The SVG icon to render on the "previous page" button.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly.
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="previous-button-icon">` child element instead.
+   *
+   * When the component has a `<svg slot="previous-button-icon">` child element, that element is displayed instead of this value.
    */
   @property({
     reflect: true,
@@ -104,9 +111,12 @@ export class AtomicPager
   /**
    * The SVG icon to render on the "next page" button.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly.
+   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="next-button-icon">` child element instead.
+   *
+   * When the component has a `<svg slot="next-button-icon">` child element, that element is displayed instead of this value.
    */
   @property({
     reflect: true,
@@ -124,6 +134,22 @@ export class AtomicPager
 
   constructor() {
     super();
+
+    new IconSlotController(this, {
+      attribute: 'previous-button-icon',
+      slot: 'previous-button-icon',
+      defaultValue: ArrowLeftIcon,
+      getValue: () => this.previousButtonIcon,
+      getLogger: () => this.bindings?.engine?.logger,
+    });
+
+    new IconSlotController(this, {
+      attribute: 'next-button-icon',
+      slot: 'next-button-icon',
+      defaultValue: ArrowRightIcon,
+      getValue: () => this.nextButtonIcon,
+      getLogger: () => this.bindings?.engine?.logger,
+    });
 
     new ValidatePropsController(
       this,
@@ -165,6 +191,7 @@ export class AtomicPager
           ${renderPagerPreviousButton({
             props: {
               icon: this.previousButtonIcon,
+              iconSlot: 'previous-button-icon',
               disabled: !this.pagerState.hasPreviousPage,
               i18n: this.bindings.i18n,
               onClick: async () => {
@@ -202,6 +229,7 @@ export class AtomicPager
           ${renderPagerNextButton({
             props: {
               icon: this.nextButtonIcon,
+              iconSlot: 'next-button-icon',
               disabled: !this.pagerState.hasNextPage,
               i18n: this.bindings.i18n,
               onClick: async () => {
