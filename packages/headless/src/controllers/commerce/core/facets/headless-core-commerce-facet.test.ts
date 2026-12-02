@@ -659,6 +659,17 @@ describe('CoreCommerceFacet', () => {
           expect(facet.state.canShowLessValues).toBe(false);
         });
 
+        it("should be 'false' when the initial number of values is null", () => {
+          setFacetRequest({
+            type: 'numericalRange',
+            values: numericValues,
+            initialNumberOfValues: null as unknown as number,
+          });
+          initFacet();
+
+          expect(facet.state.canShowLessValues).toBe(false);
+        });
+
         it("should be 'true' when the length of the values is greater than the initial number of values and there is at least one idle value", () => {
           setFacetRequest({
             type: 'numericalRange',

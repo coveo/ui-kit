@@ -1,3 +1,4 @@
+import {isNullOrUndefined} from '@coveo/bueno';
 import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engine.js';
 import {stateKey} from '../../../../app/state-key.js';
 import {
@@ -299,7 +300,7 @@ const canShowLessValues = (request: AnyFacetRequest | undefined) => {
 
   // Numeric facets get their initial count from the response's `numberOfValues`, which the Commerce
   // API stops returning in June 2027: without it, they have no shorter list to go back to.
-  if (request.type === 'numericalRange' && request.initialNumberOfValues === undefined) {
+  if (request.type === 'numericalRange' && isNullOrUndefined(request.initialNumberOfValues)) {
     return false;
   }
 
