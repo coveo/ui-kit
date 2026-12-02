@@ -18,6 +18,7 @@
   "type": "module",
   "sideEffects": [
     "./dist/esm/components/*/*/*.js",
+    "./dist/esm/entry-points/*.js",
     "./dist/esm/index.js",
     "./dist/esm/loader.js"
   ],
@@ -38,6 +39,10 @@
     "./components": {
       "types": "./dist/types/components/index.d.ts",
       "default": "./dist/esm/components/index.js"
+    },
+    "./components/*": {
+      "types": "./dist/types/entry-points/*.d.ts",
+      "import": "./dist/esm/entry-points/*.js"
     },
     "./custom-elements-manifest": "./custom-elements.json"
   },
