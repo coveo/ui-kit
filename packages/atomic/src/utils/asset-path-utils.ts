@@ -14,7 +14,7 @@ export function getAssetPath(path: string): string {
 export function parseAssetURL(url: string, assetPath = './assets') {
   const [, protocol, remainder] = url.match(/^([a-z]+):\/\/(.*?)(\.svg)?$/) || [];
   if (!protocol) {
-    if (url.startsWith('./') || url.startsWith('../')) {
+    if (url.startsWith('./') || url.startsWith('../') || /^\/(?!\/)/.test(url)) {
       return url;
     }
     return null;
@@ -26,4 +26,22 @@ export function parseAssetURL(url: string, assetPath = './assets') {
     return getAssetPath(`${assetPath}/${remainder}.svg`);
   }
   return null;
+}
+
+export function decodeSvgDataURL(url: string): string | null {
+  const [, parameters, payload] =
+    url.match(/^data:image\/svg\+xml((?:;[^,]*)?),([^#]*)(?:#.*)?$/is) || [];
+  if (payload === undefined) {
+    return null;
+  }
+  try {
+    if (/;base64$/i.test(parameters)) {
+      return new TextDecoder().decode(
+        Uint8Array.from(atob(decodeURIComponent(payload)), (char) => char.charCodeAt(0))
+      );
+    }
+    return decodeURIComponent(payload);
+  } catch {
+    return null;
+  }
 }
