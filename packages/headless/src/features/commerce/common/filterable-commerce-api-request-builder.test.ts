@@ -1,26 +1,49 @@
+import type {UnknownAction} from '@reduxjs/toolkit';
 import {
   defaultNodeJSNavigatorContextProvider,
   type NavigatorContext,
 } from '../../../app/navigator-context-provider.js';
+import type {CommerceAppState} from '../../../state/commerce-app-state.js';
+import {buildMockCategoryFacetSearch} from '../../../test/mock-category-facet-search.js';
+import {buildMockCategoryFacetSearchResult} from '../../../test/mock-category-facet-search-result.js';
 import {buildMockPaginatedCommerceAPIRequest} from '../../../test/mock-commerce-api-request.js';
 import {buildMockCommerceFacetRequest} from '../../../test/mock-commerce-facet-request.js';
+import {
+  buildMockCategoryFacetResponse,
+  buildMockCommerceRegularFacetResponse,
+} from '../../../test/mock-commerce-facet-response.js';
 import {buildMockCommerceFacetSlice} from '../../../test/mock-commerce-facet-slice.js';
 import {
+  buildMockCategoryFacetValue,
   buildMockCommerceNumericFacetValue,
   buildMockCommerceRegularFacetValue,
 } from '../../../test/mock-commerce-facet-value.js';
+import {buildSearchResponse} from '../../../test/mock-commerce-search.js';
+import {buildMockCommerceState} from '../../../test/mock-commerce-state.js';
+import {buildMockFacetSearch} from '../../../test/mock-facet-search.js';
+import {selectCategoryFacetSearchResult} from '../../facets/facet-search-set/category/category-facet-search-actions.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
 import {getCartInitialState} from '../context/cart/cart-state.js';
 import {getContextInitialState} from '../context/context-state.js';
+import {updateCategoryFacetNumberOfValues} from '../facets/category-facet/category-facet-actions.js';
+import {clearAllCoreFacets} from '../facets/core-facet/core-facet-actions.js';
+import {commerceFacetOrderReducer} from '../facets/facet-order/commerce-facet-order-slice.js';
+import {buildCategoryFacetSearchRequest} from '../facets/facet-search-set/category/commerce-category-facet-search-request-builder.js';
+import {buildFacetSearchRequest} from '../facets/facet-search-set/regular/commerce-regular-facet-search-request-builder.js';
+import {commerceFacetSetReducer} from '../facets/facet-set/facet-set-slice.js';
 import {
   type CommerceFacetSlice,
   getCommerceFacetSetInitialState,
 } from '../facets/facet-set/facet-set-state.js';
 import type {
+  AnyFacetRequest,
   CategoryFacetRequest,
   CategoryFacetValueRequest,
 } from '../facets/facet-set/interfaces/request.js';
 import {getCommercePaginationInitialState} from '../pagination/pagination-state.js';
+import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
+import {executeSearch} from '../search/search-actions.js';
+import {restoreSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {SortBy, type SortCriterion, SortDirection} from '../sort/sort.js';
 import {getCommerceSortInitialState} from '../sort/sort-state.js';
 import {
@@ -293,6 +316,130 @@ describe('#buildFilterableCommerceAPIRequest', () => {
         });
 
         expect(getCategoryFacetInRequest()?.numberOfValues).toBe(3);
+      });
+    });
+  });
+
+  describe('when the commerce facet reducers set a hierarchical facet', () => {
+    const categoryFacetId = 'ec_category';
+    const brandFacetId = 'ec_brand';
+    const showMoreCount = 10;
+    let commerceState: CommerceAppState;
+
+    const dispatch = (...actions: UnknownAction[]) => {
+      for (const action of actions) {
+        commerceState.commerceFacetSet = commerceFacetSetReducer(
+          commerceState.commerceFacetSet,
+          action
+        );
+        commerceState.facetOrder = commerceFacetOrderReducer(commerceState.facetOrder, action);
+      }
+    };
+
+    const findCategoryFacet = (facets: AnyFacetRequest[] = []) =>
+      facets.find((facet) => facet.facetId === categoryFacetId);
+
+    const pickHatsInAccessories = selectCategoryFacetSearchResult({
+      facetId: categoryFacetId,
+      value: buildMockCategoryFacetSearchResult({path: ['Accessories'], rawValue: 'Hats'}),
+    });
+
+    beforeEach(() => {
+      commerceState = buildMockCommerceState();
+    });
+
+    it.each([
+      {actionName: '#restoreSearchParameters', restoreParameters: restoreSearchParameters},
+      {
+        actionName: '#restoreProductListingParameters',
+        restoreParameters: restoreProductListingParameters,
+      },
+    ])(
+      'when $actionName restores a category path, sets #numberOfValues to the restored #retrieveCount',
+      ({restoreParameters}) => {
+        dispatch(restoreParameters({cf: {[categoryFacetId]: ['Accessories', 'Hats']}}));
+
+        const {facets} = buildFilterableCommerceAPIRequest(commerceState, navigatorContext);
+
+        expect(findCategoryFacet(facets)).toMatchObject({retrieveCount: 8, numberOfValues: 8});
+      }
+    );
+
+    describe('when a category is picked after a "show more"', () => {
+      const showMoreCountInBoth = {retrieveCount: showMoreCount, numberOfValues: showMoreCount};
+
+      beforeEach(() => {
+        dispatch(
+          executeSearch.fulfilled(
+            buildSearchResponse({
+              facets: [
+                buildMockCommerceRegularFacetResponse({
+                  facetId: brandFacetId,
+                  field: brandFacetId,
+                  values: [buildMockCommerceRegularFacetValue({value: 'Acme'})],
+                }),
+                buildMockCategoryFacetResponse({
+                  facetId: categoryFacetId,
+                  field: categoryFacetId,
+                  numberOfValues: 5,
+                  values: [
+                    buildMockCategoryFacetValue({value: 'Accessories', path: ['Accessories']}),
+                  ],
+                }),
+              ],
+            }),
+            '',
+            undefined
+          ),
+          updateCategoryFacetNumberOfValues({
+            facetId: categoryFacetId,
+            numberOfValues: showMoreCount,
+          })
+        );
+      });
+
+      it('from facet search or field suggestions, sets #numberOfValues to the "show more" count', () => {
+        dispatch(pickHatsInAccessories);
+
+        const {facets} = buildFilterableCommerceAPIRequest(commerceState, navigatorContext);
+
+        expect(findCategoryFacet(facets)).toMatchObject(showMoreCountInBoth);
+      });
+
+      it('from filter suggestions, sets #numberOfValues to the "show more" count', () => {
+        dispatch(clearAllCoreFacets(), pickHatsInAccessories);
+
+        const {facets} = buildFilterableCommerceAPIRequest(commerceState, navigatorContext);
+
+        expect(findCategoryFacet(facets)).toMatchObject(showMoreCountInBoth);
+      });
+
+      it('sends the same count in the #facets of #buildCategoryFacetSearchRequest', () => {
+        dispatch(pickHatsInAccessories);
+        commerceState.categoryFacetSearchSet[categoryFacetId] = buildMockCategoryFacetSearch();
+
+        const {facets} = buildCategoryFacetSearchRequest(
+          categoryFacetId,
+          commerceState,
+          false,
+          navigatorContext
+        );
+
+        expect(findCategoryFacet(facets)).toMatchObject(showMoreCountInBoth);
+      });
+
+      it('sends the same count in the #facets of #buildFacetSearchRequest', () => {
+        dispatch(pickHatsInAccessories);
+        commerceState.facetSearchSet[brandFacetId] = buildMockFacetSearch();
+
+        const {facets} = buildFacetSearchRequest(
+          brandFacetId,
+          commerceState,
+          false,
+          navigatorContext
+        );
+
+        expect(findCategoryFacet(facets)).toMatchObject(showMoreCountInBoth);
       });
     });
   });
