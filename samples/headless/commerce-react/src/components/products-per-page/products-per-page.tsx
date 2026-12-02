@@ -26,7 +26,7 @@ export default function ProductsPerPage(props: IProductsPerPageProps) {
             <input
               checked={state.pageSize === pageSize}
               id={id}
-              name={`pageSize-${pageSize}`}
+              name="pageSize"
               onChange={() => controller.setPageSize(pageSize)}
               type="radio"
               value={pageSize}
