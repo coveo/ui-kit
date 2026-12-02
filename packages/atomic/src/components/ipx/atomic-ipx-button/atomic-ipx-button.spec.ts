@@ -1,6 +1,7 @@
 import {html, type TemplateResult} from 'lit';
 import {describe, expect, it, vi} from 'vitest';
 import {fixture} from '@/vitest-utils/testing-helpers/fixture';
+import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import type {AtomicIpxButton} from './atomic-ipx-button';
 import './atomic-ipx-button';
 
@@ -182,6 +183,41 @@ describe('atomic-ipx-button', () => {
     it('should have the button inside the ipx-button part', async () => {
       const {parts} = await renderButton();
       expect(parts.ipxButton?.tagName.toLowerCase()).toBe('button');
+    });
+  });
+
+  describe('when the button is clicked', () => {
+    const renderWithModal = async () => {
+      const {element, parts} = await renderButton();
+      const interfaceElement = document.createElement('div');
+      const modal = document.createElement('atomic-ipx-modal');
+      interfaceElement.appendChild(modal);
+      element.bindings = {interfaceElement} as unknown as Bindings;
+      const click = async () => {
+        (parts.ipxButton as HTMLButtonElement).click();
+        await element.updateComplete;
+      };
+      return {element, modal, click};
+    };
+
+    it('should set the is-open attribute of the modal when it opens', async () => {
+      const {element, modal, click} = await renderWithModal();
+
+      await click();
+
+      await vi.waitFor(() => expect(modal.hasAttribute('is-open')).toBe(true));
+      expect(element.isModalOpen).toBe(true);
+    });
+
+    it('should remove the is-open attribute of the modal when it closes', async () => {
+      const {element, modal, click} = await renderWithModal();
+      await click();
+      await vi.waitFor(() => expect(modal.hasAttribute('is-open')).toBe(true));
+
+      await click();
+
+      await vi.waitFor(() => expect(modal.hasAttribute('is-open')).toBe(false));
+      expect(element.isModalOpen).toBe(false);
     });
   });
 });

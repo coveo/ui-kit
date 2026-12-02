@@ -60,7 +60,6 @@ describe('atomic-insight-numeric-facet', () => {
       displayValuesAs: 'checkbox' | 'link';
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       withInput: 'integer' | 'decimal';
@@ -86,7 +85,6 @@ describe('atomic-insight-numeric-facet', () => {
         display-values-as=${ifDefined(props.displayValuesAs)}
         ?is-collapsed=${props.isCollapsed}
         heading-level=${ifDefined(props.headingLevel)}
-        ?filter-facet-count=${props.filterFacetCount}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
         injection-depth=${ifDefined(props.injectionDepth)}
         with-input=${ifDefined(inputType)}
@@ -202,7 +200,7 @@ describe('atomic-insight-numeric-facet', () => {
       expect(element.displayValuesAs).toBe('checkbox');
       expect(element.isCollapsed).toBe(false);
       expect(element.headingLevel).toBe(0);
-      expect(element.filterFacetCount).toBe(true);
+      expect(element.disableFacetCountFiltering).toBe(false);
       expect(element.injectionDepth).toBe(1000);
     });
 

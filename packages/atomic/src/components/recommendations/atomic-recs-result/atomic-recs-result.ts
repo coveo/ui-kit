@@ -20,7 +20,6 @@ import type {
 } from '@/src/components/common/layout/item-layout-utils';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {RecsStore} from '@/src/components/recommendations/atomic-recs-interface/store';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {errorGuard} from '@/src/decorators/error-guard';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete-mixin';
@@ -63,7 +62,6 @@ export class AtomicRecsResult extends ChildrenUpdateCompleteMixin(LitElement) {
   @property({
     attribute: 'stop-propagation',
     type: Boolean,
-    converter: booleanConverter,
     reflect: true,
   })
   stopPropagation?: boolean;

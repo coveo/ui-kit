@@ -11,7 +11,6 @@ describe('atomic-focus-trap', () => {
       active?: boolean;
       source?: HTMLElement;
       container?: HTMLElement;
-      shouldHideSelf?: boolean;
       disableHideSelf?: boolean;
       scope?: Element;
       children?: string;
@@ -22,7 +21,6 @@ describe('atomic-focus-trap', () => {
         .active=${options.active ?? false}
         .source=${options.source}
         .container=${options.container}
-        .shouldHideSelf=${options.shouldHideSelf ?? true}
         ?disable-hide-self=${options.disableHideSelf}
         .scope=${options.scope ?? document.body}
       >
@@ -40,7 +38,7 @@ describe('atomic-focus-trap', () => {
     it('should have default property values', async () => {
       const element = await renderFocusTrap();
       expect(element.active).toBe(false);
-      expect(element.shouldHideSelf).toBe(true);
+      expect(element.disableHideSelf).toBe(false);
       expect(element.scope).toBe(document.body);
     });
 
@@ -49,13 +47,13 @@ describe('atomic-focus-trap', () => {
       const customSource = document.createElement('button');
       const element = await renderFocusTrap({
         active: true,
-        shouldHideSelf: false,
+        disableHideSelf: true,
         scope: customScope,
         source: customSource,
       });
 
       expect(element.active).toBe(true);
-      expect(element.shouldHideSelf).toBe(false);
+      expect(element.disableHideSelf).toBe(true);
       expect(element.scope).toBe(customScope);
       expect(element.source).toBe(customSource);
     });
@@ -80,7 +78,6 @@ describe('atomic-focus-trap', () => {
     it('should not be hidden initially when active is false', async () => {
       const element = await renderFocusTrap({
         active: false,
-        shouldHideSelf: true,
       });
 
       // On initial render with active=false, the element is not yet hidden
@@ -88,10 +85,10 @@ describe('atomic-focus-trap', () => {
       expect(element.hasAttribute('aria-hidden')).toBe(false);
     });
 
-    it('should not hide itself when shouldHideSelf is false', async () => {
+    it('should not hide itself when disableHideSelf is true', async () => {
       const element = await renderFocusTrap({
         active: false,
-        shouldHideSelf: false,
+        disableHideSelf: true,
       });
 
       expect(element.hasAttribute('aria-hidden')).toBe(false);
@@ -204,7 +201,6 @@ describe('atomic-focus-trap', () => {
     it('should show itself', async () => {
       const element = await renderFocusTrap({
         active: false,
-        shouldHideSelf: true,
       });
 
       element.active = true;
@@ -335,10 +331,9 @@ describe('atomic-focus-trap', () => {
       document.body.removeChild(container);
     });
 
-    it('should hide itself again when shouldHideSelf is true', async () => {
+    it('should hide itself again by default', async () => {
       const element = await renderFocusTrap({
         active: true,
-        shouldHideSelf: true,
       });
 
       element.active = false;
@@ -402,7 +397,6 @@ describe('atomic-focus-trap', () => {
 
       const element = await renderFocusTrap({
         active: false,
-        shouldHideSelf: true,
         container: customContainer,
       });
 

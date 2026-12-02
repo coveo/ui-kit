@@ -199,13 +199,13 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
   private open() {
     this.isModalOpen = true;
     this.classList.add('btn-open');
-    this.ipxModal?.setAttribute('is-open', 'true');
+    this.ipxModal?.toggleAttribute('is-open', true);
   }
 
   private close() {
     this.isModalOpen = false;
     this.classList.remove('btn-open');
-    this.ipxModal?.setAttribute('is-open', 'false');
+    this.ipxModal?.toggleAttribute('is-open', false);
   }
 
   private getIcon(icon: string | undefined) {

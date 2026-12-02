@@ -14,7 +14,6 @@ import {
 } from '@coveo/headless/commerce';
 import {type CSSResultGroup, css, html, LitElement, nothing} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -87,7 +86,6 @@ export class AtomicCommerceRefineModal
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     reflect: true,
     attribute: 'is-open',
   })
