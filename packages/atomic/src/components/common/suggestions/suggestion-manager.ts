@@ -66,6 +66,7 @@ export class SuggestionManager<SearchBoxController> {
   private previousActiveDescendantElement: HTMLElement | null = null;
   private leftSuggestions: SearchBoxSuggestions[] = [];
   private rightSuggestions: SearchBoxSuggestions[] = [];
+  private hasWarnedAboutContent = false;
 
   constructor(private ownerSearchBoxProps: SearchBoxProps) {
     this.triggerSuggestions = debounce(
@@ -227,7 +228,7 @@ export class SuggestionManager<SearchBoxController> {
   }
 
   public async focusPreviousValue() {
-    if (this.firstValue === this.activeDescendantElement) {
+    if (this.firstValue?.firstElementChild === this.activeDescendantElement) {
       this.updateKeyboardActiveDescendant();
       this.updateActiveDescendant();
       return;
@@ -413,13 +414,32 @@ export class SuggestionManager<SearchBoxController> {
   }
 
   private getSuggestionElements(suggestions: SearchBoxSuggestions[]) {
-    const elements = suggestions.flatMap((suggestion) => suggestion.renderItems());
+    const elements = suggestions
+      .flatMap((suggestion) => suggestion.renderItems())
+      .filter((element) => this.hasElementContent(element));
 
     const max =
       this.ownerSearchBoxProps.getNumberOfSuggestionsToDisplay() +
       elements.filter(elementHasNoQuery).length;
 
     return elements.slice(0, max);
+  }
+
+  // Plain JavaScript can still pass another value, such as Stencil JSX, which Lit would render as "[object Object]".
+  private hasElementContent(element: SearchBoxSuggestionElement) {
+    if (element.content instanceof Element) {
+      return true;
+    }
+
+    if (!this.hasWarnedAboutContent) {
+      this.hasWarnedAboutContent = true;
+      this.ownerSearchBoxProps
+        .getLogger()
+        .warn(
+          `The "${element.key}" search box suggestion was not rendered: its \`content\` must be an \`Element\`.`
+        );
+    }
+    return false;
   }
 
   private updateDescendants(activeDescendant = '') {

@@ -41,7 +41,8 @@ describe('suggestion-manager', () => {
 
   const setup = async (
     leftItems: SearchBoxSuggestionElement[],
-    rightItems: SearchBoxSuggestionElement[] = []
+    rightItems: SearchBoxSuggestionElement[] = [],
+    logger = {warn: vi.fn()}
   ) => {
     const manager = new SuggestionManager<unknown>({
       getSearchBoxValue: () => '',
@@ -49,16 +50,16 @@ describe('suggestion-manager', () => {
       getSuggestionTimeout: () => 1000,
       getNumberOfSuggestionsToDisplay: () => 10,
       getSuggestionDelay: () => 0,
-      getLogger: () => ({warn: vi.fn()}),
+      getLogger: () => logger,
       getHost: () => ({requestUpdate: vi.fn()}) as unknown as LitElement,
     });
     manager.registerSuggestions({position: 0, renderItems: () => leftItems});
     manager.registerSuggestions({position: 1, panel: 'right', renderItems: () => rightItems});
     await manager.triggerSuggestions();
 
-    manager.leftPanel = await renderPanel('left', leftItems);
-    if (rightItems.length) {
-      manager.rightPanel = await renderPanel('right', rightItems);
+    manager.leftPanel = await renderPanel('left', manager.leftSuggestionElements);
+    if (manager.rightSuggestionElements.length) {
+      manager.rightPanel = await renderPanel('right', manager.rightSuggestionElements);
     }
     return manager;
   };
@@ -102,6 +103,15 @@ describe('suggestion-manager', () => {
 
       expect(manager.activeDescendant).toBe('left-suggestion-kayak');
     });
+
+    it('should leave the suggestions when the first suggestion is active', async () => {
+      const manager = await setup([buildSuggestion('kayak'), buildSuggestion('canoe')]);
+      await manager.focusNextValue();
+
+      await manager.focusPreviousValue();
+
+      expect(manager.activeDescendant).toBe('');
+    });
   });
 
   describe('#focusPanel', () => {
@@ -112,6 +122,35 @@ describe('suggestion-manager', () => {
       manager.focusPanel('right');
 
       expect(manager.activeDescendant).toBe('right-suggestion-paddle');
+    });
+  });
+
+  describe('when the content of a suggestion is not an element', () => {
+    const buildStencilSuggestion = (query: string): SearchBoxSuggestionElement => ({
+      key: query,
+      query,
+      content: {$tag$: 'span', $text$: query} as unknown as Element,
+    });
+
+    it('should leave the suggestion out', async () => {
+      const manager = await setup([buildSuggestion('kayak'), buildStencilSuggestion('canoe')]);
+
+      expect(manager.leftSuggestionElements.map(({key}) => key)).toEqual(['kayak']);
+    });
+
+    it('should log a warning once', async () => {
+      const logger = {warn: vi.fn()};
+      const manager = await setup(
+        [buildStencilSuggestion('canoe'), buildStencilSuggestion('paddle')],
+        [],
+        logger
+      );
+
+      await manager.triggerSuggestions();
+
+      expect(logger.warn.mock.calls).toEqual([
+        ['The "canoe" search box suggestion was not rendered: its `content` must be an `Element`.'],
+      ]);
     });
   });
 });
