@@ -4,25 +4,38 @@ import {serveCdnAsIs, stopServingCdnAsIs} from './serve-cdn-as-is.js';
 const atomic = '/atomic/v3/';
 
 /**
+ * Gzipped bytes of the Atomic files that `atomic.esm.js` loads at startup, which every CDN page downloads. Moving
+ * search box code into them must not pass for a saving in the search box budgets.
+ */
+const startupBudget = 12_000;
+
+/**
  * Gzipped bytes of the Atomic files a page downloads to define each search box, on top of what `atomic.esm.js`
  * loads at startup. Every search box still loads the Stencil runtime (about 15.5 kB of it) for the legacy
  * suggestion renderer.
  */
-const budgets = {
+const searchBoxBudgets = {
   'atomic-search-box': 95_000,
   'atomic-commerce-search-box': 107_000,
   'atomic-insight-search-box': 89_000,
 };
 
 /**
- * A search box this far under its budget got smaller: lower the budget in the same change, so that the saving
- * cannot be lost again unnoticed.
+ * A size this far under its budget got smaller: lower the budget in the same change, so that the saving cannot be
+ * lost again unnoticed.
  */
 const slack = 5_000;
 
 const gzippedSize = async (code: string) => {
   const gzipped = new Blob([code]).stream().pipeThrough(new CompressionStream('gzip'));
   return (await new Response(gzipped).arrayBuffer()).byteLength;
+};
+
+const totalGzippedSize = async (files: string[]) => {
+  const sizes = await Promise.all(
+    files.map(async (file) => gzippedSize(await (await fetch(file)).text()))
+  );
+  return sizes.reduce((total, size) => total + size, 0);
 };
 
 const atomicFilesLoadedBy = async (body: string, tagName?: string) => {
@@ -48,10 +61,15 @@ const searchBoxSize = async (tagName: string) => {
   const files = (
     await atomicFilesLoadedBy(`<template><${tagName}></${tagName}></template>`, tagName)
   ).filter((file) => !startupFiles.has(file));
-  const sizes = await Promise.all(
-    files.map(async (file) => gzippedSize(await (await fetch(file)).text()))
-  );
-  return sizes.reduce((total, size) => total + size, 0);
+  return totalGzippedSize(files);
+};
+
+const expectWithinBudget = (name: string, size: number, budget: number) => {
+  expect(size, `${name} loads ${size} bytes gzipped`).toBeLessThanOrEqual(budget);
+  expect(
+    size,
+    `${name} loads ${size} bytes gzipped: lower its budget to lock in the saving`
+  ).toBeGreaterThan(budget - slack);
 };
 
 describe('CDN search boxes', () => {
@@ -63,16 +81,16 @@ describe('CDN search boxes', () => {
     await stopServingCdnAsIs();
   });
 
-  it.each(Object.entries(budgets))(
+  it(`should keep what atomic.esm.js loads at startup within its budget of ${startupBudget} bytes gzipped`, async () => {
+    const size = await totalGzippedSize(await atomicFilesLoadedBy(''));
+
+    expectWithinBudget('atomic.esm.js', size, startupBudget);
+  });
+
+  it.each(Object.entries(searchBoxBudgets))(
     'should keep %s within its budget of %i bytes gzipped',
     async (tagName, budget) => {
-      const size = await searchBoxSize(tagName);
-
-      expect(size, `${tagName} loads ${size} bytes gzipped`).toBeLessThanOrEqual(budget);
-      expect(
-        size,
-        `${tagName} loads ${size} bytes gzipped: lower its budget to lock in the saving`
-      ).toBeGreaterThan(budget - slack);
+      expectWithinBudget(tagName, await searchBoxSize(tagName), budget);
     }
   );
 });
