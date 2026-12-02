@@ -34,7 +34,7 @@ customElements.get('atomic-search-box') ??
   customElements.define('atomic-search-box', AtomicSearchBox);
 ```
 
-Register a tag this way when your app inserts it outside an Angular template or a React component, for example in HTML set through `innerHTML` or in an element made with `document.createElement`. The search, commerce, insight and recommendation interfaces wait for every Atomic tag inside them to be defined before `initialize()` resolves, so a tag that nothing registers stops the first search.
+The components of `@coveo/atomic-react` and `@coveo/atomic-angular` register the tag they wrap. Register every other tag this way: raw tags in JSX, in an Angular template or in HTML (set through `innerHTML`, or made with `document.createElement`), and tags inside a `<template>`, such as the content of a result template. The search, commerce, insight and recommendation interfaces wait for every Atomic tag inside them to be defined before `initialize()` resolves, so an unregistered tag stops the first search. That wait skips the content of `<template>` elements: an unregistered tag there blocks nothing, but stays an inert element in each rendered result.
 
 You must import a value (the component class) from the entry point, and use it. These entry points are pure re-exports, so bundlers drop them, along with the component they re-export, when none of their exports are used. A bare import therefore registers nothing once bundled:
 
