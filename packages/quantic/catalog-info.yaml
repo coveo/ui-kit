@@ -7,6 +7,8 @@ metadata:
   links:
     - url: https://www.npmjs.com/package/@coveo/quantic
       title: npm package
+    - url: https://docs.coveo.com/en/quantic/latest/
+      title: Documentation
 spec:
   type: library
   lifecycle: production

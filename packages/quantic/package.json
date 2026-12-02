@@ -2,7 +2,7 @@
   "name": "@coveo/quantic",
   "version": "3.45.8",
   "description": "A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform",
-  "homepage": "https://coveo.com",
+  "homepage": "https://docs.coveo.com/en/quantic/latest/",
   "license": "Apache-2.0",
   "author": "coveo.com",
   "repository": {
