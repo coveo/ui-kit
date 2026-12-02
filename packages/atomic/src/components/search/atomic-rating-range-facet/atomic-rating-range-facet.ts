@@ -228,6 +228,8 @@ export class AtomicRatingRangeFacet extends LitElement implements InitializableC
 
   /**
    * Whether to stop excluding the parents of folded results when estimating the result count for each facet value.
+   *
+   * When this isn't set, the resulting count is only an estimation and can be incorrect. The target folding field must be a facet field with the **Use cache for nested queries** option enabled (see [Manage fields](https://docs.coveo.com/en/1833/)).
    */
   @property({type: Boolean, attribute: 'disable-facet-count-filtering', reflect: true})
   public disableFacetCountFiltering = false;

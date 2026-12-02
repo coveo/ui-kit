@@ -214,6 +214,8 @@ export class AtomicSearchInterface
 
   /**
    * Whether to disable the relevance inspector shortcut for this interface.
+   *
+   * The relevance inspector opens when the user holds the Alt key (Option on Mac) over the interface and double-clicks. It helps troubleshoot and debug queries.
    */
   @property({
     type: Boolean,
