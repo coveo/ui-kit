@@ -101,28 +101,36 @@ const reportedUndefinedTags = new Set<string>();
  * tag, once per tag and page, and keeps waiting.
  *
  * @param host - The host element to scan for Atomic children
+ * @param logger - The logger of the interface's engine, so that its log level applies to the warning
  */
-export async function waitForAtomicChildrenToBeDefined(host: Element): Promise<void> {
+export async function waitForAtomicChildrenToBeDefined(
+  host: Element,
+  logger: Pick<CoreEngine['logger'], 'warn'>
+): Promise<void> {
   const tags = new Set(
     Array.from(host.querySelectorAll('*'), (el) => el.tagName.toLowerCase()).filter((tag) =>
       ATOMIC_CUSTOM_ELEMENT_TAGS.has(tag)
     )
   );
   const warningTimeout = setTimeout(
-    () => warnAboutUndefinedTags(host, tags),
+    () => warnAboutUndefinedTags(host, tags, logger),
     undefinedChildWarningDelay
   );
   await Promise.all(Array.from(tags, (tag) => customElements.whenDefined(tag)));
   clearTimeout(warningTimeout);
 }
 
-function warnAboutUndefinedTags(host: Element, tags: Set<string>) {
+function warnAboutUndefinedTags(
+  host: Element,
+  tags: Set<string>,
+  logger: Pick<CoreEngine['logger'], 'warn'>
+) {
   for (const tag of tags) {
     if (customElements.get(tag) || reportedUndefinedTags.has(tag)) {
       continue;
     }
     reportedUndefinedTags.add(tag);
-    console.warn(undefinedTagMessage(host.tagName.toLowerCase(), tag));
+    logger.warn(undefinedTagMessage(host.tagName.toLowerCase(), tag));
   }
 }
 

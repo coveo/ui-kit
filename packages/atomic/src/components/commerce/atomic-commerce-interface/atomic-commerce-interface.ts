@@ -579,7 +579,7 @@ export class AtomicCommerceInterface
     this.initRequestStatus();
     this.initSummary();
     this.initLanguage();
-    await waitForAtomicChildrenToBeDefined(this);
+    await waitForAtomicChildrenToBeDefined(this, this.bindings.engine.logger);
     await this.getUpdateComplete();
     this.initUrlManager();
     this.initialized = true;
