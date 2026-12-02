@@ -1,6 +1,7 @@
 import '@/src/components/common/atomic-icon/atomic-icon';
 import type {i18n} from 'i18next';
 import {html, nothing, render} from 'lit';
+import {cloneIcon} from '../../../utils/icon-slot-utils.js';
 import {encodeForDomAttribute} from '../../../utils/string-utils.js';
 import type {SearchBoxSuggestionElement} from './suggestions-types.js';
 
@@ -25,7 +26,11 @@ export const getPartialSearchBoxSuggestionElement = (
 };
 
 export interface RenderQuerySuggestionOptions {
-  icon: string;
+  icon?: string;
+  /**
+   * A sanitized `<svg>` to clone into the icon, which replaces `icon`.
+   */
+  iconSvg?: SVGSVGElement | null;
   hasQuery: boolean;
   suggestion: Suggestion;
   hasMultipleKindOfSuggestions: boolean;
@@ -38,6 +43,7 @@ export interface RenderQuerySuggestionOptions {
 
 export const renderQuerySuggestion = ({
   icon,
+  iconSvg,
   hasQuery,
   suggestion,
   hasMultipleKindOfSuggestions,
@@ -50,9 +56,10 @@ export const renderQuerySuggestion = ({
         shouldShowIcon
           ? html`<atomic-icon
               part="query-suggestion-icon"
-              icon=${icon}
+              .internalIcon=${icon}
               class="mr-2 h-4 w-4 shrink-0"
-            ></atomic-icon>`
+              >${cloneIcon(iconSvg)}</atomic-icon
+            >`
           : nothing
       }${
         hasQuery

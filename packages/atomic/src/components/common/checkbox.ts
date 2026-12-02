@@ -56,7 +56,7 @@ export const renderCheckbox: FunctionalComponent<CheckboxProps> = ({props}) => {
       <atomic-icon
         style="stroke: white"
         class="${props.checked ? 'block' : 'hidden'} w-3/5"
-        .icon=${Tick}
+        .internalIcon=${Tick}
         part=${ifDefined(props.iconPart)}
       ></atomic-icon>
     </button>

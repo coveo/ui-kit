@@ -143,6 +143,39 @@ These components displayed their error as soon as they received it, even before 
 
 If a test waits for the error box of one of these components, initialize the interface first.
 
+#### Stringified SVG in icon properties <!-- KIT-6744 -->
+
+The icon properties accept only a URL that starts with `http://`, `https://`, `./`, `../` or a single `/`, a `data:image/svg+xml` URL, or an `assets://` value. Any other value, such as a stringified SVG, is ignored and logs an error: `atomic-icon` renders nothing, and the other components display their default icon, if they have one. This applies to the `icon` property of `atomic-icon`, `atomic-insight-result-action`, `atomic-notifications`, `atomic-product-rating`, `atomic-rating-facet`, `atomic-rating-range-facet`, `atomic-result-badge`, `atomic-result-rating` and the search box suggestion components, to `previous-button-icon` and `next-button-icon` on `atomic-pager` and `atomic-commerce-pager`, and to `closeicon` and `openicon` on `atomic-ipx-button`. When you don't set one of these properties, it stays `undefined` and the host has no icon attribute, instead of holding the built-in SVG.
+
+**Atomic Version 3**
+
+```html
+<atomic-rating-facet
+  field="snrating"
+  icon='<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z"/></svg>'
+></atomic-rating-facet>
+<atomic-icon
+  icon='<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z"/></svg>'
+></atomic-icon>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-rating-facet field="snrating">
+  <svg slot="icon" viewBox="0 0 24 24">
+    <path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" />
+  </svg>
+</atomic-rating-facet>
+<atomic-icon>
+  <svg viewBox="0 0 24 24">
+    <path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" />
+  </svg>
+</atomic-icon>
+```
+
+Pass the SVG as a child `<svg>` instead: a plain child of `atomic-icon`, and an `<svg slot="...">` child of the other components, where the slot is named `icon`, `previous-button-icon`, `next-button-icon`, `close-icon` or `open-icon` after the property it replaces. URLs and `assets://` values work as before. Atomic sanitized a stringified SVG, but it doesn't sanitize the `<svg>` children that you add to the page: sanitize SVG that comes from an untrusted source, such as a CMS, before you add it.
+
 ### Entry points
 
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->

@@ -180,7 +180,7 @@ export class AtomicSegmentedFacetScrollable
           <atomic-icon
             part="${direction}-arrow-icon"
             class="w-3.5"
-            .icon=${direction === 'left' ? ArrowLeftIcon : ArrowRightIcon}
+            .internalIcon=${direction === 'left' ? ArrowLeftIcon : ArrowRightIcon}
           ></atomic-icon>
         `)}
         <div
