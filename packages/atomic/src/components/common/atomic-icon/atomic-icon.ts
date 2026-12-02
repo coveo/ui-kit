@@ -184,6 +184,17 @@ export class AtomicIcon
     }
   }
 
+  private async resolveSvg(icon: string) {
+    const url = parseAssetURL(icon, this.bindings.store.state.iconAssetsPath);
+    if (url) {
+      return this.fetchIcon(url);
+    }
+    if (/^data:/i.test(icon)) {
+      return decodeSvgDataURL(icon);
+    }
+    return icon;
+  }
+
   private async getIcon() {
     const icon = this.icon ?? this.internalIcon;
     if (!this.bindings || !icon) {
@@ -198,8 +209,7 @@ export class AtomicIcon
     ) {
       return null;
     }
-    const url = parseAssetURL(icon, this.bindings.store.state.iconAssetsPath);
-    const svg = url ? await this.fetchIcon(url) : (decodeSvgDataURL(icon) ?? icon);
+    const svg = await this.resolveSvg(icon);
 
     if (svg) {
       this.validateSVG(svg);

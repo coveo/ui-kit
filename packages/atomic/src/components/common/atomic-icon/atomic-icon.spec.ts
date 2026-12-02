@@ -150,6 +150,17 @@ describe('atomic-icon', () => {
     });
   });
 
+  it.each([
+    ['a data URL that fails to decode', 'data:image/svg+xml,%E0%A4%A'],
+    ['a data URL that is not an SVG', 'data:image/png;base64,iVBORw0KGgo='],
+  ])('renders nothing for %s', async (_, icon) => {
+    const element = await setupElement(icon);
+
+    expect(element.querySelector('svg')).toBeNull();
+    expect(element.textContent).not.toContain('data:');
+    expect(sanitizeMock).not.toHaveBeenCalled();
+  });
+
   describe('when icon is not a URL nor an assets:// value', () => {
     const inlineSvg = '<svg data-testid="inline-icon"><circle r="1"></circle></svg>';
     const getLogger = (element: AtomicIcon) =>
