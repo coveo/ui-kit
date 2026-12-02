@@ -114,8 +114,7 @@ describe('#waitForAtomicChildrenToBeDefined', () => {
       [
         'atomic-search-interface: initialization is still waiting for <atomic-did-you-mean> to be defined.',
         "If this tag doesn't come from an Atomic React or Atomic Angular component, register it:",
-        "  import {AtomicDidYouMean} from '@coveo/atomic/components/atomic-did-you-mean';",
-        "  customElements.get('atomic-did-you-mean') ?? customElements.define('atomic-did-you-mean', AtomicDidYouMean);",
+        "  import '@coveo/atomic/components/atomic-did-you-mean';",
         'If you load Atomic from the CDN or call defineCustomElements(), Atomic registers this tag itself: check that its code loaded (network, content security policy, ad blocker).',
       ].join('\n')
     );

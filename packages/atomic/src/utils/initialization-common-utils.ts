@@ -135,15 +135,10 @@ function warnAboutUndefinedTags(
 }
 
 function undefinedTagMessage(interfaceTag: string, tag: string) {
-  const className = tag
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
   return [
     `${interfaceTag}: initialization is still waiting for <${tag}> to be defined.`,
     "If this tag doesn't come from an Atomic React or Atomic Angular component, register it:",
-    `  import {${className}} from '@coveo/atomic/components/${tag}';`,
-    `  customElements.get('${tag}') ?? customElements.define('${tag}', ${className});`,
+    `  import '@coveo/atomic/components/${tag}';`,
     'If you load Atomic from the CDN or call defineCustomElements(), Atomic registers this tag itself: check that its code loaded (network, content security policy, ad blocker).',
   ].join('\n');
 }
