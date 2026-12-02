@@ -86,6 +86,39 @@ describe('format-common', () => {
       dispatchSpy.mockRestore();
     });
 
+    it('should log a deprecation warning once when it waits for a Stencil parent', async () => {
+      const warn = vi.fn();
+      vi.stubGlobal('console', {...console, warn});
+      const stencilParent = document.createElement('stencil-parent') as Element & {
+        componentOnReady: () => Promise<void>;
+      };
+      stencilParent.componentOnReady = vi.fn(() => Promise.resolve());
+      const formatElement = document.createElement('atomic-format-number');
+      stencilParent.appendChild(formatElement);
+      vi.spyOn(formatElement, 'dispatchEvent').mockReturnValue(false);
+
+      await dispatchNumberFormatEvent(formatter, formatElement);
+      await dispatchNumberFormatEvent(formatter, formatElement);
+
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        '[Deprecated] Waiting for the `componentOnReady()` of `stencil-parent` in `atomic-format-number` is deprecated and will be removed in Atomic v4. Add `atomic-format-number` to the element once its `componentOnReady()` resolves instead.'
+      );
+    });
+
+    it('should not log a deprecation warning when the parent is a Lit element', async () => {
+      const warn = vi.fn();
+      vi.stubGlobal('console', {...console, warn});
+      const litParent = document.createElement('div');
+      Object.defineProperty(litParent, 'updateComplete', {get: () => Promise.resolve(true)});
+      const formatElement = document.createElement('atomic-format-number');
+      litParent.appendChild(formatElement);
+      vi.spyOn(formatElement, 'dispatchEvent').mockReturnValue(false);
+
+      await dispatchNumberFormatEvent(formatter, formatElement);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
     it('should dispatch immediately for regular DOM elements', async () => {
       const regularParent = document.createElement('div');
       const childElement = document.createElement('div');

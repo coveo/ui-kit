@@ -46,11 +46,12 @@ Modified behaviors will be listed here.
 
 ### Custom components
 
-| Removed                                                                                     | Replacement                                                                                                                                      |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `resultContext`                                                                             | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
-| `productContext`                                                                            | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
-| `createStyleElement` and `createScriptElement` in the bindings of `atomic-search-interface` | `document.createElement`, then set the `nonce` yourself <!-- decided 2026-12-02, not yet built -->                                               |
+| Removed                                                                                                                                 | Replacement                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `resultContext`                                                                                                                         | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->                                                                                      |
+| `productContext`                                                                                                                        | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->                                                                                     |
+| `createStyleElement` and `createScriptElement` in the bindings of `atomic-search-interface`                                             | `document.createElement`, then set the `nonce` yourself <!-- decided 2026-12-02, not yet built -->                                                                                                                                   |
+| Waiting for the `componentOnReady()` of Stencil elements in `initialize()`, in `updateComplete` and in the `atomic-format-*` components | None: Atomic's own components are all Lit. If one of your Stencil components must be ready before the first search, await its `componentOnReady()` before you call `executeFirstSearch()` <!-- decided 2026-12-02, not yet built --> |
 
 ### Other components
 
