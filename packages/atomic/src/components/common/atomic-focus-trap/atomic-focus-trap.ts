@@ -2,6 +2,7 @@ import {LitElement} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {watch} from '@/src/decorators/watch';
 import {LightDomMixin} from '@/src/mixins/light-dom';
+import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
 import {FocusTrapController} from '@/src/utils/focus-trap-controller';
 
 /**
@@ -9,6 +10,9 @@ import {FocusTrapController} from '@/src/utils/focus-trap-controller';
  * ensuring keyboard navigation stays within the trap when active. When active,
  * it hides sibling elements from assistive technologies and restricts tab focus
  * to its descendants.
+ *
+ * @deprecated Will be removed in Atomic v4. Use the native `<dialog>` element opened with `showModal()`, or set the
+ * `inert` attribute on the content to hide, instead.
  */
 @customElement('atomic-focus-trap')
 export class AtomicFocusTrap extends LightDomMixin(LitElement) {
@@ -47,6 +51,15 @@ export class AtomicFocusTrap extends LightDomMixin(LitElement) {
     scope: () => this.scope,
     isActive: () => this.active,
   });
+
+  connectedCallback() {
+    super.connectedCallback();
+    warnDeprecatedOnce(
+      console,
+      'The `atomic-focus-trap` component',
+      'Use the native `<dialog>` element opened with `showModal()`, or set the `inert` attribute on the content to hide, instead.'
+    );
+  }
 
   protected firstUpdated() {
     this.focusTrap.syncActive(this.active);

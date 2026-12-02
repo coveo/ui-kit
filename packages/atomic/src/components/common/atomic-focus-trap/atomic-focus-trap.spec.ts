@@ -1,11 +1,26 @@
 import {html} from 'lit';
-import {describe, expect, it, vi} from 'vitest';
+import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {userEvent} from 'vitest/browser';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import type {AtomicFocusTrap} from './atomic-focus-trap';
 import './atomic-focus-trap';
 
 describe('atomic-focus-trap', () => {
+  // The deprecation warning is logged once per page, so every render of this file must be recorded, and the setup's
+  // resetAllMocks would clear a spy's calls between tests.
+  const warnings: unknown[][] = [];
+  const originalWarn = console.warn;
+
+  beforeAll(() => {
+    console.warn = (...args: unknown[]) => {
+      warnings.push(args);
+    };
+  });
+
+  afterAll(() => {
+    console.warn = originalWarn;
+  });
+
   const renderFocusTrap = async (
     options: {
       active?: boolean;
@@ -398,6 +413,20 @@ describe('atomic-focus-trap', () => {
   });
 
   describe('when added to the DOM (#connectedCallback)', () => {
+    it('should log a deprecation warning once for several elements', async () => {
+      await renderFocusTrap();
+      await renderFocusTrap();
+
+      const deprecationWarnings = warnings.filter(([message]) =>
+        String(message).includes('[Deprecated] The `atomic-focus-trap` component')
+      );
+      expect(deprecationWarnings).toEqual([
+        [
+          '[Deprecated] The `atomic-focus-trap` component is deprecated and will be removed in Atomic v4. Use the native `<dialog>` element opened with `showModal()`, or set the `inert` attribute on the content to hide, instead.',
+        ],
+      ]);
+    });
+
     it('should add focusin event listener', async () => {
       const addEventListenerSpy = vi.spyOn(document, 'addEventListener');
       await renderFocusTrap();
