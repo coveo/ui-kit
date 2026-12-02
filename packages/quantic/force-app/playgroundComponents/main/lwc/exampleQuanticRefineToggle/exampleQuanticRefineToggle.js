@@ -55,9 +55,9 @@ export default class ExampleQuanticRefineToggle extends LightningElement {
       defaultValue: false,
     },
     {
-      attribute: 'title',
-      label: 'Title',
-      description: 'The title of the toggle button.',
+      attribute: 'tooltip',
+      label: 'Tooltip',
+      description: 'The tooltip displayed when hovering the toggle button.',
       defaultValue: 'Sort & Filters',
     },
     {

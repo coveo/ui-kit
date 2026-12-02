@@ -18,6 +18,7 @@ import {LightningElement, api} from 'lwc';
 const documentTypesRequiringParentRecord = ['CaseComment', 'FeedComment'];
 
 const COMPONENT_NAME = 'c-quantic-result-link';
+const DEFAULT_FIELD = 'title';
 
 /** @typedef {import("coveo").Result} Result */
 /** @typedef {import("coveo").SearchEngine} SearchEngine */
@@ -83,7 +84,7 @@ export default class QuanticResultLink extends NavigationMixin(
    */
   @api
   get field() {
-    return this._field;
+    return this._field ?? this._displayedField ?? DEFAULT_FIELD;
   }
   set field(value) {
     this._field = value;
@@ -97,15 +98,19 @@ export default class QuanticResultLink extends NavigationMixin(
    */
   @api
   get displayedField() {
-    return this._field;
+    return this.field;
   }
   set displayedField(value) {
-    warnDeprecatedPropertyOnce(COMPONENT_NAME, 'displayedField', 'field');
-    this._field = value;
+    if (value !== undefined) {
+      warnDeprecatedPropertyOnce(COMPONENT_NAME, 'displayedField', 'field');
+    }
+    this._displayedField = value;
   }
 
   /** @type {string} */
-  _field = 'title';
+  _field;
+  /** @type {string} */
+  _displayedField;
   /** @type {SearchEngine} */
   engine;
   /** @type {AnyHeadless} */

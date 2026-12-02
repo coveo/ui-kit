@@ -73,18 +73,16 @@ export default class QuanticRefineToggle extends LightningElement {
    */
   @api fullScreen = false;
   /**
-   * The tooltip displayed when hovering the toggle button.
+   * The tooltip displayed when hovering the toggle button. When neither `tooltip` nor the deprecated `title` is set, the tooltip is `'Sort & Filters'`.
    * @api
    * @type {string}
-   * @defaultValue `'Sort & Filters'`
    */
-  @api buttonTooltip;
+  @api tooltip;
   /**
    * The tooltip displayed when hovering the toggle button.
    * @api
    * @type {string}
-   * @defaultValue `'Sort & Filters'`
-   * @deprecated Use `buttonTooltip` instead.
+   * @deprecated Use `tooltip` instead.
    */
   @api title;
   /**
@@ -118,7 +116,7 @@ export default class QuanticRefineToggle extends LightningElement {
 
   connectedCallback() {
     if (this.title !== undefined) {
-      warnDeprecatedPropertyOnce(COMPONENT_NAME, 'title', 'buttonTooltip');
+      warnDeprecatedPropertyOnce(COMPONENT_NAME, 'title', 'tooltip');
     }
     registerComponentForInit(this, this.engineId);
     this.addEventListener('quantic__renderfacet', this.handleRenderFacetEvent);
@@ -326,7 +324,7 @@ export default class QuanticRefineToggle extends LightningElement {
   get buttonTitle() {
     return this.refineButtonDisabled
       ? this.labels.noFiltersAvailableForThisQuery
-      : (this.buttonTooltip ?? this.title ?? this.labels.sortAndFilters);
+      : (this.tooltip ?? this.title ?? this.labels.sortAndFilters);
   }
 
   /**

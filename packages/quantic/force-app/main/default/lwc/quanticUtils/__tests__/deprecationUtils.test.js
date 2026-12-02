@@ -19,7 +19,7 @@ describe('deprecationUtils', () => {
 
       expect(warnSpy).toHaveBeenCalledTimes(1);
       expect(warnSpy).toHaveBeenCalledWith(
-        'The "oldName" property of c-quantic-foo is deprecated and will be removed in the next major version. Use "newName" instead.'
+        '[Deprecated] c-quantic-foo "oldName" is deprecated and will be removed in the next major version. Use "newName" instead.'
       );
     });
 

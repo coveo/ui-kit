@@ -382,5 +382,47 @@ describe('c-quantic-smart-snippet', () => {
         );
       });
     });
+
+    describe('when both maxCollapsedHeight and the deprecated maximumSnippetHeight are set', () => {
+      const newHeight = mockAnswerHeight + 100;
+      const deprecatedHeight = mockAnswerHeight - 100;
+
+      it('should use maxCollapsedHeight when it is set first', async () => {
+        const element = createTestComponent({
+          ...defaultOptions,
+          maxCollapsedHeight: newHeight,
+          maximumSnippetHeight: deprecatedHeight,
+        });
+        await flushPromises();
+
+        expect(element.maxCollapsedHeight).toBe(newHeight);
+        expect(
+          element.shadowRoot.querySelector(selectors.smartSnippetToggleButton)
+        ).toBeNull();
+      });
+
+      it('should use maxCollapsedHeight when maximumSnippetHeight is set first', async () => {
+        const element = createTestComponent({
+          ...defaultOptions,
+          maximumSnippetHeight: deprecatedHeight,
+          maxCollapsedHeight: newHeight,
+        });
+        await flushPromises();
+
+        expect(element.maxCollapsedHeight).toBe(newHeight);
+        expect(
+          element.shadowRoot.querySelector(selectors.smartSnippetToggleButton)
+        ).toBeNull();
+      });
+    });
+
+    describe('when neither maxCollapsedHeight nor maximumSnippetHeight is set', () => {
+      it('should use the default maximum height of 250px', async () => {
+        const element = createTestComponent(defaultOptions);
+        await flushPromises();
+
+        expect(element.maxCollapsedHeight).toBe(250);
+      });
+    });
   });
 });

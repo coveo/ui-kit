@@ -51,7 +51,11 @@ export default class QuanticSmartSnippet extends LightningElement {
    */
   @api
   get maxCollapsedHeight() {
-    return this._maxCollapsedHeight;
+    return (
+      this._maxCollapsedHeight ??
+      this._maximumSnippetHeight ??
+      DEFAULT_MAX_COLLAPSED_HEIGHT
+    );
   }
   set maxCollapsedHeight(value) {
     this._maxCollapsedHeight = value;
@@ -65,19 +69,23 @@ export default class QuanticSmartSnippet extends LightningElement {
    */
   @api
   get maximumSnippetHeight() {
-    return this._maxCollapsedHeight;
+    return this.maxCollapsedHeight;
   }
   set maximumSnippetHeight(value) {
-    warnDeprecatedPropertyOnce(
-      COMPONENT_NAME,
-      'maximumSnippetHeight',
-      'maxCollapsedHeight'
-    );
-    this._maxCollapsedHeight = value;
+    if (value !== undefined) {
+      warnDeprecatedPropertyOnce(
+        COMPONENT_NAME,
+        'maximumSnippetHeight',
+        'maxCollapsedHeight'
+      );
+    }
+    this._maximumSnippetHeight = value;
   }
 
   /** @type {number} */
-  _maxCollapsedHeight = DEFAULT_MAX_COLLAPSED_HEIGHT;
+  _maxCollapsedHeight;
+  /** @type {number} */
+  _maximumSnippetHeight;
 
   /** @type {SmartSnippet} */
   smartSnippet;

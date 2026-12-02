@@ -334,9 +334,56 @@ describe('c-quantic-result-link', () => {
       expect(element.field).toBe(customFieldToDisplay);
       expect(warnSpy).toHaveBeenCalledWith(
         expect.stringContaining(
-          'The "displayedField" property of c-quantic-result-link is deprecated'
+          '[Deprecated] c-quantic-result-link "displayedField" is deprecated'
         )
       );
+    });
+  });
+
+  describe('when both field and the deprecated displayedField are set', () => {
+    const customField = 'exampleField';
+    const deprecatedField = 'otherField';
+    const result = {
+      ...exampleResult,
+      raw: {[customField]: 'exampleValue', [deprecatedField]: 'otherValue'},
+    };
+
+    beforeEach(() => {
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should display the field value when field is set first', async () => {
+      const element = createTestComponent({
+        result,
+        field: customField,
+        displayedField: deprecatedField,
+      });
+      await flushPromises();
+
+      const quanticTextFieldComponent = element.shadowRoot.querySelector(
+        selectors.quanticTextField
+      );
+
+      expect(quanticTextFieldComponent.field).toBe(customField);
+    });
+
+    it('should display the field value when displayedField is set first', async () => {
+      const element = createTestComponent({
+        result,
+        displayedField: deprecatedField,
+        field: customField,
+      });
+      await flushPromises();
+
+      const quanticTextFieldComponent = element.shadowRoot.querySelector(
+        selectors.quanticTextField
+      );
+
+      expect(quanticTextFieldComponent.field).toBe(customField);
     });
   });
 

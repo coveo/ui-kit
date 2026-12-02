@@ -17,6 +17,6 @@ export function warnDeprecatedPropertyOnce(
   }
   warnedDeprecations.add(key);
   console.warn(
-    `The "${deprecatedProperty}" property of ${componentName} is deprecated and will be removed in the next major version. Use "${replacementProperty}" instead.`
+    `[Deprecated] ${componentName} "${deprecatedProperty}" is deprecated and will be removed in the next major version. Use "${replacementProperty}" instead.`
   );
 }
