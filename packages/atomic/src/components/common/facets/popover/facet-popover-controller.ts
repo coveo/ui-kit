@@ -168,7 +168,7 @@ export class FacetPopoverController implements ReactiveController {
       <atomic-icon
         part="arrow-icon"
         class=${multiClassMap(iconClasses)}
-        .icon=${ArrowBottomIcon}
+        .internalIcon=${ArrowBottomIcon}
       ></atomic-icon>
     `);
   }

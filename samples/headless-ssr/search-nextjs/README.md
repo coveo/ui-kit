@@ -20,7 +20,7 @@ This sample demonstrates server-side rendering (SSR) with Coveo Headless search 
 
 ## Prerequisites
 
-- Node.js 18+ (LTS recommended)
+- Node.js 24 (24.11.0 or later)
 - npm 9+
 
 ## Getting Started

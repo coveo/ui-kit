@@ -62,8 +62,7 @@ export class AtomicInsightSearchBox
   @state()
   public bindings!: InsightBindings;
 
-  @state()
-  public error!: Error;
+  @state() public error?: Error;
 
   public searchBox!: InsightSearchBox;
 
@@ -351,8 +350,8 @@ export class AtomicInsightSearchBox
       : this.bindings.i18n.t('query-suggestions-unavailable');
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`${renderSearchBoxWrapper({
       props: {
@@ -368,7 +367,7 @@ export class AtomicInsightSearchBox
     })(html`
       <atomic-icon
         part="submit-icon"
-        .icon=${SearchSlimIcon}
+        .internalIcon=${SearchSlimIcon}
         class="my-auto mr-0 ml-4 h-4 w-4"
       ></atomic-icon>
       ${renderSearchBoxTextArea({

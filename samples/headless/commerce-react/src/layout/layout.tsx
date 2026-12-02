@@ -85,9 +85,6 @@ export default function Layout(props: ILayoutProps) {
               options: {searchBoxId: standaloneSearchBoxId},
             })}
             filterSuggestionsGeneratorController={buildFilterSuggestionsGenerator(engine)}
-            /* Uncomment the `legacyFieldSUggestionsGeneratorController` prop below and comment out the
-               `filterSuggestionsGeneratorController` prop above if using legacy field suggestions */
-            //legacyFieldSuggestionsGeneratorController={buildFieldSuggestionsGenerator(engine)}
           />
         )}
       </section>

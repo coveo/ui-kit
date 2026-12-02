@@ -1,6 +1,7 @@
 import {html, type TemplateResult} from 'lit';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 import {page} from 'vitest/browser';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {renderSortSelect, type SortSelectProps} from './select';
@@ -66,7 +67,7 @@ describe('#renderSortSelect', () => {
 
     const icon = element.querySelector('atomic-icon');
     expect(icon).toBeInTheDocument();
-    expect(icon?.getAttribute('icon')).toMatch(/<svg.*><\/svg>/);
+    expect((icon as AtomicIcon | null | undefined)?.internalIcon).toMatch(/<svg.*><\/svg>/);
   });
 
   it('applies the correct part attributes', async () => {

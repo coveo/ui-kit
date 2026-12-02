@@ -378,7 +378,7 @@ export function getSharedStyles(): string {
       padding: 14px 20px;
     }
 
-    .RegularFacet, .NumericFacet, .CategoryFacet, .DateFacet {
+    .RegularFacet, .NumericFacet, .CategoryFacet {
       border: none;
       border-bottom: 1px solid var(--border);
       margin: 15px 0 0 0;

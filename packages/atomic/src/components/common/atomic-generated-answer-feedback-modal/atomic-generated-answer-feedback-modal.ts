@@ -155,8 +155,7 @@ export class AtomicGeneratedAnswerFeedbackModal
   @state()
   bindings!: AnyBindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   @state()
   private currentAnswer: Partial<GeneratedAnswerFeedback> = this.getInitialAnswerState();
@@ -426,7 +425,7 @@ export class AtomicGeneratedAnswerFeedbackModal
   private renderSuccessMessage() {
     return html`
       <div slot="body" class=${multiClassMap({'my-4 flex flex-col items-center gap-4': true})}>
-        <atomic-icon icon=${Success} class=${multiClassMap({'w-48': true})}></atomic-icon>
+        <atomic-icon .internalIcon=${Success} class=${multiClassMap({'w-48': true})}></atomic-icon>
         <p
           class=${multiClassMap({'text-base': true})}
           role="status"
@@ -507,8 +506,8 @@ export class AtomicGeneratedAnswerFeedbackModal
     return this.renderSuccessFormFooter();
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     this.updateBreakpoints();
 

@@ -53,8 +53,7 @@ export class AtomicInsightUserActionsModal
   @state()
   public bindings!: InsightBindings;
 
-  @state()
-  public error!: Error;
+  @state() public error?: Error;
 
   @state()
   private interfaceDimensions?: DOMRect;
@@ -113,8 +112,8 @@ export class AtomicInsightUserActionsModal
     }
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`
       ${when(
@@ -161,7 +160,7 @@ export class AtomicInsightUserActionsModal
             ariaLabel: this.bindings.i18n.t('close'),
           },
         })(html`
-          <atomic-icon part="close-icon" class="w-5 h-5" .icon=${CloseIcon}></atomic-icon>
+          <atomic-icon part="close-icon" class="w-5 h-5" .internalIcon=${CloseIcon}></atomic-icon>
         `)}
       </div>
     `;

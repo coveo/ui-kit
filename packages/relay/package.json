@@ -8,7 +8,7 @@
     "analytics",
     "event"
   ],
-  "homepage": "https://github.com/coveo/ui-kit/tree/main/packages/relay#readme",
+  "homepage": "https://docs.coveo.com/en/relay/latest/",
   "bugs": {
     "url": "https://github.com/coveo/ui-kit/issues"
   },
@@ -64,6 +64,6 @@
     "vitest": "catalog:"
   },
   "engines": {
-    "node": "^20.9.0 || ^22.11.0 || ^24.11.0"
+    "node": "^24.11.0"
   }
 }

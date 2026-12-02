@@ -2,7 +2,7 @@
   "name": "@coveo/quantic",
   "version": "3.45.8",
   "description": "A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform",
-  "homepage": "https://coveo.com",
+  "homepage": "https://docs.coveo.com/en/quantic/latest/",
   "license": "Apache-2.0",
   "author": "coveo.com",
   "repository": {
@@ -75,9 +75,9 @@
     "@octokit/graphql-schema": "15.26.1",
     "@playwright/test": "catalog:",
     "@salesforce/eslint-config-lwc": "4.1.2",
-    "@salesforce/sfdx-lwc-jest": "6.0.3",
+    "@salesforce/sfdx-lwc-jest": "7.5.1",
     "@types/wait-on": "5.3.4",
-    "@typescript-eslint/parser": "8.73.0",
+    "@typescript-eslint/parser": "8.74.0",
     "dotenv": "catalog:",
     "eslint": "9.39",
     "eslint-config-prettier": "10.1.8",
@@ -93,6 +93,6 @@
     "xml2js": "0.6.2"
   },
   "engines": {
-    "node": "^20.9.0 || ^22.11.0 || ^24.11.0"
+    "node": "^24.11.0"
   }
 }

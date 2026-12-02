@@ -71,17 +71,26 @@ Configure the number of stars and value ranges:
 
 ## Custom Icon
 
-Use a custom SVG icon for the rating display:
+Use a custom SVG icon for the rating display by adding it as an `<svg slot="icon">` child element:
 
 ```html
-<atomic-rating-facet 
-  field="rating" 
-  label="Rating"
-  icon="<svg>...</svg>">
+<atomic-rating-facet field="rating" label="Rating">
+  <svg slot="icon" viewBox="0 0 24 24">
+    <path fill="currentColor" d="..."></path>
+  </svg>
 </atomic-rating-facet>
 ```
 
+The component copies the `<svg>` into each rating icon, so page CSS doesn't reach the copies: style the icon with its own attributes and the `--atomic-rating-icon-*` variables.
 The custom icon should include `fill="currentColor"` to properly support active/inactive color states.
+
+To load the icon from a URL or from the Atomic package instead, use the `icon` property:
+
+```html
+<atomic-rating-facet field="rating" label="Rating" icon="assets://heart.svg"></atomic-rating-facet>
+```
+
+The `icon` property accepts only a URL or an `assets://` value. Any other value, such as a stringified SVG, is ignored: use an `<svg slot="icon">` child element instead.
 
 ## Related Components
 

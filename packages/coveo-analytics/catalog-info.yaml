@@ -4,6 +4,9 @@ metadata:
   name: coveo.analytics
   title: coveo.analytics
   description: 📈 Coveo analytics client (node and browser compatible)
+  links:
+    - url: https://www.npmjs.com/package/coveo.analytics
+      title: npm package
 spec:
   type: library
   lifecycle: production

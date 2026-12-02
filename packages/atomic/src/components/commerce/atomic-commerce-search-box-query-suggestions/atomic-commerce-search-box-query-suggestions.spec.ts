@@ -1,5 +1,5 @@
 import {loadQuerySuggestActions} from '@coveo/headless/commerce';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
 import {page} from 'vitest/browser';
@@ -16,6 +16,11 @@ import {
 import {buildFakeLoadQuerySuggestActions} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/query-suggest-actions';
 import {AtomicCommerceSearchBoxQuerySuggestions} from './atomic-commerce-search-box-query-suggestions';
 import './atomic-commerce-search-box-query-suggestions';
+import {
+  DATA_URL_ICON,
+  displaySuggestionIcons,
+  iconSvgs,
+} from '@/vitest-utils/testing-helpers/testing-utils/suggestion-icons';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
 
@@ -347,6 +352,102 @@ describe('atomic-commerce-search-box-query-suggestions', () => {
           expect(content).toHaveTextContent('suggestion1');
         });
       });
+    });
+  });
+
+  describe('with an <svg slot="icon"> child', () => {
+    const renderWithIcon = async ({
+      children,
+      icon,
+      engine,
+    }: {children?: TemplateResult; icon?: string; engine?: unknown} = {}) => {
+      const {element} =
+        await renderInAtomicCommerceSearchBox<AtomicCommerceSearchBoxQuerySuggestions>({
+          template: html`<atomic-commerce-search-box-query-suggestions .icon=${icon}
+            >${children}</atomic-commerce-search-box-query-suggestions
+          >`,
+          selector: 'atomic-commerce-search-box-query-suggestions',
+          bindings: {
+            getSuggestions: vi.fn(() => Array(2)),
+            ...(engine ? {engine: engine as never} : {}),
+          },
+        });
+      return element;
+    };
+
+    it('should draw a clone of the svg in the icon of each suggestion', async () => {
+      const element = await renderWithIcon({
+        children: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector('[data-testid="custom"]');
+      const svgs = element
+        .initialize()
+        .renderItems()
+        .map((item) => (item.content as HTMLElement).querySelector('atomic-icon'))
+        .filter((icon) => icon !== null)
+        .map((icon) => icon.querySelector(':scope > svg'));
+
+      expect(svgs.length).toBeGreaterThan(0);
+      for (const svg of svgs) {
+        expect(svg).toHaveAttribute('data-testid', 'custom');
+        expect(svg).not.toBe(source);
+      }
+    });
+
+    it('should replace the icon of the displayed suggestions when the svg changes', async () => {
+      const element = await renderWithIcon({
+        children: html`<svg slot="icon"><circle r="1"></circle></svg>`,
+      });
+      const displayed = element.initialize().renderItems();
+      vi.mocked(element.bindings.getSuggestionElements).mockReturnValue(displayed);
+
+      element.querySelector('circle')!.setAttribute('r', '2');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      const circles = displayed.map((item) =>
+        (item.content as HTMLElement).querySelector('atomic-icon > svg > circle')
+      );
+      expect(circles.length).toBeGreaterThan(0);
+      for (const circle of circles) {
+        expect(circle).toHaveAttribute('r', '2');
+      }
+    });
+
+    it.each([
+      ['the default icon', undefined],
+      ['a URL icon', DATA_URL_ICON],
+    ])(
+      'should keep the svg that atomic-icon renders from %s when reconnected without a slotted svg',
+      async (_, icon) => {
+        const element = await renderWithIcon({icon});
+        const displayed = element.initialize().renderItems();
+        vi.mocked(element.bindings.getSuggestionElements).mockReturnValue(displayed);
+        const icons = await displaySuggestionIcons(displayed);
+        const ownSvgs = icons.map((atomicIcon) => iconSvgs(atomicIcon)[0]);
+
+        const parent = element.parentNode!;
+        element.remove();
+        parent.appendChild(element);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(icons.map((atomicIcon) => iconSvgs(atomicIcon)[0])).toEqual(ownSvgs);
+      }
+    );
+
+    it('should log an error once when icon is a stringified SVG', async () => {
+      const engine = {dispatch: vi.fn(), logger: {warn: vi.fn(), error: vi.fn()}};
+      await renderWithIcon({icon: '<svg>custom</svg>', engine});
+
+      expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+    });
+
+    it('should not log an error when icon is an assets:// value', async () => {
+      const engine = {dispatch: vi.fn(), logger: {warn: vi.fn(), error: vi.fn()}};
+      await renderWithIcon({icon: 'assets://search', engine});
+
+      expect(engine.logger.error).not.toHaveBeenCalled();
     });
   });
 });

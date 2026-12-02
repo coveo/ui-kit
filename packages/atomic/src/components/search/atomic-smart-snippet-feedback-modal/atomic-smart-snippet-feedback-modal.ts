@@ -59,8 +59,7 @@ export class AtomicSmartSnippetFeedbackModal
   @state()
   bindings!: Bindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   /**
    * The element that triggers the feedback modal.
@@ -97,8 +96,8 @@ export class AtomicSmartSnippetFeedbackModal
     }
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     updateBreakpoints(this);
 
