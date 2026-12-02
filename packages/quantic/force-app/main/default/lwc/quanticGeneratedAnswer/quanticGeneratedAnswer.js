@@ -68,6 +68,7 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   @api fieldsToIncludeInCitations = 'sfid,sfkbid,sfkavid,filetype';
   /**
    * Whether the generated answer should be collapsible when it exceeds the maximum height of 250px.
+   * Has no effect when an `agent-id` is set and follow-up questions are enabled.
    * @api
    * @type {boolean}
    * @default {false}

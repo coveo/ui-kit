@@ -37,4 +37,8 @@ None yet.
 
 ## Removals
 
-None yet.
+### Quantic generated answer <!-- SFINT-5538 -->
+
+| Removed                                       | Replacement                                                                                                                                                       |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `with-toggle` on `c-quantic-generated-answer` | None. The answer is always shown. To save space, set `collapsible`, which has no effect when the component has an `agent-id` and follow-up questions are enabled. |
