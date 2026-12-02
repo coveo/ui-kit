@@ -432,18 +432,21 @@ describe('atomic-rating-facet', () => {
       }
     });
 
-    it('should log an error once and draw the built-in icon when icon is a stringified SVG', async () => {
+    it.each([
+      ['a stringified SVG', '<svg>custom</svg>'],
+      ['a data URL that is not an SVG', 'data:image/png;base64,iVBORw0KGgo='],
+    ])('should log an error once and draw the built-in icon when icon is %s', async (_, icon) => {
       const logger = {warn: vi.fn(), error: vi.fn()};
-      const {element} = await renderRatingFacet({props: {icon: '<svg>custom</svg>'}, logger});
+      const {element} = await renderRatingFacet({props: {icon}, logger});
 
       expect(logger.error).toHaveBeenCalledExactlyOnceWith(
         expect.stringContaining('<svg slot="icon">')
       );
       const icons = element.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]');
       expect(icons.length).toBeGreaterThan(0);
-      for (const icon of icons) {
-        expect(icon).toHaveProperty('internalIcon', expect.stringContaining('<svg'));
-        expect(icon).not.toHaveProperty('internalIcon', '<svg>custom</svg>');
+      for (const ratingIcon of icons) {
+        expect(ratingIcon).toHaveProperty('internalIcon', expect.stringContaining('<svg'));
+        expect(ratingIcon).not.toHaveProperty('internalIcon', icon);
       }
     });
 

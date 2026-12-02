@@ -81,6 +81,8 @@ describe('icon-slot-utils', () => {
       'icons/star.svg',
       '//cdn.example.com/icon.svg',
       'ftp://example.com/icon.svg',
+      'data:image/png;base64,iVBORw0KGgo=',
+      'data:image/svg+xml,%E0%A4%A',
     ])('should reject %s', (value) => {
       expect(validateIconValue(buildLogger(), host, value, options)).toBe(false);
     });
@@ -89,7 +91,7 @@ describe('icon-slot-utils', () => {
       const logger = buildLogger();
       validateIconValue(logger, host, CUSTOM_SVG, options);
       expect(logger.error).toHaveBeenCalledWith(
-        'The `next-button-icon` property of `atomic-test-host` accepts only a URL that starts with `http://`, `https://`, `./`, `../`, `/` or `data:`, or an `assets://` value. Its value was ignored. To display an inline SVG, pass it as a `<svg slot="next-button-icon">` child element instead.'
+        'The `next-button-icon` property of `atomic-test-host` accepts only a URL that starts with `http://`, `https://`, `./`, `../` or a single `/`, a `data:image/svg+xml` URL, or an `assets://` value. Its value was ignored. To display an inline SVG, pass it as a `<svg slot="next-button-icon">` child element instead.'
       );
     });
 
@@ -290,11 +292,14 @@ describe('icon-slot-utils', () => {
         }
       );
 
-      it('should be the built-in icon when the property holds a value that is not a URL', async () => {
-        const {element} = await setup();
-        element.icon = CUSTOM_SVG;
-        expect(element.iconSlot.icon).toBe(BUILT_IN_SVG);
-      });
+      it.each([CUSTOM_SVG, 'data:image/png;base64,iVBORw0KGgo=', 'data:image/svg+xml,%E0%A4%A'])(
+        'should be the built-in icon when the property holds %s',
+        async (value) => {
+          const {element} = await setup();
+          element.icon = value;
+          expect(element.iconSlot.icon).toBe(BUILT_IN_SVG);
+        }
+      );
     });
   });
 });

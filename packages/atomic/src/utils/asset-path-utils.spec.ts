@@ -103,15 +103,20 @@ describe('isIconURL', () => {
     '/icon.svg',
     'assets://star',
     'data:image/svg+xml,%3Csvg%3E%3C%2Fsvg%3E',
-    'DATA:image/png;base64,iVBORw0KGgo=',
+    'DATA:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
   ])('should return true for %s', (value) => {
     expect(isIconURL(value)).toBe(true);
   });
 
-  it.each(['<svg></svg>', 'star', 'icons/star.svg', '//cdn.example.com/icon.svg', 'ftp://a/b'])(
-    'should return false for %s',
-    (value) => {
-      expect(isIconURL(value)).toBe(false);
-    }
-  );
+  it.each([
+    '<svg></svg>',
+    'star',
+    'icons/star.svg',
+    '//cdn.example.com/icon.svg',
+    'ftp://a/b',
+    'data:image/png;base64,iVBORw0KGgo=',
+    'data:image/svg+xml,%E0%A4%A',
+  ])('should return false for %s', (value) => {
+    expect(isIconURL(value)).toBe(false);
+  });
 });

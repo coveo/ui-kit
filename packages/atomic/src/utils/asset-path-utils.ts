@@ -29,11 +29,11 @@ export function parseAssetURL(url: string, assetPath = './assets') {
 }
 
 /**
- * Whether a value is a URL that an icon property accepts: an `assets://` value, or a URL that starts with `http://`,
- * `https://`, `./`, `../`, `/` or `data:`.
+ * Whether a value is a URL that an icon property accepts: an `assets://` value, a URL that starts with `http://`,
+ * `https://`, `./`, `../` or a single `/`, or a `data:image/svg+xml` URL that decodes to an SVG.
  */
 export function isIconURL(value: string) {
-  return /^data:/i.test(value) || parseAssetURL(value) !== null;
+  return /^data:/i.test(value) ? decodeSvgDataURL(value) !== null : parseAssetURL(value) !== null;
 }
 
 export function decodeSvgDataURL(url: string): string | null {

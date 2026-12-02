@@ -26,8 +26,9 @@ export interface IconValueOptions {
 const loggedInvalidIconsByLogger = new WeakMap<IconSlotLogger, Set<string>>();
 
 /**
- * Whether an icon property value can be used: an `assets://` value, or a URL that starts with `http://`, `https://`,
- * `./`, `../`, `/` or `data:`. An unset or empty value is valid, and means that no icon is set.
+ * Whether an icon property value can be used: an `assets://` value, a URL that starts with `http://`, `https://`,
+ * `./`, `../` or a single `/`, or a `data:image/svg+xml` URL. An unset or empty value is valid, and means that no
+ * icon is set.
  *
  * When the value is not valid, logs an error once per engine for that property of that component.
  */
@@ -53,7 +54,7 @@ export function validateIconValue(
     if (!loggedApis.has(api)) {
       loggedApis.add(api);
       logger.error(
-        `The \`${attribute}\` property of \`${host.tagName.toLowerCase()}\` accepts only a URL that starts with \`http://\`, \`https://\`, \`./\`, \`../\`, \`/\` or \`data:\`, or an \`assets://\` value. Its value was ignored. To display an inline SVG, pass it as ${replacement} instead.`
+        `The \`${attribute}\` property of \`${host.tagName.toLowerCase()}\` accepts only a URL that starts with \`http://\`, \`https://\`, \`./\`, \`../\` or a single \`/\`, a \`data:image/svg+xml\` URL, or an \`assets://\` value. Its value was ignored. To display an inline SVG, pass it as ${replacement} instead.`
       );
     }
   }
