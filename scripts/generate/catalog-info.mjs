@@ -82,7 +82,15 @@ function toYaml(doc) {
       if (Array.isArray(value)) {
         lines.push(`${prefix}${key}:`);
         for (const item of value) {
-          lines.push(`${prefix}  - ${item}`);
+          if (typeof item === 'object') {
+            const [first, ...rest] = Object.entries(item);
+            lines.push(`${prefix}  - ${first[0]}: ${formatScalar(String(first[1]))}`);
+            for (const [itemKey, itemValue] of rest) {
+              lines.push(`${prefix}    ${itemKey}: ${formatScalar(String(itemValue))}`);
+            }
+          } else {
+            lines.push(`${prefix}  - ${item}`);
+          }
         }
       } else if (typeof value === 'object') {
         lines.push(`${prefix}${key}:`);
@@ -97,6 +105,24 @@ function toYaml(doc) {
 
   write(doc);
   return lines.join('\n') + '\n';
+}
+
+/**
+ * Builds the Backstage `metadata.links` of a package.
+ * @param {object} manifest - parsed package.json
+ * @returns {{url: string, title: string}[]}
+ */
+function getComponentLinks(manifest) {
+  const links = [
+    {
+      url: `https://www.npmjs.com/package/${manifest.name}`,
+      title: 'npm package',
+    },
+  ];
+  if (manifest.homepage?.startsWith('https://docs.coveo.com/')) {
+    links.push({url: manifest.homepage, title: 'Documentation'});
+  }
+  return links;
 }
 
 /**
@@ -116,6 +142,7 @@ function generateComponentYaml(manifest, config, relations) {
       name: componentName,
       title: manifest.name,
       description: manifest.description.trim(),
+      links: getComponentLinks(manifest),
     },
     spec: {
       type: config.type || 'library',
