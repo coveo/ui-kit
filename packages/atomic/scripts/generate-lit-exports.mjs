@@ -1,8 +1,14 @@
-import {existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {dedent} from 'ts-dedent';
 import colors from '../../../utils/ci/colors.mjs';
+import {
+  baseComponentsDir,
+  directories,
+  entryPointSource,
+  listLitComponents,
+  toPascalCase,
+} from './lit-components.mjs';
 
 /**
  * Generates index.ts and lazy-index.ts exports for Lit components, as well as one entry point per
@@ -30,49 +36,7 @@ import colors from '../../../utils/ci/colors.mjs';
  * to hang indefinitely while waiting for the component to be defined.
  */
 
-const directories = ['commerce', 'common', 'search', 'insight', 'ipx', 'recommendations'];
-
-const baseComponentsDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../src/components'
-);
 const entryPointsDir = path.resolve(baseComponentsDir, '../entry-points');
-
-function isLitComponent(filePath) {
-  if (!existsSync(filePath)) {
-    return false;
-  }
-  const content = readFileSync(filePath, 'utf-8');
-  return content.includes('LitElement');
-}
-
-export function toPascalCase(name) {
-  return name
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-}
-
-/**
- * Lists the Lit components of each use-case folder, as `{dir, component}` pairs.
- */
-export function listLitComponents() {
-  return directories.flatMap((dir) => {
-    const componentsDir = path.join(baseComponentsDir, dir);
-    return readdirSync(componentsDir, {withFileTypes: true})
-      .filter((file) => {
-        const componentPath = path.join(componentsDir, file.name, `${file.name}.ts`);
-        return file.isDirectory() && existsSync(componentPath) && isLitComponent(componentPath);
-      })
-      .map((file) => file.name)
-      .sort()
-      .map((component) => ({dir, component}));
-  });
-}
-
-export function entryPointSource(dir, component) {
-  return `// Auto-generated file\nexport {${toPascalCase(component)}} from '../components/${dir}/${component}/${component}.js';\n`;
-}
 
 async function generateLitExportsForDir(dir, components) {
   const componentsDir = path.join(baseComponentsDir, dir);
@@ -113,17 +77,15 @@ async function generateLitExportsForDir(dir, components) {
   writeFileSync(outputLazyIndexFile, lazyIndexFileContent);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const components = listLitComponents();
+const components = listLitComponents();
 
-  for (const dir of directories) {
-    console.log(colors.blue('Directory:'), colors.green(dir));
-    await generateLitExportsForDir(dir, components);
-  }
+for (const dir of directories) {
+  console.log(colors.blue('Directory:'), colors.green(dir));
+  await generateLitExportsForDir(dir, components);
+}
 
-  rmSync(entryPointsDir, {recursive: true, force: true});
-  mkdirSync(entryPointsDir, {recursive: true});
-  for (const {dir, component} of components) {
-    writeFileSync(path.join(entryPointsDir, `${component}.ts`), entryPointSource(dir, component));
-  }
+rmSync(entryPointsDir, {recursive: true, force: true});
+mkdirSync(entryPointsDir, {recursive: true});
+for (const {dir, component} of components) {
+  writeFileSync(path.join(entryPointsDir, `${component}.ts`), entryPointSource(dir, component));
 }

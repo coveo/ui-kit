@@ -4,7 +4,7 @@ import {dirname, join, matchesGlob} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import ts from 'typescript';
 import {describe, expect, it} from 'vitest';
-import {entryPointSource, listLitComponents, toPascalCase} from './generate-lit-exports.mjs';
+import {entryPointSource, listLitComponents, toPascalCase} from './lit-components.mjs';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8'));
@@ -93,7 +93,7 @@ describe('package entry points', () => {
         [
           '--input-type=module',
           '--eval',
-          "import {listLitComponents} from './scripts/generate-lit-exports.mjs'; console.log(JSON.stringify(listLitComponents()));",
+          "import {listLitComponents} from './scripts/lit-components.mjs'; console.log(JSON.stringify(listLitComponents()));",
         ],
         {cwd: packageRoot, encoding: 'utf8', env: {...process.env, LC_ALL: locale}}
       );

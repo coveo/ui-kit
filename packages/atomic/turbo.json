@@ -58,6 +58,7 @@
       ],
       "inputs": [
         "./scripts/generate-lit-exports.mjs",
+        "./scripts/lit-components.mjs",
         "./src/**/*.ts",
         "!./src/components/*/index.ts",
         "!./src/components/*/lazy-index.ts",
