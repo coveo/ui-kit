@@ -140,7 +140,7 @@ export class AtomicSmartSnippetCollapseWrapper
       >
         ${this.bindings.i18n.t(this.isExpanded ? 'show-less' : 'show-more')}
         <atomic-icon
-          .icon=${ArrowDown}
+          .internalIcon=${ArrowDown}
           class=${multiClassMap(
             tw({
               'ml-2 w-3 align-baseline': true,

@@ -30,6 +30,20 @@ Node.js 24 (24.11.0 or later).
 
 Run your server-side rendering server, your build and your tests on Node.js 24.11.0 or later.
 
+### ECMAScript 2024 output <!-- KIT-6735 -->
+
+Headless React v4 is compiled to ECMAScript 2024. It moves from ES2022, so its code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless React uses neither. Headless moves to ES2024 too: see "ECMAScript 2024 output" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
+
+**Headless Version 3**
+
+ES2022.
+
+**Headless Version 4**
+
+ES2024.
+
+If your project parses or re-bundles Headless React, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+
 <!-- TODO: KIT-6388 -->
 
 The minimum React and TypeScript versions for v4 will be listed here.
@@ -274,11 +288,18 @@ Removals outside server-side rendering will be listed here.
 
 ### Server-side rendering
 
-| Removed                                                                                       | Replacement                                                                                         |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `StaticStateProvider` and `HydratedStateProvider` on the search and commerce definitions      | The provider built with `buildProviderWithDefinition(definition)`                                   |
-| `setNavigatorContextProvider()`                                                               | `navigatorContext` option of `fetchStaticState()`                                                   |
-| `navigatorContext` and `accessToken` props of the commerce provider                           | None: the static state carries both to `hydrateStaticState()`                                       |
-| `recommendationEngineDefinition` and its provider                                             | `recommendations` option of the page's `fetchStaticState()`; the page's provider                    |
-| `useContext`                                                                                  | `useCommerceContext` on the commerce definitions, `useSearchContext` on the search definitions      |
-| The `use<Name>` hook of a `searchParameterManager: defineSearchParameterManager()` controller | `useParameterManager`, from the `parameterManager` controller that every search definition includes |
+`@coveo/headless-react/ssr-commerce` re-exports the Headless commerce members, so the commerce members that Headless v4 removes are also removed from it.
+
+| Removed                                                                                                                                                                                                                                                                                                    | Replacement                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `StaticStateProvider` and `HydratedStateProvider` on the search and commerce definitions                                                                                                                                                                                                                   | The provider built with `buildProviderWithDefinition(definition)`                                      |
+| `setNavigatorContextProvider()`                                                                                                                                                                                                                                                                            | `navigatorContext` option of `fetchStaticState()`                                                      |
+| `navigatorContext` and `accessToken` props of the commerce provider                                                                                                                                                                                                                                        | None: the static state carries both to `hydrateStaticState()`                                          |
+| `recommendationEngineDefinition` and its provider                                                                                                                                                                                                                                                          | `recommendations` option of the page's `fetchStaticState()`; the page's provider                       |
+| `useContext`                                                                                                                                                                                                                                                                                               | `useCommerceContext` on the commerce definitions, `useSearchContext` on the search definitions         |
+| The `use<Name>` hook of a `searchParameterManager: defineSearchParameterManager()` controller                                                                                                                                                                                                              | `useParameterManager`, from the `parameterManager` controller that every search definition includes    |
+| `DateFacet`, `DateFacetState`, `DateFacetValue`, `loadDateFacetActions`, `DateFacetActionCreators`, `ToggleSelectDateFacetValuePayload`, `ToggleExcludeDateFacetValuePayload`, `UpdateDateFacetValuesPayload`, the `'dateRange'` member of `FacetType`, and the `df` and `dfExcluded` keys of `Parameters` | None: the Commerce API removes date range facets in June 2027 <!-- KIT-6839 -->                        |
+| `isAutoSelected` and `isSuggested` on commerce facet values                                                                                                                                                                                                                                                | None: the Commerce API stops returning them in June 2027 <!-- KIT-6840 -->                             |
+| `moreValuesAvailable` on regular and numeric commerce facet values                                                                                                                                                                                                                                         | The facet's `moreValuesAvailable`, exposed as `canShowMoreValues` in the facet state <!-- KIT-6840 --> |
+| `updateCoreFacetIsFieldExpanded` of `loadCoreFacetActions`, and `UpdateCoreFacetIsFieldExpandedPayload`                                                                                                                                                                                                    | `showMoreValues` and `showLessValues` on the facet controller <!-- KIT-6840 -->                        |
+| `updateAutoSelectionForAllCoreFacets` of `loadCoreFacetActions`, and `UpdateAutoSelectionForAllCoreFacetsPayload`                                                                                                                                                                                          | None: the Commerce API has never used `preventAutoSelect` <!-- KIT-6840 -->                            |

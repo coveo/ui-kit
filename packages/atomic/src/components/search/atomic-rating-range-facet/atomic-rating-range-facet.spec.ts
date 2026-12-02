@@ -8,7 +8,7 @@ import {
   type SearchStatus,
   type TabManager,
 } from '@coveo/headless';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {page} from 'vitest/browser';
@@ -39,7 +39,11 @@ describe('atomic-rating-range-facet', () => {
 
   const renderRatingRangeFacet = async ({
     props = {},
+    children,
+    logger,
   }: {
+    children?: TemplateResult;
+    logger?: {warn: Mock};
     props?: Partial<{
       field: string;
       facetId: string;
@@ -80,10 +84,14 @@ describe('atomic-rating-range-facet', () => {
         .tabsIncluded=${props.tabsIncluded || []}
         .tabsExcluded=${props.tabsExcluded || []}
         .dependsOn=${props.dependsOn || {}}
-      ></atomic-rating-range-facet>`,
+        >${children}</atomic-rating-range-facet
+      >`,
       selector: 'atomic-rating-range-facet',
       bindings: (bindings) => ({
         ...bindings,
+        ...(logger && {
+          engine: {...bindings.engine, logger} as unknown as typeof bindings.engine,
+        }),
         store: {
           ...bindings.store,
           getUniqueIDFromEngine: vi.fn().mockReturnValue('123'),
@@ -312,11 +320,43 @@ describe('atomic-rating-range-facet', () => {
     });
 
     it('should use custom icon when provided', async () => {
-      const customIcon = '<svg>custom</svg>';
+      const customIcon = 'assets://heart';
       const {element} = await renderRatingRangeFacet({
         props: {icon: customIcon},
       });
       expect(element.icon).toBe(customIcon);
+    });
+
+    it('should draw a clone of an <svg slot="icon"> child in every rating icon', async () => {
+      const {element} = await renderRatingRangeFacet({
+        children: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector('[data-testid="custom"]');
+      const svgs = Array.from(
+        element.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]')
+      ).map((icon) => icon.querySelector(':scope > svg'));
+
+      expect(svgs.length).toBeGreaterThan(1);
+      for (const svg of svgs) {
+        expect(svg).toHaveAttribute('data-testid', 'custom');
+        expect(svg).not.toBe(source);
+      }
+    });
+
+    it('should log an error once when icon is a stringified SVG', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      await renderRatingRangeFacet({props: {icon: '<svg>custom</svg>'}, logger});
+
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+    });
+
+    it('should not log an error for the default icon', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      await renderRatingRangeFacet({logger});
+
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 

@@ -22,6 +22,20 @@ Node.js 24 (24.11.0 or later).
 
 Run the build, the tests and any server-side code of your project on Node.js 24.11.0 or later.
 
+### ECMAScript 2024 output <!-- KIT-6735 -->
+
+Atomic, Atomic React and Atomic Angular v4 are compiled to ECMAScript 2024. The Atomic npm build moves from ES2021, so it now contains syntax such as class fields and class static blocks, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The Atomic CDN bundles, Atomic React and Atomic Angular move from ES2022: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Atomic uses neither. The Headless dependency moves to ES2024 too.
+
+**Atomic Version 3**
+
+npm build (`dist/esm` and `dist/cjs`): ES2021. CDN bundles, Atomic React and Atomic Angular: ES2022.
+
+**Atomic Version 4**
+
+ES2024 everywhere.
+
+If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+
 <!-- TODO: KIT-6388 -->
 
 The other minimum versions that Atomic v4 requires will be listed here.
@@ -128,6 +142,39 @@ These components displayed their error as soon as they received it, even before 
 - `atomic-sort-dropdown`
 
 If a test waits for the error box of one of these components, initialize the interface first.
+
+#### Stringified SVG in icon properties <!-- KIT-6744 -->
+
+The icon properties accept only a URL that starts with `http://`, `https://`, `./`, `../` or a single `/`, a `data:image/svg+xml` URL, or an `assets://` value. Any other value, such as a stringified SVG, is ignored and logs an error: `atomic-icon` renders nothing, and the other components display their default icon, if they have one. This applies to the `icon` property of `atomic-icon`, `atomic-insight-result-action`, `atomic-notifications`, `atomic-product-rating`, `atomic-rating-facet`, `atomic-rating-range-facet`, `atomic-result-badge`, `atomic-result-rating` and the search box suggestion components, to `previous-button-icon` and `next-button-icon` on `atomic-pager` and `atomic-commerce-pager`, and to `closeicon` and `openicon` on `atomic-ipx-button`. When you don't set one of these properties, it stays `undefined` and the host has no icon attribute, instead of holding the built-in SVG.
+
+**Atomic Version 3**
+
+```html
+<atomic-rating-facet
+  field="snrating"
+  icon='<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z"/></svg>'
+></atomic-rating-facet>
+<atomic-icon
+  icon='<svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z"/></svg>'
+></atomic-icon>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-rating-facet field="snrating">
+  <svg slot="icon" viewBox="0 0 24 24">
+    <path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" />
+  </svg>
+</atomic-rating-facet>
+<atomic-icon>
+  <svg viewBox="0 0 24 24">
+    <path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z" />
+  </svg>
+</atomic-icon>
+```
+
+Pass the SVG as a child `<svg>` instead: a plain child of `atomic-icon`, and an `<svg slot="...">` child of the other components, where the slot is named `icon`, `previous-button-icon`, `next-button-icon`, `close-icon` or `open-icon` after the property it replaces. URLs and `assets://` values work as before. Atomic sanitized a stringified SVG, but it doesn't sanitize the `<svg>` children that you add to the page: sanitize SVG that comes from an untrusted source, such as a CMS, before you add it.
 
 #### Errors on hidden facets and empty components <!-- KIT-6801 -->
 
@@ -241,7 +288,8 @@ Build your app with a bundler that drops the unused imports:
 
 | Removed                                                                                                                            | Replacement                                                                                                                                                                                     |
 | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scrollToTop()` on `atomic-search-interface` and `atomic-commerce-interface`                                                       | `scrollIntoView()` on the element that `scroll-container` selects <!-- decided 2026-10-31, not yet built -->                                                                                    |
+| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                             | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                          |
+| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                           | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                   |
 | `store` and `registerFieldsToInclude()` on `atomic-insight-interface`                                                              | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight` <!-- decided 2026-10-31, not yet built --> |
 | The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` | `updateLocale({language, country, currency})`, where each property is optional <!-- decided 2026-10-31, not yet built -->                                                                       |
 | The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
@@ -250,10 +298,10 @@ Build your app with a bundler that drops the unused imports:
 
 ### Facets
 
-| Removed                           | Replacement                                                                                                                      |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-popover`                  | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts <!-- decided 2026-10-31, not yet built --> |
-| `atomic-commerce-timeframe-facet` | None: the Commerce API removes date range facets in June 2027 <!-- decided 2026-11-18, not yet built -->                         |
+| Removed                                             | Replacement                                                                                                                                                                         |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-popover`                                    | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts <!-- decided 2026-10-31, not yet built -->                                                    |
+| `atomic-commerce-timeframe-facet` <!-- KIT-6654 --> | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
 
 ### Search box suggestions
 
@@ -268,3 +316,9 @@ Build your app with a bundler that drops the unused imports:
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `resultContext`  | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
 | `productContext` | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+
+### Atomic Angular
+
+| Removed                                                                    | Replacement                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The `@coveo/headless` exports of `@coveo/atomic-angular` <!-- KIT-6165 --> | The same exports from `@coveo/headless`, for example `import type {Result} from '@coveo/headless';`, as Atomic React already requires. Add `@coveo/headless` to your app's dependencies if it isn't there yet, since a package manager with a strict layout, such as pnpm, doesn't make Atomic Angular's peer dependency available to your app's own imports |

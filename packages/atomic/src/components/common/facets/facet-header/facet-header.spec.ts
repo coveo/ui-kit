@@ -1,6 +1,7 @@
 import {html} from 'lit';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 import {page} from 'vitest/browser';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {type FacetHeaderProps, renderFacetHeader} from './facet-header';
@@ -95,13 +96,17 @@ describe('#renderFacetHeader', () => {
   it('renders the expand icon when the facet is collapsed', async () => {
     await renderComponent({isCollapsed: true});
     await expect.element(locators.expandButtonIcon).toBeInTheDocument();
-    expect(locators.expandButtonIcon?.getAttribute('icon')).toMatchSnapshot();
+    expect(
+      (locators.expandButtonIcon as AtomicIcon | null | undefined)?.internalIcon
+    ).toMatchSnapshot();
   });
 
   it('renders the collapse icon when the facet is expanded', async () => {
     await renderComponent({isCollapsed: false});
     await expect.element(locators.collapseButtonIcon).toBeInTheDocument();
-    expect(locators.collapseButtonIcon?.getAttribute('icon')).toMatchSnapshot();
+    expect(
+      (locators.collapseButtonIcon as AtomicIcon | null | undefined)?.internalIcon
+    ).toMatchSnapshot();
   });
 
   it('renders the collapse filters button when there are active values', async () => {

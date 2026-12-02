@@ -4,6 +4,9 @@ metadata:
   name: shopify
   title: '@coveo/shopify'
   description: Utilities to integrate Shopify with Coveo's commerce engine
+  links:
+    - url: https://www.npmjs.com/package/@coveo/shopify
+      title: npm package
 spec:
   type: library
   lifecycle: production
