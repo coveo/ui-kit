@@ -52,7 +52,6 @@ import {initializePopover} from '@/src/components/common/facets/popover/popover-
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/interfaces';
 import {arrayConverter} from '@/src/converters/array-converter';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -236,7 +235,6 @@ export class AtomicCategoryFacet extends LitElement implements InitializableComp
     type: Boolean,
     reflect: true,
     attribute: 'with-search',
-    converter: booleanConverter,
   })
   public withSearch = false;
 
@@ -282,7 +280,6 @@ export class AtomicCategoryFacet extends LitElement implements InitializableComp
     type: Boolean,
     reflect: true,
     attribute: 'is-collapsed',
-    converter: booleanConverter,
   })
   public isCollapsed = false;
 

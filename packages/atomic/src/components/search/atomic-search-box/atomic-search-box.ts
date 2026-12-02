@@ -35,7 +35,6 @@ import type {
 import {elementHasQuery} from '@/src/components/common/suggestions/suggestions-utils';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -192,7 +191,6 @@ export class AtomicSearchBox extends LitElement implements InitializableComponen
     type: Boolean,
     attribute: 'disable-search',
     reflect: true,
-    converter: booleanConverter,
   })
   public disableSearch = false;
 
@@ -222,7 +220,6 @@ export class AtomicSearchBox extends LitElement implements InitializableComponen
     type: Boolean,
     attribute: 'enable-query-syntax',
     reflect: true,
-    converter: booleanConverter,
   })
   public enableQuerySyntax = false;
 

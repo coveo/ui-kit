@@ -110,7 +110,7 @@ const meta: Meta = {
       icon-assets-path="./assets"
       .disableAnalytics=${!isTestMode()}
     >
-      <atomic-ipx-modal is-open="true">
+      <atomic-ipx-modal is-open>
         <div slot="header">
           <atomic-layout-section class="search-section" section="search">
             <atomic-search-box class="search-box" textarea></atomic-search-box>

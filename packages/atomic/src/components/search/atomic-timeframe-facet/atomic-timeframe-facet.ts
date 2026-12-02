@@ -30,7 +30,6 @@ import {TimeframeFacetCommon} from '@/src/components/common/facets/timeframe-fac
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {arrayConverter} from '@/src/converters/array-converter';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -131,7 +130,6 @@ export class AtomicTimeframeFacet extends LitElement implements InitializableCom
   @property({
     type: Boolean,
     reflect: true,
-    converter: booleanConverter,
     attribute: 'with-date-picker',
   })
   withDatePicker = false;
@@ -141,7 +139,6 @@ export class AtomicTimeframeFacet extends LitElement implements InitializableCom
   @property({
     type: Boolean,
     reflect: true,
-    converter: booleanConverter,
     attribute: 'is-collapsed',
   })
   isCollapsed = false;

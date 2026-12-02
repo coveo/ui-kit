@@ -48,7 +48,6 @@ import {ValidatePropsController} from '@/src/components/common/validate-props-co
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {renderColorFacetCheckbox} from '@/src/components/search/facets/color-facet-checkbox/color-facet-checkbox';
 import {arrayConverter} from '@/src/converters/array-converter';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -274,7 +273,6 @@ export class AtomicColorFacet extends LitElement implements InitializableCompone
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     attribute: 'is-collapsed',
     reflect: true,
   })

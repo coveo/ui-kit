@@ -48,7 +48,6 @@ import {initializePopover} from '../../common/facets/popover/popover-type';
 import type {Bindings} from '../atomic-search-interface/atomic-search-interface';
 import '../../common/atomic-facet-placeholder/atomic-facet-placeholder';
 import {arrayConverter} from '@/src/converters/array-converter';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindings} from '@/src/decorators/bindings';
 import facetCommonStyles from '../../common/facets/facet-common.tw.css';
 import {FacetVisibilityController} from '../../common/facets/facet-visibility-controller';
@@ -258,7 +257,6 @@ export class AtomicFacet extends LitElement implements InitializableComponent<Bi
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     attribute: 'is-collapsed',
     reflect: true,
   })
@@ -280,7 +278,6 @@ export class AtomicFacet extends LitElement implements InitializableComponent<Bi
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     attribute: 'enable-exclusion',
     reflect: true,
   })

@@ -67,7 +67,7 @@ describe('atomic-color-facet', () => {
         .tabsIncluded=${props.tabsIncluded || []}
         .tabsExcluded=${props.tabsExcluded || []}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
-        is-collapsed=${ifDefined(props.isCollapsed)}
+        ?is-collapsed=${props.isCollapsed ?? false}
         ?disable-facet-search=${props.disableFacetSearch}
       ></atomic-color-facet>`,
       selector: 'atomic-color-facet',

@@ -24,7 +24,6 @@ import {createRef, type RefOrCallback, ref} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
 import {renderButton} from '@/src/components/common/button';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -197,7 +196,6 @@ export class AtomicCommerceSearchBox
     type: Boolean,
     attribute: 'disable-search',
     reflect: true,
-    converter: booleanConverter,
   })
   public disableSearch = false;
 

@@ -12,7 +12,6 @@ import {renderButton} from '@/src/components/common/button';
 import {getClonedFacetElements} from '@/src/components/common/refine-modal/cloned-facet-elements';
 import {renderRefineModal} from '@/src/components/common/refine-modal/modal';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -80,7 +79,6 @@ export class AtomicInsightRefineModal
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     reflect: true,
     attribute: 'is-open',
   })

@@ -71,9 +71,9 @@ describe('atomic-facet', () => {
         .tabsIncluded=${props.tabsIncluded || []}
         .tabsExcluded=${props.tabsExcluded || []}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
-        is-collapsed=${ifDefined(props.isCollapsed)}
+        ?is-collapsed=${props.isCollapsed ?? false}
         ?disable-facet-search=${props.disableFacetSearch}
-        enable-exclusion=${ifDefined(props.enableExclusion)}
+        ?enable-exclusion=${props.enableExclusion ?? false}
       ></atomic-facet>`,
       selector: 'atomic-facet',
       bindings: (bindings) => ({

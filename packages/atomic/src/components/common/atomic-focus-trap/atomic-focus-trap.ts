@@ -1,6 +1,5 @@
 import {LitElement} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {watch} from '@/src/decorators/watch';
 import {LightDomMixin} from '@/src/mixins/light-dom';
 import {getFirstFocusableDescendant} from '@/src/utils/accessibility-utils';
@@ -17,7 +16,7 @@ export class AtomicFocusTrap extends LightDomMixin(LitElement) {
   /**
    * Whether the focus trap is active.
    */
-  @property({type: Boolean, converter: booleanConverter}) active = false;
+  @property({type: Boolean}) active = false;
 
   /**
    * The source element to focus when the focus trap becomes inactive.

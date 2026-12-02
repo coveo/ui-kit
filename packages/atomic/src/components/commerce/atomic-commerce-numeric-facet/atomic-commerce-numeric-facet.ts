@@ -12,7 +12,6 @@ import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {renderNumericFacetValuesGroup} from '@/src/components/common/facets/numeric-facet/values-container';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -72,7 +71,6 @@ export class AtomicCommerceNumericFacet
     type: Boolean,
     reflect: true,
     attribute: 'is-collapsed',
-    converter: booleanConverter,
   })
   isCollapsed = false;
   /**

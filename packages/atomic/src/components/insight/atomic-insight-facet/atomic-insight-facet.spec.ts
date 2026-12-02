@@ -77,8 +77,8 @@ describe('atomic-insight-facet', () => {
         injection-depth=${ifDefined(props.injectionDepth)}
         heading-level=${ifDefined(props.headingLevel)}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
-        is-collapsed=${ifDefined(props.isCollapsed)}
-        enable-exclusion=${ifDefined(props.enableExclusion)}
+        ?is-collapsed=${props.isCollapsed ?? false}
+        ?enable-exclusion=${props.enableExclusion ?? false}
       ></atomic-insight-facet>`,
       selector: 'atomic-insight-facet',
       bindings: (bindings) => ({

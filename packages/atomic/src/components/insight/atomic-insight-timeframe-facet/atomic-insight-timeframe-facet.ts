@@ -26,7 +26,6 @@ import {renderFacetPlaceholder} from '@/src/components/common/facets/facet-place
 import {TimeframeFacetCommon} from '@/src/components/common/facets/timeframe-facet-common';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -92,7 +91,6 @@ export class AtomicInsightTimeframeFacet
   @property({
     type: Boolean,
     reflect: true,
-    converter: booleanConverter,
     attribute: 'with-date-picker',
   })
   withDatePicker = false;
@@ -102,7 +100,6 @@ export class AtomicInsightTimeframeFacet
   @property({
     type: Boolean,
     reflect: true,
-    converter: booleanConverter,
     attribute: 'is-collapsed',
   })
   isCollapsed = false;
