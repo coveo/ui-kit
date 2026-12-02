@@ -89,17 +89,52 @@ export type AtomicInterface = HTMLElement & {
   bindings?: AnyBindings;
 };
 
+const undefinedChildWarningDelay = 5000;
+const reportedUndefinedTags = new Set<string>();
+
 /**
  * Waits for all Atomic custom element children to be defined.
  * This ensures that all vanilla (non-framework) Atomic components have been
  * registered with the custom elements registry before proceeding.
  *
+ * When a child is still undefined 5 seconds later, logs a warning that shows how to register its
+ * tag, once per tag and page, and keeps waiting.
+ *
  * @param host - The host element to scan for Atomic children
  */
 export async function waitForAtomicChildrenToBeDefined(host: Element): Promise<void> {
-  await Promise.all(
-    Array.from(host.querySelectorAll('*'))
-      .filter((el) => ATOMIC_CUSTOM_ELEMENT_TAGS.has(el.tagName.toLowerCase()))
-      .map((el) => customElements.whenDefined(el.tagName.toLowerCase()))
+  const tags = new Set(
+    Array.from(host.querySelectorAll('*'), (el) => el.tagName.toLowerCase()).filter((tag) =>
+      ATOMIC_CUSTOM_ELEMENT_TAGS.has(tag)
+    )
   );
+  const warningTimeout = setTimeout(
+    () => warnAboutUndefinedTags(host, tags),
+    undefinedChildWarningDelay
+  );
+  await Promise.all(Array.from(tags, (tag) => customElements.whenDefined(tag)));
+  clearTimeout(warningTimeout);
+}
+
+function warnAboutUndefinedTags(host: Element, tags: Set<string>) {
+  for (const tag of tags) {
+    if (customElements.get(tag) || reportedUndefinedTags.has(tag)) {
+      continue;
+    }
+    reportedUndefinedTags.add(tag);
+    console.warn(undefinedTagMessage(host.tagName.toLowerCase(), tag));
+  }
+}
+
+function undefinedTagMessage(interfaceTag: string, tag: string) {
+  const className = tag
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+  return [
+    `${interfaceTag}: initialize() is still waiting for <${tag}> to be defined.`,
+    'If your app inserts this tag outside an Angular template or a React component, register it:',
+    `  import {${className}} from '@coveo/atomic/components/${tag}';`,
+    `  customElements.get('${tag}') ?? customElements.define('${tag}', ${className});`,
+  ].join('\n');
 }
