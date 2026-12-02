@@ -373,11 +373,6 @@ describe('atomic-color-facet', () => {
     await expect.element(locators.searchInput as HTMLElement).toBeInTheDocument();
   });
 
-  it('should render search input by default', async () => {
-    const {locators} = await setupElement();
-    await expect.element(locators.searchInput as HTMLElement).toBeInTheDocument();
-  });
-
   it('should not render search input when disableFacetSearch is true', async () => {
     const {locators} = await setupElement({disableFacetSearch: true});
     expect(locators.searchWrapper).toBeNull();
