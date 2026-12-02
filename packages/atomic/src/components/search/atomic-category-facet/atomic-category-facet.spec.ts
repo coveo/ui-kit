@@ -47,11 +47,9 @@ describe('atomic-category-facet', () => {
       sortCriteria: 'alphanumeric' | 'occurrences';
       delimitingCharacter: string;
       basePath: string[];
-      filterByBasePath: boolean;
       disableBasePathFiltering: boolean;
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       tabsIncluded: string[];
@@ -95,11 +93,9 @@ describe('atomic-category-facet', () => {
         sort-criteria=${ifDefined(props?.sortCriteria)}
         delimiting-character=${ifDefined(props?.delimitingCharacter)}
         .basePath=${props?.basePath || []}
-        .filterByBasePath=${props?.filterByBasePath ?? true}
         ?disable-base-path-filtering=${props?.disableBasePathFiltering}
         ?is-collapsed=${props?.isCollapsed}
         heading-level=${ifDefined(props?.headingLevel)}
-        .filterFacetCount=${props?.filterFacetCount ?? true}
         ?disable-facet-count-filtering=${props?.disableFacetCountFiltering}
         injection-depth=${ifDefined(props?.injectionDepth)}
         .tabsIncluded=${props?.tabsIncluded || []}
@@ -370,8 +366,8 @@ describe('atomic-category-facet', () => {
         sortCriteria: 'alphanumeric',
         basePath,
         delimitingCharacter,
-        filterByBasePath: false,
-        filterFacetCount: false,
+        disableBasePathFiltering: true,
+        disableFacetCountFiltering: true,
         injectionDepth,
       });
 

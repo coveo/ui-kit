@@ -77,7 +77,6 @@ describe('atomic-commerce-interface', () => {
 
   const setupElement = async (
     props: {
-      analytics?: boolean; // TODO - (v4) KIT-4990: remove.
       disableAnalytics?: boolean;
       type?: 'search' | 'product-listing';
       disableStateReflectionInUrl?: boolean;
@@ -87,13 +86,11 @@ describe('atomic-commerce-interface', () => {
       localizeWithCountry?: boolean;
       logLevel?: LogLevel;
       mobileBreakpoint?: string;
-      reflectStateInUrl?: boolean; // TODO - (v4) KIT-4823: Remove.
       scrollContainer?: string;
     } = {}
   ) => {
     const element = (await fixture<AtomicCommerceInterface>(
       html`<atomic-commerce-interface
-        analytics=${props.analytics}
         ?disable-analytics=${props.disableAnalytics}
         ?disable-state-reflection-in-url=${props.disableStateReflectionInUrl}
         icon-assets-path=${ifDefined(props.iconAssetsPath)}
@@ -101,7 +98,6 @@ describe('atomic-commerce-interface', () => {
         language-assets-path=${ifDefined(props.languageAssetsPath)}
         ?localize-with-country=${props.localizeWithCountry}
         log-level=${ifDefined(props.logLevel)}
-        reflect-state-in-url=${ifDefined(props.reflectStateInUrl)}
         scroll-container=${ifDefined(props.scrollContainer)}
         type=${ifDefined(props.type)}
         >${when(props.mobileBreakpoint, () => html`<atomic-commerce-layout mobile-breakpoint=${ifDefined(props.mobileBreakpoint)}></atomic-commerce-layout>`)}<div>Interface content</div></atomic-commerce-layout></atomic-commerce-interface
@@ -585,16 +581,7 @@ describe('atomic-commerce-interface', () => {
       expect(element.urlManager).toBeUndefined();
     });
 
-    it('should not initialize the url manager when reflectStateInUrl is false', async () => {
-      vi.spyOn(console, 'warn').mockImplementation(() => {}); // TODO: remove in v4 - This suppresses a deprecation warning for explicitly setting a boolean to false
-      const element = await setupElement({reflectStateInUrl: false});
-
-      await callTestedInitMethod(element);
-
-      expect(element.urlManager).toBeUndefined();
-    });
-
-    describe('when disableStateReflectionInUrl is false and reflectStateInUrl is true', () => {
+    describe('when disableStateReflectionInUrl is false ', () => {
       let element: Awaited<ReturnType<typeof setupElement>>;
       let urlManagerSubscribeSpy: MockInstance;
       let addEventListenerSpy: MockInstance;
@@ -774,10 +761,7 @@ describe('atomic-commerce-interface', () => {
 
         await element.initialize(commerceEngineConfig);
 
-        expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(
-          commerceEngineConfig,
-          element.analytics
-        );
+        expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(commerceEngineConfig, true);
         expect(buildCommerceEngine).toHaveBeenCalledExactlyOnceWith({
           configuration: {
             ...commerceEngineConfig,
@@ -1175,23 +1159,6 @@ describe('atomic-commerce-interface', () => {
   });
 
   // #toggleAnalytics
-  it('should call InterfaceController.onAnalyticsChange when the analytics attribute changes', async () => {
-    const element = await setupElement();
-    await element.initialize(commerceEngineConfig);
-    const onAnalyticsChangeSpy = vi.spyOn(InterfaceController.prototype, 'onAnalyticsChange');
-
-    expect(onAnalyticsChangeSpy).not.toHaveBeenCalled();
-
-    element.analytics = false;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledOnce();
-
-    element.analytics = true;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledTimes(2);
-  });
 
   it('should call InterfaceController.onAnalyticsChange when the disable-analytics attribute changes', async () => {
     const element = await setupElement();
@@ -1342,7 +1309,6 @@ describe('atomic-commerce-interface', () => {
 
     it('should unsubscribe from urlManager state updates when subscribed', async () => {
       const element = await setupElement({
-        reflectStateInUrl: true,
         disableStateReflectionInUrl: false,
         type: 'search',
       });
@@ -1368,7 +1334,6 @@ describe('atomic-commerce-interface', () => {
 
     it('should remove the hashchange event listener on the window object', async () => {
       const element = await setupElement({
-        reflectStateInUrl: true,
         disableStateReflectionInUrl: false,
         type: 'search',
       });
@@ -1426,30 +1391,6 @@ describe('atomic-commerce-interface', () => {
         .mocked(engine.logger.warn as (message: string) => void)
         .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
 
-    it('should log one deprecation warning when reflect-state-in-url is set', async () => {
-      const element = await setupElement({reflectStateInUrl: false});
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-      await element.updateComplete;
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] The `reflect-state-in-url` property of `atomic-commerce-interface` is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when reflect-state-in-url is not set', async () => {
-      const element = await setupElement();
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-      await element.updateComplete;
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
     it('should log one deprecation warning when #updateLocale is called with separate arguments', async () => {
       const element = await setupElement();
       const engine = buildFakeCommerceEngine();
@@ -1475,13 +1416,6 @@ describe('atomic-commerce-interface', () => {
       element.updateLocale({language: 'fr'});
 
       expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should not log a console warning when reflect-state-in-url is set to "false"', async () => {
-      const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      await setupElement({reflectStateInUrl: false});
-
-      expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('boolean attribute'));
     });
   });
 });

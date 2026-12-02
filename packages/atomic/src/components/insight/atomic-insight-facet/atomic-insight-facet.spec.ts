@@ -47,7 +47,6 @@ describe('atomic-insight-facet', () => {
     props: {
       field?: string;
       injectionDepth?: number;
-      filterFacetCount?: boolean;
       disableFacetCountFiltering?: boolean;
       resultsMustMatch?: 'allValues' | 'atLeastOneValue';
       sortCriteria?:
@@ -77,10 +76,9 @@ describe('atomic-insight-facet', () => {
         results-must-match=${ifDefined(props.resultsMustMatch)}
         injection-depth=${ifDefined(props.injectionDepth)}
         heading-level=${ifDefined(props.headingLevel)}
-        filter-facet-count=${ifDefined(props.filterFacetCount)}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
-        is-collapsed=${ifDefined(props.isCollapsed)}
-        enable-exclusion=${ifDefined(props.enableExclusion)}
+        ?is-collapsed=${props.isCollapsed ?? false}
+        ?enable-exclusion=${props.enableExclusion ?? false}
       ></atomic-insight-facet>`,
       selector: 'atomic-insight-facet',
       bindings: (bindings) => ({

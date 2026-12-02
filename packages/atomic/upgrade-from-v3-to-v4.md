@@ -176,6 +176,29 @@ The icon properties accept only a URL that starts with `http://`, `https://`, `.
 
 Pass the SVG as a child `<svg>` instead: a plain child of `atomic-icon`, and an `<svg slot="...">` child of the other components, where the slot is named `icon`, `previous-button-icon`, `next-button-icon`, `close-icon` or `open-icon` after the property it replaces. URLs and `assets://` values work as before. Atomic sanitized a stringified SVG, but it doesn't sanitize the `<svg>` children that you add to the page: sanitize SVG that comes from an untrusted source, such as a CMS, before you add it.
 
+#### Boolean attributes set to `"false"` <!-- KIT-4412 -->
+
+Boolean attributes now follow the [HTML standard](https://html.spec.whatwg.org/#boolean-attributes): the attribute's presence turns the option on, whatever its value, and its absence leaves it off. In v3, Atomic read `="false"` as off.
+
+**Atomic Version 3**
+
+```html
+<atomic-search-box disable-search="false"></atomic-search-box>
+<atomic-facet field="author" is-collapsed="false"></atomic-facet>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-search-box></atomic-search-box>
+
+<atomic-facet field="author"></atomic-facet>
+```
+
+Remove a boolean attribute to turn its option off. If you build the attribute in a template, bind it as a boolean, as with `?disable-search=${isDisabled}` in Lit, or set the property instead. Properties set through the React and Angular wrappers, such as `[isCollapsed]="false"` or `isCollapsed={false}`, aren't affected. Kebab-case attributes in an Angular template or in JSX follow the HTML rule above.
+
+`stop-propagation` on the result and product components is the exception: without it, the links still stop click propagation. To let them bubble, set the `stopPropagation` property to `false`.
+
 ### Entry points
 
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->
@@ -217,6 +240,34 @@ Build your app with a bundler that drops the unused imports:
 | The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
 | `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                            | None: nothing sets it, so it never holds an error                                                                                                                                               |
 | `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                          | None: nothing sets it, so it never holds an error                                                                                                                                               |
+
+### Boolean attributes that default to `true` <!-- KIT-4412 -->
+
+Every Atomic boolean attribute now follows the HTML standard: it's off when absent and on when present, whatever its value. The options that were on by default stay on, but you now turn them off with an attribute that v3 already supports. The exception is `stop-propagation` on `atomic-result`, `atomic-insight-result`, `atomic-recs-result` and `atomic-product`: when it's absent, the links inside still stop the click event from propagating, as in v3. In React and Angular, use the camel-case property of the replacement, such as `disableClearFilters`, except for `no-highlight`, whose property is `disableHighlight`. A leftover `analytics="false"` or `reflect-state-in-url="false"` no longer does anything, so analytics or URL reflection turns back on: replace it with `disable-analytics` or `disable-state-reflection-in-url`.
+
+| Removed                                                                                                                                                                                                                                                                                                            | Replacement                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `analytics` on `atomic-search-interface`, `atomic-insight-interface`, `atomic-recs-interface`, `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                                                                                                          | `disable-analytics`                                                                                   |
+| `reflect-state-in-url` on `atomic-search-interface` and `atomic-commerce-interface`                                                                                                                                                                                                                                | `disable-state-reflection-in-url`                                                                     |
+| `enable-relevance-inspector` on `atomic-search-interface`                                                                                                                                                                                                                                                          | `disable-relevance-inspector`                                                                         |
+| `clear-filters` on `atomic-search-box` and `atomic-commerce-search-box`                                                                                                                                                                                                                                            | `disable-clear-filters`                                                                               |
+| `with-search` on `atomic-facet` and `atomic-color-facet`                                                                                                                                                                                                                                                           | `disable-facet-search`. `atomic-category-facet` keeps `with-search`, which was already off by default |
+| `filter-facet-count` on `atomic-facet`, `atomic-color-facet`, `atomic-category-facet`, `atomic-numeric-facet`, `atomic-timeframe-facet`, `atomic-segmented-facet`, `atomic-rating-facet`, `atomic-rating-range-facet`, `atomic-insight-facet`, `atomic-insight-numeric-facet` and `atomic-insight-timeframe-facet` | `disable-facet-count-filtering`                                                                       |
+| `filter-by-base-path` on `atomic-category-facet`                                                                                                                                                                                                                                                                   | `disable-base-path-filtering`                                                                         |
+| `automatically-correct-query` on `atomic-did-you-mean`                                                                                                                                                                                                                                                             | `disable-automatic-query-correction`                                                                  |
+| `sanitize` on `atomic-html` and `atomic-result-html`                                                                                                                                                                                                                                                               | `disable-sanitization`                                                                                |
+| `should-highlight` on `atomic-result-text` and `atomic-product-text`                                                                                                                                                                                                                                               | `no-highlight` (`disableHighlight` in React and Angular)                                              |
+| `enable-cancel-last-action` on `atomic-no-results`                                                                                                                                                                                                                                                                 | `hide-cancel-last-action`                                                                             |
+| `should-hide-self` on `atomic-focus-trap`                                                                                                                                                                                                                                                                          | `disable-hide-self`                                                                                   |
+
+On v4, the removed `analytics` attribute and property are ignored, so a page that still sets `analytics="false"`, or drives consent with the `analytics` property, sends analytics with no warning. Invert the value when you move to `disableAnalytics`:
+
+```js
+// Atomic Version 3
+searchInterface.analytics = consentGiven;
+// Atomic Version 4
+searchInterface.disableAnalytics = !consentGiven;
+```
 
 ### Facets
 
