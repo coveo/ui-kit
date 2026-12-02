@@ -476,6 +476,53 @@ describe('ThermidorA2UIStream', () => {
       consoleError.mockRestore();
     }
   });
+
+  it('renders through a 1.0 catalog, which rejects a component id that is not a UAX #31 identifier', async () => {
+    expect(CATALOG.protocolVersion).toBe('1.0');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const layout = (childId: string, query: string) =>
+      ({
+        version: '1.0',
+        updateComponents: {
+          surfaceId: SURFACE_ID,
+          components: [
+            {id: ROOT_COMPONENT_ID, component: 'LayoutStack', children: [childId]},
+            {
+              id: childId,
+              component: 'QuerySummary',
+              query,
+              firstIndex: 1,
+              lastIndex: 12,
+              totalEntries: 43,
+            },
+          ],
+        },
+      }) as unknown as A2uiMessage;
+    const kebab = layout('query-summary', 'rejected');
+    try {
+      render(
+        <SessionRequestProvider value={lockedSource(false)}>
+          <ThermidorA2UIStream
+            catalog={CATALOG}
+            messages={[...surfaceMessages(SURFACE_ID), layout('query_summary', 'accepted'), kebab]}
+            onAction={ignoreAction}
+          >
+            <TurnSurfaces surfaces={makeSurfaces(SURFACE_ID)} latest isStreaming={false} />
+          </ThermidorA2UIStream>
+        </SessionRequestProvider>
+      );
+
+      expect(await screen.findByText('accepted')).toBeDefined();
+      const rejected = consoleError.mock.calls.filter(
+        ([message]) => message === 'A2-UI message rejected by the renderer'
+      );
+      expect(rejected).toHaveLength(1);
+      expect(screen.queryByText('rejected')).toBeNull();
+      expect(rejected[0][2]).toBe(kebab);
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
 });
 
 describe('the failure of an action', () => {

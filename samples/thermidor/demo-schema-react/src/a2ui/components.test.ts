@@ -178,7 +178,7 @@ describe('component state contracts', () => {
       BreadboxSchema.shape.state.safeParse({
         facets: [
           {
-            facetId: 'regular-facet-1',
+            facetId: 'regular_facet_1',
             field: 'ec_brand',
             displayName: 'Brand',
             type: 'regular',
@@ -189,7 +189,7 @@ describe('component state contracts', () => {
     ).toBe(true);
     expect(
       BreadboxSchema.shape.state.safeParse({
-        facets: [{facetId: 'regular-facet-1', type: 'regular', values: []}],
+        facets: [{facetId: 'regular_facet_1', type: 'regular', values: []}],
       }).success
     ).toBe(false);
   });

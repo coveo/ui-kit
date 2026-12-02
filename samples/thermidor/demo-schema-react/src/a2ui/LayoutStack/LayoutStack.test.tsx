@@ -81,7 +81,7 @@ describe('LayoutStack', () => {
       }
     );
     const BRAND = {
-      facetId: 'regular-facet-2',
+      facetId: 'regular_facet_2',
       field: 'ec_brand',
       displayName: 'Brand',
       type: 'regular',

@@ -7,7 +7,7 @@ import {limitPath} from './breadbox-values.js';
 afterEach(() => cleanup());
 
 const BRAND: BreadboxFacet = {
-  facetId: 'regular-facet-2',
+  facetId: 'regular_facet_2',
   field: 'ec_brand',
   displayName: 'Brand',
   type: 'regular',
@@ -18,7 +18,7 @@ const BRAND: BreadboxFacet = {
 };
 
 const PRICE: BreadboxFacet = {
-  facetId: 'numeric-facet-2',
+  facetId: 'numeric_facet_2',
   field: 'ec_price',
   displayName: 'Price',
   type: 'numericalRange',
@@ -26,7 +26,7 @@ const PRICE: BreadboxFacet = {
 };
 
 const RELEASE_DATE: BreadboxFacet = {
-  facetId: 'date-facet-2',
+  facetId: 'date_facet_2',
   field: 'ec_release_date',
   displayName: 'Release date',
   type: 'dateRange',
@@ -34,7 +34,7 @@ const RELEASE_DATE: BreadboxFacet = {
 };
 
 const CATEGORY: BreadboxFacet = {
-  facetId: 'category-facet-2',
+  facetId: 'category_facet_2',
   field: 'ec_category',
   displayName: 'Category',
   type: 'hierarchical',
@@ -84,18 +84,18 @@ describe('Breadbox', () => {
   });
 
   it.each([
-    [/Brand: Aqua Marina/, {facetId: 'regular-facet-2', type: 'regular', value: 'Aqua Marina'}],
-    [/Price: /, {facetId: 'numeric-facet-2', type: 'numericalRange', start: 0, end: 50}],
+    [/Brand: Aqua Marina/, {facetId: 'regular_facet_2', type: 'regular', value: 'Aqua Marina'}],
+    [/Price: /, {facetId: 'numeric_facet_2', type: 'numericalRange', start: 0, end: 50}],
     [
       /Release date: /,
       {
-        facetId: 'date-facet-2',
+        facetId: 'date_facet_2',
         type: 'dateRange',
         start: '2026/01/01@00:00:00',
         end: '2026/02/01@00:00:00',
       },
     ],
-    [/Category: /, {facetId: 'category-facet-2', type: 'hierarchical', path: CATEGORY.path}],
+    [/Category: /, {facetId: 'category_facet_2', type: 'hierarchical', path: CATEGORY.path}],
   ])('dispatches deselect for %s', async (name, context) => {
     const {lastAction} = mountBreadbox([BRAND, PRICE, RELEASE_DATE, CATEGORY]);
 
