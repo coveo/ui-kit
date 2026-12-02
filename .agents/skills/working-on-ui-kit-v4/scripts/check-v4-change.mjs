@@ -33,7 +33,6 @@ const GUIDE_BY_PACKAGE = {
   '@coveo/atomic-react': ATOMIC_GUIDE,
   '@coveo/atomic-angular': ATOMIC_GUIDE,
   '@coveo/atomic-hosted-page': OTHER_PACKAGES_GUIDE,
-  '@coveo/atomic-legacy': OTHER_PACKAGES_GUIDE,
   '@coveo/auth': OTHER_PACKAGES_GUIDE,
   '@coveo/bueno': OTHER_PACKAGES_GUIDE,
   'coveo.analytics': OTHER_PACKAGES_GUIDE,
