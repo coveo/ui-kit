@@ -10,6 +10,7 @@
     "build": "pnpm build:ts && pnpm build:vite",
     "build:ts": "pnpm --filter @coveo/ci if-not-cdn \"tsc -b\"",
     "build:vite": "pnpm --filter @coveo/ci if-not-cdn \"pnpm build:assets && vite build\"",
+    "preview": "vite preview",
     "e2e": "playwright test"
   },
   "dependencies": {
