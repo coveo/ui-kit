@@ -74,8 +74,8 @@
 **Always**:
 
 - Discover available Agent Skills under `.agents/skills` when beginning a new session
-- Add a changeset file when modifying source code of any public package
-- Pick each PR's base branch from [Where does my PR go?](CONTRIBUTING.md#where-does-my-pr-go): until the v4 GA, a fix, feature or deprecation in any published package except Thermidor goes to `v3`
+- Add a changeset file when modifying source code of any public package, except in a cherry-pick of a released `v3` commit onto `main` (see [Where does my PR go?](CONTRIBUTING.md#where-does-my-pr-go))
+- Pick each PR's base branch from [Where does my PR go?](CONTRIBUTING.md#where-does-my-pr-go): until the v4 GA, a fix, feature or deprecation in any published package goes to `v3`, except in Thermidor and the experimental SSR entry points
 - Run `pnpm run lint:fix` before committing work
 
 ---
