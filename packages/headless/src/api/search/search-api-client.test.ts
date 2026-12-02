@@ -186,7 +186,10 @@ describe('search api client', () => {
           },
         });
 
-        const req = await buildRecommendationRequest(recommendationState);
+        const req = await buildRecommendationRequest(
+          recommendationState,
+          buildMockNavigatorContextProvider()()
+        );
         const res = await searchAPIClient.recommendations(req);
 
         if (!isErrorResponse(res)) {
@@ -589,10 +592,9 @@ it calls PlatformClient.call with the category facet search params`, async () =>
     it(`when calling SearchAPIClient.recommendations
       should call PlatformClient.call with the right options`, async () => {
       const originLevel2 = 'tab';
-      const originLevel3 = 'referrer';
+      const referrer = 'referrer';
       const analytics = buildMockAnalyticsState({
         originLevel2,
-        originLevel3,
         enabled: true,
       });
 
@@ -603,7 +605,10 @@ it calls PlatformClient.call with the category facet search params`, async () =>
         contextValues: {price: 'fr'},
       };
 
-      const req = await buildRecommendationRequest(recommendationState);
+      const req = await buildRecommendationRequest(
+        recommendationState,
+        buildMockNavigatorContextProvider({referrer})()
+      );
 
       searchAPIClient.recommendations(req);
 
@@ -635,7 +640,7 @@ it calls PlatformClient.call with the category facet search params`, async () =>
           locale: state.configuration.search.locale,
           actionsHistory: expect.any(Array),
           tab: originLevel2,
-          referrer: originLevel3,
+          referrer,
           numberOfResults: recommendationState.pagination.numberOfResults,
         },
         preprocessRequest: NoopPreprocessRequest,
@@ -653,7 +658,10 @@ it calls PlatformClient.call with the category facet search params`, async () =>
         'all work and no play makes jack a dull boy',
       ];
 
-      const req = await buildRecommendationRequest(recommendationState);
+      const req = await buildRecommendationRequest(
+        recommendationState,
+        buildMockNavigatorContextProvider()()
+      );
 
       searchAPIClient.recommendations(req);
 
