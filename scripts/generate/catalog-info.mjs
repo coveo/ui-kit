@@ -82,7 +82,15 @@ function toYaml(doc) {
       if (Array.isArray(value)) {
         lines.push(`${prefix}${key}:`);
         for (const item of value) {
-          lines.push(`${prefix}  - ${item}`);
+          if (typeof item === 'object') {
+            const [first, ...rest] = Object.entries(item);
+            lines.push(`${prefix}  - ${first[0]}: ${formatScalar(String(first[1]))}`);
+            for (const [itemKey, itemValue] of rest) {
+              lines.push(`${prefix}    ${itemKey}: ${formatScalar(String(itemValue))}`);
+            }
+          } else {
+            lines.push(`${prefix}  - ${item}`);
+          }
         }
       } else if (typeof value === 'object') {
         lines.push(`${prefix}${key}:`);
