@@ -190,10 +190,14 @@ Boolean attributes now follow the [HTML standard](https://html.spec.whatwg.org/#
 **Atomic Version 4**
 
 ```html
-<atomic-search-box></atomic-search-box> <atomic-facet field="author"></atomic-facet>
+<atomic-search-box></atomic-search-box>
+
+<atomic-facet field="author"></atomic-facet>
 ```
 
-Remove a boolean attribute to turn its option off. If you build the attribute in a template, bind it as a boolean, as with `?disable-search=${isDisabled}` in Lit, or set the property instead. React and Angular props aren't affected.
+Remove a boolean attribute to turn its option off. If you build the attribute in a template, bind it as a boolean, as with `?disable-search=${isDisabled}` in Lit, or set the property instead. Properties set through the React and Angular wrappers, such as `[isCollapsed]="false"` or `isCollapsed={false}`, aren't affected. Kebab-case attributes in an Angular template or in JSX follow the HTML rule above.
+
+`stop-propagation` on the result and product components is the exception: without it, the links still stop click propagation. To let them bubble, set the `stopPropagation` property to `false`.
 
 ### Entry points
 
@@ -239,7 +243,7 @@ Build your app with a bundler that drops the unused imports:
 
 ### Boolean attributes that default to `true` <!-- KIT-4412 -->
 
-Every boolean option is now off by default, except `stop-propagation` on `atomic-result`, `atomic-insight-result`, `atomic-recs-result` and `atomic-product`: when it's absent, the links inside still stop the click event from propagating, as in v3. Each option that v3 turned on by default is replaced by an attribute that turns it off, which v3 already supports. Omit the replacement to keep the v3 default. In React and Angular, use the camel-case property of the replacement, such as `disableClearFilters`, except for `no-highlight`, whose property is `disableHighlight`. A leftover `analytics="false"` or `reflect-state-in-url="false"` no longer does anything, so analytics or URL reflection turns back on: replace it with `disable-analytics` or `disable-state-reflection-in-url`.
+Every Atomic boolean attribute now follows the HTML standard: it's off when absent and on when present, whatever its value. The options that were on by default stay on, but you now turn them off with an attribute that v3 already supports. The exception is `stop-propagation` on `atomic-result`, `atomic-insight-result`, `atomic-recs-result` and `atomic-product`: when it's absent, the links inside still stop the click event from propagating, as in v3. In React and Angular, use the camel-case property of the replacement, such as `disableClearFilters`, except for `no-highlight`, whose property is `disableHighlight`. A leftover `analytics="false"` or `reflect-state-in-url="false"` no longer does anything, so analytics or URL reflection turns back on: replace it with `disable-analytics` or `disable-state-reflection-in-url`.
 
 | Removed                                                                                                                                                                                                                                                                                                            | Replacement                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
@@ -255,6 +259,15 @@ Every boolean option is now off by default, except `stop-propagation` on `atomic
 | `should-highlight` on `atomic-result-text` and `atomic-product-text`                                                                                                                                                                                                                                               | `no-highlight` (`disableHighlight` in React and Angular)                                              |
 | `enable-cancel-last-action` on `atomic-no-results`                                                                                                                                                                                                                                                                 | `hide-cancel-last-action`                                                                             |
 | `should-hide-self` on `atomic-focus-trap`                                                                                                                                                                                                                                                                          | `disable-hide-self`                                                                                   |
+
+On v4, the removed `analytics` attribute and property are ignored, so a page that still sets `analytics="false"`, or drives consent with the `analytics` property, sends analytics with no warning. Invert the value when you move to `disableAnalytics`:
+
+```js
+// Atomic Version 3
+searchInterface.analytics = consentGiven;
+// Atomic Version 4
+searchInterface.disableAnalytics = !consentGiven;
+```
 
 ### Facets
 
