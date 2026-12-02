@@ -147,9 +147,12 @@ describe('#waitForAtomicChildrenToBeDefined', () => {
 
     await vi.advanceTimersByTimeAsync(4000);
     customElements.define('atomic-sort-dropdown', class extends HTMLElement {});
-    await vi.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(onDefined).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(1000);
     expect(logger.warn).not.toHaveBeenCalled();
   });
 
