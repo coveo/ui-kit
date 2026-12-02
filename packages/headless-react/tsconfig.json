@@ -19,8 +19,8 @@
     "outDir": "dist/",
     "moduleResolution": "NodeNext",
     "module": "NodeNext",
-    "target": "ES2022",
-    "lib": ["dom", "ES2023"],
+    "target": "ES2024",
+    "lib": ["dom", "ES2024"],
     "types": ["vitest/globals"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]

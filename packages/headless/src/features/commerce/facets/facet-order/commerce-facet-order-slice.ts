@@ -31,7 +31,6 @@ function handleRestoreParameters(_: FacetOrderState, action: {payload: Parameter
   return [
     ...Object.keys(action.payload.f ?? {}),
     ...Object.keys(action.payload.nf ?? {}),
-    ...Object.keys(action.payload.df ?? {}),
     ...Object.keys(action.payload.cf ?? {}),
     ...Object.keys(action.payload.mnf ?? {}),
   ];

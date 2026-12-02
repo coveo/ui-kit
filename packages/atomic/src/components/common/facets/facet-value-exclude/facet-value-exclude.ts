@@ -18,7 +18,7 @@ export const renderFacetValueExclude: FunctionalComponent<ExcludeProps> = ({prop
   >
     <atomic-icon
       class="bg-neutral hover:bg-error order-last w-4 rounded p-1 hover:fill-white"
-      icon=${Tick}
+      .internalIcon=${Tick}
     ></atomic-icon>
   </button> `;
 };

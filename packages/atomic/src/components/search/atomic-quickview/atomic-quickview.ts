@@ -177,7 +177,7 @@ export class AtomicQuickview extends LitElement implements InitializableComponen
           html`<atomic-icon
             part="icon"
             class="flex w-5 justify-center"
-            icon=${QuickviewIcon}
+            .internalIcon=${QuickviewIcon}
           ></atomic-icon>`
         ),
       () => nothing

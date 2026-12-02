@@ -152,10 +152,11 @@ When a component uses another `atomic-*` element in its template or creates one 
 
 ```typescript
 // Element used in template — side-effect import
+import SearchIcon from '../../../images/search.svg';
 import '@/src/components/common/atomic-icon/atomic-icon';
 
 render() {
-  return html`<atomic-icon icon="search"></atomic-icon>`;
+  return html`<atomic-icon .internalIcon=${SearchIcon}></atomic-icon>`;
 }
 ```
 
