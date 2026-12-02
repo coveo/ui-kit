@@ -1,6 +1,5 @@
 import {
   type AugmentedControllerDefinition,
-  augmentCommerceControllerDefinitions,
   type CommerceEngine,
   type CommerceEngineDefinitionOptions,
   type Controller,
@@ -8,6 +7,7 @@ import {
   defineCommerceEngine as defineBaseCommerceEngine,
   SolutionType,
 } from '../../commerce.index.js';
+import {augmentCommerceControllerDefinitions} from '../../commerce/engine/commerce-engine.ssr.js';
 // Workaround to prevent Next.js erroring about importing CSR only hooks
 import React from 'react';
 import {

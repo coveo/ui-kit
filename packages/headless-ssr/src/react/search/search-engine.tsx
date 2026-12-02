@@ -1,10 +1,10 @@
 import {
   type AugmentedControllerDefinition,
-  augmentSearchControllerDefinitions,
   defineSearchEngine as defineBaseSearchEngine,
   type SearchEngine,
   type SearchEngineDefinitionOptions,
 } from '../../index.js';
+import {augmentSearchControllerDefinitions} from '../../search/engine/search-engine.ssr.js';
 // Workaround to prevent Next.js erroring about importing CSR only hooks
 import React from 'react';
 import {

@@ -442,10 +442,7 @@ export type {
 export {defineRedirectionTrigger} from './search/controllers/triggers/headless-redirection-trigger.ssr.js';
 export type {BuildNavigatorContextOptions, RequestHeaders} from './common/navigator-context.js';
 export {buildNavigatorContext, CLIENT_ID_COOKIE_NAME} from './common/navigator-context.js';
-export {
-  augmentSearchControllerDefinitions,
-  defineSearchEngine,
-} from './search/engine/search-engine.ssr.js';
+export {defineSearchEngine} from './search/engine/search-engine.ssr.js';
 export type {
   BuildConfig,
   ControllerBuildContext,
