@@ -116,6 +116,7 @@ describe('#waitForAtomicChildrenToBeDefined', () => {
         "If this tag doesn't come from an Atomic React or Atomic Angular component, register it:",
         "  import {AtomicDidYouMean} from '@coveo/atomic/components/atomic-did-you-mean';",
         "  customElements.get('atomic-did-you-mean') ?? customElements.define('atomic-did-you-mean', AtomicDidYouMean);",
+        'If you load Atomic from the CDN or call defineCustomElements(), Atomic registers this tag itself: check that its code loaded (network, content security policy, ad blocker).',
       ].join('\n')
     );
     expect(logger.warn).toHaveBeenCalledWith(
