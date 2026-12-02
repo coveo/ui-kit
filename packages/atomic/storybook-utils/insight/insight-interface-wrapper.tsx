@@ -20,8 +20,8 @@ export const wrapInInsightInterface = (
 } => ({
   decorator: (story) => html`
     <style data-styles>
-      atomic-insight-interface:not([widget='false']),
-      atomic-insight-layout:not([widget='false']) {
+      atomic-insight-interface,
+      atomic-insight-layout {
         width: 500px;
         min-height: 1000px;
         margin-left: auto;
@@ -31,7 +31,7 @@ export const wrapInInsightInterface = (
     </style>
     <atomic-insight-interface
       ${spreadProps(includeCodeRoot ? {id: 'code-root'} : {})}
-      .analytics=${analytics}
+      .disableAnalytics=${!analytics}
     >
       ${story()}
     </atomic-insight-interface>

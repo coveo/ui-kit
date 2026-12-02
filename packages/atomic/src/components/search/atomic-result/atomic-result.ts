@@ -22,7 +22,6 @@ import type {
   InteractiveResultContextEvent,
   ResultContextEvent,
 } from '@/src/components/search/result-template-component-utils/context/result-context-controller';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {errorGuard} from '@/src/decorators/error-guard';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete-mixin';
@@ -64,7 +63,6 @@ export class AtomicResult extends ChildrenUpdateCompleteMixin(LitElement) {
   @property({
     attribute: 'stop-propagation',
     type: Boolean,
-    converter: booleanConverter,
     reflect: true,
   })
   stopPropagation?: boolean;

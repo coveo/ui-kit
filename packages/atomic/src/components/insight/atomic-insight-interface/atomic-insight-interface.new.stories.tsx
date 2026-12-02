@@ -113,8 +113,8 @@ export const Default: Story = {
             height: 4em;
           }
 
-          atomic-insight-interface:not([widget='false']),
-          atomic-insight-layout:not([widget='false']) {
+          atomic-insight-interface,
+          atomic-insight-layout {
             height: auto;
           }
         </style>
@@ -126,7 +126,7 @@ export const Default: Story = {
             ticket-creation-date-time="2024-01-15T10:30:00Z"
           ></atomic-insight-user-actions-toggle>
           <atomic-insight-tabs>
-            <atomic-insight-tab label="All" expression="" active="true"></atomic-insight-tab>
+            <atomic-insight-tab label="All" expression="" active></atomic-insight-tab>
             <atomic-insight-tab label="Videos" expression="@ytchanneltitle"></atomic-insight-tab>
             <atomic-insight-tab
               label="Documentation"
@@ -135,7 +135,7 @@ export const Default: Story = {
           </atomic-insight-tabs>
         </atomic-layout-section>
         <atomic-layout-section section="facets">
-          <atomic-insight-timeframe-facet field="date" label="Date" with-date-picker="true">
+          <atomic-insight-timeframe-facet field="date" label="Date" with-date-picker>
             <atomic-timeframe unit="hour"></atomic-timeframe>
             <atomic-timeframe unit="day"></atomic-timeframe>
             <atomic-timeframe unit="week"></atomic-timeframe>
@@ -157,7 +157,7 @@ export const Default: Story = {
           <atomic-insight-query-summary></atomic-insight-query-summary>
         </atomic-layout-section>
         <atomic-layout-section section="results">
-          <atomic-insight-generated-answer collapsible="true"> </atomic-insight-generated-answer>
+          <atomic-insight-generated-answer collapsible> </atomic-insight-generated-answer>
           <atomic-insight-folded-result-list image-size="none">
             <atomic-insight-result-template must-match-sourcetype="YouTube">
               <template>

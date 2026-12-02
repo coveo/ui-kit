@@ -57,8 +57,8 @@ describe('atomic-result-text', () => {
   const renderComponent = async (
     options: {
       field?: string;
-      shouldHighlight?: boolean;
       default?: string;
+      disableHighlight?: boolean;
       result?: Result | null;
       engine?: SearchEngine;
     } = {}
@@ -67,8 +67,8 @@ describe('atomic-result-text', () => {
     const {element, atomicInterface} = await renderInAtomicResult<AtomicResultText>({
       template: html`<atomic-result-text
         field=${ifDefined(options.field)}
-        should-highlight=${ifDefined(options.shouldHighlight)}
         default=${ifDefined(options.default)}
+        ?no-highlight=${options.disableHighlight ?? false}
       ></atomic-result-text>`,
       selector: 'atomic-result-text',
       result: resultToUse === null ? undefined : resultToUse,
@@ -125,13 +125,9 @@ describe('atomic-result-text', () => {
   });
 
   it.each<{
-    prop: 'shouldHighlight' | 'disableHighlight';
+    prop: 'disableHighlight';
     invalidValue: string;
   }>([
-    {
-      prop: 'shouldHighlight',
-      invalidValue: 'not-a-boolean',
-    },
     {
       prop: 'disableHighlight',
       invalidValue: 'not-a-boolean',
@@ -150,15 +146,10 @@ describe('atomic-result-text', () => {
   });
 
   it.each<{
-    prop: 'shouldHighlight' | 'disableHighlight';
+    prop: 'disableHighlight';
     validValue: boolean;
     invalidValue: string;
   }>([
-    {
-      prop: 'shouldHighlight',
-      validValue: true,
-      invalidValue: 'not-a-boolean',
-    },
     {
       prop: 'disableHighlight',
       validValue: false,
@@ -234,7 +225,7 @@ describe('atomic-result-text', () => {
     });
   });
 
-  describe('when #shouldHighlight is true', () => {
+  describe('when #disableHighlight is false', () => {
     it.each([
       {
         field: 'title',
@@ -271,7 +262,6 @@ describe('atomic-result-text', () => {
 
         const element = await renderComponent({
           field,
-          shouldHighlight: true,
           result: resultWithHighlights,
         });
 
@@ -296,7 +286,6 @@ describe('atomic-result-text', () => {
 
       const element = await renderComponent({
         field: 'summary',
-        shouldHighlight: true,
         result: resultWithHighlights,
       });
 
@@ -309,7 +298,6 @@ describe('atomic-result-text', () => {
     it('should render plain text when #field is not supported for highlighting', async () => {
       const element = await renderComponent({
         field: 'author',
-        shouldHighlight: true,
       });
 
       const text = locators.getText(element);
@@ -333,7 +321,6 @@ describe('atomic-result-text', () => {
 
       const element = await renderComponent({
         field: 'title',
-        shouldHighlight: true,
         result: resultWithoutHighlights,
       });
 
@@ -342,11 +329,7 @@ describe('atomic-result-text', () => {
     });
   });
 
-  describe('when #shouldHighlight is false', () => {
-    beforeEach(() => {
-      vi.spyOn(console, 'warn').mockImplementation(() => {});
-    });
-
+  describe('when #disableHighlight is true', () => {
     it.each([
       {
         field: 'title',
@@ -371,46 +354,12 @@ describe('atomic-result-text', () => {
 
       const element = await renderComponent({
         field,
-        shouldHighlight: false,
+        disableHighlight: true,
         result: resultWithHighlights,
       });
 
       const text = locators.getText(element);
       assertTextContent(text, value);
-    });
-  });
-
-  describe('deprecation warnings', () => {
-    const deprecationWarnings = (engine: {logger: {warn: unknown}}) =>
-      vi
-        .mocked(engine.logger.warn as (message: string) => void)
-        .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
-
-    it('should log one deprecation warning when should-highlight is set', async () => {
-      const engine = buildFakeSearchEngine();
-      await renderComponent({field: 'title', shouldHighlight: false, engine});
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] The `should-highlight` property of `atomic-result-text` is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when should-highlight is not set', async () => {
-      const engine = buildFakeSearchEngine();
-      await renderComponent({field: 'title', engine});
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should not log a console warning when should-highlight is set to "false"', async () => {
-      const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      await renderComponent({field: 'title', shouldHighlight: false});
-
-      expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('boolean attribute'));
     });
   });
 });

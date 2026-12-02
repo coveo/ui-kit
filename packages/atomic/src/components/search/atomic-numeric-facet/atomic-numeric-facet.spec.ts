@@ -61,7 +61,6 @@ describe('atomic-numeric-facet', () => {
       displayValuesAs: 'checkbox' | 'link';
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       withInput: 'integer' | 'decimal';
@@ -90,7 +89,6 @@ describe('atomic-numeric-facet', () => {
         display-values-as=${ifDefined(props.displayValuesAs)}
         ?is-collapsed=${props.isCollapsed}
         heading-level=${ifDefined(props.headingLevel)}
-        ?filter-facet-count=${props.filterFacetCount}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
         injection-depth=${ifDefined(props.injectionDepth)}
         with-input=${ifDefined(inputType)}
@@ -208,7 +206,7 @@ describe('atomic-numeric-facet', () => {
       expect(element.displayValuesAs).toBe('checkbox');
       expect(element.isCollapsed).toBe(false);
       expect(element.headingLevel).toBe(0);
-      expect(element.filterFacetCount).toBe(true);
+      expect(element.disableFacetCountFiltering).toBe(false);
       expect(element.injectionDepth).toBe(1000);
     });
 
@@ -241,14 +239,6 @@ describe('atomic-numeric-facet', () => {
       expect(buildNumericFacet).toHaveBeenCalledWith(element.bindings.engine, {
         options: expect.objectContaining({filterFacetCount: true}),
       });
-    });
-
-    it('should keep #filterFacetCount true when the filter-facet-count attribute is set to "false"', () => {
-      const element = document.createElement('atomic-numeric-facet') as AtomicNumericFacet;
-
-      element.setAttribute('filter-facet-count', 'false');
-
-      expect(element.filterFacetCount).toBe(true);
     });
 
     it('should call buildNumericFacet with filterFacetCount false when disableFacetCountFiltering is true', async () => {

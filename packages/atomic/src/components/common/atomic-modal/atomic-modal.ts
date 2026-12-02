@@ -2,7 +2,6 @@ import {css, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {createRef, type Ref, ref} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
-import {booleanConverter} from '@/src/converters/boolean-converter.js';
 import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types.js';
@@ -109,14 +108,13 @@ export class AtomicModal
    */
   @property({type: Object, attribute: false}) container?: HTMLElement;
 
-  @property({type: Boolean, reflect: true, converter: booleanConverter})
+  @property({type: Boolean, reflect: true})
   fullscreen = false;
 
   @property({
     type: Boolean,
     reflect: true,
     attribute: 'is-open',
-    converter: booleanConverter,
   })
   isOpen = false;
 

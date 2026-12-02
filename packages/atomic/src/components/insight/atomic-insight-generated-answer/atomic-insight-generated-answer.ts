@@ -23,7 +23,6 @@ import {
 import {renderFeedbackAndCopyButtons} from '@/src/components/common/generated-answer/render-feedback-and-copy-buttons';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {createLegacyArrayStringConverter} from '@/src/converters/legacy-array-string-converter';
 import {warnOnCommaSeparatedFieldList} from '@/src/utils/deprecation-utils';
 import {bindStateToController} from '@/src/decorators/bind-state';
@@ -106,14 +105,13 @@ export class AtomicInsightGeneratedAnswer
   @property({
     type: Boolean,
     attribute: 'with-toggle',
-    converter: booleanConverter,
   })
   withToggle = false;
 
   /**
    * Whether to allow the answer to be collapsed when the text is taller than the specified `--atomic-crga-collapsed-height` value (16rem by default).
    */
-  @property({type: Boolean, converter: booleanConverter})
+  @property({type: Boolean})
   collapsible = false;
 
   /**
@@ -150,7 +148,6 @@ export class AtomicInsightGeneratedAnswer
   @property({
     type: Boolean,
     attribute: 'disable-citation-anchoring',
-    converter: booleanConverter,
   })
   disableCitationAnchoring = false;
 
