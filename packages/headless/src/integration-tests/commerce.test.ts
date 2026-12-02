@@ -92,9 +92,6 @@ describe.skip('commerce', () => {
             case 'numericalRange':
               facetController.toggleSelect(facetController.state.values[0]);
               break;
-            case 'dateRange':
-              facetController.toggleSelect(facetController.state.values[0]);
-              break;
             case 'regular':
               facetController.toggleSelect(facetController.state.values[0]);
               break;

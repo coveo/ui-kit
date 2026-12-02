@@ -87,7 +87,7 @@ describe('#renderRecentQuery', () => {
   it('should have the correct icon on the atomic-icon', async () => {
     const element = await renderQuery();
     const icon = element.querySelector('atomic-icon');
-    expect(icon).toHaveAttribute('icon', 'test-icon');
+    expect(icon).toHaveProperty('internalIcon', 'test-icon');
   });
 
   describe('when the query is not empty', () => {

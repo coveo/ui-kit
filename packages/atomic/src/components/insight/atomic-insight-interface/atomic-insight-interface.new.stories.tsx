@@ -271,17 +271,34 @@ export const Default: Story = {
                     field="documenttype"
                   ></atomic-result-badge>
                   <atomic-field-condition must-match-is-recommendation="true">
-                    <atomic-result-badge
-                      class="tag-recommended"
-                      label="Recommended"
-                      icon='&lt;svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" xml:space="preserve"&gt;&lt;path d="m27.4 3.1 4.6 15c.2.6.8.9 1.4.9h15c1.5 0 2.1 2 .9 2.9l-12.2 9c-.5.4-.7 1.1-.5 1.7L42.4 48c.4 1.4-1.1 2.6-2.3 1.7L27 39.9c-.5-.4-1.2-.4-1.8 0L12 49.7c-1.2.9-2.8-.3-2.3-1.7l5.6-15.4c.2-.6 0-1.3-.5-1.7l-12.2-9c-1.2-.9-.5-2.9.9-2.9h15c.7 0 1.2-.2 1.4-.9L24.6 3c.4-1.4 2.4-1.3 2.8.1z"/&gt;&lt;/svg&gt;'
+                    <atomic-result-badge class="tag-recommended" label="Recommended"
+                      ><svg
+                        slot="icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="52"
+                        height="52"
+                        viewBox="0 0 52 52"
+                        xml:space="preserve"
+                      >
+                        <path
+                          d="m27.4 3.1 4.6 15c.2.6.8.9 1.4.9h15c1.5 0 2.1 2 .9 2.9l-12.2 9c-.5.4-.7 1.1-.5 1.7L42.4 48c.4 1.4-1.1 2.6-2.3 1.7L27 39.9c-.5-.4-1.2-.4-1.8 0L12 49.7c-1.2.9-2.8-.3-2.3-1.7l5.6-15.4c.2-.6 0-1.3-.5-1.7l-12.2-9c-1.2-.9-.5-2.9.9-2.9h15c.7 0 1.2-.2 1.4-.9L24.6 3c.4-1.4 2.4-1.3 2.8.1z"
+                        /></svg
                     ></atomic-result-badge>
                   </atomic-field-condition>
                   <atomic-field-condition must-match-is-top-result="true">
-                    <atomic-result-badge
-                      class="tag-featured"
-                      label="Featured"
-                      icon='&lt;svg width="14" height="14" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path fill-rule="evenodd" clip-rule="evenodd" d="M9.85379 6.35384H9.71917L8.80379 2.09999H9.0461C9.47687 2.09999 9.82687 1.74999 9.82687 1.31922C9.82687 0.888452 9.47687 0.538452 9.0461 0.538452H4.79225C4.36148 0.538452 4.01148 0.888452 4.01148 1.31922C4.01148 1.74999 4.36148 2.09999 4.79225 2.09999H5.03456L4.1461 6.35384H4.01148C3.58071 6.35384 3.23071 6.70384 3.23071 7.13461C3.23071 7.56537 3.58071 7.91537 4.01148 7.91537H6.27302V12.6C6.27302 13.0308 6.62302 13.4077 7.08071 13.4077C7.53841 13.4077 7.88841 13.0577 7.88841 12.6V7.9423H9.88071C10.3115 7.9423 10.6615 7.5923 10.6615 7.16153C10.6615 6.73076 10.2846 6.35384 9.85379 6.35384Z" /&gt;&lt;/svg&gt;'
+                    <atomic-result-badge class="tag-featured" label="Featured"
+                      ><svg
+                        slot="icon"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M9.85379 6.35384H9.71917L8.80379 2.09999H9.0461C9.47687 2.09999 9.82687 1.74999 9.82687 1.31922C9.82687 0.888452 9.47687 0.538452 9.0461 0.538452H4.79225C4.36148 0.538452 4.01148 0.888452 4.01148 1.31922C4.01148 1.74999 4.36148 2.09999 4.79225 2.09999H5.03456L4.1461 6.35384H4.01148C3.58071 6.35384 3.23071 6.70384 3.23071 7.13461C3.23071 7.56537 3.58071 7.91537 4.01148 7.91537H6.27302V12.6C6.27302 13.0308 6.62302 13.4077 7.08071 13.4077C7.53841 13.4077 7.88841 13.0577 7.88841 12.6V7.9423H9.88071C10.3115 7.9423 10.6615 7.5923 10.6615 7.16153C10.6615 6.73076 10.2846 6.35384 9.85379 6.35384Z"
+                        /></svg
                     ></atomic-result-badge>
                   </atomic-field-condition>
                 </atomic-result-section-badges>
@@ -432,17 +449,34 @@ export const Default: Story = {
                             field="documenttype"
                           ></atomic-result-badge>
                           <atomic-field-condition must-match-is-recommendation="true">
-                            <atomic-result-badge
-                              class="tag-recommended"
-                              label="Recommended"
-                              icon='&lt;svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" xml:space="preserve"&gt;&lt;path d="m27.4 3.1 4.6 15c.2.6.8.9 1.4.9h15c1.5 0 2.1 2 .9 2.9l-12.2 9c-.5.4-.7 1.1-.5 1.7L42.4 48c.4 1.4-1.1 2.6-2.3 1.7L27 39.9c-.5-.4-1.2-.4-1.8 0L12 49.7c-1.2.9-2.8-.3-2.3-1.7l5.6-15.4c.2-.6 0-1.3-.5-1.7l-12.2-9c-1.2-.9-.5-2.9.9-2.9h15c.7 0 1.2-.2 1.4-.9L24.6 3c.4-1.4 2.4-1.3 2.8.1z"/&gt;&lt;/svg&gt;'
+                            <atomic-result-badge class="tag-recommended" label="Recommended"
+                              ><svg
+                                slot="icon"
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="52"
+                                height="52"
+                                viewBox="0 0 52 52"
+                                xml:space="preserve"
+                              >
+                                <path
+                                  d="m27.4 3.1 4.6 15c.2.6.8.9 1.4.9h15c1.5 0 2.1 2 .9 2.9l-12.2 9c-.5.4-.7 1.1-.5 1.7L42.4 48c.4 1.4-1.1 2.6-2.3 1.7L27 39.9c-.5-.4-1.2-.4-1.8 0L12 49.7c-1.2.9-2.8-.3-2.3-1.7l5.6-15.4c.2-.6 0-1.3-.5-1.7l-12.2-9c-1.2-.9-.5-2.9.9-2.9h15c.7 0 1.2-.2 1.4-.9L24.6 3c.4-1.4 2.4-1.3 2.8.1z"
+                                /></svg
                             ></atomic-result-badge>
                           </atomic-field-condition>
                           <atomic-field-condition must-match-is-top-result="true">
-                            <atomic-result-badge
-                              class="tag-featured"
-                              label="Featured"
-                              icon='&lt;svg width="14" height="14" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path fill-rule="evenodd" clip-rule="evenodd" d="M9.85379 6.35384H9.71917L8.80379 2.09999H9.0461C9.47687 2.09999 9.82687 1.74999 9.82687 1.31922C9.82687 0.888452 9.47687 0.538452 9.0461 0.538452H4.79225C4.36148 0.538452 4.01148 0.888452 4.01148 1.31922C4.01148 1.74999 4.36148 2.09999 4.79225 2.09999H5.03456L4.1461 6.35384H4.01148C3.58071 6.35384 3.23071 6.70384 3.23071 7.13461C3.23071 7.56537 3.58071 7.91537 4.01148 7.91537H6.27302V12.6C6.27302 13.0308 6.62302 13.4077 7.08071 13.4077C7.53841 13.4077 7.88841 13.0577 7.88841 12.6V7.9423H9.88071C10.3115 7.9423 10.6615 7.5923 10.6615 7.16153C10.6615 6.73076 10.2846 6.35384 9.85379 6.35384Z" /&gt;&lt;/svg&gt;'
+                            <atomic-result-badge class="tag-featured" label="Featured"
+                              ><svg
+                                slot="icon"
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  fill-rule="evenodd"
+                                  clip-rule="evenodd"
+                                  d="M9.85379 6.35384H9.71917L8.80379 2.09999H9.0461C9.47687 2.09999 9.82687 1.74999 9.82687 1.31922C9.82687 0.888452 9.47687 0.538452 9.0461 0.538452H4.79225C4.36148 0.538452 4.01148 0.888452 4.01148 1.31922C4.01148 1.74999 4.36148 2.09999 4.79225 2.09999H5.03456L4.1461 6.35384H4.01148C3.58071 6.35384 3.23071 6.70384 3.23071 7.13461C3.23071 7.56537 3.58071 7.91537 4.01148 7.91537H6.27302V12.6C6.27302 13.0308 6.62302 13.4077 7.08071 13.4077C7.53841 13.4077 7.88841 13.0577 7.88841 12.6V7.9423H9.88071C10.3115 7.9423 10.6615 7.5923 10.6615 7.16153C10.6615 6.73076 10.2846 6.35384 9.85379 6.35384Z"
+                                /></svg
                             ></atomic-result-badge>
                           </atomic-field-condition> </atomic-result-section-badges
                         ><atomic-result-section-title>
@@ -602,17 +636,34 @@ export const Default: Story = {
                   <atomic-result-badge class="badge-documenttype" field="documenttype">
                   </atomic-result-badge>
                   <atomic-field-condition must-match-is-recommendation="true">
-                    <atomic-result-badge
-                      class="tag-recommended"
-                      label="Recommended"
-                      icon='&lt;svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" xml:space="preserve"&gt;&lt;path d="m27.4 3.1 4.6 15c.2.6.8.9 1.4.9h15c1.5 0 2.1 2 .9 2.9l-12.2 9c-.5.4-.7 1.1-.5 1.7L42.4 48c.4 1.4-1.1 2.6-2.3 1.7L27 39.9c-.5-.4-1.2-.4-1.8 0L12 49.7c-1.2.9-2.8-.3-2.3-1.7l5.6-15.4c.2-.6 0-1.3-.5-1.7l-12.2-9c-1.2-.9-.5-2.9.9-2.9h15c.7 0 1.2-.2 1.4-.9L24.6 3c.4-1.4 2.4-1.3 2.8.1z"/&gt;&lt;/svg&gt;'
+                    <atomic-result-badge class="tag-recommended" label="Recommended"
+                      ><svg
+                        slot="icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="52"
+                        height="52"
+                        viewBox="0 0 52 52"
+                        xml:space="preserve"
+                      >
+                        <path
+                          d="m27.4 3.1 4.6 15c.2.6.8.9 1.4.9h15c1.5 0 2.1 2 .9 2.9l-12.2 9c-.5.4-.7 1.1-.5 1.7L42.4 48c.4 1.4-1.1 2.6-2.3 1.7L27 39.9c-.5-.4-1.2-.4-1.8 0L12 49.7c-1.2.9-2.8-.3-2.3-1.7l5.6-15.4c.2-.6 0-1.3-.5-1.7l-12.2-9c-1.2-.9-.5-2.9.9-2.9h15c.7 0 1.2-.2 1.4-.9L24.6 3c.4-1.4 2.4-1.3 2.8.1z"
+                        /></svg
                     ></atomic-result-badge>
                   </atomic-field-condition>
                   <atomic-field-condition must-match-is-top-result="true">
-                    <atomic-result-badge
-                      class="tag-featured"
-                      label="Featured"
-                      icon='&lt;svg width="14" height="14" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path fill-rule="evenodd" clip-rule="evenodd" d="M9.85379 6.35384H9.71917L8.80379 2.09999H9.0461C9.47687 2.09999 9.82687 1.74999 9.82687 1.31922C9.82687 0.888452 9.47687 0.538452 9.0461 0.538452H4.79225C4.36148 0.538452 4.01148 0.888452 4.01148 1.31922C4.01148 1.74999 4.36148 2.09999 4.79225 2.09999H5.03456L4.1461 6.35384H4.01148C3.58071 6.35384 3.23071 6.70384 3.23071 7.13461C3.23071 7.56537 3.58071 7.91537 4.01148 7.91537H6.27302V12.6C6.27302 13.0308 6.62302 13.4077 7.08071 13.4077C7.53841 13.4077 7.88841 13.0577 7.88841 12.6V7.9423H9.88071C10.3115 7.9423 10.6615 7.5923 10.6615 7.16153C10.6615 6.73076 10.2846 6.35384 9.85379 6.35384Z" /&gt;&lt;/svg&gt;'
+                    <atomic-result-badge class="tag-featured" label="Featured"
+                      ><svg
+                        slot="icon"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          clip-rule="evenodd"
+                          d="M9.85379 6.35384H9.71917L8.80379 2.09999H9.0461C9.47687 2.09999 9.82687 1.74999 9.82687 1.31922C9.82687 0.888452 9.47687 0.538452 9.0461 0.538452H4.79225C4.36148 0.538452 4.01148 0.888452 4.01148 1.31922C4.01148 1.74999 4.36148 2.09999 4.79225 2.09999H5.03456L4.1461 6.35384H4.01148C3.58071 6.35384 3.23071 6.70384 3.23071 7.13461C3.23071 7.56537 3.58071 7.91537 4.01148 7.91537H6.27302V12.6C6.27302 13.0308 6.62302 13.4077 7.08071 13.4077C7.53841 13.4077 7.88841 13.0577 7.88841 12.6V7.9423H9.88071C10.3115 7.9423 10.6615 7.5923 10.6615 7.16153C10.6615 6.73076 10.2846 6.35384 9.85379 6.35384Z"
+                        /></svg
                     ></atomic-result-badge>
                   </atomic-field-condition>
                 </atomic-result-section-badges>
@@ -754,17 +805,34 @@ export const Default: Story = {
                             field="documenttype"
                           ></atomic-result-badge>
                           <atomic-field-condition must-match-is-recommendation="true">
-                            <atomic-result-badge
-                              class="tag-recommended"
-                              label="Recommended"
-                              icon='&lt;svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52" xml:space="preserve"&gt;&lt;path d="m27.4 3.1 4.6 15c.2.6.8.9 1.4.9h15c1.5 0 2.1 2 .9 2.9l-12.2 9c-.5.4-.7 1.1-.5 1.7L42.4 48c.4 1.4-1.1 2.6-2.3 1.7L27 39.9c-.5-.4-1.2-.4-1.8 0L12 49.7c-1.2.9-2.8-.3-2.3-1.7l5.6-15.4c.2-.6 0-1.3-.5-1.7l-12.2-9c-1.2-.9-.5-2.9.9-2.9h15c.7 0 1.2-.2 1.4-.9L24.6 3c.4-1.4 2.4-1.3 2.8.1z"/&gt;&lt;/svg&gt;'
+                            <atomic-result-badge class="tag-recommended" label="Recommended"
+                              ><svg
+                                slot="icon"
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="52"
+                                height="52"
+                                viewBox="0 0 52 52"
+                                xml:space="preserve"
+                              >
+                                <path
+                                  d="m27.4 3.1 4.6 15c.2.6.8.9 1.4.9h15c1.5 0 2.1 2 .9 2.9l-12.2 9c-.5.4-.7 1.1-.5 1.7L42.4 48c.4 1.4-1.1 2.6-2.3 1.7L27 39.9c-.5-.4-1.2-.4-1.8 0L12 49.7c-1.2.9-2.8-.3-2.3-1.7l5.6-15.4c.2-.6 0-1.3-.5-1.7l-12.2-9c-1.2-.9-.5-2.9.9-2.9h15c.7 0 1.2-.2 1.4-.9L24.6 3c.4-1.4 2.4-1.3 2.8.1z"
+                                /></svg
                             ></atomic-result-badge>
                           </atomic-field-condition>
                           <atomic-field-condition must-match-is-top-result="true">
-                            <atomic-result-badge
-                              class="tag-featured"
-                              label="Featured"
-                              icon='&lt;svg width="14" height="14" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path fill-rule="evenodd" clip-rule="evenodd" d="M9.85379 6.35384H9.71917L8.80379 2.09999H9.0461C9.47687 2.09999 9.82687 1.74999 9.82687 1.31922C9.82687 0.888452 9.47687 0.538452 9.0461 0.538452H4.79225C4.36148 0.538452 4.01148 0.888452 4.01148 1.31922C4.01148 1.74999 4.36148 2.09999 4.79225 2.09999H5.03456L4.1461 6.35384H4.01148C3.58071 6.35384 3.23071 6.70384 3.23071 7.13461C3.23071 7.56537 3.58071 7.91537 4.01148 7.91537H6.27302V12.6C6.27302 13.0308 6.62302 13.4077 7.08071 13.4077C7.53841 13.4077 7.88841 13.0577 7.88841 12.6V7.9423H9.88071C10.3115 7.9423 10.6615 7.5923 10.6615 7.16153C10.6615 6.73076 10.2846 6.35384 9.85379 6.35384Z" /&gt;&lt;/svg&gt;'
+                            <atomic-result-badge class="tag-featured" label="Featured"
+                              ><svg
+                                slot="icon"
+                                width="14"
+                                height="14"
+                                viewBox="0 0 14 14"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  fill-rule="evenodd"
+                                  clip-rule="evenodd"
+                                  d="M9.85379 6.35384H9.71917L8.80379 2.09999H9.0461C9.47687 2.09999 9.82687 1.74999 9.82687 1.31922C9.82687 0.888452 9.47687 0.538452 9.0461 0.538452H4.79225C4.36148 0.538452 4.01148 0.888452 4.01148 1.31922C4.01148 1.74999 4.36148 2.09999 4.79225 2.09999H5.03456L4.1461 6.35384H4.01148C3.58071 6.35384 3.23071 6.70384 3.23071 7.13461C3.23071 7.56537 3.58071 7.91537 4.01148 7.91537H6.27302V12.6C6.27302 13.0308 6.62302 13.4077 7.08071 13.4077C7.53841 13.4077 7.88841 13.0577 7.88841 12.6V7.9423H9.88071C10.3115 7.9423 10.6615 7.5923 10.6615 7.16153C10.6615 6.73076 10.2846 6.35384 9.85379 6.35384Z"
+                                /></svg
                             ></atomic-result-badge>
                           </atomic-field-condition> </atomic-result-section-badges
                         ><atomic-result-section-title>

@@ -8,12 +8,6 @@ import type {
 } from '../../../../controllers/commerce/core/facets/category/headless-commerce-category-facet.js';
 import {getCategoryFacetState} from '../../../../controllers/commerce/core/facets/category/headless-commerce-category-facet.js';
 import type {
-  DateFacet,
-  DateFacetState,
-  DateFacetValue,
-} from '../../../../controllers/commerce/core/facets/date/headless-commerce-date-facet.js';
-import {getDateFacetState} from '../../../../controllers/commerce/core/facets/date/headless-commerce-date-facet.js';
-import type {
   FacetGenerator as CSRFacetGenerator,
   MappedGeneratedFacetController,
 } from '../../../../controllers/commerce/core/facets/generator/headless-commerce-facet-generator.js';
@@ -73,9 +67,6 @@ export type {
   CategoryFacetState,
   CategoryFacetValue,
   CoreCommerceFacet,
-  DateFacet,
-  DateFacetState,
-  DateFacetValue,
   MappedGeneratedFacetController,
   NumericFacet,
   NumericFacetState,
@@ -96,11 +87,9 @@ export type MappedFacetState = {
     ? NumericFacetState
     : T extends 'regular'
       ? RegularFacetState
-      : T extends 'dateRange'
-        ? DateFacetState
-        : T extends 'hierarchical'
-          ? CategoryFacetState
-          : never;
+      : T extends 'hierarchical'
+        ? CategoryFacetState
+        : never;
 };
 
 /**
@@ -236,9 +225,6 @@ export function buildFacetGenerator(
               categoryFacetSearchStateSelector(getEngineState(), facetId),
               facetRequestSelector(getEngineState(), facetId) as CategoryFacetRequest
             );
-          case 'dateRange':
-            return getDateFacetState(createFacetState(facetResponseSelector) as DateFacetState);
-
           case 'numericalRange':
             return getNumericFacetState(
               createFacetState(facetResponseSelector) as NumericFacetState,

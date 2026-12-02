@@ -1,7 +1,6 @@
 import {createReducer, type Draft as WritableDraft} from '@reduxjs/toolkit';
 import type {
   CategoryFacetValueRequest,
-  DateRangeRequest,
   FacetValueRequest,
   NumericRangeRequest,
 } from '../../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
@@ -11,7 +10,6 @@ import {
   selectFacetSearchResult,
 } from '../../../facets/facet-search-set/specific/specific-facet-search-actions.js';
 import {convertFacetValueToRequest} from '../../../facets/facet-set/facet-set-slice.js';
-import {convertToDateRangeRequests} from '../../../facets/range-facets/date-facet-set/date-facet-set-slice.js';
 import {findExactRangeValue} from '../../../facets/range-facets/generic/range-facet-reducers.js';
 import {convertToNumericRangeRequests} from '../../../facets/range-facets/numeric-facet-set/numeric-facet-set-slice.js';
 import {setContext, setView} from '../../context/context-actions.js';
@@ -34,11 +32,6 @@ import {
   updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../core-facet/core-facet-actions.js';
-import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-  updateDateFacetValues,
-} from '../date-facet/date-facet-actions.js';
 import {
   executeCommerceFieldSuggest,
   getFacetIdWithCommerceFieldSuggestionNamespace,
@@ -64,7 +57,6 @@ import type {
   AnyFacetRequest,
   AnyFacetValueRequest,
   CategoryFacetRequest,
-  DateFacetRequest,
   NumericFacetRequest,
   RegularFacetRequest,
 } from './interfaces/request.js';
@@ -137,23 +129,6 @@ export const commerceFacetSetReducer = createReducer(
           return;
         }
       })
-      .addCase(toggleSelectDateFacetValue, (state, action) => {
-        const {facetId, selection} = action.payload;
-        const facetRequest = state[facetId]?.request;
-
-        if (!facetRequest || !ensureDateFacetRequest(facetRequest)) {
-          return;
-        }
-
-        facetRequest.preventAutoSelect = true;
-
-        const existingValue = findExactRangeValue(facetRequest.values, selection);
-        if (!existingValue) {
-          insertNewValue(facetRequest, selection);
-          return;
-        }
-        updateExistingFacetValueState(existingValue, 'select');
-      })
       .addCase(toggleSelectCategoryFacetValue, (state, action) => {
         const {facetId, selection} = action.payload;
         const request = state[facetId]?.request;
@@ -222,25 +197,6 @@ export const commerceFacetSetReducer = createReducer(
           facetRequest.values = [];
           return;
         }
-      })
-      .addCase(toggleExcludeDateFacetValue, (state, action) => {
-        const {facetId, selection} = action.payload;
-        const facetRequest = state[facetId]?.request;
-
-        if (!facetRequest || !ensureDateFacetRequest(facetRequest)) {
-          return;
-        }
-
-        facetRequest.preventAutoSelect = true;
-
-        const existingValue = findExactRangeValue(facetRequest.values, selection);
-        if (!existingValue) {
-          insertNewValue(facetRequest, selection);
-          return;
-        }
-
-        updateExistingFacetValueState(existingValue, 'exclude');
-        facetRequest.numberOfValues = facetRequest.initialNumberOfValues;
       })
       .addCase(updateCategoryFacetNumberOfValues, (state, action) => {
         const {facetId, numberOfValues} = action.payload;
@@ -321,17 +277,6 @@ export const commerceFacetSetReducer = createReducer(
         request.values = values;
         request.numberOfValues = values.length;
       })
-      .addCase(updateDateFacetValues, (state, action) => {
-        const {facetId, values} = action.payload;
-        const request = state[facetId]?.request;
-
-        if (!request || !ensureDateFacetRequest(request)) {
-          return;
-        }
-
-        request.values = convertToDateRangeRequests(values);
-        request.numberOfValues = values.length;
-      })
       .addCase(updateCoreFacetNumberOfValues, (state, action) => {
         const {facetId, numberOfValues} = action.payload;
         const facetRequest = state[facetId]?.request;
@@ -406,10 +351,6 @@ function ensureNumericFacetRequest(
   facetRequest: AnyFacetRequest
 ): facetRequest is NumericFacetRequest {
   return facetRequest.type === 'numericalRange';
-}
-
-function ensureDateFacetRequest(facetRequest: AnyFacetRequest): facetRequest is DateFacetRequest {
-  return facetRequest.type === 'dateRange';
 }
 
 function ensureCategoryFacetRequest(
@@ -504,7 +445,7 @@ function ensurePathAndReturnChildren(request: CategoryFacetRequest, path: string
 }
 
 function updateExistingFacetValueState(
-  existingFacetValue: WritableDraft<FacetValueRequest | NumericRangeRequest | DateRangeRequest>,
+  existingFacetValue: WritableDraft<FacetValueRequest | NumericRangeRequest>,
   toggleAction: 'select' | 'exclude'
 ) {
   switch (existingFacetValue.state) {
@@ -572,8 +513,6 @@ function getFacetRequestValuesFromFacetResponse(facetResponse: AnyFacetResponse)
   switch (facetResponse.type) {
     case 'numericalRange':
       return convertToNumericRangeRequests(facetResponse.values);
-    case 'dateRange':
-      return convertToDateRangeRequests(facetResponse.values);
     case 'hierarchical':
       return facetResponse.values.map(convertCategoryFacetValueToRequest);
     case 'regular':

@@ -4,6 +4,11 @@ metadata:
   name: quantic
   title: '@coveo/quantic'
   description: A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform
+  links:
+    - url: https://www.npmjs.com/package/@coveo/quantic
+      title: npm package
+    - url: https://docs.coveo.com/en/quantic/latest/
+      title: Documentation
 spec:
   type: library
   lifecycle: production

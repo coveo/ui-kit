@@ -49,7 +49,7 @@ export const renderFacetShowMoreLess: FunctionalComponent<FacetShowMoreProps> = 
         html`<atomic-icon
             part="show-more-less-icon"
             class=${iconClasses}
-            icon=${MinusIcon}
+            .internalIcon=${MinusIcon}
           ></atomic-icon>
           <span class="truncate">${showLess}</span>`
       )
@@ -68,7 +68,7 @@ export const renderFacetShowMoreLess: FunctionalComponent<FacetShowMoreProps> = 
         html`<atomic-icon
             part="show-more-less-icon"
             class=${iconClasses}
-            icon=${PlusIcon}
+            .internalIcon=${PlusIcon}
           ></atomic-icon>
           <span class="truncate">${showMore}</span>`
       )

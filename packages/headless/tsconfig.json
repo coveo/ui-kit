@@ -3,9 +3,9 @@
   "compilerOptions": {
     "isolatedModules": true,
     "declaration": false,
-    "lib": ["DOM", "ES2023"],
+    "lib": ["DOM", "ES2024"],
     "module": "Node16",
-    "target": "ES2022",
+    "target": "ES2024",
     "moduleResolution": "Node16",
     "esModuleInterop": true,
     "noUnusedLocals": true,

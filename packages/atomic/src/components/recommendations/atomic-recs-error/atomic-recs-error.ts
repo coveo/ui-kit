@@ -46,15 +46,15 @@ export class AtomicRecsError extends LitElement implements InitializableComponen
 
   @state() public bindings!: RecsBindings;
   public recommendationList!: RecommendationList;
-  @state() public error!: Error;
+  @state() public error?: Error;
   @state() public showMoreInfo = false;
 
   public initialize() {
     this.recommendationList = buildRecommendationList(this.bindings.engine);
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     const {error} = this.recommendationListState;
     const hasError = error !== null && error !== undefined;

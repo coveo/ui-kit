@@ -41,8 +41,7 @@ export class AtomicInsightUserActionsToggle
   @state()
   bindings!: InsightBindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   public userActions!: InsightUserActions;
 
@@ -115,8 +114,8 @@ export class AtomicInsightUserActionsToggle
     this.modalRef.excludedCustomActions = this.excludedCustomActions;
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`${renderIconButton({
       props: {

@@ -1,7 +1,5 @@
 import {testSearch, testInsight} from './fixture';
-import {
-  useCaseTestCases,
-} from '../../../../../../playwright/utils/useCase';
+import {useCaseTestCases} from '../../../../../../playwright/utils/useCase';
 import {
   AnalyticsModeEnum,
   analyticsModeTest,
@@ -43,7 +41,7 @@ useCaseTestCases.forEach((useCase) => {
               'Suggestion 2',
               'Suggestion 3',
             ];
-            querySuggest.mockQuerySuggestResponse(mockQuerySuggestions);
+            await querySuggest.mockQuerySuggestResponse(mockQuerySuggestions);
             const querySuggestResponsePromise =
               querySuggest.waitForQuerySuggestResponse();
             const searchBoxInput = searchBoxSuggestionsList.searchBoxInput;
@@ -51,10 +49,10 @@ useCaseTestCases.forEach((useCase) => {
             await querySuggestResponsePromise;
 
             const suggestionsList = searchBoxSuggestionsList.suggestionsList;
-            test.expect(await suggestionsList.isVisible()).toBeTruthy();
-            const suggestionCount =
-              await searchBoxSuggestionsList.suggestionCount;
-            test.expect(suggestionCount).toBe(mockQuerySuggestions.length);
+            await test.expect(suggestionsList).toBeVisible();
+            await test
+              .expect(searchBoxSuggestionsList.suggestions)
+              .toHaveCount(mockQuerySuggestions.length);
           });
 
           test('should hide suggestions on input blur', async ({
@@ -66,7 +64,7 @@ useCaseTestCases.forEach((useCase) => {
               'Suggestion 2',
               'Suggestion 3',
             ];
-            querySuggest.mockQuerySuggestResponse(mockQuerySuggestions);
+            await querySuggest.mockQuerySuggestResponse(mockQuerySuggestions);
             const querySuggestResponsePromise =
               querySuggest.waitForQuerySuggestResponse();
             const searchBoxInput = searchBoxSuggestionsList.searchBoxInput;
@@ -74,10 +72,10 @@ useCaseTestCases.forEach((useCase) => {
             await querySuggestResponsePromise;
 
             const suggestionsList = searchBoxSuggestionsList.suggestionsList;
-            test.expect(await suggestionsList.isVisible()).toBeTruthy();
+            await test.expect(suggestionsList).toBeVisible();
 
             await searchBoxSuggestionsList.focusOutsideSearchBox();
-            test.expect(await suggestionsList.isVisible()).toBeFalsy();
+            await test.expect(suggestionsList).toBeHidden();
           });
         });
 
@@ -93,7 +91,7 @@ useCaseTestCases.forEach((useCase) => {
                 'Suggestion 2',
                 'Suggestion 3',
               ];
-              querySuggest.mockQuerySuggestResponse(mockQuerySuggestions);
+              await querySuggest.mockQuerySuggestResponse(mockQuerySuggestions);
               const querySuggestResponsePromise =
                 querySuggest.waitForQuerySuggestResponse();
               const searchBoxInput = searchBoxSuggestionsList.searchBoxInput;
@@ -190,12 +188,15 @@ useCaseTestCases.forEach((useCase) => {
                 'Suggestion 2',
                 'Suggestion 3',
               ];
-              querySuggest.mockQuerySuggestResponse(mockQuerySuggestions);
+              await querySuggest.mockQuerySuggestResponse(mockQuerySuggestions);
               const querySuggestResponsePromise =
                 querySuggest.waitForQuerySuggestResponse();
               const searchBoxInput = searchBoxSuggestionsList.searchBoxInput;
               await searchBoxInput.focus();
               await querySuggestResponsePromise;
+              await test
+                .expect(searchBoxSuggestionsList.suggestionsList)
+                .toBeVisible();
 
               const searchAnalyticsPromise =
                 searchBoxSuggestionsList.waitForQuerySuggestSearchLegacyAnalytics(
@@ -228,6 +229,9 @@ useCaseTestCases.forEach((useCase) => {
               const searchBoxInput = searchBoxSuggestionsList.searchBoxInput;
               await searchBoxInput.focus();
               await querySuggestResponsePromise;
+              await test
+                .expect(searchBoxSuggestionsList.suggestionsList)
+                .toBeVisible();
 
               const searchAnalyticsPromise =
                 searchBoxSuggestionsList.waitForRecentQuerySearchLegacyAnalytics(
@@ -264,6 +268,9 @@ useCaseTestCases.forEach((useCase) => {
               const searchBoxInput = searchBoxSuggestionsList.searchBoxInput;
               await searchBoxInput.focus();
               await querySuggestResponsePromise;
+              await test
+                .expect(searchBoxSuggestionsList.suggestionsList)
+                .toBeVisible();
 
               const clearRecentQueriesAnalyticsPromise =
                 searchBoxSuggestionsList.waitForClearRecentQueriesAnalytics({});

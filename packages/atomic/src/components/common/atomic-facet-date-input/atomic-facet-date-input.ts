@@ -12,7 +12,7 @@ import {LightDomMixin} from '@/src/mixins/light-dom';
 import {parseDate} from '@/src/utils/date-utils';
 import type {AnyBindings} from '../interface/bindings';
 
-export type FacetDateInputEventDetails = Omit<DateRangeRequest, 'state'>;
+type FacetDateInputEventDetails = Omit<DateRangeRequest, 'state'>;
 
 /**
  * Internal component made to be integrated in a TimeframeFacet.
@@ -38,7 +38,7 @@ export class AtomicFacetDateInput extends LightDomMixin(LitElement) implements L
   @property() public min?: string;
   @property() public max?: string = '9999-12-31';
 
-  @state() error!: Error;
+  @state() public error?: Error;
 
   @state() bindings!: AnyBindings;
 
@@ -51,15 +51,11 @@ export class AtomicFacetDateInput extends LightDomMixin(LitElement) implements L
   }
 
   /**
-   * Validates that this component is only used within an atomic-commerce-timeframe-facet.
+   * Validates that this component is only used within a timeframe facet.
    * This is an internal component and should not be used directly by consumers.
    */
   private validateParentComponent(): void {
-    const validParents = [
-      'atomic-commerce-timeframe-facet',
-      'atomic-insight-timeframe-facet',
-      'atomic-timeframe-facet',
-    ];
+    const validParents = ['atomic-insight-timeframe-facet', 'atomic-timeframe-facet'];
     const parentElement = this.parentElement;
 
     const shadowHost =

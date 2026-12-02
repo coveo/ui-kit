@@ -8,7 +8,6 @@ import type {FacetType} from '../facets/facet-set/interfaces/common.js';
 import type {
   AnyFacetRequest,
   CategoryFacetRequest,
-  DateFacetRequest,
   NumericFacetRequest,
   RegularFacetRequest,
 } from '../facets/facet-set/interfaces/request.js';
@@ -51,18 +50,6 @@ export function activeParametersSelector(
       facetIsOfType(state, 'hierarchical'),
       getSelectedCategoryValues,
       'cf'
-    ),
-    ...getFacets(
-      state.commerceFacetSet,
-      facetIsOfType(state, 'dateRange'),
-      getSelectedRangeValues,
-      'df'
-    ),
-    ...getFacets(
-      state.commerceFacetSet,
-      facetIsOfType(state, 'dateRange'),
-      getExcludedRangeValues,
-      'dfExcluded'
     ),
     ...getFacets(
       state.commerceFacetSet,
@@ -122,15 +109,11 @@ function getExcludedValues(request: AnyFacetRequest) {
 }
 
 function getSelectedRangeValues(request: AnyFacetRequest) {
-  return (request as NumericFacetRequest | DateFacetRequest).values.filter(
-    (fv) => fv.state === 'selected'
-  );
+  return (request as NumericFacetRequest).values.filter((fv) => fv.state === 'selected');
 }
 
 function getExcludedRangeValues(request: AnyFacetRequest) {
-  return (request as NumericFacetRequest | DateFacetRequest).values.filter(
-    (fv) => fv.state === 'excluded'
-  );
+  return (request as NumericFacetRequest).values.filter((fv) => fv.state === 'excluded');
 }
 
 function getManualNumericFacet(state: FacetValueState, section?: ManualNumericFacetSetState) {

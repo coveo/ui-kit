@@ -42,8 +42,7 @@ export class AtomicSmartSnippetExpandableAnswer
   @state()
   bindings!: AnyBindings;
 
-  @state()
-  public error!: Error;
+  @state() public error?: Error;
 
   @property({type: Boolean, reflect: true, converter: booleanConverter})
   expanded!: boolean;
@@ -184,14 +183,14 @@ export class AtomicSmartSnippetExpandableAnswer
           aria-expanded=${this.isExpanded ? 'true' : 'false'}
         >
           ${this.bindings.i18n.t(this.isExpanded ? 'show-less' : 'show-more')}
-          <atomic-icon .icon=${ArrowDown} class="ml-2 w-3 align-baseline"></atomic-icon>
+          <atomic-icon .internalIcon=${ArrowDown} class="ml-2 w-3 align-baseline"></atomic-icon>
         </button>
       `
     );
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`
       <div class=${this.isExpanded ? 'expanded' : ''}>

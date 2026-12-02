@@ -1,7 +1,4 @@
-import type {
-  DateRangeRequest,
-  NumericRangeRequest,
-} from '../../../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
+import type {NumericRangeRequest} from '../../../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
 import type {BaseFacetValueRequest} from '../../../../facets/facet-api/request.js';
 import type {
   FacetRequest,
@@ -32,9 +29,6 @@ export interface CategoryFacetValueRequest extends BaseFacetValueRequest {
   value: string;
 }
 
-export type DateFacetRequest = BaseCommerceFacetRequest<DateRangeRequest, 'dateRange'> &
-  FreezableFacetRequestProperties;
-
 export type NumericFacetRequest = BaseCommerceFacetRequest<NumericRangeRequest, 'numericalRange'> &
   NumericFacetExtraProperties &
   FreezableFacetRequestProperties;
@@ -56,8 +50,7 @@ type BaseCommerceFacetRequest<Value, Type extends FacetType> = Pick<
 export type AnyFacetValueRequest =
   | FacetValueRequest
   | CategoryFacetValueRequest
-  | NumericRangeRequest
-  | DateRangeRequest;
+  | NumericRangeRequest;
 
 export type AnyFacetRequest = BaseCommerceFacetRequest<AnyFacetValueRequest, FacetType> &
   Partial<

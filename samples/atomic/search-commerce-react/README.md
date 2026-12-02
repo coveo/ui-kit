@@ -53,6 +53,8 @@ pnpm dev           # Start development server with hot reload
 pnpm build         # Build for production
 pnpm build:ts      # TypeScript compilation
 pnpm build:vite    # Vite production build
+pnpm preview       # Preview the production build (http://localhost:4173)
+pnpm e2e           # Playwright smoke tests on the production build (run pnpm build first), with the Coveo APIs mocked
 ```
 
 ## Key Implementation Details
@@ -65,7 +67,7 @@ This sample uses a build script to copy Atomic assets (themes, translations, ico
 "build:assets": "node ../../../utils/ci/copy-files.mjs ..."
 ```
 
-The assets are copied before starting the dev server to ensure all resources are available.
+The `dev` and `build:vite` scripts run it first, so both the dev server and the production build have these assets.
 
 ### Component Usage
 

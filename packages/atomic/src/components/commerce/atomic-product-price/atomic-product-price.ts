@@ -36,8 +36,7 @@ export class AtomicProductPrice
   @state()
   bindings!: CommerceBindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   private productController = createProductContextController(this);
   context!: Context;
@@ -81,8 +80,8 @@ export class AtomicProductPrice
     );
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     const hasPromo = this.hasPromotionalPrice;
 

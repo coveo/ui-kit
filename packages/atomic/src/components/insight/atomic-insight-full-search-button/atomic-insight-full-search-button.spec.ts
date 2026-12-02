@@ -1,5 +1,6 @@
 import {html} from 'lit';
 import {beforeEach, describe, expect, it} from 'vitest';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderInAtomicInsightInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/insight/atomic-insight-interface-fixture.js';
 import type {AtomicInsightFullSearchButton} from './atomic-insight-full-search-button.js';
 import './atomic-insight-full-search-button.js';
@@ -75,7 +76,7 @@ describe('atomic-insight-full-search-button', () => {
 
       const icon = element.shadowRoot?.querySelector('atomic-icon');
       expect(icon).toBeInTheDocument();
-      expect(icon?.getAttribute('icon')).toContain('<svg');
+      expect((icon as AtomicIcon | null | undefined)?.internalIcon).toContain('<svg');
     });
 
     it('should render the button with the correct style', async () => {

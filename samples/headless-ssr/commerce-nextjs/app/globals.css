@@ -554,8 +554,7 @@ input[type='radio'] {
 
 .RegularFacet,
 .NumericFacet,
-.CategoryFacet,
-.DateFacet {
+.CategoryFacet {
   border: none;
   border-bottom: 1px solid var(--border);
   margin: 0;

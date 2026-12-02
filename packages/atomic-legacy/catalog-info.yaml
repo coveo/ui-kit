@@ -4,6 +4,9 @@ metadata:
   name: atomic-legacy
   title: '@coveo/atomic-legacy'
   description: Package used internally by @coveo/atomic for components using legacy technologies (e.g., Stencil). This package is not intended for public use.
+  links:
+    - url: https://www.npmjs.com/package/@coveo/atomic-legacy
+      title: npm package
 spec:
   type: library
   lifecycle: production
