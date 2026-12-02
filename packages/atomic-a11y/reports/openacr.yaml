@@ -212,7 +212,9 @@ chapters:
           - name: web
             adherence:
               level: supports
-              notes: Supports — manual audit found Supports.
+              notes: Supports — manual audit found Supports; automated axe-core found no
+                violations across applicable component(s) (2); interactive
+                keyboard testing passed across 2 component(s).
       - num: 3.2.2
         components:
           - name: web
@@ -253,7 +255,7 @@ chapters:
             adherence:
               level: supports
               notes: Supports — automated axe-core found no violations across applicable
-                component(s) (175); interactive keyboard testing passed across 4
+                component(s) (175); interactive keyboard testing passed across 6
                 component(s).
   success_criteria_level_aa:
     notes: Conformance is based on automated Storybook + axe-core output and
