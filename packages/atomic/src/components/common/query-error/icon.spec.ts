@@ -20,7 +20,7 @@ describe('#renderQueryErrorIcon', () => {
   };
 
   const expectIcon = (atomicIcon: Element | null, icon: string) =>
-    vi.waitFor(() => expect(atomicIcon).toHaveAttribute('icon', icon));
+    vi.waitFor(() => expect(atomicIcon).toHaveProperty('internalIcon', icon));
 
   it('should render atomic-icon with correct attributes', async () => {
     const {atomicIcon} = await renderComponent();
@@ -31,7 +31,7 @@ describe('#renderQueryErrorIcon', () => {
   it('should render NoConnection icon when errorType is Disconnected', async () => {
     const {atomicIcon} = await renderComponent('Disconnected');
 
-    expect(atomicIcon).toHaveAttribute('icon', NoConnection);
+    expect(atomicIcon).toHaveProperty('internalIcon', NoConnection);
   });
 
   it('should render Indexing icon when errorType is NoEndpointsException', async () => {

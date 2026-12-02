@@ -1,4 +1,4 @@
-import {expect, test} from '@playwright/test';
+import {expect, test} from './fixtures.js';
 
 test.describe('smoke test', () => {
   test.use({viewport: {width: 2000, height: 2000}});
@@ -12,7 +12,7 @@ test.describe('smoke test', () => {
     });
 
     // Visit the application
-    await page.goto('http://localhost:5173');
+    await page.goto('/');
 
     // Check for the search box and perform a search
     const searchBox = page.locator('atomic-search-box');
@@ -67,7 +67,7 @@ test.describe('smoke test', () => {
       }
     });
 
-    await page.goto('http://localhost:5173/?page=Commerce%20Search%20Page');
+    await page.goto('/?page=Commerce%20Search%20Page');
 
     // Verify search box is visible
     const searchBox = page.locator('atomic-commerce-search-box');
@@ -125,7 +125,7 @@ test.describe('smoke test', () => {
       }
     });
 
-    await page.goto('http://localhost:5173/?page=Commerce%20Recommendations%20Page');
+    await page.goto('/?page=Commerce%20Recommendations%20Page');
 
     // Verify recommendation list is visible
     const recommendationList = page.locator('atomic-commerce-recommendation-list');

@@ -8,20 +8,14 @@ const defaultValues: NumericFacetValue[] = [
     end: 9,
     endInclusive: true,
     numberOfResults: 15,
-    moreValuesAvailable: false,
     state: 'idle',
-    isAutoSelected: false,
-    isSuggested: false,
   },
   {
     numberOfResults: 8,
     start: 10,
     end: 100,
     endInclusive: true,
-    moreValuesAvailable: false,
     state: 'idle',
-    isAutoSelected: false,
-    isSuggested: false,
   },
 ];
 

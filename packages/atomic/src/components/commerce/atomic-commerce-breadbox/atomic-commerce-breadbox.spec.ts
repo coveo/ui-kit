@@ -22,17 +22,6 @@ import type {AtomicCommerceBreadbox} from './atomic-commerce-breadbox';
 import './atomic-commerce-breadbox';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
-vi.mock('@/src/utils/date-utils', () => {
-  const parseDate = vi.fn((date) => {
-    const d = new Date(date);
-    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- <>
-    (d as any).format = vi.fn((fmt: string) =>
-      fmt === 'YYYY-MM-DD' ? d.toISOString().split('T')[0] : `unexpected format ${fmt}`
-    );
-    return d;
-  });
-  return {parseDate};
-});
 
 describe('atomic-commerce-breadbox', () => {
   const mockedEngine = buildFakeCommerceEngine();
@@ -105,7 +94,7 @@ describe('atomic-commerce-breadbox', () => {
       regular: () => page.getByTitle('Regular'),
       hierarchical: () => page.getByTitle('Hierarchical'),
       numericalRange: () => page.getByTitle('Numerical Range'),
-      dateRange: () => page.getByTitle('Date Range'),
+      color: () => page.getByTitle('Color'),
       showMore: () => page.getByLabelText(/Show \d+ more filters/),
       showLess: () => page.getByText('Show less'),
       clearAll: () => page.getByLabelText('Clear All Filters'),
@@ -284,14 +273,6 @@ describe('atomic-commerce-breadbox', () => {
     expect(content).toContain('0 to 100');
   });
 
-  it('should have the correct value on the dateRange breadcrumb', async () => {
-    const {showMore, dateRange} = await renderBreadbox();
-    await userEvent.click(showMore()!);
-
-    const content = dateRange().element().textContent?.trim();
-    expect(content).toContain('2023-01-01 to 2023-12-31');
-  });
-
   describe('when formatting numerical range values', () => {
     const numericalRangeBreadcrumb = (facetId: string, facetDisplayName: string) => ({
       facetId,
@@ -306,9 +287,6 @@ describe('atomic-commerce-breadbox', () => {
             endInclusive: true,
             state: 'selected' as const,
             numberOfResults: 1,
-            moreValuesAvailable: false,
-            isSuggested: false,
-            isAutoSelected: false,
           },
           deselect: vi.fn(),
         },
@@ -376,27 +354,27 @@ describe('atomic-commerce-breadbox', () => {
   });
 
   it('should expand and collapse the number of breadcrumbs when clicking on the show more button and on the show less button', async () => {
-    const {regular, hierarchical, numericalRange, dateRange, showMore, showLess} =
+    const {regular, hierarchical, numericalRange, color, showMore, showLess} =
       await renderBreadbox();
 
     await expect.element(regular()).toBeVisible();
     await expect.element(hierarchical()).not.toBeVisible();
     await expect.element(numericalRange()).not.toBeVisible();
-    await expect.element(dateRange()).not.toBeVisible();
+    await expect.element(color()).not.toBeVisible();
 
     await userEvent.click(showMore()!);
 
     await expect.element(regular()).toBeVisible();
     await expect.element(hierarchical()).toBeVisible();
     await expect.element(numericalRange()).toBeVisible();
-    await expect.element(dateRange()).toBeVisible();
+    await expect.element(color()).toBeVisible();
 
     await userEvent.click(showLess()!);
 
     await expect.element(regular()).toBeVisible();
     await expect.element(hierarchical()).not.toBeVisible();
     await expect.element(numericalRange()).not.toBeVisible();
-    await expect.element(dateRange()).not.toBeVisible();
+    await expect.element(color()).not.toBeVisible();
   });
 
   it('should have the correct text on the show less button', async () => {
@@ -423,12 +401,12 @@ describe('atomic-commerce-breadbox', () => {
 
   it('should hide the breadcrumbs when the viewport gets smaller', async () => {
     await page.viewport(1600, 100);
-    const {element, parts, regular, hierarchical, numericalRange, dateRange, showMore} =
+    const {element, parts, regular, hierarchical, numericalRange, color, showMore} =
       await renderBreadbox();
     await expect.element(regular()).toBeVisible();
     await expect.element(hierarchical()).toBeVisible();
     await expect.element(numericalRange()).toBeVisible();
-    await expect.element(dateRange()).toBeVisible();
+    await expect.element(color()).toBeVisible();
     await expect.element(parts(element).showMore as HTMLElement).not.toBeVisible();
 
     await page.viewport(200, 100);
@@ -436,7 +414,7 @@ describe('atomic-commerce-breadbox', () => {
     await expect.element(regular()).not.toBeVisible();
     await expect.element(hierarchical()).not.toBeVisible();
     await expect.element(numericalRange()).not.toBeVisible();
-    await expect.element(dateRange()).not.toBeVisible();
+    await expect.element(color()).not.toBeVisible();
     await expect.element(showMore()).toBeVisible();
     await expect.element(showMore()).toHaveTextContent('Show 4 more filters');
   });
@@ -471,7 +449,7 @@ describe('atomic-commerce-breadbox', () => {
 
   it('should not hide the breadcrumbs when they are expanded and the viewport gets smaller', async () => {
     await page.viewport(200, 100);
-    const {regular, hierarchical, numericalRange, dateRange, showMore} = await renderBreadbox();
+    const {regular, hierarchical, numericalRange, color, showMore} = await renderBreadbox();
     await userEvent.click(showMore()!);
 
     await page.viewport(1200, 100);
@@ -479,14 +457,14 @@ describe('atomic-commerce-breadbox', () => {
     await expect.element(regular()).toBeVisible();
     await expect.element(hierarchical()).toBeVisible();
     await expect.element(numericalRange()).toBeVisible();
-    await expect.element(dateRange()).toBeVisible();
+    await expect.element(color()).toBeVisible();
 
     await page.viewport(200, 100);
 
     await expect.element(regular()).toBeVisible();
     await expect.element(hierarchical()).toBeVisible();
     await expect.element(numericalRange()).toBeVisible();
-    await expect.element(dateRange()).toBeVisible();
+    await expect.element(color()).toBeVisible();
   });
 
   it('should render every part', async () => {
@@ -595,12 +573,12 @@ describe('atomic-commerce-breadbox', () => {
     });
 
     it('should focus the clear all button when the breadcrumb at the end of the list is removed', async () => {
-      const {element, dateRange} = await renderBreadbox({
+      const {element, color} = await renderBreadbox({
         disableCollapse: true,
         store: store(),
       });
 
-      await userEvent.click(dateRange());
+      await userEvent.click(color());
       simulateSearchWithout(element, 3);
 
       await expect.poll(() => focusedElement(element)?.getAttribute('part')).toBe('clear');

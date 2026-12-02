@@ -25,6 +25,12 @@ export const renderSubmitButton: FunctionalComponent<Props> = ({props}) => {
         },
         disabled,
       },
-    })(html`<atomic-icon part="submit-icon" icon=${SearchSlimIcon} class="h-4 w-4"></atomic-icon>`)}
+    })(
+      html`<atomic-icon
+        part="submit-icon"
+        .internalIcon=${SearchSlimIcon}
+        class="h-4 w-4"
+      ></atomic-icon>`
+    )}
   </div>`;
 };

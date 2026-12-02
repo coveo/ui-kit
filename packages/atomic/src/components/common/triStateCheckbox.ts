@@ -55,7 +55,7 @@ export const renderTriStateCheckbox: FunctionalComponent<TriStateCheckboxProps> 
     <atomic-icon
       style="stroke: 'white', fill: 'white'"
       class=${classMap(iconClassNames)}
-      icon=${isSelected ? Tick : Close}
+      .internalIcon=${isSelected ? Tick : Close}
       part=${ifDefined(props.iconPart)}
     ></atomic-icon>
   </button>`;

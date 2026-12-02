@@ -81,12 +81,26 @@ document.addEventListener('atomicInsightResultActionClicked', (event) => {
 
 ## Custom icons
 
-You can provide a custom SVG icon using the `icon` property:
+You can provide a custom SVG icon as an `<svg slot="icon">` child element:
+
+```html
+<atomic-insight-result-action action="customAction" tooltip="Custom action">
+  <svg slot="icon" viewBox="0 0 24 24">
+    <path fill="currentColor" d="..."></path>
+  </svg>
+</atomic-insight-result-action>
+```
+
+The component copies the `<svg>` into its icon, so page CSS doesn't reach the copy: style the icon with its own attributes, such as `fill="currentColor"`.
+
+To load the icon from a URL or from the Atomic package instead, use the `icon` property:
 
 ```html
 <atomic-insight-result-action
   action="customAction"
   tooltip="Custom action"
-  icon="<svg>...</svg>"
+  icon="https://my-website.fake/action.svg"
 ></atomic-insight-result-action>
 ```
+
+The `icon` property accepts only a URL or an `assets://` value. Any other value, such as a stringified SVG, is ignored: use an `<svg slot="icon">` child element instead.

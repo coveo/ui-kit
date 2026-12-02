@@ -13,10 +13,6 @@ import {
   deselectAllValuesInCoreFacet,
 } from '../facets/core-facet/core-facet-actions.js';
 import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-} from '../facets/date-facet/date-facet-actions.js';
-import {
   toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
@@ -280,31 +276,11 @@ describe('commerceParameters slice', () => {
       expect(finalState.page).toBeUndefined();
     });
 
-    it('sets cf, df, dfExcluded, mnf, mnfExcluded, nf, nfExcluded, f, and fExcluded to undefined in state', () => {
+    it('sets cf, mnf, mnfExcluded, nf, nfExcluded, f, and fExcluded to undefined in state', () => {
       const finalState = parametersReducer(
         {
           ...initialState,
           cf: {facetId1: ['value']},
-          df: {
-            facetId2: [
-              {
-                start: '2025-01-01',
-                end: '2026-12-31',
-                endInclusive: true,
-                state: 'selected',
-              },
-            ],
-          },
-          dfExcluded: {
-            facetId2: [
-              {
-                start: '2026-01-01',
-                end: '2027-12-31',
-                endInclusive: true,
-                state: 'selected',
-              },
-            ],
-          },
           mnf: {
             facetId4: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
           },
@@ -332,26 +308,6 @@ describe('commerceParameters slice', () => {
       state = {
         ...initialState,
         cf: {facetId1: ['value1']},
-        df: {
-          facetId1: [
-            {
-              start: '2025-01-01',
-              end: '2026-12-31',
-              endInclusive: true,
-              state: 'selected',
-            },
-          ],
-        },
-        dfExcluded: {
-          facetId1: [
-            {
-              start: '2026-01-01',
-              end: '2027-12-31',
-              endInclusive: true,
-              state: 'excluded',
-            },
-          ],
-        },
         mnf: {
           facetId1: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
         },
@@ -386,28 +342,6 @@ describe('commerceParameters slice', () => {
         {
           ...state,
           cf: {...state.cf, facetId2: ['value2']},
-          df: {
-            ...state.df,
-            facetId2: [
-              {
-                start: '2025-01-01',
-                end: '2026-12-31',
-                endInclusive: true,
-                state: 'selected',
-              },
-            ],
-          },
-          dfExcluded: {
-            ...state.dfExcluded,
-            facetId2: [
-              {
-                start: '2026-01-01',
-                end: '2027-12-31',
-                endInclusive: true,
-                state: 'excluded',
-              },
-            ],
-          },
           mnf: {
             ...state.mnf,
             facetId2: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
@@ -1520,403 +1454,9 @@ describe('commerceParameters slice', () => {
     });
   });
 
-  const testUnsetValueAfterDateRangeToggle = (
-    stateKey: keyof CommerceParametersState,
-    payloadValueState: FacetValueState,
-    action: typeof toggleSelectDateFacetValue | typeof toggleExcludeDateFacetValue
-  ) => {
-    describe(`when state.${stateKey}[payload.facetId] is defined`, () => {
-      let state: CommerceParametersState;
-      beforeEach(() => {
-        state = {
-          ...initialState,
-          [stateKey]: {
-            facetId1: [
-              {
-                start: '2025-01-01',
-                end: '2025-12-31',
-                endInclusive: true,
-                state: 'selected',
-              },
-            ],
-            facetId2: [
-              {
-                start: '2025-01-01',
-                end: '2025-12-31',
-                endInclusive: true,
-                state: 'selected',
-              },
-              {
-                start: '2026-01-01',
-                end: '2026-12-31',
-                endInclusive: true,
-                state: 'selected',
-              },
-            ],
-          },
-        };
-      });
-      it(`deletes item matching payload's start, end, and endInclusive values from state.${stateKey}[payload.facetId]`, () => {
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId2',
-            selection: {
-              start: '2025-01-01',
-              end: '2025-12-31',
-              endInclusive: true,
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState[stateKey]).toEqual({
-          facetId1: [
-            {
-              start: '2025-01-01',
-              end: '2025-12-31',
-              endInclusive: true,
-              state: 'selected',
-            },
-          ],
-          facetId2: [
-            {
-              start: '2026-01-01',
-              end: '2026-12-31',
-              endInclusive: true,
-              state: 'selected',
-            },
-          ],
-        });
-      });
-
-      it(`does not delete item from state.${stateKey}[payload.facetId] if it does not match payload's endInclusive value`, () => {
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId2',
-            selection: {
-              start: '2025-01-01',
-              end: '2025-12-31',
-              endInclusive: false,
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState[stateKey]).toEqual(state[stateKey]);
-      });
-
-      it(`does not delete item from state.${stateKey}[payload.facetId] if it does not match payload's start value`, () => {
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId2',
-            selection: {
-              start: '2025-01-02',
-              end: '2025-12-31',
-              endInclusive: true,
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState[stateKey]).toEqual(state[stateKey]);
-      });
-
-      it(`does not delete item from state.${stateKey}[payload.facetId] if it does not match payload's end value`, () => {
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId2',
-            selection: {
-              start: '2025-01-01',
-              end: '2025-12-30',
-              endInclusive: true,
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState[stateKey]).toEqual(state[stateKey]);
-      });
-
-      it(`when state.${stateKey}[payload.facetId] is empty, sets state.${stateKey}[payload.facetId] to undefined`, () => {
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId1',
-            selection: {
-              start: '2025-01-01',
-              end: '2025-12-31',
-              endInclusive: true,
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState[stateKey]).toEqual({
-          facetId1: undefined,
-          facetId2: [
-            {
-              start: '2025-01-01',
-              end: '2025-12-31',
-              endInclusive: true,
-              state: 'selected',
-            },
-            {
-              start: '2026-01-01',
-              end: '2026-12-31',
-              endInclusive: true,
-              state: 'selected',
-            },
-          ],
-        });
-      });
-      it(`when state.${stateKey} has no keys, sets state.${stateKey} to undefined`, () => {
-        state = {
-          ...state,
-          [stateKey]: {
-            facetId1: [
-              {
-                start: '2025-01-01',
-                end: '2025-12-31',
-                endInclusive: true,
-                state: 'selected',
-              },
-            ],
-          },
-        };
-
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId1',
-            selection: {
-              start: '2025-01-01',
-              end: '2025-12-31',
-              endInclusive: true,
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState[stateKey]).toBeUndefined();
-      });
-    });
-  };
-
-  describe('when #toggleSelectDateFacetValue is dispatched', () => {
-    it('sets state.page to undefined', () => {
-      const state = {
-        ...initialState,
-        page: 5,
-      };
-      const finalState = parametersReducer(
-        state,
-        toggleSelectDateFacetValue({
-          facetId: 'facetId',
-          selection: {
-            start: '2026-01-01',
-            end: '2026-12-31',
-            endInclusive: true,
-            state: 'selected',
-            numberOfResults: 1,
-          },
-        })
-      );
-      expect(finalState.page).toBeUndefined();
-    });
-
-    describe('when payload.selection.state is "selected"', () => {
-      testUnsetValueAfterDateRangeToggle('dfExcluded', 'selected', toggleSelectDateFacetValue);
-      testUnsetValueAfterDateRangeToggle('df', 'selected', toggleSelectDateFacetValue);
-    });
-
-    describe.each<{payloadValueState: FacetValueState}>([
-      {payloadValueState: 'excluded'},
-      {payloadValueState: 'idle'},
-    ])('when payload.selection.state is "$payloadValueState"', ({payloadValueState}) => {
-      testUnsetValueAfterDateRangeToggle(
-        'dfExcluded',
-        payloadValueState,
-        toggleSelectDateFacetValue
-      );
-      it('when state.df[payload.facetId] is undefined, creates it and pushes payload.selection.value to it without numberOfResults', () => {
-        const value = {
-          start: '2025-01-01',
-          end: '2025-12-31',
-          endInclusive: true,
-          state: payloadValueState,
-        };
-
-        const finalState = parametersReducer(
-          initialState,
-          toggleSelectDateFacetValue({
-            facetId: 'facetId',
-            selection: {...value, numberOfResults: 1},
-          })
-        );
-        expect(finalState).toEqual({
-          ...initialState,
-          df: {facetId: [value]},
-        });
-      });
-      it('when state.df[payload.facetId] is defined, appends payload.selection.value to it without numberOfResults', () => {
-        const state: CommerceParametersState = {
-          ...initialState,
-          df: {
-            facetId: [
-              {
-                start: '2025-01-01',
-                end: '2025-12-31',
-                endInclusive: true,
-                state: 'selected',
-              },
-            ],
-          },
-        };
-        const finalState = parametersReducer(
-          state,
-          toggleSelectDateFacetValue({
-            facetId: 'facetId',
-            selection: {
-              start: '2026-01-01',
-              end: '2026-12-31',
-              endInclusive: true,
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState).toEqual({
-          ...state,
-          df: {
-            facetId: [
-              ...state.df!.facetId,
-              {
-                start: '2026-01-01',
-                end: '2026-12-31',
-                endInclusive: true,
-                state: payloadValueState,
-              },
-            ],
-          },
-        });
-      });
-    });
-  });
-
-  describe('when #toggleExcludeDateFacetValue is dispatched', () => {
-    it('sets state.page to undefined', () => {
-      const state = {
-        ...initialState,
-        page: 5,
-      };
-      const finalState = parametersReducer(
-        state,
-        toggleExcludeDateFacetValue({
-          facetId: 'facetId',
-          selection: {
-            start: '2026-01-01',
-            end: '2026-12-31',
-            endInclusive: true,
-            state: 'excluded',
-            numberOfResults: 1,
-          },
-        })
-      );
-      expect(finalState.page).toBeUndefined();
-    });
-
-    describe('when payload.selection.state is "excluded"', () => {
-      testUnsetValueAfterDateRangeToggle('df', 'excluded', toggleExcludeDateFacetValue);
-      testUnsetValueAfterDateRangeToggle('dfExcluded', 'excluded', toggleExcludeDateFacetValue);
-    });
-
-    describe.each<{payloadValueState: FacetValueState}>([
-      {payloadValueState: 'selected'},
-      {payloadValueState: 'idle'},
-    ])('when payload.selection.state is "$payloadValueState"', ({payloadValueState}) => {
-      testUnsetValueAfterDateRangeToggle('df', payloadValueState, toggleExcludeDateFacetValue);
-      it('when state.dfExcluded[payload.facetId] is undefined, creates it and pushes payload.selection.value to it without numberOfResults', () => {
-        const value = {
-          start: '2025-01-01',
-          end: '2025-12-31',
-          endInclusive: true,
-          state: payloadValueState,
-        };
-
-        const finalState = parametersReducer(
-          initialState,
-          toggleExcludeDateFacetValue({
-            facetId: 'facetId',
-            selection: {...value, numberOfResults: 1},
-          })
-        );
-        expect(finalState).toEqual({
-          ...initialState,
-          dfExcluded: {facetId: [value]},
-        });
-      });
-      it('when state.dfExcluded[payload.facetId] is defined, appends payload.selection.value to it without numberOfResults', () => {
-        const state: CommerceParametersState = {
-          ...initialState,
-          dfExcluded: {
-            facetId: [
-              {
-                start: '2025-01-01',
-                end: '2025-12-31',
-                endInclusive: true,
-                state: 'excluded',
-              },
-            ],
-          },
-        };
-        const finalState = parametersReducer(
-          state,
-          toggleExcludeDateFacetValue({
-            facetId: 'facetId',
-            selection: {
-              start: '2026-01-01',
-              end: '2026-12-31',
-              endInclusive: true,
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState).toEqual({
-          ...state,
-          dfExcluded: {
-            facetId: [
-              ...state.dfExcluded!.facetId,
-              {
-                start: '2026-01-01',
-                end: '2026-12-31',
-                endInclusive: true,
-                state: payloadValueState,
-              },
-            ],
-          },
-        });
-      });
-    });
-  });
-
   it('when #setView is dispatched, resets state', () => {
     const state: CommerceParametersState = {
       cf: {facetId1: ['value1']},
-      df: {
-        facetId1: [
-          {
-            start: '2025-01-01',
-            end: '2026-12-31',
-            endInclusive: true,
-            state: 'selected',
-          },
-        ],
-      },
       mnf: {
         facetId1: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
       },
@@ -1948,26 +1488,6 @@ describe('commerceParameters slice', () => {
   it('when #restoreProductListingParameters is dispatched, sets state to payload', () => {
     const payload: ProductListingParameters = {
       cf: {facetId1: ['value1']},
-      df: {
-        facetId2: [
-          {
-            start: '2025-01-01',
-            end: '2026-12-31',
-            endInclusive: true,
-            state: 'selected',
-          },
-        ],
-      },
-      dfExcluded: {
-        facetId2: [
-          {
-            start: '2026-01-01',
-            end: '2027-12-31',
-            endInclusive: true,
-            state: 'excluded',
-          },
-        ],
-      },
       mnf: {
         facetId4: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
       },
@@ -2004,26 +1524,6 @@ describe('commerceParameters slice', () => {
   it('when #restoreSearchParameters is dispatched, sets state to payload', () => {
     const payload: CommerceSearchParameters = {
       cf: {facetId1: ['value1']},
-      df: {
-        facetId2: [
-          {
-            start: '2025-01-01',
-            end: '2026-12-31',
-            endInclusive: true,
-            state: 'selected',
-          },
-        ],
-      },
-      dfExcluded: {
-        facetId2: [
-          {
-            start: '2026-01-01',
-            end: '2027-12-31',
-            endInclusive: true,
-            state: 'excluded',
-          },
-        ],
-      },
       mnf: {
         facetId4: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
       },

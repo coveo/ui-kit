@@ -49,6 +49,7 @@ import {FocusTargetController} from '@/src/utils/accessibility-utils';
 import {mapProperty} from '@/src/utils/props-utils';
 import Star from '../../../images/star.svg';
 import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 
 /**
  * A facet is a list of values for a certain field occurring in the results, ordered using a configurable criteria (for example, number of occurrences).
@@ -76,6 +77,8 @@ import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
  * @part value-checkbox-icon - The facet value checkbox icon, available when display is 'checkbox'.
  * @part value-link - The facet value when display is 'link'.
  * @part value-link-selected - The selected facet value when display is 'link'.
+ *
+ * @slot icon - An `<svg>` element to display as the rating icon. It replaces the `icon` value. The component copies it into each rating icon, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes and the `--atomic-rating-icon-*` variables.
  */
 @customElement('atomic-rating-facet')
 @bindings()
@@ -216,9 +219,13 @@ export class AtomicRatingFacet extends LitElement implements InitializableCompon
   /**
    * The SVG icon to use to display the rating.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or a single `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly.
+   *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="icon">` child element instead.
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
+   * When neither is set, the component displays its built-in star icon.
    *
    * When using a custom icon, at least part of your icon should have the color set to `fill="currentColor"`.
    * This part of the SVG will take on the colors set in the following [variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties):
@@ -227,7 +234,15 @@ export class AtomicRatingFacet extends LitElement implements InitializableCompon
    * - `--atomic-rating-icon-inactive-color`
    */
   @property({reflect: true, type: String})
-  public icon = Star;
+  public icon?: string;
+
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    builtInIcon: Star,
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
 
   /**
    * Specifies whether the facet is collapsed. When the facet is the child of an `atomic-facet-manager` component, the facet manager controls this property.
@@ -457,7 +472,8 @@ export class AtomicRatingFacet extends LitElement implements InitializableCompon
         i18n: this.bindings.i18n,
         numberOfTotalIcons: this.maxValueInIndex ?? this.numberOfIntervals,
         numberOfActiveIcons: facetValue.start,
-        icon: this.icon,
+        icon: this.iconSlot.icon,
+        iconSvg: this.iconSlot.svg,
       },
     });
   }
