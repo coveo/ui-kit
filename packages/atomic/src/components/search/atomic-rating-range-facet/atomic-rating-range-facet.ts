@@ -355,7 +355,6 @@ export class AtomicRatingRangeFacet extends LitElement implements InitializableC
     this.bindings.store.registerFacet('numericFacets', {
       ...this.facetInfo,
       format: (value) => this.formatFacetValue(value),
-      // @ts-expect-error -- Because of Stencil VNode dependencies.
       content: (value) => this.ratingContent(value),
     });
     initializePopover(this, {

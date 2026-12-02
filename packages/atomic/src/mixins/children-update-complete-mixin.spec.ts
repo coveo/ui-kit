@@ -3,15 +3,9 @@ import {customElement, property} from 'lit/decorators.js';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {ChildrenUpdateCompleteMixin} from './children-update-complete-mixin';
 
-type StencilTestElement = HTMLElement & {
-  initialize: () => Promise<void>;
-  componentOnReady: () => Promise<void>;
-  value: string;
-};
+type ChildElement = ChildLitElement | ChildLitElementNested;
 
-type ChildElement = ChildLitElement | ChildLitElementNested | StencilTestElement;
-
-const CHILDREN_SELECTOR = 'child-lit-element, stencil-component, child-lit-element-nested';
+const CHILDREN_SELECTOR = 'child-lit-element, child-lit-element-nested';
 
 @customElement('test-children-update-complete')
 class TestChildrenUpdateComplete extends ChildrenUpdateCompleteMixin(LitElement) {
@@ -117,24 +111,6 @@ describe('ChildrenUpdateCompleteMixin', () => {
     parentElement.appendChild(child);
   };
 
-  const setupStencilElement = async (parentElement: LitElement) => {
-    const stencilElement = document.createElement('stencil-component') as StencilTestElement & {
-      componentOnReady: () => Promise<void>;
-      value: string;
-    };
-
-    stencilElement.initialize = vi.fn(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      stencilElement.value = 'ready';
-    });
-    stencilElement.componentOnReady = vi.fn(async () => {
-      while (!stencilElement.value) {
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
-    });
-    parentElement.appendChild(stencilElement);
-  };
-
   const teardownElement = () => {
     if (document.body.contains(element)) {
       document.body.removeChild(element);
@@ -151,13 +127,6 @@ describe('ChildrenUpdateCompleteMixin', () => {
 
   it('should wait for child LitElement updates to complete', async () => {
     await setupChildLitElement(element);
-    await element.initialize();
-
-    expect(element.isChildrenLoaded).toBe(true);
-  });
-
-  it('should wait for Stencil components to be ready', async () => {
-    await setupStencilElement(element);
     await element.initialize();
 
     expect(element.isChildrenLoaded).toBe(true);
