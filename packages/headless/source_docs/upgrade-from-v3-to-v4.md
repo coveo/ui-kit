@@ -55,7 +55,7 @@ Modified behaviors outside server-side rendering will be listed here.
 
 ### Server-side rendering
 
-The `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` sub-packages keep their paths, but the API behind them is new.
+Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.
 You pass the facts of the page (navigator context, context, cart, search parameters, access token, recommendation slots) to `fetchStaticState()`, and you pass the static state it returns, as is, to `hydrateStaticState()`.
 
 | Topic              | Headless v3                                                                          | Headless v4                                                                                                                                                                                                     |
@@ -71,9 +71,9 @@ You pass the facts of the page (navigator context, context, cart, search paramet
 
 #### Sub-package paths
 
-<!-- decided 2026-10-21, not yet built -->
+<!-- decided 2026-12-02, not yet built: the v3 API still ships under /ssr and /ssr-commerce -->
 
-The v3 API of `/ssr` and `/ssr-commerce` is removed, and the API that v3 shipped as a preview is published under the same paths, so your imports still resolve but the members behind them change.
+The v3 API of `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` is removed. Server-side rendering moves to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import search from `@coveo/headless-ssr` and commerce from `@coveo/headless-ssr/commerce`.
 
 **Headless Version 3**
 
@@ -88,12 +88,12 @@ export const {fetchStaticState, hydrateStaticState, setNavigatorContextProvider}
 **Headless Version 4**
 
 ```ts
-import {defineSearchEngine} from '@coveo/headless/ssr';
+import {defineSearchEngine} from '@coveo/headless-ssr';
 
 export const {searchEngineDefinition, standaloneEngineDefinition} = defineSearchEngine(config);
 ```
 
-Keep your import paths and apply the changes below; the TypeScript compiler reports every member that no longer exists.
+Install `@coveo/headless-ssr` at the version of `@coveo/headless`, change your import paths, then apply the changes below; the TypeScript compiler reports every member that no longer exists.
 
 #### Engine definitions
 
@@ -117,7 +117,7 @@ export const {
 **Headless Version 4**
 
 ```ts
-import {defineCommerceEngine} from '@coveo/headless/ssr-commerce';
+import {defineCommerceEngine} from '@coveo/headless-ssr/commerce';
 
 export const {listingEngineDefinition, searchEngineDefinition, standaloneEngineDefinition} =
   defineCommerceEngine(engineConfig);
@@ -191,7 +191,7 @@ export default function proxy(request: NextRequest) {
 }
 
 // app/search/page.tsx
-import {buildNavigatorContext} from '@coveo/headless/ssr';
+import {buildNavigatorContext} from '@coveo/headless-ssr';
 import {headers} from 'next/headers';
 import {searchEngineDefinition} from '../../lib/engine';
 
@@ -403,7 +403,7 @@ const staticState = await standaloneEngineDefinition.fetchStaticState({
 **Headless Version 4**
 
 ```ts
-import {defineCommerceEngine, defineProductEnrichment} from '@coveo/headless/ssr-commerce';
+import {defineCommerceEngine, defineProductEnrichment} from '@coveo/headless-ssr/commerce';
 
 const {standaloneEngineDefinition} = defineCommerceEngine({
   configuration,
@@ -452,7 +452,7 @@ const staticState = await fetchStaticState({
 **Headless Version 4**
 
 ```ts
-import {defineSearchEngine} from '@coveo/headless/ssr';
+import {defineSearchEngine} from '@coveo/headless-ssr';
 
 const {searchEngineDefinition} = defineSearchEngine({
   configuration,

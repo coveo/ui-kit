@@ -2,7 +2,7 @@
 
 The v4 twin of [`commerce-express`](../commerce-express/): the same commerce pages, built on the server-side rendering (SSR) API of Headless v4 and a minimal Express server, with no UI framework. Product data is fetched and rendered to HTML on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
 
-> **Preview**: Headless v4 publishes this API under `@coveo/headless/ssr-commerce`. Until then, the sample imports it from an experimental entry point, and the API may change before the v4 release.
+> **Preview**: Headless v4 publishes this API in the `@coveo/headless-ssr` package, which is not on npm before the v4 release. The API may change until then.
 
 ## What it shows
 

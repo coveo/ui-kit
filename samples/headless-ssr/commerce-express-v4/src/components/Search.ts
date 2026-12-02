@@ -1,4 +1,4 @@
-import type {InstantProducts, Product, SearchBox} from '@coveo/headless/ssr-commerce-next';
+import type {InstantProducts, Product, SearchBox} from '@coveo/headless-ssr/commerce';
 import {escapeHtml, formatCurrency, getElement} from '../common/utils.js';
 
 /**

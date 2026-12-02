@@ -1,4 +1,4 @@
-import type {Summary} from '@coveo/headless/ssr-commerce-next';
+import type {Summary} from '@coveo/headless-ssr/commerce';
 import {escapeHtml, getElement} from '../common/utils.js';
 
 type SummaryState = Summary['state'];

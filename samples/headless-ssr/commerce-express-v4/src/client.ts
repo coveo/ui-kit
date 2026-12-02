@@ -13,7 +13,7 @@
  * See server.ts for the server side, and each components/*.ts for the render
  * function paired with these hydrate functions.
  */
-import {SolutionType} from '@coveo/headless/ssr-commerce-next';
+import {SolutionType} from '@coveo/headless-ssr/commerce';
 import {hydrateCart} from './components/Cart.js';
 import {ErrorMessage} from './components/ErrorMessage.js';
 import {hydrateFacets} from './components/Facets.js';

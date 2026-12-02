@@ -29,6 +29,7 @@ const GUIDE_FILES = [HEADLESS_GUIDE, HEADLESS_REACT_GUIDE, ATOMIC_GUIDE, OTHER_P
 const GUIDE_BY_PACKAGE = {
   '@coveo/headless': HEADLESS_GUIDE,
   '@coveo/headless-react': HEADLESS_REACT_GUIDE,
+  '@coveo/headless-ssr': HEADLESS_GUIDE,
   '@coveo/atomic': ATOMIC_GUIDE,
   '@coveo/atomic-react': ATOMIC_GUIDE,
   '@coveo/atomic-angular': ATOMIC_GUIDE,
