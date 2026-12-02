@@ -1,5 +1,10 @@
 import DOMPurify from 'dompurify';
-import {nothing, type ReactiveController, type ReactiveControllerHost} from 'lit';
+import {
+  nothing,
+  type ReactiveController,
+  type ReactiveControllerHost,
+  type RenderOptions,
+} from 'lit';
 import {Directive, directive} from 'lit/directive.js';
 import {warnDeprecatedOnce} from './deprecation-utils';
 
@@ -60,11 +65,17 @@ export interface IconSlotControllerOptions extends InlineSvgIconWarningOptions {
    * Returns the logger of the engine the host is bound to, if any.
    */
   getLogger: () => IconSlotLogger | undefined;
+  /**
+   * Called whenever the slotted `<svg>` or its sanitized copy changes, for a host that draws the icon outside of its own
+   * render, such as search box suggestions.
+   */
+  onChange?: () => void;
 }
 
 const sanitizeSvg = (source: SVGSVGElement) => {
   const fragment = DOMPurify.sanitize(source.outerHTML, {
     USE_PROFILES: {svg: true, svgFilters: true},
+    FORBID_ATTR: ['tabindex'],
     RETURN_DOM_FRAGMENT: true,
   });
   const svg = fragment.firstElementChild;
@@ -133,8 +144,8 @@ export class IconSlotController implements ReactiveController {
   }
 
   /**
-   * A sanitized copy of the slotted `<svg>`, to clone wherever the icon is drawn. It stays the same object until the
-   * slotted `<svg>` changes.
+   * A sanitized copy of the slotted `<svg>`, without `tabindex` since the icon is decorative, to clone wherever the icon is
+   * drawn. It stays the same object until the slotted `<svg>` changes.
    */
   public get svg() {
     if (this.sanitizedSvg === undefined) {
@@ -173,6 +184,7 @@ export class IconSlotController implements ReactiveController {
   private invalidate() {
     this.sanitizedSvg = undefined;
     this.host.requestUpdate();
+    this.options.onChange?.();
   }
 }
 
@@ -199,3 +211,14 @@ class CloneIconDirective extends Directive {
  * the `<svg>` changes. Renders nothing when there is no `<svg>`.
  */
 export const cloneIcon = directive(CloneIconDirective);
+
+/**
+ * Makes a host without a shadow root render before its children. An icon `<svg>` appended after the first render then
+ * stays out of the content Lit renders, which Lit would otherwise remove along with that content when it changes.
+ * Call it from `createRenderRoot`.
+ */
+export const renderBeforeChildren = (host: HTMLElement, renderOptions: RenderOptions) => {
+  const marker = document.createComment('');
+  host.insertBefore(marker, host.firstChild);
+  renderOptions.renderBefore = marker;
+};

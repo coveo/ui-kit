@@ -1,7 +1,7 @@
 import type {Result} from '@coveo/headless';
 import type {InsightAnalyticsActionCreators} from '@coveo/headless/insight';
 import {loadInsightAnalyticsActions} from '@coveo/headless/insight';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {page, userEvent} from 'vitest/browser';
 import {
@@ -17,6 +17,11 @@ import {
   type InsightResultActionClickedEvent,
 } from './atomic-insight-result-action';
 import './atomic-insight-result-action';
+import {
+  expectHiddenIconSource,
+  gradientIconChild,
+  paintedCenterColor,
+} from '@/vitest-utils/testing-helpers/testing-utils/hidden-icon-source';
 
 vi.mock('@coveo/headless/insight', {spy: true});
 
@@ -41,6 +46,8 @@ describe('atomic-insight-result-action', () => {
       tooltip?: string;
       tooltipOnClick?: string;
       action?: Actions | string;
+      iconChild?: TemplateResult;
+      engine?: typeof mockedEngine;
     } = {}
   ) => {
     const {icon = '', tooltip = 'Test Tooltip', tooltipOnClick = '', action = ''} = options;
@@ -59,7 +66,8 @@ describe('atomic-insight-result-action', () => {
         tooltip=${tooltip}
         tooltip-on-click=${tooltipOnClick}
         action=${action}
-      ></atomic-insight-result-action>
+        >${options.iconChild}</atomic-insight-result-action
+      >
     `;
 
     const {element} = await renderInAtomicInsightResult<AtomicInsightResultAction>({
@@ -67,7 +75,7 @@ describe('atomic-insight-result-action', () => {
       selector: 'atomic-insight-result-action',
       result: mockFoldedResult,
       bindings: (bindings) => {
-        bindings.engine = mockedEngine;
+        bindings.engine = options.engine ?? mockedEngine;
         return bindings;
       },
     });
@@ -116,6 +124,66 @@ describe('atomic-insight-result-action', () => {
     const iconElement = element.querySelector('atomic-icon');
 
     expect((iconElement as AtomicIcon | null | undefined)?.internalIcon).toBe(customIcon);
+  });
+
+  describe('with an <svg slot="icon"> child', () => {
+    const iconChild = html`<svg slot="icon" data-testid="custom"></svg>`;
+
+    it('should draw a clone of the svg in the icon', async () => {
+      const {element, parts} = await renderComponent({iconChild});
+      const source = element.querySelector(':scope > [data-testid="custom"]');
+      const svg = parts.icon!.querySelector(':scope > svg');
+
+      expect(svg).toHaveAttribute('data-testid', 'custom');
+      expect(svg).not.toBe(source);
+    });
+
+    it('should hide the svg itself', async () => {
+      const {element} = await renderComponent({iconChild});
+
+      expect(element.querySelector(':scope > [data-testid="custom"]')).not.toBeVisible();
+    });
+
+    it('should hide a focusable, labelled and inline-sized svg from view, focus and assistive technologies', async () => {
+      const {element} = await renderComponent({iconChild: gradientIconChild});
+
+      expectHiddenIconSource(element.querySelector(':scope > [data-testid="custom"]')!);
+    });
+
+    it('should paint the gradients the svg defines in its copy', async () => {
+      const {parts} = await renderComponent({iconChild: gradientIconChild});
+
+      expect(await paintedCenterColor(parts.icon!)).toEqual({red: 255, green: 0, blue: 0});
+    });
+
+    it('should keep an svg appended after the first render when the rendered content changes', async () => {
+      const {element} = await renderComponent();
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('slot', 'icon');
+      element.append(svg);
+      await element.updateComplete;
+
+      element.error = new Error('error');
+      await element.updateComplete;
+
+      expect(svg.parentNode).toBe(element);
+    });
+  });
+
+  it('should log a deprecation warning once when icon is a stringified SVG', async () => {
+    const engine = buildFakeInsightEngine();
+    await renderComponent({icon: '<svg>custom</svg>', engine});
+
+    expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('<svg slot="icon">')
+    );
+  });
+
+  it('should not log a deprecation warning for the icon of the action', async () => {
+    const engine = buildFakeInsightEngine();
+    await renderComponent({action: Actions.CopyToClipboard, engine});
+
+    expect(engine.logger.warn).not.toHaveBeenCalled();
   });
 
   describe('when clicking the action button', () => {

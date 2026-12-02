@@ -1,5 +1,5 @@
 import {buildNotifyTrigger, type NotifyTriggerState} from '@coveo/headless';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {describe, expect, it, vi} from 'vitest';
 import {renderInAtomicSearchInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-search-interface-fixture';
 import {buildFakeSearchEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/search/engine';
@@ -16,8 +16,12 @@ describe('atomic-notifications', () => {
   const renderNotifications = async ({
     props = {},
     notifyTriggerState = {},
+    children,
+    engine = mockedEngine,
   }: {
     props?: Partial<AtomicNotifications>;
+    children?: TemplateResult;
+    engine?: typeof mockedEngine;
     notifyTriggerState?: Partial<NotifyTriggerState>;
   } = {}) => {
     mockedNotifyTrigger = buildFakeNotifyTrigger({state: notifyTriggerState});
@@ -28,10 +32,11 @@ describe('atomic-notifications', () => {
       template: html`<atomic-notifications
         .headingLevel=${props.headingLevel ?? 0}
         .icon=${props.icon}
-      ></atomic-notifications>`,
+        >${children}</atomic-notifications
+      >`,
       selector: 'atomic-notifications',
       bindings: (bindings) => {
-        bindings.engine = mockedEngine;
+        bindings.engine = engine;
         return bindings;
       },
     });
@@ -151,6 +156,47 @@ describe('atomic-notifications', () => {
 
       const iconElement = element.shadowRoot?.querySelector('atomic-icon');
       expect(iconElement).toHaveProperty('internalIcon', customIcon);
+    });
+
+    it('should draw a clone of an <svg slot="icon"> child in every notification icon', async () => {
+      const {element, parts} = await renderNotifications({
+        notifyTriggerState: {notifications},
+        children: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector('[data-testid="custom"]');
+      const svgs = Array.from(parts(element).icon!).map((icon) =>
+        icon.querySelector(':scope > svg')
+      );
+
+      expect(svgs).toHaveLength(notifications.length);
+      for (const svg of svgs) {
+        expect(svg).toHaveAttribute('data-testid', 'custom');
+        expect(svg).not.toBe(source);
+      }
+    });
+
+    it('should log a deprecation warning once when icon is a stringified SVG', async () => {
+      const engine = buildFakeSearchEngine();
+      await renderNotifications({
+        props: {icon: '<svg>custom</svg>'},
+        notifyTriggerState: {notifications},
+        engine,
+      });
+
+      expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+    });
+
+    it('should not log a deprecation warning when icon is a URL', async () => {
+      const engine = buildFakeSearchEngine();
+      await renderNotifications({
+        props: {icon: 'https://example.com/icon.svg'},
+        notifyTriggerState: {notifications},
+        engine,
+      });
+
+      expect(engine.logger.warn).not.toHaveBeenCalled();
     });
   });
 
