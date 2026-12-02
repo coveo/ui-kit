@@ -90,7 +90,7 @@ To load the icon from a URL or from the Atomic package instead, use the `icon` p
 <atomic-rating-facet field="rating" label="Rating" icon="assets://heart.svg"></atomic-rating-facet>
 ```
 
-Passing a stringified SVG to the `icon` property is deprecated.
+The `icon` property accepts only a URL or an `assets://` value. Any other value, such as a stringified SVG, is ignored: use an `<svg slot="icon">` child element instead.
 
 ## Related Components
 

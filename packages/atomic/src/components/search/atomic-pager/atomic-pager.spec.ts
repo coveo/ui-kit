@@ -123,8 +123,8 @@ describe('atomic-pager', () => {
   it('should render with default properties', async () => {
     const element = await renderPager();
     expect(element.numberOfPages).toBe(5);
-    expect(element.previousButtonIcon).toBeDefined();
-    expect(element.nextButtonIcon).toBeDefined();
+    expect(element.previousButtonIcon).toBeUndefined();
+    expect(element.nextButtonIcon).toBeUndefined();
   });
 
   it('should call buildPager with engine and numberOfPages option to set the pager', async () => {
@@ -493,7 +493,7 @@ describe('atomic-pager', () => {
   });
 
   it('should be able to render a custom icon for the previous button', async () => {
-    const icon = '<svg>random-previous-icon</svg>';
+    const icon = 'https://example.com/previous.svg';
     const element = await renderPager({
       props: {previousButtonIcon: icon},
     });
@@ -503,7 +503,7 @@ describe('atomic-pager', () => {
   });
 
   it('should be able to render a custom icon for the next button', async () => {
-    const icon = '<svg>random-next-icon</svg>';
+    const icon = 'https://example.com/next.svg';
     const element = await renderPager({
       props: {nextButtonIcon: icon},
     });
@@ -539,8 +539,8 @@ describe('atomic-pager', () => {
     });
 
     it('should reflect custom icons set as properties to the host attributes', async () => {
-      const previousIcon = '<svg>custom-previous-icon</svg>';
-      const nextIcon = '<svg>custom-next-icon</svg>';
+      const previousIcon = 'https://example.com/previous.svg';
+      const nextIcon = 'https://example.com/next.svg';
       const element = await renderPager();
 
       element.previousButtonIcon = previousIcon;
@@ -568,21 +568,29 @@ describe('atomic-pager', () => {
       ]);
     });
 
-    it(`should log a deprecation warning once when ${property} is a stringified SVG`, async () => {
-      const logger = {warn: vi.fn()};
-      await renderPager({props: {[property]: '<svg>custom</svg>'}, logger});
+    it(`should log an error once and draw the built-in icon when ${property} is a stringified SVG`, async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      const element = await renderPager({props: {[property]: '<svg>custom</svg>'}, logger});
 
-      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
         expect.stringContaining(`<svg slot="${slot}">`)
+      );
+      expect(element.shadowRoot!.querySelector(`[part="${slot}"]`)).toHaveProperty(
+        'internalIcon',
+        expect.stringContaining('<svg')
+      );
+      expect(element.shadowRoot!.querySelector(`[part="${slot}"]`)).not.toHaveProperty(
+        'internalIcon',
+        '<svg>custom</svg>'
       );
     });
 
-    it(`should not log a deprecation warning when ${property} is a URL or the default`, async () => {
-      const logger = {warn: vi.fn()};
+    it(`should not log an error when ${property} is a URL or the default`, async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
       await renderPager({props: {[property]: 'https://example.com/icon.svg'}, logger});
       await renderPager({logger});
 
-      expect(logger.warn).not.toHaveBeenCalled();
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 

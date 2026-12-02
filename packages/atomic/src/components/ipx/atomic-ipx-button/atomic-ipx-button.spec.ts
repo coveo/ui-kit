@@ -97,15 +97,27 @@ describe('atomic-ipx-button', () => {
   describe('when rendering with custom icons', () => {
     const customSvg =
       '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8"></circle></svg>';
+    const customUrl = 'https://example.com/icon.svg?size=16&color=red';
 
-    it('should accept a custom close icon', async () => {
-      const {element} = await renderButton({closeIcon: customSvg});
-      expect(element.closeIcon).toBe(customSvg);
-    });
+    it.each([
+      {property: 'closeIcon', part: 'closeIcon'},
+      {property: 'openIcon', part: 'openIcon'},
+    ] as const)(
+      'should pass a URL in $property to the icon unchanged',
+      async ({property, part}) => {
+        const {parts} = await renderButton({[property]: customUrl});
 
-    it('should accept a custom open icon', async () => {
-      const {element} = await renderButton({openIcon: customSvg});
-      expect(element.openIcon).toBe(customSvg);
+        expect(parts[part]).toHaveProperty('internalIcon', customUrl);
+      }
+    );
+
+    it('should not set the icon attributes on the host when they are not set', async () => {
+      const {element, parts} = await renderButton();
+
+      expect(element).not.toHaveAttribute('closeicon');
+      expect(element).not.toHaveAttribute('openicon');
+      expect(parts.closeIcon).toHaveProperty('internalIcon', expect.stringContaining('<svg'));
+      expect(parts.openIcon).toHaveProperty('internalIcon', expect.stringContaining('<svg'));
     });
 
     it.each([
@@ -129,9 +141,9 @@ describe('atomic-ipx-button', () => {
       {property: 'closeIcon', slot: 'close-icon'},
       {property: 'openIcon', slot: 'open-icon'},
     ] as const)(
-      'should log a deprecation warning once when $property is a stringified SVG',
+      'should log an error once and draw the built-in icon when $property is a stringified SVG',
       async ({property, slot}) => {
-        const logger = {warn: vi.fn()};
+        const logger = {warn: vi.fn(), error: vi.fn()};
         const {element} = await renderButton();
         element.bindings = {engine: {logger}} as unknown as AtomicIpxButton['bindings'];
         element[property] = customSvg;
@@ -139,19 +151,24 @@ describe('atomic-ipx-button', () => {
         element.requestUpdate();
         await element.updateComplete;
 
-        expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+        expect(logger.error).toHaveBeenCalledExactlyOnceWith(
           expect.stringContaining(`<svg slot="${slot}">`)
         );
+        const icon = element.shadowRoot!.querySelector(
+          property === 'closeIcon' ? '[part="ipx-close-icon"]' : '[part="ipx-open-icon"]'
+        );
+        expect(icon).toHaveProperty('internalIcon', expect.stringContaining('<svg'));
+        expect(icon).not.toHaveProperty('internalIcon', customSvg);
       }
     );
 
-    it('should not log a deprecation warning for the default icons', async () => {
-      const logger = {warn: vi.fn()};
+    it('should not log an error for the default icons', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
       const element = await fixture<AtomicIpxButton>(html`<atomic-ipx-button></atomic-ipx-button>`);
       element.bindings = {engine: {logger}} as unknown as AtomicIpxButton['bindings'];
       await element.updateComplete;
 
-      expect(logger.warn).not.toHaveBeenCalled();
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 

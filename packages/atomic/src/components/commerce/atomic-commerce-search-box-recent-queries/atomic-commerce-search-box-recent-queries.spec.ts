@@ -466,20 +466,20 @@ describe('atomic-commerce-search-box-recent-queries', () => {
       }
     );
 
-    it('should log a deprecation warning once when icon is a stringified SVG', async () => {
-      const engine = {dispatch: vi.fn(), logger: {warn: vi.fn()}};
+    it('should log an error once when icon is a stringified SVG', async () => {
+      const engine = {dispatch: vi.fn(), logger: {warn: vi.fn(), error: vi.fn()}};
       await renderWithIcon({icon: '<svg>custom</svg>', engine});
 
-      expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+      expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
         expect.stringContaining('<svg slot="icon">')
       );
     });
 
-    it('should not log a deprecation warning when icon is an assets:// value', async () => {
-      const engine = {dispatch: vi.fn(), logger: {warn: vi.fn()}};
+    it('should not log an error when icon is an assets:// value', async () => {
+      const engine = {dispatch: vi.fn(), logger: {warn: vi.fn(), error: vi.fn()}};
       await renderWithIcon({icon: 'assets://search', engine});
 
-      expect(engine.logger.warn).not.toHaveBeenCalled();
+      expect(engine.logger.error).not.toHaveBeenCalled();
     });
   });
 });

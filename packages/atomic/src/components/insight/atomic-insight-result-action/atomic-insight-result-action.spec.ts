@@ -116,7 +116,7 @@ describe('atomic-insight-result-action', () => {
   });
 
   it('should use custom icon when provided', async () => {
-    const customIcon = '<svg>custom</svg>';
+    const customIcon = 'https://example.com/custom.svg';
     const {element} = await renderComponent({
       icon: customIcon,
       action: Actions.CopyToClipboard,
@@ -170,20 +170,20 @@ describe('atomic-insight-result-action', () => {
     });
   });
 
-  it('should log a deprecation warning once when icon is a stringified SVG', async () => {
+  it('should log an error once when icon is a stringified SVG', async () => {
     const engine = buildFakeInsightEngine();
     await renderComponent({icon: '<svg>custom</svg>', engine});
 
-    expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+    expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining('<svg slot="icon">')
     );
   });
 
-  it('should not log a deprecation warning for the icon of the action', async () => {
+  it('should not log an error for the icon of the action', async () => {
     const engine = buildFakeInsightEngine();
     await renderComponent({action: Actions.CopyToClipboard, engine});
 
-    expect(engine.logger.warn).not.toHaveBeenCalled();
+    expect(engine.logger.error).not.toHaveBeenCalled();
   });
 
   describe('when clicking the action button', () => {

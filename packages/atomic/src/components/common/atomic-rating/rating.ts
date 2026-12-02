@@ -10,7 +10,7 @@ interface RatingProps {
   i18n: i18n;
   numberOfTotalIcons: number;
   numberOfActiveIcons: number;
-  icon: string;
+  icon?: string;
   /**
    * A sanitized `<svg>` to clone into each icon, which replaces `icon`.
    */

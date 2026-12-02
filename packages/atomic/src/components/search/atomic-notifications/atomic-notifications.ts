@@ -57,8 +57,8 @@ export class AtomicNotifications
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
    * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
    *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="icon">` child element instead.
    * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    */
   @property({type: String, reflect: true}) icon?: string;
@@ -66,6 +66,7 @@ export class AtomicNotifications
   private iconSlot = new IconSlotController(this, {
     attribute: 'icon',
     slot: 'icon',
+    builtInIcon: InfoIcon,
     getValue: () => this.icon,
     getLogger: () => this.bindings?.engine?.logger,
   });
@@ -116,7 +117,7 @@ export class AtomicNotifications
         class="bg-background border-neutral-dark flex items-center rounded-md border p-6 shadow-lg"
       >
         <atomic-icon
-          .internalIcon=${this.icon ?? InfoIcon}
+          .internalIcon=${this.iconSlot.icon}
           part="icon"
           class="text-neutral-dark mr-6 h-7 w-7"
           >${cloneIcon(this.iconSlot.svg)}</atomic-icon

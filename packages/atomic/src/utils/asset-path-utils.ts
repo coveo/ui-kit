@@ -28,6 +28,14 @@ export function parseAssetURL(url: string, assetPath = './assets') {
   return null;
 }
 
+/**
+ * Whether a value is a URL that an icon property accepts: an `assets://` value, or a URL that starts with `http://`,
+ * `https://`, `./`, `../`, `/` or `data:`.
+ */
+export function isIconURL(value: string) {
+  return /^data:/i.test(value) || parseAssetURL(value) !== null;
+}
+
 export function decodeSvgDataURL(url: string): string | null {
   const [, parameters, payload] =
     url.match(/^data:image\/svg\+xml((?:;[^,]*)?),([^#]*)(?:#.*)?$/is) || [];

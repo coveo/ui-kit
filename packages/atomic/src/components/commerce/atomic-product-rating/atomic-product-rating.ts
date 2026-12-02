@@ -82,9 +82,10 @@ export class AtomicProductRating
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
    * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
    *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="icon">` child element instead.
    * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
+   * When neither is set, the component displays its built-in star icon.
    *
    * When using a custom icon, at least part of your icon should have the color set to `fill="currentColor"`.
    * This part of the SVG will take on the colors set in the following [variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties):
@@ -92,12 +93,12 @@ export class AtomicProductRating
    * - `--atomic-rating-icon-active-color`
    * - `--atomic-rating-icon-inactive-color`
    */
-  @property({reflect: true, useDefault: true}) public icon = Star;
+  @property({reflect: true, type: String}) public icon?: string;
 
   private iconSlot = new IconSlotController(this, {
     attribute: 'icon',
     slot: 'icon',
-    defaultValue: Star,
+    builtInIcon: Star,
     getValue: () => this.icon,
     getLogger: () => this.bindings?.engine?.logger,
   });
@@ -164,7 +165,7 @@ export class AtomicProductRating
             ${renderRating({
               props: {
                 i18n: this.bindings.i18n,
-                icon: this.icon,
+                icon: this.iconSlot.icon,
                 iconSvg: this.iconSlot.svg,
                 numberOfTotalIcons: this.maxValueInIndex,
                 numberOfActiveIcons: this.numberOfStars!,

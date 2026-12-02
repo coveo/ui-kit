@@ -317,7 +317,7 @@ describe('atomic-commerce-pager', () => {
   });
 
   it('should be able to render a custom icon for the previous button', async () => {
-    const icon = '<svg>random-previous-icon</svg>';
+    const icon = 'https://example.com/previous.svg';
     const element = await renderPager({
       previousButtonIcon: icon,
     });
@@ -327,7 +327,7 @@ describe('atomic-commerce-pager', () => {
   });
 
   it('should be able to render a custom icon for the next button', async () => {
-    const icon = '<svg>random-next-icon</svg>';
+    const icon = 'https://example.com/next.svg';
     const element = await renderPager({
       nextButtonIcon: icon,
     });
@@ -352,21 +352,29 @@ describe('atomic-commerce-pager', () => {
       ]);
     });
 
-    it(`should log a deprecation warning once when ${property} is a stringified SVG`, async () => {
-      const logger = {warn: vi.fn()};
-      await renderPager({[property]: '<svg>custom</svg>', logger});
+    it(`should log an error once and draw the built-in icon when ${property} is a stringified SVG`, async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      const element = await renderPager({[property]: '<svg>custom</svg>', logger});
 
-      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
         expect.stringContaining(`<svg slot="${slot}">`)
+      );
+      expect(element.shadowRoot!.querySelector(`[part="${slot}"]`)).toHaveProperty(
+        'internalIcon',
+        expect.stringContaining('<svg')
+      );
+      expect(element.shadowRoot!.querySelector(`[part="${slot}"]`)).not.toHaveProperty(
+        'internalIcon',
+        '<svg>custom</svg>'
       );
     });
 
-    it(`should not log a deprecation warning when ${property} is a URL or the default`, async () => {
-      const logger = {warn: vi.fn()};
+    it(`should not log an error when ${property} is a URL or the default`, async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
       await renderPager({[property]: 'https://example.com/icon.svg', logger});
       await renderPager({logger});
 
-      expect(logger.warn).not.toHaveBeenCalled();
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 

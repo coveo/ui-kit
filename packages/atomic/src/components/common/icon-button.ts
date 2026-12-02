@@ -9,7 +9,7 @@ import {type ButtonProps, renderButton} from './button';
 export interface IconButtonProps extends ButtonProps {
   badge?: TemplateResult | typeof nothing;
   buttonRef?: RefOrCallback;
-  icon: string;
+  icon?: string;
   /**
    * A sanitized `<svg>` to clone into the icon, which replaces `icon`.
    */

@@ -83,11 +83,12 @@ You can also set the `icon` property:
 </atomic-rating-range-facet>
 ```
 
-The `icon` property accepts:
+The `icon` property accepts only:
 - URLs starting with `http://`, `https://`, `./`, `../`, or `/` to load external icons
 - `data:image/svg+xml` URLs to use an icon encoded in the URL, decoded locally rather than fetched
 - `assets://` prefix to use icons from the Atomic package
-- Inline SVG strings, which are deprecated: use an `<svg slot="icon">` child element instead
+
+Any other value, such as a stringified SVG, is ignored: use an `<svg slot="icon">` child element instead.
 
 Make sure your custom icon includes `fill="currentColor"` to allow color customization via CSS variables:
 - `--atomic-rating-icon-active-color`: Color for filled/active icons

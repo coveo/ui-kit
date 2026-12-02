@@ -6,57 +6,74 @@ import {
   type RenderOptions,
 } from 'lit';
 import {Directive, directive} from 'lit/directive.js';
-import {warnDeprecatedOnce} from './deprecation-utils';
+import {isIconURL} from './asset-path-utils';
 
 interface IconSlotLogger {
-  warn(message: string): void;
+  error(message: string): void;
 }
 
-/**
- * Whether an icon value is markup, such as a stringified SVG, that `atomic-icon` displays inline. A URL, an `assets://`
- * value or a `data:` URL is not, and neither is a value such as `star`, which is not an icon in any form.
- */
-export function isInlineSvgIcon(value: unknown): value is string {
-  return typeof value === 'string' && value.trimStart().startsWith('<');
-}
-
-export interface InlineSvgIconWarningOptions {
+export interface IconValueOptions {
   /**
    * The attribute of the icon property.
    */
   attribute: string;
   /**
-   * The slot that replaces the inline SVG form of the property.
+   * What to pass instead of a value that is not a URL, as a phrase, for example "a `<svg slot=\"icon\">` child element".
    */
-  slot: string;
-  /**
-   * The built-in value of the property, which never logs a warning.
-   */
-  defaultValue?: string;
+  replacement: string;
 }
 
+const loggedInvalidIconsByLogger = new WeakMap<IconSlotLogger, Set<string>>();
+
 /**
- * Logs a deprecation warning, once per engine, when an icon property receives a stringified SVG other than its
- * built-in default.
+ * Whether an icon property value can be used: an `assets://` value, or a URL that starts with `http://`, `https://`,
+ * `./`, `../`, `/` or `data:`. An unset or empty value is valid, and means that no icon is set.
+ *
+ * When the value is not valid, logs an error once per engine for that property of that component.
  */
-export function warnOnInlineSvgIcon(
+export function validateIconValue(
   logger: IconSlotLogger | undefined,
   host: Element,
   value: unknown,
-  {attribute, slot, defaultValue}: InlineSvgIconWarningOptions
-) {
-  if (!logger || value === defaultValue || !isInlineSvgIcon(value)) {
-    return;
+  {attribute, replacement}: IconValueOptions
+): value is string | undefined | null {
+  if (value === undefined || value === null || value === '') {
+    return true;
   }
-
-  warnDeprecatedOnce(
-    logger,
-    `A stringified SVG in the \`${attribute}\` property of \`${host.tagName.toLowerCase()}\``,
-    `Pass the SVG as a child element instead, for example \`<svg slot="${slot}">...</svg>\`, or as a \`data:image/svg+xml\` URL.`
-  );
+  if (typeof value === 'string' && isIconURL(value)) {
+    return true;
+  }
+  if (logger) {
+    const api = `${host.tagName.toLowerCase()}[${attribute}]`;
+    let loggedApis = loggedInvalidIconsByLogger.get(logger);
+    if (!loggedApis) {
+      loggedApis = new Set();
+      loggedInvalidIconsByLogger.set(logger, loggedApis);
+    }
+    if (!loggedApis.has(api)) {
+      loggedApis.add(api);
+      logger.error(
+        `The \`${attribute}\` property of \`${host.tagName.toLowerCase()}\` accepts only a URL that starts with \`http://\`, \`https://\`, \`./\`, \`../\`, \`/\` or \`data:\`, or an \`assets://\` value. Its value was ignored. To display an inline SVG, pass it as ${replacement} instead.`
+      );
+    }
+  }
+  return false;
 }
 
-export interface IconSlotControllerOptions extends InlineSvgIconWarningOptions {
+export interface IconSlotControllerOptions {
+  /**
+   * The attribute of the icon property.
+   */
+  attribute: string;
+  /**
+   * The slot whose `<svg>` child replaces the icon property.
+   */
+  slot: string;
+  /**
+   * The icon drawn when the icon property is not set or holds a value that is not a URL. It is never written to the
+   * icon property.
+   */
+  builtInIcon?: string;
   /**
    * Returns the current value of the icon property.
    */
@@ -87,8 +104,9 @@ const sanitizeSvg = (source: SVGSVGElement) => {
 };
 
 /**
- * Tracks the `<svg slot="...">` child of a component with an icon property, and logs a deprecation warning when the
- * property receives a stringified SVG.
+ * Tracks the `<svg slot="...">` child of a component with an icon property, and resolves the icon to draw from the
+ * property: its value when it is a URL or an `assets://` value, the built-in icon otherwise. Logs an error when the
+ * property holds any other value, such as a stringified SVG.
  *
  * A component that draws the icon once renders a `<slot>` inside its `atomic-icon`. A component that draws it many
  * times, or that has no shadow root, uses the child as a source instead: `svg` is a sanitized copy of it, which
@@ -126,14 +144,31 @@ export class IconSlotController implements ReactiveController {
   }
 
   hostUpdate() {
-    this.warn();
+    this.validate();
   }
 
   /**
-   * Logs the deprecation warning if the icon property holds a customer-set stringified SVG.
+   * Logs an error, once per engine, if the icon property holds a value that is not a URL or an `assets://` value.
+   *
+   * @returns Whether the value of the icon property can be used.
    */
-  public warn() {
-    warnOnInlineSvgIcon(this.options.getLogger(), this.host, this.options.getValue(), this.options);
+  public validate() {
+    return validateIconValue(this.options.getLogger(), this.host, this.options.getValue(), {
+      attribute: this.options.attribute,
+      replacement: `a \`<svg slot="${this.options.slot}">\` child element`,
+    });
+  }
+
+  /**
+   * The icon to pass to `atomic-icon`: the value of the icon property when it is set to a URL or an `assets://` value,
+   * the built-in icon otherwise.
+   */
+  public get icon(): string | undefined {
+    const value = this.options.getValue();
+    if (typeof value === 'string' && value !== '' && isIconURL(value)) {
+      return value;
+    }
+    return this.options.builtInIcon;
   }
 
   /**

@@ -92,8 +92,8 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
    * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
    *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="icon">` child element instead.
    * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    */
   @property({type: String, reflect: true}) public icon?: string;
@@ -107,7 +107,10 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
 
   private renderIcon() {
     return html`
-      <atomic-icon part="result-badge-icon" .internalIcon=${this.icon} class="h-3 w-3 fill-current"
+      <atomic-icon
+        part="result-badge-icon"
+        .internalIcon=${this.iconSlot.icon}
+        class="h-3 w-3 fill-current"
         ><slot name="icon"></slot
       ></atomic-icon>
     `;
@@ -133,7 +136,8 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
         part="result-badge-element"
         class="bg-neutral-light text-neutral-dark inline-flex h-full place-items-center space-x-1.5 rounded-full px-3"
       >
-        ${when(this.icon || this.iconSlot.source, () => this.renderIcon())} ${this.renderText()}
+        ${when(this.iconSlot.icon || this.iconSlot.source, () => this.renderIcon())}
+        ${this.renderText()}
       </div>
     `;
   }

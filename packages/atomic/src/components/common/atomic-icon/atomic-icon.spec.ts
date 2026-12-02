@@ -38,6 +38,8 @@ vi.mock('@/src/mixins/bindings-mixin', () => ({
   }),
 }));
 
+const toDataURL = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+
 describe('atomic-icon', () => {
   let parseAssetURLMock: MockInstance;
   let sanitizeMock: MockInstance;
@@ -87,7 +89,9 @@ describe('atomic-icon', () => {
 
   it('should sanitizes the SVG content', async () => {
     await setupElement(
-      "<svg data-testid='mocked-icon'><script data-testid=\"script\" role>alert('xss')</script><circle cx='50' cy='50' r='40' /></svg>"
+      toDataURL(
+        "<svg data-testid='mocked-icon'><script data-testid=\"script\" role>alert('xss')</script><circle cx='50' cy='50' r='40' /></svg>"
+      )
     );
 
     await expect.element(locators.svg).toBeInTheDocument();
@@ -120,14 +124,14 @@ describe('atomic-icon', () => {
     await expect.element(page.getByText('atomic-icon component error')).toBeInTheDocument();
   });
 
-  it('calls fetchIcon with the correct arguments', async () => {
+  it('does not fetch a data URL', async () => {
     parseAssetURLMock.mockReturnValue(null);
-    await setupElement("<svg><circle cx='50' cy='50' r='40' /></svg>");
+    await setupElement(toDataURL("<svg><circle cx='50' cy='50' r='40' /></svg>"));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('calls DOMPurify.sanitize with the correct arguments', async () => {
-    await setupElement("<svg><circle cx='50' cy='50' r='40' /></svg>");
+    await setupElement(toDataURL("<svg><circle cx='50' cy='50' r='40' /></svg>"));
     expect(sanitizeMock).toHaveBeenCalledWith("<svg><circle cx='50' cy='50' r='40' /></svg>", {
       USE_PROFILES: {svg: true, svgFilters: true},
     });
@@ -143,6 +147,55 @@ describe('atomic-icon', () => {
       expect(element.error).toBeUndefined();
       expect(element.querySelector('svg')).toBeNull();
       expect(element.querySelector('atomic-component-error')).toBeNull();
+    });
+  });
+
+  describe('when icon is not a URL nor an assets:// value', () => {
+    const inlineSvg = '<svg data-testid="inline-icon"><circle r="1"></circle></svg>';
+    const getLogger = (element: AtomicIcon) =>
+      (element.bindings.engine as unknown as {logger: {error: MockInstance}}).logger;
+
+    it('renders nothing', async () => {
+      const element = await setupElement(inlineSvg);
+
+      expect(element.querySelector('svg')).toBeNull();
+      expect(sanitizeMock).not.toHaveBeenCalled();
+    });
+
+    it('logs one error that names the child svg', async () => {
+      const element = await setupElement(inlineSvg);
+      element.icon = 'star';
+      await element.updateComplete;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(getLogger(element).error).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('a child `<svg>` element')
+      );
+    });
+
+    it('does not display the internal icon instead', async () => {
+      const element = await fixture<AtomicIcon>(
+        html`<atomic-icon
+          icon=${inlineSvg}
+          .internalIcon=${'<svg data-testid="internal-icon"></svg>'}
+        ></atomic-icon>`
+      );
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(element.querySelector('svg')).toBeNull();
+    });
+
+    it.each([
+      'https://example.com/icon.svg',
+      './icon.svg',
+      '/icon.svg',
+      'assets://user',
+      toDataURL('<svg></svg>'),
+    ])('does not log an error for %s', async (icon) => {
+      fetchMock.mockResolvedValue(successfulResponse);
+      const element = await setupElement(icon);
+
+      expect(getLogger(element).error).not.toHaveBeenCalled();
     });
   });
 
@@ -205,7 +258,7 @@ describe('atomic-icon', () => {
       parseAssetURLMock.mockReturnValue(null);
       await setupElementWithInternalIcon(
         '<svg data-testid="internal-icon"></svg>',
-        '<svg data-testid="public-icon"></svg>'
+        toDataURL('<svg data-testid="public-icon"></svg>')
       );
 
       await expect.element(page.getByTestId('public-icon')).toBeInTheDocument();
@@ -318,8 +371,9 @@ describe('atomic-icon', () => {
   });
 
   describe('when it has a child svg', () => {
-    const ATTR_SVG =
-      '<svg data-testid="attr" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+    const ATTR_SVG = toDataURL(
+      '<svg data-testid="attr" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
+    );
     const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
     const renderedSvgs = (el: Element) =>
@@ -501,7 +555,7 @@ describe('atomic-icon', () => {
       await settle(clone);
       expect(renderedSvgs(clone)).toEqual(['attr']);
 
-      clone.icon = '<svg data-testid="attr2"><rect/></svg>';
+      clone.icon = toDataURL('<svg data-testid="attr2"><rect/></svg>');
       await settle(clone);
       expect(renderedSvgs(clone)).toEqual(['attr2']);
     });

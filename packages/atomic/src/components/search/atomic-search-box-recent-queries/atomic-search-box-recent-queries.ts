@@ -44,15 +44,17 @@ export class AtomicSearchBoxRecentQueries
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
    * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="icon">` child element instead.
    *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="icon">` child element instead.
    * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
+   * When neither is set, the component displays its built-in icon.
    */
   @property() public icon?: string;
 
   private iconSlot = new IconSlotController(this, {
     attribute: 'icon',
     slot: 'icon',
+    builtInIcon: Clock,
     getValue: () => this.icon,
     getLogger: () => this.bindings?.engine?.logger,
     onChange: () =>
@@ -90,7 +92,7 @@ export class AtomicSearchBoxRecentQueries
   }
 
   public initialize(): SearchBoxSuggestions {
-    this.iconSlot.warn();
+    this.iconSlot.validate();
     this.storage = new SafeStorage();
     this.recentQueriesList = buildRecentQueriesList(this.bindings.engine, {
       initialState: {queries: this.retrieveLocalStorage()},
@@ -173,7 +175,7 @@ export class AtomicSearchBoxRecentQueries
       ...partialItem,
       content: this.suggestionIcons.track(
         renderRecentQuery({
-          icon: this.icon || Clock,
+          icon: this.iconSlot.icon,
           iconSvg: this.iconSlot.svg,
           query,
           value,

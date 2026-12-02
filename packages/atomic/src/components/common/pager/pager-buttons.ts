@@ -9,7 +9,7 @@ import type {
 import {type ButtonProps, renderButton} from '../button';
 
 interface PagerNavigationButtonProps extends Omit<ButtonProps, 'style' | 'part' | 'class'> {
-  icon: string;
+  icon?: string;
   /**
    * The name of the host slot to render inside the icon, whose `<svg>` replaces `icon`.
    */

@@ -10,6 +10,7 @@ import {watch} from '@/src/decorators/watch';
 import {InitializeBindingsMixin} from '@/src/mixins/bindings-mixin';
 import {LightDomMixin} from '@/src/mixins/light-dom';
 import {decodeSvgDataURL, parseAssetURL} from '@/src/utils/asset-path-utils';
+import {validateIconValue} from '@/src/utils/icon-slot-utils';
 import type {AnyBindings} from '../interface/bindings';
 import {fetchIcon} from './fetch-icon';
 
@@ -18,7 +19,7 @@ const RENDER_END_MARKER = 'atomic-icon-custom-content';
 /**
  * The `atomic-icon` component displays an SVG icon with a 1:1 aspect ratio.
  *
- * This component can display an icon from those available in the Atomic package, from a specific location, or as an inline SVG element.
+ * This component can display an icon from those available in the Atomic package, from a specific location, or from a child `<svg>` element.
  *
  * @slot default - A direct child `<svg>` element to display. It replaces the `icon` value.
  */
@@ -52,17 +53,17 @@ export class AtomicIcon
   /**
    * The SVG icon to display.
    *
-   * When the component has a child `<svg>` element, that element is displayed instead of this value.
-   *
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
    * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly.
+   *
+   * Any other value is ignored and logs an error. To display an inline SVG, pass it as a child `<svg>` element instead.
+   * When the component has a child `<svg>` element, that element is displayed instead of this value.
    */
   @property({type: String, reflect: true}) icon!: string;
 
   /**
-   * The SVG icon to display when `icon` is not set, in the same formats as `icon`.
+   * The SVG icon to display when `icon` is not set, in the same formats as `icon` or as SVG markup.
    * Atomic templates use it for their own icons so that the value is not reflected to an attribute.
    * A child `<svg>` element is displayed instead of this value, as it is for `icon`.
    *
@@ -186,6 +187,15 @@ export class AtomicIcon
   private async getIcon() {
     const icon = this.icon ?? this.internalIcon;
     if (!this.bindings || !icon) {
+      return null;
+    }
+    if (
+      this.icon &&
+      !validateIconValue(this.bindings.engine?.logger, this, this.icon, {
+        attribute: 'icon',
+        replacement: 'a child `<svg>` element',
+      })
+    ) {
       return null;
     }
     const url = parseAssetURL(icon, this.bindings.store.state.iconAssetsPath);

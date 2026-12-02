@@ -26,7 +26,7 @@ export const getPartialSearchBoxSuggestionElement = (
 };
 
 export interface RenderQuerySuggestionOptions {
-  icon: string;
+  icon?: string;
   /**
    * A sanitized `<svg>` to clone into the icon, which replaces `icon`.
    */

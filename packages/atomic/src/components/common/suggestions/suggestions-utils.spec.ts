@@ -105,7 +105,7 @@ describe('suggestions-utils', () => {
       const content = document.createElement('div');
       const atomicIcon = document.createElement('atomic-icon');
       if (icon) {
-        atomicIcon.setAttribute('icon', icon);
+        atomicIcon.internalIcon = icon;
       }
       if (svg) {
         atomicIcon.appendChild(svg.cloneNode(true));

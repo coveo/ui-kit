@@ -36,7 +36,7 @@ export const getPartialRecentQueryClearElement = (
 };
 
 export interface RecentQueriesContainerProps {
-  icon: string;
+  icon?: string;
   /**
    * A sanitized `<svg>` to clone into the icon, which replaces `icon`.
    */

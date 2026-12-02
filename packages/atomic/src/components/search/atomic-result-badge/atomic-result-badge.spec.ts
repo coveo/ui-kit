@@ -192,20 +192,20 @@ describe('atomic-result-badge', () => {
       expect(iconSlot.assignedElements()).toEqual([svg]);
     });
 
-    it('should log a deprecation warning once when icon is a stringified SVG', async () => {
-      const logger = {warn: vi.fn()};
+    it('should log an error once when icon is a stringified SVG', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
       await renderComponent({label: 'trending', icon: '<svg>custom</svg>', logger});
 
-      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
         expect.stringContaining('<svg slot="icon">')
       );
     });
 
-    it('should not log a deprecation warning when icon is an assets:// value', async () => {
-      const logger = {warn: vi.fn()};
+    it('should not log an error when icon is an assets:// value', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
       await renderComponent({label: 'trending', icon: 'assets://star', logger});
 
-      expect(logger.warn).not.toHaveBeenCalled();
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 

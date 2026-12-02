@@ -86,17 +86,17 @@ export class AtomicCommercePager
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
    * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="previous-button-icon">` child element instead.
    *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="previous-button-icon">` child element instead.
    * When the component has a `<svg slot="previous-button-icon">` child element, that element is displayed instead of this value.
+   * When neither is set, the component displays its built-in icon.
    */
   @property({
     reflect: true,
-    useDefault: true,
     attribute: 'previous-button-icon',
     type: String,
   })
-  previousButtonIcon: string = ArrowLeftIcon;
+  previousButtonIcon?: string;
 
   /**
    * The SVG icon to use to display the Next button.
@@ -104,42 +104,41 @@ export class AtomicCommercePager
    * - Use a value that starts with `http://`, `https://`, `./`, `../`, or `/`, to fetch and display an icon from a given location.
    * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly. This is deprecated: use a `<svg slot="next-button-icon">` child element instead.
    *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="next-button-icon">` child element instead.
    * When the component has a `<svg slot="next-button-icon">` child element, that element is displayed instead of this value.
+   * When neither is set, the component displays its built-in icon.
    */
   @property({
     reflect: true,
-    useDefault: true,
     attribute: 'next-button-icon',
     type: String,
   })
-  nextButtonIcon: string = ArrowRightIcon;
+  nextButtonIcon?: string;
 
   protected ariaMessage = new AriaLiveRegionController(this, 'atomic-pager');
   private pagerFit = new PagerFitController(this);
+
+  private previousButtonIconSlot = new IconSlotController(this, {
+    attribute: 'previous-button-icon',
+    slot: 'previous-button-icon',
+    builtInIcon: ArrowLeftIcon,
+    getValue: () => this.previousButtonIcon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
+  private nextButtonIconSlot = new IconSlotController(this, {
+    attribute: 'next-button-icon',
+    slot: 'next-button-icon',
+    builtInIcon: ArrowRightIcon,
+    getValue: () => this.nextButtonIcon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
 
   private previousButton!: FocusTargetController;
   private nextButton!: FocusTargetController;
 
   constructor() {
     super();
-
-    new IconSlotController(this, {
-      attribute: 'previous-button-icon',
-      slot: 'previous-button-icon',
-      defaultValue: ArrowLeftIcon,
-      getValue: () => this.previousButtonIcon,
-      getLogger: () => this.bindings?.engine?.logger,
-    });
-
-    new IconSlotController(this, {
-      attribute: 'next-button-icon',
-      slot: 'next-button-icon',
-      defaultValue: ArrowRightIcon,
-      getValue: () => this.nextButtonIcon,
-      getLogger: () => this.bindings?.engine?.logger,
-    });
 
     new ValidatePropsController(
       this,
@@ -183,7 +182,7 @@ export class AtomicCommercePager
           })(html`
             ${renderPagerPreviousButton({
               props: {
-                icon: this.previousButtonIcon,
+                icon: this.previousButtonIconSlot.icon,
                 iconSlot: 'previous-button-icon',
                 disabled: this.pagerState.page === 0,
                 i18n: this.bindings.i18n,
@@ -221,7 +220,7 @@ export class AtomicCommercePager
             `)}
             ${renderPagerNextButton({
               props: {
-                icon: this.nextButtonIcon,
+                icon: this.nextButtonIconSlot.icon,
                 iconSlot: 'next-button-icon',
                 disabled: this.pagerState.page + 1 >= this.pagerState.totalPages,
                 i18n: this.bindings.i18n,

@@ -373,7 +373,7 @@ describe('atomic-rating-facet', () => {
     });
 
     it('should use custom icon when provided', async () => {
-      const customIcon = '<svg>custom</svg>';
+      const customIcon = 'assets://heart';
       const {element} = await renderRatingFacet({
         props: {icon: customIcon},
       });
@@ -414,20 +414,44 @@ describe('atomic-rating-facet', () => {
       });
     });
 
-    it('should log a deprecation warning once when icon is a stringified SVG', async () => {
-      const logger = {warn: vi.fn()};
-      await renderRatingFacet({props: {icon: '<svg>custom</svg>'}, logger});
+    it('should keep a URL set on the icon property in the facet cloned for the refine modal', async () => {
+      const customIcon = 'https://example.com/star.svg';
+      const {element} = await renderRatingFacet();
+      element.icon = customIcon;
+      await element.updateComplete;
 
-      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-        expect.stringContaining('<svg slot="icon">')
-      );
+      const modalFacets = getClonedFacetElements([element], 5, element.parentElement!);
+      element.parentElement!.append(modalFacets);
+      const clone = modalFacets.querySelector<AtomicRatingFacet>('atomic-rating-facet')!;
+      await vi.waitUntil(() => clone.shadowRoot?.querySelector('[part~="value-rating-icon"]'));
+
+      expect(clone).toHaveAttribute('icon', customIcon);
+      expect(clone.icon).toBe(customIcon);
+      for (const icon of clone.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]')) {
+        expect(icon).toHaveProperty('internalIcon', customIcon);
+      }
     });
 
-    it('should not log a deprecation warning for the default icon', async () => {
-      const logger = {warn: vi.fn()};
+    it('should log an error once and draw the built-in icon when icon is a stringified SVG', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      const {element} = await renderRatingFacet({props: {icon: '<svg>custom</svg>'}, logger});
+
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+      const icons = element.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]');
+      expect(icons.length).toBeGreaterThan(0);
+      for (const icon of icons) {
+        expect(icon).toHaveProperty('internalIcon', expect.stringContaining('<svg'));
+        expect(icon).not.toHaveProperty('internalIcon', '<svg>custom</svg>');
+      }
+    });
+
+    it('should not log an error for the default icon', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
       await renderRatingFacet({logger});
 
-      expect(logger.warn).not.toHaveBeenCalled();
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 
@@ -500,7 +524,7 @@ describe('atomic-rating-facet', () => {
     });
 
     it('should reflect a custom icon set as a property to the host attribute', async () => {
-      const customIcon = '<svg>custom</svg>';
+      const customIcon = 'https://example.com/star.svg';
       const {element} = await renderRatingFacet();
 
       element.icon = customIcon;

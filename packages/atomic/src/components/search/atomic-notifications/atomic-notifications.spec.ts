@@ -148,7 +148,7 @@ describe('atomic-notifications', () => {
     });
 
     it('should use custom icon when provided', async () => {
-      const customIcon = 'custom-icon.svg';
+      const customIcon = './custom-icon.svg';
       const {element} = await renderNotifications({
         props: {icon: customIcon},
         notifyTriggerState: {notifications},
@@ -175,7 +175,7 @@ describe('atomic-notifications', () => {
       }
     });
 
-    it('should log a deprecation warning once when icon is a stringified SVG', async () => {
+    it('should log an error once when icon is a stringified SVG', async () => {
       const engine = buildFakeSearchEngine();
       await renderNotifications({
         props: {icon: '<svg>custom</svg>'},
@@ -183,12 +183,12 @@ describe('atomic-notifications', () => {
         engine,
       });
 
-      expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+      expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
         expect.stringContaining('<svg slot="icon">')
       );
     });
 
-    it('should not log a deprecation warning when icon is a URL', async () => {
+    it('should not log an error when icon is a URL', async () => {
       const engine = buildFakeSearchEngine();
       await renderNotifications({
         props: {icon: 'https://example.com/icon.svg'},
@@ -196,7 +196,7 @@ describe('atomic-notifications', () => {
         engine,
       });
 
-      expect(engine.logger.warn).not.toHaveBeenCalled();
+      expect(engine.logger.error).not.toHaveBeenCalled();
     });
   });
 

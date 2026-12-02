@@ -69,7 +69,7 @@ describe('atomic-product-rating', () => {
       bindings: (bindings) => {
         bindings.interfaceElement.type = 'product-listing';
         bindings.i18n = i18n;
-        bindings.engine.logger = {warn: vi.fn()} as never;
+        bindings.engine.logger = {warn: vi.fn(), error: vi.fn()} as never;
         bindings.store = {
           ...bindings.store,
           onChange: vi.fn(),
@@ -188,7 +188,7 @@ describe('atomic-product-rating', () => {
 
   describe('with custom icon', () => {
     it('should use custom icon when provided', async () => {
-      const customIcon = '<svg>custom-star</svg>';
+      const customIcon = 'https://example.com/star.svg';
       const element = await renderComponent({icon: customIcon});
       const icons = locators.getRatingIcons(element);
 
@@ -253,7 +253,7 @@ describe('atomic-product-rating', () => {
     });
 
     it('should reflect icon property to attribute', async () => {
-      const customIcon = 'custom-icon';
+      const customIcon = 'assets://custom-icon';
       const element = await renderComponent({icon: customIcon});
 
       expect(element).toHaveAttribute('icon', customIcon);
@@ -393,17 +393,17 @@ describe('atomic-product-rating', () => {
     });
   });
 
-  it('should log a deprecation warning once when icon is a stringified SVG', async () => {
+  it('should log an error once when icon is a stringified SVG', async () => {
     const element = await renderComponent({icon: '<svg>custom</svg>'});
 
-    expect(element.bindings.engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
+    expect(element.bindings.engine.logger.error).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining('<svg slot="icon">')
     );
   });
 
-  it('should not log a deprecation warning for the default icon', async () => {
+  it('should not log an error for the default icon', async () => {
     const element = await renderComponent();
 
-    expect(element.bindings.engine.logger.warn).not.toHaveBeenCalled();
+    expect(element.bindings.engine.logger.error).not.toHaveBeenCalled();
   });
 });

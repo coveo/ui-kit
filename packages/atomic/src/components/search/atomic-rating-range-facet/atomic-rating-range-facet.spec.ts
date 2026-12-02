@@ -321,7 +321,7 @@ describe('atomic-rating-range-facet', () => {
     });
 
     it('should use custom icon when provided', async () => {
-      const customIcon = '<svg>custom</svg>';
+      const customIcon = 'assets://heart';
       const {element} = await renderRatingRangeFacet({
         props: {icon: customIcon},
       });
@@ -344,20 +344,20 @@ describe('atomic-rating-range-facet', () => {
       }
     });
 
-    it('should log a deprecation warning once when icon is a stringified SVG', async () => {
-      const logger = {warn: vi.fn()};
+    it('should log an error once when icon is a stringified SVG', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
       await renderRatingRangeFacet({props: {icon: '<svg>custom</svg>'}, logger});
 
-      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
         expect.stringContaining('<svg slot="icon">')
       );
     });
 
-    it('should not log a deprecation warning for the default icon', async () => {
-      const logger = {warn: vi.fn()};
+    it('should not log an error for the default icon', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
       await renderRatingRangeFacet({logger});
 
-      expect(logger.warn).not.toHaveBeenCalled();
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 
