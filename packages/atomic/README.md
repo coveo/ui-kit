@@ -23,7 +23,7 @@ The `@coveo/atomic` package exposes the following entry points:
 
 ### Per-component entry points
 
-Use `@coveo/atomic/components/<tag-name>` to only bundle the components you use. Importing a component class this way registers that component, along with the components it renders internally:
+If you build with esbuild, as Angular CLI's default `application` builder does, import each class from `@coveo/atomic/components/<tag-name>` rather than from `@coveo/atomic/components`: through that barrel, esbuild also bundles components your app doesn't use, which Rollup, Rolldown (Vite) and webpack leave out. This only shrinks apps that register Atomic components themselves, since `@coveo/atomic-react` and `@coveo/atomic-angular` import every class from the barrel. Importing a component class this way registers that component, along with the components it renders internally:
 
 ```ts
 import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';
