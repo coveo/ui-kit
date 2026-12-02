@@ -113,8 +113,8 @@ export const Default: Story = {
             height: 4em;
           }
 
-          atomic-insight-interface:not([widget='false']),
-          atomic-insight-layout:not([widget='false']) {
+          atomic-insight-interface,
+          atomic-insight-layout {
             height: auto;
           }
         </style>
