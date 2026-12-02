@@ -17,7 +17,7 @@ Thank you for contributing to coveo/ui-kit. This guide describes the conventions
 
 `v3` is merged into `main` before the first v4 prerelease and again just before GA. Each merge brings the 3.x fixes, versions and changelog entries to `main`, so a change made on `v3` needs no second PR. When your `v3` fix touches code that changed on `main` since the cut, add the `forwardport` label, so whoever runs the merge knows where to look.
 
-A removal or rename on `main` needs its v3 replacement on `main` first, or `main` holds neither name until the next merge. When that merge has not happened yet, cherry-pick the v3 commit onto a branch from `main`, delete its changeset (the merges bring the 3.x changelog), and merge that PR before the breaking one.
+A removal or rename on `main` needs its v3 replacement on `main` first, or `main` holds neither name until the next merge. When that merge has not happened yet, cherry-pick the v3 commit onto a branch from `main`, delete its changeset (the merges bring the 3.x changelog), and merge that PR before the breaking one. That cherry-pick is the only source change that takes no changeset.
 
 ## PR title
 
