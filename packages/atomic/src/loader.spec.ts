@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
+import {beforeEach, describe, expect, it, type Mock, onTestFinished, vi} from 'vitest';
 import {registerAutoloader} from './autoloader/index.js';
 import {warnOnStencilLoaderArguments} from './autoloader/stencil-deprecations.js';
 import {defineCustomElements} from './loader';
@@ -35,8 +35,33 @@ describe('loader', () => {
       expect(registerAutoloader).toHaveBeenCalledExactlyOnceWith(root);
     });
 
+    it('should watch the whole document when its only argument is the document', async () => {
+      await defineCustomElements(document);
+
+      expect(registerAutoloader).toHaveBeenCalledExactlyOnceWith(document.documentElement);
+    });
+
+    it('should watch the whole document when its only argument is null', async () => {
+      await defineCustomElements(null);
+
+      expect(registerAutoloader).toHaveBeenCalledExactlyOnceWith(undefined);
+    });
+
+    it('should watch the root when it comes from another frame', async () => {
+      const frame = document.createElement('iframe');
+      document.body.appendChild(frame);
+      onTestFinished(() => frame.remove());
+      const root = frame.contentDocument!.createElement('div');
+
+      await defineCustomElements(root);
+
+      expect(registerAutoloader).toHaveBeenCalledExactlyOnceWith(root);
+    });
+
     it('should not log a deprecation warning when called with a root or without arguments', async () => {
       await defineCustomElements(document.createElement('div'));
+      await defineCustomElements(document);
+      await defineCustomElements(null);
       await defineCustomElements();
 
       expect(warn).not.toHaveBeenCalled();

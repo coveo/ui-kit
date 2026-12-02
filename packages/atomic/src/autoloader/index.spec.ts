@@ -224,6 +224,20 @@ describe('autoloader', () => {
         expect(await warningsAboutStencilElement()).toHaveLength(1);
       });
 
+      it('should not log a deprecation warning when the shadow root was registered before the element gets the hydrated class', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+        const shadowRoot = element.attachShadow({mode: 'open'});
+        shadowRoot.innerHTML = '<x-test-component></x-test-component>';
+        registerAutoloader(shadowRoot);
+        await waitForNextTick();
+
+        element.classList.add('hydrated');
+        await waitForNextTick();
+
+        expect(customElements.get('x-test-component')).toBe(XTestComponent);
+        expect(await warningsAboutStencilElement()).toEqual([]);
+      });
+
       it('should not log a deprecation warning when the element gets the hydrated class and its shadow root has no Atomic component', async () => {
         const element = await setupComponent(() => document.createElement('stencil-element'));
 

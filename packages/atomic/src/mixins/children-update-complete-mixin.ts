@@ -1,6 +1,7 @@
 import type {HTMLStencilElement} from '@stencil/core/internal';
 import {LitElement} from 'lit';
 import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
+import {hasStencilHydratedFlag} from '@/src/utils/dom-utils';
 import type {Constructor} from './mixin-common';
 
 export const ChildrenUpdateCompleteMixin = <T extends Constructor<LitElement>>(superClass: T) => {
@@ -25,11 +26,13 @@ export const ChildrenUpdateCompleteMixin = <T extends Constructor<LitElement>>(s
             }
             await child.updateComplete;
           } else if ('componentOnReady' in child) {
-            warnDeprecatedOnce(
-              console,
-              `Waiting for the \`componentOnReady()\` of \`${child.tagName.toLowerCase()}\` in \`initialize()\` and \`updateComplete\``,
-              'If the element must be ready before the first search, await its `componentOnReady()` before you call `executeFirstSearch()` instead.'
-            );
+            if (!hasStencilHydratedFlag(child)) {
+              warnDeprecatedOnce(
+                console,
+                `Waiting for the \`componentOnReady()\` of \`${child.tagName.toLowerCase()}\` in \`initialize()\` and \`updateComplete\``,
+                "If the element must be ready before the interface's first request, await its `componentOnReady()` before you send that request instead."
+              );
+            }
             await (child as HTMLStencilElement).componentOnReady();
           }
         })

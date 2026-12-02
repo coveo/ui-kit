@@ -13,6 +13,9 @@ const hasAtomicComponents = (root: ShadowRoot | DocumentFragment): boolean =>
     return tagName.includes('-') && !!element.shadowRoot && hasAtomicComponents(element.shadowRoot);
   });
 
+// Every autoloader of the page skips the Stencil shadow roots registered with their own autoloader.
+const registeredRoots = new WeakSet<Element | ShadowRoot | DocumentFragment>();
+
 export function registerAutoloader(
   roots?: (Element | ShadowRoot | DocumentFragment)[] | Element | ShadowRoot | DocumentFragment
 ) {
@@ -22,6 +25,9 @@ export function registerAutoloader(
 
   roots ??= [document.documentElement];
   roots = Array.isArray(roots) ? roots : [roots];
+  for (const root of roots) {
+    registeredRoots.add(root);
+  }
 
   // Track visited nodes to prevent infinite recursion
   const visitedNodes = new WeakSet<Element | ShadowRoot | DocumentFragment>();
@@ -50,6 +56,9 @@ export function registerAutoloader(
         !visitedNodes.has(atomicElement.shadowRoot)
       ) {
         attributeObserver.disconnect();
+        if (registeredRoots.has(atomicElement.shadowRoot)) {
+          return;
+        }
         try {
           await discover(atomicElement.shadowRoot);
         } catch (error) {

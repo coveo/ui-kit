@@ -105,6 +105,23 @@ describe('format-common', () => {
       );
     });
 
+    it('should not log a deprecation warning when the Stencil parent has already loaded', async () => {
+      const warn = vi.fn();
+      vi.stubGlobal('console', {...console, warn});
+      const stencilParent = document.createElement('stencil-parent') as Element & {
+        componentOnReady: () => Promise<void>;
+      };
+      stencilParent.componentOnReady = vi.fn(() => Promise.resolve());
+      stencilParent.classList.add('hydrated');
+      const formatElement = document.createElement('atomic-format-number');
+      stencilParent.appendChild(formatElement);
+      vi.spyOn(formatElement, 'dispatchEvent').mockReturnValue(false);
+
+      await dispatchNumberFormatEvent(formatter, formatElement);
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
     it('should not log a deprecation warning when the parent is a Lit element', async () => {
       const warn = vi.fn();
       vi.stubGlobal('console', {...console, warn});

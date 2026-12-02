@@ -2,4 +2,13 @@
 '@coveo/atomic': minor
 ---
 
-`defineCustomElements` now takes the root to watch as its only argument, and logs a deprecation warning when it receives the Stencil loader arguments (window, options, root): pass the root as the only argument, or no argument to watch the whole page, instead. The autoloader logs one when it finds Atomic components in the shadow root of a Stencil element through its `hydrated` class: register that shadow root with `defineCustomElements(shadowRoot)` instead. Calling `createStyleElement` or `createScriptElement` on the search bindings logs one through the engine logger: use `document.createElement` and set the `nonce` yourself instead. When `initialize()`, `updateComplete` or an `atomic-format-*` component waits for the `componentOnReady()` of a Stencil element, Atomic logs one per element tag: Atomic v4 no longer waits, so if your element must be ready before the first search, await its `componentOnReady()` before you call `executeFirstSearch()`. The `JSX` type export is deprecated in favor of `Components`, and the `atomic/dateInputApply` event in favor of `atomic-date-input-apply`. Atomic v4 removes these APIs, and each warning is logged once rather than on every call.
+Deprecate the Stencil-era APIs that Atomic v4 removes. Use instead:
+
+- `defineCustomElements(window, options, root)` and its shorter forms: pass only the root to watch (an element, a shadow root, a fragment or the document), or nothing to watch the whole page. A page that already passes one node now watches only that node, not the whole document.
+- Loading Atomic components from a Stencil element's shadow root when it gets the `hydrated` class: register that shadow root with `defineCustomElements(shadowRoot)`.
+- `createStyleElement` and `createScriptElement` on the search bindings: `document.createElement`, then set the `nonce` yourself.
+- Waiting for a Stencil element's `componentOnReady()` in `initialize()`, `updateComplete` and the `atomic-format-*` components: if the element must be ready before the interface's first request, await its `componentOnReady()` before you send that request.
+- The `JSX` type export: `Components`.
+- The `atomic/dateInputApply` event: `atomic-date-input-apply`.
+
+The first four log a deprecation warning once instead of on every use.
