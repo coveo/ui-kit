@@ -525,19 +525,27 @@ export class AtomicSearchInterface
   };
 
   private getBindings(): Bindings {
+    const engine = this.engine!;
+    const warnDeprecatedNonceBinding = (method: keyof NonceBindings) =>
+      warnDeprecatedOnce(
+        engine.logger,
+        `The \`${method}\` method of the search bindings`,
+        'Use `document.createElement` and set the `nonce` yourself instead.'
+      );
+
     return {
-      engine: this.engine!,
+      engine,
       i18n: this.i18n,
       store: this.store,
       interfaceElement: this,
       createStyleElement: () => {
-        const styleTag = document.createElement('style');
-        return styleTag;
+        warnDeprecatedNonceBinding('createStyleElement');
+        return document.createElement('style');
       },
       // TODO - KIT-4893: Remove once atomic-quickview-modal migration is complete.
       createScriptElement: () => {
-        const scriptTag = document.createElement('script');
-        return scriptTag;
+        warnDeprecatedNonceBinding('createScriptElement');
+        return document.createElement('script');
       },
     };
   }

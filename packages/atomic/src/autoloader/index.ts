@@ -1,4 +1,20 @@
 import elementMap from '@/src/components/lazy-index.js';
+import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
+
+const warnOnAtomicComponentsInHydratedShadowRoot = (host: Element, shadowRoot: ShadowRoot) => {
+  const hasAtomicComponents = [...shadowRoot.querySelectorAll('*')].some(
+    ({tagName}) => tagName.toLowerCase() in elementMap
+  );
+  if (!hasAtomicComponents) {
+    return;
+  }
+
+  warnDeprecatedOnce(
+    console,
+    `Loading the Atomic components in the shadow root of \`${host.tagName.toLowerCase()}\` when it gets the \`hydrated\` class`,
+    "Register the element's shadow root with `defineCustomElements(shadowRoot)` instead."
+  );
+};
 
 export function registerAutoloader(
   roots?: (Element | ShadowRoot | DocumentFragment)[] | Element | ShadowRoot | DocumentFragment
@@ -37,6 +53,7 @@ export function registerAutoloader(
         !visitedNodes.has(atomicElement.shadowRoot)
       ) {
         attributeObserver.disconnect();
+        warnOnAtomicComponentsInHydratedShadowRoot(atomicElement, atomicElement.shadowRoot);
         try {
           await discover(atomicElement.shadowRoot);
         } catch (error) {

@@ -27,4 +27,8 @@ export {
   MissingInterfaceParentError,
 } from './utils/initialization-common-utils';
 export {bindLogDocumentOpenOnResult} from './utils/result-utils';
-export type {_Components as Components, _Components as JSX};
+export type {
+  _Components as Components,
+  /** @deprecated Will be removed in Atomic v4. Use `Components` instead. */
+  _Components as JSX,
+};

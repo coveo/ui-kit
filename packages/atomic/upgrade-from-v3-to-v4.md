@@ -31,10 +31,11 @@ Modified behaviors will be listed here.
 
 ### Facets
 
-| Removed                           | Replacement                                                                                                                      |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-popover`                  | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts <!-- decided 2026-10-31, not yet built --> |
-| `atomic-commerce-timeframe-facet` | None: the Commerce API removes date range facets in June 2027 <!-- decided 2026-11-18, not yet built -->                         |
+| Removed                                                   | Replacement                                                                                                                      |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-popover`                                          | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts <!-- decided 2026-10-31, not yet built --> |
+| `atomic-commerce-timeframe-facet`                         | None: the Commerce API removes date range facets in June 2027 <!-- decided 2026-11-18, not yet built -->                         |
+| The `atomic/dateInputApply` event of the timeframe facets | The `atomic-date-input-apply` event, which has the same detail <!-- decided 2026-12-02, not yet built -->                        |
 
 ### Search box suggestions
 
@@ -45,13 +46,27 @@ Modified behaviors will be listed here.
 
 ### Custom components
 
-| Removed          | Replacement                                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `resultContext`  | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
-| `productContext` | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+| Removed                                                                                     | Replacement                                                                                                                                      |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `resultContext`                                                                             | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
+| `productContext`                                                                            | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+| `createStyleElement` and `createScriptElement` in the bindings of `atomic-search-interface` | `document.createElement`, then set the `nonce` yourself <!-- decided 2026-12-02, not yet built -->                                               |
 
 ### Other components
 
 | Removed             | Replacement                                                                                                                                         |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `atomic-focus-trap` | The native `<dialog>` element opened with `showModal()`, or the `inert` attribute on the content to hide <!-- decided 2026-11-25, not yet built --> |
+
+### Loader
+
+| Removed                                                                                                               | Replacement                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page <!-- decided 2026-12-02, not yet built --> |
+| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class               | `defineCustomElements(shadowRoot)`, called with that element's shadow root <!-- decided 2026-12-02, not yet built -->        |
+
+### Types
+
+| Removed               | Replacement                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| The `JSX` type export | `Components`, the same namespace under its own name <!-- decided 2026-12-02, not yet built --> |

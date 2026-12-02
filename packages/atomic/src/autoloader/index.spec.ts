@@ -1,4 +1,14 @@
-import {afterAll, beforeAll, beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  type MockInstance,
+  vi,
+} from 'vitest';
 import {registerAutoloader} from './index';
 
 const mockCustomElementsRegistry = new Map<string, CustomElementConstructor>();
@@ -138,6 +148,54 @@ describe('autoloader', () => {
 
       await setupComponent(() => document.createElement('div'));
       expect(upgradeSpy).toHaveBeenCalled();
+    });
+
+    describe('when a custom element has a shadow root', () => {
+      let warn: Mock;
+
+      beforeEach(() => {
+        // The deprecation warning is logged once per logger, so each test gets a console of its own.
+        warn = vi.fn();
+        vi.stubGlobal('console', {...console, warn});
+      });
+
+      const hydrate = async (element: HTMLElement, shadowContent: string) => {
+        element.attachShadow({mode: 'open'}).innerHTML = shadowContent;
+        element.classList.add('hydrated');
+        await waitForNextTick();
+      };
+
+      it('should log a deprecation warning once when the elements get the hydrated class and their shadow roots have Atomic components', async () => {
+        const first = await setupComponent(() => document.createElement('stencil-component'));
+        const second = document.createElement('stencil-component');
+        document.body.appendChild(second);
+        await waitForNextTick();
+
+        await hydrate(first, '<x-test-component></x-test-component>');
+        await hydrate(second, '<x-test-component></x-test-component>');
+
+        expect(warn).toHaveBeenCalledExactlyOnceWith(
+          "[Deprecated] Loading the Atomic components in the shadow root of `stencil-component` when it gets the `hydrated` class is deprecated and will be removed in Atomic v4. Register the element's shadow root with `defineCustomElements(shadowRoot)` instead."
+        );
+      });
+
+      it('should not log a deprecation warning when the element gets the hydrated class and its shadow root has no Atomic component', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-component'));
+
+        await hydrate(element, '<div></div>');
+
+        expect(warn).not.toHaveBeenCalled();
+      });
+
+      it('should not log a deprecation warning when the shadow root exists before the autoloader runs', async () => {
+        await setupComponent(() => {
+          const element = document.createElement('stencil-component');
+          element.attachShadow({mode: 'open'}).innerHTML = '<x-test-component></x-test-component>';
+          return element;
+        });
+
+        expect(warn).not.toHaveBeenCalled();
+      });
     });
 
     describe('when a component fails to register', () => {
