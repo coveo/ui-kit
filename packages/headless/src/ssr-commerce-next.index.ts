@@ -67,11 +67,7 @@ export type {
   EngineConfiguration,
 } from './app/engine-configuration.js';
 export type {LoggerOptions, LogLevel} from './app/logger.js';
-export type {
-  BrowserNavigatorContextProvider,
-  NavigatorContext,
-  NavigatorContextProvider,
-} from './app/navigator-context-provider.js';
+export type {NavigatorContext} from './app/navigator-context-provider.js';
 export type {
   InteractiveProduct,
   InteractiveProductOptions,
@@ -204,7 +200,6 @@ export type {
 } from './ssr-next/commerce/controllers/recommendations/headless-recommendations.ssr.js';
 export {defineRecommendations} from './ssr-next/commerce/controllers/recommendations/headless-recommendations.ssr.js';
 export type {
-  CoreSearchBox,
   SearchBox,
   SearchBoxDefinition,
   SearchBoxOptions,
