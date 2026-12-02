@@ -1,6 +1,6 @@
 import type {Meta, StoryObj as Story} from '@storybook/web-components-vite';
 import {getStorybookHelpers} from '@wc-toolkit/storybook-helpers';
-import {testRadioGroupA11y} from '@/storybook-utils/a11y/radiogroup.js';
+import {testButtonGroupA11y} from '@/storybook-utils/a11y/button-group.js';
 import {wrapInCommerceInterface} from '@/storybook-utils/commerce/commerce-interface-wrapper';
 import {parameters} from '@/storybook-utils/common/common-meta-parameters';
 import '@/src/components/commerce/atomic-commerce-products-per-page/atomic-commerce-products-per-page.js';
@@ -61,11 +61,11 @@ export const WithCustomChoicesDisplayed: Story = {
   },
 };
 
-export const A11yRadioGroup: Story = {
-  name: 'A11y Radio Group',
+export const A11yButtonGroup: Story = {
+  name: 'A11y Button Group',
   tags: ['a11y', 'test', '!dev'],
   play: async (context) => {
     await play(context);
-    await testRadioGroupA11y(context);
+    await testButtonGroupA11y(context);
   },
 };

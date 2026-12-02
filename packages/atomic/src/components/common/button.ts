@@ -35,7 +35,7 @@ export interface ButtonProps {
   ariaExpanded?: 'true' | 'false';
   ariaPressed?: 'true' | 'false' | 'mixed';
   ariaChecked?: 'true' | 'false' | 'mixed';
-  ariaCurrent?: 'page' | 'false';
+  ariaCurrent?: 'page' | 'true' | 'false';
   ariaControls?: string;
   ariaHidden?: 'true' | 'false';
   tabIndex?: number;

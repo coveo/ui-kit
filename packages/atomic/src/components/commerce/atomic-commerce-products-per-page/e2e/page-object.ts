@@ -5,7 +5,12 @@ export class ProductsPerPageObject extends BasePageObject {
   constructor(page: Page) {
     super(page, 'atomic-commerce-products-per-page');
   }
+
+  get group() {
+    return this.page.getByRole('group', {name: 'Products per page'});
+  }
+
   choice(value: number) {
-    return this.page.getByLabel(value.toString(), {exact: true});
+    return this.group.getByRole('button', {name: value.toString(), exact: true});
   }
 }
