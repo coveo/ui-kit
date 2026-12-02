@@ -204,3 +204,9 @@ Build your app with a bundler that drops the unused imports:
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `resultContext`  | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
 | `productContext` | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+
+### Atomic Angular
+
+| Removed                                                                    | Replacement                                                                                                                           |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| The `@coveo/headless` exports of `@coveo/atomic-angular` <!-- KIT-6165 --> | The same exports from `@coveo/headless`, for example `import type {Result} from '@coveo/headless';`, as Atomic React already requires |
