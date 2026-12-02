@@ -247,7 +247,7 @@ import {defineCustomElements} from '@coveo/atomic/loader';
 defineCustomElements();
 ```
 
-Call it without arguments to watch the whole page, or pass the element, shadow root or document fragment to watch. Atomic no longer finds its components in the shadow root of a Stencil element through the element's `hydrated` class: pass that shadow root to `defineCustomElements` instead.
+Call it without arguments or with `document` to watch the whole page, or pass the element, shadow root or document fragment to watch. Atomic no longer finds its components in the shadow root of a Stencil element through the element's `hydrated` class: pass that shadow root to `defineCustomElements` instead.
 
 ### Search box suggestions
 
@@ -338,7 +338,7 @@ searchInterface.disableAnalytics = !consentGiven;
 | `resultContext`                                                                                                                                           | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->                                                                                                                                                      |
 | `productContext`                                                                                                                                          | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->                                                                                                                                                     |
 | `createStyleElement` and `createScriptElement` in the bindings of `atomic-search-interface` <!-- KIT-6386 -->                                             | `document.createElement`, then set the `nonce` yourself                                                                                                                                                                                                                                              |
-| Waiting for the `componentOnReady()` of Stencil elements in `initialize()`, in `updateComplete` and in the `atomic-format-*` components <!-- KIT-6386 --> | None: Atomic's own components are all Lit. If one of your Stencil components must be ready before the first search, await its `componentOnReady()` before you call `executeFirstSearch()`. Add an `atomic-format-*` component to a Stencil element once that element's `componentOnReady()` resolves |
+| Waiting for the `componentOnReady()` of Stencil elements in `initialize()`, in `updateComplete` and in the `atomic-format-*` components <!-- KIT-6386 --> | None: Atomic's own components are all Lit. If one of your Stencil components must be ready before the interface's first request, await its `componentOnReady()` before you send that request. Add an `atomic-format-*` component to a Stencil parent once the parent's `componentOnReady()` resolves |
 | The `@stencil/core` dependency of `@coveo/atomic` <!-- KIT-6386 -->                                                                                       | None: Atomic and its types no longer use it. If your project builds Stencil components, add `@stencil/core` to its own dependencies                                                                                                                                                                  |
 
 ### Loader
