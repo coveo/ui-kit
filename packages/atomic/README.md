@@ -32,6 +32,8 @@ import '@coveo/atomic/components/atomic-search-box';
 
 The components of `@coveo/atomic-react` and `@coveo/atomic-angular` register the tag they wrap. Register every other tag this way: raw tags in JSX, in an Angular template or in HTML (set through `innerHTML`, or made with `document.createElement`), and tags inside a `<template>`, such as the content of a result template. The search, commerce, insight and recommendation interfaces wait for every Atomic tag inside them to be defined before `initialize()` resolves, so an unregistered tag stops the first search. That wait skips the content of `<template>` elements: an unregistered tag there blocks nothing, but stays an inert element in each rendered result.
 
+`@coveo/atomic-react` and `@coveo/atomic-angular` depend on an exact version of `@coveo/atomic`. To import these entry points from an app that uses one of them, add `@coveo/atomic` to the app's dependencies at that same version, so that only one copy gets installed: a second copy would define the same tags again, which throws.
+
 Each entry point also exports its component class, for example `import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';`.
 
 If you build with esbuild, as Angular CLI's default `application` builder does, register the components you use this way rather than importing their classes from `@coveo/atomic/components`: through that barrel, esbuild also bundles components your app doesn't use, which Rollup, Rolldown (Vite), webpack and Rspack leave out. This only shrinks apps that register Atomic components themselves, since `@coveo/atomic-react` and `@coveo/atomic-angular` import every class from the barrel.
