@@ -1,6 +1,6 @@
 'use client';
 
-import type {Product} from '@coveo/headless-react/ssr-commerce-next';
+import type {Product} from '@coveo/headless-ssr/react/commerce';
 import {effectivePrice} from '@/utils/effective-price';
 import {formatCurrency} from '@/utils/format-currency';
 

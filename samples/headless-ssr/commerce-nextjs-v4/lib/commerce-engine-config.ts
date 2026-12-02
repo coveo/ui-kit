@@ -14,7 +14,7 @@ import {
   defineStandaloneSearchBox,
   defineSummary,
   getSampleCommerceEngineConfiguration,
-} from '@coveo/headless-react/ssr-commerce-next';
+} from '@coveo/headless-ssr/react/commerce';
 import {MOCK_API_URL_GLOBAL} from './mock-api-url';
 
 const sampleCommerceEngineConfiguration = getSampleCommerceEngineConfiguration();

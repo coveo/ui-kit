@@ -1,4 +1,4 @@
-import {buildProviderWithDefinition} from '@coveo/headless-react/ssr-commerce-next';
+import {buildProviderWithDefinition} from '@coveo/headless-ssr/react/commerce';
 import {
   listingEngineDefinition,
   searchEngineDefinition,

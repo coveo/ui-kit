@@ -1,8 +1,4 @@
-import type {
-  Controller,
-  ControllerDefinitionsMap,
-  SolutionType,
-} from '@coveo/headless-ssr/commerce';
+import type {Controller, ControllerDefinitionsMap, SolutionType} from '../../commerce.index.js';
 import {render, waitFor} from '@testing-library/react';
 import {Component, type PropsWithChildren} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
