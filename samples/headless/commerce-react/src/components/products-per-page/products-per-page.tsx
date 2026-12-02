@@ -17,8 +17,10 @@ export default function ProductsPerPage(props: IProductsPerPageProps) {
   }, [controller]);
 
   return (
-    <span className="ProductsPerPage">
-      <span className="ProductsPerPageLabel">Products per page:</span>
+    <span className="ProductsPerPage" role="radiogroup" aria-labelledby="products-per-page-label">
+      <span className="ProductsPerPageLabel" id="products-per-page-label">
+        Products per page:
+      </span>
       {options.map((pageSize) => {
         const id = `page-size-${pageSize}`;
         return (
