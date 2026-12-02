@@ -78,8 +78,8 @@ const meta: Meta = {
   },
   render: () => html`
     <style>
-      atomic-insight-interface:not([widget='false']),
-      atomic-insight-layout:not([widget='false']) {
+      atomic-insight-interface,
+      atomic-insight-layout {
         width: 500px;
         min-height: 1000px;
         margin-left: auto;
