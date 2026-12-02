@@ -9,8 +9,8 @@ import colors from '../../../utils/ci/colors.mjs';
  *
  * IMPORTANT: This script only scans FIRST-LEVEL directories under each use-case folder.
  *
- * When migrating a Stencil component to Lit, you MUST place the component directory
- * directly under the use-case folder (e.g., `insight/`, `search/`, `commerce/`).
+ * You MUST place each component directory directly under the use-case folder
+ * (e.g., `insight/`, `search/`, `commerce/`).
  *
  * CORRECT structure:
  *   src/components/insight/atomic-insight-smart-snippet-suggestions/

@@ -1,8 +1,12 @@
 import {registerAutoloader} from './autoloader/index.js';
 
-export const defineCustomElements = async (...args: unknown[]) => {
-  const rootElementAutoloader = args.length > 2 ? args.pop() : undefined;
-  registerAutoloader(rootElementAutoloader as Element | ShadowRoot | DocumentFragment);
+/**
+ * Registers the Atomic components in the root, and those added to it later.
+ *
+ * @param root - The element, shadow root or fragment to watch. Defaults to the whole document.
+ */
+export const defineCustomElements = async (root?: Element | ShadowRoot | DocumentFragment) => {
+  registerAutoloader(root);
 };
 /**
  * @deprecated The applyPolyfills function has been removed. It has always been a no-op, and should not be used.

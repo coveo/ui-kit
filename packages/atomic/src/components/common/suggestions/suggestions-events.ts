@@ -1,4 +1,3 @@
-import type {HTMLStencilElement} from '@stencil/core/internal';
 import type {LitElement} from 'lit';
 import {closest} from '../../../utils/dom-utils';
 import {buildCustomEvent} from '../../../utils/event-utils';
@@ -51,8 +50,6 @@ const dispatchSearchBoxSuggestionsEventEventually = async <
   await customElements.whenDefined(interfaceElement.nodeName.toLowerCase());
   if (isLitElementLoosely(interfaceElement)) {
     await interfaceElement.updateComplete;
-  } else if ('componentOnReady' in interfaceElement) {
-    await (interfaceElement as HTMLStencilElement).componentOnReady();
   }
   element.dispatchEvent(buildCustomEvent('atomic/searchBoxSuggestion/register', event));
 };

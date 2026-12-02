@@ -8,17 +8,12 @@ To make atomic-react work with Next.js App Router, you need these 4 configuratio
 
 ### 1. Next.js Configuration
 
-Add `transpilePackages` to your `next.config.js`, and tell Turbopack to ignore the import it can't resolve in the Stencil lazy loader, which Atomic doesn't use:
+Add `transpilePackages` to your `next.config.js`:
 
 ```js
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ['@coveo/atomic-react', '@coveo/atomic'],
-  turbopack: {
-    ignoreIssue: [
-      {path: /@stencil\/core\/internal\/client\/index\.js$/, title: /^Module not found/},
-    ],
-  },
 };
 
 export default nextConfig;
