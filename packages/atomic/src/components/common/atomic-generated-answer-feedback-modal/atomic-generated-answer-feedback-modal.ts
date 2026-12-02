@@ -14,7 +14,6 @@ import {renderFieldsetGroup} from '@/src/components/common/fieldset-group';
 import {renderIconButton} from '@/src/components/common/icon-button';
 import type {AnyBindings} from '@/src/components/common/interface/bindings';
 import {renderRadioButton} from '@/src/components/common/radio-button';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -136,7 +135,6 @@ export class AtomicGeneratedAnswerFeedbackModal
     type: Boolean,
     reflect: true,
     attribute: 'is-open',
-    converter: booleanConverter,
   })
   isOpen = false;
 

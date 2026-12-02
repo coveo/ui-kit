@@ -70,7 +70,6 @@ describe('atomic-commerce-search-box', () => {
       disableSearch?: boolean;
       minimumQueryLength?: number;
       numberOfQueries?: number;
-      clearFilters?: boolean;
       disableClearFilters?: boolean;
       clearRecentButtonPosition?: 'top' | 'bottom';
     };
@@ -117,7 +116,6 @@ describe('atomic-commerce-search-box', () => {
       disableSearch,
       minimumQueryLength,
       numberOfQueries,
-      clearFilters,
       disableClearFilters,
       clearRecentButtonPosition,
     } = searchBoxProps || {};
@@ -127,7 +125,6 @@ describe('atomic-commerce-search-box', () => {
         ?disable-search=${disableSearch ?? false}
         minimum-query-length=${ifDefined(minimumQueryLength)}
         number-of-queries=${ifDefined(numberOfQueries)}
-        clear-filters=${ifDefined(clearFilters)}
         ?disable-clear-filters=${disableClearFilters ?? false}
         clear-recent-button-position=${ifDefined(clearRecentButtonPosition)}
       >
@@ -772,20 +769,6 @@ describe('atomic-commerce-search-box', () => {
     });
     await userEvent.click(textArea);
     expect(suggestions()).toHaveLength(2);
-  });
-
-  it('should call buildSearchBox with clearFilters set to false when clearFilters is set to false', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await renderSearchBox({
-      searchBoxProps: {clearFilters: false},
-    });
-
-    expect(buildSearchBox).toHaveBeenCalledWith(mockedEngine, {
-      options: {
-        ...commonSearchBoxOptions,
-        clearFilters: false,
-      },
-    });
   });
 
   it('should call buildSearchBox with clearFilters set to false when disableClearFilters is set to true', async () => {

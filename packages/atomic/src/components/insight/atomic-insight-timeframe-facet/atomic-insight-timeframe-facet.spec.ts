@@ -129,7 +129,6 @@ describe('atomic-insight-timeframe-facet', () => {
       withDatePicker: boolean;
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       dependsOn: Record<string, string>;
@@ -154,7 +153,6 @@ describe('atomic-insight-timeframe-facet', () => {
         injection-depth=${ifDefined(props?.injectionDepth)}
         heading-level=${ifDefined(props?.headingLevel)}
         .dependsOn=${props?.dependsOn || {}}
-        ?filter-facet-count=${props?.filterFacetCount}
         ?disable-facet-count-filtering=${props?.disableFacetCountFiltering}
         ?is-collapsed=${props?.isCollapsed}
         ?with-date-picker=${props?.withDatePicker}

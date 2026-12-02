@@ -33,7 +33,6 @@ import {buildCustomEvent} from '@/src/utils/event-utils';
 import {elementHasAncestorTag} from '@/src/utils/utils';
 import '@/src/components/insight/atomic-insight-result/atomic-insight-result';
 import '@/src/components/insight/atomic-insight-result-children-template/atomic-insight-result-children-template';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {errorGuard} from '@/src/decorators/error-guard';
 
@@ -83,7 +82,6 @@ export class AtomicInsightResultChildren
   @property({
     type: Boolean,
     attribute: 'inherit-templates',
-    converter: booleanConverter,
   })
   inheritTemplates = false;
 

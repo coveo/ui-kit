@@ -35,13 +35,12 @@ describe('atomic-result-html', () => {
     props = {},
     result = mockResult,
   }: {
-    props?: Partial<{field: string; sanitize: boolean; disableSanitization: boolean}>;
+    props?: Partial<{field: string; disableSanitization: boolean}>;
     result?: Result | null;
   } = {}) => {
     const {element} = await renderInAtomicResult<AtomicResultHtml>({
       template: html`<atomic-result-html
         field=${ifDefined(props.field)}
-        ?sanitize=${props.sanitize ?? true}
         ?disable-sanitization=${props.disableSanitization}
       ></atomic-result-html>`,
       selector: 'atomic-result-html',
@@ -129,38 +128,6 @@ describe('atomic-result-html', () => {
 
         expect(htmlElement).toBeDefined();
         expect(htmlElement?.getAttribute('value')).toBe('Test <b>HTML</b> Title');
-      });
-
-      it('should pass sanitize property correctly when false', async () => {
-        const {element} = await renderResultHtml({
-          props: {field: 'custom_html_field', sanitize: false},
-        });
-        const htmlElement = locators.getHtml(element);
-
-        expect(htmlElement).toBeDefined();
-
-        const sanitizeValue = htmlElement?.getAttribute('sanitize');
-        expect(sanitizeValue === '' || sanitizeValue === null).toBe(true);
-      });
-
-      it('should ignore the sanitize attribute when it is set to "false"', () => {
-        const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        const element = document.createElement('atomic-result-html') as AtomicResultHtml;
-
-        element.setAttribute('sanitize', 'false');
-
-        expect(element.sanitize).toBe(true);
-        expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('boolean attribute'));
-      });
-
-      it('should sanitize by default', async () => {
-        const {element} = await renderResultHtml({
-          props: {field: 'custom_html_field'},
-        });
-        const htmlElement = locators.getHtml(element);
-
-        expect(htmlElement).toBeDefined();
-        expect(htmlElement?.hasAttribute('sanitize')).toBe(true);
       });
 
       it('should not set the disable-sanitization attribute on atomic-html by default', async () => {
