@@ -8,9 +8,9 @@ type Warning = 'retrieveCount' | 'facetSearchField';
 
 const warningMessages: Record<Warning, string> = {
   retrieveCount:
-    '[Deprecated] A `preprocessRequest` hook sends a hierarchical commerce facet whose `retrieveCount` differs from its `numberOfValues` under a selected value. In June 2027, the Commerce API stops reading `retrieveCount` and returns `numberOfValues` child values instead. Set `retrieveCount` and `numberOfValues` to the count you want.',
+    '[Deprecated] A `preprocessRequest` hook sends a hierarchical commerce facet whose `retrieveCount` differs from its `numberOfValues` under a selected value. Once the Commerce API stops reading `retrieveCount`, it returns `numberOfValues` child values instead. Set `retrieveCount` and `numberOfValues` to the count you want.',
   facetSearchField:
-    '[Deprecated] A `preprocessRequest` hook removes `field` from a commerce facet value search. In June 2027, the Commerce API stops accepting `facetId` alone. Keep `field` in the request.',
+    '[Deprecated] A `preprocessRequest` hook removes `field` from a commerce facet value search. The Commerce API will stop accepting `facetId` alone. Keep `field` in the request.',
 };
 
 const facetSearchMethod = 'facet' satisfies CommerceApiMethod;
