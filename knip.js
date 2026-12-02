@@ -142,11 +142,6 @@ export default {
         '**/*.css', //TODO: Find a better solution
       ],
     },
-    'samples/headless/commerce-react': {
-      // ShowMore and ProductsPerPage are kept as reference examples but are not
-      // wired into the UI, so Knip should not flag them as unused files.
-      ignore: ['src/components/show-more/**', 'src/components/products-per-page/**'],
-    },
     'samples/headless/rga-native': {
       // The e2e test serves Headless's CDN bundle from packages/headless/cdn by path, so
       // nothing imports the package. It stays a devDependency so Turbo builds it first.
