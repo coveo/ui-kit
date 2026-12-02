@@ -8,9 +8,9 @@ import colors from '../../../utils/ci/colors.mjs';
  * Generates index.ts and lazy-index.ts exports for Lit components, as well as one entry point per
  * component in src/entry-points/ (published as `@coveo/atomic/components/<component>`).
  *
- * The entry points are pure re-exports and are not covered by the package's `sideEffects` globs, so
- * a bundler can drop the ones whose exports go unused. Importing one without using any of its
- * exports therefore registers nothing.
+ * Like the index.ts barrels, each entry point re-exports only its component class. The entry points
+ * are not covered by the package's `sideEffects` globs, so a bundler can drop the ones whose class
+ * goes unused. Importing one without using its class therefore registers nothing.
  *
  * IMPORTANT: This script only scans FIRST-LEVEL directories under each use-case folder.
  *
@@ -70,7 +70,7 @@ export function listLitComponents() {
 }
 
 export function entryPointSource(dir, component) {
-  return `// Auto-generated file\nexport * from '../components/${dir}/${component}/${component}.js';\n`;
+  return `// Auto-generated file\nexport {${toPascalCase(component)}} from '../components/${dir}/${component}/${component}.js';\n`;
 }
 
 async function generateLitExportsForDir(dir, components) {

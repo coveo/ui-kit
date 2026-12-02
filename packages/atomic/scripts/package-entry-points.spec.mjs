@@ -46,9 +46,13 @@ function exportedNames(file) {
     const isExported =
       ts.canHaveModifiers(statement) &&
       ts.getModifiers(statement)?.some(({kind}) => kind === ts.SyntaxKind.ExportKeyword);
-    return isExported && ts.isClassDeclaration(statement) && statement.name
-      ? [statement.name.text]
-      : [];
+    if (!isExported) {
+      return [];
+    }
+    if (ts.isVariableStatement(statement)) {
+      return statement.declarationList.declarations.map(({name}) => name.getText(source));
+    }
+    return statement.name ? [statement.name.text] : [];
   });
 }
 
@@ -127,19 +131,21 @@ describe('package entry points', () => {
       expect(unresolved).toEqual([]);
     });
 
-    it('should export the component class from each entry point and its declaration file', () => {
-      const missing = components.flatMap((component) =>
+    it('should export only the component class from each entry point and its declaration file', () => {
+      const unexpected = components.flatMap((component) =>
         [`dist/esm/entry-points/${component}.js`, `dist/types/entry-points/${component}.d.ts`]
-          .filter((file) => {
+          .map((file) => {
             const absolute = join(packageRoot, file);
-            return (
-              !existsSync(absolute) || !exportedNames(absolute).includes(toPascalCase(component))
-            );
+            return {
+              file,
+              names: existsSync(absolute) ? [...new Set(exportedNames(absolute))] : ['(missing)'],
+            };
           })
-          .map((file) => `${toPascalCase(component)} in ${file}`)
+          .filter(({names}) => names.join() !== toPascalCase(component))
+          .map(({file, names}) => `${file}: ${names.join(', ')}`)
       );
 
-      expect(missing).toEqual([]);
+      expect(unexpected).toEqual([]);
     });
   });
 });
