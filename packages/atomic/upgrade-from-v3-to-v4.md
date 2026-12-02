@@ -179,7 +179,7 @@ Before you upgrade, check the console of each page for Atomic errors and fix the
 
 #### Invalid component properties <!-- KIT-6802 -->
 
-An invalid property value on these components now sets the component's `error` and shows the error box. For a property that only Atomic checks, such as `heading-level`, they used to log a `Prop validation failed` warning and keep rendering:
+An invalid property value on these components now sets the component's `error` and shows the error box. For a property that only Atomic checks, they used to log a `Prop validation failed` warning and keep rendering. Which properties Atomic checks differs by component: `heading-level`, for example, is checked on `atomic-category-facet` but not on `atomic-insight-facet` or `atomic-rating-range-facet`. The affected components are:
 
 - `atomic-automatic-facet-generator`
 - `atomic-category-facet`
