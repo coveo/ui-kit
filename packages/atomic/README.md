@@ -29,6 +29,8 @@ Use `@coveo/atomic/components/<tag-name>` to only bundle the components you use.
 import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';
 import {AtomicSearchBox} from '@coveo/atomic/components/atomic-search-box';
 
+// The imports already define both tags, so `customElements.define` never runs. These lines
+// still use each class, which keeps the imports in a production build.
 customElements.get('atomic-facet') ?? customElements.define('atomic-facet', AtomicFacet);
 customElements.get('atomic-search-box') ??
   customElements.define('atomic-search-box', AtomicSearchBox);
@@ -49,7 +51,7 @@ import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';
 customElements.get('atomic-facet') ?? customElements.define('atomic-facet', AtomicFacet);
 ```
 
-Importing the class registers the component. The `customElements.define` call never runs, because the component is already defined by then, but it is a use of the class that bundlers keep. Exporting the class instead is not enough: bundlers remove exports that nothing imports, along with the entry point.
+The `customElements.get` check keeps `customElements.define` from throwing, since the import has already defined the tag. Exporting the class instead is not enough: bundlers remove exports that nothing imports, along with the entry point.
 
 ## Getting Started
 
