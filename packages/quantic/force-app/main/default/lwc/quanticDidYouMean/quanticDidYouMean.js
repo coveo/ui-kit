@@ -8,7 +8,7 @@ import {
   initializeWithHeadless,
   registerComponentForInit,
 } from 'c/quanticHeadlessLoader';
-import {I18nUtils} from 'c/quanticUtils';
+import {I18nUtils, warnDeprecationOnce} from 'c/quanticUtils';
 import {api, LightningElement, track} from 'lwc';
 // @ts-ignore
 import didYouMeanTemplate from './templates/didYouMean.html';
@@ -52,11 +52,12 @@ export default class QuanticDidYouMean extends LightningElement {
    * `legacy`: Query correction is powered by the legacy index system. This system relies on an algorithm using solely the index content to compute the suggested terms.
    * `next`: Query correction is powered by a machine learning system, requiring a valid Query Suggestion model configured in your Coveo environment to function properly. This system relies on machine learning algorithms to compute the suggested terms.
    * The `legacy` system will send two requests to the API to get the suggestions, while the `next` system will send one request.
+   * Quantic v4 changes the default to `next`. Set this property explicitly to keep the same behavior when you upgrade.
    * @api
    * @type {string}
    * @defaultValue 'legacy'
    */
-  @api queryCorrectionMode = 'legacy';
+  @api queryCorrectionMode;
 
   /** @type {boolean}*/
   @track hasQueryCorrection;
@@ -91,6 +92,12 @@ export default class QuanticDidYouMean extends LightningElement {
   };
 
   connectedCallback() {
+    if (this.queryCorrectionMode === undefined) {
+      warnDeprecationOnce(
+        'c-quantic-did-you-mean.queryCorrectionMode',
+        'c-quantic-did-you-mean uses the "legacy" query correction mode by default, which will change to "next" in the next major version. Set query-correction-mode explicitly: "legacy" keeps the current behavior.'
+      );
+    }
     registerComponentForInit(this, this.engineId);
   }
 
@@ -105,7 +112,7 @@ export default class QuanticDidYouMean extends LightningElement {
     this.headless = getHeadlessBundle(this.engineId);
     this.didYouMean = this.headless.buildDidYouMean(engine, {
       options: {
-        queryCorrectionMode: this.queryCorrectionMode,
+        queryCorrectionMode: this.queryCorrectionMode ?? 'legacy',
         automaticallyCorrectQuery: !this.disableQueryAutoCorrection,
       },
     });
