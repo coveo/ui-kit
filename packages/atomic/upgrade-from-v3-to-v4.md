@@ -131,13 +131,22 @@ If a test waits for the error box of one of these components, initialize the int
 
 #### Errors on hidden facets and empty components <!-- KIT-6801 -->
 
-These components hide themselves when they have nothing to show: a facet with no values, or an empty breadbox, notification area or "did you mean" message. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
+These components hide themselves when they have nothing to show: a facet with no values, an empty breadbox, notification area or "did you mean" message, or a closed refine modal. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
 
 - `atomic-breadbox`
+- `atomic-category-facet`
+- `atomic-color-facet`
 - `atomic-did-you-mean`
+- `atomic-facet`
+- `atomic-insight-facet`
+- `atomic-insight-numeric-facet`
+- `atomic-insight-timeframe-facet`
 - `atomic-notifications`
+- `atomic-numeric-facet`
+- `atomic-rating-facet`
+- `atomic-rating-range-facet`
 - `atomic-refine-modal`
-- every facet that hides itself when it has no values
+- `atomic-timeframe-facet`
 
 When a query returns no results at all, the search layout still hides the whole facet column, error boxes included.
 
