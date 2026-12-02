@@ -1,4 +1,3 @@
-import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
 import {registerAutoloader} from './autoloader/index.js';
 
 type AutoloaderRoot = Element | ShadowRoot | DocumentFragment;
@@ -23,13 +22,10 @@ export async function defineCustomElements(...args: unknown[]) {
     return;
   }
 
-  warnDeprecatedOnce(
-    console,
-    'Calling `defineCustomElements` with the Stencil loader arguments (window, options, root)',
-    'Pass the root as the only argument instead.'
-  );
   const rootElementAutoloader = args.length > 2 ? args.pop() : undefined;
   registerAutoloader(rootElementAutoloader as AutoloaderRoot | undefined);
+  const {warnOnStencilLoaderArguments} = await import('./autoloader/stencil-deprecations.js');
+  warnOnStencilLoaderArguments();
 }
 /**
  * @deprecated The applyPolyfills function has been removed. It has always been a no-op, and should not be used.
