@@ -19,7 +19,7 @@ import {
   type TabManager,
   type TabManagerState,
 } from '@coveo/headless';
-import {type CSSResultGroup, html, LitElement, type PropertyValues} from 'lit';
+import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {parseDependsOn} from '@/src/components/common/facets/depends-on';
@@ -30,7 +30,7 @@ import {TimeframeFacetCommon} from '@/src/components/common/facets/timeframe-fac
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {arrayConverter} from '@/src/converters/array-converter';
-import {booleanConverter, createBooleanConverter} from '@/src/converters/boolean-converter';
+import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -39,7 +39,6 @@ import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {FocusTargetController} from '@/src/utils/accessibility-utils';
 import {mapProperty} from '@/src/utils/props-utils';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 /**
  * The `atomic-timeframe-facet` component displays a facet of results for the current query as date intervals.
@@ -68,22 +67,6 @@ import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 @bindings()
 @withTailwindStyles
 export class AtomicTimeframeFacet extends LitElement implements InitializableComponent<Bindings> {
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'filterFacetCount',
-      attribute: 'filter-facet-count',
-      defaultValue: true,
-      instruction: 'Use `disable-facet-count-filtering` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-  ]);
-
-  willUpdate(changedProperties: PropertyValues) {
-    super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.bindings?.engine?.logger);
-  }
-
   private static readonly propsSchema = new Schema({
     injectionDepth: new NumberValue({min: 0, required: false}),
     headingLevel: new NumberValue({min: 0, max: 6, required: false}),
@@ -167,20 +150,6 @@ export class AtomicTimeframeFacet extends LitElement implements InitializableCom
    */
   @property({type: Number, reflect: true, attribute: 'heading-level'})
   headingLevel = 0;
-  /**
-   * Whether to exclude the parents of folded results when estimating the result count for each facet value.
-   *
-   * Note: Resulting count is only an estimation, in some cases this value could be incorrect.
-   * @deprecated - Use `disable-facet-count-filtering` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    reflect: true,
-    converter: createBooleanConverter('disable-facet-count-filtering', {silent: true}),
-    attribute: 'filter-facet-count',
-  })
-  filterFacetCount = true;
-
   /**
    * Whether to stop excluding the parents of folded results when estimating the result count for each facet value.
    */
@@ -432,7 +401,7 @@ export class AtomicTimeframeFacet extends LitElement implements InitializableCom
   }
 
   private get shouldFilterFacetCount() {
-    return this.filterFacetCount && !this.disableFacetCountFiltering;
+    return !this.disableFacetCountFiltering;
   }
 }
 

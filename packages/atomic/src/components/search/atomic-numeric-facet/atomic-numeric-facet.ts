@@ -22,7 +22,7 @@ import {
   type TabManager,
   type TabManagerState,
 } from '@coveo/headless';
-import {type CSSResultGroup, html, LitElement, type PropertyValues} from 'lit';
+import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {parseDependsOn} from '@/src/components/common/facets/depends-on';
@@ -56,8 +56,6 @@ import {mapProperty} from '@/src/utils/props-utils';
 import {randomID} from '@/src/utils/utils';
 import '@/src/components/common/atomic-facet-number-input/atomic-facet-number-input';
 import '@/src/components/common/atomic-numeric-range/atomic-numeric-range';
-import {createBooleanConverter} from '@/src/converters/boolean-converter';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 /**
  * The `atomic-numeric-facet` component displays a facet of the results for the current query as numeric ranges.
@@ -91,23 +89,6 @@ import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 @bindings()
 @withTailwindStyles
 export class AtomicNumericFacet extends LitElement implements InitializableComponent<Bindings> {
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'filterFacetCount',
-      attribute: 'filter-facet-count',
-      defaultValue: true,
-      instruction:
-        'Use `disable-facet-count-filtering` instead. Setting the attribute to `"false"` has no effect.',
-      onlyWhenFalse: true,
-    },
-  ]);
-
-  willUpdate(changedProperties: PropertyValues) {
-    super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.bindings?.engine?.logger);
-  }
-
   private static readonly propsSchema = new Schema({
     displayValuesAs: new StringValue({constrainTo: ['checkbox', 'link']}),
     withInput: new StringValue({constrainTo: ['integer', 'decimal']}),
@@ -213,24 +194,6 @@ export class AtomicNumericFacet extends LitElement implements InitializableCompo
    */
   @property({type: Number, reflect: true, attribute: 'heading-level'})
   headingLevel = 0;
-
-  /**
-   * Whether to exclude the parents of folded results when estimating the result count for each facet value.
-   *
-   * Note: Resulting count is only an estimation, in some cases this value could be incorrect.
-   * The target folding field must be a facet field with the **Use cache for nested queries** options enabled (see [Manage fields](https://docs.coveo.com/en/1833/)).
-   * @deprecated - Use `disable-facet-count-filtering` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    reflect: true,
-    attribute: 'filter-facet-count',
-    converter: createBooleanConverter('disable-facet-count-filtering', {
-      ignoreFalse: true,
-      silent: true,
-    }),
-  })
-  filterFacetCount = true;
 
   /**
    * Whether to stop excluding the parents of folded results when estimating the result count for each facet value.
@@ -718,7 +681,7 @@ export class AtomicNumericFacet extends LitElement implements InitializableCompo
   }
 
   private get shouldFilterFacetCount() {
-    return this.filterFacetCount && !this.disableFacetCountFiltering;
+    return !this.disableFacetCountFiltering;
   }
 }
 

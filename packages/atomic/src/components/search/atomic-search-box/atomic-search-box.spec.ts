@@ -63,7 +63,6 @@ describe('atomic-search-box', () => {
       disableSearch?: boolean;
       minimumQueryLength?: number;
       numberOfQueries?: number;
-      clearFilters?: boolean;
       disableClearFilters?: boolean;
       enableQuerySyntax?: boolean;
       clearRecentButtonPosition?: 'top' | 'bottom';
@@ -107,7 +106,6 @@ describe('atomic-search-box', () => {
       disableSearch,
       minimumQueryLength,
       numberOfQueries,
-      clearFilters,
       disableClearFilters,
       enableQuerySyntax,
       clearRecentButtonPosition,
@@ -118,7 +116,6 @@ describe('atomic-search-box', () => {
         ?disable-search=${disableSearch ?? false}
         minimum-query-length=${ifDefined(minimumQueryLength)}
         number-of-queries=${ifDefined(numberOfQueries)}
-        clear-filters=${ifDefined(clearFilters)}
         ?disable-clear-filters=${disableClearFilters ?? false}
         ?enable-query-syntax=${enableQuerySyntax ?? false}
         clear-recent-button-position=${ifDefined(clearRecentButtonPosition)}

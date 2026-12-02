@@ -35,7 +35,7 @@ import type {
 import {elementHasQuery} from '@/src/components/common/suggestions/suggestions-utils';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
-import {booleanConverter, createBooleanConverter} from '@/src/converters/boolean-converter';
+import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -57,7 +57,6 @@ import {isFocusingOut, once, randomID, spreadProperties} from '@/src/utils/utils
 import '@/src/components/search/atomic-search-box-query-suggestions/atomic-search-box-query-suggestions';
 import '@/src/components/search/atomic-search-box-recent-queries/atomic-search-box-recent-queries';
 import '@coveo/atomic-legacy/atomic-suggestion-renderer';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 /**
  * The `atomic-search-box` component creates a search box with built-in support for suggestions.
@@ -108,16 +107,6 @@ import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 @bindings()
 @withTailwindStyles
 export class AtomicSearchBox extends LitElement implements InitializableComponent<Bindings> {
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'clearFilters',
-      attribute: 'clear-filters',
-      defaultValue: true,
-      instruction: 'Use `disable-clear-filters` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-  ]);
-
   private static readonly propsSchema = new Schema({
     clearRecentButtonPosition: new StringValue({constrainTo: ['top', 'bottom']}),
   });
@@ -215,19 +204,6 @@ export class AtomicSearchBox extends LitElement implements InitializableComponen
   public minimumQueryLength = 0;
 
   /**
-   * Whether to clear all active query filters when the end user submits a new query from the search box.
-   * Setting this option to "false" is not recommended and can lead to an increasing number of queries returning no results.
-   * @deprecated - Use `disable-clear-filters` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    attribute: 'clear-filters',
-    reflect: true,
-    converter: createBooleanConverter('disable-clear-filters', {silent: true}),
-  })
-  public clearFilters = true;
-
-  /**
    * Whether to keep the active query filters when the end user submits a new query from the search box.
    * Setting this option is not recommended and can lead to an increasing number of queries returning no results.
    */
@@ -293,8 +269,6 @@ export class AtomicSearchBox extends LitElement implements InitializableComponen
 
   willUpdate(changedProperties: PropertyValues) {
     super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.bindings?.engine?.logger);
     if (!this.searchBoxState || !this.searchBox) {
       return;
     }
@@ -886,7 +860,7 @@ export class AtomicSearchBox extends LitElement implements InitializableComponen
   }
 
   private get shouldClearFilters() {
-    return this.clearFilters && !this.disableClearFilters;
+    return !this.disableClearFilters;
   }
 }
 

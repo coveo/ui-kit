@@ -1,6 +1,6 @@
 import {LitElement} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
-import {booleanConverter, createBooleanConverter} from '@/src/converters/boolean-converter';
+import {booleanConverter} from '@/src/converters/boolean-converter';
 import {watch} from '@/src/decorators/watch';
 import {LightDomMixin} from '@/src/mixins/light-dom';
 import {getFirstFocusableDescendant} from '@/src/utils/accessibility-utils';
@@ -26,20 +26,9 @@ export class AtomicFocusTrap extends LightDomMixin(LitElement) {
 
   /**
    * The container to hide (instead of the focus trap element itself) from the tabindex and accessibility DOM
-   * when the focus trap becomes inactive and `shouldHideSelf` is true.
+   * when the focus trap becomes inactive, unless `disableHideSelf` is set.
    */
   @property({type: Object}) container?: HTMLElement;
-
-  /**
-   * Whether the element should be hidden from screen readers & not interactive with the tab, when not active.
-   * @deprecated - Use `disable-hide-self` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    attribute: 'should-hide-self',
-    converter: createBooleanConverter('disable-hide-self'),
-  })
-  shouldHideSelf = true;
 
   /**
    * Whether to keep the element visible to screen readers and reachable with the Tab key when the focus trap is inactive.
@@ -180,7 +169,7 @@ export class AtomicFocusTrap extends LightDomMixin(LitElement) {
   }
 
   private get hidesSelf() {
-    return this.shouldHideSelf && !this.disableHideSelf;
+    return !this.disableHideSelf;
   }
 }
 

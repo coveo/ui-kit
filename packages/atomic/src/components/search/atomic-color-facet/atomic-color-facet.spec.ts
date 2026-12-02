@@ -42,14 +42,12 @@ describe('atomic-color-facet', () => {
       customSort?: string[];
       allowedValues?: string[];
       injectionDepth?: number;
-      filterFacetCount?: boolean;
       disableFacetCountFiltering?: boolean;
       resultsMustMatch?: 'allValues' | 'atLeastOneValue';
       sortCriteria?: 'score' | 'alphanumeric' | 'occurrences';
       numberOfValues?: number;
       isCollapsed?: boolean;
       displayValuesAs?: 'checkbox' | 'box';
-      withSearch?: boolean;
       disableFacetSearch?: boolean;
       facetId?: string;
     } = {}
@@ -68,10 +66,8 @@ describe('atomic-color-facet', () => {
         .customSort=${props.customSort || []}
         .tabsIncluded=${props.tabsIncluded || []}
         .tabsExcluded=${props.tabsExcluded || []}
-        filter-facet-count=${ifDefined(props.filterFacetCount)}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
         is-collapsed=${ifDefined(props.isCollapsed)}
-        with-search=${ifDefined(props.withSearch)}
         ?disable-facet-search=${props.disableFacetSearch}
       ></atomic-color-facet>`,
       selector: 'atomic-color-facet',
@@ -192,11 +188,6 @@ describe('atomic-color-facet', () => {
       await expect.element(locators.valueCheckbox[0] as HTMLElement).toBeInTheDocument();
       await expect.element(locators.valueCheckboxLabel[0] as HTMLElement).toBeInTheDocument();
       await expect.element(locators.facet as HTMLElement).toBeInTheDocument();
-    });
-
-    it('should not render search parts when search is disabled', async () => {
-      const {locators} = await setupElement({withSearch: false});
-      expect(locators.searchWrapper).toBeNull();
     });
 
     it('should render placeholder before first search is executed', async () => {
@@ -377,14 +368,9 @@ describe('atomic-color-facet', () => {
     await expect.element(locators.values[0] as HTMLElement).toBeInTheDocument();
   });
 
-  it('should render search input when withSearch is true', async () => {
-    const {locators} = await setupElement({withSearch: true});
+  it('should render search input by default', async () => {
+    const {locators} = await setupElement();
     await expect.element(locators.searchInput as HTMLElement).toBeInTheDocument();
-  });
-
-  it('should not render search input when withSearch is false', async () => {
-    const {locators} = await setupElement({withSearch: false});
-    expect(locators.searchWrapper).toBeNull();
   });
 
   it('should render search input by default', async () => {
@@ -395,16 +381,6 @@ describe('atomic-color-facet', () => {
   it('should not render search input when disableFacetSearch is true', async () => {
     const {locators} = await setupElement({disableFacetSearch: true});
     expect(locators.searchWrapper).toBeNull();
-  });
-
-  it('should pass filterFacetCount to facet controller', async () => {
-    await setupElement({filterFacetCount: false});
-    expect(buildFacet).toHaveBeenCalledWith(
-      expect.any(Object),
-      expect.objectContaining({
-        options: expect.objectContaining({filterFacetCount: false}),
-      })
-    );
   });
 
   it('should pass filterFacetCount as false to facet controller when disableFacetCountFiltering is true', async () => {

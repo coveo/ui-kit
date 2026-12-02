@@ -101,7 +101,7 @@ const meta: Meta = {
     <atomic-insight-interface
       language-assets-path="./lang"
       icon-assets-path="./assets"
-      .analytics=${isTestMode()}
+      .disableAnalytics=${!isTestMode()}
     >
       <atomic-insight-full-search-button
         slot="full-search"

@@ -48,7 +48,6 @@ describe('atomic-commerce-recommendation-interface', () => {
 
   const setupElement = async (
     props: {
-      analytics?: boolean; // TODO - (v4) KIT-4990: remove.
       disableAnalytics?: boolean;
       iconAssetsPath?: string;
       language?: string; // TODO - (v4) KIT-4365: remove.
@@ -59,7 +58,6 @@ describe('atomic-commerce-recommendation-interface', () => {
   ) => {
     const element = (await fixture<AtomicCommerceRecommendationInterface>(
       html`<atomic-commerce-recommendation-interface
-        analytics=${ifDefined(props.analytics)}
         ?disable-analytics=${props.disableAnalytics}
         icon-assets-path=${ifDefined(props.iconAssetsPath)}
         language=${ifDefined(props.language)}
@@ -538,25 +536,6 @@ describe('atomic-commerce-recommendation-interface', () => {
   });
 
   // #toggleAnalytics
-  it('should call InterfaceController.onAnalyticsChange when the analytics prop changes', async () => {
-    // We're updating attributes before calling #initializeWithEngine; this would console.error.
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    const element = await setupElement();
-    const onAnalyticsChangeSpy = vi.spyOn(InterfaceController.prototype, 'onAnalyticsChange');
-
-    expect(onAnalyticsChangeSpy).not.toHaveBeenCalled();
-
-    element.analytics = false;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledOnce();
-
-    element.analytics = true;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledTimes(2);
-  });
 
   it('should call InterfaceController.onAnalyticsChange when the disable-analytics attribute changes', async () => {
     const element = await setupElement();
