@@ -1,7 +1,17 @@
 import elementMap from '@/src/components/lazy-index.js';
 
-const hasAtomicComponents = (root: ShadowRoot) =>
-  [...root.querySelectorAll('*')].some(({tagName}) => tagName.toLowerCase() in elementMap);
+// Looks where `discover` looks: in the root, in the content of its templates and in the shadow roots of its custom elements.
+const hasAtomicComponents = (root: ShadowRoot | DocumentFragment): boolean =>
+  [...root.querySelectorAll('*')].some((element) => {
+    const tagName = element.tagName.toLowerCase();
+    if (tagName in elementMap) {
+      return true;
+    }
+    if (element instanceof HTMLTemplateElement) {
+      return hasAtomicComponents(element.content);
+    }
+    return tagName.includes('-') && !!element.shadowRoot && hasAtomicComponents(element.shadowRoot);
+  });
 
 export function registerAutoloader(
   roots?: (Element | ShadowRoot | DocumentFragment)[] | Element | ShadowRoot | DocumentFragment

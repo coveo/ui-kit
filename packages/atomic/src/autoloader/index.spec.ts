@@ -197,6 +197,33 @@ describe('autoloader', () => {
         ]);
       });
 
+      it('should log a deprecation warning when the Atomic components of the shadow root are inside a template', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+
+        await hydrate(element, '<template><x-test-component></x-test-component></template>');
+        await vi.waitFor(() =>
+          expect(warn).toHaveBeenCalledWith(expect.stringContaining('`stencil-element`'))
+        );
+
+        expect(await warningsAboutStencilElement()).toHaveLength(1);
+      });
+
+      it('should log a deprecation warning when the Atomic components are in the shadow root of a nested custom element', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+        const shadowRoot = element.attachShadow({mode: 'open'});
+        shadowRoot.innerHTML = '<nested-custom-element></nested-custom-element>';
+        shadowRoot.querySelector('nested-custom-element')!.attachShadow({mode: 'open'}).innerHTML =
+          '<x-test-component></x-test-component>';
+
+        element.classList.add('hydrated');
+        await waitForNextTick();
+        await vi.waitFor(() =>
+          expect(warn).toHaveBeenCalledWith(expect.stringContaining('`stencil-element`'))
+        );
+
+        expect(await warningsAboutStencilElement()).toHaveLength(1);
+      });
+
       it('should not log a deprecation warning when the element gets the hydrated class and its shadow root has no Atomic component', async () => {
         const element = await setupComponent(() => document.createElement('stencil-element'));
 
