@@ -261,7 +261,7 @@ export class AtomicCommerceInterface
 
     this.addEventListener('atomic/initializeComponent', this.handleInitialization as EventListener);
 
-    this.addEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
+    this.addEventListener('atomic/scrollToTop', this.scrollToTop);
   }
 
   public disconnectedCallback() {
@@ -277,7 +277,7 @@ export class AtomicCommerceInterface
       'atomic/initializeComponent',
       this.handleInitialization as EventListener
     );
-    this.removeEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
+    this.removeEventListener('atomic/scrollToTop', this.scrollToTop);
   }
 
   /**
@@ -601,24 +601,7 @@ export class AtomicCommerceInterface
     this.urlManager.synchronize(this.fragment);
   };
 
-  // TODO - (v4) KIT-4991: Remove.
-  /**
-   * Scrolls the element that `scroll-container` selects into view.
-   *
-   * @deprecated Call `scrollIntoView()` on the element that `scroll-container` selects instead.
-   */
-  public scrollToTop() {
-    if (this.engine) {
-      warnDeprecatedOnce(
-        this.engine.logger,
-        'The `scrollToTop` method of `atomic-commerce-interface`',
-        'Call `scrollIntoView()` on the element that `scroll-container` selects instead.'
-      );
-    }
-    this.scrollContainerIntoView();
-  }
-
-  private scrollContainerIntoView = () => {
+  private scrollToTop = () => {
     const scrollContainerElement = document.querySelector(this.scrollContainer);
     if (!scrollContainerElement) {
       console.warn(

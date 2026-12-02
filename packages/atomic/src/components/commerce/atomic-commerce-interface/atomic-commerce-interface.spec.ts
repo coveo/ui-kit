@@ -1168,17 +1168,6 @@ describe('atomic-commerce-interface', () => {
     });
   });
 
-  describe('#scrollToTop', () => {
-    it('should scroll the element matching the scrollContainer selector into view', async () => {
-      const element = await setupElement();
-      const scrollIntoViewSpy = vi.spyOn(element, 'scrollIntoView');
-
-      element.scrollToTop();
-
-      expect(scrollIntoViewSpy).toHaveBeenCalledExactlyOnceWith();
-    });
-  });
-
   // #toggleAnalytics
   it('should call InterfaceController.onAnalyticsChange when the analytics attribute changes', async () => {
     const element = await setupElement();
@@ -1451,33 +1440,6 @@ describe('atomic-commerce-interface', () => {
       const engine = buildFakeCommerceEngine();
       await element.initializeWithEngine(engine);
       await element.updateComplete;
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should log one deprecation warning when #scrollToTop is called', async () => {
-      const element = await setupElement();
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-
-      element.scrollToTop();
-      element.scrollToTop();
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] The `scrollToTop` method of `atomic-commerce-interface` is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when an "atomic/scrollToTop" event is dispatched', async () => {
-      const element = await setupElement();
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-
-      element.dispatchEvent(new CustomEvent('atomic/scrollToTop'));
 
       expect(deprecationWarnings(engine)).toEqual([]);
     });
