@@ -37,4 +37,8 @@ None yet.
 
 ## Removals
 
-None yet.
+### `@coveo/atomic-legacy`
+
+| Removed                                                                             | Replacement                                                                                 |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| The `@coveo/atomic-legacy/atomic-suggestion-renderer` entry point <!-- KIT-4468 --> | None: it served only the Atomic search boxes, which now render their suggestions themselves |

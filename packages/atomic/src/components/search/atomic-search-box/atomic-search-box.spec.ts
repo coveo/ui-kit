@@ -134,7 +134,10 @@ describe('atomic-search-box', () => {
       spacer: element.shadowRoot!.querySelector('textarea[part="textarea-spacer"]')!,
       wrapper: element.shadowRoot!.querySelector('div[part="wrapper"]')!,
       textArea: element.shadowRoot!.querySelector('textarea[part="textarea"]')!,
-      suggestions: () => element.shadowRoot!.querySelectorAll('atomic-suggestion-renderer'),
+      suggestions: () =>
+        [...element.shadowRoot!.querySelectorAll('[part~="suggestion"]')].map(
+          (suggestion) => suggestion.parentElement!
+        ),
       renderedSuggestion: () => element.shadowRoot!.querySelector('[part~="suggestion"]'),
       activeSuggestion: () => element.shadowRoot!.querySelector('[part~="active-suggestion"]'),
       clearButton: element.shadowRoot!.querySelector('button[part="clear-button"]')!,

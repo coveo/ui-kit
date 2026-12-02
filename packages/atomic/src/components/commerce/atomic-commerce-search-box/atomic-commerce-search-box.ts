@@ -46,6 +46,7 @@ import type {RedirectionPayload} from '../../common/search-box/redirection-paylo
 import {renderSearchBoxWrapper} from '../../common/search-box/search-box-wrapper';
 import {renderSearchBoxTextArea} from '../../common/search-box/search-text-area';
 import {renderSubmitButton} from '../../common/search-box/submit-button';
+import {renderSearchBoxSuggestion} from '@/src/components/common/suggestions/search-box-suggestion';
 import {SuggestionManager} from '../../common/suggestions/suggestion-manager';
 import type {
   SearchBoxSuggestionElement,
@@ -58,7 +59,6 @@ import type {SelectChildProductEventArgs} from '../atomic-product-children/selec
 import '../atomic-commerce-search-box-instant-products/atomic-commerce-search-box-instant-products';
 import '../atomic-commerce-search-box-query-suggestions/atomic-commerce-search-box-query-suggestions';
 import '../atomic-commerce-search-box-recent-queries/atomic-commerce-search-box-recent-queries';
-import '@coveo/atomic-legacy/atomic-suggestion-renderer';
 
 /**
  * The `atomic-commerce-search-box` component enables users to perform product searches with built-in query suggestions and optional redirection to a search page.
@@ -767,29 +767,29 @@ export class AtomicCommerceSearchBox
     if (index === lastIndex && item.hideIfLast) {
       return null;
     }
-    return html`
-      <atomic-suggestion-renderer
-        .i18n=${this.bindings.i18n}
-        .id=${id}
-        .suggestion=${item}
-        .isSelected=${isSelected}
-        .side=${side}
-        .index=${index}
-        .lastIndex=${lastIndex}
-        .isDoubleList=${this.suggestionManager.isDoubleList}
-        .onClick=${async (e: Event) => {
+    return renderSearchBoxSuggestion({
+      props: {
+        i18n: this.bindings.i18n,
+        id,
+        suggestion: item,
+        isSelected,
+        side,
+        index,
+        lastIndex,
+        isDoubleList: this.suggestionManager.isDoubleList,
+        onClick: async (e: Event) => {
           await this.suggestionManager.onSuggestionClick(item, e);
           if (item.key === 'recent-query-clear') {
             return;
           }
 
           this.isExpanded = false;
-        }}
-        .onMouseEnter=${async () => {
+        },
+        onMouseEnter: async () => {
           await this.suggestionManager.onSuggestionMouseOver(item, side, id);
-        }}
-      ></atomic-suggestion-renderer>
-    `;
+        },
+      },
+    });
   }
 
   private renderSlotContent() {

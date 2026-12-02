@@ -4,31 +4,17 @@
 
 ## Overview
 
-`@coveo/atomic-legacy` provides legacy Stencil-based components that are consumed by the main `@coveo/atomic` package. This package exists to support backward compatibility during the migration from Stencil to Lit components.
+`@coveo/atomic-legacy` provides the legacy Stencil-based item decorators that the main `@coveo/atomic` package re-exports. This package exists to support backward compatibility during the migration from Stencil to Lit components.
 
 ## Purpose
 
-This package is part of Coveo's ongoing modernization effort to migrate from Stencil to Lit for better performance, smaller bundle sizes, and improved maintainability. Components in this package use the legacy Stencil architecture and are gradually being migrated to the main `@coveo/atomic` package as Lit components.
-
-## Components
-
-### atomic-suggestion-renderer
-
-An internal component used to render individual search box suggestions. It handles rendering of suggestion content that can be either Stencil VNodes or native DOM Elements, providing compatibility between legacy Stencil components and modern Lit implementations.
-
-**Key features:**
-
-- Renders suggestion content for search box autocomplete
-- Supports both Stencil VNode and native Element content
-- Handles accessibility attributes (ARIA labels, keyboard navigation)
-- Provides visual states (selected, hover)
-- Supports internationalization via i18next
+This package is part of Coveo's ongoing modernization effort to migrate from Stencil to Lit for better performance, smaller bundle sizes, and improved maintainability. The code in this package uses the legacy Stencil architecture and is gradually being replaced in the main `@coveo/atomic` package by Lit equivalents.
 
 ## Entry Points
 
 The package exposes a single entry point:
 
-- `@coveo/atomic-legacy/atomic-suggestion-renderer`: Direct access to the suggestion renderer component with types and implementation
+- `@coveo/atomic-legacy/item-decorators`: The Stencil decorators that give custom result and product components access to their item
 
 ## Usage
 
@@ -38,7 +24,7 @@ This package is consumed automatically by `@coveo/atomic` and should not be inst
 
 ```typescript
 // ❌ Don't import from atomic-legacy in your projects
-import {AtomicSuggestionRenderer} from '@coveo/atomic-legacy';
+import {resultContext} from '@coveo/atomic-legacy/item-decorators';
 ```
 
 **Instead, use:**
@@ -61,7 +47,6 @@ pnpm turbo run build --filter=@coveo/atomic-legacy
 ### Dependencies
 
 - **@stencil/core**: Stencil framework for web components
-- **i18next**: Internationalization framework (dev dependency)
 
 ## Migration
 

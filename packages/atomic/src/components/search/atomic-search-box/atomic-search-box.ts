@@ -26,6 +26,7 @@ import type {RedirectionPayload} from '@/src/components/common/search-box/redire
 import {renderSearchBoxWrapper} from '@/src/components/common/search-box/search-box-wrapper';
 import {renderSearchBoxTextArea} from '@/src/components/common/search-box/search-text-area';
 import {renderSubmitButton} from '@/src/components/common/search-box/submit-button';
+import {renderSearchBoxSuggestion} from '@/src/components/common/suggestions/search-box-suggestion';
 import {SuggestionManager} from '@/src/components/common/suggestions/suggestion-manager';
 import type {
   SearchBoxSuggestionElement,
@@ -55,7 +56,6 @@ import {getDefaultSlotContent} from '@/src/utils/slot-utils';
 import {isFocusingOut, once, randomID, spreadProperties} from '@/src/utils/utils';
 import '@/src/components/search/atomic-search-box-query-suggestions/atomic-search-box-query-suggestions';
 import '@/src/components/search/atomic-search-box-recent-queries/atomic-search-box-recent-queries';
-import '@coveo/atomic-legacy/atomic-suggestion-renderer';
 
 /**
  * The `atomic-search-box` component creates a search box with built-in support for suggestions.
@@ -780,29 +780,29 @@ export class AtomicSearchBox extends LitElement implements InitializableComponen
     if (index === lastIndex && item.hideIfLast) {
       return null;
     }
-    return html`
-      <atomic-suggestion-renderer
-        .i18n=${this.bindings.i18n}
-        .id=${id}
-        .suggestion=${item}
-        .isSelected=${isSelected}
-        .side=${side}
-        .index=${index}
-        .lastIndex=${lastIndex}
-        .isDoubleList=${this.suggestionManager.isDoubleList}
-        .onClick=${async (e: Event) => {
+    return renderSearchBoxSuggestion({
+      props: {
+        i18n: this.bindings.i18n,
+        id,
+        suggestion: item,
+        isSelected,
+        side,
+        index,
+        lastIndex,
+        isDoubleList: this.suggestionManager.isDoubleList,
+        onClick: async (e: Event) => {
           await this.suggestionManager.onSuggestionClick(item, e);
           if (item.key === 'recent-query-clear') {
             return;
           }
 
           this.isExpanded = false;
-        }}
-        .onMouseEnter=${async () => {
+        },
+        onMouseEnter: async () => {
           await this.suggestionManager.onSuggestionMouseOver(item, side, id);
-        }}
-      ></atomic-suggestion-renderer>
-    `;
+        },
+      },
+    });
   }
 
   private renderSlotContent() {

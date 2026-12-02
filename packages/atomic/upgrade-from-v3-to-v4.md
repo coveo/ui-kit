@@ -278,10 +278,10 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Search box suggestions
 
-| Removed                                                              | Replacement                                                                               |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| A Stencil `VNode` as the `content` of a `SearchBoxSuggestionElement` | An `Element`, as the built-in suggestions pass <!-- decided 2026-10-31, not yet built --> |
-| `atomic-suggestion-renderer`                                         | None: it is internal to the search boxes <!-- decided 2026-10-31, not yet built -->       |
+| Removed                                                                                | Replacement                                    |
+| -------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| A Stencil `VNode` as the `content` of a `SearchBoxSuggestionElement` <!-- KIT-4468 --> | An `Element`, as the built-in suggestions pass |
+| `atomic-suggestion-renderer` <!-- KIT-4468 -->                                         | None: it is internal to the search boxes       |
 
 ### Custom components
 
