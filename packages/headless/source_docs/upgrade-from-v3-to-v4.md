@@ -43,9 +43,19 @@ ES2024 everywhere, except the internal bundle built for Quantic, which stays ES2
 
 If your project parses or re-bundles Headless, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
-<!-- TODO: KIT-6388 -->
+### TypeScript 6 <!-- KIT-6127 -->
 
-The minimum TypeScript version for v4 will be listed here.
+Headless v4 requires TypeScript 6 when your project uses TypeScript, and no longer supports TypeScript 5, which hasn't had a release since September 2025. TypeScript stays optional for JavaScript projects.
+
+**Headless Version 3**
+
+TypeScript 5.0 or later.
+
+**Headless Version 4**
+
+TypeScript 6.
+
+Use TypeScript 6, and keep `"moduleResolution": "bundler"`. TypeScript 7 isn't supported yet, so a project already on TypeScript 7 must move back to 6. TypeScript 6.0 deprecates some compiler options, so check its [release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) before you upgrade.
 
 ## Modified behaviors
 
