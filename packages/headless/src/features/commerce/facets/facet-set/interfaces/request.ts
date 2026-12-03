@@ -20,9 +20,7 @@ export type CategoryFacetRequest = BaseCommerceFacetRequest<
   'hierarchical'
 > &
   CategoryFacetDelimitingCharacter &
-  FreezableFacetRequestProperties & {
-    retrieveCount?: number;
-  };
+  FreezableFacetRequestProperties;
 
 export interface CategoryFacetValueRequest extends BaseFacetValueRequest {
   children: CategoryFacetValueRequest[];
