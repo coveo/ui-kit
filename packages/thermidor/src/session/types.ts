@@ -480,3 +480,11 @@ export interface Turn {
    */
   errorCode?: string;
 }
+
+/**
+ * A turn as the session runtime holds it. Only a private session sets `serverTurnId`, and only it
+ * exposes the field, as `PrivateTurn`.
+ */
+export interface StoredTurn extends Turn {
+  serverTurnId?: string;
+}
