@@ -1,7 +1,6 @@
 import {ArrayValue, RecordValue, Schema, StringValue} from '@coveo/bueno';
 import {contextDefinition} from '../../../features/commerce/context/context-validation.js';
 import {parametersDefinition} from '../../../features/commerce/parameters/parameters-schema.js';
-import {nonEmptyString, nonRequiredEmptyAllowedString} from '../../../utils/validate-payload.js';
 import type {BuildConfig} from '../types/build.js';
 import {SolutionType} from '../types/controller-constants.js';
 import type {CommerceControllerDefinitionsMap} from '../types/engine.js';
@@ -20,7 +19,7 @@ const commonDefinition = (recommendationNames: string[]) => ({
     }),
     required: false,
   }),
-  productId: nonEmptyString,
+  productId: new StringValue({required: false, emptyAllowed: false}),
 });
 
 const listingDefinition = (recommendationNames: string[]) => ({
@@ -38,7 +37,7 @@ const searchDefinition = (recommendationNames: string[]) => ({
   ...commonDefinition(recommendationNames),
   searchParams: new RecordValue({
     options: {required: false},
-    values: {q: nonRequiredEmptyAllowedString, ...parametersDefinition},
+    values: {q: new StringValue({required: false, emptyAllowed: true}), ...parametersDefinition},
   }),
 });
 

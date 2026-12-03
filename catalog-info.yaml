@@ -8,7 +8,6 @@ spec:
     - ./catalog-info.ui-kit.yaml
     - ./packages/atomic-angular/projects/atomic-angular/catalog-info.yaml
     - ./packages/atomic-hosted-page/catalog-info.yaml
-    - ./packages/atomic-legacy/catalog-info.yaml
     - ./packages/atomic-react/catalog-info.yaml
     - ./packages/atomic/catalog-info.yaml
     - ./packages/auth/catalog-info.yaml

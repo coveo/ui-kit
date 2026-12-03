@@ -1,6 +1,6 @@
 # Upgrade from v3 to v4: other packages
 
-These are the v4 breaking changes of the UI-Kit packages that have no upgrade guide of their own: `@coveo/atomic-hosted-page`, `@coveo/atomic-legacy`, `@coveo/auth`, `@coveo/bueno`, `coveo.analytics`, `@coveo/create-atomic`, `@coveo/create-atomic-component`, `@coveo/create-atomic-component-project`, `@coveo/create-atomic-result-component`, `@coveo/create-atomic-rollup-plugin`, `@coveo/create-ui`, `@coveo/quantic`, `@coveo/relay` and `@coveo/shopify`.
+These are the v4 breaking changes of the UI-Kit packages that have no upgrade guide of their own: `@coveo/atomic-hosted-page`, `@coveo/auth`, `@coveo/bueno`, `coveo.analytics`, `@coveo/create-atomic`, `@coveo/create-atomic-component`, `@coveo/create-atomic-component-project`, `@coveo/create-atomic-result-component`, `@coveo/create-atomic-rollup-plugin`, `@coveo/create-ui`, `@coveo/quantic`, `@coveo/relay` and `@coveo/shopify`. This page also covers `@coveo/atomic-legacy`, which has no v4 version.
 
 Headless, Headless React and Atomic (with Atomic React and Atomic Angular) have their own guides:
 
@@ -22,7 +22,7 @@ The packages above require Node.js 24 and no longer support earlier Node.js vers
 
 Node.js 20 (20.9.0 or later), 22 (22.11.0 or later) or 24 (24.11.0 or later), except:
 
-- `coveo.analytics` and `@coveo/atomic-legacy`: Node.js 22 (22.11.0 or later) or 24 (24.11.0 or later).
+- `coveo.analytics`: Node.js 22 (22.11.0 or later) or 24 (24.11.0 or later).
 - `@coveo/create-ui`: Node.js 22 (22.12.0 or later) or 24 (24.11.0 or later).
 
 **Version released with UI-Kit 4**
@@ -37,4 +37,8 @@ None yet.
 
 ## Removals
 
-None yet.
+### `@coveo/atomic-legacy`
+
+| Removed                                              | Replacement                                                                                                                                                                                                                             |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The `@coveo/atomic-legacy` package <!-- KIT-4468 --> | None: it served only `@coveo/atomic`, which no longer depends on it. Instead of `resultContext` and `productContext` from its `item-decorators` entry point, import `fetchResultContext` and `fetchProductContext` from `@coveo/atomic` |

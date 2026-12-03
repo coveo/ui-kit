@@ -29,7 +29,6 @@
 - [`@coveo/atomic`](packages/atomic/): A web-component library for building modern UIs interfacing with the Coveo platform
 - [`@coveo/atomic-angular`](packages/atomic-angular/projects/atomic-angular/): An Angular component library for building modern UIs interfacing with the Coveo platform, wrapping the core Atomic web components
 - [`@coveo/atomic-hosted-page`](packages/atomic-hosted-page/): Web Component used to inject a Coveo Hosted Search Page in the DOM.
-- [`@coveo/atomic-legacy`](packages/atomic-legacy/): Package used internally by @coveo/atomic for components using legacy technologies (e.g., Stencil). This package is not intended for public use.
 - [`@coveo/atomic-react`](packages/atomic-react/): React specific wrapper for the Atomic component library
 - [`@coveo/auth`](packages/auth/): Functions to help authenticate with the Coveo platform.
 - [`@coveo/bueno`](packages/bueno/): A simple validator

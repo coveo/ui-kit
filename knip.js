@@ -230,7 +230,6 @@ export default {
       // set, so Knip, which loads the config without it, never sees it.
       ignoreDependencies: ['@flakiness/playwright'],
     },
-    'packages/atomic-legacy': {},
     'packages/create-atomic': {
       ignore: ['**/*'],
     },

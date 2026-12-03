@@ -354,9 +354,6 @@ importers:
 
   packages/atomic:
     dependencies:
-      '@coveo/atomic-legacy':
-        specifier: workspace:*
-        version: link:../atomic-legacy
       '@coveo/bueno':
         specifier: workspace:*
         version: link:../bueno
@@ -687,22 +684,6 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
-
-  packages/atomic-legacy:
-    dependencies:
-      '@coveo/headless':
-        specifier: workspace:*
-        version: link:../headless
-      '@stencil/core':
-        specifier: 'catalog:'
-        version: 4.20.0(patch_hash=2123526aa2d364115336a3e2011c3176111fbe4942b3c2eef9ab94d76e6c18f9)
-    devDependencies:
-      i18next:
-        specifier: 'catalog:'
-        version: 26.7.2(typescript@6.0.3)
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
 
   packages/atomic-playground:
     devDependencies:

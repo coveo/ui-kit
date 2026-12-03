@@ -305,6 +305,31 @@ Build your app with a bundler that drops the unused imports:
 - **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. If you keep Angular CLI's default builder (`@angular/build:application`), import only types from `@coveo/atomic`. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
 
+### Search box suggestions
+
+#### Content of a search box suggestion <!-- KIT-4468 -->
+
+The search boxes render the `content` of a suggestion only when it is an `Element`, so they no longer load the Stencil runtime. They leave out a suggestion whose `content` is anything else, such as Stencil JSX, and log a warning.
+
+**Atomic Version 3**
+
+```tsx
+renderItems: () => items.map((item) => ({key: item, query: item, content: <span>{item}</span>})),
+```
+
+**Atomic Version 4**
+
+```ts
+renderItems: () =>
+  items.map((item) => {
+    const content = document.createElement('span');
+    content.textContent = item;
+    return {key: item, query: item, content};
+  }),
+```
+
+Create the `content` of each suggestion as an `Element`, for example with `document.createElement`.
+
 ## Removals
 
 ### Interface components
@@ -356,10 +381,10 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Search box suggestions
 
-| Removed                                                              | Replacement                                                                               |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| A Stencil `VNode` as the `content` of a `SearchBoxSuggestionElement` | An `Element`, as the built-in suggestions pass <!-- decided 2026-10-31, not yet built --> |
-| `atomic-suggestion-renderer`                                         | None: it is internal to the search boxes <!-- decided 2026-10-31, not yet built -->       |
+| Removed                                                                                | Replacement                                                 |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| A Stencil `VNode` as the `content` of a `SearchBoxSuggestionElement` <!-- KIT-4468 --> | An `Element`, as "Content of a search box suggestion" shows |
+| `atomic-suggestion-renderer` <!-- KIT-4468 -->                                         | None: it is internal to the search boxes                    |
 
 ### Custom components
 
