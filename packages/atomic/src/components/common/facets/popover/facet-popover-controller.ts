@@ -22,8 +22,7 @@ export interface FacetPopoverHost extends LitElement {
 }
 
 /**
- * Displays the facet slotted in its host as a popover menu. `atomic-facet-popover` and the deprecated
- * `atomic-popover` share it.
+ * Displays the facet slotted in its host as a popover menu, for `atomic-facet-popover`.
  */
 export class FacetPopoverController implements ReactiveController {
   private buttonRef: Ref<HTMLButtonElement> = createRef();
