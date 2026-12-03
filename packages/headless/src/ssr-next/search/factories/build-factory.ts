@@ -3,7 +3,7 @@ import {
   buildSearchEngine,
   type SearchEngineOptions,
 } from '../../../app/search-engine/search-engine.js';
-import {createWaitForActionMiddleware} from '../../../utils/utils.js';
+import {createWaitForActionMiddleware} from '../../common/wait-for-action-middleware.js';
 import {buildControllerDefinitions} from '../controller-utils.js';
 import type {BuildParameters, SearchCompletedAction, SSRSearchEngine} from '../types/build.js';
 import type {

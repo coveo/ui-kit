@@ -1,11 +1,10 @@
-import {RecordValue, Schema} from '@coveo/bueno';
-import {nonRequiredEmptyAllowedString} from '../../../utils/validate-payload.js';
+import {RecordValue, Schema, StringValue} from '@coveo/bueno';
 import type {BuildConfig} from '../types/build.js';
 
 const searchDefinition = {
   searchParams: new RecordValue({
     options: {required: false},
-    values: {q: nonRequiredEmptyAllowedString},
+    values: {q: new StringValue({required: false, emptyAllowed: true})},
   }),
   context: new RecordValue({
     options: {required: false},

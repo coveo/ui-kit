@@ -1,6 +1,7 @@
 import type {CommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
 import type {NavigatorContext} from '../../../app/navigator-context-provider.js';
 import {buildFieldsSortCriterion, SortDirection} from '../../../features/commerce/sort/sort.js';
+import {updateBasicConfiguration} from '../../../features/configuration/configuration-actions.js';
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import {defineMockCommerceController} from '../../../test/mock-ssr-controller-definitions.js';
 import {defineRecommendations} from '../controllers/recommendations/headless-recommendations.ssr.js';
@@ -222,6 +223,38 @@ describe('Commerce Engine SSR', () => {
       );
 
       expect(emitted).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('the hydrated engine', () => {
+    const hydrate = async () => {
+      const {listingEngineDefinition} = defineCommerceEngine(definitionOptions);
+      const staticState = await listingEngineDefinition.fetchStaticState({
+        navigatorContext: mockNavigatorContext,
+        context: {
+          view: {url: 'http://example.com'},
+          country: 'US',
+          currency: 'USD',
+          language: 'en',
+        },
+      });
+      return listingEngineDefinition.hydrateStaticState(staticState);
+    };
+
+    it('should expose the configuration the engine holds now', async () => {
+      const {engine} = await hydrate();
+
+      engine.dispatch(updateBasicConfiguration({accessToken: 'renewed-token'}));
+
+      expect(engine.configuration.accessToken).toBe('renewed-token');
+    });
+
+    it('should let the controllers built on it read the state the engine holds now', async () => {
+      const {controllers} = await hydrate();
+
+      controllers.context.setCountry('CA');
+
+      expect(controllers.context.state.country).toBe('CA');
     });
   });
 

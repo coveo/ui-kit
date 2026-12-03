@@ -4,6 +4,8 @@ import {
   type ProductListing,
 } from '../../../../controllers/commerce/product-listing/headless-product-listing.js';
 import {buildSearch, type Search} from '../../../../controllers/commerce/search/headless-search.js';
+import {loadProductListingParametersActions} from '../../../../features/commerce/product-listing-parameters/product-listing-parameters-actions-loader.js';
+import {loadSearchParametersActions} from '../../../../features/commerce/search-parameters/search-parameters-actions-loader.js';
 import {buildMockCommerceState} from '../../../../test/mock-commerce-state.js';
 import {buildMockSSRCommerceEngine} from '../../../../test/mock-engine-v2.js';
 import {buildMockCommerceBuildContext} from '../../../../test/mock-ssr-build-context.js';
@@ -17,6 +19,13 @@ import {
 
 vi.mock('../../../../controllers/commerce/product-listing/headless-product-listing.js');
 vi.mock('../../../../controllers/commerce/search/headless-search.js');
+vi.mock(
+  '../../../../features/commerce/product-listing-parameters/product-listing-parameters-actions-loader.js',
+  {spy: true}
+);
+vi.mock('../../../../features/commerce/search-parameters/search-parameters-actions-loader.js', {
+  spy: true,
+});
 
 describe('define commerce parameter manager', () => {
   const listingParameterManager = vi.fn();
@@ -43,6 +52,20 @@ describe('define commerce parameter manager', () => {
       search: true,
     });
     expect(definition).not.toHaveProperty('standalone');
+  });
+
+  it('should load the listing parameter actions on a listing page', () => {
+    definition.build(engine, buildMockCommerceBuildContext({solutionType: SolutionType.listing}));
+
+    expect(loadProductListingParametersActions).toHaveBeenCalledWith(engine);
+    expect(loadSearchParametersActions).not.toHaveBeenCalled();
+  });
+
+  it('should load the search parameter actions on a search page', () => {
+    definition.build(engine, buildMockCommerceBuildContext({solutionType: SolutionType.search}));
+
+    expect(loadSearchParametersActions).toHaveBeenCalledWith(engine);
+    expect(loadProductListingParametersActions).not.toHaveBeenCalled();
   });
 
   it('should build the listing parameter manager with the search params of a listing request and the listing results flag', () => {

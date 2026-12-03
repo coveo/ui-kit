@@ -1,7 +1,11 @@
+import {getSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+import {buildCommerceEngine} from '../../../../app/commerce-engine/commerce-engine.js';
 import type {GeneratedFacetControllers} from '../../../../controllers/commerce/core/facets/generator/headless-commerce-facet-generator.js';
 import {buildProductListing} from '../../../../controllers/commerce/product-listing/headless-product-listing.js';
 import {buildSearch} from '../../../../controllers/commerce/search/headless-search.js';
 import type {AnyFacetResponse} from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
+import {fetchProductListing} from '../../../../features/commerce/product-listing/product-listing-actions.js';
+import {executeSearch} from '../../../../features/commerce/search/search-actions.js';
 import type {CommerceAppState} from '../../../../state/commerce-app-state.js';
 import {buildMockCategoryFacetSearch} from '../../../../test/mock-category-facet-search.js';
 import {buildMockCommerceFacetRequest} from '../../../../test/mock-commerce-facet-request.js';
@@ -10,12 +14,14 @@ import {
   buildMockCommerceNumericFacetResponse,
   buildMockCommerceRegularFacetResponse,
 } from '../../../../test/mock-commerce-facet-response.js';
+import {buildSearchResponse} from '../../../../test/mock-commerce-search.js';
 import {buildMockCommerceState} from '../../../../test/mock-commerce-state.js';
 import {
   buildMockSSRCommerceEngine,
   type MockedCommerceEngine,
 } from '../../../../test/mock-engine-v2.js';
 import {buildMockFacetSearch} from '../../../../test/mock-facet-search.js';
+import {buildFetchProductListingResponse} from '../../../../test/mock-product-listing.js';
 import {buildMockCommerceBuildContext} from '../../../../test/mock-ssr-build-context.js';
 import {SolutionType} from '../../types/controller-constants.js';
 import {
@@ -109,6 +115,46 @@ describe('SSR FacetGenerator', () => {
       expect(buildController).toHaveBeenCalledWith(engine, {enableResults: true});
     }
   );
+
+  it.each([
+    {
+      solutionType: SolutionType.listing,
+      buildResponseAction: (facets: AnyFacetResponse[]) =>
+        fetchProductListing.fulfilled(buildFetchProductListingResponse({facets}), ''),
+    },
+    {
+      solutionType: SolutionType.search,
+      buildResponseAction: (facets: AnyFacetResponse[]) =>
+        executeSearch.fulfilled(buildSearchResponse({facets}), ''),
+    },
+  ])(
+    'should notify its subscribers of the facets that a $solutionType response adds',
+    ({solutionType, buildResponseAction}) => {
+      const commerceEngine = buildCommerceEngine({
+        configuration: getSampleCommerceEngineConfiguration(),
+      });
+      const subscribedFacetGenerator = buildFacetGenerator(commerceEngine, {
+        props: {solutionType, enableResults: {listing: false, search: false}},
+      });
+      const listener = vi.fn();
+      subscribedFacetGenerator.subscribe(listener);
+      listener.mockClear();
+
+      commerceEngine.dispatch(
+        buildResponseAction([
+          buildMockCommerceRegularFacetResponse({facetId: 'brand'}),
+          buildMockCategoryFacetResponse({facetId: 'category'}),
+        ])
+      );
+
+      expect(listener).toHaveBeenCalled();
+      expect(subscribedFacetGenerator.state.map(({facetId}) => facetId)).toEqual([
+        'brand',
+        'category',
+      ]);
+    }
+  );
+
   describe.each([
     {
       solutionType: SolutionType.listing,
@@ -158,6 +204,12 @@ describe('SSR FacetGenerator', () => {
             type: facet.type,
           }))
         ).toEqual(facetsInEngineState);
+      });
+
+      it('#state equals the state of each client facet controller', () => {
+        expect(facetGenerator.state).toEqual(
+          generatedCSRFacetControllers.map((controller) => controller.state)
+        );
       });
 
       it('#getFacetController returns facet controller for the given facet id and type', () => {
