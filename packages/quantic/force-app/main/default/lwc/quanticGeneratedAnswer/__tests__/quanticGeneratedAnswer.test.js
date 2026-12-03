@@ -64,7 +64,6 @@ const defaultOptions = {
   engineId: exampleEngineId,
   fieldsToIncludeInCitations: 'sfid,sfkbid,sfkavid,filetype',
   answerConfigurationId: undefined,
-  withToggle: false,
   collapsible: false,
   maxCollapsedHeight: 250,
 };
@@ -91,7 +90,6 @@ const selectors = {
   generatedAnswer: '[data-testid="generated-answer__answer"]',
   generatedAnswerBadge: '[data-testid="generated-answer__header-title"]',
   generatedAnswerRetryButton: '[data-testid="generated-answer__retry-button"]',
-  generatedAnswerToggleButton: 'c-quantic-generated-answer-toggle',
   generatedAnswerBodyComponent: 'c-quantic-generated-answer-body',
   generatingMessageWhenAnswerCollapsed:
     '[data-testid="generated-answer__collapse-generating-message"]',
@@ -113,7 +111,6 @@ const initialSearchStatusState = {
 let searchStatusState = initialSearchStatusState;
 
 const initialGeneratedAnswerState = {
-  isVisible: true,
   cannotAnswer: false,
 };
 let generatedAnswerState = initialGeneratedAnswerState;
@@ -303,7 +300,6 @@ describe('c-quantic-generated-answer', () => {
         exampleEngine,
         {
           initialState: {
-            isVisible: true,
             responseFormat: {
               contentFormat: ['text/markdown', 'text/plain'],
             },
@@ -428,22 +424,6 @@ describe('c-quantic-generated-answer', () => {
 
         expect(generatedAnswerCard).not.toBeNull();
         expect(generatedAnswerBadge).not.toBeNull();
-      });
-
-      describe('when the property withToggle is set to true', () => {
-        it('should display the generated answer toggle button', async () => {
-          const element = createTestComponent({
-            ...defaultOptions,
-            withToggle: true,
-          });
-          await flushPromises();
-
-          const generatedAnswerToggleButton = element.shadowRoot.querySelector(
-            selectors.generatedAnswerToggleButton
-          );
-
-          expect(generatedAnswerToggleButton).not.toBeNull();
-        });
       });
 
       describe('when the property collapsible is set to true', () => {
@@ -598,22 +578,6 @@ describe('c-quantic-generated-answer', () => {
           expect(getDispatchedMessages()).toContain(
             `${exampleAnswerGeneratedMessage} ${rgaDisclaimerAnnouncementLabel}`
           );
-        });
-      });
-
-      describe('when the property withToggle is set to true', () => {
-        it('should display the generated answer toggle button', async () => {
-          const element = createTestComponent({
-            ...defaultOptions,
-            withToggle: true,
-          });
-          await flushPromises();
-
-          const generatedAnswerToggleButton = element.shadowRoot.querySelector(
-            selectors.generatedAnswerToggleButton
-          );
-
-          expect(generatedAnswerToggleButton).not.toBeNull();
         });
       });
 

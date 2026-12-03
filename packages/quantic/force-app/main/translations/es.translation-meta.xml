@@ -725,10 +725,6 @@
     <name>quantic_SearchInsteadFor</name>
   </customLabels>
   <customLabels>
-    <label>Mostrar respuesta generada</label>
-    <name>quantic_ShowGeneratedAnswer</name>
-  </customLabels>
-  <customLabels>
     <label>Irrelevante</label>
     <name>quantic_Irrelevant</name>
   </customLabels>
@@ -753,24 +749,12 @@
     <name>quantic_WhyGeneratedAnswerWasNotHelpful</name>
   </customLabels>
   <customLabels>
-    <label>La respuesta generada está oculta</label>
-    <name>quantic_GeneratedAnswerIsHidden</name>
-  </customLabels>
-  <customLabels>
     <label>Respuesta generada por IA: {{0}}</label>
     <name>quantic_AnswerGenerated</name>
   </customLabels>
   <customLabels>
     <label>Generando respuesta</label>
     <name>quantic_GeneratingAnswer</name>
-  </customLabels>
-  <customLabels>
-    <label>Respuesta generada ACTIVADA</label>
-    <name>quantic_GeneratedAnswerOn</name>
-  </customLabels>
-  <customLabels>
-    <label>Respuesta generada DESACTIVADA</label>
-    <name>quantic_GeneratedAnswerOff</name>
   </customLabels>
   <customLabels>
     <label>El contenido generado por IA puede contener errores. Verifique la información importante.</label>
