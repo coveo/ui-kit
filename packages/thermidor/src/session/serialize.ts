@@ -11,6 +11,7 @@
  *   | Field                                       | Persist | Scope            |
  *   | ------------------------------------------- | ------- | ---------------- |
  *   | id, input, status, error, reason, errorCode | yes     | all turns        |
+ *   | serverTurnId                                | yes     | private sessions |
  *   | initialization (activities, status, error,  | yes     | session-level    |
  *   |   reason, errorCode)                        |         |                  |
  *   | sessionId, sessionToken, activeTurnId       | yes     | session-level    |
@@ -44,6 +45,7 @@ import type {SessionStoreState} from './store.js';
 import type {
   Activity,
   AgentMessage,
+  StoredTurn,
   SessionInitialization,
   ToolCall,
   Turn,
@@ -118,6 +120,11 @@ export interface SerializedTurn {
   reason?: TurnErrorReason;
   /** The gateway's `RUN_ERROR` code, when it sent one. */
   errorCode?: string;
+  /**
+   * For internal Coveo use only: the gateway's id for the turn, which `createSession` never sets
+   * and ignores on restore.
+   */
+  serverTurnId?: string;
   /** What the endpoint streamed for the turn, without the surfaces, which are derived again. */
   response: SerializedTurnResponse;
 }
@@ -196,11 +203,11 @@ export class UnsupportedSerializedSessionVersionError extends Error {
  * {@link SerializedSession}.
  *
  * Persists `id`/`input`/`status`/`error`/`reason`/`errorCode` and `response.activities` for every
- * turn, `response.agent.{messages,toolCalls}` for turns that have an
- * agent, and session-level `initialization`, `sessionId`/`sessionToken`/`activeTurnId`
+ * turn, `serverTurnId` for turns that have one, `response.agent.{messages,toolCalls}` for turns
+ * that have an agent, and session-level `initialization`, `sessionId`/`sessionToken`/`activeTurnId`
  * and `state`. Never persists the derived `response.surfaces` or renderer stream.
  */
-export function serializeSession(state: SessionStoreState<Turn>): SerializedSession {
+export function serializeSession(state: SessionStoreState<StoredTurn>): SerializedSession {
   const {turns, initialization, activeTurnId, sessionId, sessionToken, state: sessionState} = state;
 
   const serializedTurns: SerializedTurn[] = turns.map((turn) => {
@@ -220,6 +227,7 @@ export function serializeSession(state: SessionStoreState<Turn>): SerializedSess
       input: {...turn.input},
       status: turn.status,
       ...runOutcome(turn),
+      ...(turn.serverTurnId !== undefined && {serverTurnId: turn.serverTurnId}),
       response,
     };
   });
@@ -258,16 +266,20 @@ export function serializeSession(state: SessionStoreState<Turn>): SerializedSess
  * so no session is partially populated. Otherwise reproduces every persisted
  * turn, the initialization and the session's `state`, re-derives `surfaces` and
  * the renderer stream from the persisted `activities`, and downgrades any
- * mid-stream turn or initialization to `error` while preserving what it holds.
+ * mid-stream turn or initialization to `error` while preserving what it holds. A turn's
+ * `serverTurnId` is restored only with `keepServerTurnIds`.
  */
-export function restoreSession(serialized: SerializedSession): SessionStoreState<Turn> {
+export function restoreSession(
+  serialized: SerializedSession,
+  {keepServerTurnIds = false}: {keepServerTurnIds?: boolean} = {}
+): SessionStoreState<StoredTurn> {
   if (serialized.version !== SERIALIZED_SESSION_VERSION) {
     throw new UnsupportedSerializedSessionVersionError(serialized.version);
   }
 
   const {turns, activeTurnId, sessionId, sessionToken} = serialized;
 
-  const restoredTurns: Turn[] = turns.map((turn) => {
+  const restoredTurns: StoredTurn[] = turns.map((turn) => {
     const response: Turn['response'] = {
       activities: [...turn.response.activities],
       surfaces: deriveSurfaces(turn.response.activities),
@@ -288,13 +300,15 @@ export function restoreSession(serialized: SerializedSession): SessionStoreState
       ...(turn.status === 'streaming'
         ? STREAM_INTERRUPTED
         : {status: turn.status, ...runOutcome(turn)}),
+      ...(keepServerTurnIds &&
+        turn.serverTurnId !== undefined && {serverTurnId: turn.serverTurnId}),
     };
   });
 
   const initialization =
     serialized.initialization && restoreInitialization(serialized.initialization);
 
-  const state: SessionStoreState<Turn> = {
+  const state: SessionStoreState<StoredTurn> = {
     turns: restoredTurns,
     state: serialized.state ? {...serialized.state} : {},
     rendererStream: deriveRendererStream({turns: restoredTurns, initialization}),

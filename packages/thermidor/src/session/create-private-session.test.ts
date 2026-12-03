@@ -237,6 +237,114 @@ describe('createPrivateSession', () => {
     expect(() => createPrivateSession(config({sessionId: 'not-a-uuid'}))).toThrow('UUID');
   });
 
+  describe('server turn id', () => {
+    /** Answers the next call only, with a stream that sends `activities` and then ends. */
+    function answerNextWith(...activities: Record<string, unknown>[]): void {
+      callMock.mockImplementationOnce(async () => ({
+        success: true,
+        data: {
+          stream: new ReadableStream<Uint8Array>({
+            start(controller) {
+              for (const activity of activities) {
+                controller.enqueue(encoder.encode(`data: ${JSON.stringify(activity)}\n\n`));
+              }
+              controller.close();
+            },
+          }),
+        },
+      }));
+    }
+
+    const runStarted = (turnId: string) => ({
+      type: 'RUN_STARTED',
+      threadId: 'session-1',
+      runId: `run-of-${turnId}`,
+      turnId,
+    });
+
+    it('keeps the turnId of the RUN_STARTED that opened the turn', async () => {
+      answerNextWith(runStarted('server-turn-1'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+      const session = createPrivateSession(config());
+
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+
+      expect(session.turns).toHaveLength(1);
+      expect(session.turns[0].serverTurnId).toBe('server-turn-1');
+      expect(session.turns[0].id).not.toBe('server-turn-1');
+      expect(session.getSnapshot().turns[0].serverTurnId).toBe('server-turn-1');
+    });
+
+    it('leaves it absent when the gateway sends none', async () => {
+      const session = createPrivateSession(config());
+
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+
+      expect(session.turns[0]).not.toHaveProperty('serverTurnId');
+    });
+
+    it('keeps it when a component action that opens no turn streams into the turn', async () => {
+      answerNextWith(runStarted('server-turn-1'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+      answerNextWith(runStarted('server-turn-2'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+      const session = createPrivateSession(config());
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+
+      await session.dispatchAction(SELECT_PAGE);
+
+      expect(requests()).toHaveLength(2);
+      expect(session.turns).toHaveLength(1);
+      expect(session.turns[0].serverTurnId).toBe('server-turn-1');
+    });
+
+    it('takes the turnId of the retry', async () => {
+      answerNextWith(runStarted('server-turn-1'), {type: 'RUN_ERROR', message: 'boom'});
+      answerNextWith(runStarted('server-turn-2'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+      const session = createPrivateSession(config());
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+      expect(session.turns[0].serverTurnId).toBe('server-turn-1');
+
+      session.retry(session.turns[0].id);
+      await flush();
+
+      expect(session.turns[0].status).toBe('complete');
+      expect(session.turns[0].serverTurnId).toBe('server-turn-2');
+    });
+
+    it('keeps it through serialize and restore', async () => {
+      answerNextWith(runStarted('server-turn-1'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+      const session = createPrivateSession(config());
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+
+      const serialized = session.serialize();
+      const restored = createPrivateSession(config({sessionToRestore: serialized}));
+
+      expect(serialized.turns[0].serverTurnId).toBe('server-turn-1');
+      expect(restored.turns[0].serverTurnId).toBe('server-turn-1');
+    });
+
+    it('is not kept by the public createSession, live or restored', async () => {
+      answerNextWith(runStarted('server-turn-1'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+      const publicConfig = {
+        ...config(),
+        agentConfigurationId: 'agent-configuration-1',
+        trackingId: 'tracking-1',
+      };
+      const session = createSession(publicConfig);
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+      answerNextWith(runStarted('server-turn-2'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+      const privateSession = createPrivateSession(config());
+      await privateSession.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+
+      const restored = createSession({
+        ...publicConfig,
+        sessionToRestore: privateSession.serialize(),
+      });
+
+      expect(session.turns[0]).not.toHaveProperty('serverTurnId');
+      expect(session.serialize().turns[0]).not.toHaveProperty('serverTurnId');
+      expect(restored.turns[0]).not.toHaveProperty('serverTurnId');
+    });
+  });
+
   it('leaves the public createSession on its required ids and navigator locale', async () => {
     const session = createSession({
       contracts,

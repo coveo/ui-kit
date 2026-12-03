@@ -36,6 +36,41 @@ const activitySnapshot = activity({
 });
 
 describe('fold Turn/TurnResponse shape', () => {
+  describe('serverTurnId', () => {
+    const runStarted = activity({
+      type: 'RUN_STARTED',
+      threadId: 's',
+      runId: 'r',
+      turnId: 'server-turn-1',
+    });
+
+    it('takes the turnId of RUN_STARTED and keeps it through the rest of the run', () => {
+      const turn = foldActivities(
+        createTurn('t1', {prompt: 'hi'}),
+        [runStarted, activitySnapshot, runFinished],
+        {keepServerTurnId: true}
+      );
+
+      expect(turn).toMatchObject({id: 't1', serverTurnId: 'server-turn-1', status: 'complete'});
+    });
+
+    it('stays absent when RUN_STARTED has no turnId', () => {
+      const turn = foldActivities(
+        createTurn('t1', {prompt: 'hi'}),
+        [activity({type: 'RUN_STARTED', threadId: 's', runId: 'r'}), runFinished],
+        {keepServerTurnId: true}
+      );
+
+      expect(turn).not.toHaveProperty('serverTurnId');
+    });
+
+    it('is never set without keepServerTurnId', () => {
+      const turn = foldActivities(createTurn('t1', {prompt: 'hi'}), [runStarted, runFinished]);
+
+      expect(turn).not.toHaveProperty('serverTurnId');
+    });
+  });
+
   describe('error is present iff status === "error"', () => {
     it('sets status "error" and an error message on a RUN_ERROR sequence', () => {
       const turn = foldActivities(createTurn('t1', {prompt: 'hi'}), [runError]);

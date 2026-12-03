@@ -14,7 +14,7 @@ Everything the previous revision described (an `Engine` class, a library-agnosti
 
 The package entry (`src/index.ts`) exports the session-client surface — `createSession`, the `Session` handle, the `Turn` / `TurnResponse` domain model (including `A2uiV09Message` and `DiscoveredSurface`), `SessionConfig`, the injected-contract types (`ContractsSchema`, `ComponentContractSchema`, `ParsableSchema`), the client-owned context types, and the versioned `SerializedSession` shape. It also exports the request types (`SessionRequest`, `InitializeRequest`, `PromptRequest`, `ActionRequest`) and the initialization (`SessionInitialization`, `SerializedInitialization`). It is intentionally free of state-library concepts (no store, slice, selector, thunk, or reducer types) and free of raw transport DTO shapes; `src/index.test-d.ts` fails the typecheck if one leaks into the entry.
 
-A second entry point, `@coveo/thermidor/private` (`src/private.ts`), is **for internal Coveo use only**: not supported for customers, and it may change without notice. It exports `createPrivateSession`, `PrivateSessionConfig` and `PrivateSession`, and re-exports the root entry. The root entry never exports them, and `SessionConfig` keeps its required ids; `src/index.test-d.ts` checks both.
+A second entry point, `@coveo/thermidor/private` (`src/private.ts`), is **for internal Coveo use only**: not supported for customers, and it may change without notice. It exports `createPrivateSession`, `PrivateSessionConfig`, `PrivateSession`, `PrivateSessionSnapshot` and `PrivateTurn`, and re-exports the root entry. A `PrivateSession`'s turns are `PrivateTurn`s, which add `serverTurnId`: the `turnId` the gateway sends on the `RUN_STARTED` of the request that opened or last retried the turn, which is also the id of its `api.conversational.message` analytics event when the turn records one. The runtime holds turns as the internal `StoredTurn`, the same shape, and keeps the id only when `createPrivateSession` asks it to (`keepServerTurnIds`), so a public session neither folds nor restores it, and the run of an action that opens no turn never reaches the fold, so it can't replace it. The root entry never exports them, and `SessionConfig` keeps its required ids; `src/index.test-d.ts` checks both.
 
 ```mermaid
 graph TB
@@ -194,6 +194,7 @@ The injected contracts schema is validated against at two boundaries, both insid
 | Field                                                           | Persisted | Scope            |
 | --------------------------------------------------------------- | --------- | ---------------- |
 | `id`, `input`, `status`, `error`, `reason`, `errorCode`         | yes       | all turns        |
+| `serverTurnId`                                                  | yes       | private sessions |
 | `initialization` (activities, status, error, reason, errorCode) | yes       | session-level    |
 | `sessionId`, `sessionToken`, `activeTurnId`                     | yes       | session-level    |
 | `response.activities`                                           | yes       | all turns        |

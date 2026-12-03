@@ -205,6 +205,7 @@ export interface SerializedTurn {
     input: TurnInput;
     reason?: TurnErrorReason;
     response: SerializedTurnResponse;
+    serverTurnId?: string;
     status: TurnStatus;
 }
 

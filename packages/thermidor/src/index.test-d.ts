@@ -283,3 +283,5 @@ import type {GenerativeThunk} from '@/src/index.js';
 import {createPrivateSession} from '@/src/index.js';
 // @ts-expect-error `PrivateSessionConfig` must not be exported from the root entry.
 import type {PrivateSessionConfig} from '@/src/index.js';
+// @ts-expect-error `PrivateTurn` must not be exported from the root entry.
+import type {PrivateTurn} from '@/src/index.js';

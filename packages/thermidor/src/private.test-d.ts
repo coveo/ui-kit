@@ -7,16 +7,28 @@ import type {
   NavigatorContextProvider,
   Session,
   SessionConfig,
+  Turn,
 } from '@/src/index.js';
 import {createPrivateSession} from '@/src/private.js';
-import type {PrivateSession, PrivateSessionConfig} from '@/src/private.js';
+import type {PrivateSession, PrivateSessionConfig, PrivateTurn} from '@/src/private.js';
+import type {StoredTurn} from '@/src/session/types.js';
 
 declare const contracts: ContractsSchema;
 
 test('exposes createPrivateSession, which returns a Session', () => {
   expectTypeOf(createPrivateSession).toBeFunction();
   expectTypeOf(createPrivateSession<ContractsSchema>).returns.toEqualTypeOf<PrivateSession>();
-  expectTypeOf<PrivateSession>().toEqualTypeOf<Session>();
+  expectTypeOf<PrivateSession>().toMatchTypeOf<Session>();
+});
+
+test('exposes the server turn id on private turns only', () => {
+  expectTypeOf<PrivateSession['turns']>().toEqualTypeOf<readonly PrivateTurn[]>();
+  expectTypeOf<ReturnType<PrivateSession['getSnapshot']>['turns']>().toEqualTypeOf<
+    readonly PrivateTurn[]
+  >();
+  expectTypeOf<PrivateTurn['serverTurnId']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<Turn>().not.toHaveProperty('serverTurnId');
+  expectTypeOf<PrivateTurn>().toEqualTypeOf<StoredTurn>();
 });
 
 test('takes the public config with optional ids, and no locale fields', () => {
