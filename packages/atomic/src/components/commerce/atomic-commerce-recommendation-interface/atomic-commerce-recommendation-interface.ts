@@ -119,17 +119,6 @@ export class AtomicCommerceRecommendationInterface
    */
   @property({type: String, reflect: true}) language?: string;
 
-  // TODO - (v4) KIT-6282: Make this the default behavior and remove the property.
-  /**
-   * Whether to localize the interface with the country of the commerce context as well as its
-   * language, for example `fr-CA` rather than `fr`.
-   *
-   * Number, currency, and date formatting then follow the country: with the `en` language and the
-   * `CA` country, a CAD price renders as `$1,000.10` rather than `CA$1,000.10`.
-   */
-  @property({type: Boolean, attribute: 'localize-with-country', reflect: true})
-  localizeWithCountry = false;
-
   /**
    * Whether to disable analytics.
    */
@@ -182,8 +171,10 @@ export class AtomicCommerceRecommendationInterface
    * configuration in your Coveo organization, requests made through the
    * commerce engine will start failing.
    *
-   * With `localize-with-country`, the country also drives the number, currency, and
-   * date formatting of the interface.
+   * The interface formats numbers, currencies, and dates with the resulting language and
+   * country, for example `fr-CA`. When Atomic has translations for that regional locale (for
+   * example `pt-BR` or `zh-TW`), the interface uses them instead of those of the language.
+   * To customize strings for such an interface, register them under the regional locale.
    *
    * @param locale - The locale settings to update: `language`, the IETF language code tag (for example, `en`), `country`, the ISO-3166-1 country tag (for example, `US`), and `currency`, the ISO-4217 currency code (for example, `USD`). Each property is optional.
    *
@@ -225,12 +216,9 @@ export class AtomicCommerceRecommendationInterface
       ? languageOrLocale
       : {language: languageOrLocale, country: countryArgument, currency: currencyArgument};
 
-    if (language || (country && this.localizeWithCountry)) {
+    if (language || country) {
       this.interfaceController.onLanguageChange(
-        this.getLocale(
-          language || this.context.state.language,
-          country || this.context.state.country
-        )
+        withCountry(language || this.context.state.language, country || this.context.state.country)
       );
     }
 
@@ -257,17 +245,6 @@ export class AtomicCommerceRecommendationInterface
     this.store.state.iconAssetsPath = this.iconAssetsPath;
   }
 
-  @watch('localizeWithCountry')
-  public toggleLocalizeWithCountry() {
-    if (!this.context) {
-      return;
-    }
-
-    this.interfaceController.onLanguageChange(
-      this.getLocale(this.context.state.language, this.context.state.country)
-    );
-  }
-
   // TODO - (v4) KIT-4365: Remove.
   @watch('language')
   public async updateLanguage() {
@@ -284,7 +261,7 @@ export class AtomicCommerceRecommendationInterface
     this.context.setLanguage(this.language);
 
     return this.interfaceController.onLanguageChange(
-      this.getLocale(this.language, this.context.state.country)
+      withCountry(this.language, this.context.state.country)
     );
   }
 
@@ -347,12 +324,8 @@ export class AtomicCommerceRecommendationInterface
     }
 
     this.interfaceController.onLanguageChange(
-      this.getLocale(this.context.state.language, this.context.state.country)
+      withCountry(this.context.state.language, this.context.state.country)
     );
-  }
-
-  private getLocale(language: string, country?: string) {
-    return this.localizeWithCountry ? withCountry(language, country) : language;
   }
 
   private isNewLocale(language?: string, country?: string, currency?: string) {
