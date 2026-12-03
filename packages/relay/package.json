@@ -27,7 +27,6 @@
   "types": "./lib/npm/relay.d.ts",
   "exports": {
     "types": "./lib/npm/relay.d.ts",
-    "browser": "./lib/npm/relay.js",
     "default": "./lib/npm/relay.js"
   },
   "publishConfig": {
