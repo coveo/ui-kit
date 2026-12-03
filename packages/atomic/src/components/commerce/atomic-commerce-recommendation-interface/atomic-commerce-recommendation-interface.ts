@@ -154,8 +154,9 @@ export class AtomicCommerceRecommendationInterface
    * interface uses them instead of those of the language. To customize strings for such an
    * interface, register them under the regional locale.
    *
-   * Atomic v4 makes this the default and removes the property, so set it now to preview the v4
-   * formatting of your storefront.
+   * Atomic v4 always localizes with the country and removes this property and its
+   * `localize-with-country` attribute. Set it now to preview the v4 formatting and translations of
+   * your storefront.
    */
   @property({type: Boolean, attribute: 'localize-with-country', reflect: true})
   localizeWithCountry = false;
