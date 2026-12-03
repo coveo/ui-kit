@@ -93,9 +93,7 @@ export function buildCommonLayout(
 
     return `${mediaQuerySelector} {
       ${horizontalFacetsSelector} > atomic-facet-popover:not(.atomic-hidden),
-      ${horizontalFacetsSelector} > atomic-facet-manager > atomic-facet-popover:not(.atomic-hidden),
-      ${horizontalFacetsSelector} > atomic-popover:not(.atomic-hidden),
-      ${horizontalFacetsSelector} > atomic-facet-manager > atomic-popover:not(.atomic-hidden) {
+      ${horizontalFacetsSelector} > atomic-facet-manager > atomic-facet-popover:not(.atomic-hidden) {
         display: block;
       }
     }`;

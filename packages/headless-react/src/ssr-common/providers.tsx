@@ -1,6 +1,6 @@
 'use client';
 
-import type {EngineDefinition} from '@coveo/headless/ssr-next';
+import type {EngineDefinition} from '@coveo/headless-ssr';
 import {
   type ComponentType,
   type FunctionComponent,

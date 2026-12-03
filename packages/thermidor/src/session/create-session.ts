@@ -755,13 +755,20 @@ function requireInitializeContract(contracts: ContractsSchema, hint = ''): void 
   }
 }
 
+/** What the private entry point turns on in the runtime it shares with `createSession`. */
+export interface SessionRuntimeOptions {
+  /** Keeps the gateway's `turnId` on each turn, as `serverTurnId`. */
+  keepServerTurnIds?: boolean;
+}
+
 /**
  * The session runtime both entry points share. `requestScope` holds the fields sent with
  * every request besides the ones the session builds itself.
  */
 export function createSessionRuntime<TContracts extends ContractsSchema>(
   config: SessionRuntimeConfig<TContracts>,
-  requestScope: Readonly<RequestScopeFields>
+  requestScope: Readonly<RequestScopeFields>,
+  {keepServerTurnIds = false}: SessionRuntimeOptions = {}
 ): Session<TContracts> {
   if (typeof config.navigatorContextProvider !== 'function') {
     throw new Error('A session requires a navigatorContextProvider.');
@@ -778,7 +785,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   const seed = config.sessionToRestore ?? config;
   let unconfirmedSessionId = seed.sessionToken === undefined ? seed.sessionId : undefined;
   const initialState: SessionStoreState<Turn> = config.sessionToRestore
-    ? restoreSession(config.sessionToRestore)
+    ? restoreSession(config.sessionToRestore, {keepServerTurnIds})
     : {
         turns: [],
         activeTurnId: undefined,
@@ -1017,7 +1024,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       return current;
     }
     const turns = current.turns.slice();
-    turns[index] = foldActivity(turns[index], event);
+    turns[index] = foldActivity(turns[index], event, {keepServerTurnId: keepServerTurnIds});
     return {...current, turns};
   }
 

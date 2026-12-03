@@ -10,31 +10,31 @@ export default function ProductsPerPage(props: IProductsPerPageProps) {
 
   const [state, setState] = useState(controller.state);
 
-  const options = [5, 10, 20, 50, 0];
+  const options = [12, 24, 48];
 
   useEffect(() => {
     controller.subscribe(() => setState(controller.state));
   }, [controller]);
 
   return (
-    <span className="ProductsPerPage">
-      <span className="ProductsPerPageLabel">Products per page:</span>
+    <span className="ProductsPerPage" role="radiogroup" aria-labelledby="products-per-page-label">
+      <span className="ProductsPerPageLabel" id="products-per-page-label">
+        Products per page:
+      </span>
       {options.map((pageSize) => {
         const id = `page-size-${pageSize}`;
         return (
           <span key={id}>
             <input
-              checked={
-                state.pageSize === pageSize || (pageSize === 0 && !options.includes(state.pageSize))
-              }
+              checked={state.pageSize === pageSize}
               id={id}
-              name={`pageSize-${pageSize}`}
+              name="pageSize"
               onChange={() => controller.setPageSize(pageSize)}
               type="radio"
               value={pageSize}
             />
             <label className="ProductsPerPageOption" htmlFor={id}>
-              {pageSize === 0 ? 'Default' : pageSize}
+              {pageSize}
             </label>
           </span>
         );

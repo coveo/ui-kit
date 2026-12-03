@@ -2,7 +2,7 @@ import {
   defineSearchEngine,
   type InferHydratedState,
   type InferStaticState,
-} from '@coveo/headless/ssr-next';
+} from '@coveo/headless-ssr';
 import {config} from '../search-engine-config';
 
 export const {searchEngineDefinition} = defineSearchEngine(config);

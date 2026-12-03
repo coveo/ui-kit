@@ -1,4 +1,4 @@
-import type {Pagination as PaginationController} from '@coveo/headless/ssr-commerce-next';
+import type {Pagination as PaginationController} from '@coveo/headless-ssr/commerce';
 import {getElement} from '../common/utils.js';
 
 type PaginationState = PaginationController['state'];

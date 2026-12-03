@@ -63,7 +63,6 @@ describe('atomic-search-box', () => {
       disableSearch?: boolean;
       minimumQueryLength?: number;
       numberOfQueries?: number;
-      clearFilters?: boolean;
       disableClearFilters?: boolean;
       enableQuerySyntax?: boolean;
       clearRecentButtonPosition?: 'top' | 'bottom';
@@ -107,7 +106,6 @@ describe('atomic-search-box', () => {
       disableSearch,
       minimumQueryLength,
       numberOfQueries,
-      clearFilters,
       disableClearFilters,
       enableQuerySyntax,
       clearRecentButtonPosition,
@@ -118,7 +116,6 @@ describe('atomic-search-box', () => {
         ?disable-search=${disableSearch ?? false}
         minimum-query-length=${ifDefined(minimumQueryLength)}
         number-of-queries=${ifDefined(numberOfQueries)}
-        clear-filters=${ifDefined(clearFilters)}
         ?disable-clear-filters=${disableClearFilters ?? false}
         ?enable-query-syntax=${enableQuerySyntax ?? false}
         clear-recent-button-position=${ifDefined(clearRecentButtonPosition)}
@@ -137,7 +134,10 @@ describe('atomic-search-box', () => {
       spacer: element.shadowRoot!.querySelector('textarea[part="textarea-spacer"]')!,
       wrapper: element.shadowRoot!.querySelector('div[part="wrapper"]')!,
       textArea: element.shadowRoot!.querySelector('textarea[part="textarea"]')!,
-      suggestions: () => element.shadowRoot!.querySelectorAll('atomic-suggestion-renderer'),
+      suggestions: () =>
+        [...element.shadowRoot!.querySelectorAll('[part~="suggestion"]')].map(
+          (suggestion) => suggestion.parentElement!
+        ),
       renderedSuggestion: () => element.shadowRoot!.querySelector('[part~="suggestion"]'),
       activeSuggestion: () => element.shadowRoot!.querySelector('[part~="active-suggestion"]'),
       clearButton: element.shadowRoot!.querySelector('button[part="clear-button"]')!,

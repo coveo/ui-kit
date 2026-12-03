@@ -5,7 +5,7 @@ import {
   SECURE_COOKIES,
 } from '@/lib/analytics-consent';
 
-// The cookie Coveo uses for the client ID. `@coveo/headless/ssr-next` exports it as `CLIENT_ID_COOKIE_NAME`;
+// The cookie Coveo uses for the client ID. `@coveo/headless-ssr` exports it as `CLIENT_ID_COOKIE_NAME`;
 // it is spelled out here to keep the proxy bundle free of the library.
 const CLIENT_ID_COOKIE_NAME = 'coveo_visitorId';
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;

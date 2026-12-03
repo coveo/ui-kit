@@ -1,4 +1,4 @@
-import type {FacetGenerator as FacetGeneratorController} from '@coveo/headless/ssr-commerce-next';
+import type {FacetGenerator as FacetGeneratorController} from '@coveo/headless-ssr/commerce';
 import {escapeHtml, getElement} from '../common/utils.js';
 
 type FacetStates = FacetGeneratorController['state'];
@@ -92,9 +92,13 @@ export function hydrateFacets(facetGenerator: FacetGeneratorController) {
   if (!container) return;
 
   const update = () => {
-    const visible = hasVisibleFacets(facetGenerator.state);
+    const states = facetGenerator.state;
+    // While a request runs, the facets still hold the values of the previous response, so redrawing
+    // now would uncheck the box the visitor just checked until the response lands.
+    if (states.some((facet) => facet.isLoading)) return;
+    const visible = hasVisibleFacets(states);
     container.style.display = visible ? 'flex' : 'none';
-    container.innerHTML = visible ? renderFacetList(facetGenerator.state) : '';
+    container.innerHTML = visible ? renderFacetList(states) : '';
   };
 
   facetGenerator.subscribe(update);

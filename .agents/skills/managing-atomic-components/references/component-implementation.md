@@ -69,6 +69,8 @@ render() {
 
 Components without bindings, and the few with `@bindings()` that render before their bindings arrive, use `@errorGuard()` alone; the latter are listed in `RENDERS_BEFORE_BINDINGS` in `packages/atomic/scripts/component-error-contract.mjs`. A light DOM component whose parent renders no `<slot>`, such as `atomic-tab` or `atomic-timeframe`, declares `error` without `@errorGuard()`, and its parent displays the error with `displayChildErrors` from `src/utils/child-error-utils.ts`; these are listed in `DISPLAYED_BY_PARENT` in the same file. Its spec enforces these rules in CI. See [ADR 0002](../../../../packages/atomic/docs/adr/0002-display-component-errors-through-explicit-guards-in-one-fixed-order.md).
 
+A component that hides itself when it has nothing to show hides its host only through `HiddenStateController` or `FacetVisibilityController`. Both keep the host visible while it has an error, so the error box shows. Setting `hidden` or `display: none` on the host directly hides the error box with the content.
+
 ### `@bindStateToController('controllerFieldName')`
 
 Binds a Headless controller's state to a `@state()` field. The controller field and state field must follow a naming convention:
@@ -116,8 +118,7 @@ constructor() {
       injectionDepth: this.injectionDepth,
       headingLevel: this.headingLevel,
     }),
-    AtomicTimeframeFacet.propsSchema,
-    false
+    AtomicTimeframeFacet.propsSchema
   );
 }
 ```
@@ -150,10 +151,11 @@ When a component uses another `atomic-*` element in its template or creates one 
 
 ```typescript
 // Element used in template — side-effect import
+import SearchIcon from '../../../images/search.svg';
 import '@/src/components/common/atomic-icon/atomic-icon';
 
 render() {
-  return html`<atomic-icon icon="search"></atomic-icon>`;
+  return html`<atomic-icon .internalIcon=${SearchIcon}></atomic-icon>`;
 }
 ```
 

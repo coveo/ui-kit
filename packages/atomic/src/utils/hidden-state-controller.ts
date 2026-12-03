@@ -8,17 +8,24 @@ lightSheet.replaceSync(':state(empty) { display: none }');
 
 /**
  * A reactive controller that manages the `:state(empty)` custom state on a host element
- * using `ElementInternals`. When `isEmpty` is `true`, the host is hidden via `display: none`.
+ * using `ElementInternals`. When `isEmpty` is `true`, the host is hidden via `display: none`,
+ * except while the host has an error, so its error box stays visible. It re-applies the state after each update,
+ * so it sees an error that a later controller set during that update.
  *
  * @cssState empty - Hides the host element when it has no content to display.
  */
 export class HiddenStateController implements ReactiveController {
   private internals: ElementInternals;
+  private empty = true;
 
-  constructor(private host: LitElement) {
+  constructor(private host: LitElement & {error?: Error}) {
     this.internals = host.attachInternals();
-    this.internals.states.add('empty');
+    this.syncState();
     host.addController(this);
+  }
+
+  hostUpdated() {
+    this.syncState();
   }
 
   hostConnected() {
@@ -45,14 +52,19 @@ export class HiddenStateController implements ReactiveController {
   }
 
   set isEmpty(value: boolean) {
-    if (value) {
+    this.empty = value;
+    this.syncState();
+  }
+
+  get isEmpty(): boolean {
+    return this.empty;
+  }
+
+  private syncState() {
+    if (this.empty && !this.host.error) {
       this.internals.states.add('empty');
     } else {
       this.internals.states.delete('empty');
     }
-  }
-
-  get isEmpty(): boolean {
-    return this.internals.states.has('empty');
   }
 }

@@ -74,8 +74,7 @@ export class AtomicResultDate
         field: this.field,
         format: this.format,
       }),
-      AtomicResultDate.propsSchema,
-      false
+      AtomicResultDate.propsSchema
     );
   }
 

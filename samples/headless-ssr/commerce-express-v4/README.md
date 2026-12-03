@@ -2,7 +2,7 @@
 
 The v4 twin of [`commerce-express`](../commerce-express/): the same commerce pages, built on the server-side rendering (SSR) API of Headless v4 and a minimal Express server, with no UI framework. Product data is fetched and rendered to HTML on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
 
-> **Preview**: Headless v4 publishes this API under `@coveo/headless/ssr-commerce`. Until then, the sample imports it from an experimental entry point, and the API may change before the v4 release.
+> **Preview**: Headless v4 publishes this API in the `@coveo/headless-ssr` package, which is not on npm before the v4 release. The API may change until then.
 
 ## What it shows
 
@@ -17,7 +17,7 @@ The v4 twin of [`commerce-express`](../commerce-express/): the same commerce pag
 ## Technology stack
 
 - **Express** + **TypeScript**, bundled with **esbuild** (client) and compiled with **tsc** (server)
-- **@coveo/headless**: Coveo's framework-agnostic SSR commerce controllers
+- **@coveo/headless-ssr**: Coveo's framework-agnostic SSR commerce controllers
 - **Playwright** + **@coveo/platform-mock-api** + **MSW**: deterministic end-to-end tests
 
 ## Prerequisites
@@ -74,10 +74,10 @@ This sample doubles as a minimal reproducible example for troubleshooting.
 
 ## Reproducing against a specific version
 
-This sample isn't published as a `create-ui` template yet, and inside this repository `@coveo/headless` is the local build (`workspace:*`). To reproduce an issue against a specific Coveo UI Kit version, copy the sample out of the repository, replace the `workspace:*` and `catalog:` versions in `package.json` with published ones, then install the version you need:
+This sample isn't published as a `create-ui` template yet, and inside this repository `@coveo/headless-ssr` is the local build (`workspace:*`). To reproduce an issue against a specific Coveo UI Kit version, copy the sample out of the repository, replace the `workspace:*` and `catalog:` versions in `package.json` with published ones, then install the version you need:
 
 ```bash
-pnpm add @coveo/headless@<version>
+pnpm add @coveo/headless-ssr@<version>
 ```
 
 ## How the tests stay deterministic

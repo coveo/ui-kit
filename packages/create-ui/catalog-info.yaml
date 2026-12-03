@@ -4,6 +4,9 @@ metadata:
   name: create-ui
   title: '@coveo/create-ui'
   description: Scaffold a Coveo UI project (Atomic or Headless) from the official samples.
+  links:
+    - url: https://www.npmjs.com/package/@coveo/create-ui
+      title: npm package
 spec:
   type: library
   lifecycle: production

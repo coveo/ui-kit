@@ -1,4 +1,4 @@
-import {buildNavigatorContext} from '@coveo/headless/ssr-next';
+import {buildNavigatorContext} from '@coveo/headless-ssr';
 import {headers} from 'next/headers';
 
 /**

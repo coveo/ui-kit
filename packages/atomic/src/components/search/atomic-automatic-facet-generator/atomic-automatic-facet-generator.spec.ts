@@ -187,4 +187,26 @@ describe('atomic-automatic-facet-generator', () => {
     });
     expect(element.numberOfValues).toBe(15);
   });
+
+  it.each<{prop: 'desiredCount' | 'numberOfValues'; invalidValue: number}>([
+    {prop: 'desiredCount', invalidValue: 21},
+    {prop: 'numberOfValues', invalidValue: 0},
+  ])(
+    'should set an error and render the error box when #$prop is $invalidValue',
+    async ({prop, invalidValue}) => {
+      const {element} = await renderAutomaticFacetGenerator({[prop]: invalidValue});
+
+      expect(element.error?.message).toContain(prop);
+      expect(element.querySelector('atomic-component-error')).not.toBeNull();
+    }
+  );
+
+  it('should clear the error once the invalid prop is fixed', async () => {
+    const {element} = await renderAutomaticFacetGenerator({desiredCount: 21});
+
+    element.desiredCount = 5;
+    await element.updateComplete;
+
+    expect(element.error).toBeUndefined();
+  });
 });

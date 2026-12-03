@@ -10,6 +10,7 @@ import {
   loadDateFacetSetActions,
 } from '@coveo/headless';
 import {html} from 'lit';
+import {unsafeHTML} from 'lit/directives/unsafe-html.js';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {renderInAtomicSearchInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-search-interface-fixture';
@@ -92,7 +93,6 @@ describe('atomic-timeframe-facet', () => {
       withDatePicker: boolean;
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       dependsOn: Record<string, string>;
@@ -100,6 +100,7 @@ describe('atomic-timeframe-facet', () => {
       max: string;
       sortCriteria: 'ascending' | 'descending';
       facetId: string;
+      timeframes: string;
     }>
   ) => {
     const {element} = await renderInAtomicSearchInterface<AtomicTimeframeFacet>({
@@ -113,13 +114,13 @@ describe('atomic-timeframe-facet', () => {
         .tabsIncluded=${props?.tabsIncluded || []}
         .tabsExcluded=${props?.tabsExcluded || []}
         .dependsOn=${props?.dependsOn || {}}
-        ?filter-facet-count=${props?.filterFacetCount}
         ?disable-facet-count-filtering=${props?.disableFacetCountFiltering}
         ?is-collapsed=${props?.isCollapsed}
         ?with-date-picker=${props?.withDatePicker}
         min=${ifDefined(props?.min)}
         max=${ifDefined(props?.max)}
-      ></atomic-timeframe-facet>`,
+        >${unsafeHTML(props?.timeframes ?? '')}</atomic-timeframe-facet
+      >`,
       selector: 'atomic-timeframe-facet',
       bindings: (bindings) => ({
         ...bindings,
@@ -233,7 +234,7 @@ describe('atomic-timeframe-facet', () => {
       {prop: 'headingLevel', validValue: 2, invalidValue: 7},
       {prop: 'injectionDepth', validValue: 1000, invalidValue: -1},
     ])(
-      'should log validation warning when #$prop is updated to invalid value',
+      'should set an error when #$prop is updated to invalid value',
       async ({prop, validValue, invalidValue}) => {
         const {element} = await setupElement({[prop]: validValue});
 
@@ -241,11 +242,7 @@ describe('atomic-timeframe-facet', () => {
         (element as any)[prop] = invalidValue;
         await element.updateComplete;
 
-        expect(mockedConsole.warn).toHaveBeenCalledWith(
-          expect.stringContaining('Prop validation failed for component atomic-timeframe-facet'),
-          element
-        );
-        expect(mockedConsole.warn).toHaveBeenCalledWith(expect.stringContaining(prop), element);
+        expect(element.error?.message).toContain(prop);
       }
     );
   });
@@ -279,6 +276,22 @@ describe('atomic-timeframe-facet', () => {
       expect(locators.facet).toBeNull();
       expect(element.matches(':state(hidden)')).toBe(true);
       expect(getComputedStyle(element).display).toBe('none');
+    });
+
+    it('should show the error box of an invalid atomic-timeframe when the facet has no values', async () => {
+      const {element} = await setupElement({
+        timeframes: '<atomic-timeframe period="now" unit="day"></atomic-timeframe>',
+      });
+      await vi.waitFor(() => expect(element.error?.message).toContain('atomic-timeframe'));
+      await element.updateComplete;
+
+      const timeframe = element.querySelector('atomic-timeframe')!;
+      expect(element.error?.cause).toBe(timeframe.error);
+
+      expect(element.matches(':state(hidden)')).toBe(false);
+      expect(element.shadowRoot?.querySelector('atomic-component-error')?.checkVisibility()).toBe(
+        true
+      );
     });
 
     it('should not render facet when disabled', async () => {

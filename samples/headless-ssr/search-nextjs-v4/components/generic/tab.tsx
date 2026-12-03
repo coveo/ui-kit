@@ -1,6 +1,6 @@
 'use client';
 
-import type {Tab as TabController, TabState} from '@coveo/headless/ssr-next';
+import type {Tab as TabController, TabState} from '@coveo/headless-ssr';
 import TabCommon from '../common/tab';
 import {useControllerState} from './use-controller-state';
 
