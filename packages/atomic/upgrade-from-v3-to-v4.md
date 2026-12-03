@@ -292,6 +292,28 @@ An invalid property value now sets the component's `error` and shows the error b
 
 Before you upgrade, fix each `Prop validation failed` warning that v3 logs: the warning names the component and the property.
 
+#### Results-per-page and products-per-page choices <!-- KIT-3768 -->
+
+`atomic-results-per-page` and `atomic-commerce-products-per-page` render their choices as buttons in a `role="group"` instead of radio inputs in a `role="radiogroup"`, because choosing a page size loads new results and moves focus, which a radio input must not do. The current choice has `aria-current="true"`. Each choice is its own Tab stop, Enter or Space selects it, and arrow keys no longer move between choices.
+
+**Atomic Version 3**
+
+```css
+atomic-results-per-page::part(button):checked {
+  border-color: var(--atomic-primary);
+}
+```
+
+**Atomic Version 4**
+
+```css
+atomic-results-per-page::part(active-button) {
+  border-color: var(--atomic-primary);
+}
+```
+
+The `label`, `buttons`, `button` and `active-button` parts and the `atomic/scrollToTop` event are unchanged. Replace `input`, `[type="radio"]`, `:checked` or `::part(button)::before` selectors with `::part(button)` and `::part(active-button)`, and make tests query `role="button"` with `aria-current` instead of `role="radio"`.
+
 ### Entry points
 
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->

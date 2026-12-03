@@ -12,7 +12,6 @@ import {
 
 export interface RadioButtonProps {
   groupName: string;
-  selectWhenFocused?: boolean;
   onChecked?(): void;
   onFocus?(): void;
   style?: ButtonStyle;
@@ -25,11 +24,6 @@ export interface RadioButtonProps {
   ariaRoleDescription?: string;
   ariaCurrent?: 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | 'false';
   ref?: RefOrCallback;
-  onFocusCallback?: (
-    elements: HTMLInputElement[],
-    previousFocus: HTMLInputElement,
-    newFocus: HTMLInputElement
-  ) => Promise<void>;
 }
 
 export const renderRadioButton: FunctionalComponent<RadioButtonProps> = ({props}) => {
@@ -44,58 +38,6 @@ export const renderRadioButton: FunctionalComponent<RadioButtonProps> = ({props}
     if (props.style) {
       const rippleColor = getRippleColorForButtonStyle(props.style);
       await createRipple(e, {color: rippleColor});
-    }
-  };
-
-  const handleKeyDown = async (event: KeyboardEvent) => {
-    if (props.selectWhenFocused !== false) {
-      return;
-    }
-    const {key} = event;
-    const radioGroup = (event.currentTarget as HTMLElement).parentNode;
-
-    if (!radioGroup || !isArrowKey(key)) {
-      return;
-    }
-
-    event.preventDefault();
-
-    const buttons = getRadioButtons(radioGroup);
-    const currentIndex = getCurrentIndex(buttons, event.currentTarget as HTMLInputElement);
-
-    const newIndex = getNewIndex(key, currentIndex, buttons.length);
-
-    if (buttons[newIndex]) {
-      if (props.onFocusCallback) {
-        await props.onFocusCallback(buttons, buttons[currentIndex], buttons[newIndex]);
-      } else {
-        buttons[newIndex].focus();
-      }
-    }
-  };
-
-  const isArrowKey = (key: string) => {
-    return ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp'].includes(key);
-  };
-
-  const getRadioButtons = (radioGroup: ParentNode) => {
-    return Array.from(radioGroup.querySelectorAll('[type="radio"]')) as HTMLInputElement[];
-  };
-
-  const getCurrentIndex = (buttons: HTMLInputElement[], currentButton: HTMLInputElement) => {
-    return buttons.indexOf(currentButton);
-  };
-
-  const getNewIndex = (key: string, currentIndex: number, length: number) => {
-    switch (key) {
-      case 'ArrowLeft':
-      case 'ArrowUp':
-        return (currentIndex - 1 + length) % length;
-      case 'ArrowRight':
-      case 'ArrowDown':
-        return (currentIndex + 1) % length;
-      default:
-        return currentIndex;
     }
   };
 
@@ -123,7 +65,6 @@ export const renderRadioButton: FunctionalComponent<RadioButtonProps> = ({props}
       .key=${props.key}
       @focus=${props.onFocus}
       @change=${onChange}
-      @keydown=${handleKeyDown}
       @mousedown=${onMouseDown}
       ${radioButtonRef}
     />
