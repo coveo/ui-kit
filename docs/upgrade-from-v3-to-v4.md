@@ -51,6 +51,22 @@ import {createRelay} from '@coveo/relay'; // lib/npm/relay.js
 
 Use `import`, or `require()` on Node.js 24, which loads the ES module file. Bundlers need no change.
 
+### `coveo.analytics`
+
+#### HTTP requests in Node.js <!-- KIT-6886 -->
+
+`coveo.analytics` sends its requests through the runtime's global `fetch` and no longer depends on `cross-fetch`, which bundled `node-fetch` into its Node.js build.
+
+**Version released with UI-Kit 3**
+
+In Node.js, requests went through the `node-fetch` copy bundled into `dist/library.cjs` and `dist/library.mjs`.
+
+**Version released with UI-Kit 4**
+
+In Node.js, requests go through the built-in `fetch` of Node.js 24. Browsers and React Native keep using their own `fetch`, as before.
+
+No code change is needed. If your Node.js code relied on `node-fetch` specifics, such as its error messages, check it against the built-in `fetch`, or set `globalThis.fetch` to another implementation before importing `coveo.analytics`.
+
 ## Removals
 
 ### `@coveo/bueno`
