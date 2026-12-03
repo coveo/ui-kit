@@ -624,7 +624,7 @@ export class AtomicSearchInterface
     this.pipeline = this.engine!.state.pipeline;
     this.searchHub = this.engine!.state.searchHub;
     this.initSearchStatus();
-    await waitForAtomicChildrenToBeDefined(this);
+    await waitForAtomicChildrenToBeDefined(this, this.bindings.engine.logger);
     await this.getUpdateComplete();
     this.initUrlManager();
     this.initialized = true;

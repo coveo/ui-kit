@@ -357,7 +357,7 @@ export class AtomicRecsInterface
     this.pipeline = this.engine!.state.pipeline;
     this.searchHub = this.engine!.state.searchHub;
     this.store.unsetLoadingFlag(FirstRecommendationExecutedFlag);
-    await waitForAtomicChildrenToBeDefined(this);
+    await waitForAtomicChildrenToBeDefined(this, this.bindings.engine.logger);
     await this.getUpdateComplete();
     this.initialized = true;
   }

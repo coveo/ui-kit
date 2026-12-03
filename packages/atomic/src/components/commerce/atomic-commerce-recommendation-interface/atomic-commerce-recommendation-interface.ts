@@ -362,7 +362,7 @@ export class AtomicCommerceRecommendationInterface
     this.bindings = this.getBindings();
     markParentAsReady(this);
     this.initLanguage();
-    await waitForAtomicChildrenToBeDefined(this);
+    await waitForAtomicChildrenToBeDefined(this, this.bindings.engine.logger);
     await this.getUpdateComplete();
   }
 

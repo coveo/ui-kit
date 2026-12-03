@@ -89,17 +89,56 @@ export type AtomicInterface = HTMLElement & {
   bindings?: AnyBindings;
 };
 
+const undefinedChildWarningDelay = 5000;
+const reportedUndefinedTags = new Set<string>();
+
 /**
  * Waits for all Atomic custom element children to be defined.
  * This ensures that all vanilla (non-framework) Atomic components have been
  * registered with the custom elements registry before proceeding.
  *
+ * When a child is still undefined 5 seconds later, logs a warning that shows how to register its
+ * tag, once per tag and page, and keeps waiting.
+ *
  * @param host - The host element to scan for Atomic children
+ * @param logger - The logger of the interface's engine, so that its log level applies to the warning
  */
-export async function waitForAtomicChildrenToBeDefined(host: Element): Promise<void> {
-  await Promise.all(
-    Array.from(host.querySelectorAll('*'))
-      .filter((el) => ATOMIC_CUSTOM_ELEMENT_TAGS.has(el.tagName.toLowerCase()))
-      .map((el) => customElements.whenDefined(el.tagName.toLowerCase()))
+export async function waitForAtomicChildrenToBeDefined(
+  host: Element,
+  logger: Pick<CoreEngine['logger'], 'warn'>
+): Promise<void> {
+  const tags = new Set(
+    Array.from(host.querySelectorAll('*'), (el) => el.tagName.toLowerCase()).filter((tag) =>
+      ATOMIC_CUSTOM_ELEMENT_TAGS.has(tag)
+    )
   );
+  const warningTimeout = setTimeout(
+    () => warnAboutUndefinedTags(host, tags, logger),
+    undefinedChildWarningDelay
+  );
+  await Promise.all(Array.from(tags, (tag) => customElements.whenDefined(tag)));
+  clearTimeout(warningTimeout);
+}
+
+function warnAboutUndefinedTags(
+  host: Element,
+  tags: Set<string>,
+  logger: Pick<CoreEngine['logger'], 'warn'>
+) {
+  for (const tag of tags) {
+    if (customElements.get(tag) || reportedUndefinedTags.has(tag)) {
+      continue;
+    }
+    reportedUndefinedTags.add(tag);
+    logger.warn(undefinedTagMessage(host.tagName.toLowerCase(), tag));
+  }
+}
+
+function undefinedTagMessage(interfaceTag: string, tag: string) {
+  return [
+    `${interfaceTag}: initialization is still waiting for <${tag}> to be defined.`,
+    "If this tag doesn't come from an Atomic React or Atomic Angular component, register it:",
+    `  import '@coveo/atomic/components/${tag}';`,
+    'If you load Atomic from the CDN or call defineCustomElements(), Atomic registers this tag itself: check that its code loaded (network, content security policy, ad blocker).',
+  ].join('\n');
 }
