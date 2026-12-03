@@ -152,7 +152,6 @@ export const commerceFacetSetReducer = createReducer(
 
         if (selectedValue.state === 'selected') {
           request.numberOfValues = request.initialNumberOfValues;
-          request.retrieveCount = request.initialNumberOfValues;
         }
       })
       .addCase(toggleExcludeFacetValue, (state, action) => {
@@ -206,7 +205,7 @@ export const commerceFacetSetReducer = createReducer(
           return;
         }
 
-        handleCategoryFacetUpdateNumberOfValues(request, numberOfValues);
+        request.numberOfValues = numberOfValues;
       })
       .addCase(selectFacetSearchResult, (state, action) => {
         const {facetId, value} = action.payload;
@@ -556,12 +555,4 @@ function clearAllFacetValues(state: CommerceFacetSetState) {
   Object.values(state).forEach((facet) => {
     facet.request.values = [];
   });
-}
-
-function handleCategoryFacetUpdateNumberOfValues(
-  facetRequest: CategoryFacetRequest,
-  numberOfValues: number
-) {
-  facetRequest.numberOfValues = numberOfValues;
-  facetRequest.retrieveCount = numberOfValues;
 }
