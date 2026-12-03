@@ -143,6 +143,26 @@ describe('the npm ESM build', () => {
       ).toBe('/atomic/v3/assets');
     });
 
+    it('should load them next to the page when esbuild bundles the npm build to CommonJS', async () => {
+      const {build} = await import('esbuild');
+      const {
+        outputFiles: [bundle],
+      } = await build({
+        entryPoints: [join(esmDir, 'utils/asset-path-utils.js')],
+        bundle: true,
+        format: 'cjs',
+        write: false,
+        logLevel: 'silent',
+      });
+      const module = {exports: {}};
+      new Function('module', 'exports', 'window', bundle.text)(module, module.exports, {
+        document: {baseURI: 'https://www.example.com/search/'},
+        location: new URL('https://www.example.com/search/'),
+      });
+
+      expect(module.exports.getAssetPath('./lang')).toBe('/search/lang');
+    });
+
     it('should load them next to the page when the Atomic React CDN bundles include the npm build', () => {
       expect(
         assetPath(

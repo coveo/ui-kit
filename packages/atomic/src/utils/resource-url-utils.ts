@@ -16,9 +16,18 @@ const localCdnPath = 'http://localhost:3000/atomic/';
  */
 const atomicReactCdnPath = '/atomic-react/';
 
+/**
+ * The URL of this module, or `undefined` when a bundler leaves none: esbuild replaces
+ * `import.meta` with `{}` in the CommonJS bundles it builds.
+ */
+function getModuleUrl() {
+  return URL.canParse(import.meta.url) ? new URL(import.meta.url) : undefined;
+}
+
 function isCoveoCDN() {
-  const moduleUrl = new URL(import.meta.url);
+  const moduleUrl = getModuleUrl();
   return (
+    moduleUrl !== undefined &&
     (cdnOrigins.includes(moduleUrl.origin) || moduleUrl.href.startsWith(localCdnPath)) &&
     !moduleUrl.pathname.startsWith(atomicReactCdnPath)
   );
