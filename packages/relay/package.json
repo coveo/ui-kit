@@ -28,8 +28,7 @@
   "exports": {
     "types": "./lib/npm/relay.d.ts",
     "browser": "./lib/npm/relay.mjs",
-    "import": "./lib/npm/relay.mjs",
-    "require": "./lib/npm/relay.cjs"
+    "default": "./lib/npm/relay.mjs"
   },
   "publishConfig": {
     "access": "public"

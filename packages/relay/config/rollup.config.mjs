@@ -54,10 +54,6 @@ const npm = {
       file: './lib/npm/relay.mjs',
       format: 'esm',
     },
-    {
-      file: './lib/npm/relay.cjs',
-      format: 'cjs',
-    },
   ],
   plugins: [...commonPlugins(), externalizeProductionDependencies()],
 };
