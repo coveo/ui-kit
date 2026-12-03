@@ -10,6 +10,8 @@ export type AddToCartControlProduct = Omit<CartProduct, 'unitPrice'> & {
 
 export interface AddToCartControlProps {
   product: AddToCartControlProduct;
+  /** Called once the cart has applied a change the control made. */
+  onCartChange?: (operation: 'add' | 'remove', quantity: number) => void;
 }
 
 function stopAndPrevent(event: SyntheticEvent) {
@@ -22,7 +24,7 @@ function stopAndPrevent(event: SyntheticEvent) {
  * cards, links and popovers; keeps focus where it is on mouse press. Pending buttons are
  * `aria-disabled` (not `disabled`) to keep focus.
  */
-export function AddToCartControl({product}: AddToCartControlProps) {
+export function AddToCartControl({product, onCartChange}: AddToCartControlProps) {
   const {cart, pendingProductIds, add, remove} = useCart();
   const store = useContext(CartStoreContext);
   const controlRef = useRef<HTMLDivElement>(null);
@@ -63,8 +65,13 @@ export function AddToCartControl({product}: AddToCartControlProps) {
       }
     });
   };
-  const addOne = () => send(() => add(cartProduct, 1), !inCart);
-  const removeOne = () => send(() => remove(product.productId, 1), quantity === 1);
+  const addOne = () =>
+    send(() => add(cartProduct, 1).then(() => onCartChange?.('add', 1)), !inCart);
+  const removeOne = () =>
+    send(
+      () => remove(product.productId, 1).then(() => onCartChange?.('remove', 1)),
+      quantity === 1
+    );
 
   return (
     <div

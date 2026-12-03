@@ -86,6 +86,11 @@
     color var(--transition-fast);
 }
 
+.value[aria-busy='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .value:hover {
   background: var(--color-surface-hover);
 }

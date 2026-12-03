@@ -1,4 +1,5 @@
-import {createComponentImplementation} from '@a2ui/react/v0_9';
+import {createComponentImplementation} from '@a2ui/react';
+import {renderChildList} from '../child-list.js';
 
 import {LayoutStackPropsSchema} from '@coveo/thermidor-schema/zod3';
 import styles from './LayoutStack.module.css';
@@ -20,8 +21,8 @@ export const LayoutStack = createComponentImplementation(
 
     return (
       <div className={className} data-testid="layout-stack" data-direction={direction}>
-        {childIds.map((childId: string) => (
-          <div key={childId}>{buildChild(childId)}</div>
+        {renderChildList(childIds, buildChild, (child) => (
+          <div>{child}</div>
         ))}
       </div>
     );

@@ -1,4 +1,5 @@
-import {createComponentImplementation} from '@a2ui/react/v0_9';
+import {createComponentImplementation} from '@a2ui/react';
+import {renderChildList} from '../child-list.js';
 
 import {FacetManagerPropsSchema} from '@coveo/thermidor-schema/zod3';
 import styles from './FacetManager.module.css';
@@ -20,8 +21,8 @@ export const FacetManager = createComponentImplementation(
 
     return (
       <div className={styles.container} data-testid="facet-manager">
-        {childIds.map((childId: string) => (
-          <div key={childId}>{buildChild(childId)}</div>
+        {renderChildList(childIds, buildChild, (child) => (
+          <div>{child}</div>
         ))}
       </div>
     );

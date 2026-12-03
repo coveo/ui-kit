@@ -15,10 +15,10 @@ import {formatDocumentSize} from '../RelatedDocuments/RelatedDocumentList.js';
 afterEach(() => cleanup());
 
 const BINDINGS = {
-  product: {path: '/state/root/product'},
-  summary: {path: '/state/root/summary'},
-  bullets: {path: '/state/root/bullets'},
-  relatedDocuments: {path: '/state/root/relatedDocuments'},
+  product: {'@path': '/state/root/product'},
+  summary: {'@path': '/state/root/summary'},
+  bullets: {'@path': '/state/root/bullets'},
+  relatedDocuments: {'@path': '/state/root/relatedDocuments'},
 };
 
 const PRODUCT = {

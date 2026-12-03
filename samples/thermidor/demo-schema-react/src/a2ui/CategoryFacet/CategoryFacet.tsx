@@ -1,33 +1,29 @@
 import {useId} from 'react';
-import {createComponentImplementation} from '@a2ui/react/v0_9';
-import {type CategoryFacetAction, CategoryFacetPropsSchema} from '@coveo/thermidor-schema/zod3';
-import {HighlightedText} from '../../components/HighlightedText/HighlightedText.js';
+import {createComponentImplementation} from '@a2ui/react';
+import {CategoryFacetPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {renderChildList} from '../child-list.js';
+import {CategoryFacetValueRowContext} from '../CategoryFacetValue/CategoryFacetValue.js';
 import {FacetSearchMoreMatches} from '../FacetSearchMoreMatches/FacetSearchMoreMatches.js';
 import {ChevronLeftIcon, SearchIcon} from '../icons/index.js';
-import {useOptimisticFacetSearch} from '../use-optimistic-facet-search.js';
-import {useOptimisticCategoryFacet} from './use-optimistic-category-facet.js';
 import styles from './CategoryFacet.module.css';
 
 const ALL_CATEGORIES_LABEL = 'All Categories';
-const PATH_SEPARATOR = '/';
-const PATH_ELLIPSIS = '...';
-const PATH_MAX_LENGTH = 3;
-
-/**
- * Shortens a path to at most `PATH_MAX_LENGTH` segments by keeping the first segment and the last
- * ones, with an ellipsis in between (mirrors Atomic's `hierarchicalPath` directive).
- */
-const ellipsePath = (path: string[]): string[] =>
-  path.length <= PATH_MAX_LENGTH
-    ? path
-    : [path[0], PATH_ELLIPSIS, ...path.slice(-(PATH_MAX_LENGTH - 1))];
 
 /**
  * A2-UI component for the `category-facet` (hierarchical). The generic binder resolves the facet
- * state from `CategoryFacetPropsSchema`. The gestures against the tree live in
- * `useOptimisticCategoryFacet` — descending holds the clicked node on screen, going back up and
- * clearing dim the result set without holding a value — and the search input in
- * `useOptimisticFacetSearch`.
+ * state from `CategoryFacetPropsSchema`. The search field is bound to
+ * the facet's `inputQuery`: typing writes it and calls `search`, which reads it, and the session
+ * collapses typing during a request into one follow-up search. The producer clears the field when it
+ * clears the facet's search.
+ * Its categories are `CategoryFacetValue` rows, drawn from the template child lists the producer
+ * wrote (`ancestryRows`, `childRows`, `searchResultRows`): each row binds to its own item and
+ * carries its own `selectPath` Action, so the facet never names a path. It tells a row how to
+ * present itself through `CategoryFacetValueRowContext`. The session sends one gesture at a time.
+ *
+ * Every gesture calls an Action the producer wrote on the node, bound by the binder
+ * (`props.showMoreValues()`); a payload field the shopper chooses (the query) is written through
+ * its input binding's setter first (`props.setInputQuery(query)`). The component never builds
+ * an action, and never reads the deprecated `context`.
  *
  * Invalidation is explicit per gesture: the facet-search gestures (search/clearSearch/
  * showMoreSearchResults) and the show-more/less value pair declare NOTHING (the producer rebuilds
@@ -35,29 +31,26 @@ const ellipsePath = (path: string[]): string[] =>
  * ancestor rebuild the result set, so each carries `invalidates: ['results']`.
  */
 export const CategoryFacet = createComponentImplementation(
-  {
-    name: 'CategoryFacet',
-    schema: CategoryFacetPropsSchema,
-  },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  {name: 'CategoryFacet', schema: CategoryFacetPropsSchema},
+  ({props, buildChild}) => {
     const labelId = useId();
     const searchInputId = useId();
-
-    const dispatch = (action: CategoryFacetAction) => context.dispatchAction(action);
-    const search = useOptimisticFacetSearch(props.facetSearch?.query ?? '', dispatch);
-    const optimisticFacet = useOptimisticCategoryFacet(props, dispatch);
-
+    const typedQuery = props.inputQuery ?? '';
+    const typeSearchQuery = (next: string) => {
+      props.setInputQuery(next);
+      void props.search?.();
+    };
+    const clearSearchQuery = () => {
+      props.setInputQuery('');
+      void props.clearSearch?.();
+    };
     const {displayName, facetSearch, canShowMoreValues, canShowLessValues} = props;
-    const {ancestry = [], selected, children = []} = optimisticFacet.values;
+    const {ancestry = [], selected} = props.values ?? {};
+    const field = props.field ?? '';
 
     const searchQuery = facetSearch?.query ?? '';
     const searchResults = facetSearch?.results ?? [];
     const isSearchActive = searchQuery.length > 0 || searchResults.length > 0;
-
-    const parents = selected ? ancestry.slice(0, -1) : [];
 
     const indentStyle = (level: number) => ({paddingLeft: `calc(${level} * var(--space-4))`});
 
@@ -80,16 +73,16 @@ export const CategoryFacet = createComponentImplementation(
             type="text"
             className={styles.searchInput}
             data-testid={`facet-search-input-${props.field}`}
-            value={search.query}
-            onChange={(event) => search.onQueryChange(event.target.value)}
+            value={typedQuery}
+            onChange={(event) => typeSearchQuery(event.target.value)}
             placeholder="Search"
             aria-label={`Search ${displayName}`}
           />
-          {search.query.length > 0 && (
+          {typedQuery.length > 0 && (
             <button
               type="button"
               className={styles.searchClear}
-              onClick={search.reset}
+              onClick={clearSearchQuery}
               aria-label={`Clear ${displayName} search`}
             >
               <span aria-hidden="true">×</span>
@@ -100,54 +93,17 @@ export const CategoryFacet = createComponentImplementation(
         {isSearchActive ? (
           <>
             <ul className={styles.values}>
-              {searchResults.map((result) => {
-                const parentPath = result.path.slice(0, -1);
-                const displayedPath = parentPath.length
-                  ? ellipsePath(parentPath)
-                  : [ALL_CATEGORIES_LABEL];
-                const parentLabel = parentPath.length
-                  ? parentPath.join(', ')
-                  : ALL_CATEGORIES_LABEL;
-                return (
-                  <li key={result.path.join('/')}>
-                    <button
-                      type="button"
-                      className={`${styles.value} ${styles.searchResult}`}
-                      data-testid={`facet-search-result-${result.path.join('/')}`}
-                      aria-label={`${result.value} (${result.numberOfResults}) under ${parentLabel}`}
-                      onClick={() => optimisticFacet.descendInto(result)}
-                    >
-                      <span className={styles.searchResultValue}>
-                        <span className={styles.valueLabel}>
-                          <HighlightedText text={result.value} query={searchQuery} />
-                        </span>
-                        <span className={styles.count}>({result.numberOfResults})</span>
-                      </span>
-                      <span
-                        className={styles.searchResultPath}
-                        data-testid={`facet-search-result-path-${result.path.join('/')}`}
-                      >
-                        <span>in</span>
-                        {displayedPath.map((segment, index) => (
-                          <span
-                            key={`${index}-${segment}`}
-                            className={styles.searchResultPathSegment}
-                          >
-                            {index > 0 && <span aria-hidden="true">{PATH_SEPARATOR}</span>}
-                            <span className={styles.valueLabel}>{segment}</span>
-                          </span>
-                        ))}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
+              <CategoryFacetValueRowContext.Provider
+                value={{variant: 'searchResult', field, level: 0, highlight: searchQuery}}
+              >
+                {renderChildList(props.searchResultRows, buildChild)}
+              </CategoryFacetValueRowContext.Provider>
             </ul>
             {facetSearch?.canShowMoreResults && (
               <FacetSearchMoreMatches
                 query={searchQuery}
                 testId={`facet-search-show-more-${props.field}`}
-                onShowMore={() => dispatch({event: {name: 'showMoreSearchResults', context: {}}})}
+                onShowMore={() => void props.showMoreSearchResults?.()}
               />
             )}
           </>
@@ -160,7 +116,7 @@ export const CategoryFacet = createComponentImplementation(
                     type="button"
                     className={styles.backLink}
                     style={indentStyle(0)}
-                    onClick={() => optimisticFacet.clearPath()}
+                    onClick={() => void props.clearSelectedPath?.()}
                   >
                     <ChevronLeftIcon className={styles.chevron} />
                     <span className={styles.valueLabel}>{ALL_CATEGORIES_LABEL}</span>
@@ -168,47 +124,24 @@ export const CategoryFacet = createComponentImplementation(
                 </li>
               )}
 
-              {parents.map((parent) => (
-                <li key={parent.path.join('/')}>
-                  <button
-                    type="button"
-                    className={styles.backLink}
-                    style={indentStyle(0)}
-                    onClick={() => optimisticFacet.selectAncestor(parent.path)}
-                  >
-                    <ChevronLeftIcon className={styles.chevron} />
-                    <span className={styles.valueLabel}>{parent.value}</span>
-                  </button>
-                </li>
+              {renderChildList(props.ancestryRows, buildChild, (row, index) => (
+                <CategoryFacetValueRowContext.Provider
+                  value={{
+                    variant: index === ancestry.length - 1 ? 'selected' : 'ancestor',
+                    field,
+                    level: 0,
+                    highlight: '',
+                  }}
+                >
+                  {row}
+                </CategoryFacetValueRowContext.Provider>
               ))}
 
-              {selected && (
-                <li>
-                  <div
-                    className={styles.selected}
-                    style={indentStyle(1)}
-                    aria-current="true"
-                    data-testid={`facet-category-selected-${props.field}`}
-                  >
-                    <span className={styles.valueLabel}>{selected.value}</span>
-                    <span className={styles.count}>({selected.numberOfResults})</span>
-                  </div>
-                </li>
-              )}
-
-              {children.map((child) => (
-                <li key={child.path.join('/')}>
-                  <button
-                    type="button"
-                    className={styles.value}
-                    style={indentStyle(selected ? 2 : 0)}
-                    onClick={() => optimisticFacet.descendInto(child)}
-                  >
-                    <span className={styles.valueLabel}>{child.value}</span>
-                    <span className={styles.count}>({child.numberOfResults})</span>
-                  </button>
-                </li>
-              ))}
+              <CategoryFacetValueRowContext.Provider
+                value={{variant: 'child', field, level: selected ? 2 : 0, highlight: ''}}
+              >
+                {renderChildList(props.childRows, buildChild)}
+              </CategoryFacetValueRowContext.Provider>
             </ul>
 
             {canShowLessValues && (
@@ -216,7 +149,7 @@ export const CategoryFacet = createComponentImplementation(
                 type="button"
                 className={styles.showValuesButton}
                 data-testid={`facet-show-less-${props.field}`}
-                onClick={() => dispatch({event: {name: 'showLessValues', context: {}}})}
+                onClick={() => void props.showLessValues?.()}
               >
                 - Show less
               </button>
@@ -226,7 +159,7 @@ export const CategoryFacet = createComponentImplementation(
                 type="button"
                 className={styles.showValuesButton}
                 data-testid={`facet-show-more-${props.field}`}
-                onClick={() => dispatch({event: {name: 'showMoreValues', context: {}}})}
+                onClick={() => void props.showMoreValues?.()}
               >
                 + Show more
               </button>

@@ -1,4 +1,5 @@
-import type {SuggestionSection, SuggestionItem} from './types.js';
+import {Fragment} from 'react';
+import type {SuggestionItem, SuggestionRowPresentation, SuggestionSection} from './types.js';
 import {SuggestionItemRow} from './SuggestionItemRow.js';
 import {actionOptionId, itemOptionId} from './options.js';
 import styles from './SuggestionSectionGroup.module.css';
@@ -49,20 +50,23 @@ export function SuggestionSectionGroup({
           </span>
         )}
       </div>
-      {section.items.map((item) => (
-        <SuggestionItemRow
-          key={item.id}
-          item={item}
-          icon={section.icon}
-          isActive={itemOptionId(item) === activeOptionId}
-          onSelect={() => onSelect(item)}
-          onHover={() => onHover?.(item)}
-          id={itemOptionId(item)}
-          onRemove={removal && onRemove && (() => onRemove(item))}
-          removeLabel={removal?.ariaLabel(item)}
-          describedBy={removal && removalHintId}
-        />
-      ))}
+      {section.items.map((item) => {
+        const presentation: SuggestionRowPresentation = {
+          icon: section.icon,
+          isActive: itemOptionId(item) === activeOptionId,
+          onSelect: () => onSelect(item),
+          onHover: () => onHover?.(item),
+          id: itemOptionId(item),
+          onRemove: removal && onRemove && (() => onRemove(item)),
+          removeLabel: removal?.ariaLabel(item),
+          describedBy: removal && removalHintId,
+        };
+        return item.render ? (
+          <Fragment key={item.id}>{item.render(presentation)}</Fragment>
+        ) : (
+          <SuggestionItemRow key={item.id} item={item} {...presentation} />
+        );
+      })}
     </div>
   );
 }

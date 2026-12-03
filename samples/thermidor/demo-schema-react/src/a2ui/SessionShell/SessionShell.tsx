@@ -1,4 +1,5 @@
-import {createComponentImplementation} from '@a2ui/react/v0_9';
+import {createComponentImplementation} from '@a2ui/react';
+import {renderChildList} from '../child-list.js';
 import {SessionShellPropsSchema} from '@coveo/thermidor-schema/zod3';
 
 /**
@@ -9,8 +10,8 @@ export const SessionShell = createComponentImplementation(
   {name: 'SessionShell', schema: SessionShellPropsSchema},
   ({props, buildChild}) => (
     <>
-      {(props.children ?? []).map((childId: string) => (
-        <div key={childId}>{buildChild(childId)}</div>
+      {renderChildList(props.children, buildChild, (child) => (
+        <div>{child}</div>
       ))}
     </>
   )

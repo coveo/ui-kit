@@ -1,77 +1,15 @@
-import {createComponentImplementation} from '@a2ui/react/v0_9';
-import {useContext} from 'react';
-import type {Product} from '@coveo/thermidor-schema';
+import {createComponentImplementation} from '@a2ui/react';
 import {ProductListPropsSchema} from '@coveo/thermidor-schema/zod3';
-import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
-import {ProductBadges} from '../ProductBadges/ProductBadges.js';
-import {ProductChildren} from '../ProductChildren/ProductChildren.js';
-import {usePromotedProduct} from '../ProductChildren/use-promoted-product.js';
+import {renderChildList} from '../child-list.js';
+import {ProductCardPositionContext} from '../ProductCard/ProductCardRow.js';
 import {productListTarget, resultsFocusTarget} from '../results-focus.js';
-import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import styles from './ProductList.module.css';
-
-function resolveProductImage(product: Product): string | null {
-  const images = product.ec_images;
-  if (Array.isArray(images) && images.length > 0) {
-    return images[0];
-  }
-  return null;
-}
-
-function ProductCard({product: listed}: {product: Product}) {
-  const [product, promote] = usePromotedProduct(listed);
-  const imageUrl = resolveProductImage(product);
-  const {ec_name: name, ec_brand: brand, ec_price: price, ec_promo_price: promoPrice} = product;
-  const hasPromo = promoPrice !== undefined && price !== undefined && promoPrice < price;
-  const renderActions = useContext(ProductCardActionsContext);
-  const actions = renderActions?.({
-    productId: product.permanentid,
-    name: name ?? product.permanentid,
-    price: hasPromo ? promoPrice : price,
-    imageUrl: imageUrl ?? undefined,
-    clickUri: product.clickUri,
-  });
-
-  return (
-    <article className={styles.card} role="listitem" tabIndex={-1}>
-      <div className={styles.imageWrapper}>
-        {imageUrl ? (
-          <img className={styles.image} src={imageUrl} alt={name ?? ''} />
-        ) : (
-          <div className={styles.imagePlaceholder} aria-label="No image available" />
-        )}
-        <div className={styles.badges}>
-          <ProductBadges placements={product.badgePlacements} />
-        </div>
-      </div>
-      <div className={styles.content}>
-        {brand && <span className={styles.brand}>{brand}</span>}
-        <h3 className={styles.name} title={name ?? ''}>
-          {name}
-        </h3>
-        <ProductChildren product={product} onPromote={promote} />
-        <div className={styles.pricing}>
-          {price === undefined ? (
-            <span className={styles.price}>&mdash;</span>
-          ) : hasPromo ? (
-            <>
-              <span className={styles.promoPrice}>{formatPrice(promoPrice!)}</span>
-              <span className={styles.originalPrice}>{formatPrice(price)}</span>
-            </>
-          ) : (
-            <span className={styles.price}>{formatPrice(price)}</span>
-          )}
-        </div>
-      </div>
-      {actions != null && <div className={styles.actions}>{actions}</div>}
-    </article>
-  );
-}
 
 /**
  * A2-UI component for the `product-list`. The generic binder resolves `products` from
- * `ProductListPropsSchema`; a grid of product cards for decomposed commerce search surfaces.
- * Presentational — no surface actions; cards render `ProductCardActionsContext` actions.
+ * `ProductListPropsSchema`; a grid of product cards for decomposed commerce search surfaces. Each
+ * card is a `ProductCard` row drawn from the `productRows` template the producer wrote, which
+ * records its own clicks and cart changes; the list tells each card its position.
  * `products === undefined` (bindings not yet resolved) renders a loading state; an empty list
  * renders nothing.
  *
@@ -80,7 +18,7 @@ function ProductCard({product: listed}: {product: Product}) {
  */
 export const ProductList = createComponentImplementation(
   {name: 'ProductList', schema: ProductListPropsSchema},
-  ({props}) => {
+  ({props, buildChild}) => {
     const products = props.products;
 
     if (products === undefined) {
@@ -104,8 +42,10 @@ export const ProductList = createComponentImplementation(
           {...resultsFocusTarget}
           {...productListTarget}
         >
-          {products.map((product) => (
-            <ProductCard key={product.permanentid} product={product} />
+          {renderChildList(props.productRows, buildChild, (card, position) => (
+            <ProductCardPositionContext.Provider value={position}>
+              {card}
+            </ProductCardPositionContext.Provider>
           ))}
         </div>
       </section>
