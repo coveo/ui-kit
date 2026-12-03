@@ -68,9 +68,16 @@ export function registerAutoloader(
           subtree: true,
           childList: true,
         });
-        if (hasAtomicComponents(atomicElement.shadowRoot)) {
+        const {shadowRoot} = atomicElement;
+        if (hasAtomicComponents(shadowRoot)) {
           await import('./stencil-deprecations.js')
-            .then(({warnOnHydratedShadowRoot}) => warnOnHydratedShadowRoot(atomicElement))
+            .then(({warnOnHydratedShadowRoot}) => {
+              // Stencil adds `hydrated` before it resolves `componentOnReady()`, so a page can register the root just
+              // after this callback starts.
+              if (!registeredRoots.has(shadowRoot)) {
+                warnOnHydratedShadowRoot(atomicElement);
+              }
+            })
             .catch(() => {});
         }
       }

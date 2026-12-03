@@ -15,6 +15,6 @@ export function warnOnHydratedShadowRoot(host: Element) {
   warnDeprecatedOnce(
     console,
     `Loading the Atomic components in the shadow root of \`${host.tagName.toLowerCase()}\` when it gets the \`hydrated\` class`,
-    "Register the element's shadow root with `defineCustomElements(shadowRoot)` instead."
+    "Register the element's shadow root with `defineCustomElements(shadowRoot)` in its `componentWillLoad()` or `componentDidLoad()` instead."
   );
 }

@@ -192,7 +192,7 @@ describe('autoloader', () => {
 
         expect(await warningsAboutStencilElement()).toEqual([
           [
-            "[Deprecated] Loading the Atomic components in the shadow root of `stencil-element` when it gets the `hydrated` class is deprecated and will be removed in Atomic v4. Register the element's shadow root with `defineCustomElements(shadowRoot)` instead.",
+            "[Deprecated] Loading the Atomic components in the shadow root of `stencil-element` when it gets the `hydrated` class is deprecated and will be removed in Atomic v4. Register the element's shadow root with `defineCustomElements(shadowRoot)` in its `componentWillLoad()` or `componentDidLoad()` instead.",
           ],
         ]);
       });
@@ -222,6 +222,20 @@ describe('autoloader', () => {
         );
 
         expect(await warningsAboutStencilElement()).toHaveLength(1);
+      });
+
+      it('should not log a deprecation warning when the shadow root is registered as soon as the element has loaded', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+        const shadowRoot = element.attachShadow({mode: 'open'});
+        shadowRoot.innerHTML = '<x-test-component></x-test-component>';
+
+        // Like `await element.componentOnReady()`: Stencil resolves it right after it adds `hydrated`.
+        element.classList.add('hydrated');
+        await Promise.resolve();
+        registerAutoloader(shadowRoot);
+        await waitForNextTick();
+
+        expect(await warningsAboutStencilElement()).toEqual([]);
       });
 
       it('should not log a deprecation warning when the shadow root was registered before the element gets the hydrated class', async () => {

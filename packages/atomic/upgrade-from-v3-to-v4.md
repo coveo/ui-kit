@@ -1,6 +1,6 @@
 # Upgrade from v3 to v4
 
-[Atomic](https://docs.coveo.com/en/atomic/latest/) v4 removes the members that v3 deprecated. Most v3 deprecations log a warning that names the replacement, so you can find and fix your uses before you upgrade. The warnings go through the engine logger, except those of the loader, the autoloader and the `componentOnReady()` waits, which go to `console`. Deprecated types and events, such as `JSX` and `atomic/dateInputApply`, log nothing.
+[Atomic](https://docs.coveo.com/en/atomic/latest/) v4 removes the members that v3 deprecated. Most v3 deprecations log a warning that names the replacement, so you can find and fix your uses before you upgrade. The warnings go through the engine logger, or through `console` where the code can run without an engine, such as the loader, the autoloader, `atomic-focus-trap` and the `componentOnReady()` waits. Deprecated types and events, such as `JSX` and `atomic/dateInputApply`, log nothing.
 
 > [!IMPORTANT]
 >
@@ -61,10 +61,10 @@ Modified behaviors will be listed here.
 
 ### Loader
 
-| Removed                                                                                                               | Replacement                                                                                                                  |
-| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page <!-- decided 2026-12-02, not yet built --> |
-| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class               | `defineCustomElements(shadowRoot)`, called with that element's shadow root <!-- decided 2026-12-02, not yet built -->        |
+| Removed                                                                                                               | Replacement                                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page <!-- decided 2026-12-02, not yet built -->                                               |
+| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class               | `defineCustomElements(shadowRoot)`, called with that element's shadow root in its `componentWillLoad()` or `componentDidLoad()` <!-- decided 2026-12-02, not yet built --> |
 
 ### Types
 
