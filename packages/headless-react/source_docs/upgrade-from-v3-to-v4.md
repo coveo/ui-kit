@@ -60,7 +60,7 @@ Upgrade React and React DOM to 19 with the [React 19 upgrade guide](https://reac
 
 ### TypeScript 6 <!-- KIT-6127 -->
 
-Headless v4 requires TypeScript 6 or 7 when your project uses TypeScript, and no longer supports TypeScript 5. See "TypeScript 6" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
+Headless v4 requires TypeScript 6 when your project uses TypeScript, and no longer supports TypeScript 5. See "TypeScript 6" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
 
 ## Modified behaviors
 

@@ -77,7 +77,7 @@ Option C. Concretely:
 6. **Narrowing a range is a bug fix when it removes majors that could never resolve**, and a breaking change otherwise.
 7. **The range narrows only at a major of the affected package.** At each major, the range keeps the framework majors that have had an upstream release in the 12 months before that major is planned, and drops every major that has not. The floor is the oldest major kept and the ceiling the newest, subject to rules 3 and 4: a kept major that cannot resolve alongside the package's other peers is dropped too. Between majors the range only widens. Checking each major's latest release date on npm is part of planning that major release; it is not tracked continuously.
 
-TypeScript follows rules 2 and 7 like any framework peer, one clause per TypeScript major (`^6 || ^7`).
+TypeScript follows rules 2 and 7 like any framework peer, one clause per TypeScript major (`^6`).
 
 Rules 2 through 5 apply to framework peers — the packages a consumer builds their application with, where a major version is a migration. They do not apply to incidental peers such as an optional log formatter, which should instead be marked optional so consumers are not warned about dependencies they never install.
 
@@ -170,11 +170,11 @@ Rule 7 was first applied at v4 (KIT-6127), on 2026-12-03, from the latest releas
 | ---------- | ----------------------------------------------- | -------------- | -------------- |
 | Angular    | 18: 2025-09 · 19: 2026-06 · 20, 21, 22: 2026-12 | 19 to 22       | `^21 \|\| ^22` |
 | React      | 18: 2024-04 · 19: 2026-10                       | 19             | `^19`          |
-| TypeScript | 5: 2025-09 · 6: 2026-04 · 7: 2026-07            | 6, 7           | `^6 \|\| ^7`   |
+| TypeScript | 5: 2025-09 · 6: 2026-04 · 7: 2026-07            | 6, 7           | `^6`           |
 
 - Angular 19 and 20 pass rule 7 but accept only TypeScript below 6.0 (`>=5.5 <5.9` and `>=5.8 <6.0` in `@angular/compiler-cli`), so they cannot resolve with the TypeScript range and rule 3 drops them. Angular 21 accepts `>=5.9 <6.1`, so Angular 21 consumers use TypeScript 6.0.
 - `@types/react` and `@types/react-dom` follow `react`, since they describe it.
-- The TypeScript ceiling, 7, is one major beyond the 6.0 the monorepo builds against. It was validated by type-checking a consumer of the packed Headless and Atomic packages with TypeScript 7.0, not by a CI leg.
+- TypeScript 7 passes rule 7, but rule 4 caps the ceiling at 6, the major the monorepo builds against, until a CI leg validates 7. A consumer of the packed Headless and Atomic packages type-checks cleanly with TypeScript 7.0, so `^7` is added, as a widening, with the change that moves the monorepo to TypeScript 7.
 
 Remaining work, each its own change:
 

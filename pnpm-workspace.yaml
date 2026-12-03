@@ -138,7 +138,7 @@ catalogs:
     '@types/react-dom': '^19'
     react: '^19'
     react-dom: '^19'
-    typescript: '^6 || ^7'
+    typescript: '^6'
 
 minimumReleaseAge: 10080
 

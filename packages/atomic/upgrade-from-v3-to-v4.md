@@ -66,7 +66,7 @@ Upgrade React and React DOM to 19 with the [React 19 upgrade guide](https://reac
 
 ### TypeScript 6 <!-- KIT-6127 -->
 
-Atomic v4 requires TypeScript 6 or 7 when your project uses TypeScript, and no longer supports TypeScript 5, which hasn't had a release since September 2025. TypeScript stays optional for JavaScript projects.
+Atomic v4 requires TypeScript 6 when your project uses TypeScript, and no longer supports TypeScript 5, which hasn't had a release since September 2025. TypeScript stays optional for JavaScript projects.
 
 **Atomic Version 3**
 
@@ -74,7 +74,7 @@ TypeScript 5.0 or later.
 
 **Atomic Version 4**
 
-TypeScript 6 or 7.
+TypeScript 6.
 
 Upgrade TypeScript to 6.0 or later, and keep `"moduleResolution": "bundler"`. TypeScript 6.0 deprecates some compiler options, so check its [release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) before you upgrade. On Angular 21, use TypeScript 6.0, the only TypeScript 6 version that Angular 21 accepts.
 
