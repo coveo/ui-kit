@@ -48,7 +48,7 @@ None yet.
 | The `require` export of `@coveo/bueno` and its CommonJS build                 | `import {Schema} from '@coveo/bueno'`, or `require('@coveo/bueno')` on Node.js 24, which loads the ES module  |
 | The CommonJS and AMD branches of the CDN's `bueno.js`, which was a UMD bundle | The same file as a plain `<script>` that sets the `Bueno` global, or the CDN's `bueno.esm.js` as an ES module |
 
-A test runner that cannot load ES modules through `require`, such as Jest without its ESM support, must transform `@coveo/bueno` or map it to a mock.
+When your code imports `@coveo/bueno` itself, a test runner that cannot load ES modules through `require`, such as Jest without its ESM support, must transform it or map it to a mock. The CommonJS build of `@coveo/headless` bundles Bueno, so Headless users who do not import Bueno need no change for it.
 
 ### `@coveo/atomic-legacy`
 
