@@ -21,7 +21,11 @@ const atomicReactCdnPath = '/atomic-react/';
  * `import.meta` with `{}` in the CommonJS bundles it builds.
  */
 function getModuleUrl() {
-  return URL.canParse(import.meta.url) ? new URL(import.meta.url) : undefined;
+  try {
+    return new URL(import.meta.url);
+  } catch {
+    return undefined;
+  }
 }
 
 function isCoveoCDN() {
