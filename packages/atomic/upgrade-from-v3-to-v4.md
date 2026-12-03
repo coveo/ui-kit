@@ -354,6 +354,24 @@ The `label`, `buttons`, `button` and `active-button` parts and the `atomic/scrol
 
 ### Entry points
 
+#### CommonJS build <!-- KIT-6872 -->
+
+`@coveo/atomic` ships only ES modules: the CommonJS build (`dist/cjs`) and the `require` conditions of its `exports` are removed. The v3 CommonJS build required ES-module-only packages such as `lit`, so it only loaded through a bundler or Node.js's `require()` of ES modules.
+
+**Atomic Version 3**
+
+```js
+const {initializeBindings} = require('@coveo/atomic'); // dist/cjs/index.cjs
+```
+
+**Atomic Version 4**
+
+```js
+import {initializeBindings} from '@coveo/atomic'; // dist/esm/index.js
+```
+
+Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change. If your tests run Atomic in Jest, set Jest up for [ECMAScript modules](https://jestjs.io/docs/ecmascript-modules) or transform `@coveo/atomic` and `lit`.
+
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->
 
 <!-- decided 2026-11-23, not yet built -->
