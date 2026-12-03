@@ -260,10 +260,10 @@ catalogs:
       version: 0.15.1
   peer-compatibility:
     '@types/react':
-      specifier: ^18 || ^19
+      specifier: ^19
       version: 19.3.0
     '@types/react-dom':
-      specifier: ^18 || ^19
+      specifier: ^19
       version: 19.3.0
 
 overrides:

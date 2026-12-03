@@ -36,9 +36,47 @@ ES2024 everywhere.
 
 If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
-<!-- TODO: KIT-6388 -->
+### Angular 21 <!-- KIT-6127 -->
 
-The other minimum versions that Atomic v4 requires will be listed here.
+Atomic Angular v4 supports Angular 21 and 22, and no longer supports Angular 18, 19 or 20. Angular 18 hasn't had a release since September 2025, and Angular 19 and 20 accept only TypeScript versions earlier than 6.0, which Atomic v4 requires (see "TypeScript 6").
+
+**Atomic Version 3**
+
+Angular 18, 19, 20, 21 or 22.
+
+**Atomic Version 4**
+
+Angular 21 or 22.
+
+Update your app to Angular 21 or later with the [Angular update guide](https://angular.dev/update-guide) before you upgrade Atomic Angular.
+
+### React 19 <!-- KIT-6127 -->
+
+Atomic React v4 requires React 19 and no longer supports React 18, which hasn't had a release since April 2024. The optional `@types/react` and `@types/react-dom` peers move to 19 too.
+
+**Atomic Version 3**
+
+React 18 or 19.
+
+**Atomic Version 4**
+
+React 19.
+
+Upgrade React and React DOM to 19 with the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) before you upgrade Atomic React.
+
+### TypeScript 6 <!-- KIT-6127 -->
+
+Atomic v4 requires TypeScript 6 or 7 when your project uses TypeScript, and no longer supports TypeScript 5, which hasn't had a release since September 2025. TypeScript stays optional for JavaScript projects.
+
+**Atomic Version 3**
+
+TypeScript 5.0 or later.
+
+**Atomic Version 4**
+
+TypeScript 6 or 7.
+
+Upgrade TypeScript to 6.0 or later, and keep `"moduleResolution": "bundler"`. TypeScript 6.0 deprecates some compiler options, so check its [release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) before you upgrade. On Angular 21, use TypeScript 6.0, the only TypeScript 6 version that Angular 21 accepts.
 
 ## Modified behaviors
 
