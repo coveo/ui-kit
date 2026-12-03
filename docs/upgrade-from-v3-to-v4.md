@@ -39,8 +39,10 @@ None yet.
 
 ### Quantic property renames <!-- SFINT-7078 -->
 
-| Removed                                             | Replacement          |
-| --------------------------------------------------- | -------------------- |
-| `displayedField` on `c-quantic-result-link`         | `field`              |
-| `title` on `c-quantic-refine-toggle`                | `tooltip`            |
-| `maximumSnippetHeight` on `c-quantic-smart-snippet` | `maxCollapsedHeight` |
+| Removed                                                                                    | Replacement                             |
+| ------------------------------------------------------------------------------------------ | --------------------------------------- |
+| `displayedField` on `c-quantic-result-link`                                                | `field`                                 |
+| `title` on `c-quantic-refine-toggle`                                                       | `tooltip`                               |
+| `maximumSnippetHeight` on `c-quantic-smart-snippet`                                        | `maxCollapsedHeight`                    |
+| The `c/searchBoxStyle` CSS module                                                          | `c/quanticSearchBoxStyles`              |
+| The `quantic__citationhover` event fired by the internal `c-quantic-generated-answer-body` | `quantic__generatedanswercitationhover` |
