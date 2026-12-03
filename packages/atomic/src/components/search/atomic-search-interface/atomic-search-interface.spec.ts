@@ -313,8 +313,6 @@ describe('atomic-search-interface', () => {
         i18n: element.i18n,
         store: mockedCreateStore.mock.results[0].value,
         interfaceElement: element,
-        createStyleElement: expect.any(Function),
-        createScriptElement: expect.any(Function),
       });
     });
 
