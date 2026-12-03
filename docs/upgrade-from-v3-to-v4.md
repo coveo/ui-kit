@@ -37,6 +37,19 @@ None yet.
 
 ## Removals
 
+### `@coveo/bueno`
+
+#### CommonJS builds of `@coveo/bueno` <!-- KIT-3980 -->
+
+`@coveo/bueno` ships only ES modules.
+
+| Removed                                                                       | Replacement                                                                                                   |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| The `require` export of `@coveo/bueno` and its CommonJS build                 | `import {Schema} from '@coveo/bueno'`, or `require('@coveo/bueno')` on Node.js 24, which loads the ES module  |
+| The CommonJS and AMD branches of the CDN's `bueno.js`, which was a UMD bundle | The same file as a plain `<script>` that sets the `Bueno` global, or the CDN's `bueno.esm.js` as an ES module |
+
+A test runner that cannot load ES modules through `require`, such as Jest without its ESM support, must transform `@coveo/bueno` or map it to a mock.
+
 ### `@coveo/atomic-legacy`
 
 | Removed                                              | Replacement                                                                                                                                                                                                                             |

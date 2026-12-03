@@ -811,9 +811,6 @@ importers:
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
-      esbuild-plugin-umd-wrapper:
-        specifier: 'catalog:'
-        version: 3.0.0
       publint:
         specifier: 'catalog:'
         version: 0.3.25
