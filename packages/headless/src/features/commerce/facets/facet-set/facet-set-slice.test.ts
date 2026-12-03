@@ -1827,6 +1827,33 @@ describe('commerceFacetSetReducer', () => {
         .children[0];
       expect(targetValue?.state).toBe('selected');
     });
+
+    it('after a show more, sets numberOfValues back to initialNumberOfValues and no retrieveCount', () => {
+      const facetId = 'category_facet_id';
+      state[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({
+          type: 'hierarchical',
+          values: [],
+          initialNumberOfValues: 3,
+        }),
+      });
+      const afterShowMore = commerceFacetSetReducer(
+        state,
+        updateCategoryFacetNumberOfValues({facetId, numberOfValues: 13})
+      );
+
+      const finalState = commerceFacetSetReducer(
+        afterShowMore,
+        selectCategoryFacetSearchResult({
+          facetId,
+          value: buildMockCategoryFacetSearchResult({path: ['A'], rawValue: 'B'}),
+        })
+      );
+
+      const request = finalState[facetId].request;
+      expect(request.numberOfValues).toBe(3);
+      expect(request).not.toHaveProperty('retrieveCount');
+    });
   });
 
   describe('#updateNumericFacetValues', () => {

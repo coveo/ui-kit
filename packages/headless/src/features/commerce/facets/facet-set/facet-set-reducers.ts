@@ -112,8 +112,8 @@ function restoreCategoryFacets(
         delimitingCharacter: '|',
       } as CategoryFacetRequest,
     };
-    // The response doesn't say how many children the API returned, so a fixed count keeps show more and show less
-    // consistent after a shared link.
+    // A shared link doesn't carry the number of child values, so a fixed count keeps show more and show less
+    // consistent after one.
     selectPath(state[facetId].request as CategoryFacetRequest, path, 8);
   }
 }
