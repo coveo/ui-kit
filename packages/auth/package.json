@@ -21,12 +21,12 @@
     "dist/"
   ],
   "type": "module",
-  "main": "./dist/auth.esm.js",
+  "main": "./dist/auth.js",
   "types": "./dist/definitions/auth.d.ts",
   "exports": {
     ".": {
       "types": "./dist/definitions/auth.d.ts",
-      "default": "./dist/auth.esm.js"
+      "default": "./dist/auth.js"
     }
   },
   "publishConfig": {

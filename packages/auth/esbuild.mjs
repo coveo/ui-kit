@@ -17,7 +17,7 @@ const base = {
 function esm() {
   return build({
     ...base,
-    outfile: 'dist/auth.esm.js',
+    outfile: 'dist/auth.js',
     format: 'esm',
   });
 }
