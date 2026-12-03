@@ -161,4 +161,37 @@ describe('atomic-insight-user-actions-toggle', () => {
       expect(logOpenUserActionsSpy).toHaveBeenCalled();
     });
   });
+
+  it.each<{prop: 'userId' | 'ticketCreationDateTime'}>([
+    {prop: 'userId'},
+    {prop: 'ticketCreationDateTime'},
+  ])('should set an error when #$prop is empty', async ({prop}) => {
+    const {element} = await renderUserActionsToggle({[prop]: ''});
+
+    expect(element.error?.message).toContain(prop);
+  });
+
+  describe('when an invalid prop is corrected', () => {
+    const recoverFromInvalidUserId = async () => {
+      const rendered = await renderUserActionsToggle();
+      rendered.element.userId = '';
+      await rendered.element.updateComplete;
+      rendered.element.userId = 'test-user';
+      await rendered.element.updateComplete;
+      return rendered;
+    };
+
+    it('should render the button again', async () => {
+      const {element, getButton} = await recoverFromInvalidUserId();
+
+      expect(element.error).toBeUndefined();
+      expect(getButton()).toBeInTheDocument();
+    });
+
+    it('should point the modal to the new button', async () => {
+      const {getButton, getModal} = await recoverFromInvalidUserId();
+
+      expect(getModal()?.openButton).toBe(getButton());
+    });
+  });
 });

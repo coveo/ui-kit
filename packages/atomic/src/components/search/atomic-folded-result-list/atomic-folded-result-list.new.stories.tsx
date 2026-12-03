@@ -28,7 +28,7 @@ const SLOTS_DEFAULT = `
 <atomic-result-template>
   <template>
     <atomic-result-section-visual>
-      <atomic-result-image class="icon" fallback="/images/thumbnail-350.svg"></atomic-result-image>
+      <atomic-result-image class="icon" field="ytthumbnailurl" fallback="/images/thumbnail-350.svg"></atomic-result-image>
       <img src="/images/thumbnail-350.svg" alt="Thumbnail" class="thumbnail" />
     </atomic-result-section-visual>
     <atomic-result-section-badges>
@@ -73,7 +73,7 @@ const SLOTS_DEFAULT = `
         <atomic-result-children-template>
           <template>
             <atomic-result-section-visual>
-              <atomic-result-image class="icon" fallback="/images/thumbnail-350.svg"></atomic-result-image>
+              <atomic-result-image class="icon" field="ytthumbnailurl" fallback="/images/thumbnail-350.svg"></atomic-result-image>
               <img src="/images/thumbnail-350.svg" alt="Thumbnail" class="thumbnail" />
             </atomic-result-section-visual>
             <atomic-result-section-title

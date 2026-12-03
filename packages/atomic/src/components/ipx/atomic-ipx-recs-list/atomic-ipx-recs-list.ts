@@ -213,8 +213,7 @@ export class AtomicIpxRecsList
         display: this.display,
         imageSize: this.imageSize,
       }),
-      AtomicIpxRecsList.propsSchema,
-      false
+      AtomicIpxRecsList.propsSchema
     );
   }
 

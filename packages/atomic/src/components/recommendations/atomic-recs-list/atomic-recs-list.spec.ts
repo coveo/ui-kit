@@ -72,8 +72,7 @@ describe('atomic-recs-list', () => {
     expect(element).toBeInstanceOf(AtomicRecsList);
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip.each<{
+  it.each<{
     prop: 'density' | 'display' | 'imageSize';
     invalidValue: string | number;
   }>([
@@ -99,50 +98,8 @@ describe('atomic-recs-list', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(new RegExp(prop, 'i'));
+    expect(element.error?.message).toMatch(new RegExp(prop, 'i'));
   });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it.each<{
-    prop: 'density' | 'display' | 'imageSize';
-    validValue: ItemDisplayDensity | ItemDisplayBasicLayout | ItemDisplayImageSize;
-    invalidValue: string | number;
-  }>([
-    {
-      prop: 'density',
-      validValue: 'normal',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'display',
-      validValue: 'list',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'imageSize',
-      validValue: 'small',
-      invalidValue: 'invalid',
-    },
-  ])(
-    'should log validation warning when #$prop is updated to invalid value',
-    async ({prop, validValue, invalidValue}) => {
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      const element = await setupElement({[prop]: validValue});
-
-      // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-      (element as any)[prop] = invalidValue;
-      await element.updateComplete;
-
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Prop validation failed for component atomic-recs-list'),
-        element
-      );
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining(prop), element);
-
-      consoleWarnSpy.mockRestore();
-    }
-  );
 
   describe('#willUpdate', () => {
     // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- accessing private properties in tests
