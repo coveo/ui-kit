@@ -132,8 +132,8 @@ catalog:
 
 catalogs:
   peer-compatibility:
-    '@angular/common': '^21 || ^22'
-    '@angular/core': '^21 || ^22'
+    '@angular/common': '^22'
+    '@angular/core': '^22'
     '@types/react': '^19'
     '@types/react-dom': '^19'
     react: '^19'

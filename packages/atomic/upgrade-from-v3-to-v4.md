@@ -36,9 +36,9 @@ ES2024 everywhere.
 
 If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
-### Angular 21 <!-- KIT-6127 -->
+### Angular 22 <!-- KIT-6127 -->
 
-Atomic Angular v4 supports Angular 21 and 22, and no longer supports Angular 18, 19 or 20. Angular 18 hasn't had a release since September 2025, and Angular 19 and 20 accept only TypeScript versions earlier than 6.0, which Atomic v4 requires (see "TypeScript 6").
+Atomic Angular v4 supports Angular 22 only, and no longer supports Angular 18 to 21. Angular 18 hasn't had a release since September 2025, and the build tools of Angular 19, 20 and 21 (`@angular/build` and `@angular-devkit/build-angular`) accept only TypeScript versions earlier than 6.0, which Atomic v4 requires (see "TypeScript 6").
 
 **Atomic Version 3**
 
@@ -46,9 +46,9 @@ Angular 18, 19, 20, 21 or 22.
 
 **Atomic Version 4**
 
-Angular 21 or 22.
+Angular 22.
 
-Update your app to Angular 21 or later with the [Angular update guide](https://angular.dev/update-guide) before you upgrade Atomic Angular.
+Update your app to Angular 22 with the [Angular update guide](https://angular.dev/update-guide) before you upgrade Atomic Angular.
 
 ### React 19 <!-- KIT-6127 -->
 
@@ -76,7 +76,7 @@ TypeScript 5.0 or later.
 
 TypeScript 6.
 
-Upgrade TypeScript to 6.0 or later, and keep `"moduleResolution": "bundler"`. TypeScript 6.0 deprecates some compiler options, so check its [release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) before you upgrade. On Angular 21, use TypeScript 6.0, the only TypeScript 6 version that Angular 21 accepts.
+Upgrade TypeScript to 6.0 or later, and keep `"moduleResolution": "bundler"`. TypeScript 6.0 deprecates some compiler options, so check its [release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) before you upgrade.
 
 ## Modified behaviors
 

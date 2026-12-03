@@ -109,7 +109,7 @@ Until v4, TypeScript was carved out of rules 2 and 4 with `>=5.0.0`, on the grou
 - **Negative:** Each new framework major needs its ceiling raised, and until then its consumers see a peer warning. Rule 5 means adding a framework peer obliges adding CI coverage for it.
 - **Negative:** A caret union is verbose for a wide span: `^18 || ^19 || ^20 || ^21` against `18 - 21`. Rule 7 narrows the span at each major, so the verbosity is self-limiting.
 - **Negative:** Under rule 7 a range stays wider than the set of majors we would otherwise choose to support, for as long as the next major release is away.
-- **Negative:** A TypeScript floor rise can exclude framework majors that still release, because those frameworks cap the TypeScript they accept. At v4, Angular 19 and 20 pass rule 7 but accept only TypeScript below 6.0, so rule 3 drops them.
+- **Negative:** A TypeScript floor rise can exclude framework majors that still release, because those frameworks cap the TypeScript they accept. At v4, Angular 19, 20 and 21 pass rule 7, and 21 is still in upstream long-term support, but their build tools accept only TypeScript below 6.0, so rule 3 drops them and Atomic Angular supports a single Angular major.
 
 ## Enforcement
 
@@ -166,13 +166,13 @@ Note that `@angular/core` and `@angular/common` also appear under `pnpm.override
 
 Rule 7 was first applied at v4 (KIT-6127), on 2026-12-03, from the latest release of each major on npm:
 
-| Peer       | Latest release per major                        | Kept by rule 7 | v4 range       |
-| ---------- | ----------------------------------------------- | -------------- | -------------- |
-| Angular    | 18: 2025-09 · 19: 2026-06 · 20, 21, 22: 2026-12 | 19 to 22       | `^21 \|\| ^22` |
-| React      | 18: 2024-04 · 19: 2026-10                       | 19             | `^19`          |
-| TypeScript | 5: 2025-09 · 6: 2026-04 · 7: 2026-07            | 6, 7           | `^6`           |
+| Peer       | Latest release per major                        | Kept by rule 7 | v4 range |
+| ---------- | ----------------------------------------------- | -------------- | -------- |
+| Angular    | 18: 2025-09 · 19: 2026-06 · 20, 21, 22: 2026-12 | 19 to 22       | `^22`    |
+| React      | 18: 2024-04 · 19: 2026-10                       | 19             | `^19`    |
+| TypeScript | 5: 2025-09 · 6: 2026-04 · 7: 2026-07            | 6, 7           | `^6`     |
 
-- Angular 19 and 20 pass rule 7 but accept only TypeScript below 6.0 (`>=5.5 <5.9` and `>=5.8 <6.0` in `@angular/compiler-cli`), so they cannot resolve with the TypeScript range and rule 3 drops them. Angular 21 accepts `>=5.9 <6.1`, so Angular 21 consumers use TypeScript 6.0.
+- Angular 19, 20 and 21 pass rule 7 but cannot resolve with the TypeScript range, so rule 3 drops them. The binding constraint is the build tooling rather than the compiler: `@angular/compiler-cli@21` accepts `>=5.9 <6.1`, but `@angular/build@21` and `@angular-devkit/build-angular@21` accept `>=5.9 <6.0`, and installing the packed v4 packages into an Angular 21 application scaffolded by its CLI fails with `ERESOLVE` on the `typescript` peer of `@coveo/atomic`. Keeping TypeScript 5.9 in range to retain Angular 21 was considered and rejected, since TypeScript 5 fails rule 7.
 - `@types/react` and `@types/react-dom` follow `react`, since they describe it.
 - TypeScript 7 passes rule 7, but rule 4 caps the ceiling at 6, the major the monorepo builds against, until a CI leg validates 7. A consumer of the packed Headless and Atomic packages type-checks cleanly with TypeScript 7.0, so `^7` is added, as a widening, with the change that moves the monorepo to TypeScript 7.
 
