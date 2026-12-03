@@ -13,6 +13,8 @@ import {LightningElement, api} from 'lwc';
  */
 const documentTypesRequiringParentRecord = ['CaseComment', 'FeedComment'];
 
+const DEFAULT_FIELD = 'title';
+
 /** @typedef {import("coveo").Result} Result */
 /** @typedef {import("coveo").SearchEngine} SearchEngine */
 
@@ -75,7 +77,16 @@ export default class QuanticResultLink extends NavigationMixin(
    * @type {string}
    * @defaultValue `'title'`
    */
-  @api field = 'title';
+  @api
+  get field() {
+    return this._field ?? DEFAULT_FIELD;
+  }
+  set field(value) {
+    this._field = value;
+  }
+
+  /** @type {string} */
+  _field;
 
   /** @type {SearchEngine} */
   engine;

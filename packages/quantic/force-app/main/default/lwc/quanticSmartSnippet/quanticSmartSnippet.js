@@ -48,7 +48,16 @@ export default class QuanticSmartSnippet extends LightningElement {
    * @type {number}
    * @defaultValue `250`
    */
-  @api maxCollapsedHeight = DEFAULT_MAX_COLLAPSED_HEIGHT;
+  @api
+  get maxCollapsedHeight() {
+    return this._maxCollapsedHeight ?? DEFAULT_MAX_COLLAPSED_HEIGHT;
+  }
+  set maxCollapsedHeight(value) {
+    this._maxCollapsedHeight = value;
+  }
+
+  /** @type {number} */
+  _maxCollapsedHeight;
 
   /** @type {SmartSnippet} */
   smartSnippet;

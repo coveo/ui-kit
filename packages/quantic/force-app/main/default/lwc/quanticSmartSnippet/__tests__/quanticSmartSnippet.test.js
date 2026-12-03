@@ -353,5 +353,22 @@ describe('c-quantic-smart-snippet', () => {
         expect(smartSnippetToggleButton).toBeNull();
       });
     });
+
+    describe('when the property maxCollapsedHeight is set to undefined', () => {
+      it('should fall back to the default height and display the toggle button of the smart snippet component', async () => {
+        const element = createTestComponent({
+          ...defaultOptions,
+          maxCollapsedHeight: undefined,
+        });
+        await flushPromises();
+
+        const smartSnippetToggleButton = element.shadowRoot.querySelector(
+          selectors.smartSnippetToggleButton
+        );
+
+        expect(element.maxCollapsedHeight).toBe(250);
+        expect(smartSnippetToggleButton).not.toBeNull();
+      });
+    });
   });
 });

@@ -346,4 +346,26 @@ describe('c-quantic-result-link', () => {
       });
     });
   });
+
+  describe('when the field property is set to undefined', () => {
+    it('should fall back to display the title field as the link text', async () => {
+      const defaultFieldToDisplay = 'title';
+
+      const element = createTestComponent({
+        result: {
+          ...exampleResult,
+          [defaultFieldToDisplay]: 'example title',
+        },
+        field: undefined,
+      });
+      await flushPromises();
+
+      const quanticTextFieldComponent = element.shadowRoot.querySelector(
+        selectors.quanticTextField
+      );
+
+      expect(quanticTextFieldComponent).not.toBeNull();
+      expect(quanticTextFieldComponent.field).toBe(defaultFieldToDisplay);
+    });
+  });
 });
