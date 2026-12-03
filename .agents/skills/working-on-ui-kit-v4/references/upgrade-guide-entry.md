@@ -41,7 +41,7 @@ Rules:
 - The labels name the package line: **Headless Version 3** and **Headless Version 4** in the Headless and Headless React guides, **Atomic Version 3** and **Atomic Version 4** in the Atomic notes.
 - Take both code blocks from a sample that compiles and runs, trimmed to the lines that change, and name the sample files in the pull request description. The `-v4` SSR samples import from `@coveo/headless-ssr`, the package v4 publishes that API in, so their import paths go into the guide as they are. When the v4 sample does not exist yet, write the block against the decided shape and put `<!-- decided YYYY-MM-DD, not yet built -->` on the line under the heading; remove the marker in the PR where both the API and the v4 sample match the entry.
 - Prose stays under 15 lines per entry. Details go to the reference docs.
-- Write the v4 path customers will use. Experimental entry points stay out of the guide.
+- Write the v4 path customers will use, such as `@coveo/headless-ssr` for SSR.
 - Link the Jira issue in an HTML comment on the heading, so the guide stays readable and the history stays traceable.
 
 ## Removals table

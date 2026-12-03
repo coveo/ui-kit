@@ -58,7 +58,7 @@ Skip this step on the no-release track. Otherwise, run `pnpm changeset` for ever
 
 1. Names the bump of Step 1 for each library package. Sample packages share a "fixed" group with their library in `.changeset/config.json` and move with it, so leave them out.
 2. Says what changed and what to do instead, in customer words, in two to five sentences. For a `major` bump, end with the anchor of the guide entry: `See the upgrade guide, "<entry title>".`
-3. Never names a customer, and never names an experimental entry point (write "the experimental commerce SSR sub-package").
+3. Never names a customer, and names each package by the path customers use in v4, such as `@coveo/headless-ssr`.
 
 ## Step 4: Write the upgrade guide entry
 
@@ -107,7 +107,6 @@ A no-release story that changes no file, such as most spikes, goes straight to S
 
 ## Do not
 
-- Do not point customers at an experimental entry point in a deprecation notice, a changeset or the guide.
 - Do not remove or rename a member in a PR to `v3`.
 - Do not bump `major` on the v3 or experimental tracks.
 - Do not reorganize folders or files in a v4 story unless the story is about that; a removal PR stays a removal.
