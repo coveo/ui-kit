@@ -116,7 +116,7 @@
       "persistent": true
     },
     "dev:storybook": {
-      "dependsOn": ["@coveo/atomic-legacy#build", "pre:storybook"],
+      "dependsOn": ["pre:storybook"],
       "cache": false,
       "persistent": true
     },

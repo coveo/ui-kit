@@ -13,13 +13,12 @@ const startupBudget = 12_000;
 
 /**
  * Gzipped bytes of the Atomic files a page downloads to define each search box, on top of what `atomic.esm.js`
- * loads at startup. Every search box still loads the Stencil runtime (about 15.5 kB of it) for the legacy
- * suggestion renderer.
+ * loads at startup.
  */
 const searchBoxBudgets = {
-  'atomic-search-box': 95_000,
-  'atomic-commerce-search-box': 107_000,
-  'atomic-insight-search-box': 89_000,
+  'atomic-search-box': 79_000,
+  'atomic-commerce-search-box': 91_000,
+  'atomic-insight-search-box': 73_000,
 };
 
 /**
