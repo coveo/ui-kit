@@ -231,9 +231,10 @@ function resolveEsm(moduleName) {
 /**
  * Absolute path for a package subpath. `packages: 'external'` does not externalize absolute
  * paths, so aliasing to one keeps the module bundled. Used for the unbundled ESM modules of
- * coveo.analytics: left as bare specifiers they would make the CommonJS build `require()` an
- * `.mjs` file. Node.js 24 loads it, but CommonJS loaders that implement their own module system,
- * such as some test runners, may not. Drop it with the CommonJS build (KIT-4248).
+ * coveo.analytics and for `@coveo/bueno`, which ships only ES modules: left as bare specifiers
+ * they would make the CommonJS build `require()` an ES module. Node.js 24 loads it, but CommonJS
+ * loaders that implement their own module system, such as some test runners, may not. Drop it
+ * with the CommonJS build (KIT-4248).
  *
  * @param {string} subpath
  */
@@ -311,6 +312,7 @@ async function buildNodeConfig(options, outDir) {
     plugins: [
       alias({
         ...coveoAnalyticsAliases,
+        '@coveo/bueno': resolveSubpath('@coveo/bueno'),
       }),
     ],
     ...options,
