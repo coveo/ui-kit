@@ -56,8 +56,8 @@ type GatewayRunFields = {
   turnId?: string;
 };
 
-export type GatewayRunStartedEvent = RunStartedEvent & GatewayRunFields;
-export type GatewayRunFinishedEvent = RunFinishedEvent & GatewayRunFields;
+type GatewayRunStartedEvent = RunStartedEvent & GatewayRunFields;
+type GatewayRunFinishedEvent = RunFinishedEvent & GatewayRunFields;
 
 // ============================================================================
 // Union type

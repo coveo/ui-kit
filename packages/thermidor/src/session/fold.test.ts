@@ -54,10 +54,14 @@ describe('fold Turn/TurnResponse shape', () => {
       expect(turn).toMatchObject({id: 't1', serverTurnId: 'server-turn-1', status: 'complete'});
     });
 
-    it('stays absent when RUN_STARTED has no turnId', () => {
+    it.each([
+      ['no turnId', {}],
+      ['a turnId that is not a string', {turnId: 42}],
+      ['a blank turnId', {turnId: ''}],
+    ])('stays absent when RUN_STARTED has %s', (_label, fields) => {
       const turn = foldActivities(
         createTurn('t1', {prompt: 'hi'}),
-        [activity({type: 'RUN_STARTED', threadId: 's', runId: 'r'}), runFinished],
+        [activity({type: 'RUN_STARTED', threadId: 's', runId: 'r', ...fields}), runFinished],
         {keepServerTurnId: true}
       );
 

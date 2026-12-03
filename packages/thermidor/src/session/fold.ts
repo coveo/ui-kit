@@ -1,7 +1,4 @@
-import type {
-  GatewayRunStartedEvent,
-  NormalizedStreamEvent,
-} from '@/src/internal/api/protocol/stream-types.js';
+import type {NormalizedStreamEvent} from '@/src/internal/api/protocol/stream-types.js';
 import {getActivityMetadata} from '@/src/internal/api/protocol/activity-metadata.js';
 import {devWarn} from '@/src/internal/utils/dev-warn.js';
 import type {
@@ -212,8 +209,9 @@ export function foldActivity(
     }
 
     case 'RUN_STARTED': {
-      const {turnId} = activity as GatewayRunStartedEvent;
-      if (keepServerTurnId && turnId) {
+      // A named SSE frame skips the parser's check, so the type is checked here too.
+      const {turnId} = activity as {turnId?: unknown};
+      if (keepServerTurnId && typeof turnId === 'string' && turnId) {
         turn.serverTurnId = turnId;
       }
       return turn;
