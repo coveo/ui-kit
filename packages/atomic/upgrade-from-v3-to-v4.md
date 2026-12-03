@@ -199,6 +199,54 @@ Remove a boolean attribute to turn its option off. If you build the attribute in
 
 `stop-propagation` on the result and product components is the exception: without it, the links still stop click propagation. To let them bubble, set the `stopPropagation` property to `false`.
 
+#### Errors on hidden facets and empty components <!-- KIT-6801 -->
+
+These components hide themselves in some states: a facet with no values or disabled by an unmet `depends-on`, an empty breadbox, notification area or "did you mean" message, a closed refine modal, or a field condition whose conditions are not met. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
+
+- `atomic-breadbox`
+- `atomic-category-facet`
+- `atomic-color-facet`
+- `atomic-did-you-mean`
+- `atomic-facet`
+- `atomic-field-condition`
+- `atomic-insight-facet`
+- `atomic-insight-numeric-facet`
+- `atomic-insight-timeframe-facet`
+- `atomic-notifications`
+- `atomic-numeric-facet`
+- `atomic-product-field-condition`
+- `atomic-rating-facet`
+- `atomic-rating-range-facet`
+- `atomic-refine-modal`
+- `atomic-timeframe-facet`
+
+A closed `atomic-refine-modal` with an error shows its box where the modal sits, right before `atomic-refine-toggle`. This happens on desktop too, where the search layout hides the toggle.
+
+Two cases still hide the error box:
+
+- When a query returns no results at all, the search layout hides the whole facet column.
+- A facet inside `atomic-facet-popover` stays hidden when it has no values, because the popover renders nothing then.
+
+A misconfigured component that used to be invisible in v3 can show an error box on your page in v4.
+
+**Atomic Version 3**
+
+```html
+<!-- heading-level must be between 0 and 6. On a query that returns no author values, the facet stays hidden and only the console shows the error. -->
+<atomic-facet field="author" heading-level="7"></atomic-facet>
+```
+
+**Atomic Version 4**
+
+```html
+<!-- The invalid facet shows the error box on every query that returns results, so remove heading-level or set a valid value. -->
+<atomic-facet field="author"></atomic-facet>
+```
+
+Before you upgrade, check the console of each page for Atomic errors and fix them.
+
+`atomic-field-condition` and `atomic-product-field-condition` no longer set the `hidden` attribute when their conditions are not met. They now use the `empty` custom state, like the other components in the list above. If your CSS or tests select them with `[hidden]`, select `:state(empty)` instead.
+
 ### Entry points
 
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->
