@@ -63,6 +63,26 @@ Use TypeScript 6, and keep `"moduleResolution": "bundler"`. TypeScript 7 isn't s
 
 Modified behaviors outside server-side rendering will be listed here.
 
+### Entry points
+
+#### CommonJS build <!-- KIT-6874 -->
+
+Headless ships only ES modules: the CommonJS build (`dist/cjs`), the `require` conditions of its `exports` and the `module` field are removed, and `main` points to the ES module build. Node.js 24 loads ES modules through `require()`, so every entry point keeps the same exports, and an app that both imports and requires Headless no longer gets two copies of the engine.
+
+**Headless Version 3**
+
+```js
+const {buildSearchEngine} = require('@coveo/headless'); // dist/cjs/headless.cjs
+```
+
+**Headless Version 4**
+
+```js
+import {buildSearchEngine} from '@coveo/headless'; // dist/esm/index.js
+```
+
+Use `import`, or `require()` on Node.js 24. Bundlers need no change. If your tests run Headless in Jest, set Jest up for [ECMAScript modules](https://jestjs.io/docs/ecmascript-modules) or transform `@coveo/headless`.
+
 ### Server-side rendering
 
 Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.

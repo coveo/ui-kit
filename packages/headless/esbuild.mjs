@@ -32,15 +32,6 @@ const buenoVersion = isNightly
 const buenoBase = commitSha ? `/bueno/commits/${commitSha}` : `/bueno/${buenoVersion}`;
 const buenoCdnPath = `${buenoBase}/bueno.esm.js`;
 
-/**
- * Shared by the browser and node configs so they cannot drift. Every deep import into
- * coveo.analytics must be listed here, see {@link resolveSubpath}.
- */
-const coveoAnalyticsAliases = {
-  'coveo.analytics': resolveEsm('coveo.analytics'),
-  'coveo.analytics/dist/esm/history.mjs': resolveSubpath('coveo.analytics/dist/esm/history.mjs'),
-};
-
 function getUmdGlobalName(useCase) {
   const map = {
     search: 'CoveoHeadless',
@@ -71,7 +62,7 @@ function getUseCaseDir(prefix, useCase) {
 
 /**
  * The Quantic bundle runs in Salesforce Lightning Locker, which is why it also gets the shims injected in
- * {@link quanticUmd}. It keeps its own target so that raising the CDN and CommonJS target can't change it.
+ * {@link quanticUmd}. It keeps its own target so that raising the CDN target can't change it.
  */
 const quanticTarget = ['es2020'];
 
@@ -226,20 +217,6 @@ function resolveEsm(moduleName) {
   return resolve(dirname(packageJsonPath), packageJson.module || packageJson.main);
 }
 
-/**
- * Absolute path for a package subpath. `packages: 'external'` does not externalize absolute
- * paths, so aliasing to one keeps the module bundled. Used for the unbundled ESM modules of
- * coveo.analytics and for `@coveo/bueno`, which ships only ES modules: left as bare specifiers
- * they would make the CommonJS build `require()` an ES module. Node.js 24 loads it, but CommonJS
- * loaders that implement their own module system, such as some test runners, may not. Drop it
- * with the CommonJS build (KIT-4248).
- *
- * @param {string} subpath
- */
-function resolveSubpath(subpath) {
-  return require.resolve(subpath);
-}
-
 function resolveBrowser(moduleName) {
   const packageJsonPath = require.resolve(`${moduleName}/package.json`);
   const packageJson = require(packageJsonPath);
@@ -272,7 +249,7 @@ async function buildBrowserConfig(options, outDir) {
     external: ['crypto', ...(options.external || [])],
     plugins: [
       alias({
-        ...coveoAnalyticsAliases,
+        'coveo.analytics': resolveEsm('coveo.analytics'),
         pino: resolveBrowser('pino'),
       }),
       ...(options.plugins || []),
@@ -282,52 +259,13 @@ async function buildBrowserConfig(options, outDir) {
   return out;
 }
 
-const nodeCjs = Object.entries(useCaseEntries).map((entry) => {
-  const [useCase, entryPoint] = entry;
-  const dir = getUseCaseDir('dist/cjs', useCase);
-  const outfile = `${dir}/headless.cjs`;
-  return buildNodeConfig(
-    {
-      entryPoints: [entryPoint],
-      outfile,
-      format: 'cjs',
-    },
-    dir
-  );
-});
-
-/**
- * @param {import('esbuild').BuildOptions} options
- * @returns {Promise<import('esbuild').BuildResult>}
- */
-async function buildNodeConfig(options, outDir) {
-  const out = await build({
-    ...base,
-    metafile: true,
-    platform: 'node',
-    packages: 'external',
-    treeShaking: true,
-    plugins: [
-      alias({
-        ...coveoAnalyticsAliases,
-        '@coveo/bueno': resolveSubpath('@coveo/bueno'),
-      }),
-    ],
-    ...options,
-  });
-
-  outputMetafile(`node.${options.format}`, outDir, out.metafile);
-
-  return out;
-}
-
 function outputMetafile(platform, outDir, metafile) {
   const outFile = resolve(outDir, `${platform}.stats.json`);
   writeFileSync(outFile, JSON.stringify(metafile));
 }
 
 async function main() {
-  await Promise.all([...browserEsm, ...browserUmd, ...nodeCjs, ...quanticUmd]);
+  await Promise.all([...browserEsm, ...browserUmd, ...quanticUmd]);
 }
 
 main();
