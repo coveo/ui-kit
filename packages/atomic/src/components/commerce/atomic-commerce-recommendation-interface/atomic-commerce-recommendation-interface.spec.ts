@@ -306,22 +306,17 @@ describe('atomic-commerce-recommendation-interface', () => {
       expect(markParentAsReadySpy).toHaveBeenCalledExactlyOnceWith(element);
     });
 
-    it('should call CommonAtomicInteraceHelper.onLanguageChange with the context language and country when the language prop is undefined', async () => {
+    it('should call InterfaceController.onLanguageChange with the language alone when the context has no country', async () => {
       const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
-      const buildContextMock = vi.mocked(headless.buildContext);
-      buildContextMock.mockReturnValue(
-        buildFakeContext({
-          state: {language: 'de'},
-          implementation: {},
-        })
+      vi.mocked(headless.buildContext).mockReturnValue(
+        buildFakeContext({state: {language: 'de', country: ''}, implementation: {}})
       );
       const element = await setupElement();
       const engine = buildFakeCommerceEngine({});
 
       await element.initializeWithEngine(engine);
 
-      expect(element.language).toBeUndefined();
-      expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('de-US');
+      expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('de');
     });
 
     it('should call InterfaceController.onLanguageChange with the context language and country', async () => {
