@@ -83,6 +83,6 @@ Version 4 already changes every SSR call site, so switching packages adds little
 
 ## Implementation and Follow-up
 
-- #9213 moves the SSR code to public Headless APIs, #9214 drops three unused re-exports, #9220 creates the package with `.` and `./commerce`, and #9221 adds `./react` and `./react/commerce`. Each new entry exports the same names as the one it replaces.
-- Before v4: drop `augmentSearchControllerDefinitions` and `augmentCommerceControllerDefinitions` from the public entries, declare `sideEffects: false` on Headless (KIT-6855), document the package (TypeDoc and the SSR guides), and write the codemod (KIT-6538).
+- #9213 moves the SSR code to public Headless APIs, #9214 drops three unused re-exports, #9220 creates the package with `.` and `./commerce`, and #9221 adds `./react` and `./react/commerce`. Each new entry exports the same names as the one it replaces, except `ExternalEngineOptions`, which #9220 drops, and the `@internal` `augmentSearchControllerDefinitions` and `augmentCommerceControllerDefinitions`, which #9221 keeps out of the public entries.
+- Before v4: declare `sideEffects: false` on Headless (KIT-6855), document the package (TypeDoc and the SSR guides), and write the codemod (KIT-6538).
 - Once this record is accepted, a story under KIT-3377 deprecates and retires `@coveo/headless-react`.
