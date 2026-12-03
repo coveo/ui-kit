@@ -17,6 +17,28 @@ import {expect, userEvent, waitFor} from 'storybook/test';
  */
 export const COVERED_CRITERIA = ['2.1.1'] as const;
 
+/**
+ * Tracks the next search the search box runs, through its loading spinner, so
+ * the play can wait for the response. A search response resets the query to
+ * the executed one, so a late response would overwrite text typed afterwards
+ * and the story would end in a different state from one run to the next.
+ */
+function trackNextSearch(root: Document | ShadowRoot) {
+  const isLoading = () => root.querySelector('[part="loading"]') !== null;
+  let started = false;
+  let completed = false;
+  const observer = new MutationObserver(() => {
+    if (isLoading()) {
+      started = true;
+    } else if (started) {
+      completed = true;
+    }
+  });
+  observer.observe(root, {childList: true, subtree: true});
+
+  return {isCompleted: () => completed, stop: () => observer.disconnect()};
+}
+
 export async function testComboboxA11y(context: StoryContext): Promise<void> {
   const {canvasElement, step} = context;
   const root = within(canvasElement);
@@ -67,7 +89,16 @@ export async function testComboboxA11y(context: StoryContext): Promise<void> {
     });
 
     await step('Enter closes suggestion popup (2.1.1)', async () => {
-      await userEvent.keyboard('{Enter}');
+      const search = trackNextSearch(inputRoot);
+      try {
+        await userEvent.keyboard('{Enter}');
+        await waitFor(
+          () => expect(search.isCompleted(), 'The submitted search should complete').toBe(true),
+          {timeout: 5000}
+        );
+      } finally {
+        search.stop();
+      }
 
       const popupId = input.getAttribute('aria-controls');
       await waitFor(
@@ -81,8 +112,12 @@ export async function testComboboxA11y(context: StoryContext): Promise<void> {
     });
 
     await step('Escape dismisses popup and focus stays on input (2.1.1)', async () => {
-      // Re-open popup (Enter closed it above)
-      await userEvent.keyboard('test');
+      // Re-open popup (Enter closed it above), replacing the submitted query
+      await userEvent.type(input, 'test', {
+        skipClick: true,
+        initialSelectionStart: 0,
+        initialSelectionEnd: (input as HTMLTextAreaElement).value.length,
+      });
 
       const popupId = input.getAttribute('aria-controls');
       await waitFor(
@@ -112,6 +147,22 @@ export async function testComboboxA11y(context: StoryContext): Promise<void> {
             active = active.shadowRoot.activeElement;
           }
           expect(active === input, 'Focus should remain on the input').toBe(true);
+        },
+        {timeout: 3000}
+      );
+
+      // The live region writes its messages after a delay: wait for the last one
+      // so the story ends in the same state every time.
+      await waitFor(
+        () => {
+          const messages = Array.from(
+            canvasElement.querySelectorAll('[aria-live]'),
+            (region) => region.textContent?.trim() ?? ''
+          );
+          expect(
+            messages.some((message) => message.endsWith('suggestions are available for test.')),
+            'The suggestions for the retyped query should be announced'
+          ).toBe(true);
         },
         {timeout: 3000}
       );
