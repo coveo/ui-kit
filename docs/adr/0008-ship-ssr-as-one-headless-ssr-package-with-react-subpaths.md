@@ -3,7 +3,7 @@ status: Proposed
 date: 2026-12-02
 related:
   - https://coveord.atlassian.net/browse/KIT-6672
-  - https://github.com/coveo/ui-kit/blob/KIT-6672-headless-ssr-package/FINDINGS.md
+  - https://github.com/coveo/ui-kit/blob/3b96e9fdc9ce1370e95370145dc3210091c1222c/FINDINGS.md
   - https://github.com/coveo/ui-kit/pull/9008
   - https://coveord.atlassian.net/browse/KIT-6710
   - https://github.com/coveo/ui-kit/pull/9213
@@ -85,4 +85,4 @@ Version 4 already changes every SSR call site, so switching packages adds little
 
 - #9213 moves the SSR code to public Headless APIs, #9214 drops three unused re-exports, #9220 creates the package with `.` and `./commerce`, and #9221 adds `./react` and `./react/commerce`. Each new entry exports the same names as the one it replaces, except `ExternalEngineOptions`, which #9220 drops, and the `@internal` `augmentSearchControllerDefinitions` and `augmentCommerceControllerDefinitions`, which #9221 keeps out of the public entries.
 - Before v4: declare `sideEffects: false` on Headless (KIT-6855), document the package (TypeDoc and the SSR guides), and write the codemod (KIT-6538).
-- Once this record is accepted, a story under KIT-3377 deprecates and retires `@coveo/headless-react`.
+- Once this record is accepted, stories under KIT-3377 remove the v3 API that still ships under `@coveo/headless/ssr`, `@coveo/headless/ssr-commerce` and Headless React's `./ssr` and `./ssr-commerce`, which both upgrade guides already describe as removed, along with Headless React's copies of `utils.ts`, `client-utils.ts` and `errors.ts`, and deprecate and retire `@coveo/headless-react`. Both are due before v4.
