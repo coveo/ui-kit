@@ -41,7 +41,7 @@ function browserEsm() {
 
 // Quantic loads this file with loadScript and reads the Bueno global. Lightning
 // Web Security can run the script out of the global scope, so assign it
-// explicitly instead of relying on the top-level var.
+// explicitly instead of relying on the top-level var. Locker has no globalThis.
 function browserGlobal() {
   return build({
     ...base,
@@ -49,7 +49,9 @@ function browserGlobal() {
     outfile: 'cdn/bueno.js',
     format: 'iife',
     globalName: 'Bueno',
-    footer: {js: 'globalThis.Bueno = Bueno;'},
+    footer: {
+      js: "(typeof globalThis !== 'undefined' ? globalThis : window).Bueno = Bueno;",
+    },
   });
 }
 
