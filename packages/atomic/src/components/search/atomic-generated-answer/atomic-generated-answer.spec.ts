@@ -92,7 +92,9 @@ describe('atomic-generated-answer', () => {
         .collapsible=${props.collapsible ?? false}
         .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
         .answerConfigurationId=${props.answerConfigurationId}
-        fields-to-include-in-citations=${ifDefined(props.fieldsToIncludeInCitations)}
+        fields-to-include-in-citations=${ifDefined(
+          props.fieldsToIncludeInCitations && JSON.stringify(props.fieldsToIncludeInCitations)
+        )}
         .maxCollapsedHeight=${props.maxCollapsedHeight ?? 16}
         .tabsIncluded=${props.tabsIncluded ?? []}
         .tabsExcluded=${props.tabsExcluded ?? []}
@@ -307,7 +309,9 @@ describe('atomic-generated-answer', () => {
           .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
           .answerConfigurationId=${props.answerConfigurationId}
           .agentId=${props.agentId}
-          fields-to-include-in-citations=${ifDefined(props.fieldsToIncludeInCitations)}
+          fields-to-include-in-citations=${ifDefined(
+            props.fieldsToIncludeInCitations && JSON.stringify(props.fieldsToIncludeInCitations)
+          )}
           .maxCollapsedHeight=${props.maxCollapsedHeight ?? 16}
           .tabsIncluded=${props.tabsIncluded ?? []}
           .tabsExcluded=${props.tabsExcluded ?? []}
@@ -1395,98 +1399,40 @@ describe('atomic-generated-answer', () => {
   });
 
   describe('fieldsToIncludeInCitations property', () => {
-    describe('deprecation warning', () => {
-      it('should log a deprecation warning when the attribute is a comma-separated string', async () => {
-        const engine = buildFakeSearchEngine();
-        await renderGeneratedAnswer({engine, props: {fieldsToIncludeInCitations: 'author,date'}});
-
-        expect(engine.logger.warn).toHaveBeenCalledWith(
-          expect.stringContaining(
-            '[Deprecated] A comma-separated `fields-to-include-in-citations` value on `atomic-generated-answer`'
-          )
-        );
-      });
-
-      it('should log a deprecation warning when the property is set to a comma-separated string', async () => {
-        const engine = buildFakeSearchEngine();
-        const {element} = await renderGeneratedAnswer({engine});
-
-        element.fieldsToIncludeInCitations = 'author,date';
-        await element.updateComplete;
-
-        expect(engine.logger.warn).toHaveBeenCalledWith(
-          expect.stringContaining(
-            '[Deprecated] A comma-separated `fields-to-include-in-citations` value on `atomic-generated-answer`'
-          )
-        );
-      });
-
-      it('should not log a deprecation warning when the attribute is a JSON array', async () => {
-        const engine = buildFakeSearchEngine();
-        await renderGeneratedAnswer({
-          engine,
-          props: {fieldsToIncludeInCitations: '["author","date"]'},
-        });
-
-        expect(engine.logger.warn).not.toHaveBeenCalledWith(
-          expect.stringContaining('[Deprecated]')
-        );
-      });
-
-      it('should not log a deprecation warning when the property is set to an array of strings', async () => {
-        const engine = buildFakeSearchEngine();
-        const {element} = await renderGeneratedAnswer({engine});
-
-        element.fieldsToIncludeInCitations = ['author', 'date'];
-        await element.updateComplete;
-
-        expect(engine.logger.warn).not.toHaveBeenCalledWith(
-          expect.stringContaining('[Deprecated]')
-        );
-      });
-    });
-
-    // TODO V4 (KIT-5306): Remove legacy comma-separated string support and update tests
-    it('should parse comma-separated fields and pass to buildGeneratedAnswer', async () => {
+    it('should pass the fields of a JSON array attribute and the required fields to buildGeneratedAnswer', async () => {
       await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: 'author,date,custom_field'},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        props: {fieldsToIncludeInCitations: ['author', 'date', 'custom_field']},
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
         expect.objectContaining({
-          fieldsToIncludeInCitations: expect.arrayContaining(['author', 'date', 'custom_field']),
+          fieldsToIncludeInCitations: ['author', 'date', 'custom_field', 'filetype'],
         })
       );
     });
 
-    it('should handle empty fieldsToIncludeInCitations', async () => {
-      await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ''},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
+    it('should pass only the required fields to buildGeneratedAnswer when the attribute is not set', async () => {
+      await renderGeneratedAnswer();
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
-        expect.objectContaining({
-          fieldsToIncludeInCitations: expect.any(Array),
-        })
+        expect.objectContaining({fieldsToIncludeInCitations: ['filetype']})
       );
     });
 
-    it('should trim whitespace from field names', async () => {
-      await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ' field1 , field2 , field3 '},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
+    it('should not split a comma-separated attribute value', async () => {
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const {element} = await renderGeneratedAnswer();
 
-      expect(buildGeneratedAnswer).toHaveBeenCalledWith(
-        mockedEngine,
-        expect.objectContaining({
-          fieldsToIncludeInCitations: expect.arrayContaining(['field1', 'field2', 'field3']),
-        })
+      element.setAttribute('fields-to-include-in-citations', 'author,date');
+      await element.updateComplete;
+
+      expect(element.fieldsToIncludeInCitations).toEqual([]);
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Failed to parse the array attribute value: author,date')
       );
+      consoleWarnSpy.mockRestore();
     });
   });
 

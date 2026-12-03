@@ -71,7 +71,9 @@ describe('atomic-insight-generated-answer', () => {
         .collapsible=${props.collapsible ?? false}
         .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
         .answerConfigurationId=${props.answerConfigurationId}
-        fields-to-include-in-citations=${ifDefined(props.fieldsToIncludeInCitations)}
+        fields-to-include-in-citations=${ifDefined(
+          props.fieldsToIncludeInCitations && JSON.stringify(props.fieldsToIncludeInCitations)
+        )}
         .maxCollapsedHeight=${props.maxCollapsedHeight ?? 16}
       ></atomic-insight-generated-answer>`,
       selector: 'atomic-insight-generated-answer',
@@ -630,47 +632,40 @@ describe('atomic-insight-generated-answer', () => {
   });
 
   describe('fieldsToIncludeInCitations property', () => {
-    // TODO V4 (KIT-5306): Remove legacy comma-separated string support and update tests
-    it('should parse comma-separated fields and pass to buildGeneratedAnswer', async () => {
+    it('should pass the fields of a JSON array attribute and the required fields to buildGeneratedAnswer', async () => {
       await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: 'author,date,custom_field'},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        props: {fieldsToIncludeInCitations: ['author', 'date', 'custom_field']},
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
         expect.objectContaining({
-          fieldsToIncludeInCitations: expect.arrayContaining(['author', 'date', 'custom_field']),
+          fieldsToIncludeInCitations: ['author', 'date', 'custom_field', 'filetype'],
         })
       );
     });
 
-    it('should handle empty fieldsToIncludeInCitations', async () => {
-      await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ''},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
+    it('should pass only the required fields to buildGeneratedAnswer when the attribute is not set', async () => {
+      await renderGeneratedAnswer();
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
-        expect.objectContaining({
-          fieldsToIncludeInCitations: expect.any(Array),
-        })
+        expect.objectContaining({fieldsToIncludeInCitations: ['filetype']})
       );
     });
 
-    it('should trim whitespace from field names', async () => {
-      await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ' field1 , field2 , field3 '},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
+    it('should not split a comma-separated attribute value', async () => {
+      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const {element} = await renderGeneratedAnswer();
 
-      expect(buildGeneratedAnswer).toHaveBeenCalledWith(
-        mockedEngine,
-        expect.objectContaining({
-          fieldsToIncludeInCitations: expect.arrayContaining(['field1', 'field2', 'field3']),
-        })
+      element.setAttribute('fields-to-include-in-citations', 'author,date');
+      await element.updateComplete;
+
+      expect(element.fieldsToIncludeInCitations).toEqual([]);
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        expect.stringContaining('Failed to parse the array attribute value: author,date')
       );
+      consoleWarnSpy.mockRestore();
     });
   });
 
@@ -803,42 +798,5 @@ describe('atomic-insight-generated-answer', () => {
 
     element.remove();
     expect(disconnectSpy).toHaveBeenCalled();
-  });
-
-  describe('deprecation warnings', () => {
-    const deprecationWarnings = (engine: {logger: {warn: unknown}}) =>
-      vi
-        .mocked(engine.logger.warn as (message: string) => void)
-        .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
-
-    it('should log one deprecation warning when fields-to-include-in-citations is a comma-separated string', async () => {
-      const engine = buildFakeInsightEngine();
-      await renderGeneratedAnswer({engine, props: {fieldsToIncludeInCitations: 'author,date'}});
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] A comma-separated `fields-to-include-in-citations` value on `atomic-insight-generated-answer`'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when fields-to-include-in-citations is a JSON array', async () => {
-      const engine = buildFakeInsightEngine();
-      await renderGeneratedAnswer({
-        engine,
-        props: {fieldsToIncludeInCitations: '["author","date"]'},
-      });
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should not log a deprecation warning when fields-to-include-in-citations is not set', async () => {
-      const engine = buildFakeInsightEngine();
-      await renderGeneratedAnswer({engine});
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
   });
 });

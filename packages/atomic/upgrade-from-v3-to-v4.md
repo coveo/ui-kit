@@ -314,6 +314,26 @@ atomic-results-per-page::part(active-button) {
 
 The `label`, `buttons`, `button` and `active-button` parts and the `atomic/scrollToTop` event are unchanged. Replace `input`, `[type="radio"]`, `:checked` or `::part(button)::before` selectors with `::part(button)` and `::part(active-button)`, and make tests query `role="button"` with `aria-current` instead of `role="radio"`.
 
+#### Comma-separated `fields-to-include-in-citations` <!-- KIT-5306 -->
+
+The `fields-to-include-in-citations` attribute of `atomic-generated-answer` and `atomic-insight-generated-answer` accepts only a JSON array, like `fields-to-include` on the interfaces. A comma-separated value is no longer split: it logs a parse warning, and the citations get only the fields that Atomic always requests.
+
+**Atomic Version 3**
+
+```html
+<atomic-generated-answer fields-to-include-in-citations="author,date"></atomic-generated-answer>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-generated-answer
+  fields-to-include-in-citations='["author", "date"]'
+></atomic-generated-answer>
+```
+
+Write the attribute as a JSON array, or set the `fieldsToIncludeInCitations` property to an array of strings in JavaScript, React or Angular. A string property value is ignored.
+
 ### Entry points
 
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->
