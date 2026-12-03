@@ -1,4 +1,4 @@
-import type {Cart, CartItem, CartState} from '@coveo/headless/ssr-commerce-next';
+import type {Cart, CartItem, CartState} from '@coveo/headless-ssr/commerce';
 import {adjustQuantity, emptyCart, purchase} from '../common/cart-actions.js';
 import {escapeHtml, formatCurrency, getElement} from '../common/utils.js';
 

@@ -1,4 +1,4 @@
-import type {FacetGenerator as FacetGeneratorController} from '@coveo/headless/ssr-commerce-next';
+import type {FacetGenerator as FacetGeneratorController} from '@coveo/headless-ssr/commerce';
 import {escapeHtml, getElement} from '../common/utils.js';
 
 type FacetStates = FacetGeneratorController['state'];

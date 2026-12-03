@@ -1,6 +1,6 @@
 'use client';
 
-import {buildSSRSearchParameterSerializer, type SearchParameters} from '@coveo/headless/ssr-next';
+import {buildSSRSearchParameterSerializer, type SearchParameters} from '@coveo/headless-ssr';
 import {useEffect, useReducer} from 'react';
 
 const {serialize, toSearchParameters} = buildSSRSearchParameterSerializer();

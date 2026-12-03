@@ -1,4 +1,4 @@
-import {buildNavigatorContext} from '@coveo/headless/ssr-commerce-next';
+import {buildNavigatorContext} from '@coveo/headless-ssr/commerce';
 import type {Request} from 'express';
 
 /**

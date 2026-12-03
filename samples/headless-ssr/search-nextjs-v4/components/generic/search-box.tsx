@@ -1,6 +1,6 @@
 'use client';
 
-import type {SearchBox as SearchBoxController, SearchBoxState} from '@coveo/headless/ssr-next';
+import type {SearchBox as SearchBoxController, SearchBoxState} from '@coveo/headless-ssr';
 import SearchBoxCommon from '../common/search-box';
 import {useControllerState} from './use-controller-state';
 

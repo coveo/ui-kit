@@ -2,7 +2,7 @@ import {
   type Sort as SortController,
   SortBy,
   type SortCriterion,
-} from '@coveo/headless/ssr-commerce-next';
+} from '@coveo/headless-ssr/commerce';
 import {escapeHtml, getElement} from '../common/utils.js';
 
 type SortState = SortController['state'];

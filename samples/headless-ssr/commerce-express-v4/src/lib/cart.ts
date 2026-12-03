@@ -1,4 +1,4 @@
-import type {CartItem} from '@coveo/headless/ssr-commerce-next';
+import type {CartItem} from '@coveo/headless-ssr/commerce';
 
 /**
  * Shared, environment-agnostic helpers for the cart cookie that simulates an

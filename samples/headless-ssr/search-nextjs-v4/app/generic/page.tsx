@@ -1,4 +1,4 @@
-import {buildSSRSearchParameterSerializer} from '@coveo/headless/ssr-next';
+import {buildSSRSearchParameterSerializer} from '@coveo/headless-ssr';
 import SearchPage from '@/components/generic/search-page';
 import {searchEngineDefinition} from '@/lib/generic/engine';
 import {getNavigatorContext} from '@/lib/navigator-context';

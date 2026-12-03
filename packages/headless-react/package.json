@@ -40,7 +40,8 @@
     "size": "node ../../scripts/size-limit.mjs run"
   },
   "dependencies": {
-    "@coveo/headless": "workspace:*"
+    "@coveo/headless": "workspace:*",
+    "@coveo/headless-ssr": "workspace:*"
   },
   "devDependencies": {
     "@coveo/documentation": "workspace:*",
