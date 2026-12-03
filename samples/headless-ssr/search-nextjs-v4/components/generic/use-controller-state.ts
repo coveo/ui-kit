@@ -1,6 +1,6 @@
 'use client';
 
-import type {Unsubscribe} from '@coveo/headless/ssr-next';
+import type {Unsubscribe} from '@coveo/headless-ssr';
 import {useEffect, useState} from 'react';
 
 interface Subscribable<TState> {

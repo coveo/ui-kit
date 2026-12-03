@@ -82,8 +82,7 @@ export class AtomicAutomaticFacetGenerator
         desiredCount: this.desiredCount,
         numberOfValues: this.numberOfValues,
       }),
-      AtomicAutomaticFacetGenerator.propsSchema,
-      false
+      AtomicAutomaticFacetGenerator.propsSchema
     );
   }
 

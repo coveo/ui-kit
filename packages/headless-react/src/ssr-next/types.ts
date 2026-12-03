@@ -6,7 +6,7 @@ import type {
   SearchEngineDefinition,
   SearchHydratedState,
   SearchStaticState,
-} from '@coveo/headless/ssr-next';
+} from '@coveo/headless-ssr';
 import type {FunctionComponent, PropsWithChildren} from 'react';
 import type {ControllerHook, StateProviderProps} from '../ssr-common/types.js';
 

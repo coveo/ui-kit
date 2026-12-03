@@ -3,7 +3,6 @@ import {html, LitElement, type PropertyValues} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import type {AnyBindings} from '@/src/components/common/interface/bindings.js';
-import {booleanConverter} from '@/src/converters/boolean-converter.js';
 import {bindingGuard} from '@/src/decorators/binding-guard.js';
 import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard.js';
@@ -44,7 +43,7 @@ export class AtomicSmartSnippetExpandableAnswer
 
   @state() public error?: Error;
 
-  @property({type: Boolean, reflect: true, converter: booleanConverter})
+  @property({type: Boolean, reflect: true})
   expanded!: boolean;
 
   @property({type: String})

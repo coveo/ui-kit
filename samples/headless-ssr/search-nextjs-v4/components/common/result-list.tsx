@@ -1,4 +1,4 @@
-import type {Result} from '@coveo/headless/ssr-next';
+import type {Result} from '@coveo/headless-ssr';
 
 export default function ResultListCommon({results}: {results: Result[]}) {
   return (

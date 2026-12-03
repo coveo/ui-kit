@@ -103,8 +103,7 @@ export class AtomicResultRating
         field: this.field,
         maxValueInIndex: this.maxValueInIndex,
       }),
-      AtomicResultRating.propsSchema,
-      false
+      AtomicResultRating.propsSchema
     );
   }
 

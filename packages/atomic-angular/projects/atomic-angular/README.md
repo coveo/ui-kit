@@ -8,7 +8,7 @@ We recommend building Atomic Angular apps with [Nx's Angular Rspack builder](htt
 
 The builder doesn't need an Nx workspace: it reads an `rspack.config` file that calls [`createConfig`](https://nx.dev/docs/kb/create-config) with the options of your `angular.json` build target, and `rspack build` runs it. Nx's [conversion generator](https://nx.dev/docs/kb/migrate-from-webpack) only converts apps that use Angular's webpack-based builder.
 
-Angular CLI's default builder (`@angular/build:application`) uses esbuild, which bundles Atomic components that your templates don't use: about 0.7 MB more JavaScript on a small page. On Angular 18 or 19, keep that builder until you upgrade Angular.
+Angular CLI's default builder (`@angular/build:application`) uses esbuild, which bundles Atomic components that your templates don't use: about 0.7 MB more JavaScript on a small page.
 
 Starting with Atomic v4, an app built with Angular CLI's default builder that imports a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, loads and registers nearly every Atomic component, whether or not your templates use it. If you keep that builder, import only types from `@coveo/atomic`.
 

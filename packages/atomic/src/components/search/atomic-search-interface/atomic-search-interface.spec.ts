@@ -60,7 +60,6 @@ describe('atomic-search-interface', () => {
 
   const setupElement = async (
     props: {
-      analytics?: boolean;
       disableAnalytics?: boolean;
       disableStateReflectionInUrl?: boolean;
       iconAssetsPath?: string;
@@ -72,15 +71,12 @@ describe('atomic-search-interface', () => {
       pipeline?: string;
       searchHub?: string;
       timezone?: string;
-      reflectStateInUrl?: boolean; // TODO - (v4) KIT-4823: Remove.
       scrollContainer?: string;
-      enableRelevanceInspector?: boolean; // TODO - (v4) KIT-5004: Remove.
       disableRelevanceInspector?: boolean;
     } = {}
   ) => {
     const element = (await fixture<AtomicSearchInterface>(
       html`<atomic-search-interface
-        ?analytics=${props.analytics}
         ?disable-analytics=${props.disableAnalytics}
         ?disable-state-reflection-in-url=${props.disableStateReflectionInUrl}
         icon-assets-path=${ifDefined(props.iconAssetsPath)}
@@ -91,9 +87,7 @@ describe('atomic-search-interface', () => {
         pipeline=${ifDefined(props.pipeline)}
         search-hub=${ifDefined(props.searchHub)}
         timezone=${ifDefined(props.timezone)}
-        reflect-state-in-url=${ifDefined(props.reflectStateInUrl)}
         scroll-container=${ifDefined(props.scrollContainer)}
-        enable-relevance-inspector=${ifDefined(props.enableRelevanceInspector)}
         ?disable-relevance-inspector=${props.disableRelevanceInspector}
       >${when(props.mobileBreakpoint, () => html`<atomic-search-layout mobile-breakpoint=${ifDefined(props.mobileBreakpoint)}></atomic-search-layout>`)}<div>Interface content</div></atomic-search-layout>
       </atomic-search-interface>`
@@ -213,6 +207,12 @@ describe('atomic-search-interface', () => {
       await setupElement();
 
       expect(addEventListenerSpy).toHaveBeenCalledWith('atomic/scrollToTop', expect.any(Function));
+    });
+
+    it('should not expose a scrollToTop method on the element', async () => {
+      const element = await setupElement();
+
+      expect('scrollToTop' in element).toBe(false);
     });
 
     describe("when an 'atomic/scrollToTop' event is dispatched", () => {
@@ -356,16 +356,7 @@ describe('atomic-search-interface', () => {
       expect(element.urlManager).toBeUndefined();
     });
 
-    it('should not initialize the url manager when reflectStateInUrl is false', async () => {
-      vi.spyOn(console, 'warn').mockImplementation(() => {}); // TODO: remove in v4 - This suppresses a deprecation warning for explicitly setting a boolean to false
-      const element = await setupElement({reflectStateInUrl: false});
-
-      await callTestedInitMethod(element);
-
-      expect(element.urlManager).toBeUndefined();
-    });
-
-    describe('when disableStateReflectionInUrl is false and reflectStateInUrl is true', () => {
+    describe('when disableStateReflectionInUrl is false', () => {
       let element: Awaited<ReturnType<typeof setupElement>>;
       let urlManagerSubscribeSpy: MockInstance;
       let addEventListenerSpy: MockInstance;
@@ -525,7 +516,7 @@ describe('atomic-search-interface', () => {
 
         expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(
           searchEngineConfig,
-          element.analytics,
+          true,
           element.bindings.store
         );
         expect(buildSearchEngine).toHaveBeenCalledExactlyOnceWith({
@@ -921,23 +912,6 @@ describe('atomic-search-interface', () => {
   });
 
   // #toggleAnalytics
-  it('should call InterfaceController.onAnalyticsChange when the analytics attribute changes', async () => {
-    const element = await setupElement();
-    await element.initialize(searchEngineConfig);
-    const onAnalyticsChangeSpy = vi.spyOn(InterfaceController.prototype, 'onAnalyticsChange');
-
-    expect(onAnalyticsChangeSpy).not.toHaveBeenCalled();
-
-    element.analytics = false;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledOnce();
-
-    element.analytics = true;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledTimes(2);
-  });
 
   it('should call InterfaceController.onAnalyticsChange when the disable-analytics attribute changes', async () => {
     const element = await setupElement();
@@ -1114,18 +1088,6 @@ describe('atomic-search-interface', () => {
     });
   });
 
-  describe('#scrollToTop', () => {
-    it('should scroll the element matching the scrollContainer selector into view', async () => {
-      const element = await setupElement();
-      await element.initialize(searchEngineConfig);
-      const scrollIntoViewSpy = vi.spyOn(element, 'scrollIntoView');
-
-      element.scrollToTop();
-
-      expect(scrollIntoViewSpy).toHaveBeenCalledExactlyOnceWith();
-    });
-  });
-
   describe('#disconnectedCallback (when removed from the DOM)', () => {
     it('should remove aria-live element', async () => {
       const element = await setupElement();
@@ -1140,7 +1102,6 @@ describe('atomic-search-interface', () => {
 
     it('should unsubscribe from urlManager state updates when subscribed', async () => {
       const element = await setupElement({
-        reflectStateInUrl: true,
         disableStateReflectionInUrl: false,
       });
       const unsubscribeMock = vi.fn();
@@ -1172,7 +1133,6 @@ describe('atomic-search-interface', () => {
 
     it('should remove the hashchange event listener on the window object', async () => {
       const element = await setupElement({
-        reflectStateInUrl: true,
         disableStateReflectionInUrl: false,
       });
       const removeEventListenerSpy = vi.spyOn(window, 'removeEventListener');
@@ -1223,8 +1183,8 @@ describe('atomic-search-interface', () => {
     });
 
     describe('when relevance inspector is enabled', () => {
-      it('should render the relevance inspector when engine is available and enableRelevanceInspector is true', async () => {
-        const element = await setupElement({enableRelevanceInspector: true});
+      it('should render the relevance inspector when engine is available', async () => {
+        const element = await setupElement();
         await element.initialize(searchEngineConfig);
 
         expect(element.shadowRoot?.querySelector('atomic-relevance-inspector')).toBeTruthy();
@@ -1237,16 +1197,8 @@ describe('atomic-search-interface', () => {
         expect(element.shadowRoot?.querySelector('atomic-relevance-inspector')).toBeFalsy();
       });
 
-      it('should not render the relevance inspector when enableRelevanceInspector is false', async () => {
-        vi.spyOn(console, 'warn').mockImplementation(() => {});
-        const element = await setupElement({enableRelevanceInspector: false});
-        await element.initialize(searchEngineConfig);
-
-        expect(element.shadowRoot?.querySelector('atomic-relevance-inspector')).toBeFalsy();
-      });
-
       it('should not render the relevance inspector when engine is not available', async () => {
-        const element = await setupElement({enableRelevanceInspector: true});
+        const element = await setupElement();
 
         expect(element.shadowRoot?.querySelector('atomic-relevance-inspector')).toBeFalsy();
       });
@@ -1268,28 +1220,6 @@ describe('atomic-search-interface', () => {
       expect(engine.logger.warn).not.toHaveBeenCalledWith(expect.stringContaining('[Deprecated]'));
     });
 
-    it('should log a deprecation warning when reflect-state-in-url is set', async () => {
-      const element = await setupElement({reflectStateInUrl: false});
-      const engine = await initializeWithFreshEngine(element);
-
-      expect(engine.logger.warn).toHaveBeenCalledWith(
-        expect.stringContaining(
-          '[Deprecated] The `reflect-state-in-url` property of `atomic-search-interface` is deprecated'
-        )
-      );
-    });
-
-    it('should log a deprecation warning when enable-relevance-inspector is set', async () => {
-      const element = await setupElement({enableRelevanceInspector: false});
-      const engine = await initializeWithFreshEngine(element);
-
-      expect(engine.logger.warn).toHaveBeenCalledWith(
-        expect.stringContaining(
-          '[Deprecated] The `enable-relevance-inspector` property of `atomic-search-interface` is deprecated'
-        )
-      );
-    });
-
     it('should log a deprecation warning once when #closeRelevanceInspector is called', async () => {
       const element = await setupElement();
       const engine = await initializeWithFreshEngine(element);
@@ -1302,43 +1232,6 @@ describe('atomic-search-interface', () => {
           .mocked(engine.logger.warn)
           .mock.calls.filter(([message]) => String(message).includes('`closeRelevanceInspector`'))
       ).toHaveLength(1);
-    });
-
-    it('should log a deprecation warning once when #scrollToTop is called', async () => {
-      const element = await setupElement();
-      const engine = await initializeWithFreshEngine(element);
-
-      element.scrollToTop();
-      element.scrollToTop();
-
-      expect(
-        vi
-          .mocked(engine.logger.warn)
-          .mock.calls.filter(([message]) => String(message).includes('`scrollToTop`'))
-      ).toHaveLength(1);
-    });
-
-    it('should not log a deprecation warning when an "atomic/scrollToTop" event is dispatched', async () => {
-      const element = await setupElement();
-      const engine = await initializeWithFreshEngine(element);
-
-      element.dispatchEvent(new CustomEvent('atomic/scrollToTop'));
-
-      expect(engine.logger.warn).not.toHaveBeenCalledWith(expect.stringContaining('[Deprecated]'));
-    });
-
-    it('should not log a console warning when reflect-state-in-url is set to "false"', async () => {
-      const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      await setupElement({reflectStateInUrl: false});
-
-      expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('boolean attribute'));
-    });
-
-    it('should not log a console warning when enable-relevance-inspector is set to "false"', async () => {
-      const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      await setupElement({enableRelevanceInspector: false});
-
-      expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('boolean attribute'));
     });
   });
 });

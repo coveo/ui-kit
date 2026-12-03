@@ -17,7 +17,6 @@ import type {
   ItemDisplayImageSize,
 } from '@/src/components/common/layout/item-layout-utils';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {errorGuard} from '@/src/decorators/error-guard';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete-mixin';
@@ -161,7 +160,6 @@ export class AtomicInsightResult extends ChildrenUpdateCompleteMixin(LitElement)
   @property({
     attribute: 'stop-propagation',
     type: Boolean,
-    converter: booleanConverter,
     reflect: true,
   })
   stopPropagation?: boolean;

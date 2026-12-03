@@ -16,7 +16,7 @@ import {
   buildParameterSerializer,
   type CommerceSearchParameters,
   type SSRContextOptions,
-} from '@coveo/headless/ssr-commerce-next';
+} from '@coveo/headless-ssr/commerce';
 import express, {type Request} from 'express';
 import {renderApp} from './common/renderApp.js';
 import {renderHtml} from './common/renderHtml.js';

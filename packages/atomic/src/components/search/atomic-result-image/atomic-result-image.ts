@@ -74,13 +74,7 @@ export class AtomicResultImage
   constructor() {
     super();
 
-    new ValidatePropsController(
-      this,
-      () => ({field: this.field}),
-      AtomicResultImage.propsSchema,
-      // TODO V4: KIT-5197 - Remove false
-      false
-    );
+    new ValidatePropsController(this, () => ({field: this.field}), AtomicResultImage.propsSchema);
   }
 
   public initialize() {

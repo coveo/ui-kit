@@ -1495,7 +1495,7 @@ describe('commerceFacetSetReducer', () => {
         }
       });
 
-      it('sets numberOfValues and retrieveCount to initialNumberOfValues when selected', () => {
+      it('sets numberOfValues to initialNumberOfValues and no retrieveCount when selected', () => {
         const selection = buildMockCategoryFacetValue({
           value: 'A',
           path: ['A'],
@@ -1505,12 +1505,8 @@ describe('commerceFacetSetReducer', () => {
           toggleSelectCategoryFacetValue({facetId, selection})
         );
         const req = newState[facetId].request;
-        if ('retrieveCount' in req) {
-          expect(req.numberOfValues).toBe(initialNumberOfValues);
-          expect(req.retrieveCount).toBe(initialNumberOfValues);
-        } else {
-          throw new Error('Request is not a CategoryFacetRequest');
-        }
+        expect(req.numberOfValues).toBe(initialNumberOfValues);
+        expect(req).not.toHaveProperty('retrieveCount');
       });
 
       it('creates missing path segments and sets intermediate nodes to idle', () => {
@@ -1587,10 +1583,7 @@ describe('commerceFacetSetReducer', () => {
         const newState = commerceFacetSetReducer(state, action);
         const req = newState[facetId].request;
         expect(req.numberOfValues).toBe(8);
-        // retrieveCount is not always present, so only check if it exists
-        if ('retrieveCount' in req) {
-          expect(req.retrieveCount).toBe(8);
-        }
+        expect(req).not.toHaveProperty('retrieveCount');
       });
 
       it('updates numberOfValues for a nested category facet', () => {
@@ -1607,9 +1600,7 @@ describe('commerceFacetSetReducer', () => {
         const newState = commerceFacetSetReducer(state, action);
         const req = newState[facetId].request;
         expect(req.numberOfValues).toBe(5);
-        if ('retrieveCount' in req) {
-          expect(req.retrieveCount).toBe(5);
-        }
+        expect(req).not.toHaveProperty('retrieveCount');
       });
     });
   });
@@ -1835,6 +1826,33 @@ describe('commerceFacetSetReducer', () => {
       const targetValue = (finalState[facetId]?.request.values[0] as CategoryFacetValueRequest)
         .children[0];
       expect(targetValue?.state).toBe('selected');
+    });
+
+    it('after a show more, sets numberOfValues back to initialNumberOfValues and no retrieveCount', () => {
+      const facetId = 'category_facet_id';
+      state[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({
+          type: 'hierarchical',
+          values: [],
+          initialNumberOfValues: 3,
+        }),
+      });
+      const afterShowMore = commerceFacetSetReducer(
+        state,
+        updateCategoryFacetNumberOfValues({facetId, numberOfValues: 13})
+      );
+
+      const finalState = commerceFacetSetReducer(
+        afterShowMore,
+        selectCategoryFacetSearchResult({
+          facetId,
+          value: buildMockCategoryFacetSearchResult({path: ['A'], rawValue: 'B'}),
+        })
+      );
+
+      const request = finalState[facetId].request;
+      expect(request.numberOfValues).toBe(3);
+      expect(request).not.toHaveProperty('retrieveCount');
     });
   });
 
@@ -2384,6 +2402,17 @@ describe('commerceFacetSetReducer', () => {
           }),
         ])
       );
+    });
+
+    it('sets numberOfValues to 8 and no retrieveCount on hierarchical facet requests', () => {
+      const finalState = commerceFacetSetReducer(
+        state,
+        action({cf: {category_facet: ['Home', 'Kitchen']}})
+      );
+
+      const request = finalState.category_facet.request;
+      expect(request.numberOfValues).toBe(8);
+      expect(request).not.toHaveProperty('retrieveCount');
     });
   });
 });

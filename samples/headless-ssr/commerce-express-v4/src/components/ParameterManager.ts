@@ -2,7 +2,7 @@ import {
   buildParameterSerializer,
   type CommerceSearchParameters,
   type ParameterManager as ParameterManagerController,
-} from '@coveo/headless/ssr-commerce-next';
+} from '@coveo/headless-ssr/commerce';
 
 /**
  * Keeps the URL in sync with the commerce parameters (query, facets, sort,

@@ -67,8 +67,7 @@ export default {
       ignoreDependencies: ['@playwright/mcp', 'size-limit'],
     },
     'packages/headless': {
-      // Type tests run through Vitest's typecheck, which Knip's Vitest plugin does not follow.
-      entry: ['src/*index.ts', 'src/**/*.test-d.ts', 'ponyfills/*.js'],
+      entry: ['src/*index.ts', 'ponyfills/*.js'],
       ignoreDependencies: ['reselect', 'node-fetch'],
     },
     'packages/atomic-hosted-page': {
@@ -101,6 +100,10 @@ export default {
       ignoreDependencies: [
         '@lit/react', // Only used in generated files.
       ],
+    },
+    'packages/headless-ssr': {
+      // Type tests run through Vitest's typecheck, which Knip's Vitest plugin does not follow.
+      entry: ['src/**/*.test-d.ts'],
     },
     'packages/headless-react': {
       // @types/react is an optional peer dep but referenced in source — consumers
@@ -230,7 +233,6 @@ export default {
       // set, so Knip, which loads the config without it, never sees it.
       ignoreDependencies: ['@flakiness/playwright'],
     },
-    'packages/atomic-legacy': {},
     'packages/create-atomic': {
       ignore: ['**/*'],
     },

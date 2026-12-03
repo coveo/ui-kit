@@ -1,4 +1,4 @@
-import type {Facet, FacetState} from '@coveo/headless/ssr-next';
+import type {Facet, FacetState} from '@coveo/headless-ssr';
 
 interface FacetCommonProps {
   title: string;

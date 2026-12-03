@@ -1,7 +1,6 @@
 // ⚠️  CDN OUTPUT: This build outputs to "cdn/". If you change this path,
 // you MUST also update the corresponding "source" field in ui-kit-cd
 // (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
-import {umdWrapper} from 'esbuild-plugin-umd-wrapper';
 import {build} from '../../scripts/esbuild/build.mjs';
 import {apacheLicense} from '../../scripts/license/apache.mjs';
 
@@ -18,16 +17,6 @@ const base = {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
 };
-
-function nodeCjs() {
-  return build({
-    ...base,
-    platform: 'node',
-    packages: 'external',
-    outfile: 'dist/bueno.js',
-    format: 'cjs',
-  });
-}
 
 function nodeEsm() {
   return build({
@@ -50,21 +39,24 @@ function browserEsm() {
   });
 }
 
-function browserUmd() {
+// Quantic loads this file with loadScript and reads the Bueno global. Lightning
+// Web Security can run the script out of the global scope, so assign it
+// explicitly instead of relying on the top-level var. Locker has no globalThis.
+function browserGlobal() {
   return build({
     ...base,
     platform: 'browser',
     outfile: 'cdn/bueno.js',
-    format: 'cjs',
-    banner: {
-      js: `${base.banner.js}`,
+    format: 'iife',
+    globalName: 'Bueno',
+    footer: {
+      js: "(typeof globalThis !== 'undefined' ? globalThis : window).Bueno = Bueno;",
     },
-    plugins: [umdWrapper({libraryName: 'Bueno'})],
   });
 }
 
 async function main() {
-  await Promise.all([nodeCjs(), nodeEsm(), browserEsm(), browserUmd()]);
+  await Promise.all([nodeEsm(), browserEsm(), browserGlobal()]);
 }
 
 main();
