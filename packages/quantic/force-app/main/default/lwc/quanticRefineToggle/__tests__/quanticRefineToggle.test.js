@@ -391,6 +391,11 @@ describe('c-quantic-refine-toggle', () => {
   describe('the refine toggle tooltip', () => {
     const exampleTooltip = 'Filters';
 
+    beforeEach(() => {
+      // @ts-ignore
+      warnDeprecatedPropertyOnce.mockClear();
+    });
+
     describe('when neither tooltip nor the deprecated title is set', () => {
       it('should display the default tooltip on the refine button', async () => {
         const element = createTestComponent();
@@ -438,6 +443,28 @@ describe('c-quantic-refine-toggle', () => {
     describe('when the deprecated property title is set', () => {
       it('should display the tooltip on the refine button and warn about the deprecation', async () => {
         const element = createTestComponent({title: exampleTooltip});
+        await flushPromises();
+
+        const refineToggleButton = element.shadowRoot.querySelector(
+          selectors.refineToggleButton
+        );
+
+        expect(refineToggleButton.title).toBe(exampleTooltip);
+        expect(warnDeprecatedPropertyOnce).toHaveBeenCalledWith(
+          'c-quantic-refine-toggle',
+          'title',
+          'tooltip'
+        );
+      });
+    });
+
+    describe('when the deprecated property title is set after the component is rendered', () => {
+      it('should display the tooltip on the refine button and warn about the deprecation', async () => {
+        const element = createTestComponent();
+        await flushPromises();
+        expect(warnDeprecatedPropertyOnce).not.toHaveBeenCalled();
+
+        element.title = exampleTooltip;
         await flushPromises();
 
         const refineToggleButton = element.shadowRoot.querySelector(

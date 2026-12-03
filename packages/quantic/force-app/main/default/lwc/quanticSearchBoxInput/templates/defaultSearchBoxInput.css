@@ -1,4 +1,4 @@
-@import 'c/quanticSearchBoxStyles';
+@import 'c/searchBoxStyle';
 
 .searchbox__input-container {
   display: flex;

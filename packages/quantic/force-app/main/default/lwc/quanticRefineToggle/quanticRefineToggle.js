@@ -35,7 +35,7 @@ const COMPONENT_NAME = 'c-quantic-refine-toggle';
  * @category Search
  * @category Insight Panel
  * @example
- * <c-quantic-refine-toggle engine-id={engineId} hide-sort full-screen button-tooltip="Filters" disable-dynamic-navigation>
+ * <c-quantic-refine-toggle engine-id={engineId} hide-sort full-screen tooltip="Filters" disable-dynamic-navigation>
  *   <div slot="refine-title">Custom Title</div>
  *   <div slot="button-content">
  *     Custom Label
@@ -115,9 +115,6 @@ export default class QuanticRefineToggle extends LightningElement {
   renderedFacets = {};
 
   connectedCallback() {
-    if (this.title !== undefined) {
-      warnDeprecatedPropertyOnce(COMPONENT_NAME, 'title', 'tooltip');
-    }
     registerComponentForInit(this, this.engineId);
     this.addEventListener('quantic__renderfacet', this.handleRenderFacetEvent);
   }
@@ -130,6 +127,9 @@ export default class QuanticRefineToggle extends LightningElement {
   };
 
   renderedCallback() {
+    if (this.title !== undefined) {
+      warnDeprecatedPropertyOnce(COMPONENT_NAME, 'title', 'tooltip');
+    }
     initializeWithHeadless(this, this.engineId, this.initialize);
   }
 

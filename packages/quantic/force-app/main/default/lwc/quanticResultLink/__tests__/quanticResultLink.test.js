@@ -1,4 +1,5 @@
 import * as mockHeadlessLoader from 'c/quanticHeadlessLoader';
+import {warnDeprecatedPropertyOnce} from 'c/quanticUtils';
 import {
   getNavigateCalledWith,
   getGenerateUrlCalledWith,
@@ -16,6 +17,10 @@ const selectors = {
 };
 
 jest.mock('c/quanticHeadlessLoader');
+jest.mock('c/quanticUtils', () => ({
+  ...jest.requireActual('c/quanticUtils'),
+  warnDeprecatedPropertyOnce: jest.fn(),
+}));
 
 function createTestComponent(options) {
   const element = createElement('c-quantic-result-link', {
@@ -282,7 +287,12 @@ describe('c-quantic-result-link', () => {
   });
 
   describe('with a custom value for the field property', () => {
-    it('should display the correct field as the link text', async () => {
+    beforeEach(() => {
+      // @ts-ignore
+      warnDeprecatedPropertyOnce.mockClear();
+    });
+
+    it('should display the correct field as the link text without warning about a deprecation', async () => {
       const customFieldToDisplay = 'exampleField';
 
       const element = createTestComponent({
@@ -300,18 +310,14 @@ describe('c-quantic-result-link', () => {
 
       expect(quanticTextFieldComponent).not.toBeNull();
       expect(quanticTextFieldComponent.field).toBe(customFieldToDisplay);
+      expect(warnDeprecatedPropertyOnce).not.toHaveBeenCalled();
     });
   });
 
   describe('with a custom value for the deprecated displayedField property', () => {
-    let warnSpy;
-
     beforeEach(() => {
-      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      warnSpy.mockRestore();
+      // @ts-ignore
+      warnDeprecatedPropertyOnce.mockClear();
     });
 
     it('should display the correct field as the link text and warn about the deprecation', async () => {
@@ -332,10 +338,10 @@ describe('c-quantic-result-link', () => {
 
       expect(quanticTextFieldComponent.field).toBe(customFieldToDisplay);
       expect(element.field).toBe(customFieldToDisplay);
-      expect(warnSpy).toHaveBeenCalledWith(
-        expect.stringContaining(
-          '[Deprecated] c-quantic-result-link "displayedField" is deprecated'
-        )
+      expect(warnDeprecatedPropertyOnce).toHaveBeenCalledWith(
+        'c-quantic-result-link',
+        'displayedField',
+        'field'
       );
     });
   });
@@ -347,14 +353,6 @@ describe('c-quantic-result-link', () => {
       ...exampleResult,
       raw: {[customField]: 'exampleValue', [deprecatedField]: 'otherValue'},
     };
-
-    beforeEach(() => {
-      jest.spyOn(console, 'warn').mockImplementation(() => {});
-    });
-
-    afterEach(() => {
-      jest.restoreAllMocks();
-    });
 
     it('should display the field value when field is set first', async () => {
       const element = createTestComponent({

@@ -23,7 +23,7 @@ const FEEDBACK_DISLIKED_STATE = 'disliked';
  * @fires CustomEvent#quantic__generatedanswerlike
  * @fires CustomEvent#quantic__generatedanswerdislike
  * @fires CustomEvent#quantic__generatedanswercopy
- * @fires CustomEvent#quantic__generatedanswercitationhover
+ * @fires CustomEvent#quantic__citationhover
  */
 export default class QuanticGeneratedAnswerBody extends LightningElement {
   /**
@@ -124,13 +124,10 @@ export default class QuanticGeneratedAnswerBody extends LightningElement {
   }
 
   handleCitationHover = (citationId, citationHoverTimeMs) => {
-    this.dispatchAnswerInteractionEvent(
-      'quantic__generatedanswercitationhover',
-      {
-        citationId,
-        citationHoverTimeMs,
-      }
-    );
+    this.dispatchAnswerInteractionEvent('quantic__citationhover', {
+      citationId,
+      citationHoverTimeMs,
+    });
   };
 
   dispatchAnswerInteractionEvent(eventName, payload = {}) {
