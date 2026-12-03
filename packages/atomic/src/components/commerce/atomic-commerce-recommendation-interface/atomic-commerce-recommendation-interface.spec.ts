@@ -435,6 +435,12 @@ describe('atomic-commerce-recommendation-interface', () => {
         expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('en-CA');
       });
 
+      it('should not call InterfaceController.onLanguageChange when only the currency is provided', () => {
+        element.updateLocale({currency: 'EUR'});
+
+        expect(onLanguageChangeSpy).not.toHaveBeenCalled();
+      });
+
       it('should dispatch a setContext action with the new language when it is defined and different from the language value in the context', async () => {
         element.updateLocale({language: 'fr'});
 

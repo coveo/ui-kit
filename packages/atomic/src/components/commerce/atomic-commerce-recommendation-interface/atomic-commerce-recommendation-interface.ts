@@ -174,6 +174,7 @@ export class AtomicCommerceRecommendationInterface
    * The interface formats numbers, currencies, and dates with the resulting language and
    * country, for example `fr-CA`. When Atomic has translations for that regional locale (for
    * example `pt-BR` or `zh-TW`), the interface uses them instead of those of the language.
+   * To customize strings for such an interface, register them under the regional locale.
    *
    * @param locale - The locale settings to update: `language`, the IETF language code tag (for example, `en`), `country`, the ISO-3166-1 country tag (for example, `US`), and `currency`, the ISO-4217 currency code (for example, `USD`). Each property is optional.
    *

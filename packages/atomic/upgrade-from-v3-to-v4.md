@@ -349,7 +349,7 @@ Create the `content` of each suggestion as an `Element`, for example with `docum
 
 #### Regional formatting in commerce interfaces <!-- KIT-6282 -->
 
-`atomic-commerce-interface` and `atomic-commerce-recommendation-interface` now localize with both the `language` and the `country` of the commerce context, for example `fr-CA` for `fr` and `CA`. In v3, they used the language alone unless you set `localize-with-country`, which v4 removes.
+`atomic-commerce-interface` and `atomic-commerce-recommendation-interface` now localize with both the `language` and the `country` of the commerce context, for example `fr-CA` for `fr` and `CA`. In v3, they used the language alone unless you set `localize-with-country`; v4 removes the opt-in so that shoppers see their regional conventions by default.
 
 **Atomic Version 3**
 
