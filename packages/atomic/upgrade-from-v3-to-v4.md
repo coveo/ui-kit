@@ -36,9 +36,47 @@ ES2024 everywhere.
 
 If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
-<!-- TODO: KIT-6388 -->
+### Angular 22 <!-- KIT-6127 -->
 
-The other minimum versions that Atomic v4 requires will be listed here.
+Atomic Angular v4 supports Angular 22 only, and no longer supports Angular 18 to 21. Angular 18 hasn't had a release since September 2025, and the build tools of Angular 19, 20 and 21 (`@angular/build` and `@angular-devkit/build-angular`) accept only TypeScript versions earlier than 6.0, which Atomic v4 requires (see "TypeScript 6").
+
+**Atomic Version 3**
+
+Angular 18, 19, 20, 21 or 22.
+
+**Atomic Version 4**
+
+Angular 22.
+
+Update your app to Angular 22 with the [Angular update guide](https://angular.dev/update-guide) before you upgrade Atomic Angular.
+
+### React 19 <!-- KIT-6127 -->
+
+Atomic React v4 requires React 19 and no longer supports React 18, which hasn't had a release since April 2024. The optional `@types/react` and `@types/react-dom` peers move to 19 too.
+
+**Atomic Version 3**
+
+React 18 or 19.
+
+**Atomic Version 4**
+
+React 19.
+
+Upgrade React and React DOM to 19 with the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) before you upgrade Atomic React.
+
+### TypeScript 6 <!-- KIT-6127 -->
+
+Atomic v4 requires TypeScript 6 when your project uses TypeScript, and no longer supports TypeScript 5, which hasn't had a release since September 2025. TypeScript stays optional for JavaScript projects.
+
+**Atomic Version 3**
+
+TypeScript 5.0 or later.
+
+**Atomic Version 4**
+
+TypeScript 6.
+
+Use TypeScript 6, and keep `"moduleResolution": "bundler"`. TypeScript 7 isn't supported yet, so a project already on TypeScript 7 must move back to 6. TypeScript 6.0 deprecates some compiler options, so check its [release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) before you upgrade.
 
 ## Modified behaviors
 
@@ -83,7 +121,7 @@ These components received errors without displaying them, so an invalid configur
 - `atomic-recs-result`
 - `atomic-result`
 
-`atomic-tab-manager` now replaces its tab bar with the error box when an `atomic-tab` child is invalid, for example when its `label` is missing or empty, and an `atomic-sort-expression` placed outside an `atomic-sort-dropdown` now sets its `error` property. The timeframe facets are ready to display the error of an invalid `atomic-timeframe` child, which will show once `atomic-timeframe` validation becomes fatal.
+`atomic-tab-manager` now replaces its tab bar with the error box when an `atomic-tab` child is invalid, for example when its `label` is missing or empty, and an `atomic-sort-expression` placed outside an `atomic-sort-dropdown` now sets its `error` property. The timeframe facets display the error of an invalid `atomic-timeframe` child.
 
 **Atomic Version 3**
 
@@ -176,7 +214,163 @@ The icon properties accept only a URL that starts with `http://`, `https://`, `.
 
 Pass the SVG as a child `<svg>` instead: a plain child of `atomic-icon`, and an `<svg slot="...">` child of the other components, where the slot is named `icon`, `previous-button-icon`, `next-button-icon`, `close-icon` or `open-icon` after the property it replaces. URLs and `assets://` values work as before. Atomic sanitized a stringified SVG, but it doesn't sanitize the `<svg>` children that you add to the page: sanitize SVG that comes from an untrusted source, such as a CMS, before you add it.
 
+#### Boolean attributes set to `"false"` <!-- KIT-4412 -->
+
+Boolean attributes now follow the [HTML standard](https://html.spec.whatwg.org/#boolean-attributes): the attribute's presence turns the option on, whatever its value, and its absence leaves it off. In v3, Atomic read `="false"` as off.
+
+**Atomic Version 3**
+
+```html
+<atomic-search-box disable-search="false"></atomic-search-box>
+<atomic-facet field="author" is-collapsed="false"></atomic-facet>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-search-box></atomic-search-box>
+
+<atomic-facet field="author"></atomic-facet>
+```
+
+Remove a boolean attribute to turn its option off. If you build the attribute in a template, bind it as a boolean, as with `?disable-search=${isDisabled}` in Lit, or set the property instead. Properties set through the React and Angular wrappers, such as `[isCollapsed]="false"` or `isCollapsed={false}`, aren't affected. Kebab-case attributes in an Angular template or in JSX follow the HTML rule above.
+
+`stop-propagation` on the result and product components is the exception: without it, the links still stop click propagation. To let them bubble, set the `stopPropagation` property to `false`.
+
+#### Errors on hidden facets and empty components <!-- KIT-6801 -->
+
+These components hide themselves in some states: a facet with no values or disabled by an unmet `depends-on`, an empty breadbox, notification area or "did you mean" message, a closed refine modal, or a field condition whose conditions are not met. They used to stay hidden even when they had an error, so their error box never showed and the error only reached the console. They now stay visible while they have an error, and show the error box:
+
+- `atomic-breadbox`
+- `atomic-category-facet`
+- `atomic-color-facet`
+- `atomic-did-you-mean`
+- `atomic-facet`
+- `atomic-field-condition`
+- `atomic-insight-facet`
+- `atomic-insight-numeric-facet`
+- `atomic-insight-timeframe-facet`
+- `atomic-notifications`
+- `atomic-numeric-facet`
+- `atomic-product-field-condition`
+- `atomic-rating-facet`
+- `atomic-rating-range-facet`
+- `atomic-refine-modal`
+- `atomic-timeframe-facet`
+
+A closed `atomic-refine-modal` with an error shows its box where the modal sits, right before `atomic-refine-toggle`. This happens on desktop too, where the search layout hides the toggle.
+
+Two cases still hide the error box:
+
+- When a query returns no results at all, the search layout hides the whole facet column.
+- A facet inside `atomic-facet-popover` stays hidden when it has no values, because the popover renders nothing then.
+
+A misconfigured component that used to be invisible in v3 can show an error box on your page in v4.
+
+**Atomic Version 3**
+
+```html
+<!-- heading-level must be between 0 and 6. On a query that returns no author values, the facet stays hidden and only the console shows the error. -->
+<atomic-facet field="author" heading-level="7"></atomic-facet>
+```
+
+**Atomic Version 4**
+
+```html
+<!-- The invalid facet shows the error box on every query that returns results, so remove heading-level or set a valid value. -->
+<atomic-facet field="author"></atomic-facet>
+```
+
+Before you upgrade, check the console of each page for Atomic errors and fix them.
+
+`atomic-field-condition` and `atomic-product-field-condition` no longer set the `hidden` attribute when their conditions are not met. They now use the `empty` custom state, like the other components in the list above. If your CSS or tests select them with `[hidden]`, select `:state(empty)` instead.
+
+#### Invalid component properties <!-- KIT-6802 -->
+
+An invalid property value now sets the component's `error` and shows the error box, on every Atomic component. For a property that only Atomic checks, these components used to log a `Prop validation failed` warning and keep rendering. Which properties Atomic checks differs by component: `heading-level`, for example, is checked on `atomic-category-facet` but not on `atomic-insight-facet` or `atomic-rating-range-facet`. The affected components are:
+
+- `atomic-automatic-facet-generator`
+- `atomic-category-facet`
+- `atomic-color-facet`
+- `atomic-did-you-mean`
+- `atomic-generated-answer`
+- `atomic-insight-facet`
+- `atomic-insight-generated-answer`
+- `atomic-insight-smart-snippet-suggestions`
+- `atomic-insight-timeframe-facet`
+- `atomic-insight-user-actions-timeline`
+- `atomic-insight-user-actions-toggle`
+- `atomic-ipx-recs-list`
+- `atomic-notifications`
+- `atomic-rating-facet`
+- `atomic-rating-range-facet`
+- `atomic-recs-list`
+- `atomic-result-date`
+- `atomic-result-image`
+- `atomic-result-list`
+- `atomic-result-rating`
+- `atomic-smart-snippet-suggestions`
+- `atomic-sort-expression`, whose error box shows inside `atomic-sort-dropdown`
+- `atomic-timeframe`, whose error the parent timeframe facet shows
+- `atomic-timeframe-facet`
+
+**Atomic Version 3**
+
+```html
+<!-- Logs a warning and renders the facet. -->
+<atomic-category-facet field="geographicalhierarchy" heading-level="7"></atomic-category-facet>
+```
+
+**Atomic Version 4**
+
+```html
+<!-- An invalid value shows the error box, so set a valid one. -->
+<atomic-category-facet field="geographicalhierarchy" heading-level="3"></atomic-category-facet>
+```
+
+Before you upgrade, fix each `Prop validation failed` warning that v3 logs: the warning names the component and the property.
+
+#### Results-per-page and products-per-page choices <!-- KIT-3768 -->
+
+`atomic-results-per-page` and `atomic-commerce-products-per-page` render their choices as buttons in a `role="group"` instead of radio inputs in a `role="radiogroup"`, because choosing a page size loads new results and moves focus, which a radio input must not do. The current choice has `aria-current="true"`. Each choice is its own Tab stop, Enter or Space selects it, and arrow keys no longer move between choices.
+
+**Atomic Version 3**
+
+```css
+atomic-results-per-page::part(button):checked {
+  border-color: var(--atomic-primary);
+}
+```
+
+**Atomic Version 4**
+
+```css
+atomic-results-per-page::part(active-button) {
+  border-color: var(--atomic-primary);
+}
+```
+
+The `label`, `buttons`, `button` and `active-button` parts and the `atomic/scrollToTop` event are unchanged. Replace `input`, `[type="radio"]`, `:checked` or `::part(button)::before` selectors with `::part(button)` and `::part(active-button)`, and make tests query `role="button"` with `aria-current` instead of `role="radio"`.
+
 ### Entry points
+
+#### CommonJS build <!-- KIT-6872 -->
+
+`@coveo/atomic` ships only ES modules: the CommonJS build (`dist/cjs`) and the `require` conditions of its `exports` are removed. The v3 CommonJS build required ES-module-only packages such as `lit`, so it only loaded through a bundler or Node.js's `require()` of ES modules.
+
+**Atomic Version 3**
+
+```js
+const {initializeBindings} = require('@coveo/atomic'); // dist/cjs/index.cjs
+```
+
+**Atomic Version 4**
+
+```js
+import {initializeBindings} from '@coveo/atomic'; // dist/esm/index.js
+```
+
+Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change. If your tests run Atomic in Jest, set Jest up for [ECMAScript modules](https://jestjs.io/docs/ecmascript-modules) or transform `@coveo/atomic` and `lit`.
 
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->
 
@@ -204,6 +398,31 @@ Build your app with a bundler that drops the unused imports:
 - **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. If you keep Angular CLI's default builder (`@angular/build:application`), import only types from `@coveo/atomic`. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
 
+### Search box suggestions
+
+#### Content of a search box suggestion <!-- KIT-4468 -->
+
+The search boxes render the `content` of a suggestion only when it is an `Element`, so they no longer load the Stencil runtime. They leave out a suggestion whose `content` is anything else, such as Stencil JSX, and log a warning.
+
+**Atomic Version 3**
+
+```tsx
+renderItems: () => items.map((item) => ({key: item, query: item, content: <span>{item}</span>})),
+```
+
+**Atomic Version 4**
+
+```ts
+renderItems: () =>
+  items.map((item) => {
+    const content = document.createElement('span');
+    content.textContent = item;
+    return {key: item, query: item, content};
+  }),
+```
+
+Create the `content` of each suggestion as an `Element`, for example with `document.createElement`.
+
 ## Removals
 
 ### Interface components
@@ -218,19 +437,46 @@ Build your app with a bundler that drops the unused imports:
 | `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                            | None: nothing sets it, so it never holds an error                                                                                                                                               |
 | `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                          | None: nothing sets it, so it never holds an error                                                                                                                                               |
 
+### Boolean attributes that default to `true` <!-- KIT-4412 -->
+
+Every Atomic boolean attribute now follows the HTML standard: it's off when absent and on when present, whatever its value. The options that were on by default stay on, but you now turn them off with an attribute that v3 already supports. The exception is `stop-propagation` on `atomic-result`, `atomic-insight-result`, `atomic-recs-result` and `atomic-product`: when it's absent, the links inside still stop the click event from propagating, as in v3. In React and Angular, use the camel-case property of the replacement, such as `disableClearFilters`, except for `no-highlight`, whose property is `disableHighlight`. A leftover `analytics="false"` or `reflect-state-in-url="false"` no longer does anything, so analytics or URL reflection turns back on: replace it with `disable-analytics` or `disable-state-reflection-in-url`.
+
+| Removed                                                                                                                                                                                                                                                                                                            | Replacement                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `analytics` on `atomic-search-interface`, `atomic-insight-interface`, `atomic-recs-interface`, `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                                                                                                          | `disable-analytics`                                                                                   |
+| `reflect-state-in-url` on `atomic-search-interface` and `atomic-commerce-interface`                                                                                                                                                                                                                                | `disable-state-reflection-in-url`                                                                     |
+| `enable-relevance-inspector` on `atomic-search-interface`                                                                                                                                                                                                                                                          | `disable-relevance-inspector`                                                                         |
+| `clear-filters` on `atomic-search-box` and `atomic-commerce-search-box`                                                                                                                                                                                                                                            | `disable-clear-filters`                                                                               |
+| `with-search` on `atomic-facet` and `atomic-color-facet`                                                                                                                                                                                                                                                           | `disable-facet-search`. `atomic-category-facet` keeps `with-search`, which was already off by default |
+| `filter-facet-count` on `atomic-facet`, `atomic-color-facet`, `atomic-category-facet`, `atomic-numeric-facet`, `atomic-timeframe-facet`, `atomic-segmented-facet`, `atomic-rating-facet`, `atomic-rating-range-facet`, `atomic-insight-facet`, `atomic-insight-numeric-facet` and `atomic-insight-timeframe-facet` | `disable-facet-count-filtering`                                                                       |
+| `filter-by-base-path` on `atomic-category-facet`                                                                                                                                                                                                                                                                   | `disable-base-path-filtering`                                                                         |
+| `automatically-correct-query` on `atomic-did-you-mean`                                                                                                                                                                                                                                                             | `disable-automatic-query-correction`                                                                  |
+| `sanitize` on `atomic-html` and `atomic-result-html`                                                                                                                                                                                                                                                               | `disable-sanitization`                                                                                |
+| `should-highlight` on `atomic-result-text` and `atomic-product-text`                                                                                                                                                                                                                                               | `no-highlight` (`disableHighlight` in React and Angular)                                              |
+| `enable-cancel-last-action` on `atomic-no-results`                                                                                                                                                                                                                                                                 | `hide-cancel-last-action`                                                                             |
+
+On v4, the removed `analytics` attribute and property are ignored, so a page that still sets `analytics="false"`, or drives consent with the `analytics` property, sends analytics with no warning. Invert the value when you move to `disableAnalytics`:
+
+```js
+// Atomic Version 3
+searchInterface.analytics = consentGiven;
+// Atomic Version 4
+searchInterface.disableAnalytics = !consentGiven;
+```
+
 ### Facets
 
 | Removed                                             | Replacement                                                                                                                                                                         |
 | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-popover`                                    | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts <!-- decided 2026-10-31, not yet built -->                                                    |
+| `atomic-popover` <!-- KIT-4958 -->                  | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts                                                                                               |
 | `atomic-commerce-timeframe-facet` <!-- KIT-6654 --> | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
 
 ### Search box suggestions
 
-| Removed                                                              | Replacement                                                                               |
-| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| A Stencil `VNode` as the `content` of a `SearchBoxSuggestionElement` | An `Element`, as the built-in suggestions pass <!-- decided 2026-10-31, not yet built --> |
-| `atomic-suggestion-renderer`                                         | None: it is internal to the search boxes <!-- decided 2026-10-31, not yet built -->       |
+| Removed                                                                                | Replacement                                                 |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| A Stencil `VNode` as the `content` of a `SearchBoxSuggestionElement` <!-- KIT-4468 --> | An `Element`, as "Content of a search box suggestion" shows |
+| `atomic-suggestion-renderer` <!-- KIT-4468 -->                                         | None: it is internal to the search boxes                    |
 
 ### Custom components
 
@@ -238,6 +484,12 @@ Build your app with a bundler that drops the unused imports:
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `resultContext`  | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
 | `productContext` | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+
+### Other components
+
+| Removed                               | Replacement                                                                                                                                                                                                           |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-focus-trap` <!-- KIT-6750 --> | The native `<dialog>` element opened with `showModal()`, the `inert` attribute on the content to hide, or a focus trap library such as `focus-trap`. Atomic's own modals and facet popovers trap the focus without it |
 
 ### Atomic Angular
 

@@ -10,7 +10,6 @@ import {customElement, property, state} from 'lit/decorators.js';
 import '@/src/components/common/atomic-tab-button/atomic-tab-button';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {AtomicTab} from '@/src/components/search/atomic-tab/atomic-tab';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -69,7 +68,6 @@ export class AtomicTabManager extends LitElement implements InitializableCompone
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     attribute: 'clear-filters-on-tab-change',
   })
   clearFiltersOnTabChange = false;

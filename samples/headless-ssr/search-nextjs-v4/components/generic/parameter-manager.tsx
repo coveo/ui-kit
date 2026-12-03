@@ -1,6 +1,6 @@
 'use client';
 
-import type {SearchParameterManager, SearchParameterManagerState} from '@coveo/headless/ssr-next';
+import type {SearchParameterManager, SearchParameterManagerState} from '@coveo/headless-ssr';
 import {useSyncUrl} from '@/hooks/use-sync-url';
 import {useControllerState} from './use-controller-state';
 

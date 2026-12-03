@@ -223,6 +223,25 @@ describe('atomic-breadbox', () => {
       expect(element.matches(':state(empty)')).toBe(true);
     });
 
+    it('should show the error box when a prop of an empty breadbox becomes invalid', async () => {
+      const {element} = await renderBreadbox({
+        breadcrumbState: {
+          facetBreadcrumbs: [],
+          categoryFacetBreadcrumbs: [],
+          numericFacetBreadcrumbs: [],
+          dateFacetBreadcrumbs: [],
+          automaticFacetBreadcrumbs: [],
+        },
+      });
+
+      element.pathLimit = 0;
+      await element.updateComplete;
+
+      expect(element.error?.message).toContain('pathLimit');
+      expect(element.matches(':state(empty)')).toBe(false);
+      expect(getComputedStyle(element).display).not.toBe('none');
+    });
+
     it('should not have the empty custom state when there are breadcrumbs', async () => {
       const {element} = await renderBreadbox({
         breadcrumbState: {

@@ -1,4 +1,4 @@
-export * from '@coveo/headless/ssr-next';
+export * from '@coveo/headless-ssr';
 export {MissingEngineProviderError, UndefinedControllerError} from '../errors.js';
 export type {HydratableDefinition, ProviderProps} from '../ssr-common/providers.js';
 export {buildProviderWithDefinition} from '../ssr-common/providers.js';

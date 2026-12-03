@@ -16,7 +16,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@coveo/headless": "workspace:*",
+    "@coveo/headless-ssr": "workspace:*",
     "express": "catalog:"
   },
   "devDependencies": {

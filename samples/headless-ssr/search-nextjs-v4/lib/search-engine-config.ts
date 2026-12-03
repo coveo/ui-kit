@@ -6,7 +6,7 @@ import {
   defineTab,
   getSampleSearchEngineConfiguration,
   type SearchEngineDefinitionOptions,
-} from '@coveo/headless/ssr-next';
+} from '@coveo/headless-ssr';
 import {MOCK_API_URL_GLOBAL} from './mock-api-url';
 
 const sampleConfiguration = getSampleSearchEngineConfiguration();

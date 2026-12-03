@@ -63,13 +63,7 @@
     },
     "build:lit": {
       "dependsOn": ["^build", "build:locales", "build:indexes"],
-      "outputs": [
-        "src/utils/custom-element-tags.ts",
-        "dist/esm/**",
-        "dist/cjs/**",
-        "dist/types/**",
-        "docs/**"
-      ],
+      "outputs": ["src/utils/custom-element-tags.ts", "dist/esm/**", "dist/types/**", "docs/**"],
       "inputs": [
         "./src/**/*.ts",
         "./rslib.config.mjs",
@@ -116,7 +110,7 @@
       "persistent": true
     },
     "dev:storybook": {
-      "dependsOn": ["@coveo/atomic-legacy#build", "pre:storybook"],
+      "dependsOn": ["pre:storybook"],
       "cache": false,
       "persistent": true
     },

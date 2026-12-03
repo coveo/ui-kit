@@ -1,6 +1,6 @@
 'use client';
 
-import type {Facet as FacetController, FacetState} from '@coveo/headless/ssr-next';
+import type {Facet as FacetController, FacetState} from '@coveo/headless-ssr';
 import FacetCommon from '../common/facet';
 import {useControllerState} from './use-controller-state';
 

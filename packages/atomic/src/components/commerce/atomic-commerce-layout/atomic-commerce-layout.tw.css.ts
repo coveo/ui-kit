@@ -82,13 +82,11 @@ const styles = css`
       margin-bottom: var(--atomic-layout-spacing-y);
       row-gap: 0.5rem;
 
-      & > atomic-facet-popover,
-      & > atomic-popover {
+      & > atomic-facet-popover {
         margin-right: 0.5rem;
       }
 
-      & > atomic-facet-popover,
-      & > atomic-popover {
+      & > atomic-facet-popover {
         display: none;
       }
     }

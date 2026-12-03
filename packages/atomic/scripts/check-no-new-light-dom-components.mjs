@@ -35,7 +35,6 @@ const ALLOWED_LIGHT_DOM_COMPONENTS = new Set([
   'src/components/common/atomic-aria-live/atomic-aria-live.ts',
   'src/components/common/atomic-facet-date-input/atomic-facet-date-input.ts',
   'src/components/common/atomic-facet-number-input/atomic-facet-number-input.ts',
-  'src/components/common/atomic-focus-trap/atomic-focus-trap.ts',
   'src/components/common/atomic-icon/atomic-icon.ts',
   'src/components/common/atomic-layout-section/atomic-layout-section.ts',
   'src/components/common/atomic-numeric-range/atomic-numeric-range.ts',

@@ -54,7 +54,6 @@ describe('atomic-rating-range-facet', () => {
       icon: string;
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       tabsIncluded: string[];
@@ -78,7 +77,6 @@ describe('atomic-rating-range-facet', () => {
         icon=${ifDefined(props.icon)}
         ?is-collapsed=${props.isCollapsed}
         heading-level=${ifDefined(props.headingLevel)}
-        filter-facet-count=${props.filterFacetCount}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
         injection-depth=${ifDefined(props.injectionDepth)}
         .tabsIncluded=${props.tabsIncluded || []}
@@ -131,7 +129,7 @@ describe('atomic-rating-range-facet', () => {
       expect(element.minValueInIndex).toBe(1);
       expect(element.isCollapsed).toBe(false);
       expect(element.headingLevel).toBe(0);
-      expect(element.filterFacetCount).toBe(true);
+      expect(element.disableFacetCountFiltering).toBe(false);
       expect(element.injectionDepth).toBe(1000);
     });
 
@@ -140,7 +138,7 @@ describe('atomic-rating-range-facet', () => {
         props: {
           field: 'testfield',
           numberOfIntervals: 7,
-          filterFacetCount: false,
+          disableFacetCountFiltering: true,
           injectionDepth: 500,
         },
       });
@@ -206,8 +204,7 @@ describe('atomic-rating-range-facet', () => {
     consoleWarnSpy.mockRestore();
   });
 
-  // TODO V4: KIT-5197 - unskip
-  describe.skip('props validation', () => {
+  describe('props validation', () => {
     it('should set error when field prop is missing', async () => {
       const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -227,7 +224,7 @@ describe('atomic-rating-range-facet', () => {
       await element.updateComplete;
 
       expect(element.error).toBeDefined();
-      expect(element.error.message).toContain('minimum value of 1 not respected');
+      expect(element.error?.message).toContain('minimum value of 1 not respected');
     });
   });
 

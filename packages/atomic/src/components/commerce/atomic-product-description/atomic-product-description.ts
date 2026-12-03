@@ -3,7 +3,6 @@ import type {Product} from '@coveo/headless/commerce';
 import {html, LitElement, nothing} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {createRef} from 'lit/directives/ref.js';
-import {booleanConverter} from '@/src/converters/boolean-converter.js';
 import {bindingGuard} from '@/src/decorators/binding-guard.js';
 import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard.js';
@@ -71,7 +70,6 @@ export class AtomicProductDescription
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     attribute: 'is-collapsible',
   })
   public isCollapsible = false;

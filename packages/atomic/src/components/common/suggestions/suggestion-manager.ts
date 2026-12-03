@@ -1,7 +1,6 @@
 import {isNullOrUndefined} from '@coveo/bueno';
 import DOMPurify from 'dompurify';
 import type {LitElement} from 'lit';
-import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
 import {debounce} from '../../../utils/debounce-utils';
 import {promiseTimeout} from '../../../utils/promise-utils';
 import type {
@@ -67,6 +66,7 @@ export class SuggestionManager<SearchBoxController> {
   private previousActiveDescendantElement: HTMLElement | null = null;
   private leftSuggestions: SearchBoxSuggestions[] = [];
   private rightSuggestions: SearchBoxSuggestions[] = [];
+  private hasWarnedAboutContent = false;
 
   constructor(private ownerSearchBoxProps: SearchBoxProps) {
     this.triggerSuggestions = debounce(
@@ -159,13 +159,14 @@ export class SuggestionManager<SearchBoxController> {
     if (this.panelInFocus === panel) {
       return;
     }
-    if (panel?.firstElementChild) {
+    const firstValue = panel?.firstElementChild?.firstElementChild;
+    if (panel && firstValue) {
       const panelHasActiveDescendant =
         this.previousActiveDescendantElement &&
         panel.contains(this.previousActiveDescendantElement);
       const newValue = panelHasActiveDescendant
         ? this.previousActiveDescendantElement!
-        : (panel.firstElementChild as HTMLElement);
+        : (firstValue as HTMLElement);
       this.updateDescendants(newValue.id);
       this.updateKeyboardActiveDescendant(newValue.id);
     }
@@ -227,7 +228,7 @@ export class SuggestionManager<SearchBoxController> {
   }
 
   public async focusPreviousValue() {
-    if (this.firstValue === this.activeDescendantElement) {
+    if (this.firstValue?.firstElementChild === this.activeDescendantElement) {
       this.updateKeyboardActiveDescendant();
       this.updateActiveDescendant();
       return;
@@ -290,13 +291,14 @@ export class SuggestionManager<SearchBoxController> {
 
   private get previousOrLastValue() {
     if (!this.hasActiveDescendant) {
-      return this.lastValue?.firstChild;
+      return this.lastValue?.firstElementChild;
     }
 
     const parentOfActiveDescendant = this.activeDescendantElement?.parentElement;
 
     return (
-      parentOfActiveDescendant?.previousElementSibling?.firstChild || this.firstValue?.firstChild
+      parentOfActiveDescendant?.previousElementSibling?.firstElementChild ||
+      this.firstValue?.firstElementChild
     );
   }
 
@@ -306,11 +308,14 @@ export class SuggestionManager<SearchBoxController> {
 
   private get nextOrFirstValue() {
     if (!this.hasActiveDescendant) {
-      return this.firstValue?.firstChild;
+      return this.firstValue?.firstElementChild;
     }
 
     const parentOfActiveDescendant = this.activeDescendantElement?.parentElement;
-    return parentOfActiveDescendant?.nextElementSibling?.firstChild || this.firstValue?.firstChild;
+    return (
+      parentOfActiveDescendant?.nextElementSibling?.firstElementChild ||
+      this.firstValue?.firstElementChild
+    );
   }
 
   private get firstValue() {
@@ -409,8 +414,9 @@ export class SuggestionManager<SearchBoxController> {
   }
 
   private getSuggestionElements(suggestions: SearchBoxSuggestions[]) {
-    const elements = suggestions.flatMap((suggestion) => suggestion.renderItems());
-    this.warnOnStencilContent(elements);
+    const elements = suggestions
+      .flatMap((suggestion) => suggestion.renderItems())
+      .filter((element) => this.hasElementContent(element));
 
     const max =
       this.ownerSearchBoxProps.getNumberOfSuggestionsToDisplay() +
@@ -419,17 +425,21 @@ export class SuggestionManager<SearchBoxController> {
     return elements.slice(0, max);
   }
 
-  // TODO - (v4) KIT-4468: Remove along with the Stencil VNode content.
-  private warnOnStencilContent(elements: SearchBoxSuggestionElement[]) {
-    if (elements.every(({content}) => content instanceof Element)) {
-      return;
+  // Plain JavaScript can still pass another value, such as Stencil JSX, which Lit would render as "[object Object]".
+  private hasElementContent(element: SearchBoxSuggestionElement) {
+    if (element.content instanceof Element) {
+      return true;
     }
 
-    warnDeprecatedOnce(
-      this.ownerSearchBoxProps.getLogger(),
-      'Stencil `VNode` content in search box suggestions',
-      'Use an `Element` as the `content` of each suggestion instead.'
-    );
+    if (!this.hasWarnedAboutContent) {
+      this.hasWarnedAboutContent = true;
+      this.ownerSearchBoxProps
+        .getLogger()
+        .warn(
+          `The "${element.key}" search box suggestion was not rendered: its \`content\` must be an \`Element\`.`
+        );
+    }
+    return false;
   }
 
   private updateDescendants(activeDescendant = '') {

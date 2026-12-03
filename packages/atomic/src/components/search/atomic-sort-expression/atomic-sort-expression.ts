@@ -99,9 +99,7 @@ export class AtomicSortExpression extends LightDomMixin(LitElement) {
         expression: this.expression,
         tabsExcluded: this.tabsExcluded,
       }),
-      AtomicSortExpression.propsSchema,
-      // TODO V4: KIT-5197 - Remove false
-      false
+      AtomicSortExpression.propsSchema
     );
   }
 

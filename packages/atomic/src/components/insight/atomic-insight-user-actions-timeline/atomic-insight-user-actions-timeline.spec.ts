@@ -508,72 +508,45 @@ describe('atomic-insight-user-actions-timeline', () => {
         prop: 'ticketCreationDateTime',
         invalidValue: '',
       },
-    ])(
-      'should log validation warning when #$prop is set to empty string',
-      async ({prop, invalidValue}) => {
-        const {element} = await renderComponent({
-          props: {
-            userId: 'test@example.com',
-            ticketCreationDateTime: '2024-08-01T00:00:00Z',
-          },
-        });
+    ])('should set an error when #$prop is set to empty string', async ({prop, invalidValue}) => {
+      const {element} = await renderComponent({
+        props: {
+          userId: 'test@example.com',
+          ticketCreationDateTime: '2024-08-01T00:00:00Z',
+        },
+      });
 
-        // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-        (element as any)[prop] = invalidValue;
-        await element.updateComplete;
+      // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
+      (element as any)[prop] = invalidValue;
+      await element.updateComplete;
 
-        expect(mockedConsole.warn).toHaveBeenCalledWith(
-          expect.stringContaining(
-            'Prop validation failed for component atomic-insight-user-actions-timeline'
-          ),
-          element
-        );
-        expect(mockedConsole.warn).toHaveBeenCalledWith(expect.stringContaining(prop), element);
-      }
-    );
+      expect(element.error?.message).toContain(prop);
+    });
 
-    it('should log validation warning when userId is not provided', async () => {
-      await renderComponent({
+    it('should set an error when userId is not provided', async () => {
+      const {element} = await renderComponent({
         props: {
           userId: '',
           ticketCreationDateTime: '2024-08-01T00:00:00Z',
         },
       });
 
-      expect(mockedConsole.warn).toHaveBeenCalledWith(
-        expect.stringContaining(
-          'Prop validation failed for component atomic-insight-user-actions-timeline'
-        ),
-        expect.any(Object)
-      );
-      expect(mockedConsole.warn).toHaveBeenCalledWith(
-        expect.stringContaining('userId'),
-        expect.any(Object)
-      );
+      expect(element.error?.message).toContain('userId');
     });
 
-    it('should log validation warning when ticketCreationDateTime is not provided', async () => {
-      await renderComponent({
+    it('should set an error when ticketCreationDateTime is not provided', async () => {
+      const {element} = await renderComponent({
         props: {
           userId: 'test@example.com',
           ticketCreationDateTime: '',
         },
       });
 
-      expect(mockedConsole.warn).toHaveBeenCalledWith(
-        expect.stringContaining(
-          'Prop validation failed for component atomic-insight-user-actions-timeline'
-        ),
-        expect.any(Object)
-      );
-      expect(mockedConsole.warn).toHaveBeenCalledWith(
-        expect.stringContaining('ticketCreationDateTime'),
-        expect.any(Object)
-      );
+      expect(element.error?.message).toContain('ticketCreationDateTime');
     });
 
-    it('should not log validation warning when excludedCustomActions is an empty array', async () => {
-      await renderComponent({
+    it('should not set an error when excludedCustomActions is an empty array', async () => {
+      const {element} = await renderComponent({
         props: {
           userId: 'test@example.com',
           ticketCreationDateTime: '2024-08-01T00:00:00Z',
@@ -581,10 +554,7 @@ describe('atomic-insight-user-actions-timeline', () => {
         },
       });
 
-      expect(mockedConsole.warn).not.toHaveBeenCalledWith(
-        expect.stringContaining('excludedCustomActions'),
-        expect.any(Object)
-      );
+      expect(element.error).toBeUndefined();
     });
   });
 });

@@ -50,7 +50,7 @@ const meta: Meta = {
     <atomic-result-section-children id="code-root">
       <atomic-insight-result-children
         image-size=${args['image-size'] || 'icon'}
-        inherit-templates=${args['inherit-templates'] || false}
+        ?inherit-templates=${args['inherit-templates'] || false}
       >
         ${childrenTemplate}
       </atomic-insight-result-children>
@@ -99,7 +99,7 @@ export const WithBeforeChildrenSlot: Story = {
     <atomic-result-section-children id="code-root">
       <atomic-insight-result-children
         image-size=${args['image-size'] || 'icon'}
-        inherit-templates=${args['inherit-templates'] || false}
+        ?inherit-templates=${args['inherit-templates'] || false}
       >
         <div slot="before-children" class="text-sm text-neutral-dark">Related documents:</div>
         ${childrenTemplate}
@@ -118,7 +118,7 @@ export const WithAfterChildrenSlot: Story = {
     <atomic-result-section-children id="code-root">
       <atomic-insight-result-children
         image-size=${args['image-size'] || 'icon'}
-        inherit-templates=${args['inherit-templates'] || false}
+        ?inherit-templates=${args['inherit-templates'] || false}
       >
         ${childrenTemplate}
         <div slot="after-children" class="text-sm text-neutral-dark mt-2">
@@ -139,7 +139,7 @@ export const WithBothSlots: Story = {
     <atomic-result-section-children id="code-root">
       <atomic-insight-result-children
         image-size=${args['image-size'] || 'icon'}
-        inherit-templates=${args['inherit-templates'] || false}
+        ?inherit-templates=${args['inherit-templates'] || false}
       >
         <div slot="before-children" class="text-sm text-neutral-dark">Related documents:</div>
         ${childrenTemplate}
