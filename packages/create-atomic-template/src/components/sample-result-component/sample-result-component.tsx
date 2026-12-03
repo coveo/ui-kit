@@ -1,6 +1,6 @@
 import type {Result} from '@coveo/headless';
 import {Component, h, Element, State} from '@stencil/core';
-import {resultContext} from '@coveo/atomic';
+import {fetchResultContext} from '@coveo/atomic';
 
 /**
  * Sample custom Atomic result component, to be used inside an Atomic Result Template.
@@ -23,7 +23,7 @@ export class SampleResultComponent {
   // with async/await. Using `componentWillLoad` will hang the parent `atomic-search-interface` initialization.
   public async connectedCallback() {
     try {
-      this.result = await resultContext(this.host);
+      this.result = await fetchResultContext(this.host);
     } catch (error) {
       console.error(error);
       this.host.remove();

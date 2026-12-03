@@ -1,4 +1,4 @@
-import {initializeBindings, resultContext} from '@coveo/atomic';
+import {fetchResultContext, initializeBindings} from '@coveo/atomic';
 import {buildSearchBox} from '@coveo/headless';
 import './load-atomic.js';
 import './nav.js';
@@ -37,7 +37,7 @@ class CustomComponent extends HTMLElement {
 
 /**
  * Custom component inside a result template, showing how a consumer reads the
- * result it is rendered for through `resultContext`.
+ * result it is rendered for through `fetchResultContext`.
  */
 class CustomTemplateComponent extends HTMLElement {
   initialized = false;
@@ -60,7 +60,7 @@ class CustomTemplateComponent extends HTMLElement {
   }
 
   async initialize() {
-    const result = await resultContext(this);
+    const result = await fetchResultContext(this);
     const shadowRoot = this.attachShadow({mode: 'closed'});
     shadowRoot.appendChild(this.template(result).content.cloneNode(true));
   }
