@@ -376,7 +376,6 @@ Every Atomic boolean attribute now follows the HTML standard: it's off when abse
 | `sanitize` on `atomic-html` and `atomic-result-html`                                                                                                                                                                                                                                                               | `disable-sanitization`                                                                                |
 | `should-highlight` on `atomic-result-text` and `atomic-product-text`                                                                                                                                                                                                                                               | `no-highlight` (`disableHighlight` in React and Angular)                                              |
 | `enable-cancel-last-action` on `atomic-no-results`                                                                                                                                                                                                                                                                 | `hide-cancel-last-action`                                                                             |
-| `should-hide-self` on `atomic-focus-trap`                                                                                                                                                                                                                                                                          | `disable-hide-self`                                                                                   |
 
 On v4, the removed `analytics` attribute and property are ignored, so a page that still sets `analytics="false"`, or drives consent with the `analytics` property, sends analytics with no warning. Invert the value when you move to `disableAnalytics`:
 
@@ -407,6 +406,12 @@ searchInterface.disableAnalytics = !consentGiven;
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `resultContext`  | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
 | `productContext` | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+
+### Other components
+
+| Removed                               | Replacement                                                                                                                                                                                                           |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-focus-trap` <!-- KIT-6750 --> | The native `<dialog>` element opened with `showModal()`, the `inert` attribute on the content to hide, or a focus trap library such as `focus-trap`. Atomic's own modals and facet popovers trap the focus without it |
 
 ### Atomic Angular
 

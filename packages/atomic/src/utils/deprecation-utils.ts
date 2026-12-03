@@ -29,10 +29,11 @@ export interface DeprecatedProperty {
 const warnedApisByLogger = new WeakMap<DeprecationLogger, Set<string>>();
 
 /**
- * Logs a deprecation warning through the engine logger the first time a deprecated API is used with that engine, so
- * that components rendered once per result don't log it once per result.
+ * Logs a deprecation warning the first time a deprecated API is used with a given logger, so that components rendered
+ * once per result don't log it once per result.
  *
- * @param logger - The logger of the engine the component is bound to.
+ * @param logger - A logger, usually the engine's; `console` for a component without an engine, which then warns once
+ * per page.
  * @param api - The name of the deprecated API, including the component tag.
  * @param instruction - What to do instead, as a full sentence.
  */

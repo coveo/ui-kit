@@ -19,6 +19,23 @@ function getActiveElementDeep(doc: Document): Element | null {
   return active;
 }
 
+function isInsideComposedTree(container: Element, element: Element | null): boolean {
+  let current: Node | null = element;
+  while (current) {
+    if (current === container) {
+      return true;
+    }
+    if (current instanceof Element && current.assignedSlot) {
+      current = current.assignedSlot;
+    } else if (current instanceof ShadowRoot) {
+      current = current.host;
+    } else {
+      current = current.parentNode;
+    }
+  }
+  return false;
+}
+
 export async function testDialogA11y(
   context: StoryContext,
   options: DialogA11yOptions
@@ -52,11 +69,12 @@ export async function testDialogA11y(
     });
 
     await step('Tab stays inside dialog (2.1.1 focus trap)', async () => {
-      const focusTrap = dialog! as HTMLElement & {active: boolean};
-
       await waitFor(
         () => {
-          expect(focusTrap.active, 'Focus trap should be active after animation end').toBe(true);
+          expect(
+            isInsideComposedTree(dialog!, getActiveElementDeep(doc)),
+            'Focus trap should move the focus inside the dialog after animation end'
+          ).toBe(true);
         },
         {timeout: 3000}
       );
