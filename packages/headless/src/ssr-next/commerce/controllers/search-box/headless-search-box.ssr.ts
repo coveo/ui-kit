@@ -1,6 +1,5 @@
 import {
   buildSearchBox,
-  type CoreSearchBox,
   type SearchBox,
   type SearchBoxOptions as CoreSearchBoxOptions,
   type SearchBoxState,
@@ -8,7 +7,7 @@ import {
 } from '../../../../controllers/commerce/search-box/headless-search-box.js';
 import type {SearchOnlyControllerDefinition} from '../../types/controller-definitions.js';
 
-export type {CoreSearchBox, SearchBox, SearchBoxState, Suggestion};
+export type {SearchBox, SearchBoxState, Suggestion};
 
 /**
  * The `SearchBox` controller options. Whether the search fills `results` rather than `products` comes

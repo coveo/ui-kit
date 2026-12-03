@@ -1,6 +1,6 @@
 import type {UnknownAction} from '@reduxjs/toolkit';
 import type {Controller} from '../../controllers/controller/headless-controller.js';
-import {clone, filterObject, mapObject} from '../../utils/utils.js';
+import {clone, filterObject, mapObject} from '../common/utils.js';
 import type {SSRCommerceEngine} from './factories/build-factory.js';
 import type {ControllerBuildContext} from './types/build.js';
 import type {SolutionType} from './types/controller-constants.js';

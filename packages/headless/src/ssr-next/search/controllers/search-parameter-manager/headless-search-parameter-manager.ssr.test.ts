@@ -1,8 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {buildSearchParameterManager} from '../../../../controllers/search-parameter-manager/headless-search-parameter-manager.js';
 import {advancedSearchQueriesReducer} from '../../../../features/advanced-search-queries/advanced-search-queries-slice.js';
-import {configurationReducer} from '../../../../features/configuration/configuration-slice.js';
-import {debugReducer} from '../../../../features/debug/debug-slice.js';
 import {facetOptionsReducer} from '../../../../features/facet-options/facet-options-slice.js';
 import {automaticFacetSetReducer} from '../../../../features/facets/automatic-facet-set/automatic-facet-set-slice.js';
 import {categoryFacetSetReducer} from '../../../../features/facets/category-facet-set/category-facet-set-slice.js';
@@ -42,16 +40,18 @@ describe('define search parameter manager', () => {
     });
   });
 
-  it('should add the reducers the parameter manager needs to the engine', () => {
+  it('should add the slices the parameter manager reads to the engine', () => {
     definition.build(engine, {buildConfig: {navigatorContext: buildMockNavigatorContext()}});
 
-    expect(engine.addReducers).toHaveBeenCalledWith({
+    const addedReducers = Object.assign(
+      {},
+      ...vi.mocked(engine.addReducers).mock.calls.map(([reducers]) => reducers)
+    );
+    expect(addedReducers).toEqual({
       advancedSearchQueries: advancedSearchQueriesReducer,
       automaticFacetSet: automaticFacetSetReducer,
       categoryFacetSet: categoryFacetSetReducer,
-      configuration: configurationReducer,
       dateFacetSet: dateFacetSetReducer,
-      debug: debugReducer,
       facetOptions: facetOptionsReducer,
       facetSet: facetSetReducer,
       numericFacetSet: numericFacetSetReducer,

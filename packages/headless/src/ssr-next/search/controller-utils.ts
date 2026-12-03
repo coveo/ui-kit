@@ -1,7 +1,7 @@
 import type {UnknownAction} from '@reduxjs/toolkit';
 import type {CoreEngine, CoreEngineNext} from '../../app/engine.js';
 import type {Controller} from '../../controllers/controller/headless-controller.js';
-import {clone, mapObject} from '../../utils/utils.js';
+import {clone, mapObject} from '../common/utils.js';
 import type {BuildConfig} from './types/build.js';
 import type {ControllerDefinitionsMap} from './types/controller-definition.js';
 import type {InferControllersMapFromDefinition} from './types/controller-inference.js';

@@ -1,6 +1,5 @@
 ---
 '@coveo/atomic-hosted-page': major
-'@coveo/atomic-legacy': major
 '@coveo/auth': major
 '@coveo/bueno': major
 'coveo.analytics': major

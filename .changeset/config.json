@@ -40,7 +40,6 @@
     "@coveo/atomic-react",
     "@coveo/atomic-angular",
     "@coveo/atomic-hosted-page",
-    "@coveo/atomic-legacy",
     "@coveo/quantic",
     "@coveo/shopify",
     "@coveo/create-atomic",

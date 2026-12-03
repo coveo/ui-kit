@@ -4,12 +4,11 @@ import {
   type CommerceEngine,
   type CommerceEngineOptions,
 } from '../../../app/commerce-engine/commerce-engine.js';
-import {stateKey} from '../../../app/state-key.js';
 import type {Controller} from '../../../controllers/controller/headless-controller.js';
 import {
   createWaitForActionMiddleware,
   createWaitForActionMiddlewareForRecommendation,
-} from '../../../utils/utils.js';
+} from '../../common/wait-for-action-middleware.js';
 import {buildControllerDefinitions} from '../controller-utils.js';
 import type {BuildParameters} from '../types/build.js';
 import {SolutionType} from '../types/controller-constants.js';
@@ -85,17 +84,11 @@ function buildSSRCommerceEngine(
     middlewares: [...(options.middlewares ?? []), ...middlewares.map(({middleware}) => middleware)],
   });
 
-  return {
-    ...commerceEngine,
-
-    get [stateKey]() {
-      return commerceEngine[stateKey];
-    },
-
+  return Object.assign(commerceEngine, {
     waitForRequestCompletedAction() {
       return [...middlewares.map(({promise}) => promise)];
     },
-  };
+  });
 }
 
 export const buildFactory =
