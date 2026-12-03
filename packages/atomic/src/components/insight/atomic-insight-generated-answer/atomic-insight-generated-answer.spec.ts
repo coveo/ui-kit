@@ -36,11 +36,13 @@ describe('atomic-insight-generated-answer', () => {
     generatedAnswerState = {},
     searchStatusState = {},
     engine = mockedEngine,
+    fieldsToIncludeInCitationsAttribute,
   }: {
     props?: Partial<AtomicInsightGeneratedAnswer>;
     generatedAnswerState?: Partial<GeneratedAnswerState>;
     searchStatusState?: {hasError?: boolean};
     engine?: InsightEngine;
+    fieldsToIncludeInCitationsAttribute?: string;
   } = {}) => {
     mockedGeneratedAnswer = buildFakeGeneratedAnswer({
       answer: 'Test answer',
@@ -71,9 +73,8 @@ describe('atomic-insight-generated-answer', () => {
         .collapsible=${props.collapsible ?? false}
         .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
         .answerConfigurationId=${props.answerConfigurationId}
-        fields-to-include-in-citations=${ifDefined(
-          props.fieldsToIncludeInCitations && JSON.stringify(props.fieldsToIncludeInCitations)
-        )}
+        .fieldsToIncludeInCitations=${ifDefined(props.fieldsToIncludeInCitations)}
+        fields-to-include-in-citations=${ifDefined(fieldsToIncludeInCitationsAttribute)}
         .maxCollapsedHeight=${props.maxCollapsedHeight ?? 16}
       ></atomic-insight-generated-answer>`,
       selector: 'atomic-insight-generated-answer',
@@ -634,7 +635,7 @@ describe('atomic-insight-generated-answer', () => {
   describe('fieldsToIncludeInCitations property', () => {
     it('should pass the fields of a JSON array attribute and the required fields to buildGeneratedAnswer', async () => {
       await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ['author', 'date', 'custom_field']},
+        fieldsToIncludeInCitationsAttribute: '["author","date","custom_field"]',
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
@@ -642,6 +643,15 @@ describe('atomic-insight-generated-answer', () => {
         expect.objectContaining({
           fieldsToIncludeInCitations: ['author', 'date', 'custom_field', 'filetype'],
         })
+      );
+    });
+
+    it('should pass the fields of an array property and the required fields to buildGeneratedAnswer', async () => {
+      await renderGeneratedAnswer({props: {fieldsToIncludeInCitations: ['author', 'date']}});
+
+      expect(buildGeneratedAnswer).toHaveBeenCalledWith(
+        mockedEngine,
+        expect.objectContaining({fieldsToIncludeInCitations: ['author', 'date', 'filetype']})
       );
     });
 
@@ -654,19 +664,23 @@ describe('atomic-insight-generated-answer', () => {
       );
     });
 
-    it('should not split a comma-separated attribute value', async () => {
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const {element} = await renderGeneratedAnswer();
+    it.each(['author,date', 'author'])(
+      'should pass only the required fields to buildGeneratedAnswer when the attribute is %s, which is not a JSON array',
+      async (value) => {
+        const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      element.setAttribute('fields-to-include-in-citations', 'author,date');
-      await element.updateComplete;
+        await renderGeneratedAnswer({fieldsToIncludeInCitationsAttribute: value});
 
-      expect(element.fieldsToIncludeInCitations).toEqual([]);
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Failed to parse the array attribute value: author,date')
-      );
-      consoleWarnSpy.mockRestore();
-    });
+        expect(buildGeneratedAnswer).toHaveBeenCalledWith(
+          mockedEngine,
+          expect.objectContaining({fieldsToIncludeInCitations: ['filetype']})
+        );
+        expect(consoleWarnSpy).toHaveBeenCalledWith(
+          expect.stringContaining(`Failed to parse the array attribute value: ${value}`)
+        );
+        consoleWarnSpy.mockRestore();
+      }
+    );
   });
 
   describe('maxCollapsedHeight property', () => {

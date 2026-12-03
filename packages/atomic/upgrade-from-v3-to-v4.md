@@ -316,7 +316,7 @@ The `label`, `buttons`, `button` and `active-button` parts and the `atomic/scrol
 
 #### Comma-separated `fields-to-include-in-citations` <!-- KIT-5306 -->
 
-The `fields-to-include-in-citations` attribute of `atomic-generated-answer` and `atomic-insight-generated-answer` accepts only a JSON array, like `fields-to-include` on the interfaces. A comma-separated value is no longer split: it logs a parse warning, and the citations get only the fields that Atomic always requests.
+The `fields-to-include-in-citations` attribute of `atomic-generated-answer` and `atomic-insight-generated-answer` accepts only a JSON array, like `fields-to-include` on the interfaces. A value that isn't a JSON array, such as `author,date` or `author`, is ignored: it logs a parse warning, and the citations get only the fields that Atomic always requests.
 
 **Atomic Version 3**
 
