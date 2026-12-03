@@ -13,24 +13,21 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/cjs/atomic-react.cjs",
+  "main": "./dist/esm/atomic-react.mjs",
   "module": "./dist/esm/atomic-react.mjs",
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "import": "./dist/esm/atomic-react.mjs",
-      "require": "./dist/cjs/atomic-react.cjs"
+      "default": "./dist/esm/atomic-react.mjs"
     },
     "./commerce": {
       "types": "./dist/types/commerce.index.d.ts",
-      "import": "./dist/esm/commerce/atomic-react.mjs",
-      "require": "./dist/cjs/commerce/atomic-react.cjs"
+      "default": "./dist/esm/commerce/atomic-react.mjs"
     },
     "./recommendation": {
       "types": "./dist/types/recommendation.index.d.ts",
-      "import": "./dist/esm/recommendation/atomic-react.mjs",
-      "require": "./dist/cjs/recommendation/atomic-react.cjs"
+      "default": "./dist/esm/recommendation/atomic-react.mjs"
     }
   },
   "scripts": {
