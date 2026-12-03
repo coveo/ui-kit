@@ -6,4 +6,6 @@
 
 The custom labels `quantic_ShowGeneratedAnswer`, `quantic_GeneratedAnswerIsHidden`, `quantic_GeneratedAnswerOn` and `quantic_GeneratedAnswerOff` are removed. If you overrode or translated them in your org, delete those overrides and translations.
 
+If you install Quantic with npm, delete the `quantic/lwc/quanticGeneratedAnswerToggle` folder from your project's package directory before you deploy. The installer adds and replaces files but doesn't delete removed bundles, and the leftover bundle imports the removed labels, so the deployment fails.
+
 See the upgrade guide, "Quantic generated answer".
