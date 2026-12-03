@@ -15,13 +15,6 @@ npm run dev
 
 You can either install the npm package or add it to your page via CDN. The configuration below is the same for both, however the usage differs slightly.
 
-If you are using the npm package and seeing the warning bellow, you might want to switch to using the CDN, as there is currently [a small issue](https://github.com/ionic-team/stencil/issues/3195) with Stencil and Vite. This shouldn't affect the application however, and you can suppress the warning if you prefer.
-
-```txt
-The above dynamic import cannot be analyzed by vite.
-See [Rollup limitations](https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations) for supported dynamic import formats. If this is intended to be left as-is, use the /* @vite-ignore */ comment inside the import() call to suppress this warning.
-```
-
 Usage for both the npm package and CDN are explained in separate sections further in this file.
 
 ## Configuration
@@ -110,8 +103,7 @@ import '@coveo/atomic/themes/coveo.css';
 import {createApp} from 'vue';
 import App from './App.vue';
 
-// Bind the custom elements to the window object [https://stenciljs.com/docs/vue]
-defineCustomElements(window);
+defineCustomElements();
 
 createApp(App).mount('#app');
 ```
