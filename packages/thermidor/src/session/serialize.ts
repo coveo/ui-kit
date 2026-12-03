@@ -120,11 +120,6 @@ export interface SerializedTurn {
   reason?: TurnErrorReason;
   /** The gateway's `RUN_ERROR` code, when it sent one. */
   errorCode?: string;
-  /**
-   * For internal Coveo use only: the gateway's id for the turn, which `createSession` never sets
-   * and ignores on restore.
-   */
-  serverTurnId?: string;
   /** What the endpoint streamed for the turn, without the surfaces, which are derived again. */
   response: SerializedTurnResponse;
 }
@@ -183,6 +178,19 @@ export interface SerializedSession {
 }
 
 /**
+ * A {@link SerializedTurn} as the runtime writes it. Only a private session sets `serverTurnId`,
+ * and only it exposes the field, as `PrivateSerializedTurn`.
+ */
+export interface StoredSerializedTurn extends SerializedTurn {
+  serverTurnId?: string;
+}
+
+/** A {@link SerializedSession} whose turns are {@link StoredSerializedTurn}s. */
+export interface StoredSerializedSession extends Omit<SerializedSession, 'turns'> {
+  turns: StoredSerializedTurn[];
+}
+
+/**
  * Thrown when {@link restoreSession} is given a serialized session whose
  * `version` this client does not support. No session is partially populated
  * when this is thrown.
@@ -207,10 +215,10 @@ export class UnsupportedSerializedSessionVersionError extends Error {
  * that have an agent, and session-level `initialization`, `sessionId`/`sessionToken`/`activeTurnId`
  * and `state`. Never persists the derived `response.surfaces` or renderer stream.
  */
-export function serializeSession(state: SessionStoreState<StoredTurn>): SerializedSession {
+export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSerializedSession {
   const {turns, initialization, activeTurnId, sessionId, sessionToken, state: sessionState} = state;
 
-  const serializedTurns: SerializedTurn[] = turns.map((turn) => {
+  const serializedTurns: StoredSerializedTurn[] = turns.map((turn) => {
     const response: SerializedTurnResponse = {
       activities: [...turn.response.activities],
     };
@@ -232,7 +240,7 @@ export function serializeSession(state: SessionStoreState<StoredTurn>): Serializ
     };
   });
 
-  const session: SerializedSession = {
+  const session: StoredSerializedSession = {
     version: SERIALIZED_SESSION_VERSION,
     turns: serializedTurns,
   };
@@ -270,7 +278,7 @@ export function serializeSession(state: SessionStoreState<StoredTurn>): Serializ
  * `serverTurnId` is restored only with `keepServerTurnIds`.
  */
 export function restoreSession(
-  serialized: SerializedSession,
+  serialized: StoredSerializedSession,
   {keepServerTurnIds = false}: {keepServerTurnIds?: boolean} = {}
 ): SessionStoreState<StoredTurn> {
   if (serialized.version !== SERIALIZED_SESSION_VERSION) {

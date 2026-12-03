@@ -164,14 +164,26 @@ export interface ParseIssue {
 }
 
 // @public
-export interface PrivateSession<TContracts extends ContractsSchema = ContractsSchema> extends Omit<Session<TContracts>, 'turns' | 'getSnapshot'> {
+export interface PrivateSerializedSession extends Omit<SerializedSession, 'turns'> {
+    turns: PrivateSerializedTurn[];
+}
+
+// @public
+export interface PrivateSerializedTurn extends SerializedTurn {
+    serverTurnId?: string;
+}
+
+// @public
+export interface PrivateSession<TContracts extends ContractsSchema = ContractsSchema> extends Omit<Session<TContracts>, 'turns' | 'getSnapshot' | 'serialize'> {
     getSnapshot(): PrivateSessionSnapshot;
+    serialize(): PrivateSerializedSession;
     readonly turns: readonly PrivateTurn[];
 }
 
 // @public
-export interface PrivateSessionConfig<TContracts extends ContractsSchema = ContractsSchema> extends Omit<SessionConfig<TContracts>, 'agentConfigurationId' | 'trackingId'> {
+export interface PrivateSessionConfig<TContracts extends ContractsSchema = ContractsSchema> extends Omit<SessionConfig<TContracts>, 'agentConfigurationId' | 'trackingId' | 'sessionToRestore'> {
     agentConfigurationId?: string;
+    sessionToRestore?: PrivateSerializedSession;
     trackingId?: string;
 }
 
@@ -230,7 +242,6 @@ export interface SerializedTurn {
     input: TurnInput;
     reason?: TurnErrorReason;
     response: SerializedTurnResponse;
-    serverTurnId?: string;
     status: TurnStatus;
 }
 

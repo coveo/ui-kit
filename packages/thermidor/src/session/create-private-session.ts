@@ -6,6 +6,7 @@ import {
   type SessionConfig,
   type SessionSnapshot,
 } from './create-session.js';
+import type {SerializedSession, SerializedTurn} from './serialize.js';
 import type {Turn} from './types.js';
 
 /**
@@ -24,6 +25,29 @@ export interface PrivateTurn extends Turn {
 /**
  * **For internal Coveo use only.** Not supported for customers; may change without notice.
  *
+ * A {@link SerializedTurn} of a {@link PrivateSerializedSession}, with the turn's
+ * {@link PrivateTurn.serverTurnId}.
+ */
+export interface PrivateSerializedTurn extends SerializedTurn {
+  /** The turn's {@link PrivateTurn.serverTurnId}, when it has one. */
+  serverTurnId?: string;
+}
+
+/**
+ * **For internal Coveo use only.** Not supported for customers; may change without notice.
+ *
+ * The session {@link PrivateSession.serialize} returns: a `SerializedSession` whose turns are
+ * {@link PrivateSerializedTurn}s. It has the same `version` as a `SerializedSession`, and the
+ * public `createSession` restores it without the `serverTurnId`s.
+ */
+export interface PrivateSerializedSession extends Omit<SerializedSession, 'turns'> {
+  /** The session's turns, oldest first. */
+  turns: PrivateSerializedTurn[];
+}
+
+/**
+ * **For internal Coveo use only.** Not supported for customers; may change without notice.
+ *
  * The configuration accepted by {@link createPrivateSession}: the public `SessionConfig`,
  * with `agentConfigurationId` and `trackingId` optional. Each id that is set is sent with
  * every converse request; an unset one is left out. The session doesn't validate the ids;
@@ -32,11 +56,19 @@ export interface PrivateTurn extends Turn {
  */
 export interface PrivateSessionConfig<
   TContracts extends ContractsSchema = ContractsSchema,
-> extends Omit<SessionConfig<TContracts>, 'agentConfigurationId' | 'trackingId'> {
+> extends Omit<
+  SessionConfig<TContracts>,
+  'agentConfigurationId' | 'trackingId' | 'sessionToRestore'
+> {
   /** The identifier of the configured agent that answers the session, when the endpoint needs one. */
   agentConfigurationId?: string;
   /** The tracking identifier of the experience, when the endpoint needs one. */
   trackingId?: string;
+  /**
+   * A session returned by {@link PrivateSession.serialize}, to restore when the session is
+   * created, as `SessionConfig.sessionToRestore`. Its turns keep their `serverTurnId`.
+   */
+  sessionToRestore?: PrivateSerializedSession;
 }
 
 /**
@@ -58,7 +90,7 @@ export interface PrivateSessionSnapshot extends Omit<SessionSnapshot, 'turns'> {
  */
 export interface PrivateSession<TContracts extends ContractsSchema = ContractsSchema> extends Omit<
   Session<TContracts>,
-  'turns' | 'getSnapshot'
+  'turns' | 'getSnapshot' | 'serialize'
 > {
   /** The session's turns, as `Session.turns`, with the gateway's id for each turn. */
   readonly turns: readonly PrivateTurn[];
@@ -68,6 +100,13 @@ export interface PrivateSession<TContracts extends ContractsSchema = ContractsSc
    * @returns The current snapshot.
    */
   getSnapshot(): PrivateSessionSnapshot;
+  /**
+   * Serializes the session, as `Session.serialize`, with each turn's `serverTurnId`.
+   *
+   * @returns A {@link PrivateSerializedSession} to save and pass back later as
+   * {@link PrivateSessionConfig.sessionToRestore}.
+   */
+  serialize(): PrivateSerializedSession;
 }
 
 const REQUEST_SCOPE_KEYS = [

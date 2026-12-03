@@ -31,6 +31,14 @@ const contracts = z.discriminatedUnion('component', [
       })
       .optional(),
   }),
+  z.strictObject({
+    component: z.literal('NextActionsBar'),
+    actions: z
+      .strictObject({
+        selectAction: z.strictObject({payload: z.strictObject({actionId: z.string()})}),
+      })
+      .optional(),
+  }),
 ]) as unknown as ContractsSchema;
 
 const PAGINATION_SURFACE = {
@@ -307,6 +315,68 @@ describe('createPrivateSession', () => {
 
       expect(session.turns[0].status).toBe('complete');
       expect(session.turns[0].serverTurnId).toBe('server-turn-2');
+    });
+
+    describe('of an action that opens a turn', () => {
+      const NEXT_ACTIONS_SURFACE = {
+        type: 'ACTIVITY_SNAPSHOT',
+        messageId: 'next-actions',
+        activityType: 'a2ui-surface',
+        metadata: {turnOpeningActions: {'next-actions-surface': ['selectAction']}},
+        content: {
+          messages: [
+            {
+              version: 'v1.0',
+              createSurface: {
+                surfaceId: 'next-actions-surface',
+                components: [{id: 'root', component: 'NextActionsBar'}],
+              },
+            },
+          ],
+        },
+      };
+
+      const SELECT_ACTION = {
+        userAction: {
+          name: 'selectAction',
+          surfaceId: 'next-actions-surface',
+          sourceComponentId: 'root',
+          context: {actionId: 'more-jackets'},
+        },
+      };
+
+      async function answeredPrompt() {
+        answerNextWith(runStarted('server-turn-1'), NEXT_ACTIONS_SURFACE, {type: 'RUN_FINISHED'});
+        const session = createPrivateSession(config());
+        await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'jackets'}});
+        return session;
+      }
+
+      it('keeps the turnId of the RUN_STARTED that opened the turn', async () => {
+        const session = await answeredPrompt();
+        answerNextWith(runStarted('server-turn-2'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+
+        await session.dispatchAction(SELECT_ACTION);
+
+        expect(session.turns).toHaveLength(2);
+        expect(session.turns[0].serverTurnId).toBe('server-turn-1');
+        expect(session.turns[1].serverTurnId).toBe('server-turn-2');
+      });
+
+      it('takes the turnId of the retry', async () => {
+        const session = await answeredPrompt();
+        answerNextWith(runStarted('server-turn-2'), {type: 'RUN_ERROR', message: 'boom'});
+        await session.dispatchAction(SELECT_ACTION);
+        expect(session.turns[1]).toMatchObject({status: 'error', serverTurnId: 'server-turn-2'});
+        answerNextWith(runStarted('server-turn-3'), PAGINATION_SURFACE, {type: 'RUN_FINISHED'});
+
+        session.retry(session.turns[1].id);
+        await flush();
+
+        expect(requests()).toHaveLength(3);
+        expect(session.turns).toHaveLength(2);
+        expect(session.turns[1]).toMatchObject({status: 'complete', serverTurnId: 'server-turn-3'});
+      });
     });
 
     it('keeps it through serialize and restore', async () => {

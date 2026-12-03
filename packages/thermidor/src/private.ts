@@ -14,6 +14,8 @@
 
 export {createPrivateSession} from '@/src/session/create-private-session.js';
 export type {
+  PrivateSerializedSession,
+  PrivateSerializedTurn,
   PrivateSession,
   PrivateSessionConfig,
   PrivateSessionSnapshot,
