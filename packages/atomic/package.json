@@ -19,38 +19,26 @@
   "sideEffects": [
     "./dist/esm/components/*/*/*.js",
     "./dist/esm/index.js",
-    "./dist/esm/loader.js",
-    "./dist/cjs/loader.cjs"
+    "./dist/esm/loader.js"
   ],
-  "main": "dist/cjs/index.cjs",
+  "main": "dist/esm/index.js",
   "module": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
   "exports": {
     "./loader": {
       "types": "./dist/types/loader.d.ts",
-      "import": "./dist/esm/loader.js",
-      "require": "./dist/cjs/loader.cjs"
+      "default": "./dist/esm/loader.js"
     },
     ".": {
       "types": "./dist/types/index.d.ts",
-      "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.cjs"
+      "default": "./dist/esm/index.js"
     },
-    "./themes/*": {
-      "import": "./dist/themes/*",
-      "require": "./dist/themes/*"
-    },
-    "./assets/*": {
-      "import": "./dist/assets/*",
-      "require": "./dist/assets/*"
-    },
-    "./lang/*": {
-      "import": "./dist/lang/*",
-      "require": "./dist/lang/*"
-    },
+    "./themes/*": "./dist/themes/*",
+    "./assets/*": "./dist/assets/*",
+    "./lang/*": "./dist/lang/*",
     "./components": {
       "types": "./dist/types/components/index.d.ts",
-      "import": "./dist/esm/components/index.js"
+      "default": "./dist/esm/components/index.js"
     },
     "./custom-elements-manifest": "./custom-elements.json"
   },
