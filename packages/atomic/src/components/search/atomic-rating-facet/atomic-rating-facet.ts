@@ -321,9 +321,7 @@ export class AtomicRatingFacet extends LitElement implements InitializableCompon
         dependsOn: this.dependsOn,
         headingLevel: this.headingLevel,
       }),
-      AtomicRatingFacet.propsSchema,
-      // TODO V4: KIT-5197 - Remove false
-      false
+      AtomicRatingFacet.propsSchema
     );
   }
 

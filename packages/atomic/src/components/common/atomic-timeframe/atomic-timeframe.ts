@@ -59,8 +59,7 @@ export class AtomicTimeframe
     new ValidatePropsController(
       this,
       () => ({period: this.period, unit: this.unit, amount: this.amount}),
-      AtomicTimeframe.propsSchema,
-      false
+      AtomicTimeframe.propsSchema
     );
   }
 }

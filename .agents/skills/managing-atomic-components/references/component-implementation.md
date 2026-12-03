@@ -118,8 +118,7 @@ constructor() {
       injectionDepth: this.injectionDepth,
       headingLevel: this.headingLevel,
     }),
-    AtomicTimeframeFacet.propsSchema,
-    false
+    AtomicTimeframeFacet.propsSchema
   );
 }
 ```
