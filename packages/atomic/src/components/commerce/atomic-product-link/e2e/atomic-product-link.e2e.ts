@@ -7,10 +7,21 @@ test.describe('atomic-product-link', () => {
   });
 
   test('should render as links', async ({productLink, page}) => {
-    await expect(productLink.anchor().first()).toHaveAttribute('href');
+    const anchor = productLink.anchor().first();
+    await expect(anchor).toHaveAttribute('href');
+    const href = await anchor.getAttribute('href');
 
-    await productLink.anchor().first().click({force: true});
-    expect(page.url()).toContain('barca');
+    // Stub the external page so the test doesn't depend on the live site.
+    await page.route(href!, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<!doctype html><title>Stub</title>',
+      })
+    );
+
+    await anchor.click({force: true});
+    await expect(page).toHaveURL(href!);
   });
 
   test('should send ec.productClick event when clicking the link', async ({productLink, page}) => {
