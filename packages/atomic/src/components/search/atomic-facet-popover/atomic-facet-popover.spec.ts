@@ -310,12 +310,6 @@ describe('atomic-facet-popover', () => {
       return element;
     };
 
-    it('should not render an atomic-focus-trap', async () => {
-      const element = await renderPopover();
-
-      expect(element.shadowRoot?.querySelector('atomic-focus-trap')).toBeNull();
-    });
-
     it('should not hide the content behind the closed popover', async () => {
       await renderWithContentBehind();
 

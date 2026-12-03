@@ -1,4 +1,4 @@
-import {css, html, LitElement} from 'lit';
+import {css, html, LitElement, type PropertyValues} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {createRef, type Ref, ref} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
@@ -195,9 +195,11 @@ export class AtomicModal
     `;
   }
 
-  updated() {
+  updated(changedProperties: PropertyValues<this>) {
     if (!this.dialog.value?.isConnected) {
       this.setFocusTrapActive(false);
+    } else if (changedProperties.get('error') && this.isOpen) {
+      void this.restoreFocusTrap();
     }
   }
 
@@ -275,6 +277,17 @@ export class AtomicModal
     }
 
     this.addModalOpenedClasses();
+
+    await this.waitForAnimationEnded();
+    if (!this.isExecutionValid(executionId)) {
+      return;
+    }
+
+    this.setFocusTrapActive(true);
+  }
+
+  private async restoreFocusTrap() {
+    const executionId = this.createExecutionTracker();
 
     await this.waitForAnimationEnded();
     if (!this.isExecutionValid(executionId)) {
@@ -383,7 +396,8 @@ export class AtomicModal
   }
 
   private setFocusTrapActive(active: boolean) {
-    this.focusTrap.active = active;
+    // The error message rendered in place of the dialog has nothing to trap the focus in.
+    this.focusTrap.active = active && !!this.dialog.value?.isConnected;
   }
 
   private waitForAnimationEnded() {

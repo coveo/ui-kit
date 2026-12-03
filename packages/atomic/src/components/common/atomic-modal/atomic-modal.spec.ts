@@ -266,12 +266,6 @@ describe('atomic-modal', () => {
         expect(dialog?.getAttribute('aria-labelledby')).toContain('atomic-modal-header-');
       });
 
-      it('should not render an atomic-focus-trap', async () => {
-        const {element} = await renderModal({isOpen: true});
-
-        expect(element.shadowRoot?.querySelector('atomic-focus-trap')).toBeNull();
-      });
-
       it('should point aria-labelledby to an element that wraps only the header slot', async () => {
         const {element, parts} = await renderModal({isOpen: true});
 
@@ -392,6 +386,42 @@ describe('atomic-modal', () => {
           expect(contentBehind.hasAttribute('aria-hidden')).toBe(false);
           await vi.waitFor(() => expect(document.activeElement).toBe(opener));
           expect(element.hasAttribute('aria-hidden')).toBe(false);
+        });
+
+        it('should trap the focus again when the open modal recovers from an error', async () => {
+          const {element} = await renderWithBodyButton();
+          await openFrom(element, opener);
+          element.error = new Error('Test error');
+          await element.updateComplete;
+          await vi.waitFor(() => expect(document.activeElement).toBe(opener));
+
+          element.error = undefined;
+
+          await vi.waitFor(() => {
+            element.shadowRoot?.querySelector('article')?.dispatchEvent(new Event('animationend'));
+            expect(contentBehind.hasAttribute('inert')).toBe(true);
+            expect(element.contains(document.activeElement)).toBe(true);
+          });
+        });
+
+        it('should trap the focus when a modal opened with an error recovers from it', async () => {
+          const {element} = await renderWithBodyButton();
+          element.error = new Error('Test error');
+          await element.updateComplete;
+          opener.focus();
+          element.isOpen = true;
+          await element.updateComplete;
+          // Let the opening sequence finish while the error is rendered.
+          await new Promise((resolve) => setTimeout(resolve, 50));
+          expect(contentBehind.hasAttribute('inert')).toBe(false);
+
+          element.error = undefined;
+
+          await vi.waitFor(() => {
+            element.shadowRoot?.querySelector('article')?.dispatchEvent(new Event('animationend'));
+            expect(contentBehind.hasAttribute('inert')).toBe(true);
+            expect(element.contains(document.activeElement)).toBe(true);
+          });
         });
 
         it('should return the focus to the element focused when the modal opened, when it closes', async () => {

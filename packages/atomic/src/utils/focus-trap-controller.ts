@@ -32,12 +32,6 @@ export interface FocusTrapOptions {
    * `undefined`, the scope is `document.body`.
    */
   scope?: () => Element | undefined;
-  /**
-   * Returns whether the host wants the trap to be active. It is read on every focus change, so a host that sets
-   * `active` only on its next update can still stop or start redirecting the focus right away. When omitted, the
-   * trap uses `active`. Only for `atomic-focus-trap`; remove it with the element in v4 (KIT-6750).
-   */
-  isActive?: () => boolean;
 }
 
 /**
@@ -74,23 +68,24 @@ export class FocusTrapController implements ReactiveController {
     }
     this.isActive = value;
     if (value) {
-      void this.onActivated(false);
+      void this.onActivated();
     } else {
-      void this.onDeactivated(false);
+      void this.onDeactivated();
     }
-  }
-
-  /**
-   * Sets `active` without running the activation or deactivation sequence, for a host that is already active on its
-   * first update and only redirects the focus until `active` changes. Only for `atomic-focus-trap`; remove it with the
-   * element in v4 (KIT-6750).
-   */
-  public syncActive(value: boolean) {
-    this.isActive = value;
   }
 
   public hostConnected() {
     document.addEventListener('focusin', this.onFocusChanged);
+    if (this.isActive) {
+      // A host moved in the DOM while active, such as a reordered facet, was disconnected first, which showed the page.
+      // Lit reconnects the host's refs after this callback, so the root is read once they are back.
+      queueMicrotask(() => {
+        const root = this.root;
+        if (this.isActive && root?.isConnected) {
+          this.hideSiblingsRecursively(root, root);
+        }
+      });
+    }
   }
 
   public hostDisconnected() {
@@ -98,40 +93,28 @@ export class FocusTrapController implements ReactiveController {
     document.removeEventListener('focusin', this.onFocusChanged);
   }
 
-  /**
-   * Runs the activation sequence without changing `active`. Prefer setting `active`. Only for `atomic-focus-trap`;
-   * remove it with the element in v4 (KIT-6750).
-   *
-   * @param isInitialLoad - Whether to skip moving the focus into the root.
-   */
-  public async onActivated(isInitialLoad: boolean) {
+  private async onActivated() {
     this.showSelf();
-    if (!isInitialLoad) {
-      await defer();
-      // The trap may have been deactivated while waiting, which already restored the siblings.
-      if (!this.isActive) {
-        return;
-      }
-      this.focusFirstDescendant();
+    await defer();
+    // The trap may have been deactivated while waiting, which already restored the siblings.
+    if (!this.isActive) {
+      return;
     }
+    this.focusFirstDescendant();
     const root = this.root;
     if (root) {
       this.hideSiblingsRecursively(root, root);
     }
   }
 
-  /**
-   * Runs the deactivation sequence without changing `active`. Prefer setting `active`. Only for `atomic-focus-trap`;
-   * remove it with the element in v4 (KIT-6750).
-   *
-   * @param isInitialLoad - Whether to skip focusing the source.
-   */
-  public async onDeactivated(isInitialLoad: boolean) {
+  private async onDeactivated() {
     this.showAll();
-    if (!isInitialLoad) {
-      await defer();
-      this.options.source?.()?.focus();
+    await defer();
+    // The trap may have been activated again while waiting, which keeps the focus and the root where they are.
+    if (this.isActive) {
+      return;
     }
+    this.options.source?.()?.focus();
     this.hideSelf();
   }
 
@@ -223,8 +206,7 @@ export class FocusTrapController implements ReactiveController {
 
   private onFocusChanged = (event: FocusEvent) => {
     const root = this.root;
-    const isActive = this.options.isActive?.() ?? this.isActive;
-    if (!event.target || !isActive || !root) {
+    if (!event.target || !this.isActive || !root) {
       return;
     }
 
