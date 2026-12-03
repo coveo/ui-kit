@@ -114,9 +114,14 @@ const cdnExternal = [
   /.*\/bueno\/(v|commits\/).*/,
 ];
 
-/** @returns {import('rollup').OutputOptions} */
+/**
+ * The npm files take `.js`, as `"type": "module"` makes them ES modules. The CDN files keep `.mjs`,
+ * since their URLs are public.
+ *
+ * @returns {import('rollup').OutputOptions}
+ */
 const outputESM = ({useCase}) => ({
-  file: `dist/esm/${useCase}atomic-react.mjs`,
+  file: `dist/esm/${useCase}atomic-react.${isCDN ? 'mjs' : 'js'}`,
   format: 'esm',
   sourcemap: true,
   inlineDynamicImports: true,

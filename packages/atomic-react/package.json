@@ -13,21 +13,20 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "main": "./dist/esm/atomic-react.mjs",
-  "module": "./dist/esm/atomic-react.mjs",
+  "main": "./dist/esm/atomic-react.js",
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "default": "./dist/esm/atomic-react.mjs"
+      "default": "./dist/esm/atomic-react.js"
     },
     "./commerce": {
       "types": "./dist/types/commerce.index.d.ts",
-      "default": "./dist/esm/commerce/atomic-react.mjs"
+      "default": "./dist/esm/commerce/atomic-react.js"
     },
     "./recommendation": {
       "types": "./dist/types/recommendation.index.d.ts",
-      "default": "./dist/esm/recommendation/atomic-react.mjs"
+      "default": "./dist/esm/recommendation/atomic-react.js"
     }
   },
   "scripts": {
