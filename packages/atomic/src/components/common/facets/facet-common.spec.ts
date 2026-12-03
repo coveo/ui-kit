@@ -194,16 +194,6 @@ describe('facet-common', () => {
       expect(getFacetsInChildren(parent)).toEqual([facet1, facet2]);
     });
 
-    it('should return facets nested inside the deprecated atomic-popover', () => {
-      const parent = document.createElement('div');
-      const facet = buildMockFacetElement({facetId: 'f1'});
-      const popover = document.createElement('atomic-popover');
-      popover.appendChild(facet);
-      parent.appendChild(popover);
-
-      expect(getFacetsInChildren(parent)).toEqual([facet]);
-    });
-
     it('should not look for facets inside elements that are not popovers', () => {
       const parent = document.createElement('div');
       const wrapper = document.createElement('div');
@@ -224,16 +214,13 @@ describe('facet-common', () => {
   });
 
   describe('#isFacetNestedInPopover', () => {
-    it.each(['atomic-facet-popover', 'atomic-popover'])(
-      'should return true when the facet is slotted in a %s',
-      (popoverTag) => {
-        const popover = document.createElement(popoverTag);
-        const facet = buildMockFacetElement({facetId: 'f1'});
-        popover.appendChild(facet);
+    it('should return true when the facet is slotted in an atomic-facet-popover', () => {
+      const popover = document.createElement('atomic-facet-popover');
+      const facet = buildMockFacetElement({facetId: 'f1'});
+      popover.appendChild(facet);
 
-        expect(isFacetNestedInPopover(facet)).toBe(true);
-      }
-    );
+      expect(isFacetNestedInPopover(facet)).toBe(true);
+    });
 
     it('should return false when the facet is not slotted in a popover', () => {
       const parent = document.createElement('div');

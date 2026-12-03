@@ -260,10 +260,10 @@ catalogs:
       version: 0.15.1
   peer-compatibility:
     '@types/react':
-      specifier: ^18 || ^19
+      specifier: ^19
       version: 19.3.0
     '@types/react-dom':
-      specifier: ^18 || ^19
+      specifier: ^19
       version: 19.3.0
 
 overrides:
@@ -354,9 +354,6 @@ importers:
 
   packages/atomic:
     dependencies:
-      '@coveo/atomic-legacy':
-        specifier: workspace:*
-        version: link:../atomic-legacy
       '@coveo/bueno':
         specifier: workspace:*
         version: link:../bueno
@@ -688,22 +685,6 @@ importers:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1)
 
-  packages/atomic-legacy:
-    dependencies:
-      '@coveo/headless':
-        specifier: workspace:*
-        version: link:../headless
-      '@stencil/core':
-        specifier: 'catalog:'
-        version: 4.20.0(patch_hash=2123526aa2d364115336a3e2011c3176111fbe4942b3c2eef9ab94d76e6c18f9)
-    devDependencies:
-      i18next:
-        specifier: 'catalog:'
-        version: 26.7.2(typescript@6.0.3)
-      publint:
-        specifier: 'catalog:'
-        version: 0.3.25
-
   packages/atomic-playground:
     devDependencies:
       '@coveo/atomic':
@@ -830,9 +811,6 @@ importers:
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
-      esbuild-plugin-umd-wrapper:
-        specifier: 'catalog:'
-        version: 3.0.0
       publint:
         specifier: 'catalog:'
         version: 0.3.25
@@ -1260,6 +1238,9 @@ importers:
       '@coveo/headless':
         specifier: workspace:*
         version: link:../headless
+      '@coveo/headless-ssr':
+        specifier: workspace:*
+        version: link:../headless-ssr
       '@types/react':
         specifier: catalog:peer-compatibility
         version: 19.3.0
@@ -1294,6 +1275,43 @@ importers:
       typedoc:
         specifier: 'catalog:'
         version: 0.28.20(typescript@6.0.3)
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.2)(@vitest/browser-playwright@4.1.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.2)(typescript@6.0.3))(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/headless-ssr:
+    dependencies:
+      '@coveo/bueno':
+        specifier: workspace:*
+        version: link:../bueno
+      '@coveo/headless':
+        specifier: workspace:*
+        version: link:../headless
+      '@reduxjs/toolkit':
+        specifier: 'catalog:'
+        version: 2.15.0(@types/react@19.3.0)(react@19.3.1)
+    devDependencies:
+      '@coveo/relay-event-types':
+        specifier: 'catalog:'
+        version: 23.1.0
+      '@size-limit/preset-small-lib':
+        specifier: 'catalog:'
+        version: 14.3.0(size-limit@14.3.0)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      pino:
+        specifier: 10.4.0
+        version: 10.4.0
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.25
+      size-limit:
+        specifier: 'catalog:'
+        version: 14.3.0
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -1742,6 +1760,9 @@ importers:
       '@coveo/atomic-angular':
         specifier: workspace:*
         version: link:../../../packages/atomic-angular/projects/atomic-angular/dist
+      '@coveo/headless':
+        specifier: workspace:*
+        version: link:../../../packages/headless
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
@@ -1786,6 +1807,12 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@coveo/platform-mock-api':
+        specifier: workspace:*
+        version: link:../../../packages/platform-mock-api
+      '@msw/playwright':
+        specifier: 'catalog:'
+        version: 0.6.7(msw@2.15.0(@types/node@24.19.2)(typescript@6.0.3))
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.65.1
@@ -1801,6 +1828,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.0(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+      msw:
+        specifier: 'catalog:'
+        version: 2.15.0(@types/node@24.19.2)(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -1829,6 +1859,15 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@coveo/platform-mock-api':
+        specifier: workspace:*
+        version: link:../../../packages/platform-mock-api
+      '@msw/playwright':
+        specifier: 'catalog:'
+        version: 0.6.7(msw@2.15.0(@types/node@24.19.2)(typescript@6.0.3))
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.65.1
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
@@ -1838,6 +1877,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.0)
+      msw:
+        specifier: 'catalog:'
+        version: 2.15.0(@types/node@24.19.2)(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -1983,9 +2025,9 @@ importers:
 
   samples/headless-ssr/commerce-express-v4:
     dependencies:
-      '@coveo/headless':
+      '@coveo/headless-ssr':
         specifier: workspace:*
-        version: link:../../../packages/headless
+        version: link:../../../packages/headless-ssr
       express:
         specifier: 'catalog:'
         version: 5.3.0(supports-color@10.2.2)
@@ -2252,12 +2294,12 @@ importers:
 
   samples/headless-ssr/search-nextjs-v4:
     dependencies:
-      '@coveo/headless':
-        specifier: workspace:*
-        version: link:../../../packages/headless
       '@coveo/headless-react':
         specifier: workspace:*
         version: link:../../../packages/headless-react
+      '@coveo/headless-ssr':
+        specifier: workspace:*
+        version: link:../../../packages/headless-ssr
       next:
         specifier: 'catalog:'
         version: 16.4.6(@babel/core@8.1.0)(@opentelemetry/api@1.9.1)(@playwright/test@1.65.1)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)

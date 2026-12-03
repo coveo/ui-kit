@@ -32,7 +32,7 @@ export const wrapInCommerceInterface = ({
       ${spreadProps(includeCodeRoot ? {id: 'code-root'} : {})}
       type="${type}"
       ?disable-state-reflection-in-url=${disableStateReflectionInUrl}
-      .analytics=${analytics}
+      .disableAnalytics=${!analytics}
     >
       ${story()}
     </atomic-commerce-interface>

@@ -204,9 +204,7 @@ export class AtomicResultList
         tabsIncluded: this.tabsIncluded,
         tabsExcluded: this.tabsExcluded,
       }),
-      AtomicResultList.propsSchema,
-      // TODO V4: KIT-5197 - Remove false
-      false
+      AtomicResultList.propsSchema
     );
   }
 

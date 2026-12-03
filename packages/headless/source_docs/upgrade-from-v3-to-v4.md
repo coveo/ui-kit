@@ -43,9 +43,19 @@ ES2024 everywhere, except the internal bundle built for Quantic, which stays ES2
 
 If your project parses or re-bundles Headless, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
-<!-- TODO: KIT-6388 -->
+### TypeScript 6 <!-- KIT-6127 -->
 
-The minimum TypeScript version for v4 will be listed here.
+Headless v4 requires TypeScript 6 when your project uses TypeScript, and no longer supports TypeScript 5, which hasn't had a release since September 2025. TypeScript stays optional for JavaScript projects.
+
+**Headless Version 3**
+
+TypeScript 5.0 or later.
+
+**Headless Version 4**
+
+TypeScript 6.
+
+Use TypeScript 6, and keep `"moduleResolution": "bundler"`. TypeScript 7 isn't supported yet, so a project already on TypeScript 7 must move back to 6. TypeScript 6.0 deprecates some compiler options, so check its [release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) before you upgrade.
 
 ## Modified behaviors
 
@@ -55,7 +65,7 @@ Modified behaviors outside server-side rendering will be listed here.
 
 ### Server-side rendering
 
-The `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` sub-packages keep their paths, but the API behind them is new.
+Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.
 You pass the facts of the page (navigator context, context, cart, search parameters, access token, recommendation slots) to `fetchStaticState()`, and you pass the static state it returns, as is, to `hydrateStaticState()`.
 
 | Topic              | Headless v3                                                                          | Headless v4                                                                                                                                                                                                     |
@@ -71,9 +81,9 @@ You pass the facts of the page (navigator context, context, cart, search paramet
 
 #### Sub-package paths
 
-<!-- decided 2026-10-21, not yet built -->
+<!-- decided 2026-12-02, not yet built: the v3 API still ships under /ssr and /ssr-commerce -->
 
-The v3 API of `/ssr` and `/ssr-commerce` is removed, and the API that v3 shipped as a preview is published under the same paths, so your imports still resolve but the members behind them change.
+The v3 API of `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` is removed. Server-side rendering moves to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import search from `@coveo/headless-ssr` and commerce from `@coveo/headless-ssr/commerce`.
 
 **Headless Version 3**
 
@@ -88,12 +98,12 @@ export const {fetchStaticState, hydrateStaticState, setNavigatorContextProvider}
 **Headless Version 4**
 
 ```ts
-import {defineSearchEngine} from '@coveo/headless/ssr';
+import {defineSearchEngine} from '@coveo/headless-ssr';
 
 export const {searchEngineDefinition, standaloneEngineDefinition} = defineSearchEngine(config);
 ```
 
-Keep your import paths and apply the changes below; the TypeScript compiler reports every member that no longer exists.
+Install `@coveo/headless-ssr` at the version of `@coveo/headless`, change your import paths, then apply the changes below; the TypeScript compiler reports every member that no longer exists. `@coveo/headless-ssr` ships ES modules only, with no CommonJS build.
 
 #### Engine definitions
 
@@ -117,7 +127,7 @@ export const {
 **Headless Version 4**
 
 ```ts
-import {defineCommerceEngine} from '@coveo/headless/ssr-commerce';
+import {defineCommerceEngine} from '@coveo/headless-ssr/commerce';
 
 export const {listingEngineDefinition, searchEngineDefinition, standaloneEngineDefinition} =
   defineCommerceEngine(engineConfig);
@@ -191,7 +201,7 @@ export default function proxy(request: NextRequest) {
 }
 
 // app/search/page.tsx
-import {buildNavigatorContext} from '@coveo/headless/ssr';
+import {buildNavigatorContext} from '@coveo/headless-ssr';
 import {headers} from 'next/headers';
 import {searchEngineDefinition} from '../../lib/engine';
 
@@ -403,7 +413,7 @@ const staticState = await standaloneEngineDefinition.fetchStaticState({
 **Headless Version 4**
 
 ```ts
-import {defineCommerceEngine, defineProductEnrichment} from '@coveo/headless/ssr-commerce';
+import {defineCommerceEngine, defineProductEnrichment} from '@coveo/headless-ssr/commerce';
 
 const {standaloneEngineDefinition} = defineCommerceEngine({
   configuration,
@@ -452,7 +462,7 @@ const staticState = await fetchStaticState({
 **Headless Version 4**
 
 ```ts
-import {defineSearchEngine} from '@coveo/headless/ssr';
+import {defineSearchEngine} from '@coveo/headless-ssr';
 
 const {searchEngineDefinition} = defineSearchEngine({
   configuration,
@@ -513,7 +523,7 @@ Commerce location facets were a retired experimental feature. A v3 patch already
 
 The Commerce API removes date range facets in June 2027, with no replacement, so version 4 also removes the commerce date facet members that v3 deprecated. The facet generator no longer builds date range facets, and the `df` and `dfExcluded` URL parameters are ignored and removed from the URL, like the `lf` parameters of the retired location facets.
 
-In June 2027, the Commerce API also stops returning the `isAutoSelected` and `isSuggested` facet value properties, and `moreValuesAvailable` on regular and numeric facet values. It already ignores the request properties that two core facet action creators set. Version 4 removes these members as well.
+In June 2027, the Commerce API also stops returning the `isAutoSelected` and `isSuggested` facet value properties, and `moreValuesAvailable` on regular and numeric facet values. It already ignores the request properties that two core facet action creators set. Version 4 removes these members as well. It also stops reading `retrieveCount` on hierarchical facets and counts the child values of a selected category with `numberOfValues`, so version 4 no longer sends `retrieveCount`.
 
 | Removed                                                                                                                                                                                                                                                                                                                                                                                            | Replacement                                                                                                                                              |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -523,6 +533,7 @@ In June 2027, the Commerce API also stops returning the `isAutoSelected` and `is
 | `moreValuesAvailable` on regular and numeric commerce facet values                                                                                                                                                                                                                                                                                                                                 | The facet's `moreValuesAvailable`, exposed as `canShowMoreValues` in the facet state <!-- KIT-6840 -->                                                   |
 | `updateCoreFacetIsFieldExpanded` of `loadCoreFacetActions`, and `UpdateCoreFacetIsFieldExpandedPayload`                                                                                                                                                                                                                                                                                            | `showMoreValues` and `showLessValues` on the facet controller <!-- KIT-6840 -->                                                                          |
 | `updateAutoSelectionForAllCoreFacets` of `loadCoreFacetActions`, and `UpdateAutoSelectionForAllCoreFacetsPayload`                                                                                                                                                                                                                                                                                  | None: the Commerce API has never used `preventAutoSelect` <!-- KIT-6840 -->                                                                              |
+| `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                           | `numberOfValues`, which carries the same count under a selected category <!-- KIT-4347 -->                                                               |
 
 ### Generated answer
 
@@ -535,7 +546,7 @@ In June 2027, the Commerce API also stops returning the `isAutoSelected` and `is
 
 | Removed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Replacement                                                                                                                                                                                                                                                                                                                                                                                     |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `setNavigatorContextProvider()` and the `navigatorContextProvider` engine option                                                                                                                                                                                                                                                                                                                                                                                                                            | `navigatorContext` option of `fetchStaticState()`, built with `buildNavigatorContext()`; the static state carries it to `hydrateStaticState()`                                                                                                                                                                                                                                                  |
+| `setNavigatorContextProvider()`, the `navigatorContextProvider` engine option, `NavigatorContextProvider`, and `BrowserNavigatorContextProvider` (commerce)                                                                                                                                                                                                                                                                                                                                                 | `navigatorContext` option of `fetchStaticState()`, built with `buildNavigatorContext()`; the static state carries it to `hydrateStaticState()`                                                                                                                                                                                                                                                  |
 | `build()`, its `extend` option, `fromBuildResult`, and the `Build`, `BuildOptions`, `FromBuildResult`, `FromBuildResultOptions`, `InferBuildResult` and `EngineDefinitionBuildResult` types                                                                                                                                                                                                                                                                                                                 | `fetchStaticState()` and `hydrateStaticState()`; customize requests with definer options, `searchParams`, and `middlewares` or `preprocessRequest` in the configuration                                                                                                                                                                                                                         |
 | `getAccessToken()` and `setAccessToken()`                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `accessToken` option of `fetchStaticState()`; `renewAccessToken` in the configuration to rotate an expiring token                                                                                                                                                                                                                                                                               |
 | `recommendationEngineDefinition`, `SolutionType.recommendation` and the `enabled` prop of recommendation controllers                                                                                                                                                                                                                                                                                                                                                                                        | `recommendations` and `productId` options of the listing, search and standalone definitions                                                                                                                                                                                                                                                                                                     |
@@ -551,3 +562,5 @@ In June 2027, the Commerce API also stops returning the `isAutoSelected` and `is
 | The `controllers` option of `fetchStaticState()`, `buildWithProps()`, the `ControllerDefinitionWithProps`, `ControllerDefinitionWithoutProps` and other `...WithProps` definition types, `SearchParameterManagerBuildProps` and `UrlManagerBuildProps` (search), `CartBuildProps` and `SSRParameterManagerProps` (commerce), `InferControllerPropsMapFromDefinitions`, `ControllersPropsMap`, `EngineDefinitionControllersPropsOption`, `MissingControllerProps`, and `controllerProps` in the static state | Static options in the definers; page facts (`navigatorContext`, `accessToken`, `context`, `cart`, `searchParams`, `productId`, `recommendations`) in `fetchStaticState()`                                                                                                                                                                                                                       |
 | `build(engine, solutionType?)` (commerce) and `build(engine)` (search) in a hand-written controller definition                                                                                                                                                                                                                                                                                                                                                                                              | `build(engine, context)`, where `context` is a `ControllerBuildContext`: `{solutionType, buildConfig, enableResults}` on commerce, `{buildConfig}` on search, `buildConfig` being the page facts passed to `fetchStaticState()` and `enableResults` the results flag of the engine definition for each kind of request; check it with `satisfies ControllerDefinition<YourController>`          |
 | `enableResults` on `defineProductList()`, `defineSearchBox()`, `defineDidYouMean()` and `defineRecentQueriesList()`, and the `DidYouMeanOptions` type                                                                                                                                                                                                                                                                                                                                                       | `enableResults` on the engine definition, applied to the requests of its controllers                                                                                                                                                                                                                                                                                                            |
+| `CoreSearchBox` (commerce)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `SearchBox`                                                                                                                                                                                                                                                                                                                                                                                     |
+| `ExternalEngineOptions`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `SearchEngineDefinitionOptions` or `CommerceEngineDefinitionOptions`                                                                                                                                                                                                                                                                                                                            |

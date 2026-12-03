@@ -65,7 +65,7 @@ describe('#renderCardHeader', () => {
     const {headerIcon} = await renderComponent();
 
     expect(headerIcon).toBeInTheDocument();
-    expect(headerIcon).toHaveAttribute('icon', 'assets://sparkles.svg');
+    expect(headerIcon).toHaveProperty('internalIcon', 'assets://sparkles.svg');
   });
 
   it('should apply border bottom to the header', async () => {

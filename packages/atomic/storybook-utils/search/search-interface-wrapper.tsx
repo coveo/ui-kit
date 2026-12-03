@@ -26,7 +26,7 @@ export const wrapInSearchInterface = ({
     <atomic-search-interface
       ${spreadProps(includeCodeRoot ? {id: 'code-root'} : {})}
       ?disable-state-reflection-in-url=${disableStateReflectionInUrl}
-      .analytics=${analytics}
+      .disableAnalytics=${!analytics}
     >
       ${story()}
     </atomic-search-interface>

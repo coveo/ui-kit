@@ -1,4 +1,4 @@
-import type {InferHydratedState, InferStaticState} from '@coveo/headless/ssr-commerce-next';
+import type {InferHydratedState, InferStaticState} from '@coveo/headless-ssr/commerce';
 import type {listingEngineDefinition, searchEngineDefinition} from '../lib/engine-definition.js';
 
 /**

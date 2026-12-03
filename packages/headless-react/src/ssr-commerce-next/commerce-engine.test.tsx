@@ -1,7 +1,7 @@
 import {
   defineProductList,
   getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/ssr-commerce-next';
+} from '@coveo/headless-ssr/commerce';
 import {describe, expect, it} from 'vitest';
 import {defineCommerceEngine} from './commerce-engine.js';
 

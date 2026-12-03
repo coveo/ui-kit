@@ -2,7 +2,7 @@
 
 The v4 twin of [`search-nextjs`](../search-nextjs/): the same search pages, built on the server-side rendering (SSR) API of Headless v4 and the Next.js App Router. Results are fetched and rendered on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
 
-> **Preview**: Headless v4 publishes this API under `@coveo/headless/ssr` and `@coveo/headless-react/ssr`. Until then, it ships as the experimental `@coveo/headless/ssr-next` and `@coveo/headless-react/ssr-next` entry points, and it may change before the v4 release.
+> **Preview**: Headless v4 publishes this API in the `@coveo/headless-ssr` package, which is not on npm before the v4 release. The API may change until then.
 
 ## What it shows
 
@@ -21,7 +21,7 @@ Both pages show a search box, tabs, an author facet and a result list, and:
 ## Technology stack
 
 - **Next.js** (App Router) + **React** + **TypeScript**
-- **@coveo/headless** and **@coveo/headless-react**: Coveo's SSR search utilities
+- **@coveo/headless-ssr** and **@coveo/headless-react**: Coveo's SSR search utilities
 - **Playwright** + **@coveo/platform-mock-api** + **@mswjs/http-middleware**: deterministic end-to-end tests
 
 ## Prerequisites
@@ -31,7 +31,7 @@ Both pages show a search box, tabs, an author facet and a result list, and:
 
 ## Getting started
 
-The sample runs on the `@coveo/headless` and `@coveo/headless-react` builds of this repository. From the repository root, install and build what it needs:
+The sample runs on the `@coveo/headless-ssr` and `@coveo/headless-react` builds of this repository. From the repository root, install and build what it needs:
 
 ```bash
 pnpm install
@@ -61,10 +61,10 @@ This sample doubles as a minimal reproducible example for troubleshooting.
 
 ## Reproducing against a specific version
 
-The sample uses the workspace builds of `@coveo/headless` and `@coveo/headless-react`. To reproduce an issue against a published version, replace `workspace:*` with that version in `package.json`, or run:
+The sample uses the workspace builds of `@coveo/headless-ssr` and `@coveo/headless-react`. To reproduce an issue against a published version, replace `workspace:*` with that version in `package.json`, or run:
 
 ```bash
-pnpm add @coveo/headless@<version> @coveo/headless-react@<version>
+pnpm add @coveo/headless-ssr@<version> @coveo/headless-react@<version>
 ```
 
 ## How the tests stay deterministic

@@ -16,7 +16,6 @@ import {renderInAtomicInsightInterface} from '@/vitest-utils/testing-helpers/fix
 import {buildFakeInsightEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/engine';
 import {buildFakeGeneratedAnswer} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/generated-answer-controller';
 import {buildFakeSearchStatus} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/search-status-controller';
-import {mockConsole} from '@/vitest-utils/testing-helpers/testing-utils/mock-console';
 import type {AtomicInsightGeneratedAnswer} from './atomic-insight-generated-answer';
 import './atomic-insight-generated-answer';
 
@@ -235,19 +234,6 @@ describe('atomic-insight-generated-answer', () => {
     });
     likeButton.click();
     expect(mockedGeneratedAnswer.like).toHaveBeenCalled();
-  });
-
-  it('should warn when maxCollapsedHeight is out of range', async () => {
-    const mockedConsole = mockConsole();
-    const {element, container} = await renderGeneratedAnswer({
-      props: {collapsible: true},
-      generatedAnswerState: {answer: 'Test'},
-    });
-    element.maxCollapsedHeight = 50;
-    await element.updateComplete;
-
-    expect(mockedConsole.warn).toHaveBeenCalled();
-    expect(container).toBeInTheDocument();
   });
 
   it('should call dislike when dislike button is clicked', async () => {
@@ -606,86 +592,29 @@ describe('atomic-insight-generated-answer', () => {
       expect(element.maxCollapsedHeight).toBe(20);
     });
 
-    it('should warn when maxCollapsedHeight is below minimum', async () => {
-      const {element} = await renderGeneratedAnswer({
-        props: {collapsible: true, maxCollapsedHeight: 5},
-        generatedAnswerState: {answer: 'Test'},
-      });
-      await element.updateComplete;
-
-      expect(console.warn).toHaveBeenCalled();
-    });
-
-    it('should warn when maxCollapsedHeight is above maximum', async () => {
-      const {element} = await renderGeneratedAnswer({
-        props: {collapsible: true, maxCollapsedHeight: 35},
-        generatedAnswerState: {answer: 'Test'},
-      });
-      await element.updateComplete;
-
-      expect(console.warn).toHaveBeenCalled();
-    });
-
-    it('should not warn when maxCollapsedHeight is within valid range', async () => {
+    it('should not set an error when maxCollapsedHeight is within valid range', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {collapsible: true, maxCollapsedHeight: 16},
         generatedAnswerState: {answer: 'Test'},
       });
       await element.updateComplete;
 
-      expect(console.warn).not.toHaveBeenCalled();
+      expect(element.error).toBeUndefined();
     });
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when maxCollapsedHeight is invalid', async () => {
+  it.each([
+    {case: 'below the minimum', invalidValue: 5},
+    {case: 'above the maximum', invalidValue: 35},
+  ])('should set error when maxCollapsedHeight is $case', async ({invalidValue}) => {
     const {element} = await renderGeneratedAnswer();
 
     expect(element.error).toBeUndefined();
 
-    element.maxCollapsedHeight = 5; // Below minimum
+    element.maxCollapsedHeight = invalidValue;
     await element.updateComplete;
 
-    expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/maxCollapsedHeight/i);
-  });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when maxCollapsedHeight is updated to invalid value', async () => {
-    const mockedConsole = mockConsole();
-
-    const {element} = await renderGeneratedAnswer({
-      props: {maxCollapsedHeight: 16}, // Valid value
-    });
-
-    element.maxCollapsedHeight = 5; // Invalid value (below minimum)
-    await element.updateComplete;
-
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'Prop validation failed for component atomic-insight-generated-answer'
-      ),
-      element
-    );
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining('maxCollapsedHeight'),
-      element
-    );
-  });
-
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should throw error when maxCollapsedHeight is invalid after valid value', async () => {
-    const {element} = await renderGeneratedAnswer({
-      props: {maxCollapsedHeight: 16}, // Valid value
-    });
-
-    expect(element.error).toBeUndefined();
-
-    element.maxCollapsedHeight = 35; // Invalid value (above maximum)
-    await element.updateComplete;
-
-    expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/maxCollapsedHeight/i);
+    expect(element.error?.message).toMatch(/maxCollapsedHeight/i);
   });
 
   describe('disableCitationAnchoring property', () => {

@@ -22,7 +22,7 @@ import {
 import type {CurrencyCodeISO4217} from '@coveo/relay-event-types';
 import {provide} from '@lit/context';
 import i18next, {type i18n} from 'i18next';
-import {type CSSResultGroup, css, html, LitElement, type PropertyValues} from 'lit';
+import {type CSSResultGroup, css, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {
   errorSelector,
@@ -37,7 +37,6 @@ import {
   InterfaceController,
 } from '@/src/components/common/interface/interface-controller';
 import {MobileBreakpointController} from '@/src/components/common/layout/mobile-breakpoint-controller';
-import {createBooleanConverter} from '@/src/converters/boolean-converter';
 import {errorGuard} from '@/src/decorators/error-guard';
 import {watch} from '@/src/decorators/watch';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
@@ -49,7 +48,7 @@ import {
   type StandaloneSearchBoxData,
   StorageItems,
 } from '@/src/utils/local-storage-utils';
-import {DeprecatedPropertyWarnings, warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
+import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
 import {type CommerceLocale, isCommerceLocale, withCountry} from '@/src/utils/locale-utils';
 import {getAnalyticsConfig} from './analytics-config';
 import {type CommerceStore, createCommerceStore} from './store';
@@ -96,21 +95,6 @@ export class AtomicCommerceInterface
     'CoveoAtomic',
     HEADLESS_VERSION
   );
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'analytics',
-      attribute: 'analytics',
-      defaultValue: true,
-      instruction: 'Use `disable-analytics` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-    {
-      property: 'reflectStateInUrl',
-      attribute: 'reflect-state-in-url',
-      defaultValue: true,
-      instruction: 'Use `disable-state-reflection-in-url` instead, which defaults to `false`.',
-    },
-  ]);
 
   static styles: CSSResultGroup = [
     css`
@@ -130,18 +114,6 @@ export class AtomicCommerceInterface
    * - 'product-listing': Indicates that the interface is used for Product listing.
    */
   @property({type: String, reflect: true}) public type: 'search' | 'product-listing' = 'search';
-
-  // TODO - (v4) KIT-4990: Remove.
-  /**
-   * Whether analytics should be enabled.
-   * @deprecated - Use `disable-analytics` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    converter: createBooleanConverter('disable-analytics', {silent: true}),
-    reflect: true,
-  })
-  public analytics = true;
 
   /**
    * Whether to disable analytics.
@@ -199,19 +171,6 @@ export class AtomicCommerceInterface
    */
   @property({type: Object, attribute: false}) public engine?: CommerceEngine;
 
-  // TODO - (v4) KIT-4823: Remove.
-  /**
-   * Whether the state should be reflected in the URL parameters.
-   * @deprecated - replaced by `disable-state-reflection-in-url` (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    attribute: 'reflect-state-in-url',
-    reflect: true,
-    converter: createBooleanConverter('disable-state-reflection-in-url', {silent: true}),
-  })
-  reflectStateInUrl = true;
-
   /**
    * Whether to disable state reflection in the URL parameters.
    */
@@ -261,7 +220,7 @@ export class AtomicCommerceInterface
 
     this.addEventListener('atomic/initializeComponent', this.handleInitialization as EventListener);
 
-    this.addEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
+    this.addEventListener('atomic/scrollToTop', this.#scrollToTop);
   }
 
   public disconnectedCallback() {
@@ -277,7 +236,7 @@ export class AtomicCommerceInterface
       'atomic/initializeComponent',
       this.handleInitialization as EventListener
     );
-    this.removeEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
+    this.removeEventListener('atomic/scrollToTop', this.#scrollToTop);
   }
 
   /**
@@ -418,7 +377,6 @@ export class AtomicCommerceInterface
     }
   }
 
-  @watch('analytics')
   @watch('disableAnalytics')
   public toggleAnalytics() {
     if (!this.interfaceController.engineIsCreated(this.engine)) {
@@ -461,12 +419,6 @@ export class AtomicCommerceInterface
   @watch('iconAssetsPath')
   public updateIconAssetsPath(): void {
     this.store.state.iconAssetsPath = this.iconAssetsPath;
-  }
-
-  willUpdate(changedProperties: PropertyValues) {
-    super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.engine?.logger);
   }
 
   @errorGuard()
@@ -557,9 +509,6 @@ export class AtomicCommerceInterface
     if (this.disableStateReflectionInUrl) {
       return;
     }
-    if (!this.reflectStateInUrl) {
-      return;
-    }
 
     this.urlManager = this.searchOrListing.urlManager({
       initialState: {fragment: this.fragment},
@@ -601,24 +550,7 @@ export class AtomicCommerceInterface
     this.urlManager.synchronize(this.fragment);
   };
 
-  // TODO - (v4) KIT-4991: Remove.
-  /**
-   * Scrolls the element that `scroll-container` selects into view.
-   *
-   * @deprecated Call `scrollIntoView()` on the element that `scroll-container` selects instead.
-   */
-  public scrollToTop() {
-    if (this.engine) {
-      warnDeprecatedOnce(
-        this.engine.logger,
-        'The `scrollToTop` method of `atomic-commerce-interface`',
-        'Call `scrollIntoView()` on the element that `scroll-container` selects instead.'
-      );
-    }
-    this.scrollContainerIntoView();
-  }
-
-  private scrollContainerIntoView = () => {
+  #scrollToTop = () => {
     const scrollContainerElement = document.querySelector(this.scrollContainer);
     if (!scrollContainerElement) {
       console.warn(

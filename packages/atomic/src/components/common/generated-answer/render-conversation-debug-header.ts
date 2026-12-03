@@ -32,7 +32,12 @@ export const renderConversationDebugHeader: FunctionalComponent<
                   navigator.clipboard.writeText(conversationId).catch(() => {});
                 },
               },
-            })(html`<atomic-icon class="w-4 text-neutral-dark" .icon=${CopyIcon}></atomic-icon>`)
+            })(
+              html`<atomic-icon
+                class="w-4 text-neutral-dark"
+                .internalIcon=${CopyIcon}
+              ></atomic-icon>`
+            )
           : nothing
       }
     </div>

@@ -40,7 +40,7 @@ describe('atomic-smart-snippet-expandable-answer', () => {
   } = {}) => {
     const element = await fixture<AtomicSmartSnippetExpandableAnswer>(html`
       <atomic-smart-snippet-expandable-answer
-        expanded=${expanded}
+        ?expanded=${expanded}
         .htmlContent=${htmlContent}
         .maximumHeight=${maximumHeight}
         .collapsedHeight=${collapsedHeight}

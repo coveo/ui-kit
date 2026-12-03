@@ -117,8 +117,7 @@ export class AtomicInsightSmartSnippetSuggestions
     new ValidatePropsController(
       this,
       () => ({headingLevel: this.headingLevel}),
-      AtomicInsightSmartSnippetSuggestions.propsSchema,
-      false
+      AtomicInsightSmartSnippetSuggestions.propsSchema
     );
   }
 
@@ -172,7 +171,7 @@ export class AtomicInsightSmartSnippetSuggestions
       },
     })(html`
       <atomic-icon
-        .icon=${relatedQuestion.expanded ? ArrowDown : ArrowRight}
+        .internalIcon=${relatedQuestion.expanded ? ArrowDown : ArrowRight}
         part=${getQuestionPart('icon', relatedQuestion.expanded)}
         class="mr-3 w-2.5 stroke-[1.25]"
       ></atomic-icon>

@@ -247,9 +247,8 @@ describe('atomic-sort-expression', () => {
     });
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip.each<{
-    prop: 'label' | 'expression' | 'tabsIncluded';
+  it.each<{
+    prop: 'label' | 'expression' | 'tabsExcluded';
     invalidValue: string | number | unknown[];
   }>([
     {
@@ -261,7 +260,7 @@ describe('atomic-sort-expression', () => {
       invalidValue: '',
     },
     {
-      prop: 'tabsIncluded',
+      prop: 'tabsExcluded',
       invalidValue: ['invalid', 123, null],
     },
   ])('should set error when #$prop is invalid', async ({prop, invalidValue}) => {
@@ -274,6 +273,6 @@ describe('atomic-sort-expression', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(new RegExp(prop, 'i'));
+    expect(element.error?.message).toMatch(new RegExp(prop, 'i'));
   });
 });

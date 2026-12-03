@@ -79,8 +79,7 @@ export class AtomicInsightUserActionsToggle
         userId: this.userId,
         ticketCreationDateTime: this.ticketCreationDateTime,
       }),
-      AtomicInsightUserActionsToggle.propsSchema,
-      false
+      AtomicInsightUserActionsToggle.propsSchema
     );
   }
 
@@ -102,6 +101,7 @@ export class AtomicInsightUserActionsToggle
 
   private loadModal() {
     if (this.modalRef) {
+      this.modalRef.openButton = this.buttonRef;
       return;
     }
 

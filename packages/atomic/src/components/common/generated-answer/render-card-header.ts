@@ -22,7 +22,7 @@ export const renderCardHeader: FunctionalComponent<RenderCardHeaderProps> = ({pr
       <atomic-icon
         part="header-icon"
         class="text-primary h-4 w-4 fill-current"
-        .icon=${'assets://sparkles.svg'}
+        .internalIcon=${'assets://sparkles.svg'}
       >
       </atomic-icon>
       ${renderHeading({

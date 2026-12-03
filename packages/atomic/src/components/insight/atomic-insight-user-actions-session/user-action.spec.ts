@@ -3,6 +3,7 @@ import type {i18n} from 'i18next';
 import {html} from 'lit';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 import {page} from 'vitest/browser';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
@@ -64,7 +65,7 @@ describe('#renderUserAction', () => {
       const element = await renderComponent({actionType: 'SEARCH'});
       const iconElement = element.querySelector('atomic-icon');
       expect(iconElement).toBeInTheDocument();
-      const iconAttr = iconElement?.getAttribute('icon');
+      const iconAttr = (iconElement as AtomicIcon | null | undefined)?.internalIcon;
       expect(iconAttr).toContain('svg');
       expect(iconAttr).toContain('viewBox="0 0 16 16"');
     });
@@ -73,7 +74,7 @@ describe('#renderUserAction', () => {
       const element = await renderComponent({actionType: 'CLICK'});
       const iconElement = element.querySelector('atomic-icon');
       expect(iconElement).toBeInTheDocument();
-      const iconAttr = iconElement?.getAttribute('icon');
+      const iconAttr = (iconElement as AtomicIcon | null | undefined)?.internalIcon;
       expect(iconAttr).toContain('svg');
       expect(iconAttr).toContain('viewBox="0 0 12 13"');
     });
@@ -82,7 +83,7 @@ describe('#renderUserAction', () => {
       const element = await renderComponent({actionType: 'VIEW'});
       const iconElement = element.querySelector('atomic-icon');
       expect(iconElement).toBeInTheDocument();
-      const iconAttr = iconElement?.getAttribute('icon');
+      const iconAttr = (iconElement as AtomicIcon | null | undefined)?.internalIcon;
       expect(iconAttr).toContain('svg');
       expect(iconAttr).toContain('Quickview');
     });
@@ -91,7 +92,7 @@ describe('#renderUserAction', () => {
       const element = await renderComponent({actionType: 'CUSTOM'});
       const iconElement = element.querySelector('atomic-icon');
       expect(iconElement).toBeInTheDocument();
-      const iconAttr = iconElement?.getAttribute('icon');
+      const iconAttr = (iconElement as AtomicIcon | null | undefined)?.internalIcon;
       expect(iconAttr).toContain('svg');
       expect(iconAttr).toContain('circle');
     });
@@ -100,7 +101,7 @@ describe('#renderUserAction', () => {
       const element = await renderComponent({actionType: 'TICKET_CREATION'});
       const iconElement = element.querySelector('atomic-icon');
       expect(iconElement).toBeInTheDocument();
-      const iconAttr = iconElement?.getAttribute('icon');
+      const iconAttr = (iconElement as AtomicIcon | null | undefined)?.internalIcon;
       expect(iconAttr).toContain('svg');
       expect(iconAttr).toContain('viewBox="0 0 10 14"');
     });
