@@ -1,5 +1,5 @@
 /**
- * The Coveo Headless SSR Commerce sub-package exposes the engine definer, controller definers, actions, and utility functions to build a server-side rendered commerce experience.
+ * The commerce entry point of the Coveo Headless SSR package exposes the engine definer, controller definers, actions, and utility functions to build a server-side rendered commerce experience.
  *
  * @example
  * ```typescript
@@ -11,7 +11,7 @@
  *   getSampleCommerceEngineConfiguration,
  *   type InferHydratedState,
  *   type InferStaticState,
- * } from '@coveo/headless/ssr-commerce';
+ * } from '@coveo/headless-ssr/commerce';
  *
  * // Shared by the server and the browser. The context, the cart and the navigator context
  * // are per-request data: they are passed to `fetchStaticState()`, not to the configuration.

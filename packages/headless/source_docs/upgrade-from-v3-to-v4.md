@@ -93,7 +93,7 @@ import {defineSearchEngine} from '@coveo/headless-ssr';
 export const {searchEngineDefinition, standaloneEngineDefinition} = defineSearchEngine(config);
 ```
 
-Install `@coveo/headless-ssr` at the version of `@coveo/headless`, change your import paths, then apply the changes below; the TypeScript compiler reports every member that no longer exists.
+Install `@coveo/headless-ssr` at the version of `@coveo/headless`, change your import paths, then apply the changes below; the TypeScript compiler reports every member that no longer exists. `@coveo/headless-ssr` ships ES modules only, with no CommonJS build.
 
 #### Engine definitions
 

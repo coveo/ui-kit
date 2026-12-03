@@ -1,5 +1,5 @@
 /**
- * The Coveo Headless SSR sub-package exposes the engine definer, controller definers, actions, and utility functions to build a server-side rendered search experience.
+ * The Coveo Headless SSR package exposes the engine definer, controller definers, actions, and utility functions to build a server-side rendered search experience.
  *
  * @example
  * ```typescript
@@ -10,7 +10,7 @@
  *   getSampleSearchEngineConfiguration,
  *   type InferHydratedState,
  *   type InferStaticState,
- * } from '@coveo/headless/ssr';
+ * } from '@coveo/headless-ssr';
  *
  * // Shared by the server and the browser. The navigator context is per-request data: it is passed
  * // to `fetchStaticState()`, not to the configuration.
