@@ -201,9 +201,7 @@ Remove a boolean attribute to turn its option off. If you build the attribute in
 
 ### Entry points
 
-#### `defineCustomElements` and esbuild <!-- KIT-6719 -->
-
-<!-- decided 2026-11-23, not yet built -->
+#### `defineCustomElements` and esbuild <!-- KIT-6719, KIT-6865 -->
 
 `@coveo/atomic` now also exports `defineCustomElements`, so that one entry point holds the whole API. `@coveo/atomic/loader` still exports it.
 
