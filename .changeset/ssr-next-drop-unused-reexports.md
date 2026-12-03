@@ -1,6 +1,6 @@
 ---
-'@coveo/headless': minor
+'@coveo/headless-ssr': minor
 '@coveo/headless-react': minor
 ---
 
-The experimental SSR sub-packages no longer export `NavigatorContextProvider`, and the experimental commerce SSR sub-packages no longer export `BrowserNavigatorContextProvider` or `CoreSearchBox`. Their engine definitions refuse a navigator context provider: build the navigator context with `buildNavigatorContext()` and pass it to `fetchStaticState()` instead. For the search box, use the `SearchBox` type that the same sub-package exports.
+Compared with the experimental SSR sub-packages of `@coveo/headless`, `@coveo/headless-ssr` doesn't export `NavigatorContextProvider` or `ExternalEngineOptions`, and its commerce entry doesn't export `BrowserNavigatorContextProvider` or `CoreSearchBox`. Its engine definitions refuse a navigator context provider: build the navigator context with `buildNavigatorContext()` and pass it to `fetchStaticState()` instead. For the search box, use the `SearchBox` type, and for the options of an engine definition, use `SearchEngineDefinitionOptions` or `CommerceEngineDefinitionOptions`.

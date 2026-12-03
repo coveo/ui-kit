@@ -49,7 +49,7 @@ export type {Relay} from '@coveo/headless';
 export type {Middleware, Unsubscribe} from '@reduxjs/toolkit';
 export type {AnalyticsClientSendEventHook} from '@coveo/headless';
 export type {ExecuteTriggerParams} from '@coveo/headless';
-export type {CoreEngine, ExternalEngineOptions} from '@coveo/headless';
+export type {CoreEngine} from '@coveo/headless';
 export type {
   AnalyticsConfiguration,
   AnalyticsRuntimeEnvironment,

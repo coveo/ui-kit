@@ -59,7 +59,7 @@ export type {Relay} from '@coveo/headless';
 export type {Middleware, Unsubscribe} from '@reduxjs/toolkit';
 export type {CommerceEngineConfiguration} from '@coveo/headless/commerce';
 export {getSampleCommerceEngineConfiguration} from '@coveo/headless/commerce';
-export type {CoreEngineNext, ExternalEngineOptions} from '@coveo/headless/commerce';
+export type {CoreEngineNext} from '@coveo/headless/commerce';
 // export type
 export type {
   AnalyticsConfiguration,
