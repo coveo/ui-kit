@@ -32,6 +32,15 @@ const buenoVersion = isNightly
 const buenoBase = commitSha ? `/bueno/commits/${commitSha}` : `/bueno/${buenoVersion}`;
 const buenoCdnPath = `${buenoBase}/bueno.esm.js`;
 
+/**
+ * Used by the browser builds. Every deep import into
+ * coveo.analytics must be listed here, see {@link resolveSubpath}.
+ */
+const coveoAnalyticsAliases = {
+  'coveo.analytics': resolveEsm('coveo.analytics'),
+  'coveo.analytics/dist/esm/history.mjs': resolveSubpath('coveo.analytics/dist/esm/history.mjs'),
+};
+
 function getUmdGlobalName(useCase) {
   const map = {
     search: 'CoveoHeadless',
@@ -217,6 +226,16 @@ function resolveEsm(moduleName) {
   return resolve(dirname(packageJsonPath), packageJson.module || packageJson.main);
 }
 
+/**
+ * Absolute path for a package subpath, so that the browser builds bundle the exact file that
+ * Headless expects, whatever the `exports` and fields of the package resolve to.
+ *
+ * @param {string} subpath
+ */
+function resolveSubpath(subpath) {
+  return require.resolve(subpath);
+}
+
 function resolveBrowser(moduleName) {
   const packageJsonPath = require.resolve(`${moduleName}/package.json`);
   const packageJson = require(packageJsonPath);
@@ -249,7 +268,7 @@ async function buildBrowserConfig(options, outDir) {
     external: ['crypto', ...(options.external || [])],
     plugins: [
       alias({
-        'coveo.analytics': resolveEsm('coveo.analytics'),
+        ...coveoAnalyticsAliases,
         pino: resolveBrowser('pino'),
       }),
       ...(options.plugins || []),
