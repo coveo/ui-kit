@@ -345,6 +345,28 @@ renderItems: () =>
 
 Create the `content` of each suggestion as an `Element`, for example with `document.createElement`.
 
+### Commerce interfaces
+
+#### Regional formatting in commerce interfaces <!-- KIT-6282 -->
+
+`atomic-commerce-interface` and `atomic-commerce-recommendation-interface` now localize with both the `language` and the `country` of the commerce context, for example `fr-CA` for `fr` and `CA`. In v3, they used the language alone unless you set `localize-with-country`, which v4 removes.
+
+**Atomic Version 3**
+
+```html
+<!-- With the `en` language and the `CA` country, a CAD price renders as CA$1,000.10 unless you opt in. -->
+<atomic-commerce-interface localize-with-country></atomic-commerce-interface>
+```
+
+**Atomic Version 4**
+
+```html
+<!-- With the same context, a CAD price renders as $1,000.10. -->
+<atomic-commerce-interface></atomic-commerce-interface>
+```
+
+Remove `localize-with-country`. Numbers, currencies and dates now follow the country of the context: with `de` and `CH`, a price renders as `CHF 1'000.10` rather than `1.000,10 CHF`. When Atomic has translations for the regional locale (`es-ES`, `pt-BR`, `zh-CN` or `zh-TW`), the interface uses them instead of those of the language, so register your custom strings under the regional code.
+
 ## Removals
 
 ### Interface components
@@ -356,6 +378,7 @@ Create the `content` of each suggestion as an `Element`, for example with `docum
 | `store` and `registerFieldsToInclude()` on `atomic-insight-interface`                                                              | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight` <!-- decided 2026-10-31, not yet built --> |
 | The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` | `updateLocale({language, country, currency})`, where each property is optional <!-- decided 2026-10-31, not yet built -->                                                                       |
 | The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
+| `localize-with-country` on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 -->            | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                     |
 | `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                            | None: nothing sets it, so it never holds an error                                                                                                                                               |
 | `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                          | None: nothing sets it, so it never holds an error                                                                                                                                               |
 
