@@ -239,8 +239,16 @@ describe('c-quantic-recommendation-list', () => {
       });
     });
 
-    it('should register the fields to include', async () => {
-      const expectedFormattedFieldsToInclude = ['field1', 'field2'];
+    it('should register the fields to include along with the fields needed to open Salesforce records', async () => {
+      const expectedFormattedFieldsToInclude = [
+        'field1',
+        'field2',
+        'sfid',
+        'sfkbid',
+        'sfkavid',
+        'sfparentid',
+        'documenttype',
+      ];
       createTestComponent();
       await flushPromises();
 
