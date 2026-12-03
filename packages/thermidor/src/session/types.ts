@@ -91,18 +91,16 @@ export interface DiscoveredSurface {
 // Keep the operation shapes untyped here: they belong to the renderer protocol, not Thermidor's
 // domain model.
 /**
- * A single A2-UI message in the v0.9 shape renderers consume, as listed in
- * {@link Session.a2uiMessages}.
+ * A single A2-UI 1.0 message, as listed in {@link Session.a2uiMessages}.
  *
  * @remarks
- * The endpoint streams A2-UI v1.0, and the available renderers, such as
- * `@copilotkit/a2ui-renderer`, consume v0.9, so the session converts each message. A consumer
- * hands the stream to a renderer as is, with no version-specific code. This conversion is interim:
- * a breaking release will remove it once a v1.0-capable renderer exists.
+ * The endpoint streams A2-UI 1.0, and the session hands each message to the renderer as it
+ * arrived, such as to `@a2ui/react`'s `MessageProcessor`. The stream follows the surface
+ * lifecycle across the session's runs, so a renderer can apply it in order.
  *
  * @group Surfaces
  */
-export type A2uiV09Message = Record<string, unknown>;
+export type A2uiMessage = Record<string, unknown>;
 
 /**
  * The lifecycle status of a {@link ToolCall}.

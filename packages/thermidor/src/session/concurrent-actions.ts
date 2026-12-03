@@ -19,8 +19,8 @@ import {devWarn} from '@/src/internal/utils/dev-warn.js';
 import {
   EMPTY_RENDERER_STREAM,
   appendToRendererStream,
-  convertA2uiMessages,
-} from './a2ui-v09-projection.js';
+  toRendererMessages,
+} from './renderer-stream.js';
 import {actionCacheKey, createActionCache, type ActionOrigin} from './action-cache.js';
 import type {CachePolicy} from './announced-actions.js';
 import type {ContractsSchema} from './contracts.js';
@@ -273,7 +273,7 @@ export function createConcurrentActions({
       ),
       rendererStream: appendToRendererStream(
         latest.rendererStream ?? EMPTY_RENDERER_STREAM,
-        convertA2uiMessages(accepted.messages)
+        toRendererMessages(accepted.messages)
       ),
     });
   }
