@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
-import {closest, parentNodeToString, rectEquals} from './dom-utils';
+import {closest, hasStencilHydratedFlag, parentNodeToString, rectEquals} from './dom-utils';
 
 describe('dom-utils', () => {
   let container: HTMLElement;
@@ -270,6 +270,30 @@ describe('dom-utils', () => {
       expect(closest(element, 'body')).toBe(document.body);
 
       document.body.removeChild(element);
+    });
+  });
+
+  describe('#hasStencilHydratedFlag', () => {
+    it.each([
+      ['the hydrated class', (element: Element) => element.classList.add('hydrated')],
+      ['the hydrated attribute', (element: Element) => element.setAttribute('hydrated', '')],
+      [
+        'a renamed hydrated attribute',
+        (element: Element) => element.setAttribute('calcite-hydrated', ''),
+      ],
+    ])('should return true for an element with %s', (_, setFlag) => {
+      const element = document.createElement('stencil-element');
+      setFlag(element);
+
+      expect(hasStencilHydratedFlag(element)).toBe(true);
+    });
+
+    it('should return false for an element without a hydrated flag', () => {
+      const element = document.createElement('stencil-element');
+      element.classList.add('dehydrated-look');
+      element.setAttribute('data-state', 'loading');
+
+      expect(hasStencilHydratedFlag(element)).toBe(false);
     });
   });
 });

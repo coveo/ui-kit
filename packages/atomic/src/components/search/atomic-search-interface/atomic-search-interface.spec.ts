@@ -1318,6 +1318,40 @@ describe('atomic-search-interface', () => {
       ).toHaveLength(1);
     });
 
+    it.each([
+      ['createStyleElement', HTMLStyleElement],
+      ['createScriptElement', HTMLScriptElement],
+    ] as const)(
+      'should return a new element from the #%s binding',
+      async (method, elementClass) => {
+        const element = await setupElement();
+        await initializeWithFreshEngine(element);
+
+        expect(element.bindings[method]()).toBeInstanceOf(elementClass);
+      }
+    );
+
+    it.each(['createStyleElement', 'createScriptElement'] as const)(
+      'should log a deprecation warning once when the #%s binding is called',
+      async (method) => {
+        const element = await setupElement();
+        const engine = await initializeWithFreshEngine(element);
+
+        element.bindings[method]();
+        element.bindings[method]();
+
+        expect(
+          vi
+            .mocked(engine.logger.warn)
+            .mock.calls.filter(([message]) => String(message).includes(`\`${method}\``))
+        ).toEqual([
+          [
+            `[Deprecated] The \`${method}\` method of the search bindings is deprecated and will be removed in Atomic v4. Use \`document.createElement\` and set the \`nonce\` yourself instead.`,
+          ],
+        ]);
+      }
+    );
+
     it('should not log a deprecation warning when an "atomic/scrollToTop" event is dispatched', async () => {
       const element = await setupElement();
       const engine = await initializeWithFreshEngine(element);

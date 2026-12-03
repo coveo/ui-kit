@@ -194,6 +194,46 @@ describe('ChildrenUpdateCompleteMixin', () => {
     expect(child2UpdateCompleteSpy).toHaveBeenCalled();
   });
 
+  it('should log a deprecation warning once per tag when it waits for Stencil elements', async () => {
+    const warn = vi.fn();
+    vi.stubGlobal('console', {...console, warn});
+    for (let i = 0; i < 2; i++) {
+      const stencilElement = document.createElement('stencil-component') as StencilTestElement;
+      stencilElement.componentOnReady = vi.fn(() => Promise.resolve());
+      element.appendChild(stencilElement);
+    }
+
+    await element.getPublicUpdateComplete();
+    await element.getPublicUpdateComplete();
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      "[Deprecated] Waiting for the `componentOnReady()` of `stencil-component` in `initialize()` and `updateComplete` is deprecated and will be removed in Atomic v4. If the element must be ready before the interface's first request, await its `componentOnReady()` before you send that request instead."
+    );
+  });
+
+  it('should not log a deprecation warning when the Stencil element has already loaded', async () => {
+    const warn = vi.fn();
+    vi.stubGlobal('console', {...console, warn});
+    const stencilElement = document.createElement('stencil-component') as StencilTestElement;
+    stencilElement.componentOnReady = vi.fn(() => Promise.resolve());
+    stencilElement.classList.add('hydrated');
+    element.appendChild(stencilElement);
+
+    await element.getPublicUpdateComplete();
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('should not log a deprecation warning when it waits for Lit elements', async () => {
+    const warn = vi.fn();
+    vi.stubGlobal('console', {...console, warn});
+    await setupChildLitElement(element);
+
+    await element.getPublicUpdateComplete();
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('should not wait for updateComplete when child has an error', async () => {
     const childWithError = document.createElement('child-lit-element') as ChildLitElement & {
       error: Error;
