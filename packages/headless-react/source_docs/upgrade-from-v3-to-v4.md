@@ -128,7 +128,7 @@ export const {
 
 Each controller of the definition still yields a `use<Name>` hook, and `useParameterManager` comes from the `parameterManager` controller that every search definition includes.
 
-In your dependencies, replace `@coveo/headless-react` with `@coveo/headless-ssr`, at the version of `@coveo/headless`.
+In your dependencies, replace `@coveo/headless-react` with `@coveo/headless-ssr`, at the version of `@coveo/headless`. `@coveo/headless-ssr` ships ES modules only, with no CommonJS build.
 
 #### Providers
 
