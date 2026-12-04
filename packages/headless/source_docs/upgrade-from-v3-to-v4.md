@@ -537,10 +537,11 @@ In June 2027, the Commerce API also stops returning the `isAutoSelected` and `is
 
 ### Generated answer
 
-| Removed                                                                                                        | Replacement                                                                                          |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `show()`, `hide()` and the `isVisible` state property of the `GeneratedAnswer` controller (search and insight) | None: the answer is always shown. To save space, use `collapse()` and `expand()` <!-- SFINT-7087 --> |
-| The `isVisible` option of `initialState` in `buildGeneratedAnswer` (search and insight)                        | None: remove the option <!-- SFINT-7087 -->                                                          |
+| Removed                                                                                                                                                                                                                                            | Replacement                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `show()`, `hide()` and the `isVisible` state property of the `GeneratedAnswer` controller (search and insight)                                                                                                                                     | None: the answer is always shown. To save space, use `collapse()` and `expand()` <!-- SFINT-7087 --> |
+| The `isVisible` option of `initialState` in `buildGeneratedAnswer` (search and insight)                                                                                                                                                            | None: remove the option <!-- SFINT-7087 -->                                                          |
+| The `generatedAnswerShowAnswers` and `generatedAnswerHideAnswers` Coveo Usage Analytics events, the `Rga.AnswerAction` events with the `show` and `hide` actions, and the `showGeneratedAnswer` custom data on Coveo Usage Analytics search events | None: these are no longer sent. Update any report or dimension built on them <!-- SFINT-7087 -->     |
 
 ### Server-side rendering
 
