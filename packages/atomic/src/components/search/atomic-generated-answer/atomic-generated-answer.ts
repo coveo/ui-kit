@@ -21,6 +21,7 @@ import {GeneratedAnswerController} from '@/src/components/common/generated-answe
 import '@/src/components/common/atomic-generated-answer-thread/atomic-generated-answer-thread.js';
 import '@/src/components/common/atomic-ask-follow-up-input/atomic-ask-follow-up-input.js';
 import {renderAnswerContent} from '@/src/components/common/generated-answer/render-answer-content';
+import {renderAnswerPlaceholder} from '@/src/components/common/generated-answer/render-answer-placeholder';
 import {renderCardHeader} from '@/src/components/common/generated-answer/render-card-header';
 import {renderCitations} from '@/src/components/common/generated-answer/render-citations';
 import {renderCustomNoAnswerMessage} from '@/src/components/common/generated-answer/render-custom-no-answer-message';
@@ -445,7 +446,9 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
           </div>
         `;
       }
-      return nothing;
+      if (!this.isAwaitingAnswer) {
+        return nothing;
+      }
     }
 
     return html`
@@ -455,6 +458,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
           part="container"
           aria-label=${this.bindings.i18n.t('generated-answer-title')}
           aria-describedby=${this.isAnswerVisible ? DISCLAIMER_ID : nothing}
+          aria-busy=${this.isAwaitingAnswer && this.isAnswerVisible ? 'true' : nothing}
         >
           <div part="generated-content">
             ${this.renderCardHeaderWrapper()}
@@ -466,20 +470,24 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
                     class=${classMap({
                       'px-6': true,
                       'pt-6': true,
-                      'generated-answer-content-background': this.areFollowUpsEnabled,
-                      'agent-scrollable': this.areFollowUpsEnabled,
+                      'generated-answer-content-background': this.usesAgentLayout,
+                      'agent-scrollable': this.usesAgentLayout,
                     })}
                     tabindex=${this.areFollowUpsEnabled ? '0' : nothing}
                     aria-describedby=${this.areFollowUpsEnabled ? DISCLAIMER_ID : nothing}
                   >
-                    <article>${this.renderAnswerContent()}</article>
+                    ${
+                      this.isAwaitingAnswer && !this.areFollowUpsEnabled
+                        ? renderAnswerPlaceholder()
+                        : html`<article>${this.renderAnswerContent()}</article>`
+                    }
                   </div>
                   <div
                     class=${classMap({
                       'px-6': true,
                       'pt-2': true,
-                      'border-t': this.areFollowUpsEnabled,
-                      'border-gray-200': this.areFollowUpsEnabled,
+                      'border-t': this.usesAgentLayout,
+                      'border-gray-200': this.usesAgentLayout,
                     })}
                   >
                     ${this.renderAskFollowUpInputWrapper()}
@@ -530,6 +538,10 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
 
   private get hasNoAnswerGenerated() {
     return this.controller.hasNoAnswerGenerated;
+  }
+
+  private get isAwaitingAnswer() {
+    return this.controller.isAwaitingAnswer;
   }
 
   private get isAnswerVisible() {
@@ -768,6 +780,14 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     return this.generatedAnswerWithFollowUps?.state.followUpAnswers?.isEnabled === true;
   }
 
+  /**
+   * Headless only reports whether follow-ups are enabled once the answer stream starts, so an
+   * answer awaited from an agent takes the conversational layout to keep its size when it arrives.
+   */
+  private get usesAgentLayout() {
+    return this.areFollowUpsEnabled || (this.hasAgentId && this.isAwaitingAnswer);
+  }
+
   private get isCollapsibleEnabled() {
     return (
       this.collapsible &&
@@ -824,7 +844,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   }
 
   private renderAskFollowUpInputWrapper() {
-    if (!this.areFollowUpsEnabled) {
+    if (!this.usesAgentLayout) {
       return nothing;
     }
     return html` <div class="my-2">

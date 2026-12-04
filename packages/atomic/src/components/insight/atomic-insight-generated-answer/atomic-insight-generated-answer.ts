@@ -13,6 +13,7 @@ import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {GeneratedAnswerController} from '@/src/components/common/generated-answer/generated-answer-controller';
 import {renderAnswerContent} from '@/src/components/common/generated-answer/render-answer-content';
+import {renderAnswerPlaceholder} from '@/src/components/common/generated-answer/render-answer-placeholder';
 import {renderCardHeader} from '@/src/components/common/generated-answer/render-card-header';
 import {renderCitations} from '@/src/components/common/generated-answer/render-citations';
 import {renderCustomNoAnswerMessage} from '@/src/components/common/generated-answer/render-custom-no-answer-message';
@@ -279,7 +280,9 @@ export class AtomicInsightGeneratedAnswer
           </div>
         `;
       }
-      return nothing;
+      if (!this.isAwaitingAnswer) {
+        return nothing;
+      }
     }
 
     return html`
@@ -289,6 +292,7 @@ export class AtomicInsightGeneratedAnswer
           part="container"
           aria-label=${this.bindings.i18n.t('generated-answer-title')}
           aria-describedby=${this.isAnswerVisible ? DISCLAIMER_ID : nothing}
+          aria-busy=${this.isAwaitingAnswer && this.isAnswerVisible ? 'true' : nothing}
         >
           <div part="generated-content">
             ${this.renderCardHeaderWrapper()}
@@ -296,7 +300,11 @@ export class AtomicInsightGeneratedAnswer
               this.isAnswerVisible,
               () =>
                 html` <div part="generated-content-container" class="px-6 pb-6">
-                  <article>${this.renderContent()}</article>
+                  ${
+                    this.isAwaitingAnswer
+                      ? renderAnswerPlaceholder()
+                      : html`<article>${this.renderContent()}</article>`
+                  }
                   ${renderDisclaimer({
                     props: {
                       i18n: this.bindings.i18n,
@@ -332,6 +340,10 @@ export class AtomicInsightGeneratedAnswer
 
   private get hasNoAnswerGenerated() {
     return this.controller.hasNoAnswerGenerated;
+  }
+
+  private get isAwaitingAnswer() {
+    return this.controller.isAwaitingAnswer;
   }
 
   private get isAnswerVisible() {

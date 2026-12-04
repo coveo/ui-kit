@@ -160,6 +160,17 @@ export class GeneratedAnswerController implements ReactiveController {
   }
 
   /**
+   * Checks if an answer is being generated but none of its content has arrived yet.
+   */
+  public get isAwaitingAnswer(): boolean {
+    const state = this.options.getGeneratedAnswerState();
+    const isGenerating = !!(state?.isLoading || state?.isStreaming);
+    const hasError = !!state?.error?.message;
+
+    return isGenerating && this.hasNoAnswerGenerated && !state?.cannotAnswer && !hasError;
+  }
+
+  /**
    * Checks if the answer is currently visible.
    */
   public get isAnswerVisible(): boolean {

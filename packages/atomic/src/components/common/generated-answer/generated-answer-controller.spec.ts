@@ -1,4 +1,4 @@
-import type {GeneratedAnswer} from '@coveo/headless';
+import type {GeneratedAnswer, GeneratedAnswerState} from '@coveo/headless';
 import type {ReactiveControllerHost} from 'lit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {AnyBindings} from '@/src/components/common/interface/bindings';
@@ -364,6 +364,68 @@ describe('GeneratedAnswerController', () => {
       });
 
       expect(controller.hasRetryableError).toBe(false);
+    });
+  });
+
+  describe('#isAwaitingAnswer', () => {
+    const createPendingController = (state: Partial<GeneratedAnswerState>) =>
+      createController({
+        getGeneratedAnswerState: () => ({
+          answer: undefined,
+          citations: [],
+          isLoading: false,
+          isStreaming: false,
+          ...state,
+        }),
+      });
+
+    it('should return true while loading with no answer', () => {
+      expect(createPendingController({isLoading: true}).isAwaitingAnswer).toBe(true);
+    });
+
+    it('should return true while streaming with no answer', () => {
+      expect(createPendingController({isStreaming: true}).isAwaitingAnswer).toBe(true);
+    });
+
+    it('should return true while streaming a blank answer', () => {
+      expect(createPendingController({isStreaming: true, answer: '  '}).isAwaitingAnswer).toBe(
+        true
+      );
+    });
+
+    it('should return false when no generation is ongoing', () => {
+      expect(createPendingController({}).isAwaitingAnswer).toBe(false);
+    });
+
+    it('should return false once the answer has text', () => {
+      expect(createPendingController({isStreaming: true, answer: 'Text'}).isAwaitingAnswer).toBe(
+        false
+      );
+    });
+
+    it('should return false once citations have arrived', () => {
+      expect(
+        createPendingController({
+          isStreaming: true,
+          citations: [{id: '1', title: 'A', uri: 'https://a', permanentid: '1'}],
+        }).isAwaitingAnswer
+      ).toBe(false);
+    });
+
+    it('should return false when the answer cannot be generated', () => {
+      expect(
+        createPendingController({isStreaming: true, cannotAnswer: true}).isAwaitingAnswer
+      ).toBe(false);
+    });
+
+    it('should return true when the error carries no message', () => {
+      expect(createPendingController({isLoading: true, error: {}}).isAwaitingAnswer).toBe(true);
+    });
+
+    it('should return false when generation failed', () => {
+      expect(
+        createPendingController({isLoading: true, error: {message: 'error'}}).isAwaitingAnswer
+      ).toBe(false);
     });
   });
 

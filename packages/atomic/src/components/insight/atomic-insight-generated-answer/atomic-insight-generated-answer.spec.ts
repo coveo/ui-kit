@@ -175,6 +175,70 @@ describe('atomic-insight-generated-answer', () => {
     expect(container).not.toBeInTheDocument();
   });
 
+  describe('while the answer is being generated', () => {
+    const pendingState = {
+      answer: undefined,
+      citations: [],
+      isVisible: true,
+      isLoading: true,
+      isStreaming: false,
+    } satisfies Partial<GeneratedAnswerState>;
+
+    const getPlaceholder = (element: AtomicInsightGeneratedAnswer) =>
+      element.shadowRoot!.querySelector('.answer-placeholder');
+
+    it('should render the container with a placeholder while loading', async () => {
+      const {element, container} = await renderGeneratedAnswer({
+        generatedAnswerState: pendingState,
+      });
+
+      expect(container).toBeInTheDocument();
+      expect(container).toHaveAttribute('aria-busy', 'true');
+      expect(getPlaceholder(element)).toBeInTheDocument();
+      expect(element.shadowRoot!.querySelector('article')).toBeNull();
+    });
+
+    it('should render only the card header with the toggle when the answer is hidden', async () => {
+      const {element, container, toggle} = await renderGeneratedAnswer({
+        props: {withToggle: true},
+        generatedAnswerState: {...pendingState, isVisible: false},
+      });
+
+      expect(container).toBeInTheDocument();
+      expect(toggle).toBeInTheDocument();
+      expect(container).not.toHaveAttribute('aria-busy');
+      expect(getPlaceholder(element)).toBeNull();
+      expect(element.shadowRoot!.querySelector('[part="generated-content-container"]')).toBeNull();
+    });
+
+    it('should replace the placeholder with the answer in the same container when the first text arrives', async () => {
+      const result = await renderGeneratedAnswer({generatedAnswerState: pendingState});
+      const pendingContainer = result.container;
+      const host = result.element as unknown as {generatedAnswerState: GeneratedAnswerState};
+
+      host.generatedAnswerState = {
+        ...host.generatedAnswerState,
+        isLoading: false,
+        isStreaming: true,
+        answer: 'First words',
+      };
+      await result.element.updateComplete;
+
+      expect(result.container).toBe(pendingContainer);
+      expect(result.container).not.toHaveAttribute('aria-busy');
+      expect(getPlaceholder(result.element)).toBeNull();
+      expect(result.generatedContainer).toBeInTheDocument();
+    });
+
+    it('should not render the container when the answer cannot be generated', async () => {
+      const {container} = await renderGeneratedAnswer({
+        generatedAnswerState: {...pendingState, isLoading: false, cannotAnswer: true},
+      });
+
+      expect(container).not.toBeInTheDocument();
+    });
+  });
+
   describe('when withToggle is true', () => {
     it('should render the toggle button', async () => {
       const {toggle} = await renderGeneratedAnswer({
