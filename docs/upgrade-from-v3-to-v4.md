@@ -49,7 +49,7 @@ const {createRelay} = require('@coveo/relay'); // lib/npm/relay.cjs
 import {createRelay} from '@coveo/relay'; // lib/npm/relay.js
 ```
 
-Use `import`, or `require()` on Node.js 24, which loads the ES module file. Bundlers need no change. If your tests run Relay in Jest, set Jest up for [ECMAScript modules](https://jestjs.io/docs/ecmascript-modules) or transform `@coveo/relay` and `uuid`.
+Use `import`, or `require()` on Node.js 24, which loads the ES module file. Bundlers need no change.
 
 ## Removals
 
