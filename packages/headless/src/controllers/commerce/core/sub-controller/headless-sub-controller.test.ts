@@ -277,6 +277,7 @@ describe('sub-controllers', () => {
       expect(buildCoreUrlManager).toHaveBeenCalledWith(engine, {
         ...props,
         requestIdSelector: mockRequestIdSelector,
+        isLoadingSelector: mockIsLoadingSelector,
         parameterManagerBuilder: expect.any(Function),
         serializer: mockSerializer,
       });

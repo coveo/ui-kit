@@ -10,6 +10,7 @@ describe('core url manager', () => {
   let engine: MockedCommerceEngine;
   let manager: UrlManager;
   const mockRequestIdSelector = vi.fn();
+  const mockIsLoadingSelector = vi.fn();
   const mockExecuteSearchAction = vi.fn();
   const mockParameterManagerBuilder = vi.fn();
   const mockSerializer = {
@@ -27,6 +28,7 @@ describe('core url manager', () => {
         fragment,
       },
       requestIdSelector: mockRequestIdSelector,
+      isLoadingSelector: mockIsLoadingSelector,
       parameterManagerBuilder: mockParameterManagerBuilder,
       serializer: mockSerializer,
     });
@@ -132,6 +134,22 @@ describe('core url manager', () => {
 
         expect(listener).not.toHaveBeenCalled();
       });
+
+      it('when a request completes and the fragment was already notified', () => {
+        mockSerializer.deserialize.mockImplementation((fragment) => fragment);
+        mockSerializer.serialize.mockReturnValue('page=2');
+        mockIsLoadingSelector.mockReturnValue(true);
+        mockRequestIdSelector.mockReturnValue('new-request-id');
+        const listener = vi.fn();
+        manager.subscribe(listener);
+        callListener();
+        listener.mockClear();
+
+        mockIsLoadingSelector.mockReturnValue(false);
+        callListener();
+
+        expect(listener).not.toHaveBeenCalled();
+      });
     });
 
     describe('should call listener', () => {
@@ -144,6 +162,19 @@ describe('core url manager', () => {
         initUrlManager('q=old-fragment');
         manager.subscribe(listener);
 
+        callListener();
+
+        expect(listener).toHaveBeenCalledTimes(1);
+      });
+
+      it('when a fragment value is modified and a request completes', () => {
+        mockSerializer.deserialize.mockImplementation((fragment) => fragment);
+        mockIsLoadingSelector.mockReturnValue(true);
+        const listener = vi.fn();
+        manager.subscribe(listener);
+
+        mockIsLoadingSelector.mockReturnValue(false);
+        mockSerializer.serialize.mockReturnValue('page=2');
         callListener();
 
         expect(listener).toHaveBeenCalledTimes(1);
