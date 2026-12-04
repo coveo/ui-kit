@@ -73,9 +73,10 @@ export default class QuanticRefineToggle extends LightningElement {
    */
   @api fullScreen = false;
   /**
-   * The tooltip displayed when hovering the toggle button. When neither `tooltip` nor the deprecated `title` is set, the tooltip is `'Sort & Filters'`.
+   * The tooltip displayed when hovering the toggle button.
    * @api
    * @type {string}
+   * @defaultValue `'Sort & Filters'`
    */
   @api tooltip;
   /**
