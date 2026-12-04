@@ -22,9 +22,12 @@ export type {BaseUrlManagerProps, UrlManager, UrlManagerInitialState, UrlManager
 export interface UrlManagerProps extends BaseUrlManagerProps {
   /**
    * Whether the controller's state should exclude the default parameters returned by the Commerce API, and only include
-   * the parameters that were set explicitly set through dispatched actions.
+   * the parameters that were explicitly set through dispatched actions.
    *
    * Defaults to `false`.
+   *
+   * @deprecated Use `excludeDefaultParameters: true` instead, and read the effective sort and page size from the `Sort`
+   * and `Pagination` sub-controllers. The next major version always excludes default parameters and removes this prop.
    */
   excludeDefaultParameters?: boolean;
 }
@@ -70,7 +73,7 @@ export function buildCoreUrlManager<T extends Parameters>(
     initialState: {
       parameters: props.serializer.deserialize(previousFragment),
     },
-    excludeDefaultParameters: props.excludeDefaultParameters ?? false,
+    excludeDefaultParameters: props.excludeDefaultParameters,
   });
 
   return {
