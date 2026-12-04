@@ -48,7 +48,16 @@ describe('ReactNativeRuntime without crypto.getRandomValues', () => {
     });
     const client = new CoveoAnalyticsClient({runtimeEnvironment});
 
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {});
+
     await expect(client.getCurrentVisitorId()).rejects.toThrow(missingGetRandomValuesMessage);
+    expect(consoleLog).not.toHaveBeenCalledWith(
+      expect.stringContaining(
+        'Could not get visitor ID from the current runtime environment storage'
+      ),
+      expect.anything()
+    );
+    consoleLog.mockRestore();
     expect(missingGetRandomValuesMessage).toContain('react-native-get-random-values');
     expect(missingGetRandomValuesMessage).toContain('expo-crypto');
   });
