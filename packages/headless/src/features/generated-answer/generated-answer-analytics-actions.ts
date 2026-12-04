@@ -295,50 +295,6 @@ export const logGeneratedAnswerResponseLinked = (answerId?: string): CustomActio
     },
   });
 
-export const logGeneratedAnswerShowAnswers = (): CustomAction =>
-  makeAnalyticsAction({
-    prefix: 'analytics/generatedAnswer/show',
-    __legacy__getBuilder: (client, state) => {
-      const generativeQuestionAnsweringId = generativeQuestionAnsweringIdSelector(state);
-      if (!generativeQuestionAnsweringId) {
-        return null;
-      }
-      return client.makeGeneratedAnswerShowAnswers({
-        generativeQuestionAnsweringId,
-      });
-    },
-    analyticsType: 'Rga.AnswerAction',
-    analyticsPayloadBuilder: (state): Rga.AnswerAction | undefined => {
-      const generativeQuestionAnsweringId = generativeQuestionAnsweringIdSelector(state);
-      return {
-        answerId: generativeQuestionAnsweringId ?? '',
-        action: 'show',
-      };
-    },
-  });
-
-export const logGeneratedAnswerHideAnswers = (): CustomAction =>
-  makeAnalyticsAction({
-    prefix: 'analytics/generatedAnswer/hide',
-    __legacy__getBuilder: (client, state) => {
-      const generativeQuestionAnsweringId = generativeQuestionAnsweringIdSelector(state);
-      if (!generativeQuestionAnsweringId) {
-        return null;
-      }
-      return client.makeGeneratedAnswerHideAnswers({
-        generativeQuestionAnsweringId,
-      });
-    },
-    analyticsType: 'Rga.AnswerAction',
-    analyticsPayloadBuilder: (state): Rga.AnswerAction | undefined => {
-      const generativeQuestionAnsweringId = generativeQuestionAnsweringIdSelector(state);
-      return {
-        answerId: generativeQuestionAnsweringId ?? '',
-        action: 'hide',
-      };
-    },
-  });
-
 export const logGeneratedAnswerExpand = (): CustomAction =>
   makeAnalyticsAction({
     prefix: 'analytics/generatedAnswer/expand',
@@ -446,8 +402,6 @@ export const retryGeneratedAnswer = (): SearchAction => ({
 
 export const generatedAnswerAnalyticsClient = {
   logCopyGeneratedAnswer,
-  logGeneratedAnswerHideAnswers,
-  logGeneratedAnswerShowAnswers,
   logGeneratedAnswerStreamEnd,
   logGeneratedAnswerFeedback,
   logDislikeGeneratedAnswer,

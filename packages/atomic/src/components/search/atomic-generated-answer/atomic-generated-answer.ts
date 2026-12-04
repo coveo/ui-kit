@@ -16,7 +16,6 @@ import {
 import {html, LitElement, nothing, type PropertyValueMap} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {classMap} from 'lit/directives/class-map.js';
-import {when} from 'lit/directives/when.js';
 import {GeneratedAnswerController} from '@/src/components/common/generated-answer/generated-answer-controller';
 import '@/src/components/common/atomic-generated-answer-thread/atomic-generated-answer-thread.js';
 import '@/src/components/common/atomic-ask-follow-up-input/atomic-ask-follow-up-input.js';
@@ -97,7 +96,6 @@ const FOLLOW_UP_INPUT_EXPORT_PARTS = [
  * @part header-label - The header label of the generated answer card.
  * @part feedback-button - The "like" and "dislike" buttons.
  * @part feedback-and-copy-buttons - The container for the feedback and copy buttons.
- * @part toggle - The switch to toggle the visibility of the generated answer.
  * @part copy-button - The "Copy answer" button.
  * @part generated-content-container - The container for the generated answer content.
  * @part generated-content - The main content of the generated answer.
@@ -158,15 +156,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   private resizeObserver?: ResizeObserver;
   private fullAnswerHeight?: number;
   private controller!: GeneratedAnswerController;
-
-  /**
-   * Whether to render a toggle button that lets the user hide or show the answer.
-   */
-  @property({
-    type: Boolean,
-    attribute: 'with-toggle',
-  })
-  withToggle = false;
 
   /**
    * Whether to allow the answer to be collapsed when the text is taller than the specified `--atomic-crga-collapsed-height` value (16rem by default).
@@ -301,7 +290,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     }
 
     this.controller = new GeneratedAnswerController(this, {
-      withToggle: this.withToggle,
       getGeneratedAnswer: () => this.generatedAnswer,
       getGeneratedAnswerState: () => this.generatedAnswerState,
       getSearchStatusState: () => this.searchStatusState,
@@ -313,7 +301,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
 
     this.generatedAnswer = buildGeneratedAnswer(this.bindings.engine, {
       initialState: {
-        isVisible: this.controller.data.isVisible,
         isEnabled: shouldDisplayOnCurrentTab(
           this.tabsIncluded,
           this.tabsExcluded,
@@ -417,10 +404,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
             >
               <div part="generated-content">
                 ${this.renderCardHeaderWrapper()}
-                ${when(
-                  this.isAnswerVisible,
-                  () => html`<article>${renderCustomNoAnswerMessage()}</article>`
-                )}
+                <article>${renderCustomNoAnswerMessage()}</article>
               </div>
             </aside>
           </div>
@@ -435,43 +419,39 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
           class=${contentClasses}
           part="container"
           aria-label=${this.bindings.i18n.t('generated-answer-title')}
-          aria-describedby=${this.isAnswerVisible ? DISCLAIMER_ID : nothing}
+          aria-describedby=${DISCLAIMER_ID}
         >
           <div part="generated-content">
             ${this.renderCardHeaderWrapper()}
-            ${when(
-              this.isAnswerVisible,
-              () =>
-                html` <div part="generated-content-container" class="pb-6">
-                  <div
-                    class=${classMap({
-                      'px-6': true,
-                      'pt-6': true,
-                      'generated-answer-content-background': this.areFollowUpsEnabled,
-                      'agent-scrollable': this.areFollowUpsEnabled,
-                    })}
-                    tabindex=${this.areFollowUpsEnabled ? '0' : nothing}
-                    aria-describedby=${this.areFollowUpsEnabled ? DISCLAIMER_ID : nothing}
-                  >
-                    <article>${this.renderAnswerContent()}</article>
-                  </div>
-                  <div
-                    class=${classMap({
-                      'px-6': true,
-                      'pt-2': true,
-                      'border-t': this.areFollowUpsEnabled,
-                      'border-gray-200': this.areFollowUpsEnabled,
-                    })}
-                  >
-                    ${this.renderAskFollowUpInputWrapper()}
-                    ${renderDisclaimer({
-                      props: {
-                        i18n: this.bindings.i18n,
-                      },
-                    })}
-                  </div>
-                </div>`
-            )}
+            <div part="generated-content-container" class="pb-6">
+              <div
+                class=${classMap({
+                  'px-6': true,
+                  'pt-6': true,
+                  'generated-answer-content-background': this.areFollowUpsEnabled,
+                  'agent-scrollable': this.areFollowUpsEnabled,
+                })}
+                tabindex=${this.areFollowUpsEnabled ? '0' : nothing}
+                aria-describedby=${this.areFollowUpsEnabled ? DISCLAIMER_ID : nothing}
+              >
+                <article>${this.renderAnswerContent()}</article>
+              </div>
+              <div
+                class=${classMap({
+                  'px-6': true,
+                  'pt-2': true,
+                  'border-t': this.areFollowUpsEnabled,
+                  'border-gray-200': this.areFollowUpsEnabled,
+                })}
+              >
+                ${this.renderAskFollowUpInputWrapper()}
+                ${renderDisclaimer({
+                  props: {
+                    i18n: this.bindings.i18n,
+                  },
+                })}
+              </div>
+            </div>
           </div>
         </aside>
       </div>
@@ -480,14 +460,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
 
   // Used by bindStateToController decorator via onUpdateCallbackMethod option
   public onGeneratedAnswerStateUpdate = () => {
-    if (this.generatedAnswerState.isVisible !== this.controller.data.isVisible) {
-      this.controller.data = {
-        ...this.controller.data,
-        isVisible: this.generatedAnswerState.isVisible,
-      };
-      this.controller.writeStoredData(this.controller.data);
-    }
-
     if (!this.shouldAnnounceAnswerStatus) {
       return;
     }
@@ -511,14 +483,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
 
   private get hasNoAnswerGenerated() {
     return this.controller.hasNoAnswerGenerated;
-  }
-
-  private get isAnswerVisible() {
-    return this.controller.isAnswerVisible;
-  }
-
-  private get toggleTooltip() {
-    return this.controller.getToggleTooltip();
   }
 
   private get copyToClipboardTooltip() {
@@ -756,14 +720,8 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     return renderCardHeader({
       props: {
         i18n: this.bindings.i18n,
-        isAnswerVisible: this.isAnswerVisible,
-        toggleTooltip: this.toggleTooltip,
-        withToggle: this.withToggle,
         withDebug: this.isConversationDebugEnabled,
         conversationId: this.followUpConversationId,
-        onToggle: (checked: boolean) => {
-          checked ? this.generatedAnswer?.show() : this.generatedAnswer?.hide();
-        },
       },
     });
   }

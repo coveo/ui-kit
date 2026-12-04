@@ -217,14 +217,6 @@ export enum SearchPageEvents {
    */
   generatedAnswerFeedbackSubmit = 'generatedAnswerFeedbackSubmit',
   /**
-   * Identifies the custom event that gets logged when a user deactivates the RGA feature.
-   */
-  generatedAnswerHideAnswers = 'generatedAnswerHideAnswers',
-  /**
-   * Identifies the custom event that gets logged when a user activates the RGA feature.
-   */
-  generatedAnswerShowAnswers = 'generatedAnswerShowAnswers',
-  /**
    * Identifies the custom event that gets logged when a user expands a generated answer.
    */
   generatedAnswerExpand = 'generatedAnswerExpand',

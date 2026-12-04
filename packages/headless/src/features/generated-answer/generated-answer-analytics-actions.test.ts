@@ -15,10 +15,8 @@ import {
   logGeneratedAnswerCollapse,
   logGeneratedAnswerExpand,
   logGeneratedAnswerFeedback,
-  logGeneratedAnswerHideAnswers,
   logGeneratedAnswerOpenInlineLink,
   logGeneratedAnswerResponseLinked,
-  logGeneratedAnswerShowAnswers,
   logGeneratedAnswerStreamEnd,
   logHoverCitation,
   logLikeGeneratedAnswer,
@@ -54,12 +52,6 @@ const mockMakeDislikeGeneratedAnswer = vi.fn(() => ({
   log: mockLogFunction,
 }));
 const mockMakeGeneratedAnswerStreamEnd = vi.fn(() => ({
-  log: mockLogFunction,
-}));
-const mockMakeGeneratedAnswerShowAnswers = vi.fn(() => ({
-  log: mockLogFunction,
-}));
-const mockMakeGeneratedAnswerHideAnswers = vi.fn(() => ({
   log: mockLogFunction,
 }));
 const mockMakeGeneratedAnswerCopyToClipboard = vi.fn(() => ({
@@ -170,10 +162,6 @@ describe('generated answer analytics actions', () => {
           mockMakeDislikeGeneratedAnswer as unknown as typeof this.makeDislikeGeneratedAnswer;
         this.makeGeneratedAnswerStreamEnd =
           mockMakeGeneratedAnswerStreamEnd as unknown as typeof this.makeGeneratedAnswerStreamEnd;
-        this.makeGeneratedAnswerShowAnswers =
-          mockMakeGeneratedAnswerShowAnswers as unknown as typeof this.makeGeneratedAnswerShowAnswers;
-        this.makeGeneratedAnswerHideAnswers =
-          mockMakeGeneratedAnswerHideAnswers as unknown as typeof this.makeGeneratedAnswerHideAnswers;
         this.makeGeneratedAnswerCopyToClipboard =
           mockMakeGeneratedAnswerCopyToClipboard as unknown as typeof this.makeGeneratedAnswerCopyToClipboard;
         this.makeGeneratedAnswerExpand =
@@ -593,38 +581,6 @@ describe('generated answer analytics actions', () => {
       expect(mockLogFunction).toHaveBeenCalledTimes(1);
     });
 
-    it('should log #logGeneratedAnswerShowAnswers with the right payload', async () => {
-      await logGeneratedAnswerShowAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
-
-      const mockToUse = mockMakeGeneratedAnswerShowAnswers;
-
-      expect(mockToUse).toHaveBeenCalledTimes(1);
-      expect(mockToUse).toHaveBeenCalledWith({
-        generativeQuestionAnsweringId: exampleGenerativeQuestionAnsweringId,
-      });
-      expect(mockLogFunction).toHaveBeenCalledTimes(1);
-    });
-
-    it('should log #logGeneratedAnswerHideAnswers with the right payload', async () => {
-      await logGeneratedAnswerHideAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
-
-      const mockToUse = mockMakeGeneratedAnswerHideAnswers;
-
-      expect(mockToUse).toHaveBeenCalledTimes(1);
-      expect(mockToUse).toHaveBeenCalledWith({
-        generativeQuestionAnsweringId: exampleGenerativeQuestionAnsweringId,
-      });
-      expect(mockLogFunction).toHaveBeenCalledTimes(1);
-    });
-
     it('should log #logGeneratedAnswerExpand with the right payload', async () => {
       await logGeneratedAnswerExpand()()(
         engine.dispatch,
@@ -855,28 +811,6 @@ describe('generated answer analytics actions', () => {
 
     it('should log #logGeneratedAnswerFeedback with the right payload', async () => {
       await logGeneratedAnswerFeedback(exampleFeedback)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
-
-      expect(emit).toHaveBeenCalledTimes(1);
-      expect(emit.mock.calls[0]).toMatchSnapshot();
-    });
-
-    it('should log #logGeneratedAnswerShowAnswers with the right payload', async () => {
-      await logGeneratedAnswerShowAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
-
-      expect(emit).toHaveBeenCalledTimes(1);
-      expect(emit.mock.calls[0]).toMatchSnapshot();
-    });
-
-    it('should log #logGeneratedAnswerHideAnswers with the right payload', async () => {
-      await logGeneratedAnswerHideAnswers()()(
         engine.dispatch,
         () => engine.state,
         {} as ThunkExtraArguments

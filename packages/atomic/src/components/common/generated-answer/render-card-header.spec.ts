@@ -1,14 +1,12 @@
 import {html} from 'lit';
 import {beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderHeading} from '@/src/components/common/heading';
-import {renderSwitch} from '@/src/components/common/switch';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {type RenderCardHeaderProps, renderCardHeader} from './render-card-header';
 import {renderConversationDebugHeader} from './render-conversation-debug-header';
 
 vi.mock('@/src/components/common/heading', {spy: true});
-vi.mock('@/src/components/common/switch', {spy: true});
 vi.mock('./render-conversation-debug-header', {spy: true});
 
 describe('#renderCardHeader', () => {
@@ -25,10 +23,6 @@ describe('#renderCardHeader', () => {
   const renderComponent = async (overrides: Partial<RenderCardHeaderProps> = {}) => {
     const defaultProps: RenderCardHeaderProps = {
       i18n,
-      isAnswerVisible: true,
-      toggleTooltip: 'Toggle answer visibility',
-      withToggle: true,
-      onToggle: vi.fn(),
       ...overrides,
     };
 
@@ -74,88 +68,16 @@ describe('#renderCardHeader', () => {
     expect(headerIcon).toHaveProperty('internalIcon', 'assets://sparkles.svg');
   });
 
-  describe('when answer is visible', () => {
-    it('should apply border bottom to the header', async () => {
-      const {header} = await renderComponent({isAnswerVisible: true});
+  it('should apply border bottom to the header', async () => {
+    const {header} = await renderComponent();
 
-      expect(header).toHaveClass('border-b', 'border-gray-200');
-    });
+    expect(header).toHaveClass('border-b', 'border-gray-200');
   });
 
-  describe('when answer is not visible', () => {
-    it('should not apply border bottom to the header', async () => {
-      const {header} = await renderComponent({isAnswerVisible: false});
+  it('should not render a toggle', async () => {
+    const {element} = await renderComponent();
 
-      expect(header).not.toHaveClass('border-b', 'border-gray-200');
-    });
-  });
-
-  describe('renderSwitch', () => {
-    it('should call renderSwitch with correct props', async () => {
-      const onToggle = vi.fn();
-      const toggleTooltip = 'Custom toggle tooltip';
-
-      await renderComponent({
-        isAnswerVisible: true,
-        toggleTooltip,
-        withToggle: true,
-        onToggle,
-      });
-
-      expect(renderSwitch).toHaveBeenCalledWith({
-        props: expect.objectContaining({
-          part: 'toggle',
-          checked: true,
-          onToggle,
-          ariaLabel: i18n.t('generated-answer-title'),
-          title: toggleTooltip,
-          withToggle: true,
-          tabIndex: 0,
-        }),
-      });
-    });
-
-    it('should pass checked as false when answer is not visible', async () => {
-      await renderComponent({isAnswerVisible: false});
-
-      expect(renderSwitch).toHaveBeenCalledWith({
-        props: expect.objectContaining({
-          checked: false,
-        }),
-      });
-    });
-
-    it('should pass withToggle prop to renderSwitch', async () => {
-      await renderComponent({withToggle: true});
-
-      expect(renderSwitch).toHaveBeenCalledWith({
-        props: expect.objectContaining({
-          withToggle: true,
-        }),
-      });
-    });
-
-    it('should pass the custom toggle tooltip to renderSwitch', async () => {
-      const customTooltip = 'My custom tooltip';
-      await renderComponent({toggleTooltip: customTooltip});
-
-      expect(renderSwitch).toHaveBeenCalledWith({
-        props: expect.objectContaining({
-          title: customTooltip,
-        }),
-      });
-    });
-
-    it('should pass the onToggle callback to renderSwitch', async () => {
-      const onToggle = vi.fn();
-      await renderComponent({onToggle});
-
-      expect(renderSwitch).toHaveBeenCalledWith({
-        props: expect.objectContaining({
-          onToggle,
-        }),
-      });
-    });
+    expect(element.querySelector('[part="toggle"]')).toBeNull();
   });
 
   describe('renderConversationDebugHeader', () => {
