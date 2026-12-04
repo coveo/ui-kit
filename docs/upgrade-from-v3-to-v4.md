@@ -75,3 +75,13 @@ The ES module of the npm package moves from `dist/bueno.esm.js` to `dist/bueno.j
 | The `module` and `browser` fields of its `package.json`                                                       | None: bundlers read the `exports` field                                                                             |
 
 With `"module": "node16"` or `"node18"`, or `"nodenext"` before TypeScript 5.8, a static import of `@coveo/auth` in a CommonJS file fails type-checking with TS1479: use `"nodenext"` (TypeScript 5.8 or later), `"node20"` (TypeScript 5.9 or later) or a dynamic `import()`. `"module": "commonjs"` needs no change.
+
+### `@coveo/create-atomic-rollup-plugin`
+
+#### `exports` field of `@coveo/create-atomic-rollup-plugin` <!-- KIT-6896 -->
+
+`@coveo/create-atomic-rollup-plugin` now declares an `exports` field, which lists the only path you can import: `@coveo/create-atomic-rollup-plugin`.
+
+| Removed                                                                 | Replacement                                                          |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Deep imports such as `@coveo/create-atomic-rollup-plugin/dist/index.js` | `import {coveoCdnResolve} from '@coveo/create-atomic-rollup-plugin'` |
