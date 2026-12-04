@@ -194,11 +194,18 @@ describe('atomic-insight-generated-answer', () => {
       expect(engine.logger.warn).not.toHaveBeenCalledWith(expect.stringContaining('`with-toggle`'));
     });
 
-    it('should not pass isVisible in the initial state when withToggle is false', async () => {
-      await renderGeneratedAnswer();
+    it('should pass isVisible as true in the initial state when withToggle is false, even if the stored answer is hidden', async () => {
+      localStorage.setItem('coveo-generated-answer-data', JSON.stringify({isVisible: false}));
 
-      expect(vi.mocked(buildGeneratedAnswer).mock.lastCall?.[1]?.initialState).not.toHaveProperty(
-        'isVisible'
+      try {
+        await renderGeneratedAnswer();
+      } finally {
+        localStorage.removeItem('coveo-generated-answer-data');
+      }
+
+      expect(vi.mocked(buildGeneratedAnswer).mock.lastCall?.[1]?.initialState).toHaveProperty(
+        'isVisible',
+        true
       );
     });
 

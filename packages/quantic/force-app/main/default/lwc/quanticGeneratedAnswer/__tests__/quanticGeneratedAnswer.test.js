@@ -304,6 +304,7 @@ describe('c-quantic-generated-answer', () => {
         exampleEngine,
         {
           initialState: {
+            isVisible: true,
             responseFormat: {
               contentFormat: ['text/markdown', 'text/plain'],
             },
@@ -318,16 +319,41 @@ describe('c-quantic-generated-answer', () => {
       );
     });
 
-    it('should pass the initial visibility only when withToggle is true', async () => {
-      createTestComponent({...defaultOptions, withToggle: true});
-      await flushPromises();
+    describe('when the stored generated answer is hidden', () => {
+      beforeEach(() => {
+        sessionStorage.setItem(
+          'coveo-generated-answer-data',
+          JSON.stringify({isVisible: false})
+        );
+      });
 
-      expect(functionsMocks.buildGeneratedAnswer).toHaveBeenCalledWith(
-        exampleEngine,
-        expect.objectContaining({
-          initialState: expect.objectContaining({isVisible: true}),
-        })
-      );
+      afterEach(() => {
+        sessionStorage.removeItem('coveo-generated-answer-data');
+      });
+
+      it('should pass isVisible as true when withToggle is false', async () => {
+        createTestComponent();
+        await flushPromises();
+
+        expect(functionsMocks.buildGeneratedAnswer).toHaveBeenCalledWith(
+          exampleEngine,
+          expect.objectContaining({
+            initialState: expect.objectContaining({isVisible: true}),
+          })
+        );
+      });
+
+      it('should pass isVisible as false when withToggle is true', async () => {
+        createTestComponent({...defaultOptions, withToggle: true});
+        await flushPromises();
+
+        expect(functionsMocks.buildGeneratedAnswer).toHaveBeenCalledWith(
+          exampleEngine,
+          expect.objectContaining({
+            initialState: expect.objectContaining({isVisible: false}),
+          })
+        );
+      });
     });
 
     it('should warn that withToggle is deprecated when withToggle is true', async () => {

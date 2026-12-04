@@ -189,11 +189,13 @@ export function buildCoreGeneratedAnswer(
 
   const isVisible = props.initialState?.isVisible;
   if (isVisible !== undefined) {
-    warnDeprecatedOnce(
-      engine.logger,
-      'The `isVisible` option of `initialState`',
-      'The generated answer is always shown in v4. Remove this option.'
-    );
+    if (!isVisible) {
+      warnDeprecatedOnce(
+        engine.logger,
+        'Setting the `isVisible` option of `initialState` to `false`',
+        'The generated answer is always shown in v4. Remove this option.'
+      );
+    }
     dispatch(setIsVisible(isVisible));
   }
   const isEnabled = props.initialState?.isEnabled;

@@ -339,7 +339,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
 
     this.generatedAnswer = buildGeneratedAnswer(this.bindings.engine, {
       initialState: {
-        ...(this.withToggle && {isVisible: this.controller.data.isVisible}),
+        isVisible: this.controller.data.isVisible,
         isEnabled: shouldDisplayOnCurrentTab(
           this.tabsIncluded,
           this.tabsExcluded,

@@ -209,11 +209,11 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   };
 
   buildHeadlessGeneratedAnswerController(engine) {
+    const initialVisibility =
+      !this.withToggle || this.readStoredData()?.isVisible !== false;
     return this.headless.buildGeneratedAnswer(engine, {
       initialState: {
-        ...(this.withToggle && {
-          isVisible: this.readStoredData()?.isVisible !== false,
-        }),
+        isVisible: initialVisibility,
         responseFormat: {
           contentFormat: ['text/markdown', 'text/plain'],
         },

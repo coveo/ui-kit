@@ -381,14 +381,20 @@ describe('generated answer', () => {
         expect(setIsVisible).toHaveBeenCalledWith(false);
       });
 
-      it('should log a deprecation warning', () => {
-        initGeneratedAnswer({initialState: {isVisible: true}});
+      it('should log a deprecation warning when set to false', () => {
+        initGeneratedAnswer({initialState: {isVisible: false}});
 
         expect(engine.logger.warn).toHaveBeenCalledExactlyOnceWith(
           expect.stringContaining(
-            '[Deprecated] The `isVisible` option of `initialState` is deprecated'
+            '[Deprecated] Setting the `isVisible` option of `initialState` to `false` is deprecated'
           )
         );
+      });
+
+      it('should not log a deprecation warning when set to true', () => {
+        initGeneratedAnswer({initialState: {isVisible: true}});
+
+        expect(engine.logger.warn).not.toHaveBeenCalled();
       });
     });
 

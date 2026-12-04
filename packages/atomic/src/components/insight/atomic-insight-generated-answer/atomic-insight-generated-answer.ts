@@ -220,7 +220,7 @@ export class AtomicInsightGeneratedAnswer
 
     this.generatedAnswer = buildInsightGeneratedAnswer(this.bindings.engine, {
       initialState: {
-        ...(this.withToggle && {isVisible: this.controller.data.isVisible}),
+        isVisible: this.controller.data.isVisible,
         responseFormat: {
           contentFormat: ['text/markdown', 'text/plain'],
         },
