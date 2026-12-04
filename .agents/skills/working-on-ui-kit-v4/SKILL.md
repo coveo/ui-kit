@@ -35,7 +35,7 @@ Newer story titles start with `[Package] v3:` or `[Package] v4:`. Treat that pre
 
 Rules that follow from the track:
 
-- A v4 removal needs a v3 deprecation, naming a replacement customers can use on v3, that is already released from `v3` (KIT-6373 reworded the v3 notices so that each names one). Released means its merge commit is in the `release/v3` tag, which moves to each 3.x release: run `git fetch --force origin tag release/v3`, then `git merge-base --is-ancestor <commit> refs/tags/release/v3`. A breaking story without one is two stories: do the v3 part first, as its own PR to `v3`, and propose the missing v3 story to the user. For example, KIT-4958 renames `atomic-popover`: v3 adds `atomic-facet-popover` and deprecates the old name, and v4 removes it.
+- A v4 removal needs a v3 deprecation, naming a replacement customers can use on v3, that is already released from `v3` and already on `main` (KIT-6373 reworded the v3 notices so that each names one). Released takes two checks. First, its merge commit is in the `release/v3` tag, which moves to each 3.x release: run `git fetch --force origin tag release/v3`, then `git merge-base --is-ancestor <commit> refs/tags/release/v3`. Second, npm has it for every package the removal touches, since the tag also moves when only some packages publish: find the version whose entry in `git show refs/tags/release/v3:packages/<package>/CHANGELOG.md` names the deprecation, then `npm view <npm name>@<version> version` must print it. On `main` means the replacement is there before the removal, or `main` holds neither name until the next merge of `v3` (see "Two branches until the v4 GA"). A breaking story without one is two stories: do the v3 part first, as its own PR to `v3`, and propose the missing v3 story to the user. For example, KIT-4958 renames `atomic-popover`: v3 adds `atomic-facet-popover` and deprecates the old name, and v4 removes it.
 - A no-release story adds no changeset. A spike ends with its decision in the Jira issue and, when the decision calls for a change, proposes the v3 and v4 stories that carry it out.
 - A v3 deprecation notice names the v3 replacement and never an experimental entry point.
 - Experimental sub-packages change without aliases or deprecation periods, but every change is still described in a changeset for customers.
@@ -89,6 +89,7 @@ A no-release story that changes no file, such as most spikes, goes straight to S
 
 - A v3-track change goes to `v3` even when you find it while working on `main`: open it as a PR of its own, outside the v4 work.
 - `v3` is merged into `main` before the first v4 prerelease and again just before GA. Each merge brings the 3.x fixes, versions and changelog entries to `main`, so a v3-track change takes one PR, against `v3`.
+- A v4 removal or rename on `main` needs its v3 replacement on `main` first. When no merge of `v3` has brought it yet, cherry-pick the v3 commit with `git cherry-pick -S <commit>` on a branch from `origin/main`, delete its changeset (the merges bring the 3.x changelog), and merge that PR before the removal. In Step 5, run the story check with `--track v3`: it reports `<package> source changed without a changeset` for that PR, which is expected, and nothing else. The next merge of `v3` may still conflict on those lines: keep `main`'s side.
 - An experimental fix goes to `v3` only when it unblocks a v3 customer; otherwise the v3 version of the SSR entry points stays as released.
 - A no-release change that `v3` needs too, such as a CI fix, gets a second PR once the first merges on `main`: cherry-pick its commit with `git cherry-pick -S <commit>` on a branch from `origin/v3`, so both branches hold the same lines and the merges of `v3` into `main` have nothing to resolve there. That copy takes no `forwardport` label.
 
@@ -96,7 +97,9 @@ A no-release story that changes no file, such as most spikes, goes straight to S
 
 | Script                | Purpose                                                              | Usage                                                                                                                                                                       |
 | --------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check-v4-change.mjs` | Verifies changesets, bump versus track, guide entry and naming rules | From the repository root: `node .agents/skills/working-on-ui-kit-v4/scripts/check-v4-change.mjs [--base origin/main\|origin/v3] [--track v3\|v4\|experimental\|no-release]` |
+| `check-v4-change.mjs` | Verifies changesets, bump versus track, guide entry and naming rules | From the repository root: `node .agents/skills/working-on-ui-kit-v4/scripts/check-v4-change.mjs [--base origin/<base branch>] [--track v3\|v4\|experimental\|no-release]` |
+
+`--base` defaults to `origin/main`, so pass `--base origin/v3` on a branch for `v3`.
 
 ## References
 
