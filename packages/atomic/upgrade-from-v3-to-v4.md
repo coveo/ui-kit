@@ -374,9 +374,9 @@ Write the attribute as a JSON array, or set the `fieldsToIncludeInCitations` pro
 
 ### Entry points
 
-#### CommonJS build <!-- KIT-6872 -->
+#### CommonJS build <!-- KIT-6872 KIT-6873 -->
 
-`@coveo/atomic` ships only ES modules: the CommonJS build (`dist/cjs`) and the `require` conditions of its `exports` are removed. The v3 CommonJS build required ES-module-only packages such as `lit`, so it only loaded through a bundler or Node.js's `require()` of ES modules.
+`@coveo/atomic` and `@coveo/atomic-react` ship only ES modules: their CommonJS builds (`dist/cjs`) and the `require` conditions of their `exports` are removed. The v3 CommonJS builds required ES-module-only packages such as `lit`, so they only loaded through a bundler or Node.js's `require()` of ES modules. The Atomic React CommonJS build also included a copy of every Atomic component.
 
 **Atomic Version 3**
 
@@ -390,7 +390,7 @@ const {initializeBindings} = require('@coveo/atomic'); // dist/cjs/index.cjs
 import {initializeBindings} from '@coveo/atomic'; // dist/esm/index.js
 ```
 
-Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change. If your tests run Atomic in Jest, set Jest up for [ECMAScript modules](https://jestjs.io/docs/ecmascript-modules) or transform `@coveo/atomic` and `lit`.
+Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->
 
