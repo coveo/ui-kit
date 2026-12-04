@@ -312,7 +312,7 @@ export function cast<K extends SearchParameterKey>(pair: [K, string], decode = t
     return [key, castUnknownObject(value)];
   }
 
-  return [key, decode ? decodeURIComponent(value) : value];
+  return [key, decode ? safeDecodeURIComponent(value) : value];
 }
 
 export function castUnknownObject(value: string) {
@@ -320,10 +320,20 @@ export function castUnknownObject(value: string) {
   const ret: UnknownObject = {};
   Object.entries(jsonParsed).forEach((entry) => {
     const [id, values] = entry;
-    ret[id] = values.map((v) => (isString(v) ? decodeURIComponent(v) : v));
+    ret[id] = values.map((v) => (isString(v) ? safeDecodeURIComponent(v) : v));
   });
 
   return ret;
+}
+
+const strayPercentSign = /%(?![0-9A-Fa-f]{2})/g;
+
+export function safeDecodeURIComponent(value: string) {
+  try {
+    return decodeURIComponent(value.replace(strayPercentSign, '%25'));
+  } catch {
+    return value;
+  }
 }
 
 function splitRangeValueAsStringByDelimiter(str: string) {

@@ -8,6 +8,7 @@ import {
   isRangeFacetKey,
   isRangeFacetObject,
   preprocessObjectPairs,
+  safeDecodeURIComponent,
   type SearchParameterKey,
   serializeFacets,
   serializeRangeFacets,
@@ -208,7 +209,7 @@ function cast<K extends keyof Parameters>(pair: [K, string]): [K, unknown] {
     return [key, castUnknownObject(value)];
   }
 
-  return [key, decodeURIComponent(value)];
+  return [key, safeDecodeURIComponent(value)];
 }
 
 export function deserializeSortCriteria(value: string): SortCriterion | undefined {

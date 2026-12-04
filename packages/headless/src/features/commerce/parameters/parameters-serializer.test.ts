@@ -317,6 +317,31 @@ describe.each([
       const result = deserialize('f-one=a&invalidOne=b&invalidTwo=c');
       expect(result).toEqual({f: {one: ['a']}});
     });
+
+    it('should keep the raw query when it is not a valid URI component', () => {
+      const result = deserialize('q=100%');
+      expect(result).toEqual({q: '100%'});
+    });
+
+    it('should keep the raw facet value when it is not a valid URI component', () => {
+      const result = deserialize('f-one=100%,b%20c');
+      expect(result).toEqual({f: {one: ['100%', 'b c']}});
+    });
+
+    it('should decode the valid escapes of a query that has a stray percent sign', () => {
+      const result = deserialize('q=50%25%20off%');
+      expect(result).toEqual({q: '50% off%'});
+    });
+
+    it('should decode the valid escapes of a facet value that has a stray percent sign', () => {
+      const result = deserialize('f-brand=caf%C3%A9%');
+      expect(result).toEqual({f: {brand: ['café%']}});
+    });
+
+    it('should keep the raw query when it is not valid UTF-8', () => {
+      const result = deserialize('q=%C3%28');
+      expect(result).toEqual({q: '%C3%28'});
+    });
   });
 });
 
