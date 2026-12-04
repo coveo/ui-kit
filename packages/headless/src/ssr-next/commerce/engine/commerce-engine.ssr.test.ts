@@ -430,5 +430,31 @@ describe('Commerce Engine SSR', () => {
         expect(requestsTo('/recommendations')).toHaveLength(1);
       });
     });
+
+    it('should keep the facets, page and query of the URL in the request and in the parameter manager', async () => {
+      const searchParams = {q: 'shoes', f: {brand: ['acme']}, page: 2};
+      const {searchEngineDefinition} = defineCommerceEngine(definitionOptions);
+
+      const staticState = await searchEngineDefinition.fetchStaticState({
+        navigatorContext: mockNavigatorContext,
+        context,
+        searchParams,
+      });
+      const {controllers} = await searchEngineDefinition.hydrateStaticState(staticState);
+
+      expect(commerceRequests).toHaveLength(1);
+      expect(commerceRequests[0].body).toMatchObject({
+        query: 'shoes',
+        page: 2,
+        facets: [
+          expect.objectContaining({
+            facetId: 'brand',
+            values: [expect.objectContaining({value: 'acme', state: 'selected'})],
+          }),
+        ],
+      });
+      expect(staticState.controllers.parameterManager.state.parameters).toEqual(searchParams);
+      expect(controllers.parameterManager.state.parameters).toEqual(searchParams);
+    });
   });
 });
