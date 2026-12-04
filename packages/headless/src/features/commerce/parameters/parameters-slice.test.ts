@@ -24,6 +24,10 @@ import {updateQuery} from '../query/query-actions.js';
 import type {CommerceSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {SortBy, SortDirection} from '../sort/sort.js';
 import {applySort} from '../sort/sort-actions.js';
+import {buildSearchResponse} from '../../../test/mock-commerce-search.js';
+import {buildFetchProductListingResponse} from '../../../test/mock-product-listing.js';
+import {fetchProductListing} from '../product-listing/product-listing-actions.js';
+import {executeSearch} from '../search/search-actions.js';
 import {parametersReducer} from './parameters-slice.js';
 import {
   type CommerceParametersState,
@@ -803,6 +807,36 @@ describe('commerceParameters slice', () => {
     });
   };
 
+  const testClearOtherNumericMode = (
+    stateKey: 'nf' | 'mnf',
+    dispatchFor: (state: CommerceParametersState) => CommerceParametersState
+  ) => {
+    it(`deletes state.${stateKey}[payload.facetId], whatever its bounds`, () => {
+      const finalState = dispatchFor({
+        ...initialState,
+        [stateKey]: {
+          facetId1: [{start: 5, end: 15, endInclusive: true, state: 'selected'}],
+          facetId2: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
+        },
+      });
+
+      expect(finalState[stateKey]).toEqual({
+        facetId2: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
+      });
+    });
+
+    it(`when state.${stateKey} has no other facet, sets state.${stateKey} to undefined`, () => {
+      const finalState = dispatchFor({
+        ...initialState,
+        [stateKey]: {
+          facetId1: [{start: 5, end: 15, endInclusive: true, state: 'selected'}],
+        },
+      });
+
+      expect(finalState[stateKey]).toBeUndefined();
+    });
+  };
+
   describe('when #toggleSelectNumericfacetValue is dispatched', () => {
     it('sets state.page to undefined', () => {
       const state = {
@@ -824,18 +858,26 @@ describe('commerceParameters slice', () => {
       expect(finalState.page).toBeUndefined();
     });
 
+    describe.each<FacetValueState>(['selected', 'idle'])(
+      'when payload.selection.state is "%s"',
+      (selectionState) =>
+        testClearOtherNumericMode('mnf', (state) =>
+          parametersReducer(
+            state,
+            toggleSelectNumericFacetValue({
+              facetId: 'facetId1',
+              selection: {start: 0, end: 10, endInclusive: false, state: selectionState},
+            })
+          )
+        )
+    );
+
     describe('when payload.selection.state is "selected"', () => {
-      testUnsetValueAfterNumericRangeToggle('mnf', 'selected', toggleSelectNumericFacetValue);
       testUnsetValueAfterNumericRangeToggle('nf', 'selected', toggleSelectNumericFacetValue);
     });
 
     describe('when payload.selection.state is "idle"', () => {
       const payloadValueState: FacetValueState = 'idle';
-      testUnsetValueAfterNumericRangeToggle(
-        'mnf',
-        payloadValueState,
-        toggleSelectNumericFacetValue
-      );
       it('when state.nf[payload.facetId] is undefined, creates it and pushes the selection to it as selected', () => {
         const finalState = parametersReducer(
           initialState,
@@ -1036,8 +1078,20 @@ describe('commerceParameters slice', () => {
       expect(finalState.page).toBeUndefined();
     });
 
-    describe('modifies state.nf as required', () =>
-      testUnsetValueAfterManualNumericRangeUpdate('nf'));
+    describe.each<FacetValueState>(['selected', 'idle'])('when payload.state is "%s"', (state) =>
+      testClearOtherNumericMode('nf', (initial) =>
+        parametersReducer(
+          initial,
+          updateManualNumericFacetRange({
+            facetId: 'facetId1',
+            start: 0,
+            end: 10,
+            endInclusive: false,
+            state,
+          })
+        )
+      )
+    );
 
     describe('when payload.state is "idle"', () => {
       describe('modifies state.mnf as required', () =>
@@ -1153,5 +1207,43 @@ describe('commerceParameters slice', () => {
     const finalState = parametersReducer(initialState, restoreProductListingParameters(payload));
 
     expect(finalState).toEqual(payload);
+  });
+
+  const pagination = (page: number) => ({
+    page,
+    perPage: 10,
+    totalEntries: 30,
+    totalPages: 3,
+    totalProducts: 30,
+    totalSpotlightContent: 0,
+  });
+
+  describe.each([
+    {
+      name: '#executeSearch.fulfilled',
+      action: (page: number) =>
+        executeSearch.fulfilled(buildSearchResponse({pagination: pagination(page)}), '', {}),
+    },
+    {
+      name: '#fetchProductListing.fulfilled',
+      action: (page: number) =>
+        fetchProductListing.fulfilled(
+          buildFetchProductListingResponse({pagination: pagination(page)}),
+          '',
+          {}
+        ),
+    },
+  ])('when $name is dispatched', ({action}) => {
+    it('sets state.page to the page of the response', () => {
+      const finalState = parametersReducer({...initialState, page: 3}, action(2));
+
+      expect(finalState.page).toBe(2);
+    });
+
+    it('when the response is on the first page, sets state.page to undefined', () => {
+      const finalState = parametersReducer({...initialState, page: 5}, action(0));
+
+      expect(finalState.page).toBeUndefined();
+    });
   });
 });
