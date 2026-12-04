@@ -38,9 +38,8 @@ export interface NumericFacetActionCreators {
   /**
    * Toggles the exclusion state of a given numeric facet value.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
-   * as idle, so exclusion has no effect. This action creator has no replacement and will be removed in the next major
-   * version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This action creator has no replacement and will be removed in the next major version.
    *
    * @param payload - The action creator payload.
    * @returns A dispatchable action.

@@ -11,9 +11,8 @@ export interface Parameters {
   /**
    * A record of the facets, where the key is the facet id, and the value is an array containing the excluded values.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
-   * as idle, so exclusion has no effect. This parameter has no replacement and will be removed in the next major
-   * version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This parameter has no replacement and will be removed in the next major version.
    */
   fExcluded?: Record<string, string[]>;
 
@@ -46,9 +45,8 @@ export interface Parameters {
   /**
    * A record of the numeric facets, where the key is the facet id, and the value is an array containing the excluded numeric ranges.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
-   * as idle, so exclusion has no effect. This parameter has no replacement and will be removed in the next major
-   * version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This parameter has no replacement and will be removed in the next major version.
    */
   nfExcluded?: Record<string, NumericRangeRequest[]>;
 
@@ -60,9 +58,8 @@ export interface Parameters {
   /**
    * A record of manual numeric facets, where the key is the facet id, and the value is an array containing the excluded manual numeric ranges.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
-   * as idle, so exclusion has no effect. This parameter has no replacement and will be removed in the next major
-   * version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This parameter has no replacement and will be removed in the next major version.
    */
   mnfExcluded?: Record<string, NumericRangeRequest[]>;
 

@@ -26,9 +26,8 @@ export type RegularFacetSearch = Omit<
   /**
    * Excludes the provided value.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
-   * as idle, so exclusion has no effect. This method has no replacement and will be removed in the next major
-   * version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This method has no replacement and will be removed in the next major version.
    *
    * @param value - The facet search result to exclude.
    */
@@ -36,9 +35,8 @@ export type RegularFacetSearch = Omit<
   /**
    * Excludes the provided value, and deselects other values.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
-   * as idle, so exclusion has no effect. This method has no replacement and will be removed in the next major
-   * version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This method has no replacement and will be removed in the next major version.
    *
    * @param value - The facet search result to exclude.
    */

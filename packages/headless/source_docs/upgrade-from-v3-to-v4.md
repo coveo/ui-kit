@@ -487,7 +487,7 @@ The Commerce API removes date range facets in June 2027, with no replacement, so
 
 In June 2027, the Commerce API also stops returning the `isAutoSelected` and `isSuggested` facet value properties, and `moreValuesAvailable` on regular and numeric facet values. It already ignores the request properties that two core facet action creators set. Version 4 removes these members as well.
 
-The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it as idle, so exclusion has no effect. Version 4 also removes the commerce facet exclusion members that v3 deprecated.
+The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding has no effect. Version 4 also removes the commerce facet exclusion members that v3 deprecated.
 
 Version 4 also stops sending the facet request properties that the Commerce API ignores or stops reading. Only code that reads the outgoing request, such as a `preprocessRequest` hook, can tell the difference.
 
