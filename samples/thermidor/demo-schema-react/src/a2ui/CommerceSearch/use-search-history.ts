@@ -6,7 +6,7 @@ import {
   useSessionBusy,
   useSurfaceActionInFlight,
 } from '../session-request.js';
-import {RestoredSurfacesContext} from '../surface-controls.js';
+import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
 import {buildRestoreSnapshot} from './restore-snapshot.js';
 
 // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build the component
@@ -49,15 +49,18 @@ function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefi
 }
 
 /**
- * Keeps the browser history in step with a commerce-search surface: each search the surface
- * settles on becomes a history entry, and going back or forward to one of its entries restores
- * that search with `restoreState`. A `readOnly` surface, which the session refuses every action of,
- * keeps no history.
+ * Keeps the browser history in step with the latest turn's commerce-search surface: each search
+ * the surface settles on becomes a history entry, and going back or forward to any search entry,
+ * one an earlier surface recorded included, restores that search on this surface with
+ * `restoreState`. The session answers only its latest search surface, so restoring on an earlier
+ * one would leave this one dead. A surface of an earlier turn, or a `readOnly` one, which the
+ * session refuses every action of, keeps no history.
  */
 export function useSearchHistory(context: SearchSurfaceContext): void {
   const restored = useContext(RestoredSurfacesContext);
+  const earlier = useContext(EarlierTurnContext);
   // A context built from a bare data model has no surface, so it keeps no history.
-  const surfaceId = restored ? '' : (context.dataContext.surface?.id ?? '');
+  const surfaceId = restored || earlier ? '' : (context.dataContext.surface?.id ?? '');
   const busy = useSessionBusy();
   // The surface may hold its state before it mounts, so its first render counts as a change.
   const [stateVersion, setStateVersion] = useState(1);
@@ -121,7 +124,7 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
       if (actionInFlight) {
         restoreAnswer.current = 'ignore';
       }
-      setPendingRestore(entry?.surfaceId === surfaceId ? entry.snapshot : undefined);
+      setPendingRestore(surfaceId ? entry?.snapshot : undefined);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
