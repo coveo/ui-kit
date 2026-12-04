@@ -19,17 +19,9 @@ import type {
 
 export type {BaseUrlManagerProps, UrlManager, UrlManagerInitialState, UrlManagerState};
 
-export interface UrlManagerProps extends BaseUrlManagerProps {
-  /**
-   * Whether the controller's state should exclude the default parameters returned by the Commerce API, and only include
-   * the parameters that were set explicitly set through dispatched actions.
-   *
-   * Defaults to `false`.
-   */
-  excludeDefaultParameters?: boolean;
-}
+export type UrlManagerProps = BaseUrlManagerProps;
 
-interface CoreUrlManagerProps<T extends Parameters> extends UrlManagerProps {
+interface CoreUrlManagerProps<T extends Parameters> extends BaseUrlManagerProps {
   requestIdSelector: (state: CommerceEngine[typeof stateKey]) => string;
   parameterManagerBuilder: (
     engine: CommerceEngine,
@@ -70,7 +62,6 @@ export function buildCoreUrlManager<T extends Parameters>(
     initialState: {
       parameters: props.serializer.deserialize(previousFragment),
     },
-    excludeDefaultParameters: props.excludeDefaultParameters ?? false,
   });
 
   return {

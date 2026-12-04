@@ -1,14 +1,12 @@
 import {RecordValue, Schema, type SchemaDefinition} from '@coveo/bueno';
 import type {UnknownAction} from '@reduxjs/toolkit';
-import type {
-  CommerceEngine,
-  CommerceEngineState,
-} from '../../../../app/commerce-engine/commerce-engine.js';
+import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engine.js';
 import {stateKey} from '../../../../app/state-key.js';
 import type {Parameters} from '../../../../features/commerce/parameters/parameters-actions.js';
 import {parametersReducer as commerceParameters} from '../../../../features/commerce/parameters/parameters-slice.js';
+import {SortBy, type SortCriterion} from '../../../../features/commerce/sort/sort.js';
 import type {CommerceParametersSection} from '../../../../state/state-sections.js';
-import {deepEqualAnyOrder} from '../../../../utils/compare-utils.js';
+import {deepEqual, deepEqualAnyOrder} from '../../../../utils/compare-utils.js';
 import {loadReducerError} from '../../../../utils/errors.js';
 import {validateInitialState} from '../../../../utils/validate-payload.js';
 import {buildController, type Controller} from '../../../controller/headless-controller.js';
@@ -19,14 +17,6 @@ export interface ParameterManagerProps<T extends Parameters> {
    * The initial state that should be applied to the `ParameterManager` sub-controller.
    */
   initialState?: ParameterManagerInitialState<T>;
-
-  /**
-   * Whether the controller's state should exclude the default parameters returned by the Commerce API, and only include
-   * the parameters that were set explicitly set through dispatched actions.
-   *
-   * Defaults to `false`.
-   */
-  excludeDefaultParameters?: boolean;
 }
 
 export interface CoreParameterManagerProps<T extends Parameters> extends ParameterManagerProps<T> {
@@ -34,11 +24,6 @@ export interface CoreParameterManagerProps<T extends Parameters> extends Paramet
    * The definition of the parameters.
    */
   parametersDefinition: SchemaDefinition<Required<T>>;
-
-  /**
-   * The selector to retrieve the active parameters from the state.
-   */
-  activeParametersSelector: (state: CommerceEngine[typeof stateKey]) => T;
 
   /**
    * The action to dispatch to update the parameters in the state.
@@ -113,11 +98,11 @@ export function buildCoreParameterManager<T extends Parameters>(
   engine: CommerceEngine,
   props: CoreParameterManagerProps<T>
 ): ParameterManager<T> {
-  if (props.excludeDefaultParameters && !loadParameterManagerReducers(engine)) {
+  if (!loadParameterManagerReducers(engine)) {
     throw loadReducerError;
   }
 
-  const parametersSelector = (state: CommerceEngineState) => state.commerceParameters;
+  const getParameters = () => engine[stateKey].commerceParameters as T;
 
   const {dispatch} = engine;
   const controller = buildController(engine);
@@ -136,11 +121,8 @@ export function buildCoreParameterManager<T extends Parameters>(
     ...controller,
 
     synchronize(parameters: T) {
-      const activeParams = props.activeParametersSelector(engine[stateKey]);
-
-      // Always restore empty parameters or parameters that are different from the active ones.
-      // We always restore empty parameters in commerce because they may correspond to navigation to a new page.
-      if (Object.keys(parameters).length > 0 && deepEqualAnyOrder(activeParams, parameters)) {
+      // Empty parameters always restore, since they may correspond to navigation to a new page.
+      if (Object.keys(parameters).length > 0 && areParametersEqual(getParameters(), parameters)) {
         return;
       }
 
@@ -150,11 +132,49 @@ export function buildCoreParameterManager<T extends Parameters>(
 
     get state() {
       return {
-        parameters: props.excludeDefaultParameters
-          ? (parametersSelector(engine[stateKey]) as T)
-          : props.activeParametersSelector(engine[stateKey]),
+        parameters: getParameters(),
       };
     },
+  };
+}
+
+const orderInsensitiveKeys = new Set(['f', 'nf', 'mnf']);
+
+function areParametersEqual(first: Parameters, second: Parameters) {
+  const left = withoutUndefinedValues(first);
+  const right = withoutUndefinedValues(second);
+  const keys = Object.keys(left);
+
+  return (
+    keys.length === Object.keys(right).length &&
+    keys.every((key) => {
+      if (!(key in right)) {
+        return false;
+      }
+      if (key === 'sortCriteria') {
+        return deepEqual(
+          normalizeSortCriterion(left[key] as SortCriterion),
+          normalizeSortCriterion(right[key] as SortCriterion)
+        );
+      }
+      return orderInsensitiveKeys.has(key)
+        ? deepEqualAnyOrder(left[key], right[key])
+        : deepEqual(left[key], right[key]);
+    })
+  );
+}
+
+function withoutUndefinedValues(parameters: Parameters): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(parameters).filter(([, value]) => value !== undefined));
+}
+
+function normalizeSortCriterion(criterion: SortCriterion) {
+  if (criterion.by !== SortBy.Fields) {
+    return criterion;
+  }
+  return {
+    by: criterion.by,
+    fields: criterion.fields.map(({name, direction}) => ({name: name.toLowerCase(), direction})),
   };
 }
 

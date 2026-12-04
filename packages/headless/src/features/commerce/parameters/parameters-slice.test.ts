@@ -2,6 +2,7 @@ import type {ActionCreatorWithoutPayload} from '@reduxjs/toolkit';
 import type {FacetValueState} from '../../facets/facet-api/value.js';
 import {selectCategoryFacetSearchResult} from '../../facets/facet-search-set/category/category-facet-search-actions.js';
 import {selectFacetSearchResult} from '../../facets/facet-search-set/specific/specific-facet-search-actions.js';
+import type {NumericRangeRequest} from '../../facets/range-facets/numeric-facet-set/interfaces/request.js';
 import {setView} from '../context/context-actions.js';
 import {toggleSelectCategoryFacetValue} from '../facets/category-facet/category-facet-actions.js';
 import {
@@ -835,27 +836,26 @@ describe('commerceParameters slice', () => {
         payloadValueState,
         toggleSelectNumericFacetValue
       );
-      it('when state.nf[payload.facetId] is undefined, creates it and pushes payload.selection.value to it', () => {
-        const value = {
-          start: 0,
-          end: 100,
-          endInclusive: true,
-          state: payloadValueState,
-        };
-
+      it('when state.nf[payload.facetId] is undefined, creates it and pushes the selection to it as selected', () => {
         const finalState = parametersReducer(
           initialState,
           toggleSelectNumericFacetValue({
             facetId: 'facetId',
-            selection: value,
+            selection: {
+              start: 0,
+              end: 100,
+              endInclusive: true,
+              state: payloadValueState,
+              numberOfResults: 3,
+            } as NumericRangeRequest,
           })
         );
         expect(finalState).toEqual({
           ...initialState,
-          nf: {facetId: [value]},
+          nf: {facetId: [{start: 0, end: 100, endInclusive: true, state: 'selected'}]},
         });
       });
-      it('when state.nf[payload.facetId] is defined, appends payload.selection.value to it', () => {
+      it('when state.nf[payload.facetId] is defined, appends the selection to it as selected', () => {
         const state: CommerceParametersState = {
           ...initialState,
           nf: {
@@ -883,7 +883,7 @@ describe('commerceParameters slice', () => {
                 start: 100,
                 end: 200,
                 endInclusive: true,
-                state: payloadValueState,
+                state: 'selected',
               },
             ],
           },
@@ -1045,7 +1045,7 @@ describe('commerceParameters slice', () => {
     });
 
     describe('when payload.state is "selected"', () => {
-      it('sets state.mnf[payload.facetId] to [payload] without facetId', () => {
+      it('sets state.mnf[payload.facetId] to the selected range', () => {
         const finalState = parametersReducer(
           initialState,
           updateManualNumericFacetRange({

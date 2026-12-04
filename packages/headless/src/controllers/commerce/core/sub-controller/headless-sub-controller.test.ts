@@ -44,7 +44,6 @@ describe('sub-controllers', () => {
   const mockIsFacetLoadingResponseSelector = vi.fn();
   const mockRequestIdSelector = vi.fn();
   const mockParametersDefinition = {};
-  const mockActiveParametersSelector = vi.fn();
   const mockRestoreActionCreator = vi.fn();
   const mockSerializer = {
     serialize: vi.fn(),
@@ -81,7 +80,6 @@ describe('sub-controllers', () => {
         parametersDefinition: mockParametersDefinition as SchemaDefinition<
           Required<CommerceSearchParameters>
         >,
-        activeParametersSelector: mockActiveParametersSelector,
         restoreActionCreator: mockRestoreActionCreator,
       });
     });
@@ -159,7 +157,6 @@ describe('sub-controllers', () => {
         requestIdSelector: mockRequestIdSelector,
         serializer: mockSerializer,
         parametersDefinition: mockParametersDefinition as SchemaDefinition<Required<Parameters>>,
-        activeParametersSelector: mockActiveParametersSelector,
         restoreActionCreator: mockRestoreActionCreator,
       });
     });
@@ -229,7 +226,6 @@ describe('sub-controllers', () => {
         requestIdSelector: mockRequestIdSelector,
         serializer: mockSerializer,
         parametersDefinition: mockParametersDefinition as SchemaDefinition<Required<Parameters>>,
-        activeParametersSelector: mockActiveParametersSelector,
         restoreActionCreator: mockRestoreActionCreator,
         facetSearchType: 'LISTING',
       });
@@ -298,7 +294,6 @@ describe('sub-controllers', () => {
       expect(buildCoreParameterManager).toHaveBeenCalledWith(engine, {
         ...props,
         parametersDefinition: mockParametersDefinition as SchemaDefinition<Required<Parameters>>,
-        activeParametersSelector: mockActiveParametersSelector,
         restoreActionCreator: mockRestoreActionCreator,
         fetchProductsActionCreator: mockFetchProductsActionCreator,
       });

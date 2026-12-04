@@ -272,7 +272,10 @@ const handleToggleSelectNumericFacetValue = (
   }
 
   state.nf ??= {};
-  state.nf[payload.facetId] = [...(state.nf[payload.facetId] ?? []), payload.selection];
+  state.nf[payload.facetId] = [
+    ...(state.nf[payload.facetId] ?? []),
+    toSelectedRange(payload.selection),
+  ];
 };
 
 const handleUpdateManualNumericFacetRange = (
@@ -288,10 +291,16 @@ const handleUpdateManualNumericFacetRange = (
     return;
   }
 
-  const {facetId: _facetId, ...restOfPayload} = payload;
   state.mnf ??= {};
-  state.mnf[payload.facetId] = [restOfPayload];
+  state.mnf[payload.facetId] = [toSelectedRange(payload)];
 };
+
+const toSelectedRange = ({start, end, endInclusive}: NumericRangeRequest): NumericRangeRequest => ({
+  start,
+  end,
+  endInclusive,
+  state: 'selected',
+});
 
 const unsetRegularValue = (state: CommerceParametersState, facetId: string, selection: string) => {
   if (state.f !== undefined && state.f[facetId] !== undefined) {

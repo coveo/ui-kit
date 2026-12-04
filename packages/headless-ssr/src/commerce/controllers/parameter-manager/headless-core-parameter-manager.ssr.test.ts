@@ -87,7 +87,6 @@ describe('define commerce parameter manager', () => {
     expect(buildProductListing).toHaveBeenCalledWith(engine, {enableResults: true});
     expect(listingParameterManager).toHaveBeenCalledWith({
       initialState: {parameters: {page: 2, perPage: 24}},
-      excludeDefaultParameters: true,
     });
     expect(buildSearch).not.toHaveBeenCalled();
   });
@@ -107,7 +106,6 @@ describe('define commerce parameter manager', () => {
     expect(buildSearch).toHaveBeenCalledWith(engine, {enableResults: true});
     expect(searchParameterManager).toHaveBeenCalledWith({
       initialState: {parameters: {q: 'shoes', page: 1}},
-      excludeDefaultParameters: true,
     });
     expect(buildProductListing).not.toHaveBeenCalled();
   });
@@ -117,7 +115,6 @@ describe('define commerce parameter manager', () => {
 
     expect(searchParameterManager).toHaveBeenCalledWith({
       initialState: {parameters: {}},
-      excludeDefaultParameters: true,
     });
   });
 });

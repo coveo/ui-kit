@@ -37,7 +37,6 @@ export default function Search(props: ISearchProps) {
     const fragment = () => window.location.hash.slice(1);
     const urlManager = searchController.urlManager({
       initialState: {fragment: fragment()},
-      excludeDefaultParameters: true,
     });
 
     const onHashChange = () => {

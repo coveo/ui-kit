@@ -26,7 +26,6 @@ export default function ProductListingPage(props: IProductListingPageProps) {
     const fragment = () => window.location.hash.slice(1);
     const urlManager = productListingController.urlManager({
       initialState: {fragment: fragment()},
-      excludeDefaultParameters: true,
     });
 
     const onHashChange = () => {
