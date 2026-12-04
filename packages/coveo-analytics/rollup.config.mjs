@@ -3,8 +3,6 @@ import terser from '@rollup/plugin-terser';
 import serve from 'rollup-plugin-serve';
 import commonjs from '@rollup/plugin-commonjs';
 import {nodeResolve} from '@rollup/plugin-node-resolve';
-import alias from '@rollup/plugin-alias';
-import json from '@rollup/plugin-json';
 import replace from '@rollup/plugin-replace';
 import copy from 'rollup-plugin-copy';
 import {existsSync, readFileSync, writeFileSync} from 'fs';
@@ -17,16 +15,6 @@ import * as url from 'url';
  */
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
-
-const browserFetch = () =>
-  alias({
-    entries: [
-      {
-        find: 'cross-fetch',
-        replacement: resolve(__dirname, './bundle/browser-fetch.ts'),
-      },
-    ],
-  });
 
 /**
  * `@rollup/plugin-typescript` forwards TypeScript's own source maps to Rollup rather
@@ -136,7 +124,6 @@ const coveouaConfig = {
     },
   ],
   plugins: [
-    browserFetch(),
     nodeResolve({preferBuiltins: true, browser: true}),
     versionReplace(),
     tsPlugin(),
@@ -174,13 +161,7 @@ const nodeModulesConfig = {
       format: 'es',
     },
   ],
-  plugins: [
-    nodeResolve({mainFields: ['main'], preferBuiltins: true}),
-    versionReplace(),
-    commonjs(),
-    tsPlugin(),
-    json(),
-  ],
+  plugins: [nodeResolve({preferBuiltins: true}), versionReplace(), tsPlugin()],
 };
 
 /**
@@ -193,7 +174,6 @@ const browserModulesConfig = {
     format: 'es',
   },
   plugins: [
-    browserFetch(),
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
     typescript({
@@ -305,7 +285,7 @@ const unbundledModulesConfig = {
  * @satisfies {RollupOptions}
  */
 const reactNativeConfig = {
-  external: ['react-native', 'cross-fetch'],
+  external: ['react-native'],
   input: './src/react-native/index.ts',
   output: {
     file: './dist/react-native.es.js',
@@ -315,7 +295,6 @@ const reactNativeConfig = {
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
     commonjs(),
-    json(),
     typescript({
       tsconfig: './tsconfig.json',
       target: 'es6',
