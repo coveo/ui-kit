@@ -50,6 +50,7 @@ jest.mock('c/quanticUtils', () => ({
   I18nUtils: {
     format: jest.fn(),
   },
+  warnDeprecationOnce: jest.fn(),
 }));
 jest.mock(
   '@salesforce/label/c.quantic_NoGeneratedAnswer',
@@ -327,6 +328,23 @@ describe('c-quantic-generated-answer', () => {
           initialState: expect.objectContaining({isVisible: true}),
         })
       );
+    });
+
+    it('should warn that withToggle is deprecated when withToggle is true', async () => {
+      createTestComponent({...defaultOptions, withToggle: true});
+      await flushPromises();
+
+      expect(mockQuanticUtils.warnDeprecationOnce).toHaveBeenCalledWith(
+        'c-quantic-generated-answer.withToggle',
+        expect.stringContaining('"withToggle" is deprecated')
+      );
+    });
+
+    it('should not warn about withToggle when withToggle is false', async () => {
+      createTestComponent();
+      await flushPromises();
+
+      expect(mockQuanticUtils.warnDeprecationOnce).not.toHaveBeenCalled();
     });
 
     it('should subscribe to the headless generated answer and search status state changes', async () => {

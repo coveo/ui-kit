@@ -17,7 +17,7 @@ import {
   initializeWithHeadless,
   getHeadlessBundle,
 } from 'c/quanticHeadlessLoader';
-import {AriaLiveRegion, I18nUtils} from 'c/quanticUtils';
+import {AriaLiveRegion, I18nUtils, warnDeprecationOnce} from 'c/quanticUtils';
 import {LightningElement, api} from 'lwc';
 // @ts-ignore
 import errorTemplate from './templates/errorTemplate.html';
@@ -172,6 +172,10 @@ export default class QuanticGeneratedAnswer extends LightningElement {
       this.handleGeneratedAnswerCopyToClipboard
     );
     if (this.withToggle) {
+      warnDeprecationOnce(
+        'c-quantic-generated-answer.withToggle',
+        'c-quantic-generated-answer "withToggle" is deprecated and will be removed in the next major version, where the generated answer is always shown. Remove this property. To save space, set "collapsible" instead.'
+      );
       this.template.addEventListener(
         'quantic__generatedanswertoggle',
         this.handleGeneratedAnswerToggle
