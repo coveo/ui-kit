@@ -41,7 +41,6 @@
     "uuid": "catalog:"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "catalog:",
     "@rollup/plugin-node-resolve": "catalog:",
     "@rollup/plugin-replace": "catalog:",
     "@rollup/plugin-terser": "catalog:",
@@ -51,7 +50,6 @@
     "fetch-mock": "12.6.0",
     "jsdom": "catalog:",
     "publint": "catalog:",
-    "react-native-get-random-values": "2.1.0",
     "rollup": "catalog:",
     "rollup-plugin-copy": "3.5.0",
     "rollup-plugin-serve": "3.0.0",
