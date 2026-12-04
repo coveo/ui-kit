@@ -188,6 +188,42 @@ describe('c-quantic-did-you-mean', () => {
     });
 
     describe('#queryCorrectionMode property', () => {
+      let consoleWarnSpy;
+
+      beforeEach(() => {
+        consoleWarnSpy = jest
+          .spyOn(console, 'warn')
+          .mockImplementation(() => {});
+      });
+
+      afterEach(() => {
+        consoleWarnSpy.mockRestore();
+      });
+
+      describe('when queryCorrectionMode is not set', () => {
+        it('should initialize the controller with the legacy mode and warn that the default changes in v4', async () => {
+          createTestComponent({
+            ...defaultOptions,
+            queryCorrectionMode: undefined,
+          });
+          await flushPromises();
+
+          expect(functionsMocks.buildDidYouMean).toHaveBeenCalledWith(
+            exampleEngine,
+            expect.objectContaining({
+              options: expect.objectContaining({
+                queryCorrectionMode: 'legacy',
+              }),
+            })
+          );
+          expect(consoleWarnSpy).toHaveBeenCalledWith(
+            expect.stringContaining(
+              '[Deprecated] c-quantic-did-you-mean uses the "legacy" query correction mode by default'
+            )
+          );
+        });
+      });
+
       describe.each([['legacy'], ['next']])(
         'when queryCorrectionMode is %s',
         (queryCorrectionMode) => {
@@ -207,6 +243,7 @@ describe('c-quantic-did-you-mean', () => {
                 }),
               })
             );
+            expect(consoleWarnSpy).not.toHaveBeenCalled();
           });
         }
       );

@@ -221,6 +221,48 @@ describe('c-quantic-tab', () => {
     });
   });
 
+  describe('when the name property is not set', () => {
+    let consoleWarnSpy;
+
+    beforeEach(() => {
+      consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      consoleWarnSpy.mockRestore();
+    });
+
+    it('should use the label as the tab ID and warn that name will be required in v4', async () => {
+      createTestComponent({...defaultOptions, name: undefined});
+      await flushPromises();
+
+      expect(functionsMocks.buildTab).toHaveBeenCalledWith(
+        exampleEngine,
+        expect.objectContaining({
+          options: expect.objectContaining({id: defaultOptions.label}),
+        })
+      );
+      expect(consoleWarnSpy).toHaveBeenCalledWith(
+        expect.stringContaining(
+          '[Deprecated] A c-quantic-tab without the "name" property'
+        )
+      );
+    });
+  });
+
+  describe('when the name property is set', () => {
+    it('should not warn about the name property', async () => {
+      const consoleWarnSpy = jest
+        .spyOn(console, 'warn')
+        .mockImplementation(() => {});
+      createTestComponent();
+      await flushPromises();
+
+      expect(consoleWarnSpy).not.toHaveBeenCalled();
+      consoleWarnSpy.mockRestore();
+    });
+  });
+
   describe('when an initialization error occurs', () => {
     beforeEach(() => {
       mockErroneousHeadlessInitialization();
