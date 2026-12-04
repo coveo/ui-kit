@@ -324,7 +324,7 @@ describe('createPrivateSession', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               createSurface: {
                 surfaceId: 'next-actions-surface',
                 components: [{id: 'root', component: 'NextActionsBar'}],
@@ -335,12 +335,10 @@ describe('createPrivateSession', () => {
       };
 
       const SELECT_ACTION = {
-        userAction: {
-          name: 'selectAction',
-          surfaceId: 'next-actions-surface',
-          sourceComponentId: 'root',
-          context: {actionId: 'more-jackets'},
-        },
+        name: 'selectAction',
+        surfaceId: 'next-actions-surface',
+        sourceComponentId: 'root',
+        context: {actionId: 'more-jackets'},
       };
 
       async function answeredPrompt() {
