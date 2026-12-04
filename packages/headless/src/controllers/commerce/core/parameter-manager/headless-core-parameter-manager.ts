@@ -81,7 +81,7 @@ export interface ParameterManager<T extends Parameters> extends Controller {
  */
 export interface ParameterManagerState<T extends Parameters> {
   /**
-   * The parameters affecting the response.
+   * The parameters that changed or were restored since the `ParameterManager` or `UrlManager` was built. Build it before dispatching any sort, page or facet change that should appear in the URL.
    */
   parameters: T;
 }

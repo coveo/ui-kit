@@ -7,6 +7,9 @@ import {
   type CommerceEngine,
 } from '../../../../app/commerce-engine/commerce-engine.js';
 import {getSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+import {setPageSize} from '../../../../features/commerce/pagination/pagination-actions.js';
+import {applySort} from '../../../../features/commerce/sort/sort-actions.js';
+import {buildFieldsSortCriterion, SortDirection} from '../../../../features/commerce/sort/sort.js';
 import {buildProductListing} from '../../product-listing/headless-product-listing.js';
 import {buildSearch} from '../../search/headless-search.js';
 
@@ -46,6 +49,20 @@ describe('commerce URL manager and pagination', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('leaves out the sort and page size set before it is built, and includes those set after', () => {
+    const controller = buildProductListing(engine);
+    engine.dispatch(setPageSize({pageSize: 48}));
+    engine.dispatch(
+      applySort(buildFieldsSortCriterion([{name: 'ec_price', direction: SortDirection.Ascending}]))
+    );
+
+    const urlManager = controller.urlManager({initialState: {fragment: ''}});
+    expect(urlManager.state.fragment).toBe('');
+
+    engine.dispatch(setPageSize({pageSize: 24}));
+    expect(urlManager.state.fragment).toBe('perPage=24');
   });
 
   describe.each([
