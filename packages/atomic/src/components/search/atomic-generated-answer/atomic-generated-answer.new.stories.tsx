@@ -6,6 +6,7 @@ import type {
 } from '@storybook/web-components-vite';
 import {getStorybookHelpers} from '@wc-toolkit/storybook-helpers';
 import {html} from 'lit/static-html.js';
+import {HttpResponse} from 'msw';
 import {userEvent, waitFor} from 'storybook/test';
 import {testHoverContentA11y} from '@/storybook-utils/a11y/hover-content.js';
 import {testStatusMessageSequenceA11y} from '@/storybook-utils/a11y/status-message.js';
@@ -153,6 +154,36 @@ export const WithAgentId: Story = {
     'answer-configuration-id': undefined,
   },
   play: async (storyContext) => {
+    await playWithLegacyAnalytics(storyContext);
+    await submitGeneratedAnswerQuery(storyContext);
+  },
+};
+
+const pendingAnswerStreamResponse = () =>
+  new HttpResponse(new ReadableStream(), {
+    headers: {'Content-Type': 'text/event-stream'},
+  });
+
+export const Loading: Story = {
+  name: 'Loading',
+  args: {
+    'answer-configuration-id': 'fc581be0-6e61-4039-ab26-a3f2f52f308f',
+  },
+  play: async (storyContext) => {
+    answerApiHarness.generateEndPoint.mockOnce(() => pendingAnswerStreamResponse);
+    await play(storyContext);
+    await submitGeneratedAnswerQuery(storyContext);
+  },
+};
+
+export const LoadingWithAgentId: Story = {
+  name: 'Loading With Agent ID',
+  args: {
+    'agent-id': 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    'answer-configuration-id': undefined,
+  },
+  play: async (storyContext) => {
+    agentApiHarness.answerEndpoint.mockOnce(() => pendingAnswerStreamResponse);
     await playWithLegacyAnalytics(storyContext);
     await submitGeneratedAnswerQuery(storyContext);
   },
