@@ -37,6 +37,10 @@ export const toggleSelectNumericFacetValue = createAction(
     })
 );
 
+/**
+ * @deprecated The Commerce API doesn't support facet value exclusion and rejects any request that contains an
+ * excluded value. This type has no replacement and will be removed in the next major version.
+ */
 export type ToggleExcludeNumericFacetValuePayload = ToggleSelectNumericFacetValuePayload;
 
 export const toggleExcludeNumericFacetValue = createAction(

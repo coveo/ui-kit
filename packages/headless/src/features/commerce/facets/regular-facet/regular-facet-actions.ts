@@ -4,6 +4,10 @@ import {requiredNonEmptyString, validatePayload} from '../../../../utils/validat
 import type {ToggleSelectFacetValueActionCreatorPayload} from '../../../facets/facet-set/facet-set-actions.js';
 import {facetValueDefinition} from '../../../facets/facet-set/facet-set-validate-payload.js';
 
+/**
+ * @deprecated The Commerce API doesn't support facet value exclusion and rejects any request that contains an
+ * excluded value. This type has no replacement and will be removed in the next major version.
+ */
 export type ToggleExcludeFacetValuePayload = ToggleSelectFacetValueActionCreatorPayload;
 
 export const toggleExcludeFacetValue = createAction(
