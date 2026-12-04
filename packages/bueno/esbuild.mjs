@@ -23,7 +23,7 @@ function nodeEsm() {
     ...base,
     platform: 'node',
     packages: 'external',
-    outfile: 'dist/bueno.esm.js',
+    outfile: 'dist/bueno.js',
     format: 'esm',
   });
 }

@@ -65,7 +65,7 @@ function nodeEsm(base, outfile) {
     ...base,
     platform: 'node',
     packages: 'external',
-    outfile: `dist/${outfile}`,
+    outfile: `dist/${outfile.replace(/\.esm\.js$/, '.js')}`,
     format: 'esm',
   });
 }

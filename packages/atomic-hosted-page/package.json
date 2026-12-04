@@ -14,17 +14,16 @@
   ],
   "type": "module",
   "main": "dist/index.js",
-  "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "unpkg": "dist/atomic-hosted-page.esm.js",
-  "es2015": "dist/esm/index.mjs",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./loader": {
-      "import": "./loader/index.js"
+      "types": "./loader/index.d.ts",
+      "default": "./loader/index.js"
     },
     "./dist/*": "./dist/*"
   },
@@ -54,6 +53,5 @@
   },
   "engines": {
     "node": "^24.11.0"
-  },
-  "es2017": "dist/esm/index.mjs"
+  }
 }
