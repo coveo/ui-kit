@@ -20,12 +20,15 @@
   "files": [
     "dist/"
   ],
+  "type": "module",
   "main": "./dist/auth.js",
-  "module": "./dist/auth.esm.js",
-  "browser": {
-    "./dist/auth.esm.js": "./dist/auth.esm.js"
-  },
   "types": "./dist/definitions/auth.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/definitions/auth.d.ts",
+      "default": "./dist/auth.js"
+    }
+  },
   "publishConfig": {
     "access": "public"
   },
