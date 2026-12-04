@@ -31,7 +31,7 @@ Run the Node.js processes that load Headless, such as your server-side rendering
 
 ### ECMAScript 2024 output <!-- KIT-6735 -->
 
-Headless v4 is compiled to ECMAScript 2024. The CDN bundles and CommonJS build move from ES2020, so they now contain syntax such as class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The npm ES modules move from ES2022, so their code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless uses neither.
+Headless v4 is compiled to ECMAScript 2024. The CDN bundles move from ES2020, so they now contain syntax such as class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The npm ES modules move from ES2022, so their code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless uses neither.
 
 **Headless Version 3**
 
@@ -39,7 +39,7 @@ CDN bundles and CommonJS build: ES2020. npm ES modules: ES2022.
 
 **Headless Version 4**
 
-ES2024 everywhere, except the internal bundle built for Quantic, which stays ES2020.
+ES2024 everywhere, except the internal bundle built for Quantic, which stays ES2020. The CommonJS build is removed (see "CommonJS build").
 
 If your project parses or re-bundles Headless, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
@@ -62,6 +62,26 @@ Use TypeScript 6, and keep `"moduleResolution": "bundler"`. TypeScript 7 isn't s
 <!-- TODO: KIT-6388 -->
 
 Modified behaviors outside server-side rendering will be listed here.
+
+### Entry points
+
+#### CommonJS build <!-- KIT-6874 -->
+
+Headless ships only ES modules: the CommonJS build (`dist/cjs`), the `require` conditions of its `exports` and the `module` field are removed, and `main` points to the ES module build. Node.js 24 loads ES modules through `require()`, so every entry point keeps the same exports, and an app that both imports and requires Headless no longer gets two copies of the engine.
+
+**Headless Version 3**
+
+```js
+const {buildSearchEngine} = require('@coveo/headless'); // dist/cjs/headless.cjs
+```
+
+**Headless Version 4**
+
+```js
+import {buildSearchEngine} from '@coveo/headless'; // dist/esm/index.js
+```
+
+Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
 ### Server-side rendering
 
