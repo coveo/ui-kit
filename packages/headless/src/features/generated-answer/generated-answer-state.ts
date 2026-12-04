@@ -115,6 +115,7 @@ export interface GeneratedAnswerState extends GeneratedAnswerBase {
   id: string;
   /**
    * Determines if the generated answer is visible.
+   * @deprecated The generated answer is always shown in v4. Use `expanded` instead to track whether it is shortened.
    */
   isVisible: boolean;
   /**
