@@ -21,6 +21,7 @@ import {
   restoreProductListingParameters,
 } from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {updateQuery} from '../query/query-actions.js';
+import {selectQuerySuggestion} from '../query-suggest/query-suggest-actions.js';
 import type {CommerceSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {SortBy, SortDirection} from '../sort/sort.js';
 import {applySort} from '../sort/sort-actions.js';
@@ -258,6 +259,26 @@ describe('commerceParameters slice', () => {
       const state = {...initialState, q: 'query'};
       const finalState = parametersReducer(state, updateQuery({query: 'new query'}));
       expect(finalState).toEqual({...state, q: 'new query'});
+    });
+  });
+
+  describe('when #selectQuerySuggestion is dispatched', () => {
+    it('sets state.q to the suggestion and state.page to undefined', () => {
+      const state = {...initialState, q: 'shoes', page: 5};
+      const finalState = parametersReducer(
+        state,
+        selectQuerySuggestion({id: 'search-box', expression: 'boots'})
+      );
+      expect(finalState).toEqual({...state, q: 'boots', page: undefined});
+    });
+
+    it('when the suggestion is blank, sets state.q to undefined', () => {
+      const state = {...initialState, q: 'shoes'};
+      const finalState = parametersReducer(
+        state,
+        selectQuerySuggestion({id: 'search-box', expression: '  '})
+      );
+      expect(finalState.q).toBeUndefined();
     });
   });
 

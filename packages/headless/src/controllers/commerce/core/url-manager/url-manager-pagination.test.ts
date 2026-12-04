@@ -9,6 +9,8 @@ import {
 import {getSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
 import {stateKey} from '../../../../app/state-key.js';
 import {setPageSize} from '../../../../features/commerce/pagination/pagination-actions.js';
+import {selectQuerySuggestion} from '../../../../features/commerce/query-suggest/query-suggest-actions.js';
+import {executeSearch} from '../../../../features/commerce/search/search-actions.js';
 import {applySort} from '../../../../features/commerce/sort/sort-actions.js';
 import {
   buildFieldsSortCriterion,
@@ -75,6 +77,31 @@ describe('commerce URL manager and pagination', () => {
 
     engine.dispatch(setPageSize({pageSize: 24}));
     expect(urlManager.state.fragment).toBe('perPage=24');
+  });
+
+  it('records a selected query suggestion, so going back to the previous query fetches it', async () => {
+    const request = vi
+      .spyOn(CommerceAPIClient.prototype, 'search')
+      .mockImplementation(async (req) => ({success: buildResponse(req)}));
+    const controller = buildSearch(engine, {enableResults: true});
+    const urlManager = controller.urlManager({initialState: {fragment: 'q=shoes'}});
+    const waitForResponse = () =>
+      vi.waitFor(() => expect(controller.summary().state.isLoading).toBe(false));
+    controller.executeFirstSearch();
+    await waitForResponse();
+
+    engine.dispatch(selectQuerySuggestion({id: 'search-box', expression: 'boots'}));
+    engine.dispatch(executeSearch({enableResults: true}));
+    await waitForResponse();
+    expect(request.mock.lastCall?.[0].query).toBe('boots');
+    expect(urlManager.state.fragment).toBe('q=boots');
+    request.mockClear();
+
+    urlManager.synchronize('q=shoes');
+    await waitForResponse();
+
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request.mock.calls[0][0].query).toBe('shoes');
   });
 
   describe.each([
