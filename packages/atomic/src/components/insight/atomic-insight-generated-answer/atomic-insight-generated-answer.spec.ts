@@ -206,7 +206,8 @@ describe('atomic-insight-generated-answer', () => {
       await renderGeneratedAnswer({props: {withToggle: true}});
 
       expect(vi.mocked(buildGeneratedAnswer).mock.lastCall?.[1]?.initialState).toHaveProperty(
-        'isVisible'
+        'isVisible',
+        true
       );
     });
   });
