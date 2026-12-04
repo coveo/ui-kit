@@ -65,7 +65,7 @@ In Node.js, requests went through the `node-fetch` copy bundled into `dist/libra
 
 In Node.js, requests go through the built-in `fetch` of Node.js 24. Browsers and React Native keep using their own `fetch`, as before.
 
-No code change is needed on Node.js 24, in browsers or in React Native. A runtime without a global `fetch` must provide one, for example with a polyfill, before the first request; otherwise sending an event throws an error that says so. To use another implementation, such as a request mock, set `globalThis.fetch`: `coveo.analytics` picks it up on the next request. If your Node.js code relied on `node-fetch` specifics, such as its error messages, check it against the built-in `fetch`.
+No code change is needed on Node.js 24, in browsers or in React Native. A runtime without a global `fetch` must provide one, for example with a polyfill, before the first request; otherwise each event isn't sent, and `coveo.analytics` logs an error with `console.error` that says to provide one. To use another implementation, such as a request mock, set `globalThis.fetch`: `coveo.analytics` picks it up on the next request. If your Node.js code relied on `node-fetch` specifics, such as its error messages, check it against the built-in `fetch`.
 
 ## Removals
 
