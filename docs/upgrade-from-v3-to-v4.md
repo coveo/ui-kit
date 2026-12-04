@@ -121,13 +121,14 @@ A test runner that cannot load ES modules through `require`, such as Jest withou
 
 ### `coveo.analytics`
 
-| Removed                                                                                                                          | Replacement                                                                          |
-| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| The CommonJS build `dist/library.cjs` <!-- KIT-6877 -->                                                                          | The package root, which `require()` loads on Node.js 24                              |
-| `dist/library.mjs`, `dist/library.js` and `dist/library.es.js` <!-- KIT-6877 -->                                                 | The package root (`dist/library.js` is no longer exported)                           |
-| `dist/browser.mjs`, `dist/esm/{cookieutils,detector,history,storage}.mjs` <!-- KIT-6877 -->                                      | `dist/browser.js` and `dist/esm/*.js`                                                |
-| The `module` and `browser` fields, and every path outside the `exports` map, such as `coveo.analytics/src/...` <!-- KIT-6877 --> | The paths listed under "CommonJS build of `coveo.analytics`"                         |
-| `dist/react-native.es.js` and the `react-native/` folder <!-- KIT-6877 -->                                                       | `coveo.analytics/react-native`, an `exports` entry that loads `dist/react-native.js` |
+| Removed                                                                                                                          | Replacement                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| The CommonJS build `dist/library.cjs` <!-- KIT-6877 -->                                                                          | The package root, which `require()` loads on Node.js 24                                   |
+| `dist/library.mjs`, `dist/library.js` and `dist/library.es.js` <!-- KIT-6877 -->                                                 | The package root (`dist/library.js` is no longer exported)                                |
+| `dist/browser.mjs`, `dist/esm/history.mjs` and `dist/esm/storage.mjs` <!-- KIT-6899 -->                                          | `coveo.analytics/headless`, `coveo.analytics/history` and `coveo.analytics/storage`       |
+| `dist/esm/cookieutils.mjs` and `dist/esm/detector.mjs` <!-- KIT-6899 -->                                                         | None: they're internal modules of `coveo.analytics/history` and `coveo.analytics/storage` |
+| The `module` and `browser` fields, and every path outside the `exports` map, such as `coveo.analytics/src/...` <!-- KIT-6877 --> | The paths listed under "CommonJS build of `coveo.analytics`"                              |
+| `dist/react-native.es.js` and the `react-native/` folder <!-- KIT-6877 -->                                                       | `coveo.analytics/react-native`, an `exports` entry that loads `dist/react-native.js`      |
 
 #### CommonJS build of `coveo.analytics` <!-- KIT-6877 -->
 
@@ -155,20 +156,20 @@ const {CoveoAnalyticsClient} = require('coveo.analytics'); // dist/library.js
 ```js
 // ES module
 import {CoveoAnalyticsClient} from 'coveo.analytics'; // dist/library.js
-import {HistoryStore} from 'coveo.analytics/dist/esm/history.js';
+import {HistoryStore} from 'coveo.analytics/history';
 ```
 
 Named imports and `require()` calls of the package root need no change on Node.js 24. The package has no default export, so replace `import analytics from 'coveo.analytics'` with `import * as analytics from 'coveo.analytics'` or named imports. The package ships ES modules only: load it with `import`, or with `require()` on Node.js 24. Bundlers need no change. Only these paths resolve:
 
-| Path                                                                       | Loads                                                                              |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `coveo.analytics`, `coveo.analytics/modules`                               | `dist/library.js`                                                                  |
-| `coveo.analytics/react-native`                                             | `dist/react-native.js`, the React Native build                                     |
-| `coveo.analytics/dist/browser.js`                                          | The smaller build Headless uses (was `dist/browser.mjs`)                           |
-| `coveo.analytics/dist/esm/{cookieutils,detector,history,storage}.js`       | One module each (were `.mjs`)                                                      |
-| `coveo.analytics/dist/coveoua.js`, `coveo.analytics/dist/coveoua.debug.js` | The UMD bundles, as CommonJS copies (`dist/coveoua.cjs`, `dist/coveoua.debug.cjs`) |
-| `coveo.analytics/dist/coveoua.browser.js`                                  | The browser script                                                                 |
-| `coveo.analytics/dist/definitions/*`                                       | Type declarations                                                                  |
-| `coveo.analytics/package.json`                                             | The package manifest                                                               |
+| Path                                                                       | Loads                                                                                          |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `coveo.analytics`, `coveo.analytics/modules`                               | `dist/library.js`                                                                              |
+| `coveo.analytics/react-native`                                             | `dist/react-native.js`, the React Native build                                                 |
+| `coveo.analytics/headless`                                                 | The smaller build Headless bundles (was `dist/browser.mjs`)                                    |
+| `coveo.analytics/history`, `coveo.analytics/storage`                       | The history store and storage modules (were `dist/esm/history.mjs` and `dist/esm/storage.mjs`) |
+| `coveo.analytics/dist/coveoua.js`, `coveo.analytics/dist/coveoua.debug.js` | The UMD bundles, as CommonJS copies (`dist/coveoua.cjs`, `dist/coveoua.debug.cjs`)             |
+| `coveo.analytics/dist/coveoua.browser.js`                                  | The browser script                                                                             |
+| `coveo.analytics/dist/definitions/*`                                       | Type declarations                                                                              |
+| `coveo.analytics/package.json`                                             | The package manifest                                                                           |
 
 `coveo.analytics/modules` and the other subpaths resolve only through `exports`: the `modules/` and `react-native/` folders that served tools ignoring `exports` are removed, so TypeScript projects need `moduleResolution` set to `node16`, `nodenext` or `bundler`, and React Native apps need Metro to read `exports`: it does by default from React Native 0.79, and earlier versions need `resolver.unstable_enablePackageExports`. The CDN files (`coveoua.js`, `coveoua.browser.js`, `coveoua.debug.js`) don't change. Browser bundlers used the `browser` field to load the `coveoua.browser.js` script for the package root; they now load `dist/library.js`, so `import 'coveo.analytics'` no longer defines `window.coveoua`: import `coveo.analytics/dist/coveoua.browser.js` or load the CDN snippet instead.
