@@ -312,7 +312,7 @@ export function cast<K extends SearchParameterKey>(pair: [K, string], decode = t
     return [key, castUnknownObject(value)];
   }
 
-  return [key, decode ? decodeURIComponent(value) : value];
+  return [key, decode ? safeDecodeURIComponent(value) : value];
 }
 
 export function castUnknownObject(value: string) {
@@ -326,9 +326,11 @@ export function castUnknownObject(value: string) {
   return ret;
 }
 
+const strayPercentSign = /%(?![0-9A-Fa-f]{2})/g;
+
 export function safeDecodeURIComponent(value: string) {
   try {
-    return decodeURIComponent(value);
+    return decodeURIComponent(value.replace(strayPercentSign, '%25'));
   } catch {
     return value;
   }

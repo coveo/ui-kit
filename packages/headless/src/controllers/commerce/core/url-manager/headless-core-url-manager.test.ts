@@ -8,11 +8,7 @@ import {
   type MockedCommerceEngine,
 } from '../../../../test/mock-engine-v2.js';
 import {buildNumericRange} from '../../../core/facets/range-facet/numeric-facet/numeric-range.js';
-import {
-  buildCoreUrlManager,
-  type UrlManager,
-  type UrlManagerProps,
-} from './headless-core-url-manager.js';
+import {buildCoreUrlManager, type UrlManager} from './headless-core-url-manager.js';
 
 describe('core url manager', () => {
   let engine: MockedCommerceEngine;
@@ -29,7 +25,10 @@ describe('core url manager', () => {
     engine = buildMockCommerceEngine(preloadedState);
   }
 
-  function initUrlManager(fragment = '', props: Partial<UrlManagerProps> = {}) {
+  function initUrlManager(
+    fragment = '',
+    props: Partial<Parameters<typeof buildCoreUrlManager<CommerceSearchParameters>>[1]> = {}
+  ) {
     manager = buildCoreUrlManager(engine, {
       initialState: {
         fragment,
