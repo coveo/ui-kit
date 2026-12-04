@@ -112,8 +112,9 @@ export type CoreCommerceFacet<
   /**
    * Toggles exclusion of the specified facet value.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion and rejects any request that contains an
-   * excluded value. This method has no replacement and will be removed in the next major version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
+   * as idle, so exclusion has no effect. This method has no replacement and will be removed in the next major
+   * version.
    *
    * @param selection - The facet value to exclude.
    */
@@ -127,8 +128,9 @@ export type CoreCommerceFacet<
   /**
    * Toggles exclusion of the specified facet value, deselecting all others.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion and rejects any request that contains an
-   * excluded value. This method has no replacement and will be removed in the next major version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
+   * as idle, so exclusion has no effect. This method has no replacement and will be removed in the next major
+   * version.
    *
    * @param selection - The facet value to single exclude.
    */
@@ -142,8 +144,9 @@ export type CoreCommerceFacet<
   /**
    * Whether the specified facet value is excluded.
    *
-   * @deprecated The Commerce API doesn't support facet value exclusion and rejects any request that contains an
-   * excluded value. This method has no replacement and will be removed in the next major version.
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value and returns it
+   * as idle, so exclusion has no effect. This method has no replacement and will be removed in the next major
+   * version.
    *
    * @param value - The facet value to evaluate.
    */
