@@ -390,7 +390,7 @@ const {initializeBindings} = require('@coveo/atomic'); // dist/cjs/index.cjs
 import {initializeBindings} from '@coveo/atomic'; // dist/esm/index.js
 ```
 
-Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change. If your tests run Atomic or Atomic React in Jest, set Jest up for [ECMAScript modules](https://jestjs.io/docs/ecmascript-modules) or transform `@coveo/atomic`, `@coveo/atomic-react` and `lit`.
+Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
 #### `defineCustomElements` and esbuild <!-- KIT-6719 -->
 
