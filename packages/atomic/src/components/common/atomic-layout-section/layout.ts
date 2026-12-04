@@ -41,18 +41,12 @@ export function buildCommonLayout(
     return `${mediaQuerySelector} {
       ${layoutSelector} {
         grid-template-areas:
-        '. .                     atomic-section-search .'
-        '. atomic-section-main   atomic-section-main   .';
-        grid-template-columns:
-          1fr minmax(${facetsMin}, ${facetsMax}) minmax(${mainMin}, ${mainMax}) 1fr;
-        column-gap: var(--atomic-layout-spacing-x);
-      }
-
-      ${cleanStatusSelector} ${layoutSelector} {
-        grid-template-areas:
           '. .                     atomic-section-search .'
           '. atomic-section-facets atomic-section-main   .'
           '. atomic-section-facets .                     .';
+        grid-template-columns:
+          1fr minmax(${facetsMin}, ${facetsMax}) minmax(${mainMin}, ${mainMax}) 1fr;
+        column-gap: var(--atomic-layout-spacing-x);
       }
 
       ${cleanStatusSelector} ${layoutSelector} ${sectionSelector('facets')} {

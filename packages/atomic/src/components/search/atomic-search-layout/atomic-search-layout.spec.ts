@@ -9,7 +9,7 @@ import {AtomicSearchLayout} from './atomic-search-layout';
 
 describe('AtomicSearchLayout', () => {
   const renderSearchLayout = async (mobileBreakpoint?: string) => {
-    const {element} = await renderInAtomicSearchInterface<AtomicSearchLayout>({
+    const {element, atomicInterface} = await renderInAtomicSearchInterface<AtomicSearchLayout>({
       template: html`<atomic-search-layout mobile-breakpoint="${ifDefined(mobileBreakpoint)}">
         <atomic-layout-section data-testid="facets" section="facets">
           facets...
@@ -21,6 +21,7 @@ describe('AtomicSearchLayout', () => {
 
     return {
       element,
+      atomicInterface,
       get facets() {
         return page.getByTestId('facets');
       },
@@ -82,6 +83,21 @@ describe('AtomicSearchLayout', () => {
       const {main} = await renderSearchLayout('900px');
       expect(main).toBeVisible();
     });
+
+    it.each(['atomic-search-interface-no-results', 'atomic-search-interface-error'])(
+      'should keep the main section in place and hide the facets section when the interface gets the %s class',
+      async (statusClass) => {
+        const {atomicInterface, facets, main} = await renderSearchLayout('900px');
+        const {x, width} = main.element().getBoundingClientRect();
+
+        atomicInterface.classList.add(statusClass);
+
+        await expect.element(facets).not.toBeVisible();
+        const mainRect = main.element().getBoundingClientRect();
+        expect(mainRect.x).toBe(x);
+        expect(mainRect.width).toBe(width);
+      }
+    );
   });
 
   describe('when the viewport is smaller than the mobile breakpoint', () => {
