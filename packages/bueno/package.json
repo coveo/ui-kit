@@ -12,12 +12,12 @@
     "dist/"
   ],
   "type": "module",
-  "main": "./dist/bueno.esm.js",
+  "main": "./dist/bueno.js",
   "types": "./dist/definitions/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/definitions/index.d.ts",
-      "default": "./dist/bueno.esm.js"
+      "default": "./dist/bueno.js"
     }
   },
   "scripts": {
