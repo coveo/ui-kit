@@ -320,10 +320,18 @@ export function castUnknownObject(value: string) {
   const ret: UnknownObject = {};
   Object.entries(jsonParsed).forEach((entry) => {
     const [id, values] = entry;
-    ret[id] = values.map((v) => (isString(v) ? decodeURIComponent(v) : v));
+    ret[id] = values.map((v) => (isString(v) ? safeDecodeURIComponent(v) : v));
   });
 
   return ret;
+}
+
+export function safeDecodeURIComponent(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 function splitRangeValueAsStringByDelimiter(str: string) {

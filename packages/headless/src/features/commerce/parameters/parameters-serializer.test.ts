@@ -317,6 +317,16 @@ describe.each([
       const result = deserialize('f-one=a&invalidOne=b&invalidTwo=c');
       expect(result).toEqual({f: {one: ['a']}});
     });
+
+    it('should keep the raw query when it is not a valid URI component', () => {
+      const result = deserialize('q=100%');
+      expect(result).toEqual({q: '100%'});
+    });
+
+    it('should keep the raw facet value when it is not a valid URI component', () => {
+      const result = deserialize('f-one=100%,b%20c');
+      expect(result).toEqual({f: {one: ['100%', 'b c']}});
+    });
   });
 });
 
