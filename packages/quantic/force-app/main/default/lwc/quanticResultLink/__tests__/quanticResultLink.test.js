@@ -281,7 +281,7 @@ describe('c-quantic-result-link', () => {
     });
   });
 
-  describe('with a custom value for the displayed field property', () => {
+  describe('with a custom value for the field property', () => {
     it('should display the correct field as the link text', async () => {
       const customFieldToDisplay = 'exampleField';
 
@@ -290,7 +290,7 @@ describe('c-quantic-result-link', () => {
           ...exampleResult,
           raw: {[customFieldToDisplay]: 'exampleValue'},
         },
-        displayedField: customFieldToDisplay,
+        field: customFieldToDisplay,
       });
       await flushPromises();
 
@@ -303,7 +303,7 @@ describe('c-quantic-result-link', () => {
     });
   });
 
-  describe('with the default value for the displayed field property', () => {
+  describe('with the default value for the field property', () => {
     describe('when the title field exists on the result', () => {
       it('should display the title field as the link text', async () => {
         const defaultFieldToDisplay = 'title';
@@ -344,6 +344,28 @@ describe('c-quantic-result-link', () => {
         expect(quanticTextFieldComponent).not.toBeNull();
         expect(quanticTextFieldComponent.field).toBe(fallbackFieldToDisplay);
       });
+    });
+  });
+
+  describe('when the field property is set to undefined', () => {
+    it('should fall back to display the title field as the link text', async () => {
+      const defaultFieldToDisplay = 'title';
+
+      const element = createTestComponent({
+        result: {
+          ...exampleResult,
+          [defaultFieldToDisplay]: 'example title',
+        },
+        field: undefined,
+      });
+      await flushPromises();
+
+      const quanticTextFieldComponent = element.shadowRoot.querySelector(
+        selectors.quanticTextField
+      );
+
+      expect(quanticTextFieldComponent).not.toBeNull();
+      expect(quanticTextFieldComponent.field).toBe(defaultFieldToDisplay);
     });
   });
 });
