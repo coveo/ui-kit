@@ -16,4 +16,3 @@ spec:
   system: ui-kit
   dependsOn:
     - component:headless
-    - component:headless-ssr

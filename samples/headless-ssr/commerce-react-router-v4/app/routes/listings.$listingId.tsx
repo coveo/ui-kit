@@ -1,4 +1,4 @@
-import {buildParameterSerializer} from '@coveo/headless-react/ssr-commerce-next';
+import {buildParameterSerializer} from '@coveo/headless-ssr/react/commerce';
 import {data} from 'react-router';
 import BreadcrumbManager from '@/app/components/breadcrumb-manager';
 import ContextDropdown from '@/app/components/context-dropdown';

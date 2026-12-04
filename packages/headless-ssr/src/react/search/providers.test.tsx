@@ -1,11 +1,11 @@
-import {getSampleSearchEngineConfiguration} from '@coveo/headless-ssr';
+import {getSampleSearchEngineConfiguration} from '../../index.js';
 import {render, waitFor} from '@testing-library/react';
 import {Component, type PropsWithChildren} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {createMockNavigatorContextProvider} from '../__tests__/mock-navigator-context-provider.js';
 import {defineMockSearchController} from '../__tests__/mock-ssr-controller-definitions.js';
 import {waitForAsyncUpdates} from '../__tests__/test-utils.js';
-import {buildProviderWithDefinition} from './index.js';
+import {buildProviderWithDefinition} from '../index.js';
 import {defineSearchEngine} from './search-engine.js';
 
 class ErrorBoundary extends Component<

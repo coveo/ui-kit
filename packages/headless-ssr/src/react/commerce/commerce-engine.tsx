@@ -1,13 +1,13 @@
 import {
   type AugmentedControllerDefinition,
-  augmentCommerceControllerDefinitions,
   type CommerceEngine,
   type CommerceEngineDefinitionOptions,
   type Controller,
   type ControllerDefinitionsMap,
   defineCommerceEngine as defineBaseCommerceEngine,
   SolutionType,
-} from '@coveo/headless-ssr/commerce';
+} from '../../commerce.index.js';
+import {augmentCommerceControllerDefinitions} from '../../commerce/engine/commerce-engine.ssr.js';
 // Workaround to prevent Next.js erroring about importing CSR only hooks
 import React from 'react';
 import {
@@ -16,8 +16,8 @@ import {
   buildHydrationHook,
   buildStateProvider,
   type EngineContext,
-} from '../ssr-common/hooks.js';
-import type {EngineContextState, Hydration} from '../ssr-common/types.js';
+} from '../common/hooks.js';
+import type {EngineContextState, Hydration} from '../common/types.js';
 import {singleton} from '../utils.js';
 import type {InferControllerHooksMapFromDefinition, ReactEngineDefinition} from './types.js';
 /**

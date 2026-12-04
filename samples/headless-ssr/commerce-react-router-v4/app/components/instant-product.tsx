@@ -1,4 +1,4 @@
-import type {Product} from '@coveo/headless-react/ssr-commerce-next';
+import type {Product} from '@coveo/headless-ssr/react/commerce';
 import {useNavigate} from 'react-router';
 import {useInstantProducts} from '@/lib/commerce-engine';
 import {getProductUrl} from '@/utils/product-url';

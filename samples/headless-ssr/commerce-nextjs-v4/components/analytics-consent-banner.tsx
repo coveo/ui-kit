@@ -1,6 +1,6 @@
 'use client';
 
-import {CLIENT_ID_COOKIE_NAME} from '@coveo/headless-react/ssr-commerce-next';
+import {CLIENT_ID_COOKIE_NAME} from '@coveo/headless-ssr/react/commerce';
 import {useRouter} from 'next/navigation';
 import {ANALYTICS_CONSENT_COOKIE_NAME, CLIENT_ID_COOKIE_DOMAIN} from '@/lib/analytics-consent';
 

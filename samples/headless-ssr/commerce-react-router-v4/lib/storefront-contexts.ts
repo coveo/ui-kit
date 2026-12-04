@@ -1,4 +1,4 @@
-import type {ContextOptions} from '@coveo/headless-react/ssr-commerce-next';
+import type {ContextOptions} from '@coveo/headless-ssr/react/commerce';
 
 export type StorefrontContext = Pick<ContextOptions, 'language' | 'country' | 'currency'>;
 
