@@ -33,7 +33,23 @@ Run the build, the tests and any server-side code that uses these packages on No
 
 ## Modified behaviors
 
-None yet.
+### CommonJS build of `@coveo/relay` <!-- KIT-6875 -->
+
+`@coveo/relay` ships only ES modules: the CommonJS file (`lib/npm/relay.cjs`) and the `require` condition of its `exports` are removed, and the ES module file is renamed from `lib/npm/relay.mjs` to `lib/npm/relay.js`. The v3 CommonJS file required the ES-module-only `uuid` package, so it only loaded through a bundler or Node.js's `require()` of ES modules.
+
+**Version released with UI-Kit 3**
+
+```js
+const {createRelay} = require('@coveo/relay'); // lib/npm/relay.cjs
+```
+
+**Version released with UI-Kit 4**
+
+```js
+import {createRelay} from '@coveo/relay'; // lib/npm/relay.js
+```
+
+Use `import`, or `require()` on Node.js 24, which loads the ES module file. Bundlers need no change.
 
 ## Removals
 
