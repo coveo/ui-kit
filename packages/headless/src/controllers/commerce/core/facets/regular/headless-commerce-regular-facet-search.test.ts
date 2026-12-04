@@ -12,6 +12,7 @@ import {
   type MockedCommerceEngine,
 } from '../../../../../test/mock-engine-v2.js';
 import {buildMockFacetSearch} from '../../../../../test/mock-facet-search.js';
+import {buildMockFacetSearchResult} from '../../../../../test/mock-facet-search-result.js';
 import {
   buildRegularFacetSearch,
   type RegularFacetSearch,
@@ -80,6 +81,20 @@ describe('RegularFacetSearch', () => {
     initFacetSearch();
     facetSearch.search();
     expect(executeCommerceFieldSuggest).toHaveBeenCalled();
+  });
+
+  it.each([
+    {name: 'exclude', use: () => facetSearch.exclude(buildMockFacetSearchResult())},
+    {name: 'singleExclude', use: () => facetSearch.singleExclude(buildMockFacetSearchResult())},
+  ])('logs a deprecation warning once per engine when #$name is used', ({name, use}) => {
+    use();
+    use();
+
+    expect(props.exclude).toHaveBeenCalledTimes(2);
+    expect(engine.logger.warn).toHaveBeenCalledOnce();
+    expect(engine.logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining(`The commerce facet search \`${name}\` method`)
+    );
   });
 
   describe('#showMoreResults', () => {

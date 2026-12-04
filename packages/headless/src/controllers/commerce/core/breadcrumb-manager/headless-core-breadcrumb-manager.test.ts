@@ -228,6 +228,14 @@ describe('core breadcrumb manager', () => {
       ['selected', toggleSelectFacetValue],
       ['excluded', toggleExcludeFacetValue],
     ])('#deselect when facet is %s', generateDeselectionTestCases(breadcrumb));
+
+    it('does not log a deprecation warning when #deselect dispatches the exclusion action', () => {
+      breadcrumb.state = 'excluded';
+      deselectBreadcrumb();
+
+      expect(toggleExcludeFacetValue).toHaveBeenCalled();
+      expect(engine.logger.warn).not.toHaveBeenCalled();
+    });
   });
 
   describe('numeric facet breadcrumbs', () => {

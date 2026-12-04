@@ -1,5 +1,6 @@
 import type {PayloadAction} from '@reduxjs/toolkit';
 import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engine.js';
+import {withDeprecationWarning} from '../../../../utils/deprecation.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../facet-set/facet-set-slice.js';
 import {
   type ToggleExcludeNumericFacetValuePayload,
@@ -9,6 +10,7 @@ import {
   type UpdateNumericFacetValuesPayload,
   updateNumericFacetValues,
 } from './numeric-facet-actions.js';
+import {facetValueExclusionRemovalInstruction} from '../facet-set/facet-value-exclusion-deprecation.js';
 
 export type {
   ToggleExcludeNumericFacetValuePayload,
@@ -35,6 +37,9 @@ export interface NumericFacetActionCreators {
 
   /**
    * Toggles the exclusion state of a given numeric facet value.
+   *
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This action creator has no replacement and will be removed in the next major version.
    *
    * @param payload - The action creator payload.
    * @returns A dispatchable action.
@@ -67,7 +72,12 @@ export function loadNumericFacetActions(engine: CommerceEngine): NumericFacetAct
   engine.addReducers({commerceFacetSet});
   return {
     toggleSelectNumericFacetValue,
-    toggleExcludeNumericFacetValue,
+    toggleExcludeNumericFacetValue: withDeprecationWarning(
+      engine.logger,
+      toggleExcludeNumericFacetValue,
+      'The commerce `toggleExcludeNumericFacetValue` action creator',
+      facetValueExclusionRemovalInstruction
+    ),
     updateNumericFacetValues,
   };
 }
