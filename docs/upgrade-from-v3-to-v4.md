@@ -67,6 +67,25 @@ In Node.js, requests go through the built-in `fetch` of Node.js 24. Browsers and
 
 No code change is needed on Node.js 24, in browsers or in React Native. A runtime without a global `fetch` must provide one, for example with a polyfill, before the first request; otherwise each event isn't sent, and `coveo.analytics` logs an error with `console.error` that says to provide one. To use another implementation, such as a request mock, set `globalThis.fetch`: `coveo.analytics` picks it up on the next request. If your Node.js code relied on `node-fetch` specifics, such as its error messages or the `agent`, `timeout` or `compress` options returned by `preprocessRequest`, check it against the built-in `fetch`: it ignores those options, so a proxy set through `agent` is no longer used.
 
+#### React Native polyfill <!-- KIT-6887 -->
+
+`coveo.analytics/react-native` no longer bundles the `react-native-get-random-values` polyfill. Hermes doesn't provide `crypto.getRandomValues`, which `coveo.analytics` needs to create a visitor ID, so install a polyfill and import it once, before `coveo.analytics/react-native`.
+
+**Version released with UI-Kit 3**
+
+```js
+import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-native';
+```
+
+**Version released with UI-Kit 4**
+
+```js
+import 'react-native-get-random-values';
+import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-native';
+```
+
+Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-crypto` to `globalThis.crypto.getRandomValues`. Without a polyfill, creating a visitor ID throws an error that names both options. See the README, "Using React Native".
+
 ## Removals
 
 ### `@coveo/bueno`
