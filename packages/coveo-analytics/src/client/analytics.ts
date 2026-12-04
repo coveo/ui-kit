@@ -257,19 +257,18 @@ export class CoveoAnalyticsClient implements AnalyticsClient, VisitorIdProvider 
   }
 
   private async determineVisitorId() {
+    let existingVisitorId: string | null = null;
     try {
-      return (
+      existingVisitorId =
         (hasWindow() && this.extractClientIdFromLink(window.location.href)) ||
-        (await this.storage.getItem('visitorId')) ||
-        generateVisitorId()
-      );
+        (await this.storage.getItem('visitorId'));
     } catch (err) {
       console.log(
         'Could not get visitor ID from the current runtime environment storage. Using a random ID instead.',
         err
       );
-      return generateVisitorId();
     }
+    return existingVisitorId || generateVisitorId();
   }
 
   async getCurrentVisitorId() {
