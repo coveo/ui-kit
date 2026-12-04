@@ -82,15 +82,19 @@ Option B.
 - `session.a2uiMessages` is `readonly A2uiMessage[]`, where `A2uiMessage` is typed no further than
   its envelope: `{readonly version: '1.0'; readonly [operation: string]: unknown}`. It replaces
   `A2uiV09Message`.
-- Only messages whose `version` is `"1.0"` enter the stream, the const the spec and the processor's
-  v1.0 schema require, and what Agent Gateway sends. A `"v1.0"` envelope is dropped with a
-  development-only warning.
+- Only messages whose `version` is `"1.0"` enter the session, the const the spec and the processor's
+  v1.0 schema require, and what Agent Gateway sends. A message with another version, `"v1.0"`
+  included, is dropped with a development-only warning before its surface snapshot is folded, on
+  the recorded and the concurrent lanes alike, so the activities, `session.surfaces`, the node
+  registry, `session.state` and the stream all see the same messages.
 - Two lifecycle rules stay, each because the processor throws without it: a `deleteSurface` is
   inserted before a `createSurface` that re-creates a live surface, and an `updateComponents` or
   `updateDataModel` for a surface that is not live is dropped.
 - Two rules go. A `deleteSurface` for a surface that is not live is forwarded, because the processor
   ignores it. An `updateDataModel` with `value: null` is forwarded, because the processor's v1.0
-  data model deletes the key.
+  data model deletes the key. `session.state` deletes it too: such an op, or one without a `value`,
+  is a deletion that skips value validation, on both lanes, as long as its path resolves to a
+  known node and a declared field.
 - `session.dispatchAction` takes `A2uiRendererAction` (`name`, `surfaceId`, `sourceComponentId`,
   `context?`, `timestamp?`), structurally the `ActionPayload` that the processor passes to the
   `actionHandler` of its constructor. `@a2ui/react` has no `onAction` prop: actions reach that

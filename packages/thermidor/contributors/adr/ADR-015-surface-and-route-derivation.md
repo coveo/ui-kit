@@ -125,7 +125,7 @@ successor) is populated from the server's typed data instead of derived from
 
 ## Addendum (2026-09-24): the A2-UI v0.9 renderer projection
 
-> **Retired (2026-11-19)** by [ADR-021](./ADR-021-a2ui-1-0-renderer-stream.md): its retirement
+> **Retired (2026-11-19)** by [ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md): its retirement
 > condition holds, the projection is deleted, and `session.a2uiMessages` carries Agent Gateway's
 > v1.0 messages unchanged. Kept for the record. Before the retirement, an interim release let the
 > projection read both the v1.0 candidate and the final v1.0
@@ -275,7 +275,7 @@ Surface derivation follows the stream in order rather than collecting every `cre
   duplicate `createSurface` without a delete (a spec error) is collapsed into its
   latest creation at the end of `surfaces`, while the v0.9 projection forwards both. Both errors
   log a development-only warning (`devWarn`) once, when the snapshot carrying them is folded, not
-  on every re-derivation. Since [ADR-021](./ADR-021-a2ui-1-0-renderer-stream.md), a
+  on every re-derivation. Since [ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), a
   `createSurface` without a `catalogId` is valid A2-UI v1.0 and is a surface like any other, and
   only the duplicate creation is warned about;
 - `isLoading` reads the effective data model: `createSurface.dataModel`, then any
@@ -290,7 +290,7 @@ data-model slices and topology it does not rewrite, except for a surface it crea
 that surface's earlier slices and components end with it.
 
 The v0.9 projection followed the same lifecycle (retired by
-[ADR-021](./ADR-021-a2ui-1-0-renderer-stream.md), whose session-wide stream forwards a
+[ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), whose session-wide stream forwards a
 `deleteSurface` for a surface that is not live):
 
 - a plain inline data-model key seeds its root JSON Pointer (`isLoading` → `/isLoading`), since

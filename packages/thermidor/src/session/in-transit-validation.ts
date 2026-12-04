@@ -42,6 +42,13 @@ export interface InboundUpdateDataModelOp {
 }
 
 /**
+ * The value of a forwarded op that deletes the key at its path: an A2-UI 1.0 `updateDataModel`
+ * whose `value` is null or absent. Writers remove the key instead of storing a value. In memory
+ * only: it never reaches serialized state.
+ */
+export const DELETED_VALUE: unique symbol = Symbol('thermidor.deletedValue');
+
+/**
  * The decision produced by {@link validateInboundOp}: either FORWARD the op
  * (the value conforms to the contract and may flow into the renderer's data
  * model) or DROP it (rejected, non-conforming, or no `*State` schema), leaving
@@ -275,6 +282,11 @@ export function validateInboundOp(
   // rather than validate against a reconstructed or merged whole state.
   if (!schema) {
     return {kind: 'drop', reason: 'invalid-value'};
+  }
+
+  // A2-UI 1.0 deletes the key at `path` when `value` is null or absent: nothing to validate.
+  if (op.value === null || op.value === undefined) {
+    return {kind: 'forward', path: op.path, value: DELETED_VALUE};
   }
 
   const result = schema.safeParse(op.value);

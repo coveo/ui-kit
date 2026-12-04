@@ -5,6 +5,7 @@
 
 import type {ContractsSchema} from './contracts.js';
 import {
+  DELETED_VALUE,
   deriveNodeIdentityRegistry,
   readUpdateDataModelOps,
   validateInboundOp,
@@ -251,7 +252,9 @@ function endedSurfaceId(message: unknown): string | undefined {
  * Writes `value` at the RFC 6901 JSON Pointer `path` in a structurally shared
  * copy of `state`, creating intermediate objects as needed and leaving sibling
  * values untouched — the same leaf-write, sibling-preserving semantics the
- * frozen renderer's data model applies. Never mutates the input `state`.
+ * frozen renderer's data model applies. {@link DELETED_VALUE} removes the key
+ * instead, as the renderer's v1.0 data model does for a null value, and leaves
+ * `state` as is when nothing is there. Never mutates the input `state`.
  */
 function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState {
   const segments = path
@@ -260,6 +263,9 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
     .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
   if (segments.length === 0) {
     return isRecord(value) ? (value as A2uiState) : state;
+  }
+  if (value === DELETED_VALUE) {
+    return deleteAtPointer(state, segments);
   }
 
   const root: Record<string, unknown> = {...state};
@@ -273,4 +279,21 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
   }
   cursor[segments[segments.length - 1]] = value;
   return root;
+}
+
+function deleteAtPointer(state: A2uiState, segments: readonly string[]): A2uiState {
+  const [head, ...rest] = segments;
+  if (!(head in state)) {
+    return state;
+  }
+  if (rest.length === 0) {
+    const {[head]: _deleted, ...kept} = state;
+    return kept;
+  }
+  const child = state[head];
+  if (!isRecord(child)) {
+    return state;
+  }
+  const updated = deleteAtPointer(child as A2uiState, rest);
+  return updated === child ? state : {...state, [head]: updated};
 }

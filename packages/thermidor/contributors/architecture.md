@@ -65,7 +65,7 @@ src/
 │   ├── types.ts                   # Turn / TurnInput / TurnResponse domain model (ADR-010 model annex)
 │   ├── store.ts                   # Plain observable store + subscribe/notify
 │   ├── fold.ts                    # Pure fold + surface derivation (ADR-015 interim)
-│   ├── renderer-stream.ts         # Session-wide A2-UI v1.0 renderer stream and its lifecycle rules (ADR-021)
+│   ├── renderer-stream.ts         # Session-wide A2-UI v1.0 renderer stream and its lifecycle rules (ADR-023)
 │   ├── turn-opening.ts            # Reads the turn-opening actions the producer announces (ADR-019)
 │   ├── announced-actions.ts       # Reads the concurrent and cached actions the producer announces (ADR-020)
 │   ├── concurrent-actions.ts      # The concurrent lane: latest dispatch per node, aborts, joined misses, unrecorded answers
@@ -215,7 +215,7 @@ A `createSurface` without a `catalogId` is a surface like any other: from A2-UI 
 
 ### The renderer stream
 
-Agent Gateway emits A2-UI v1.0, and the renderer consumes it as is: `@a2ui/react` renders from `@a2ui/web_core`'s v1.0 `MessageProcessor`. `src/session/renderer-stream.ts` (`appendToRendererStream`) appends each surface snapshot's messages, unchanged, to the session's renderer stream ([ADR-021](./adr/ADR-021-a2ui-1-0-renderer-stream.md)):
+Agent Gateway emits A2-UI v1.0, and the renderer consumes it as is: `@a2ui/react` renders from `@a2ui/web_core`'s v1.0 `MessageProcessor`. `src/session/renderer-stream.ts` (`appendToRendererStream`) appends each surface snapshot's messages, unchanged, to the session's renderer stream ([ADR-023](./adr/ADR-023-a2ui-1-0-renderer-stream.md)):
 
 - a `createSurface` keeps its inline `components` and `dataModel`, and an `updateDataModel` with `value: null` keeps it, since the v1.0 processor deletes that key;
 - only messages whose envelope `version` is `"1.0"` enter the stream;

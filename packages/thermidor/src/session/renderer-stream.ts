@@ -53,6 +53,23 @@ function isA2uiMessage(message: unknown): message is A2uiMessage {
   return isRecord(message) && message['version'] === RENDERER_PROTOCOL_VERSION;
 }
 
+/**
+ * The messages whose envelope `version` is the renderer's, in order; the same array when every
+ * message is. The session applies it to a surface snapshot before folding it, so its activities,
+ * surfaces, state and renderer stream all see the same messages, and a message from another
+ * protocol version reaches none of them.
+ */
+export function inRendererProtocol(messages: readonly unknown[]): readonly unknown[] {
+  const kept = messages.filter(isA2uiMessage);
+  if (kept.length === messages.length) {
+    return messages;
+  }
+  devWarn(
+    `A2-UI message dropped: its version is not "${RENDERER_PROTOCOL_VERSION}", the only version the session accepts.`
+  );
+  return kept;
+}
+
 function operationSurfaceId(message: A2uiMessage, operation: string): string | null {
   const body = message[operation];
   return isRecord(body) && typeof body['surfaceId'] === 'string' ? body['surfaceId'] : null;
