@@ -37,8 +37,8 @@ const buenoCdnPath = `${buenoBase}/bueno.esm.js`;
  * coveo.analytics must be listed here, see {@link resolveSubpath}.
  */
 const coveoAnalyticsAliases = {
-  'coveo.analytics': resolveSubpath('coveo.analytics/dist/browser.js'),
-  'coveo.analytics/dist/esm/history.js': resolveSubpath('coveo.analytics/dist/esm/history.js'),
+  'coveo.analytics': resolveSubpath('coveo.analytics/headless'),
+  'coveo.analytics/history': resolveSubpath('coveo.analytics/history'),
 };
 
 function getUmdGlobalName(useCase) {
