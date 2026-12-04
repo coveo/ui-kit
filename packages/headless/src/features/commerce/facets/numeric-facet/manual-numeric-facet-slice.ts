@@ -63,7 +63,8 @@ const restoreParameters = (
   }
   if (payload) {
     Object.entries(payload).forEach(([facetId, manualRange]) => {
-      state[facetId] = {manualRange: {...manualRange[0], state: 'selected'}};
+      const range = manualRange[0];
+      state[facetId] = {manualRange: range && {...range, state: 'selected'}};
     });
   }
 };

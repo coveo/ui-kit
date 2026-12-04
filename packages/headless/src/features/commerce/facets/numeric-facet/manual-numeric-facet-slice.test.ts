@@ -107,6 +107,23 @@ describe('manualNumericFacetSlice', () => {
   );
 
   it.each([
+    {action: restoreSearchParameters, name: 'restoreSearchParameters'},
+    {
+      action: restoreProductListingParameters,
+      name: 'restoreProductListingParameters',
+    },
+  ])('should restore an empty manual range as undefined when "$name" is dispatched', ({action}) => {
+    const state = buildMockCommerceState();
+
+    const finalState = manualNumericFacetReducer(
+      state.manualNumericFacetSet,
+      action({mnf: {'some-facet': []}})
+    );
+
+    expect(finalState).toEqual({'some-facet': {manualRange: undefined}});
+  });
+
+  it.each([
     {action: clearAllCoreFacets, name: 'clearAllCoreFacets'},
     {action: deleteAllCoreFacets, name: 'deleteAllCoreFacets'},
   ])('should clear all manual ranges when "$name" is dispatched', ({action}) => {
