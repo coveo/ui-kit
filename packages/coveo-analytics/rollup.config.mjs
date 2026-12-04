@@ -215,8 +215,9 @@ const declarationShims = (moduleNames) => ({
  * The exact set of modules Headless previously vendored under
  * `packages/headless/src/api/analytics/coveo.analytics/`, and nothing more.
  *
- * This list is deliberately scoped rather than "every leaf module": each entry becomes a
- * `dist/esm/` path that consumers pin, so it cannot be moved or renamed afterwards. Other
+ * This list is deliberately scoped rather than "every leaf module": `history` and `storage` are
+ * exported as `coveo.analytics/history` and `coveo.analytics/storage`, and `cookieutils` and
+ * `detector` are internal modules they import. Other
  * modules (`events`, `searchPage/searchPageEvents`, `donottrack`, `client/utils`, …) are just
  * as cheap to unbundle but nothing imports them at runtime today — Headless references them
  * only through `import type`, which resolves to `dist/definitions/**` and is erased. Add to
