@@ -8,6 +8,7 @@ import {
 import {commerceSpecificFacetSearchSetReducer as facetSearchSet} from '../../../../../features/commerce/facets/facet-search-set/regular/commerce-specific-facet-search-set-slice.js';
 import type {FacetSearchOptions} from '../../../../../features/facets/facet-search-set/facet-search-request-options.js';
 import type {FacetSearchSection} from '../../../../../state/state-sections.js';
+import {warnDeprecatedOnce} from '../../../../../utils/deprecation.js';
 import {loadReducerError} from '../../../../../utils/errors.js';
 import {
   buildFacetSearch,
@@ -19,8 +20,27 @@ export type RegularFacetSearchState = CoreFacetSearchState<SpecificFacetSearchRe
 
 export type RegularFacetSearch = Omit<
   ReturnType<typeof buildFacetSearch>,
-  'updateCaptions' | 'state'
->;
+  'updateCaptions' | 'state' | 'exclude' | 'singleExclude'
+> & {
+  /**
+   * Excludes the provided value.
+   *
+   * @deprecated The Commerce API doesn't support facet value exclusion and rejects any request that contains an
+   * excluded value. This method has no replacement and will be removed in the next major version.
+   *
+   * @param value - The facet search result to exclude.
+   */
+  exclude(value: SpecificFacetSearchResult): void;
+  /**
+   * Excludes the provided value, and deselects other values.
+   *
+   * @deprecated The Commerce API doesn't support facet value exclusion and rejects any request that contains an
+   * excluded value. This method has no replacement and will be removed in the next major version.
+   *
+   * @param value - The facet search result to exclude.
+   */
+  singleExclude(value: SpecificFacetSearchResult): void;
+};
 
 export interface RegularFacetSearchProps extends Omit<
   FacetSearchProps,
@@ -28,6 +48,9 @@ export interface RegularFacetSearchProps extends Omit<
 > {
   options: FacetSearchOptions & {type: FacetSearchType};
 }
+
+const exclusionRemovalInstruction =
+  "Remove it from your interface: the Commerce API doesn't support facet value exclusion and rejects any request that contains an excluded value.";
 
 export function buildRegularFacetSearch(
   engine: CommerceEngine,
@@ -55,8 +78,25 @@ export function buildRegularFacetSearch(
       }),
   });
 
+  const warnExclusionDeprecated = (method: string) =>
+    warnDeprecatedOnce(
+      engine.logger,
+      `The commerce facet search \`${method}\` method`,
+      exclusionRemovalInstruction
+    );
+
   return {
     ...restOfFacetSearch,
+
+    exclude(value: SpecificFacetSearchResult) {
+      warnExclusionDeprecated('exclude');
+      restOfFacetSearch.exclude(value);
+    },
+
+    singleExclude(value: SpecificFacetSearchResult) {
+      warnExclusionDeprecated('singleExclude');
+      restOfFacetSearch.singleExclude(value);
+    },
   };
 }
 
