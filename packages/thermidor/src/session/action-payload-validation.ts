@@ -29,7 +29,13 @@ import type {ContractsSchema, ObjectSchema, ParsableSchema, ParseIssue} from './
  */
 export type ActionPayloadValidation =
   | {readonly valid: true}
-  | {readonly valid: false; readonly reason: string};
+  | {readonly valid: false; readonly reason: string}
+  /**
+   * The component's contract does not declare this action. Under A2UI 1.0 the producer writes a
+   * component's actions as `Action` props and owns their names and payloads, so such an action is
+   * the producer's to validate, not the client's.
+   */
+  | {readonly valid: false; readonly undeclared: true; readonly reason: string};
 
 function isObjectSchema(schema: ParsableSchema | undefined): schema is ObjectSchema {
   return Boolean(schema) && isRecord((schema as {shape?: unknown}).shape);
@@ -51,9 +57,10 @@ function unwrapOptional(schema: ParsableSchema): ParsableSchema {
  *
  * Resolution: find the contract member for `discriminant`, unwrap its optional
  * `actions` object, read the envelope schema at `actions.shape[name]`, and
- * validate `context` against that envelope's `payload` sub-schema. An unknown
- * component, a component that declares no `actions`, an unknown action `name`,
- * and a non-conforming `context` all fail.
+ * validate `context` against that envelope's `payload` sub-schema. A
+ * non-conforming `context` fails. An unknown component, a component that
+ * declares no `actions`, and an unknown action `name` fail as `undeclared`: the
+ * action is the producer's own A2UI `Action`, which the producer validates.
  *
  * The `contracts` are threaded in (never imported), so the validator stays
  * decoupled from any concrete contract package.
@@ -68,21 +75,37 @@ export function validateActionPayload(
     (candidate) => candidate.shape.component.value === discriminant
   );
   if (!member) {
-    return {valid: false, reason: `no action contract for component "${discriminant}"`};
+    return {
+      valid: false,
+      undeclared: true,
+      reason: `no action contract for component "${discriminant}"`,
+    };
   }
 
   const actionsField = member.shape.actions;
   if (!actionsField) {
-    return {valid: false, reason: `component "${discriminant}" declares no actions`};
+    return {
+      valid: false,
+      undeclared: true,
+      reason: `component "${discriminant}" declares no actions`,
+    };
   }
   const actions = unwrapOptional(actionsField);
   if (!isObjectSchema(actions)) {
-    return {valid: false, reason: `component "${discriminant}" declares no actions`};
+    return {
+      valid: false,
+      undeclared: true,
+      reason: `component "${discriminant}" declares no actions`,
+    };
   }
 
   const envelopeField = actions.shape[name];
   if (!envelopeField) {
-    return {valid: false, reason: `unknown action "${name}" for component "${discriminant}"`};
+    return {
+      valid: false,
+      undeclared: true,
+      reason: `unknown action "${name}" for component "${discriminant}"`,
+    };
   }
   const envelope = unwrapOptional(envelopeField);
   const payloadSchema = isObjectSchema(envelope) ? envelope.shape['payload'] : undefined;

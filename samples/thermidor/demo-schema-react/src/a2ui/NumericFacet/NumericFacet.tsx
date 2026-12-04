@@ -1,33 +1,81 @@
-import {useId} from 'react';
-import {createComponentImplementation} from '@a2ui/react/v0_9';
-import {type NumericFacetAction, NumericFacetPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {useId, useState} from 'react';
+import {createComponentImplementation} from '@a2ui/react';
+import {NumericFacetPropsSchema} from '@coveo/thermidor-schema/zod3';
 import {formatFieldNumber} from '../../context/format-configured-price.js';
-import {useOptimisticNumericFacet} from './use-optimistic-numeric-facet.js';
+import {renderChildList} from '../child-list.js';
+import {RangeFacetValueRowContext} from '../RangeFacetValue/RangeFacetValue.js';
 import styles from './NumericFacet.module.css';
+
+function clampToDomain(value: number, domain?: {min?: number; max?: number}): number {
+  let clamped = value;
+  if (domain?.min !== undefined) {
+    clamped = Math.max(clamped, domain.min);
+  }
+  if (domain?.max !== undefined) {
+    clamped = Math.min(clamped, domain.max);
+  }
+  return clamped;
+}
 
 /**
  * A2-UI component for the `numeric-facet`. The generic binder resolves the facet state from
- * `NumericFacetPropsSchema`; its three gestures all carry an optimistic value, so they live in
- * `useOptimisticNumericFacet` and what is left here is the rendering.
+ * `NumericFacetPropsSchema`.
+ *
+ * Its ranges are `RangeFacetValue` rows, drawn from the template child list the producer wrote
+ * (`valueRows`): each row binds to its own item and carries its own toggle Actions. The facet
+ * formats their bounds through `RangeFacetValueRowContext`.
+ *
+ * Its other gestures call the Actions the producer wrote on the node: clearing writes every range
+ * idle through `setValues` (its optimistic display) and calls `clearAllActiveValues`; a custom range
+ * is written through `setInputStart`/`setInputEnd` before `applyCustomRange`. The component never
+ * builds an action. The custom range's text lives here until the shopper applies it.
  */
 export const NumericFacet = createComponentImplementation(
   {
     name: 'NumericFacet',
     schema: NumericFacetPropsSchema,
   },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, buildChild}) => {
     const labelId = useId();
     const startId = useId();
     const endId = useId();
+    const [customStart, setCustomStart] = useState('');
+    const [customEnd, setCustomEnd] = useState('');
 
-    const dispatch = (action: NumericFacetAction) => context.dispatchAction(action);
-    const optimisticFacet = useOptimisticNumericFacet(props, dispatch);
+    const values = props.values ?? [];
+    const allIdle = () => values.map((value) => ({...value, selection: 'idle' as const}));
+    const resetCustomInputs = () => {
+      setCustomStart('');
+      setCustomEnd('');
+    };
+    const clear = () => {
+      resetCustomInputs();
+      props.setValues(allIdle());
+      void props.clearAllActiveValues?.();
+    };
+    const applyCustomRange = () => {
+      const parsedStart = Number(customStart);
+      const parsedEnd = Number(customEnd);
+      if (
+        customStart === '' ||
+        customEnd === '' ||
+        !Number.isFinite(parsedStart) ||
+        !Number.isFinite(parsedEnd)
+      ) {
+        return;
+      }
+      resetCustomInputs();
+      props.setInputStart(clampToDomain(Math.min(parsedStart, parsedEnd), props.domain));
+      props.setInputEnd(clampToDomain(Math.max(parsedStart, parsedEnd), props.domain));
+      // Doesn't place the range: replaying the backend's sort here would silently drift.
+      props.setValues(allIdle());
+      void props.applyCustomRange?.();
+    };
+    const hasActiveValues = values.some((value) => value.selection === 'selected');
+    const formatBound = (bound: number | string) =>
+      typeof bound === 'number' ? formatFieldNumber(props.field ?? '', bound) : bound;
 
     const {displayName, domain} = props;
-    const {hasActiveValues} = optimisticFacet;
     const domainMin = domain?.min;
     const domainMax = domain?.max;
 
@@ -42,40 +90,22 @@ export const NumericFacet = createComponentImplementation(
             {displayName}
           </h3>
           {hasActiveValues && (
-            <button className={styles.clearButton} type="button" onClick={optimisticFacet.clear}>
+            <button className={styles.clearButton} type="button" onClick={clear}>
               Clear
             </button>
           )}
         </div>
 
         <ul className={styles.values}>
-          {optimisticFacet.values
-            .filter((value) => value.numberOfResults > 0 || value.state !== 'idle')
-            .map((value) => {
-              const isSelected = value.state === 'selected';
-              return (
-                <li key={`${value.start}-${value.end}`}>
-                  <button
-                    className={`${styles.value} ${isSelected ? styles.selected : ''}`}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => optimisticFacet.toggleSingleSelect(value.start, value.end)}
-                  >
-                    <span className={styles.valueLabel}>
-                      {formatFieldNumber(props.field, value.start)} -{' '}
-                      {formatFieldNumber(props.field, value.end)}
-                    </span>
-                    <span className={styles.count}>({value.numberOfResults})</span>
-                  </button>
-                </li>
-              );
-            })}
+          <RangeFacetValueRowContext.Provider value={{formatBound, onToggle: resetCustomInputs}}>
+            {renderChildList(props.valueRows, buildChild)}
+          </RangeFacetValueRowContext.Provider>
         </ul>
 
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            optimisticFacet.applyCustomRange();
+            applyCustomRange();
           }}
         >
           <fieldset className={styles.customFieldset}>
@@ -90,8 +120,8 @@ export const NumericFacet = createComponentImplementation(
                 placeholder="Min"
                 min={domainMin}
                 max={domainMax}
-                value={optimisticFacet.customStart}
-                onChange={(event) => optimisticFacet.setCustomStart(event.target.value)}
+                value={customStart}
+                onChange={(event) => setCustomStart(event.target.value)}
               />
             </label>
             <label className={styles.customLabel} htmlFor={endId}>
@@ -105,8 +135,8 @@ export const NumericFacet = createComponentImplementation(
                 placeholder="Max"
                 min={domainMin}
                 max={domainMax}
-                value={optimisticFacet.customEnd}
-                onChange={(event) => optimisticFacet.setCustomEnd(event.target.value)}
+                value={customEnd}
+                onChange={(event) => setCustomEnd(event.target.value)}
               />
             </label>
             <button className={styles.applyButton} type="submit">

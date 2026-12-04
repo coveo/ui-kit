@@ -9,6 +9,15 @@
     "module": "Node16",
     "moduleResolution": "Node16",
     "noEmit": true,
+    // One zod for the whole program. `@coveo/thermidor-schema` imports `zod/v3`; when it is linked
+    // to a local build (the converse-stack redirect), that import would otherwise resolve to the
+    // schema repository's own zod, and comparing two zod copies' types overflows the checker
+    // (TS2589, or tsc running out of memory) in every `createComponentImplementation`.
+    "paths": {
+      "zod": ["./node_modules/zod/index.d.cts"],
+      "zod/v3": ["./node_modules/zod/v3/index.d.cts"],
+      "zod/v4": ["./node_modules/zod/v4/index.d.cts"]
+    },
     "resolveJsonModule": true,
     "types": ["vitest/globals", "vite/client"]
   },

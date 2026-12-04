@@ -277,7 +277,7 @@ describe('InstantProducts', () => {
         userAction: {
           name: 'removeRecentQuery',
           surfaceId: SHELL_SURFACE_ID,
-          sourceComponentId: 'query-suggestions',
+          sourceComponentId: 'query_suggestions_recent_row',
           context: {query: 'surf'},
         },
       })

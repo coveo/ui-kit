@@ -43,7 +43,7 @@ const CATEGORY: BreadboxFacet = {
 
 function mountBreadbox(facets: BreadboxFacet[], dispatchGate?: () => Promise<void> | void) {
   return mountSurface({
-    component: {component: 'Breadbox', facets: {path: '/state/root/facets'}},
+    component: {component: 'Breadbox', facets: {'@path': '/state/root/facets'}},
     dataModel: [{path: '/state/root/facets', value: facets}],
     dispatchGate,
   });
@@ -101,7 +101,11 @@ describe('Breadbox', () => {
 
     await waitFor(() => expect(removeButton(name)).toBeDefined());
     fireEvent.click(removeButton(name));
-    await waitFor(() => expect(lastAction()).toMatchObject({name: 'deselect', context}));
+    await waitFor(() =>
+      expect(lastAction()).toMatchObject({name: 'deselect', sourceComponentId: 'root_value_row'})
+    );
+    // The chip's filter fills only its own type's fields; the other bindings resolve to nothing.
+    expect(lastAction()?.context).toEqual(context);
   });
 
   it('dispatches clearAll', async () => {
@@ -200,8 +204,8 @@ describe('Breadbox focus', () => {
     return mountSurface({
       component: {component: 'LayoutStack', direction: 'column', children: ['breadbox', 'list']},
       children: [
-        {id: 'breadbox', component: 'Breadbox', facets: {path: '/state/breadbox/facets'}},
-        {id: 'list', component: 'ProductList', products: {path: '/state/list/products'}},
+        {id: 'breadbox', component: 'Breadbox', facets: {'@path': '/state/breadbox/facets'}},
+        {id: 'list', component: 'ProductList', products: {'@path': '/state/list/products'}},
       ],
       dataModel: [
         {path: '/state/breadbox/facets', value: facets},

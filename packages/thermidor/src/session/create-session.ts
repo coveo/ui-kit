@@ -50,14 +50,15 @@ import {
 } from './concurrent-actions.js';
 import {callWithRetry, type RetryOptions} from './request-retry.js';
 import {
+  A2UI_PROTOCOL_VERSION,
   EMPTY_RENDERER_STREAM,
-  RENDERER_PROTOCOL_VERSION,
   appendToRendererStream,
-  convertA2uiMessages,
+  deleteSurfaceMessage,
+  toRendererMessages,
   type RendererStream,
-} from './a2ui-v09-projection.js';
+} from './renderer-stream.js';
 import {createTurn, foldActivity, foldInitialization, SURFACE_ACTIVITY_KIND} from './fold.js';
-import {deriveNodeIdentityRegistry} from './in-transit-validation.js';
+import {deriveNodeIdentityRegistry, deriveTemplateRowIds} from './in-transit-validation.js';
 import {restoreSession, serializeSession, type SerializedSession} from './serialize.js';
 import {createSessionStore, type SessionStore, type SessionStoreState} from './store.js';
 import {
@@ -79,7 +80,7 @@ import {
 } from './session-surfaces.js';
 import type {
   A2uiState,
-  A2uiV09Message,
+  A2uiMessage,
   ActionError,
   Activity,
   ConcurrentFailure,
@@ -278,7 +279,7 @@ export interface SessionSnapshot {
   /** Every live surface, as {@link Session.surfaces}. */
   readonly surfaces: readonly DiscoveredSurface[];
   /** The whole session's renderer stream, as {@link Session.a2uiMessages}. */
-  readonly a2uiMessages: readonly A2uiV09Message[];
+  readonly a2uiMessages: readonly A2uiMessage[];
   /** The validated data model of every live surface, as {@link Session.state}. */
   readonly state: A2uiState;
   /** The request in flight, as {@link Session.request}. */
@@ -340,12 +341,12 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    */
   readonly surfaces: readonly DiscoveredSurface[];
   /**
-   * The session's whole renderer stream, in the A2-UI v0.9 shape, in arrival order. It only
-   * grows: feed each new message to a single renderer once. It follows the surface lifecycle
-   * across runs: a `deleteSurface` precedes a `createSurface` that replaces a live surface, and an
-   * operation on a surface that is not live is left out.
+   * The session's whole A2-UI 1.0 renderer stream, in arrival order. It only
+   * grows: feed each new message to a single renderer once. Messages are as Agent Gateway sent
+   * them, which follows the surface lifecycle across runs, plus a `deleteSurface` for each surface
+   * the session drops itself on a restore.
    */
-  readonly a2uiMessages: readonly A2uiV09Message[];
+  readonly a2uiMessages: readonly A2uiMessage[];
   /**
    * The validated data model of every live surface, keyed by surface id, whichever turn wrote it.
    *
@@ -578,6 +579,19 @@ interface RequestFailure {
   error: string;
   /** The endpoint kept rejecting it as concurrent, past the retry budget. */
   conflict: boolean;
+}
+
+/**
+ * An action context as the producer receives it: a field bound to a path the data model does not
+ * hold resolves to `undefined`, which JSON leaves out, so it is dropped before validation too. A
+ * template row's Action may bind more fields than one item holds (a breadbox chip's `deselect`
+ * binds every facet type's filter fields; each chip's filter has only its own).
+ */
+function withoutUnresolvedFields(context: unknown): unknown {
+  if (context === null || typeof context !== 'object' || Array.isArray(context)) {
+    return context;
+  }
+  return Object.fromEntries(Object.entries(context).filter(([, value]) => value !== undefined));
 }
 
 function isAbortError(error: unknown): boolean {
@@ -874,7 +888,14 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
   // One request at a time: the endpoint handles a single request per session, and each response
   // is a whole-node snapshot, so overlapping streams would let the last to ARRIVE win over a newer
-  // action sent later. A dispatch made while a request is in flight is withheld.
+  // action sent later. A dispatch made while a request is in flight is withheld; a surface action
+  // waits instead (`queuedActions`), and is sent once the request in flight has ended.
+  // The latest surface action of each component that waited for the request in flight, keyed by
+  // surface and source component, in the order they first waited, with the dispatches it answers:
+  // each settles once the action is sent and answered, a superseded one with the action that
+  // replaced it.
+  const queuedActions = new Map<string, {action: RecoveredAction; settle: Array<() => void>}>();
+
   async function sendRequest(
     request: SessionRequest,
     send: (abortController: AbortController) => Promise<void>,
@@ -905,6 +926,31 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       request: undefined,
       ...(holdsUnconfirmedSessionId(current) && {sessionId: undefined}),
     }));
+    sendQueuedAction();
+  }
+
+  /**
+   * The latest waiting action of each component is kept. A template row node draws every item of
+   * its list, so its actions are told apart by their context too: removing two recent queries, or
+   * toggling two facet values, while a request is in flight sends both.
+   */
+  function queueKey(action: RecoveredAction): string {
+    const key = `${action.surfaceId}\u0000${action.sourceComponentId}`;
+    const rows = deriveTemplateRowIds(sessionActivities(store.getState())).get(action.surfaceId);
+    return rows?.has(action.sourceComponentId)
+      ? `${key}\u0000${action.name}\u0000${JSON.stringify(action.context)}`
+      : key;
+  }
+
+  /** Sends the oldest surface action that waited for the session to be free, if any. */
+  function sendQueuedAction(): void {
+    const next = queuedActions.entries().next();
+    if (next.done) {
+      return;
+    }
+    const [key, {action, settle}] = next.value;
+    queuedActions.delete(key);
+    void issueAction(action).finally(() => settle.forEach((done) => done()));
   }
 
   // The endpoint refuses an id it holds a token for when the request has none, so drop ours and let it assign one.
@@ -941,8 +987,76 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
   function setActionError(actionError: ActionError | undefined): void {
     if (store.getState().actionError !== actionError) {
-      store.setState((current) => ({...current, actionError}));
+      store.setState((current) =>
+        actionError
+          ? withProducerSliceRestored({...current, actionError}, actionError)
+          : {...current, actionError}
+      );
     }
+  }
+
+  /**
+   * SPIKE KIT-6812: a renderer may write the source component's own state through a bound prop's
+   * setter before it dispatches (an optimistic page). A failed action brings no producer answer to
+   * overwrite that write, so the stream re-applies the producer's last value of the slice,
+   * which `session.state` keeps, since it holds only what the producer sent.
+   */
+  function withProducerSliceRestored(
+    current: SessionStoreState<Turn>,
+    {surfaceId, sourceComponentId}: {surfaceId: string; sourceComponentId: string}
+  ): SessionStoreState<Turn> {
+    const stream = current.rendererStream ?? EMPTY_RENDERER_STREAM;
+    // A template row (a facet's value row) writes into the slice of the list it is drawn from.
+    const owner = templateOwner(stream, surfaceId, sourceComponentId) ?? sourceComponentId;
+    const dataModel = current.state?.[surfaceId] as {state?: Record<string, unknown>} | undefined;
+    const slice = dataModel?.state?.[owner];
+    if (slice === undefined) {
+      return current;
+    }
+    return {
+      ...current,
+      rendererStream: appendToRendererStream(stream, [
+        {
+          version: A2UI_PROTOCOL_VERSION,
+          updateDataModel: {surfaceId, path: `/state/${owner}`, value: slice},
+        },
+      ]),
+    };
+  }
+
+  /**
+   * SPIKE KIT-6812: the component whose state slice holds the list a template child `componentId`
+   * is drawn from, read from the latest template child list naming it (`{componentId, path:
+   * "/state/<owner>/..."}`), or undefined when no template names it.
+   */
+  function templateOwner(
+    stream: RendererStream,
+    surfaceId: string,
+    componentId: string
+  ): string | undefined {
+    for (let index = stream.messages.length - 1; index >= 0; index--) {
+      const message = stream.messages[index];
+      const body = (message?.['updateComponents'] ?? message?.['createSurface']) as
+        | {surfaceId?: unknown; components?: unknown}
+        | undefined;
+      if (body?.surfaceId !== surfaceId || !Array.isArray(body.components)) {
+        continue;
+      }
+      for (const node of body.components as Record<string, unknown>[]) {
+        for (const value of Object.values(node ?? {})) {
+          const template = value as {componentId?: unknown; path?: unknown} | null;
+          if (
+            typeof template === 'object' &&
+            template !== null &&
+            template.componentId === componentId &&
+            typeof template.path === 'string'
+          ) {
+            return /^\/state\/([^/]+)/.exec(template.path)?.[1];
+          }
+        }
+      }
+    }
+    return undefined;
   }
 
   /** Drops the `dropped` surfaces' state, and deletes them from the renderer stream. */
@@ -951,9 +1065,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     dropped: (surfaceId: string) => boolean
   ): SessionStoreState<Turn> {
     const stream: RendererStream = current.rendererStream ?? EMPTY_RENDERER_STREAM;
-    const deletions = [...stream.liveSurfaceIds]
-      .filter(dropped)
-      .map((surfaceId) => ({version: RENDERER_PROTOCOL_VERSION, deleteSurface: {surfaceId}}));
+    const deletions = [...stream.liveSurfaceIds].filter(dropped).map(deleteSurfaceMessage);
     return {
       ...current,
       state: Object.fromEntries(
@@ -1067,7 +1179,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         }
         next.rendererStream = appendToRendererStream(
           current.rendererStream ?? EMPTY_RENDERER_STREAM,
-          convertA2uiMessages(messages)
+          toRendererMessages(messages)
         );
       }
       return next;
@@ -1471,12 +1583,18 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       recovered.context,
       config.contracts
     );
-    if (!validation.valid) {
-      devWarn(
-        `dispatchAction: dispatch withheld: Invalid payload for action "${recovered.name}" on component "${recovered.discriminant}": ${validation.reason}`
-      );
+    if (validation.valid) {
+      return true;
     }
-    return validation.valid;
+    // An action the component's contract does not declare came from the producer's own A2UI
+    // `Action` prop: the producer chose its name and payload and validates it on receipt.
+    if ('undeclared' in validation) {
+      return true;
+    }
+    devWarn(
+      `dispatchAction: dispatch withheld: Invalid payload for action "${recovered.name}" on component "${recovered.discriminant}": ${validation.reason}`
+    );
+    return false;
   }
 
   /**
@@ -1503,6 +1621,16 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     const {activeTurnId, initialization} = current;
     if (!opensTurn && !activeTurnId && !initialization) {
       return withhold();
+    }
+    // One request at a time: a surface action while another request is in flight waits, and only
+    // the latest one of each component is kept, so typing in a field or paging quickly collapses
+    // into one follow-up request once the session is free. A renderer needs no lock of its own.
+    if (!opensTurn && current.request) {
+      const key = queueKey(recovered);
+      const settle = queuedActions.get(key)?.settle ?? [];
+      queuedActions.delete(key);
+      queuedActions.set(key, {action: recovered, settle});
+      return new Promise<void>((resolve) => settle.push(resolve));
     }
 
     // `recovered.surfaceId` is already validated upstream by `recoverDiscriminant`
@@ -1690,7 +1818,13 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       return withhold();
     }
 
-    return issueAction({discriminant, name, sourceComponentId, surfaceId, context});
+    return issueAction({
+      discriminant,
+      name,
+      sourceComponentId,
+      surfaceId,
+      context: withoutUnresolvedFields(context),
+    });
   }
 
   /**

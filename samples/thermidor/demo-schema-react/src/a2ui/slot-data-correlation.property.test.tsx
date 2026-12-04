@@ -42,7 +42,7 @@ describe('product-list slot renders exactly its resolved props.products (Propert
     await fc.assert(
       fc.asyncProperty(slotArb, async (slot) => {
         const {container} = mountSurface({
-          component: {component: 'ProductList', products: {path: '/state/root/products'}},
+          component: {component: 'ProductList', products: {'@path': '/state/root/products'}},
           // Unresolved → omit the write so the binding resolves undefined (loading).
           dataModel: slot.resolved ? [{path: '/state/root/products', value: slot.products}] : [],
         });
@@ -90,8 +90,8 @@ describe('product-summary slot renders from its own resolved props (Property 5)'
         const {container} = mountSurface({
           component: {
             component: 'ProductSummary',
-            categoryLabel: {path: '/state/root/categoryLabel'},
-            product: {path: '/state/root/product'},
+            categoryLabel: {'@path': '/state/root/categoryLabel'},
+            product: {'@path': '/state/root/product'},
           },
           dataModel: slot.resolved
             ? [

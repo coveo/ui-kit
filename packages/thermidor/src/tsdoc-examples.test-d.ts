@@ -11,7 +11,7 @@ import {expectTypeOf, test} from 'vitest';
 import {z} from 'zod/v4';
 import {createSession} from '@/src/index.js';
 import type {
-  A2uiV09Message,
+  A2uiMessage,
   ComponentActionNames,
   ContractsSchema,
   NavigatorContextProvider,
@@ -32,7 +32,7 @@ declare function useSyncExternalStore<T>(
 test('@packageDocumentation example', async () => {
   function render(
     _turns: readonly Turn[],
-    _a2uiMessages: readonly A2uiV09Message[],
+    _a2uiMessages: readonly A2uiMessage[],
     _request: SessionRequest | undefined
   ): void {}
 

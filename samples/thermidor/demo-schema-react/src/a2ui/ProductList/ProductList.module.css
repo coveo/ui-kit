@@ -149,3 +149,12 @@
   display: flex;
   padding: 0 var(--space-4) var(--space-4);
 }
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

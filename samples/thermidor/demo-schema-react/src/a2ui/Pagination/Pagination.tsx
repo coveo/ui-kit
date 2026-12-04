@@ -1,29 +1,29 @@
-import {useOptimistic, useRef} from 'react';
-import {createComponentImplementation} from '@a2ui/react/v0_9';
-import type {PaginationAction} from '@coveo/thermidor-schema';
+import {useRef} from 'react';
+import {createComponentImplementation} from '@a2ui/react';
 import {PaginationPropsSchema} from '@coveo/thermidor-schema/zod3';
-import {useGesture} from '../session-request.js';
+import {useSessionBusy} from '../session-request.js';
 import {usePageChangeFocus} from '../use-page-change-focus.js';
 import styles from './Pagination.module.css';
 
 const NUMBER_OF_PAGES = 5;
 
-/** A2-UI component for the `pagination` controls. */
+/**
+ * A2-UI component for the `pagination` controls. A page change writes the page into the component's
+ * own state through the bound prop's setter, which shows it at once, and calls the producer's
+ * `selectPage` Action, which reads that state: the optimistic page is the payload. The producer's
+ * answer re-sends the slice, and a failed action re-applies the producer's last one.
+ */
 export const Pagination = createComponentImplementation(
   {name: 'Pagination', schema: PaginationPropsSchema},
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props}) => {
     const {totalPages} = props;
 
-    const [heldPage, addOptimisticPage] = useOptimistic(props.page);
-    const startGesture = useGesture();
+    const busy = useSessionBusy();
     const navigation = useRef<HTMLElement>(null);
     const markPageChange = usePageChangeFocus(navigation, 'Pagination', 'selectPage');
 
     // An unresolved `totalPages` would slip past the `<= 1` guard and send a NaN `selectPage`.
-    if (heldPage === undefined || totalPages === undefined) {
+    if (props.page === undefined || totalPages === undefined) {
       return null;
     }
 
@@ -32,7 +32,7 @@ export const Pagination = createComponentImplementation(
     }
 
     // The producer can answer with fewer pages than the held one (e.g. a larger page size).
-    const page = Math.min(Math.max(heldPage, 0), totalPages - 1);
+    const page = Math.min(Math.max(props.page, 0), totalPages - 1);
 
     const firstPage = Math.max(
       0,
@@ -44,16 +44,13 @@ export const Pagination = createComponentImplementation(
     );
 
     const handlePageChange = (newPage: number) => {
-      const selectPageAction: PaginationAction = {
-        event: {name: 'selectPage', context: {page: newPage}},
-      };
-      startGesture(
-        () => {
-          markPageChange();
-          addOptimisticPage(newPage);
-        },
-        () => context.dispatchAction(selectPageAction)
-      );
+      // The session sends one gesture at a time, and restores the page of one it withholds; the
+      // results get focus only for a change it will send.
+      if (!busy) {
+        markPageChange();
+      }
+      props.setPage(newPage);
+      void props.selectPage?.();
     };
 
     return (

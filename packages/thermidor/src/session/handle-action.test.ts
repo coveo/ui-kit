@@ -340,7 +340,7 @@ describe('Session.dispatchAction', () => {
   });
 
   describe('concurrent dispatches are serialized', () => {
-    it('withholds a second action dispatched while the first one streams', async () => {
+    it('sends a second action dispatched while the first one streams once the first has ended', async () => {
       const session = await sessionWithPaginationSurface();
 
       // Held open so the second dispatch is issued while the first is in flight.
@@ -360,6 +360,17 @@ describe('Session.dispatchAction', () => {
           }),
         },
       }));
+      callMock.mockImplementationOnce(async () => ({
+        success: true,
+        data: {
+          stream: new ReadableStream<Uint8Array>({
+            start(controller) {
+              controller.enqueue(sseFrame({type: 'RUN_FINISHED'}));
+              controller.close();
+            },
+          }),
+        },
+      }));
       const first = session.dispatchAction(paginationMessage('selectPage', {page: 1}));
       const second = session.dispatchAction(paginationMessage('selectPage', {page: 2}));
 
@@ -369,8 +380,9 @@ describe('Session.dispatchAction', () => {
 
       releaseFirstStream?.();
       await Promise.all([first, second]);
+      await vi.waitFor(() => expect(callMock).toHaveBeenCalledTimes(2));
 
-      expect(callMock).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(callMock.mock.calls.at(-1))).toContain('"page":2');
     });
   });
 });

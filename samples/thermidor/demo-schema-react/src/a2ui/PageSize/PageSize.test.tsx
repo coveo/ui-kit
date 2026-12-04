@@ -13,7 +13,7 @@ afterEach(() => cleanup());
 
 function mountPageSize(pageSize: number) {
   return mountSurface({
-    component: {component: 'PageSize', pageSize: {path: '/state/root/pageSize'}},
+    component: {component: 'PageSize', pageSize: {'@path': '/state/root/pageSize'}},
     dataModel: [{path: '/state/root/pageSize', value: pageSize}],
   });
 }
