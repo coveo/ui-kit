@@ -101,7 +101,7 @@ chapters:
               level: supports
               notes: Supports — automated axe-core found no violations across applicable
                 component(s) (177); interactive keyboard testing passed across
-                35 component(s).
+                33 component(s).
       - num: 2.1.2
         components:
           - name: web
