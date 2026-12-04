@@ -12,7 +12,6 @@ import {
   type ManualNumericFacetSetState,
 } from './manual-numeric-facet-state.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
 } from './numeric-facet-actions.js';
@@ -24,9 +23,6 @@ export const manualNumericFacetReducer = createReducer(
       .addCase(updateManualNumericFacetRange, (state, action) => {
         const {facetId, ...manualRange} = action.payload;
         state[facetId] = {manualRange};
-      })
-      .addCase(toggleExcludeNumericFacetValue, (state, action) => {
-        clearManualRange(state, action.payload.facetId);
       })
       .addCase(toggleSelectNumericFacetValue, (state, action) => {
         clearManualRange(state, action.payload.facetId);

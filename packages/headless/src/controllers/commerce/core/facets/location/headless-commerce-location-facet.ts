@@ -42,7 +42,7 @@ export type LocationFacetState = Omit<
  */
 export type LocationFacet = Omit<
   CoreCommerceFacet<FacetValueRequest, RegularFacetValue>,
-  'isValueExcluded' | 'isValueSelected' | 'toggleExclude' | 'toggleSingleExclude'
+  'isValueSelected'
 > & {
   isValueSelected(value: LocationFacetValue): boolean;
   state: LocationFacetState;

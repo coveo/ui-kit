@@ -8,7 +8,6 @@ import {
 } from '../core-facet/core-facet-actions.js';
 import {manualNumericFacetReducer} from './manual-numeric-facet-slice.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
 } from './numeric-facet-actions.js';
@@ -35,10 +34,6 @@ describe('manualNumericFacetSlice', () => {
   });
 
   it.each([
-    {
-      action: toggleExcludeNumericFacetValue,
-      name: 'toggleExcludeNumericFacetValue',
-    },
     {
       action: toggleSelectNumericFacetValue,
       name: 'toggleSelectNumericFacetValue',

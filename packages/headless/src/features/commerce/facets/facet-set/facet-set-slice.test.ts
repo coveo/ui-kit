@@ -19,7 +19,7 @@ import {
 import {buildSearchResponse} from '../../../../test/mock-commerce-search.js';
 import {buildMockFacetSearchResult} from '../../../../test/mock-facet-search-result.js';
 import {buildFetchProductListingResponse} from '../../../../test/mock-product-listing.js';
-import {type FacetValueState, facetValueStates} from '../../../facets/facet-api/value.js';
+import type {FacetValueState} from '../../../facets/facet-api/value.js';
 import {selectCategoryFacetSearchResult} from '../../../facets/facet-search-set/category/category-facet-search-actions.js';
 import {
   excludeFacetSearchResult,
@@ -52,14 +52,10 @@ import {
 } from '../core-facet/core-facet-actions.js';
 import {getFacetIdWithCommerceFieldSuggestionNamespace} from '../facet-search-set/commerce-facet-search-actions.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateNumericFacetValues,
 } from '../numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../regular-facet/regular-facet-actions.js';
+import {toggleSelectFacetValue} from '../regular-facet/regular-facet-actions.js';
 import {commerceFacetSetReducer, convertCategoryFacetValueToRequest} from './facet-set-slice.js';
 import {type CommerceFacetSetState, getCommerceFacetSetInitialState} from './facet-set-state.js';
 import type {FacetType} from './interfaces/common.js';
@@ -673,11 +669,6 @@ describe('commerceFacetSetReducer', () => {
         facetValueState: 'selected' as FacetValueState,
         toggleAction: toggleSelectFacetValue,
       },
-      {
-        title: 'dispatching #toggleExcludeFacetValue with a registered facet id',
-        facetValueState: 'excluded' as FacetValueState,
-        toggleAction: toggleExcludeFacetValue,
-      },
     ])(
       '$title',
       ({
@@ -688,38 +679,10 @@ describe('commerceFacetSetReducer', () => {
         toggleAction: Function;
       }) => {
         const facetId = '1';
-        const oppositeFacetValueState = facetValueStates.find(
-          (valueState) => ![facetValueState, 'idle'].includes(valueState)
-        );
         describe('when the facet value exists', () => {
           it(`sets the state of an idle value to ${facetValueState}`, () => {
             const facetValue = buildMockCommerceRegularFacetValue({
               value: 'TED',
-            });
-            const facetValueRequest = convertFacetValueToRequest(facetValue);
-
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                values: [facetValueRequest],
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
-              (req) => req.value === facetValue.value
-            );
-            expect(targetValue?.state).toBe(facetValueState);
-          });
-
-          it(`sets the state of an ${oppositeFacetValueState} value to ${facetValueState}`, () => {
-            const facetValue = buildMockCommerceRegularFacetValue({
-              value: 'TED',
-              state: oppositeFacetValueState,
             });
             const facetValueRequest = convertFacetValueToRequest(facetValue);
 
@@ -813,10 +776,6 @@ describe('commerceFacetSetReducer', () => {
           {
             facetValueState: 'selected' as FacetValueState,
             toggleAction: toggleSelectFacetValue,
-          },
-          {
-            facetValueState: 'excluded' as FacetValueState,
-            toggleAction: toggleExcludeFacetValue,
           },
         ])(
           'when the facet value does not exist',
@@ -964,33 +923,6 @@ describe('commerceFacetSetReducer', () => {
 
       expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
     });
-
-    it('dispatching #toggleExcludeFacetValue with an invalid id does not throw', () => {
-      const facetValue = buildMockCommerceRegularFacetValue({value: 'TED'});
-      const action = toggleExcludeFacetValue({
-        facetId: '1',
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleExcludeFacetValue with an invalid facet type does not throw', () => {
-      const facetValue = buildMockCommerceRegularFacetValue({value: 'TED'});
-      const facet = buildMockCommerceFacetRequest({
-        type: 'numericalRange',
-        values: [facetValue],
-      });
-      state[facet.facetId] = buildMockCommerceFacetSlice({
-        request: facet,
-      });
-      const action = toggleExcludeFacetValue({
-        facetId: facet.facetId,
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
   });
 
   describe('for numericalRange facets', () => {
@@ -999,11 +931,6 @@ describe('commerceFacetSetReducer', () => {
         title: 'dispatching #toggleSelectNumericFacetValue with a registered facet id',
         facetValueState: 'selected' as FacetValueState,
         toggleAction: toggleSelectNumericFacetValue,
-      },
-      {
-        title: 'dispatching #toggleExcludeNumericFacetValue with a registered facet id',
-        facetValueState: 'excluded' as FacetValueState,
-        toggleAction: toggleExcludeNumericFacetValue,
       },
     ])(
       '$title',
@@ -1015,44 +942,12 @@ describe('commerceFacetSetReducer', () => {
         toggleAction: ActionCreator;
       }) => {
         const facetId = '1';
-        const oppositeFacetValueState = facetValueStates.find(
-          (valueState) => ![facetValueState, 'idle'].includes(valueState)
-        );
         describe('when the facet value exists', () => {
           it(`sets the state of an idle value to ${facetValueState}`, () => {
             const facetValue = buildMockCommerceNumericFacetValue({
               start: 0,
               end: 5,
               endInclusive: true,
-            });
-            const facetValueRequests = convertToNumericRangeRequests([facetValue]);
-
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'numericalRange',
-                values: facetValueRequests,
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            const targetValue = findExactRangeValue(
-              finalState[facetId]?.request.values as NumericRangeRequest[],
-              facetValue
-            );
-            expect(targetValue?.state).toBe(facetValueState);
-          });
-
-          it(`sets the state of an ${oppositeFacetValueState} value to ${facetValueState}`, () => {
-            const facetValue = buildMockCommerceNumericFacetValue({
-              start: 0,
-              end: 5,
-              endInclusive: true,
-              state: oppositeFacetValueState,
             });
             const facetValueRequests = convertToNumericRangeRequests([facetValue]);
 
@@ -1192,10 +1087,6 @@ describe('commerceFacetSetReducer', () => {
           {
             facetValueState: 'selected' as FacetValueState,
             toggleAction: toggleSelectNumericFacetValue,
-          },
-          {
-            facetValueState: 'excluded' as FacetValueState,
-            toggleAction: toggleExcludeNumericFacetValue,
           },
         ])(
           'when the facet value does not exist',
@@ -1366,33 +1257,6 @@ describe('commerceFacetSetReducer', () => {
         request: facet,
       });
       const action = toggleSelectNumericFacetValue({
-        facetId: facet.facetId,
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleExcludeNumericFacetValue with an invalid id does not throw', () => {
-      const facetValue = buildMockCommerceNumericFacetValue();
-      const action = toggleExcludeNumericFacetValue({
-        facetId: '1',
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleExcludeNumericFacetValue with an invalid facet type does not throw', () => {
-      const facetValue = buildMockCommerceNumericFacetValue();
-      const facet = buildMockCommerceFacetRequest({
-        type: 'regular',
-        values: [facetValue],
-      });
-      state[facet.facetId] = buildMockCommerceFacetSlice({
-        request: facet,
-      });
-      const action = toggleExcludeNumericFacetValue({
         facetId: facet.facetId,
         selection: facetValue,
       });
@@ -1610,10 +1474,6 @@ describe('commerceFacetSetReducer', () => {
       actionToDispatch: selectFacetSearchResult,
       expectedState: 'selected' as FacetValueState,
     },
-    {
-      actionToDispatch: excludeFacetSearchResult,
-      expectedState: 'excluded' as FacetValueState,
-    },
   ])(
     'on $actionToDispatch',
     ({
@@ -1741,6 +1601,26 @@ describe('commerceFacetSetReducer', () => {
       });
     }
   );
+
+  it('ignores #excludeFacetSearchResult', () => {
+    const facetId = 'regular_facet_id';
+    state[facetId] = buildMockCommerceFacetSlice({
+      request: buildMockCommerceFacetRequest({
+        type: 'regular',
+        values: [convertFacetValueToRequest(buildMockCommerceRegularFacetValue({value: 'TED'}))],
+      }),
+    });
+
+    const finalState = commerceFacetSetReducer(
+      state,
+      excludeFacetSearchResult({
+        facetId,
+        value: buildMockFacetSearchResult({rawValue: 'TED'}),
+      })
+    );
+
+    expect(finalState).toEqual(state);
+  });
 
   describe('#selectCategoryFacetSearchResult', () => {
     it('when facet request is not found in state, does not throw', () => {
@@ -2060,7 +1940,7 @@ describe('commerceFacetSetReducer', () => {
             type: 'numericalRange',
             values: [
               buildMockCommerceNumericFacetValue({state: 'selected'}),
-              buildMockCommerceNumericFacetValue({state: 'excluded'}),
+              buildMockCommerceNumericFacetValue({state: 'selected', start: 10, end: 20}),
             ],
           }),
         });
@@ -2079,7 +1959,7 @@ describe('commerceFacetSetReducer', () => {
             type: 'numericalRange',
             values: [
               buildMockCommerceNumericFacetValue({state: 'selected'}),
-              buildMockCommerceNumericFacetValue({state: 'excluded'}),
+              buildMockCommerceNumericFacetValue({state: 'selected', start: 10, end: 20}),
             ],
             numberOfValues: 5,
             initialNumberOfValues: 10,
@@ -2099,7 +1979,7 @@ describe('commerceFacetSetReducer', () => {
           type: 'regular',
           values: [
             buildMockCommerceRegularFacetValue({state: 'selected'}),
-            buildMockCommerceRegularFacetValue({state: 'excluded'}),
+            buildMockCommerceRegularFacetValue({state: 'selected', value: 'another value'}),
           ],
         }),
       });
@@ -2120,7 +2000,7 @@ describe('commerceFacetSetReducer', () => {
           facetId,
           values: [
             buildMockCommerceRegularFacetValue({state: 'selected'}),
-            buildMockCommerceRegularFacetValue({state: 'excluded'}),
+            buildMockCommerceRegularFacetValue({state: 'selected', value: 'another value'}),
             buildMockCommerceRegularFacetValue({state: 'idle'}),
           ],
         }),
@@ -2158,7 +2038,7 @@ describe('commerceFacetSetReducer', () => {
             facetId,
             values: [
               buildMockCommerceRegularFacetValue({state: 'selected'}),
-              buildMockCommerceRegularFacetValue({state: 'excluded'}),
+              buildMockCommerceRegularFacetValue({state: 'selected', value: 'another value'}),
               buildMockCommerceRegularFacetValue({state: 'idle'}),
             ],
           }),

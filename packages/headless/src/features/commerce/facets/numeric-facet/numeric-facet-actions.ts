@@ -37,19 +37,6 @@ export const toggleSelectNumericFacetValue = createAction(
     })
 );
 
-export type ToggleExcludeNumericFacetValuePayload = ToggleSelectNumericFacetValuePayload;
-
-export const toggleExcludeNumericFacetValue = createAction(
-  'commerce/facets/numericFacet/toggleExcludeValue',
-  (payload: ToggleExcludeNumericFacetValuePayload) =>
-    validatePayload(payload, {
-      facetId: requiredNonEmptyString,
-      selection: new RecordValue({
-        values: numericFacetValueDefinition,
-      }),
-    })
-);
-
 export interface UpdateNumericFacetValuesPayload {
   /**
    * The unique identifier of the facet (for example, `"1"`).
@@ -96,9 +83,9 @@ export const updateManualNumericFacetRange = createAction(
 );
 
 const numericFacetValueDefinition = {
-  state: new StringValue<'idle' | 'selected' | 'excluded'>({
+  state: new StringValue<'idle' | 'selected'>({
     required: true,
-    constrainTo: ['idle', 'selected', 'excluded'],
+    constrainTo: ['idle', 'selected'],
   }),
   start: new NumberValue({required: true}),
   end: new NumberValue({required: true}),

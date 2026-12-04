@@ -13,7 +13,7 @@ export interface FacetValueProps {
   facetState: 'idle' | 'selected' | 'excluded';
   i18n: i18n;
   enableExclusion: boolean;
-  onExclude: () => void;
+  onExclude?: () => void;
   onSelect: () => void;
   displayValuesAs: 'checkbox' | 'link' | 'box';
   facetSearchQuery: string;
@@ -38,12 +38,13 @@ export const renderFacetValue: FunctionalComponent<FacetValueProps> = ({
   const displayValue = getFieldValueCaption(field, facetValue, i18n);
   const isSelected = facetState === 'selected';
   const isExcluded = facetState === 'excluded';
-  const triStateProps = enableExclusion
-    ? {
-        onExclude,
-        state: facetState,
-      }
-    : {};
+  const triStateProps =
+    enableExclusion && onExclude
+      ? {
+          onExclude,
+          state: facetState,
+        }
+      : {};
   switch (displayValuesAs) {
     case 'checkbox':
       return renderFacetValueCheckbox({

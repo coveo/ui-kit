@@ -2,19 +2,13 @@ import type {PayloadAction} from '@reduxjs/toolkit';
 import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engine.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../facet-set/facet-set-slice.js';
 import {
-  type ToggleExcludeNumericFacetValuePayload,
   type ToggleSelectNumericFacetValuePayload,
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   type UpdateNumericFacetValuesPayload,
   updateNumericFacetValues,
 } from './numeric-facet-actions.js';
 
-export type {
-  ToggleExcludeNumericFacetValuePayload,
-  ToggleSelectNumericFacetValuePayload,
-  UpdateNumericFacetValuesPayload,
-};
+export type {ToggleSelectNumericFacetValuePayload, UpdateNumericFacetValuesPayload};
 
 /**
  * The numeric facet action creators.
@@ -32,16 +26,6 @@ export interface NumericFacetActionCreators {
   toggleSelectNumericFacetValue(
     payload: ToggleSelectNumericFacetValuePayload
   ): PayloadAction<ToggleSelectNumericFacetValuePayload>;
-
-  /**
-   * Toggles the exclusion state of a given numeric facet value.
-   *
-   * @param payload - The action creator payload.
-   * @returns A dispatchable action.
-   */
-  toggleExcludeNumericFacetValue(
-    payload: ToggleExcludeNumericFacetValuePayload
-  ): PayloadAction<ToggleExcludeNumericFacetValuePayload>;
 
   /**
    * Updates all values in a given numeric facet.
@@ -67,7 +51,6 @@ export function loadNumericFacetActions(engine: CommerceEngine): NumericFacetAct
   engine.addReducers({commerceFacetSet});
   return {
     toggleSelectNumericFacetValue,
-    toggleExcludeNumericFacetValue,
     updateNumericFacetValues,
   };
 }
