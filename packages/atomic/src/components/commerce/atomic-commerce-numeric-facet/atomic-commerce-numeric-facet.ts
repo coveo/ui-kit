@@ -41,7 +41,6 @@ import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerc
  * @part value-label - The text label for individual facet values.
  * @part value-count - The count indicator showing the number of products for each value.
  * @part value-checkbox-label - The label associated with facet value checkboxes.
- * @part value-exclude-button - The button to exclude specific facet values.
  * @part input-form - The form container for numeric range inputs.
  * @part label-start - The label for the minimum value input field.
  * @part input-start - The input field to enter the minimum numeric value.

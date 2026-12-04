@@ -1,4 +1,4 @@
-import {ArrayValue, BooleanValue, NumberValue, RecordValue, StringValue} from '@coveo/bueno';
+import {ArrayValue, BooleanValue, NumberValue, RecordValue} from '@coveo/bueno';
 import {createAction} from '@reduxjs/toolkit';
 import {
   requiredNonEmptyString,
@@ -8,6 +8,7 @@ import {
 } from '../../../../utils/validate-payload.js';
 import type {NumericRangeRequest} from '../../../facets/range-facets/numeric-facet-set/interfaces/request.js';
 import {validateManualNumericRanges} from '../../../facets/range-facets/numeric-facet-set/numeric-facet-actions.js';
+import {commerceFacetValueStateDefinition} from '../facet-set/facet-value-state-definition.js';
 
 export interface ToggleSelectNumericFacetValuePayload {
   /**
@@ -83,10 +84,7 @@ export const updateManualNumericFacetRange = createAction(
 );
 
 const numericFacetValueDefinition = {
-  state: new StringValue<'idle' | 'selected'>({
-    required: true,
-    constrainTo: ['idle', 'selected'],
-  }),
+  state: commerceFacetValueStateDefinition,
   start: new NumberValue({required: true}),
   end: new NumberValue({required: true}),
   endInclusive: new BooleanValue({required: true}),

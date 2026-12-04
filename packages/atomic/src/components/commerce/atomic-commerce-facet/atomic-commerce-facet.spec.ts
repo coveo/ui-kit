@@ -599,12 +599,6 @@ describe('atomic-commerce-facet', () => {
     });
   });
 
-  it('should not render an exclude button on facet values', async () => {
-    const element = await setupElement();
-
-    expect(element.shadowRoot?.querySelector('[part~="value-exclude-button"]')).toBeNull();
-  });
-
   describe('#initialize', () => {
     it('should call all initialization methods in the correct order', async () => {
       const element = await setupElement();

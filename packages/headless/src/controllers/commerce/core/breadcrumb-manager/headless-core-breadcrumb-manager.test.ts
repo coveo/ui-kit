@@ -287,7 +287,10 @@ describe('core breadcrumb manager', () => {
     );
   }
 
-  function generateDeselectionTestCases(breadcrumb: AnyFacetValueResponse, action: unknown) {
+  function generateDeselectionTestCases(
+    breadcrumb: AnyFacetValueResponse,
+    action: typeof toggleSelectFacetValue | typeof toggleSelectNumericFacetValue
+  ) {
     return () => {
       beforeEach(() => {
         deselectBreadcrumb();
