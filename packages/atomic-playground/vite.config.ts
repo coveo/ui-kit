@@ -17,7 +17,7 @@ const headlessVersion = require('../headless/package.json').version;
 // coveo.analytics is a Headless dependency, and its default entry is not browser-ready.
 // The ESM build is what `analyticsTransformer` substitutes in during a real build.
 const analyticsEsm = createRequire(resolve(monorepoRoot, 'packages/headless/package.json')).resolve(
-  'coveo.analytics/dist/browser.mjs'
+  'coveo.analytics/dist/browser.js'
 );
 
 export default defineConfig({
