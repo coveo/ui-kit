@@ -33,12 +33,11 @@ const buenoBase = commitSha ? `/bueno/commits/${commitSha}` : `/bueno/${buenoVer
 const buenoCdnPath = `${buenoBase}/bueno.esm.js`;
 
 /**
- * Used by the browser builds. Every deep import into
- * coveo.analytics must be listed here, see {@link resolveSubpath}.
+ * Used by the browser builds: bundle `coveo.analytics/headless`, the smaller build Headless has
+ * always used, in place of the package root.
  */
 const coveoAnalyticsAliases = {
   'coveo.analytics': resolveSubpath('coveo.analytics/headless'),
-  'coveo.analytics/history': resolveSubpath('coveo.analytics/history'),
 };
 
 function getUmdGlobalName(useCase) {
