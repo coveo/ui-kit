@@ -8,6 +8,7 @@ import {
   toggleExcludeFacetValue,
   toggleSelectFacetValue,
 } from './regular-facet-actions.js';
+import {facetValueExclusionRemovalInstruction} from '../facet-set/facet-value-exclusion-deprecation.js';
 
 export type {ToggleExcludeFacetValuePayload, ToggleSelectFacetValuePayload};
 
@@ -42,9 +43,6 @@ export interface RegularFacetActionCreators {
   ): PayloadAction<ToggleSelectFacetValuePayload>;
 }
 
-const exclusionRemovalInstruction =
-  "Remove it from your interface: the Commerce API doesn't support facet value exclusion and rejects any request that contains an excluded value.";
-
 /**
  * Loads the commerce facet set reducer and returns the available regular facet action creators.
  *
@@ -61,7 +59,7 @@ export function loadRegularFacetActions(engine: CommerceEngine): RegularFacetAct
       engine.logger,
       toggleExcludeFacetValue,
       'The commerce `toggleExcludeFacetValue` action creator',
-      exclusionRemovalInstruction
+      facetValueExclusionRemovalInstruction
     ),
     toggleSelectFacetValue,
   };

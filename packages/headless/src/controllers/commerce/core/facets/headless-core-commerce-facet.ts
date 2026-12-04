@@ -35,6 +35,7 @@ import type {DateRangeRequest as CoreDateRangeRequest} from '../../../core/facet
 import type {DateFilterRange as CoreDateFilterRange} from '../../../core/facets/range-facet/date-facet/headless-core-date-filter.js';
 import type {NumericRangeRequest} from '../../../core/facets/range-facet/numeric-facet/headless-core-numeric-facet.js';
 import type {FetchProductsActionCreator, ToggleActionCreator} from '../common.js';
+import {facetValueExclusionRemovalInstruction} from '../../../../features/commerce/facets/facet-set/facet-value-exclusion-deprecation.js';
 
 /**
  * The options defining a value to display in a `DateFacet`.
@@ -174,9 +175,6 @@ export type CoreCommerceFacetState<ValueResponse extends AnyFacetValueResponse> 
   values: ValueResponse[];
 };
 
-const exclusionRemovalInstruction =
-  "Remove it from your interface: the Commerce API doesn't support facet value exclusion and rejects any request that contains an excluded value.";
-
 export function buildCoreCommerceFacet<
   ValueRequest extends AnyFacetValueRequest,
   ValueResponse extends AnyFacetValueResponse,
@@ -201,7 +199,7 @@ export function buildCoreCommerceFacet<
     warnDeprecatedOnce(
       engine.logger,
       `The commerce facet \`${method}\` method`,
-      exclusionRemovalInstruction
+      facetValueExclusionRemovalInstruction
     );
 
   const toggleExclude = (selection: ValueRequest) => {

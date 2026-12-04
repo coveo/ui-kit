@@ -10,6 +10,7 @@ import {
   type UpdateNumericFacetValuesPayload,
   updateNumericFacetValues,
 } from './numeric-facet-actions.js';
+import {facetValueExclusionRemovalInstruction} from '../facet-set/facet-value-exclusion-deprecation.js';
 
 export type {
   ToggleExcludeNumericFacetValuePayload,
@@ -58,9 +59,6 @@ export interface NumericFacetActionCreators {
   ): PayloadAction<UpdateNumericFacetValuesPayload>;
 }
 
-const exclusionRemovalInstruction =
-  "Remove it from your interface: the Commerce API doesn't support facet value exclusion and rejects any request that contains an excluded value.";
-
 /**
  * Loads the commerce facet set reducer and returns the available numeric facet action creators.
  *
@@ -78,7 +76,7 @@ export function loadNumericFacetActions(engine: CommerceEngine): NumericFacetAct
       engine.logger,
       toggleExcludeNumericFacetValue,
       'The commerce `toggleExcludeNumericFacetValue` action creator',
-      exclusionRemovalInstruction
+      facetValueExclusionRemovalInstruction
     ),
     updateNumericFacetValues,
   };

@@ -15,6 +15,7 @@ import {
   type FacetSearchProps,
 } from '../../../../core/facets/facet-search/specific/headless-facet-search.js';
 import type {CoreFacetSearchState} from '../searchable/headless-commerce-searchable-facet.js';
+import {facetValueExclusionRemovalInstruction} from '../../../../../features/commerce/facets/facet-set/facet-value-exclusion-deprecation.js';
 
 export type RegularFacetSearchState = CoreFacetSearchState<SpecificFacetSearchResult>;
 
@@ -49,9 +50,6 @@ export interface RegularFacetSearchProps extends Omit<
   options: FacetSearchOptions & {type: FacetSearchType};
 }
 
-const exclusionRemovalInstruction =
-  "Remove it from your interface: the Commerce API doesn't support facet value exclusion and rejects any request that contains an excluded value.";
-
 export function buildRegularFacetSearch(
   engine: CommerceEngine,
   props: RegularFacetSearchProps
@@ -82,7 +80,7 @@ export function buildRegularFacetSearch(
     warnDeprecatedOnce(
       engine.logger,
       `The commerce facet search \`${method}\` method`,
-      exclusionRemovalInstruction
+      facetValueExclusionRemovalInstruction
     );
 
   return {
