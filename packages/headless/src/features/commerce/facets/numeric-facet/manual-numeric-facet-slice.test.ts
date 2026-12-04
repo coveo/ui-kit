@@ -83,6 +83,30 @@ describe('manualNumericFacetSlice', () => {
   });
 
   it.each([
+    {action: restoreSearchParameters, name: 'restoreSearchParameters'},
+    {
+      action: restoreProductListingParameters,
+      name: 'restoreProductListingParameters',
+    },
+  ])(
+    'should restore an excluded manual range as selected when "$name" is dispatched',
+    ({action}) => {
+      const state = buildMockCommerceState();
+
+      const finalState = manualNumericFacetReducer(
+        state.manualNumericFacetSet,
+        action({
+          mnf: {
+            'some-facet': [{...someManualRange, state: 'excluded'}],
+          },
+        })
+      );
+
+      expect(finalState).toEqual({'some-facet': {manualRange: someManualRange}});
+    }
+  );
+
+  it.each([
     {action: clearAllCoreFacets, name: 'clearAllCoreFacets'},
     {action: deleteAllCoreFacets, name: 'deleteAllCoreFacets'},
   ])('should clear all manual ranges when "$name" is dispatched', ({action}) => {
