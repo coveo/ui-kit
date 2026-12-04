@@ -2,7 +2,7 @@ import {type AnyAction, createReducer, type Draft as WritableDraft} from '@redux
 import type {SortOption} from '../../../api/commerce/common/sort.js';
 import {buildRelevanceSortCriterion, SortBy, type SortCriterion} from '../../sort/sort.js';
 import {setContext, setView} from '../context/context-actions.js';
-import type {Parameters} from '../parameters/parameters-actions.js';
+import {type Parameters, restoreDefaultParameters} from '../parameters/parameters-actions.js';
 import {fetchProductListing} from '../product-listing/product-listing-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {executeSearch} from '../search/search-actions.js';
@@ -23,7 +23,12 @@ export const sortReducer = createReducer(
       .addCase(setContext, getCommerceSortInitialState)
       .addCase(setView, getCommerceSortInitialState)
       .addCase(restoreSearchParameters, handleRestoreParameters)
-      .addCase(restoreProductListingParameters, handleRestoreParameters);
+      .addCase(restoreProductListingParameters, handleRestoreParameters)
+      .addCase(restoreDefaultParameters, (state, action) => {
+        if (action.payload.sortCriteria) {
+          state.appliedSort = action.payload.sortCriteria;
+        }
+      });
   }
 );
 
