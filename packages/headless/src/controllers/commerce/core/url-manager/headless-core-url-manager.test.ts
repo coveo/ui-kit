@@ -4,7 +4,11 @@ import {
   buildMockCommerceEngine,
   type MockedCommerceEngine,
 } from '../../../../test/mock-engine-v2.js';
-import {buildCoreUrlManager, type UrlManager} from './headless-core-url-manager.js';
+import {
+  buildCoreUrlManager,
+  type UrlManager,
+  type UrlManagerProps,
+} from './headless-core-url-manager.js';
 
 describe('core url manager', () => {
   let engine: MockedCommerceEngine;
@@ -21,7 +25,7 @@ describe('core url manager', () => {
     engine = buildMockCommerceEngine(preloadedState);
   }
 
-  function initUrlManager(fragment = '') {
+  function initUrlManager(fragment = '', props: Partial<UrlManagerProps> = {}) {
     manager = buildCoreUrlManager(engine, {
       initialState: {
         fragment,
@@ -29,6 +33,7 @@ describe('core url manager', () => {
       requestIdSelector: mockRequestIdSelector,
       parameterManagerBuilder: mockParameterManagerBuilder,
       serializer: mockSerializer,
+      ...props,
     });
   }
 
@@ -61,6 +66,22 @@ describe('core url manager', () => {
         })
       );
     });
+
+    it.each([
+      ['omitted', {}, undefined],
+      ['false', {excludeDefaultParameters: false}, false],
+      ['true', {excludeDefaultParameters: true}, true],
+    ])(
+      'when #excludeDefaultParameters is %s, forwards it as given to #parameterManagerBuilder',
+      (_, props, expected) => {
+        initUrlManager('', props);
+
+        expect(mockParameterManagerBuilder).toHaveBeenLastCalledWith(
+          engine,
+          expect.objectContaining({excludeDefaultParameters: expected})
+        );
+      }
+    );
 
     it('does not execute a search', () => {
       expect(mockExecuteSearchAction).not.toHaveBeenCalled();
