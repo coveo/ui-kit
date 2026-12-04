@@ -337,7 +337,6 @@ export {
   type UpdateNumericFacetValuesPayload,
   type NumericFacetActionCreators,
 } from '@coveo/headless/commerce';
-export type {LocationFacet, LocationFacetState, LocationFacetValue} from '@coveo/headless/commerce';
 export {
   loadRegularFacetActions,
   type ToggleSelectFacetValuePayload,

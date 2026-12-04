@@ -55,3 +55,17 @@ When your code imports `@coveo/bueno` itself, a test runner that cannot load ES 
 | Removed                                              | Replacement                                                                                                                                                                                                                             |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The `@coveo/atomic-legacy` package <!-- KIT-4468 --> | None: it served only `@coveo/atomic`, which no longer depends on it. Instead of `resultContext` and `productContext` from its `item-decorators` entry point, import `fetchResultContext` and `fetchProductContext` from `@coveo/atomic` |
+
+### `@coveo/auth`
+
+#### CommonJS build of `@coveo/auth` <!-- KIT-6876 -->
+
+`@coveo/auth` ships only ES modules, and its `exports` field now lists the only path you can import: `@coveo/auth`.
+
+| Removed                                                                                                       | Replacement                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| The CommonJS build, which was the `main` entry                                                                | `import {buildSamlClient} from '@coveo/auth'`, or `require('@coveo/auth')` on Node.js 24, which loads the ES module |
+| Deep imports such as `@coveo/auth/dist/auth.js`, `@coveo/auth/dist/auth.esm.js` or `@coveo/auth/package.json` | `import {buildSamlClient} from '@coveo/auth'`                                                                       |
+| The `module` and `browser` fields of its `package.json`                                                       | None: bundlers read the `exports` field                                                                             |
+
+A test runner that cannot load ES modules through `require`, such as Jest without its ESM support, must transform `@coveo/auth` or map it to a mock. With `"module": "node16"` or `"node18"`, or `"nodenext"` before TypeScript 5.8, a static import of `@coveo/auth` in a CommonJS file fails type-checking with TS1479: use `"nodenext"` (TypeScript 5.8 or later), `"node20"` (TypeScript 5.9 or later) or a dynamic `import()`. `"module": "commonjs"` needs no change.

@@ -1,4 +1,4 @@
-import {type BrowserStorage, getBrowserStorage} from './browser-storage';
+import {type BrowserStorage, getBrowserStorage} from './browser-storage.js';
 
 interface SamlStateOptions {
   storage?: BrowserStorage;

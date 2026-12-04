@@ -165,9 +165,9 @@ describe.each([
       expect(result).toStrictEqual({cf: {one: ['a'], two: ['b', 'c']}});
     });
 
-    it('should ignore df-* and dfExcluded-* parameters', () => {
+    it('should ignore the retired df-*, dfExcluded-* and lf-* parameters', () => {
       const result = deserialize(
-        'f-one=a&df-two=2012/01/01@05:00:00..2013/01/01@05:00:00&dfExcluded-three=2014/01/01@05:00:00..2015/01/01@05:00:00'
+        'f-one=a&df-two=2012/01/01@05:00:00..2013/01/01@05:00:00&dfExcluded-three=2014/01/01@05:00:00..2015/01/01@05:00:00&lf-four=nearby'
       );
 
       expect(result).toStrictEqual({f: {one: ['a']}});
