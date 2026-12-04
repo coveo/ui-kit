@@ -304,10 +304,8 @@ export function validateInboundOp(
 function subPathSegments(path: string, nodeId: string): string[] {
   const root = statePath(nodeId);
   const remainder = path.slice(root.length); // begins with "/"
-  return remainder
-    .split('/')
-    .filter((segment) => segment.length > 0)
-    .map(jsonPointerUnescape);
+  // RFC 6901: an empty token is the key "", not a separator to skip.
+  return remainder.split('/').slice(1).map(jsonPointerUnescape);
 }
 
 function jsonPointerUnescape(segment: string): string {

@@ -150,9 +150,16 @@ export function applyUnrecordedWrites(
   }
   const next = new Map(layer);
   for (const {surfaceId, path, value} of writes) {
-    const surfaceWrites = new Map(
-      [...(next.get(surfaceId) ?? [])].filter(([written]) => !isAtOrUnder(written, path))
-    );
+    const surfaceWrites = new Map<string, unknown>();
+    for (const [written, writtenValue] of next.get(surfaceId) ?? []) {
+      if (isAtOrUnder(written, path)) {
+        continue;
+      }
+      // A write under a deleted value re-creates it, as the renderer creates the missing parents.
+      const recreated =
+        writtenValue === DELETED_VALUE && value !== DELETED_VALUE && isAtOrUnder(path, written);
+      surfaceWrites.set(written, recreated ? {} : writtenValue);
+    }
     surfaceWrites.set(path, value);
     next.set(surfaceId, surfaceWrites);
   }
@@ -262,10 +269,14 @@ function endedSurfaceId(message: unknown): string | undefined {
  * `state` as is when nothing is there. Never mutates the input `state`.
  */
 function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState {
-  const segments = path
-    .split('/')
-    .filter((segment) => segment.length > 0)
-    .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
+  // RFC 6901: every token after the leading "/" is a key, the empty one included.
+  const segments =
+    path === ''
+      ? []
+      : path
+          .split('/')
+          .slice(1)
+          .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
   if (segments.length === 0) {
     return isRecord(value) ? (value as A2uiState) : state;
   }
