@@ -149,16 +149,6 @@ describe('parameter manager', () => {
             },
           ],
         },
-        nfExcluded: {
-          price: [
-            {
-              state: 'excluded' as FacetValueState,
-              start: 10,
-              end: 20,
-              endInclusive: false,
-            },
-          ],
-        },
         mnf: {
           weight: [
             {
@@ -169,23 +159,10 @@ describe('parameter manager', () => {
             },
           ],
         },
-        mnfExcluded: {
-          height: [
-            {
-              state: 'excluded' as FacetValueState,
-              start: 10,
-              end: 20,
-              endInclusive: false,
-            },
-          ],
-        },
         page: 1,
         perPage: 2,
         f: {
           size: ['small', 'medium'],
-        },
-        fExcluded: {
-          color: ['red'],
         },
         sortCriteria: buildRelevanceSortCriterion(),
         cf: {

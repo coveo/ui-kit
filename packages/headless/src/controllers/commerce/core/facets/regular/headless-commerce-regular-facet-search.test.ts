@@ -43,7 +43,6 @@ describe('RegularFacetSearch', () => {
     vi.resetAllMocks();
 
     props = {
-      exclude: vi.fn(),
       select: vi.fn(),
       isForFieldSuggestions: false,
       options: {
@@ -68,6 +67,11 @@ describe('RegularFacetSearch', () => {
         facetSearchSet,
       });
     });
+  });
+
+  it('does not expose #exclude or #singleExclude', () => {
+    expect(facetSearch).not.toHaveProperty('exclude');
+    expect(facetSearch).not.toHaveProperty('singleExclude');
   });
 
   it('#search dispatches #executeCommerceFacetSearch when #isForFieldSuggestions is false', () => {

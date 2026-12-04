@@ -333,14 +333,12 @@ export {
 } from '@coveo/headless/commerce';
 export {
   loadNumericFacetActions,
-  type ToggleExcludeNumericFacetValuePayload,
   type ToggleSelectNumericFacetValuePayload,
   type UpdateNumericFacetValuesPayload,
   type NumericFacetActionCreators,
 } from '@coveo/headless/commerce';
 export {
   loadRegularFacetActions,
-  type ToggleExcludeFacetValuePayload,
   type ToggleSelectFacetValuePayload,
   type RegularFacetActionCreators,
 } from '@coveo/headless/commerce';
