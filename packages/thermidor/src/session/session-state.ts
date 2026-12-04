@@ -209,6 +209,11 @@ function rebaseUnrecordedWrites(
       changed = true;
     } else if (isAtOrUnder(path, written)) {
       changed = true;
+      // Deleting under a deleted value leaves it deleted: the renderer has nothing there to delete.
+      if (writtenValue === DELETED_VALUE && value === DELETED_VALUE) {
+        kept.set(written, writtenValue);
+        continue;
+      }
       const parent = isRecord(writtenValue) ? (writtenValue as A2uiState) : {};
       kept.set(written, setAtPointer(parent, path.slice(written.length), value));
     } else {

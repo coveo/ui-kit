@@ -9,6 +9,7 @@ import {
   releaseUnrecordedState,
   type UnrecordedState,
 } from './session-state.js';
+import {DELETED_VALUE} from './in-transit-validation.js';
 import type {Activity} from './types.js';
 
 const contracts = z.discriminatedUnion('component', [
@@ -136,6 +137,21 @@ describe('releaseUnrecordedState', () => {
 
     expect(overlayUnrecordedState(recorded, released)).toEqual({
       shell: {state: {root: {}, products: {query: 'jackets', products: ['boots 1']}}},
+    });
+  });
+
+  it('keeps an unrecorded deletion when a recorded write deletes under it', () => {
+    const deleted = releaseUnrecordedState(
+      applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, [
+        {surfaceId: 'shell', path: '/state/products', value: DELETED_VALUE},
+      ]),
+      activities,
+      {messages: [update('/state/products/query', null)]},
+      contracts
+    );
+
+    expect(overlayUnrecordedState({shell: {state: {root: {}, products: boots}}}, deleted)).toEqual({
+      shell: {state: {root: {}}},
     });
   });
 
