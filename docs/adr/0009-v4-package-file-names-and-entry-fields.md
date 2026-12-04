@@ -101,6 +101,6 @@ CDN names are kept apart because their consumers differ. An npm rename behind `e
 ## Implementation and Follow-up
 
 - The `working-on-ui-kit-v4` skill states the rule and links this ADR.
-- KIT-6896 applied it to Bueno, Shopify, Atomic Hosted Page, Headless React, Create Atomic and Create Atomic Rollup Plugin. The ES-module-only pull requests of Atomic React, Headless, Relay and `coveo.analytics` apply it to those packages.
+- KIT-6896 applied it to Bueno, Shopify, Atomic Hosted Page, Headless React, Create Atomic and Create Atomic Rollup Plugin. The ES-module-only pull requests applied it to Auth (#9251), Atomic React (#9254) and Headless (#9255), and the open ones for Relay (#9256) and `coveo.analytics` (#9262, #9252) apply it to those packages.
 - KIT-6128 adds publint and Are The Types Wrong to CI and extends them to enforce this convention on every published package. Until then, it is a review-time check.
 - Revisit this ADR if a package must ship two module formats again, or when a v4 decision renames CDN files.
