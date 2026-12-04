@@ -1,3 +1,4 @@
+import {createAction} from '@reduxjs/toolkit';
 import type {NumericRangeRequest} from '../../facets/range-facets/numeric-facet-set/interfaces/request.js';
 import type {SortCriterion} from '../sort/sort.js';
 
@@ -37,3 +38,12 @@ export interface Parameters {
    */
   perPage?: number;
 }
+
+export type DefaultParameters = Pick<Parameters, 'perPage' | 'sortCriteria'>;
+
+/**
+ * Restores the page size and sort that were in effect when the parameter manager was built, without recording them as parameters, so that they stay out of the URL.
+ */
+export const restoreDefaultParameters = createAction<DefaultParameters>(
+  'commerce/parameters/restoreDefaultParameters'
+);

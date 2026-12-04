@@ -2,7 +2,11 @@ import {RecordValue, Schema, type SchemaDefinition} from '@coveo/bueno';
 import type {UnknownAction} from '@reduxjs/toolkit';
 import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engine.js';
 import {stateKey} from '../../../../app/state-key.js';
-import type {Parameters} from '../../../../features/commerce/parameters/parameters-actions.js';
+import {
+  type DefaultParameters,
+  type Parameters,
+  restoreDefaultParameters,
+} from '../../../../features/commerce/parameters/parameters-actions.js';
 import {parametersReducer as commerceParameters} from '../../../../features/commerce/parameters/parameters-slice.js';
 import {SortBy, type SortCriterion} from '../../../../features/commerce/sort/sort.js';
 import type {CommerceParametersSection} from '../../../../state/state-sections.js';
@@ -106,6 +110,20 @@ export function buildCoreParameterManager<T extends Parameters>(
 
   const {dispatch} = engine;
   const controller = buildController(engine);
+  const defaults: DefaultParameters = {
+    perPage: engine[stateKey].commercePagination?.principal.perPage,
+    sortCriteria: engine[stateKey].commerceSort?.appliedSort,
+  };
+
+  const restore = (parameters: T) => {
+    dispatch(props.restoreActionCreator(parameters));
+    dispatch(
+      restoreDefaultParameters({
+        ...(parameters.perPage === undefined && {perPage: defaults.perPage}),
+        ...(parameters.sortCriteria === undefined && {sortCriteria: defaults.sortCriteria}),
+      })
+    );
+  };
 
   if (props.initialState) {
     validateInitialState(
@@ -114,7 +132,7 @@ export function buildCoreParameterManager<T extends Parameters>(
       props.initialState,
       'buildCoreParameterManager'
     );
-    dispatch(props.restoreActionCreator(props.initialState.parameters));
+    restore(props.initialState.parameters);
   }
 
   return {
@@ -126,7 +144,7 @@ export function buildCoreParameterManager<T extends Parameters>(
         return;
       }
 
-      dispatch(props.restoreActionCreator(parameters));
+      restore(parameters);
       dispatch(props.fetchProductsActionCreator());
     },
 

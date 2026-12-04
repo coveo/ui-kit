@@ -7,25 +7,37 @@ import {
   type CommerceEngine,
 } from '../../../../app/commerce-engine/commerce-engine.js';
 import {getSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+import {stateKey} from '../../../../app/state-key.js';
 import {setPageSize} from '../../../../features/commerce/pagination/pagination-actions.js';
 import {applySort} from '../../../../features/commerce/sort/sort-actions.js';
-import {buildFieldsSortCriterion, SortDirection} from '../../../../features/commerce/sort/sort.js';
+import {
+  buildFieldsSortCriterion,
+  buildRelevanceSortCriterion,
+  SortDirection,
+} from '../../../../features/commerce/sort/sort.js';
 import {buildProductListing} from '../../product-listing/headless-product-listing.js';
 import {buildSearch} from '../../search/headless-search.js';
 
 const TOTAL_PAGES = 3;
 
-function buildResponse({page = 0}: {page?: number}): SearchCommerceSuccessResponse {
+function buildResponse({
+  page = 0,
+  perPage = 10,
+  sort,
+}: CommerceSearchRequest | CommerceListingRequest): SearchCommerceSuccessResponse {
   return {
     responseId: `response-${page}`,
     facets: [],
-    sort: {appliedSort: {sortCriteria: 'relevance'}, availableSorts: []},
+    sort: {
+      appliedSort: sort?.sortCriteria === 'fields' ? sort : {sortCriteria: 'relevance'},
+      availableSorts: [],
+    },
     triggers: [],
     products: [],
     results: [],
     pagination: {
       page,
-      perPage: 10,
+      perPage,
       totalEntries: TOTAL_PAGES * 10,
       totalPages: TOTAL_PAGES,
       totalProducts: TOTAL_PAGES * 10,
@@ -81,14 +93,74 @@ describe('commerce URL manager and pagination', () => {
         controller.executeFirstRequest(),
     },
   ])('$name', ({method, build, executeFirstRequest}) => {
+    function mockRequests() {
+      return vi
+        .spyOn(
+          CommerceAPIClient.prototype as unknown as Record<
+            typeof method,
+            (req: CommerceSearchRequest | CommerceListingRequest) => Promise<unknown>
+          >,
+          method
+        )
+        .mockImplementation(async (req) => ({success: buildResponse(req)}));
+    }
+
+    async function waitForResponse(controller: ReturnType<typeof build>) {
+      await vi.waitFor(() => expect(controller.summary().state.isLoading).toBe(false));
+    }
+
+    describe('when going back to an empty fragment', () => {
+      it('restores the page size set before the manager was built', async () => {
+        const request = mockRequests();
+        const controller = build();
+        engine.dispatch(setPageSize({pageSize: 24}));
+        const urlManager = controller.urlManager({initialState: {fragment: ''}});
+        executeFirstRequest(controller as never);
+        await waitForResponse(controller);
+        controller.pagination().setPageSize(12);
+        await waitForResponse(controller);
+        expect(urlManager.state.fragment).toBe('perPage=12');
+        request.mockClear();
+
+        urlManager.synchronize('');
+        await waitForResponse(controller);
+
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(request.mock.calls[0][0].perPage).toBe(24);
+        expect(engine[stateKey].commercePagination?.principal.perPage).toBe(24);
+        expect(urlManager.state.fragment).toBe('');
+      });
+
+      it('restores the sort applied before the manager was built', async () => {
+        const request = mockRequests();
+        const controller = build();
+        const priceAscending = buildFieldsSortCriterion([
+          {name: 'ec_price', direction: SortDirection.Ascending},
+        ]);
+        engine.dispatch(applySort(priceAscending));
+        const urlManager = controller.urlManager({initialState: {fragment: ''}});
+        executeFirstRequest(controller as never);
+        await waitForResponse(controller);
+        controller.sort().sortBy(buildRelevanceSortCriterion());
+        await waitForResponse(controller);
+        expect(urlManager.state.fragment).toBe('sortCriteria=relevance');
+        request.mockClear();
+
+        urlManager.synchronize('');
+        await waitForResponse(controller);
+
+        expect(request).toHaveBeenCalledTimes(1);
+        expect(request.mock.calls[0][0].sort).toEqual({
+          sortCriteria: 'fields',
+          fields: [{field: 'ec_price', direction: 'asc'}],
+        });
+        expect(engine[stateKey].commerceSort?.appliedSort).toEqual(priceAscending);
+        expect(urlManager.state.fragment).toBe('');
+      });
+    });
+
     it('when a next page is rejected on the last page, notifies the accepted page once the response arrives', async () => {
-      vi.spyOn(
-        CommerceAPIClient.prototype as unknown as Record<
-          typeof method,
-          (req: CommerceSearchRequest | CommerceListingRequest) => Promise<unknown>
-        >,
-        method
-      ).mockImplementation(async (req) => ({success: buildResponse(req)}));
+      mockRequests();
       const controller = build();
       const urlManager = controller.urlManager({initialState: {fragment: ''}});
       const notifiedFragments: string[] = [];

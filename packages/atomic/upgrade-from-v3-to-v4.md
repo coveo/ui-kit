@@ -481,7 +481,7 @@ https://example.com/listing#perPage=24
 https://example.com/listing
 ```
 
-Links that carry `perPage` or `sortCriteria` still restore them, and an explicit pick of the relevance sort now appears as `sortCriteria=relevance`. If your code reads `perPage` or `sortCriteria` from the URL, read the sort and page size from Headless instead.
+Links that carry `perPage` or `sortCriteria` still restore them, and an explicit pick of the relevance sort now appears as `sortCriteria=relevance`. Going back to a URL without `perPage` or `sortCriteria` restores the products-per-page initial choice and the initial sort. If your code reads `perPage` or `sortCriteria` from the URL, read the sort and page size from Headless instead.
 
 ## Removals
 

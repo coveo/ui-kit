@@ -1,5 +1,8 @@
 import {SchemaValidationError} from '@coveo/bueno';
-import type {Parameters} from '../../../../features/commerce/parameters/parameters-actions.js';
+import {
+  type Parameters,
+  restoreDefaultParameters,
+} from '../../../../features/commerce/parameters/parameters-actions.js';
 import {parametersDefinition} from '../../../../features/commerce/parameters/parameters-schema.js';
 import {parametersReducer as commerceParameters} from '../../../../features/commerce/parameters/parameters-slice.js';
 import {
@@ -24,14 +27,18 @@ describe('parameter manager', () => {
   const mockRestoreActionCreator = vi.fn();
   const mockFetchProductsActionCreator = vi.fn();
 
+  const configuredSort = buildFieldsSortCriterion([
+    {name: 'ec_price', direction: SortDirection.Ascending},
+  ]);
+
   function initParameterManager(
     commerceParameters: Parameters = {},
     props: Partial<CoreParameterManagerProps<Parameters>> = {}
   ) {
-    engine = buildMockCommerceEngine({
-      ...buildMockCommerceState(),
-      commerceParameters,
-    });
+    const state = buildMockCommerceState();
+    state.commercePagination.principal.perPage = 24;
+    state.commerceSort.appliedSort = configuredSort;
+    engine = buildMockCommerceEngine({...state, commerceParameters});
     parameterManager = buildCoreParameterManager(engine, {
       parametersDefinition,
       restoreActionCreator: mockRestoreActionCreator,
@@ -60,6 +67,14 @@ describe('parameter manager', () => {
       initParameterManager({}, {initialState: {parameters: {page: 2}}});
 
       expect(mockRestoreActionCreator).toHaveBeenCalledWith({page: 2});
+    });
+
+    it('dispatches #restoreDefaultParameters with the page size and sort in effect when it was built', () => {
+      initParameterManager({}, {initialState: {parameters: {page: 2}}});
+
+      expect(engine.dispatch).toHaveBeenCalledWith(
+        restoreDefaultParameters({perPage: 24, sortCriteria: configuredSort})
+      );
     });
   });
 
@@ -130,6 +145,25 @@ describe('parameter manager', () => {
       parameterManager.synchronize(incoming);
 
       expectNoDispatch();
+    });
+
+    describe('when restoring', () => {
+      it('dispatches #restoreDefaultParameters with the page size and sort the parameters leave out', () => {
+        parameterManager.synchronize({page: 1});
+
+        expect(engine.dispatch).toHaveBeenCalledWith(
+          restoreDefaultParameters({perPage: 24, sortCriteria: configuredSort})
+        );
+      });
+
+      it('leaves out of #restoreDefaultParameters the page size and sort the parameters carry', () => {
+        parameterManager.synchronize({
+          perPage: 12,
+          sortCriteria: buildRelevanceSortCriterion(),
+        });
+
+        expect(engine.dispatch).toHaveBeenCalledWith(restoreDefaultParameters({}));
+      });
     });
 
     it.each<{name: string; slice: Parameters; incoming: Parameters}>([
