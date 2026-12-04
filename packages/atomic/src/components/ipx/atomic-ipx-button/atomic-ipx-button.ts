@@ -5,8 +5,11 @@ import {when} from 'lit/directives/when.js';
 import {renderButton} from '@/src/components/common/button';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {bindings} from '@/src/decorators/bindings';
+import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {isIconURL} from '@/src/utils/asset-path-utils';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import CloseIcon from '../../../images/close.svg';
 import SearchIcon from '../../../images/search.svg';
 import '@/src/components/common/atomic-icon/atomic-icon';
@@ -22,6 +25,9 @@ const numberOrPixelValuePattern = new RegExp(/^(?=.*(?:\d+|px)$).*$/);
  * @part ipx-close-icon - The close icon.
  * @part ipx-open-icon - The open icon.
  * @part container - The container div.
+ *
+ * @slot close-icon - An `<svg>` element to display as the close icon. It replaces the `closeicon` value. The `<svg>` should have a `viewBox`; it is sized to the button icon.
+ * @slot open-icon - An `<svg>` element to display as the open icon. It replaces the `openicon` value. The `<svg>` should have a `viewBox`; it is sized to the button icon.
  *
  * @cssprop --atomic-ipx-button-height - The height of the IPX button.
  */
@@ -62,13 +68,29 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
 
   /**
    * The close icon of the button.
+   *
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or a single `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
+   * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
+   *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="close-icon">` child element instead.
+   * When the component has a `<svg slot="close-icon">` child element, that element is displayed instead of this value.
+   * When neither is set, the component displays its built-in icon.
    */
-  @property({type: String, reflect: true}) public closeIcon = CloseIcon;
+  @property({type: String, reflect: true}) public closeIcon?: string;
 
   /**
    * The open icon of the button.
+   *
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or a single `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
+   * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
+   *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="open-icon">` child element instead.
+   * When the component has a `<svg slot="open-icon">` child element, that element is displayed instead of this value.
+   * When neither is set, the component displays its built-in icon.
    */
-  @property({type: String, reflect: true}) public openIcon = SearchIcon;
+  @property({type: String, reflect: true}) public openIcon?: string;
 
   /**
    * Whether the IPX modal is open.
@@ -77,9 +99,23 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
   public isModalOpen = false;
 
   @state() public bindings!: Bindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   private recommendationsLoaded = false;
+  private closeIconSlot = new IconSlotController(this, {
+    attribute: 'closeicon',
+    slot: 'close-icon',
+    builtInIcon: CloseIcon,
+    getValue: () => this.closeIcon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
+  private openIconSlot = new IconSlotController(this, {
+    attribute: 'openicon',
+    slot: 'open-icon',
+    builtInIcon: SearchIcon,
+    getValue: () => this.openIcon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
 
   public initialize() {}
 
@@ -113,13 +149,18 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
       },
     })(html`
       <span part="button-icon">
-        <atomic-icon part="ipx-close-icon" .icon=${this.getIcon(this.closeIcon)}></atomic-icon>
-        <atomic-icon part="ipx-open-icon" .icon=${this.getIcon(this.openIcon)}></atomic-icon>
+        <atomic-icon part="ipx-close-icon" .internalIcon=${this.getIcon(this.closeIconSlot.icon)}
+          ><slot name="close-icon"></slot
+        ></atomic-icon>
+        <atomic-icon part="ipx-open-icon" .internalIcon=${this.getIcon(this.openIconSlot.icon)}
+          ><slot name="open-icon"></slot
+        ></atomic-icon>
       </span>
       ${when(this.label, () => html`<span part="button-text">${this.label}</span>`)}
     `);
   }
 
+  @errorGuard()
   render() {
     const [displayedIcon, hiddenIcon] = this.isModalOpen
       ? ['ipx-close-icon', 'ipx-open-icon']
@@ -158,16 +199,19 @@ export class AtomicIpxButton extends LitElement implements InitializableComponen
   private open() {
     this.isModalOpen = true;
     this.classList.add('btn-open');
-    this.ipxModal?.setAttribute('is-open', 'true');
+    this.ipxModal?.toggleAttribute('is-open', true);
   }
 
   private close() {
     this.isModalOpen = false;
     this.classList.remove('btn-open');
-    this.ipxModal?.setAttribute('is-open', 'false');
+    this.ipxModal?.toggleAttribute('is-open', false);
   }
 
-  private getIcon(icon: string) {
+  private getIcon(icon: string | undefined) {
+    if (!icon || isIconURL(icon)) {
+      return icon;
+    }
     const initialDiv = document.createElement('div')!;
     initialDiv.innerHTML = icon;
     const iconElement = initialDiv.querySelector('svg');

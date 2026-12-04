@@ -9,10 +9,8 @@ import {
 import type {CurrencyCodeISO4217} from '@coveo/relay-event-types';
 import {provide} from '@lit/context';
 import i18next, {type i18n} from 'i18next';
-import {type CSSResultGroup, css, html, LitElement, type PropertyValues} from 'lit';
+import {type CSSResultGroup, css, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
-import {createBooleanConverter} from '@/src/converters/boolean-converter.js';
-import {errorGuard} from '@/src/decorators/error-guard.js';
 import {watch} from '@/src/decorators/watch';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
 import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete-mixin.js';
@@ -28,7 +26,6 @@ import {
   InterfaceController,
 } from '../../common/interface/interface-controller.js';
 import {type CommerceRecommendationStore, createCommerceRecommendationStore} from './store.js';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 export type CommerceBindings = CommonBindings<
   CommerceEngine,
@@ -50,26 +47,9 @@ export class AtomicCommerceRecommendationInterface
   extends ChildrenUpdateCompleteMixin(LitElement)
   implements BaseAtomicInterface<CommerceEngine>
 {
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'analytics',
-      attribute: 'analytics',
-      defaultValue: true,
-      instruction: 'Use `disable-analytics` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-  ]);
-
-  willUpdate(changedProperties: PropertyValues) {
-    super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.engine?.logger);
-  }
-
   @state()
   @provide({context: bindingsContext})
   public bindings: CommerceBindings = {} as CommerceBindings;
-  @state() public error!: Error;
   public context!: Context;
   private store: CommerceRecommendationStore;
 
@@ -139,29 +119,6 @@ export class AtomicCommerceRecommendationInterface
    */
   @property({type: String, reflect: true}) language?: string;
 
-  // TODO - (v4) KIT-6282: Make this the default behavior and remove the property.
-  /**
-   * Whether to localize the interface with the country of the commerce context as well as its
-   * language, for example `fr-CA` rather than `fr`.
-   *
-   * Number, currency, and date formatting then follow the country: with the `en` language and the
-   * `CA` country, a CAD price renders as `$1,000.10` rather than `CA$1,000.10`.
-   */
-  @property({type: Boolean, attribute: 'localize-with-country', reflect: true})
-  localizeWithCountry = false;
-
-  // TODO - (v4) KIT-4990: Remove.
-  /**
-   * Whether to enable analytics.
-   * @deprecated - Use `disable-analytics` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    converter: createBooleanConverter('disable-analytics', {silent: true}),
-    reflect: true,
-  })
-  analytics: boolean = true;
-
   /**
    * Whether to disable analytics.
    */
@@ -214,8 +171,10 @@ export class AtomicCommerceRecommendationInterface
    * configuration in your Coveo organization, requests made through the
    * commerce engine will start failing.
    *
-   * With `localize-with-country`, the country also drives the number, currency, and
-   * date formatting of the interface.
+   * The interface formats numbers, currencies, and dates with the resulting language and
+   * country, for example `fr-CA`. When Atomic has translations for that regional locale (for
+   * example `pt-BR` or `zh-TW`), the interface uses them instead of those of the language.
+   * To customize strings for such an interface, register them under the regional locale.
    *
    * @param locale - The locale settings to update: `language`, the IETF language code tag (for example, `en`), `country`, the ISO-3166-1 country tag (for example, `US`), and `currency`, the ISO-4217 currency code (for example, `USD`). Each property is optional.
    *
@@ -257,12 +216,9 @@ export class AtomicCommerceRecommendationInterface
       ? languageOrLocale
       : {language: languageOrLocale, country: countryArgument, currency: currencyArgument};
 
-    if (language || (country && this.localizeWithCountry)) {
+    if (language || country) {
       this.interfaceController.onLanguageChange(
-        this.getLocale(
-          language || this.context.state.language,
-          country || this.context.state.country
-        )
+        withCountry(language || this.context.state.language, country || this.context.state.country)
       );
     }
 
@@ -279,7 +235,6 @@ export class AtomicCommerceRecommendationInterface
     }
   }
 
-  @watch('analytics')
   @watch('disableAnalytics')
   public toggleAnalytics() {
     this.interfaceController.onAnalyticsChange();
@@ -288,17 +243,6 @@ export class AtomicCommerceRecommendationInterface
   @watch('iconAssetsPath')
   public updateIconAssetsPath() {
     this.store.state.iconAssetsPath = this.iconAssetsPath;
-  }
-
-  @watch('localizeWithCountry')
-  public toggleLocalizeWithCountry() {
-    if (!this.context) {
-      return;
-    }
-
-    this.interfaceController.onLanguageChange(
-      this.getLocale(this.context.state.language, this.context.state.country)
-    );
   }
 
   // TODO - (v4) KIT-4365: Remove.
@@ -317,7 +261,7 @@ export class AtomicCommerceRecommendationInterface
     this.context.setLanguage(this.language);
 
     return this.interfaceController.onLanguageChange(
-      this.getLocale(this.language, this.context.state.country)
+      withCountry(this.language, this.context.state.country)
     );
   }
 
@@ -331,7 +275,6 @@ export class AtomicCommerceRecommendationInterface
     this.removeEventListener('atomic/scrollToTop', this.scrollToTop as EventListener);
   }
 
-  @errorGuard()
   render() {
     return html`<slot></slot>`;
   }
@@ -381,12 +324,8 @@ export class AtomicCommerceRecommendationInterface
     }
 
     this.interfaceController.onLanguageChange(
-      this.getLocale(this.context.state.language, this.context.state.country)
+      withCountry(this.context.state.language, this.context.state.country)
     );
-  }
-
-  private getLocale(language: string, country?: string) {
-    return this.localizeWithCountry ? withCountry(language, country) : language;
   }
 
   private isNewLocale(language?: string, country?: string, currency?: string) {

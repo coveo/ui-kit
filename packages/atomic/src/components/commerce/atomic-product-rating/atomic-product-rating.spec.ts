@@ -1,9 +1,14 @@
 import type {Product} from '@coveo/headless/commerce';
 import type {i18n} from 'i18next';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderInAtomicProduct} from '@/vitest-utils/testing-helpers/fixtures/atomic/commerce/atomic-product-fixture';
+import {
+  expectHiddenIconSource,
+  gradientIconChild,
+  paintedCenterColor,
+} from '@/vitest-utils/testing-helpers/testing-utils/hidden-icon-source';
 import {buildFakeProduct} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/product';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {AtomicProductRating} from './atomic-product-rating';
@@ -46,6 +51,7 @@ describe('atomic-product-rating', () => {
       ratingDetailsField?: string;
       maxValueInIndex?: number;
       icon?: string;
+      iconChild?: TemplateResult;
       product?: Product | null;
     } = {}
   ) => {
@@ -56,13 +62,14 @@ describe('atomic-product-rating', () => {
         rating-details-field=${ifDefined(options.ratingDetailsField)}
         max-value-in-index=${ifDefined(options.maxValueInIndex)}
         icon=${ifDefined(options.icon)}
-      ></atomic-product-rating>`,
+        >${options.iconChild}</atomic-product-rating
+      >`,
       selector: 'atomic-product-rating',
       product: productToUse === null ? undefined : productToUse,
       bindings: (bindings) => {
         bindings.interfaceElement.type = 'product-listing';
         bindings.i18n = i18n;
-        bindings.engine.logger = {warn: vi.fn()} as never;
+        bindings.engine.logger = {warn: vi.fn(), error: vi.fn()} as never;
         bindings.store = {
           ...bindings.store,
           onChange: vi.fn(),
@@ -181,12 +188,12 @@ describe('atomic-product-rating', () => {
 
   describe('with custom icon', () => {
     it('should use custom icon when provided', async () => {
-      const customIcon = '<svg>custom-star</svg>';
+      const customIcon = 'https://example.com/star.svg';
       const element = await renderComponent({icon: customIcon});
       const icons = locators.getRatingIcons(element);
 
       icons?.forEach((icon) => {
-        expect(icon).toHaveAttribute('icon', customIcon);
+        expect(icon).toHaveProperty('internalIcon', customIcon);
       });
     });
   });
@@ -246,7 +253,7 @@ describe('atomic-product-rating', () => {
     });
 
     it('should reflect icon property to attribute', async () => {
-      const customIcon = 'custom-icon';
+      const customIcon = 'assets://custom-icon';
       const element = await renderComponent({icon: customIcon});
 
       expect(element).toHaveAttribute('icon', customIcon);
@@ -281,5 +288,122 @@ describe('atomic-product-rating', () => {
       const ratingContainer = locators.getRatingContainer(element);
       expect(ratingContainer).toHaveAttribute('aria-label', '4 stars out of 10');
     });
+  });
+
+  describe('outline', () => {
+    const getIconPath = async (root: ParentNode, state: 'active' | 'inactive') => {
+      const selector = `.text-rating-icon-${state} svg path`;
+      await expect.poll(() => root.querySelector(selector)).not.toBeNull();
+      return root.querySelector(selector)!;
+    };
+
+    it.each(['--atomic-rating-icon-outline', '--atomic-rating-icon-outline-color'])(
+      'should set the stroke of the active and inactive icons to %s',
+      async (variable) => {
+        const element = await renderComponent();
+        element.style.setProperty(variable, 'rgb(255, 0, 0)');
+
+        for (const state of ['active', 'inactive'] as const) {
+          const path = await getIconPath(element, state);
+          expect(getComputedStyle(path).stroke).toBe('rgb(255, 0, 0)');
+        }
+      }
+    );
+
+    it('should give --atomic-rating-icon-outline-color precedence over --atomic-rating-icon-outline', async () => {
+      const element = await renderComponent();
+      element.style.setProperty('--atomic-rating-icon-outline', 'rgb(255, 0, 0)');
+      element.style.setProperty('--atomic-rating-icon-outline-color', 'rgb(0, 0, 255)');
+
+      const path = await getIconPath(element, 'active');
+      expect(getComputedStyle(path).stroke).toBe('rgb(0, 0, 255)');
+    });
+
+    it('should not outline the icons when no outline variable is set', async () => {
+      const element = await renderComponent();
+
+      const path = await getIconPath(element, 'active');
+      expect(getComputedStyle(path).stroke).toBe('none');
+    });
+  });
+
+  describe('with an <svg slot="icon"> child', () => {
+    it('should draw a clone of the svg in every rating icon', async () => {
+      const element = await renderComponent({
+        iconChild: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector(':scope > [data-testid="custom"]');
+      const svgs = Array.from(locators.getRatingIcons(element)).map((icon) =>
+        icon.querySelector(':scope > svg')
+      );
+
+      expect(svgs).toHaveLength(10);
+      for (const svg of svgs) {
+        expect(svg).toHaveAttribute('data-testid', 'custom');
+        expect(svg).not.toBe(source);
+      }
+    });
+
+    it('should hide the svg itself', async () => {
+      const element = await renderComponent({
+        iconChild: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+
+      expect(element.querySelector(':scope > [data-testid="custom"]')).not.toBeVisible();
+    });
+
+    it('should hide a focusable, labelled and inline-sized svg from view, focus and assistive technologies', async () => {
+      const element = await renderComponent({iconChild: gradientIconChild});
+
+      expectHiddenIconSource(element.querySelector(':scope > [data-testid="custom"]')!);
+    });
+
+    it('should not make the copies of a focusable svg focusable', async () => {
+      const element = await renderComponent({iconChild: gradientIconChild});
+      const copies = Array.from(locators.getRatingIcons(element)).map((icon) =>
+        icon.querySelector(':scope > svg')!
+      );
+
+      for (const copy of copies) {
+        expect(copy).not.toHaveAttribute('tabindex');
+      }
+    });
+
+    it('should paint the gradients the svg defines in its copies', async () => {
+      const element = await renderComponent({iconChild: gradientIconChild});
+
+      expect(await paintedCenterColor(locators.getRatingIcons(element)[0])).toEqual({
+        red: 255,
+        green: 0,
+        blue: 0,
+      });
+    });
+
+    it('should keep an svg appended after the first render when the rendered content changes', async () => {
+      const element = await renderComponent();
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('slot', 'icon');
+      element.append(svg);
+      await element.updateComplete;
+
+      element.error = new Error('error');
+      await element.updateComplete;
+
+      expect(svg.parentNode).toBe(element);
+    });
+  });
+
+  it('should log an error once when icon is a stringified SVG', async () => {
+    const element = await renderComponent({icon: '<svg>custom</svg>'});
+
+    expect(element.bindings.engine.logger.error).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('<svg slot="icon">')
+    );
+  });
+
+  it('should not log an error for the default icon', async () => {
+    const element = await renderComponent();
+
+    expect(element.bindings.engine.logger.error).not.toHaveBeenCalled();
   });
 });

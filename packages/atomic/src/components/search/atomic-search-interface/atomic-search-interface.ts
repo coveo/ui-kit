@@ -32,12 +32,11 @@ import {
   firstSearchExecutedSelector,
   noResultsSelector,
 } from '@/src/components/search/atomic-search-layout/search-layout';
-import {createBooleanConverter} from '@/src/converters/boolean-converter';
 import {errorGuard} from '@/src/decorators/error-guard';
 import {watch} from '@/src/decorators/watch';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
 import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete-mixin';
-import {DeprecatedPropertyWarnings, warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
+import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
 import {type InitializeEvent, markParentAsReady} from '@/src/utils/init-queue';
 import {waitForAtomicChildrenToBeDefined} from '@/src/utils/initialization-common-utils';
 import {
@@ -74,7 +73,7 @@ export class AtomicSearchInterface
   @state()
   @provide({context: bindingsContext})
   public bindings: Bindings = {} as Bindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   public urlManager!: UrlManager;
   public searchStatus!: SearchStatus;
@@ -88,27 +87,6 @@ export class AtomicSearchInterface
     'CoveoAtomic',
     HEADLESS_VERSION
   );
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'analytics',
-      attribute: 'analytics',
-      defaultValue: true,
-      instruction: 'Use `disable-analytics` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-    {
-      property: 'reflectStateInUrl',
-      attribute: 'reflect-state-in-url',
-      defaultValue: true,
-      instruction: 'Use `disable-state-reflection-in-url` instead, which defaults to `false`.',
-    },
-    {
-      property: 'enableRelevanceInspector',
-      attribute: 'enable-relevance-inspector',
-      defaultValue: true,
-      instruction: 'Use `disable-relevance-inspector` instead, which defaults to `false`.',
-    },
-  ]);
 
   @query('atomic-relevance-inspector')
   private relevanceInspector?: AtomicRelevanceInspector;
@@ -155,18 +133,6 @@ export class AtomicSearchInterface
   @property({type: String, attribute: 'search-hub', reflect: true})
   public searchHub?: string;
 
-  // TODO - (v4) KIT-4990: Remove.
-  /**
-   * Whether analytics should be enabled.
-   * @deprecated - Use `disable-analytics` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    converter: createBooleanConverter('disable-analytics', {silent: true}),
-    reflect: true,
-  })
-  public analytics = true;
-
   /**
    * Whether to disable analytics.
    */
@@ -212,19 +178,6 @@ export class AtomicSearchInterface
    */
   @property({type: Object, attribute: false}) public engine?: SearchEngine;
 
-  // TODO - (v4) KIT-4823: Remove.
-  /**
-   * Whether the state should be reflected in the URL parameters.
-   * @deprecated - replaced by `disable-state-reflection-in-url` (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    attribute: 'reflect-state-in-url',
-    reflect: true,
-    converter: createBooleanConverter('disable-state-reflection-in-url', {silent: true}),
-  })
-  reflectStateInUrl = true;
-
   /**
    * Whether to disable state reflection in the URL parameters.
    */
@@ -259,25 +212,10 @@ export class AtomicSearchInterface
   @property({type: String, attribute: 'icon-assets-path', reflect: true})
   public iconAssetsPath = './assets';
 
-  // TODO - (v4) KIT-5004: Remove.
-  /**
-   * Whether the relevance inspector shortcut should be enabled for this interface.
-   *
-   * The relevance inspector can be opened by holding the Alt key (Option on Mac) while over the interface, and performing a double-click.
-   *
-   * The relevance inspector allows to troubleshoot and debug queries.
-   * @deprecated - replaced by `disable-relevance-inspector` (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    attribute: 'enable-relevance-inspector',
-    reflect: true,
-    converter: createBooleanConverter('disable-relevance-inspector', {silent: true}),
-  })
-  public enableRelevanceInspector = true;
-
   /**
    * Whether to disable the relevance inspector shortcut for this interface.
+   *
+   * The relevance inspector opens when the user holds the Alt key (Option on Mac) over the interface and double-clicks. It helps troubleshoot and debug queries.
    */
   @property({
     type: Boolean,
@@ -302,13 +240,11 @@ export class AtomicSearchInterface
 
     this.addEventListener('atomic/initializeComponent', this.handleInitialization as EventListener);
 
-    this.addEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
+    this.addEventListener('atomic/scrollToTop', this.#scrollToTop);
   }
 
   public willUpdate(changedProperties: Map<string, unknown>) {
     super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.engine?.logger);
 
     if (changedProperties.has('fieldsToInclude')) {
       this.updateFieldsToInclude();
@@ -328,24 +264,7 @@ export class AtomicSearchInterface
       'atomic/initializeComponent',
       this.handleInitialization as EventListener
     );
-    this.removeEventListener('atomic/scrollToTop', this.scrollContainerIntoView);
-  }
-
-  // TODO - (v4) KIT-4991: Remove.
-  /**
-   * Scrolls the element that `scroll-container` selects into view.
-   *
-   * @deprecated Call `scrollIntoView()` on the element that `scroll-container` selects instead.
-   */
-  public scrollToTop() {
-    if (this.engine) {
-      warnDeprecatedOnce(
-        this.engine.logger,
-        'The `scrollToTop` method of `atomic-search-interface`',
-        'Call `scrollIntoView()` on the element that `scroll-container` selects instead.'
-      );
-    }
-    this.scrollContainerIntoView();
+    this.removeEventListener('atomic/scrollToTop', this.#scrollToTop);
   }
 
   /**
@@ -468,7 +387,6 @@ export class AtomicSearchInterface
     this.updateSearchConfiguration('pipeline', this.pipeline);
   }
 
-  @watch('analytics')
   @watch('disableAnalytics')
   public toggleAnalytics() {
     if (!this.interfaceController.engineIsCreated(this.engine)) {
@@ -501,7 +419,7 @@ export class AtomicSearchInterface
   render() {
     return html`
       ${when(
-        this.bindings?.engine && this.enableRelevanceInspector && !this.disableRelevanceInspector,
+        this.bindings?.engine && !this.disableRelevanceInspector,
         () => html`<atomic-relevance-inspector></atomic-relevance-inspector>`
       )}
       <slot></slot>
@@ -512,7 +430,7 @@ export class AtomicSearchInterface
     this.interfaceController.onComponentInitializing(event);
   };
 
-  private scrollContainerIntoView = () => {
+  #scrollToTop = () => {
     const scrollContainerElement = document.querySelector(this.scrollContainer);
     if (!scrollContainerElement) {
       this.bindings.engine.logger.warn(
@@ -601,9 +519,6 @@ export class AtomicSearchInterface
 
   private initUrlManager() {
     if (this.disableStateReflectionInUrl) {
-      return;
-    }
-    if (!this.reflectStateInUrl) {
       return;
     }
 

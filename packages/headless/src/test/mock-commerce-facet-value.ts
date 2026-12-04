@@ -1,6 +1,5 @@
 import type {
   CategoryFacetValue,
-  DateFacetValue,
   NumericFacetValue,
   RegularFacetValue,
 } from '../features/commerce/facets/facet-set/interfaces/response.js';
@@ -12,9 +11,6 @@ export function buildMockCommerceRegularFacetValue(
     value: '',
     state: 'idle',
     numberOfResults: 0,
-    isAutoSelected: false,
-    isSuggested: false,
-    moreValuesAvailable: false,
     ...config,
   };
 }
@@ -25,27 +21,8 @@ export function buildMockCommerceNumericFacetValue(
   return {
     end: 0,
     endInclusive: false,
-    isAutoSelected: false,
-    isSuggested: false,
-    moreValuesAvailable: false,
     numberOfResults: 0,
     start: 0,
-    state: 'idle',
-    ...config,
-  };
-}
-
-export function buildMockCommerceDateFacetValue(
-  config: Partial<DateFacetValue> = {}
-): DateFacetValue {
-  return {
-    end: '',
-    endInclusive: false,
-    isAutoSelected: false,
-    isSuggested: false,
-    moreValuesAvailable: false,
-    numberOfResults: 0,
-    start: '',
     state: 'idle',
     ...config,
   };
@@ -56,9 +33,7 @@ export function buildMockCategoryFacetValue(
 ): CategoryFacetValue {
   return {
     children: [],
-    isAutoSelected: false,
     isLeafValue: false,
-    isSuggested: false,
     moreValuesAvailable: false,
     numberOfResults: 0,
     path: [],

@@ -8,8 +8,10 @@
     "dev": "pnpm build:assets && pnpm dev:vite",
     "dev:vite": "vite",
     "build": "pnpm build:ts && pnpm build:vite",
-    "build:ts": "pnpm --filter @coveo/ci if-not-cdn -- \"tsc -b\"",
-    "build:vite": "pnpm --filter @coveo/ci if-not-cdn -- \"vite build\""
+    "build:ts": "pnpm --filter @coveo/ci if-not-cdn \"tsc -b\"",
+    "build:vite": "pnpm --filter @coveo/ci if-not-cdn \"pnpm build:assets && vite build\"",
+    "preview": "vite preview",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@coveo/atomic-react": "workspace:*",
@@ -18,11 +20,14 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@coveo/platform-mock-api": "workspace:*",
+    "@msw/playwright": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "msw": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

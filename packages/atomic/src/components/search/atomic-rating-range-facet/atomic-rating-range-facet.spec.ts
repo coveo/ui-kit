@@ -8,7 +8,7 @@ import {
   type SearchStatus,
   type TabManager,
 } from '@coveo/headless';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {page} from 'vitest/browser';
@@ -39,7 +39,11 @@ describe('atomic-rating-range-facet', () => {
 
   const renderRatingRangeFacet = async ({
     props = {},
+    children,
+    logger,
   }: {
+    children?: TemplateResult;
+    logger?: {warn: Mock};
     props?: Partial<{
       field: string;
       facetId: string;
@@ -50,7 +54,6 @@ describe('atomic-rating-range-facet', () => {
       icon: string;
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       tabsIncluded: string[];
@@ -74,16 +77,19 @@ describe('atomic-rating-range-facet', () => {
         icon=${ifDefined(props.icon)}
         ?is-collapsed=${props.isCollapsed}
         heading-level=${ifDefined(props.headingLevel)}
-        filter-facet-count=${props.filterFacetCount}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
         injection-depth=${ifDefined(props.injectionDepth)}
         .tabsIncluded=${props.tabsIncluded || []}
         .tabsExcluded=${props.tabsExcluded || []}
         .dependsOn=${props.dependsOn || {}}
-      ></atomic-rating-range-facet>`,
+        >${children}</atomic-rating-range-facet
+      >`,
       selector: 'atomic-rating-range-facet',
       bindings: (bindings) => ({
         ...bindings,
+        ...(logger && {
+          engine: {...bindings.engine, logger} as unknown as typeof bindings.engine,
+        }),
         store: {
           ...bindings.store,
           getUniqueIDFromEngine: vi.fn().mockReturnValue('123'),
@@ -123,7 +129,7 @@ describe('atomic-rating-range-facet', () => {
       expect(element.minValueInIndex).toBe(1);
       expect(element.isCollapsed).toBe(false);
       expect(element.headingLevel).toBe(0);
-      expect(element.filterFacetCount).toBe(true);
+      expect(element.disableFacetCountFiltering).toBe(false);
       expect(element.injectionDepth).toBe(1000);
     });
 
@@ -132,7 +138,7 @@ describe('atomic-rating-range-facet', () => {
         props: {
           field: 'testfield',
           numberOfIntervals: 7,
-          filterFacetCount: false,
+          disableFacetCountFiltering: true,
           injectionDepth: 500,
         },
       });
@@ -198,8 +204,7 @@ describe('atomic-rating-range-facet', () => {
     consoleWarnSpy.mockRestore();
   });
 
-  // TODO V4: KIT-5197 - unskip
-  describe.skip('props validation', () => {
+  describe('props validation', () => {
     it('should set error when field prop is missing', async () => {
       const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -219,7 +224,7 @@ describe('atomic-rating-range-facet', () => {
       await element.updateComplete;
 
       expect(element.error).toBeDefined();
-      expect(element.error.message).toContain('minimum value of 1 not respected');
+      expect(element.error?.message).toContain('minimum value of 1 not respected');
     });
   });
 
@@ -313,11 +318,80 @@ describe('atomic-rating-range-facet', () => {
     });
 
     it('should use custom icon when provided', async () => {
-      const customIcon = '<svg>custom</svg>';
+      const customIcon = 'assets://heart';
       const {element} = await renderRatingRangeFacet({
         props: {icon: customIcon},
       });
       expect(element.icon).toBe(customIcon);
+    });
+
+    it('should draw a clone of an <svg slot="icon"> child in every rating icon', async () => {
+      const {element} = await renderRatingRangeFacet({
+        children: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector('[data-testid="custom"]');
+      const svgs = Array.from(
+        element.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]')
+      ).map((icon) => icon.querySelector(':scope > svg'));
+
+      expect(svgs.length).toBeGreaterThan(1);
+      for (const svg of svgs) {
+        expect(svg).toHaveAttribute('data-testid', 'custom');
+        expect(svg).not.toBe(source);
+      }
+    });
+
+    it('should log an error once when icon is a stringified SVG', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      await renderRatingRangeFacet({props: {icon: '<svg>custom</svg>'}, logger});
+
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+    });
+
+    it('should not log an error for the default icon', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      await renderRatingRangeFacet({logger});
+
+      expect(logger.error).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('outline', () => {
+    const getIconPath = async (root: ParentNode, state: 'active' | 'inactive') => {
+      const selector = `.text-rating-icon-${state} svg path`;
+      await expect.poll(() => root.querySelector(selector)).not.toBeNull();
+      return root.querySelector(selector)!;
+    };
+
+    it.each(['--atomic-rating-icon-outline', '--atomic-rating-icon-outline-color'])(
+      'should set the stroke of the active and inactive icons to %s',
+      async (variable) => {
+        const {element} = await renderRatingRangeFacet();
+        element.style.setProperty(variable, 'rgb(255, 0, 0)');
+
+        for (const state of ['active', 'inactive'] as const) {
+          const path = await getIconPath(element.shadowRoot!, state);
+          expect(getComputedStyle(path).stroke).toBe('rgb(255, 0, 0)');
+        }
+      }
+    );
+
+    it('should give --atomic-rating-icon-outline-color precedence over --atomic-rating-icon-outline', async () => {
+      const {element} = await renderRatingRangeFacet();
+      element.style.setProperty('--atomic-rating-icon-outline', 'rgb(255, 0, 0)');
+      element.style.setProperty('--atomic-rating-icon-outline-color', 'rgb(0, 0, 255)');
+
+      const path = await getIconPath(element.shadowRoot!, 'active');
+      expect(getComputedStyle(path).stroke).toBe('rgb(0, 0, 255)');
+    });
+
+    it('should not outline the icons when no outline variable is set', async () => {
+      const {element} = await renderRatingRangeFacet();
+
+      const path = await getIconPath(element.shadowRoot!, 'active');
+      expect(getComputedStyle(path).stroke).toBe('none');
     });
   });
 

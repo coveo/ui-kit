@@ -8,6 +8,7 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {LightDomMixin} from '@/src/mixins/light-dom';
+import {HiddenStateController} from '@/src/utils/hidden-state-controller';
 import {mapProperty} from '@/src/utils/props-utils';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface';
 
@@ -16,6 +17,7 @@ import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerc
  * The condition properties can be based on any top-level product property of the `product` object, not restricted to fields (for example, `ec_name`).
  *
  * @slot default - The content to render if the conditions are met.
+ * @cssState empty - Hides the element when its conditions are not met.
  */
 @customElement('atomic-product-field-condition')
 @bindings()
@@ -24,9 +26,10 @@ export class AtomicProductFieldCondition
   implements InitializableComponent<CommerceBindings>
 {
   @state() bindings!: CommerceBindings;
-  @state() error!: Error;
+  @state() public error?: Error;
 
   private productController = createProductContextController(this);
+  #hiddenState = new HiddenStateController(this);
 
   /**
    * A condition that is satisfied when the specified field is defined on a product (for example, `if-defined="cat_gender"` is satisfied when a product has the `cat_gender` field).
@@ -63,12 +66,12 @@ export class AtomicProductFieldCondition
     const product = this.productController.item;
 
     if (!product) {
-      this.hidden = true;
+      this.#hiddenState.isEmpty = true;
       return nothing;
     }
 
     const conditionsMet = this.conditions.every((condition) => condition(product));
-    this.hidden = !conditionsMet;
+    this.#hiddenState.isEmpty = !conditionsMet;
 
     return conditionsMet ? html`<slot></slot>` : nothing;
   }

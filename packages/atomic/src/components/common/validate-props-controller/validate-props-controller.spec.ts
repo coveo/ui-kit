@@ -33,10 +33,10 @@ describe('ValidatePropsController', () => {
     schemaSpy = vi.spyOn(mockSchema, 'validate');
   });
 
-  describe('when throwOnError is true (default behavior)', () => {
+  describe('when created', () => {
     beforeEach(() => {
       controller = new ValidatePropsController(
-        mockElement as TestElement & HTMLElement & {error: Error},
+        mockElement as TestElement,
         mockGetProps,
         mockSchema
       );
@@ -159,92 +159,21 @@ describe('ValidatePropsController', () => {
 
           expect(mockElement.error).toBeUndefined();
         });
-      });
-    });
-  });
 
-  describe('when throwOnError is false (warning mode)', () => {
-    beforeEach(() => {
-      controller = new ValidatePropsController(
-        mockElement as TestElement & HTMLElement & {error: Error},
-        mockGetProps,
-        mockSchema,
-        false
-      );
-    });
-
-    it('should register itself as a controller with the host', () => {
-      expect(mockElement.addController).toHaveBeenCalledExactlyOnceWith(controller);
-    });
-
-    describe('when the host is connected to the DOM', () => {
-      it('should validate the props', async () => {
-        const props = {name: 'valid'};
-        mockGetProps.mockReturnValue(props);
-
-        fixtureWrapper(mockElement);
-        await mockElement.updateComplete;
-
-        expect(schemaSpy).toHaveBeenCalledExactlyOnceWith(props);
-      });
-
-      it('should log warning to console when validation fails', async () => {
-        mockGetProps.mockReturnValue({name: 'invalid-value'});
-
-        fixtureWrapper(mockElement);
-        await mockElement.updateComplete;
-
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          expect.stringContaining('Prop validation failed for component test-element'),
-          mockElement
-        );
-        expect(mockElement.error).toBeUndefined();
-      });
-
-      it('should not log warning when validation passes', async () => {
-        mockGetProps.mockReturnValue({name: 'valid'});
-
-        fixtureWrapper(mockElement);
-        await mockElement.updateComplete;
-
-        expect(consoleWarnSpy).not.toHaveBeenCalled();
-        expect(mockElement.error).toBeUndefined();
-      });
-    });
-
-    describe('when the host is about to update', () => {
-      describe('when the props have changed', () => {
-        it('should log warning when revalidation fails', async () => {
-          mockGetProps.mockReturnValue({name: 'valid'});
-
-          fixtureWrapper(mockElement);
-          await mockElement.updateComplete;
-
+        it('should leave an error set by another writer', async () => {
           mockGetProps.mockReturnValue({name: 'invalid'});
 
-          controller.hostUpdate();
-
-          expect(consoleWarnSpy).toHaveBeenCalledWith(
-            expect.stringContaining('Prop validation failed for component test-element'),
-            mockElement
-          );
-          expect(mockElement.error).toBeUndefined();
-        });
-
-        it('should not log warning when revalidation passes', async () => {
-          mockGetProps.mockReturnValue({name: 'valid'});
-
           fixtureWrapper(mockElement);
           await mockElement.updateComplete;
 
-          consoleWarnSpy.mockClear();
-
-          mockGetProps.mockReturnValue({name: 'also-valid'});
+          const foreignError = new Error('foreign');
+          mockElement.error = foreignError;
+          mockGetProps.mockReturnValue({name: 'valid'});
 
           controller.hostUpdate();
 
-          expect(consoleWarnSpy).not.toHaveBeenCalled();
-          expect(mockElement.error).toBeUndefined();
+          expect(mockElement.error).toBe(foreignError);
+          expect(schemaSpy).toHaveBeenCalledOnce();
         });
       });
     });

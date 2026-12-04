@@ -6,7 +6,7 @@ import type {
   ControllerDefinitionsMap,
   InferControllerFromDefinition,
   SolutionType,
-} from '@coveo/headless/ssr-commerce-next';
+} from '@coveo/headless-ssr/commerce';
 import type {FunctionComponent, PropsWithChildren} from 'react';
 import type {ControllerHook, StateProviderProps} from '../ssr-common/types.js';
 

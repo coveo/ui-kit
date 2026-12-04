@@ -75,14 +75,17 @@ export async function testComboboxA11y(context: StoryContext): Promise<void> {
           const popup = inputRoot.getElementById(popupId!);
           const isHidden = !popup || popup.classList.contains('hidden');
           expect(isHidden, 'Popup should be hidden after Enter').toBe(true);
+          // A late search response would reset the query typed below.
+          expect(inputRoot.querySelector('[part="loading"]')).toBeNull();
         },
         {timeout: 3000}
       );
     });
 
     await step('Escape dismisses popup and focus stays on input (2.1.1)', async () => {
-      // Re-open popup (Enter closed it above)
-      await userEvent.keyboard('test');
+      // Re-open popup (Enter closed it above), replacing the submitted query
+      const selectAll = {initialSelectionStart: 0, initialSelectionEnd: Infinity};
+      await userEvent.type(input, 'help', {skipClick: true, ...selectAll});
 
       const popupId = input.getAttribute('aria-controls');
       await waitFor(
@@ -113,6 +116,12 @@ export async function testComboboxA11y(context: StoryContext): Promise<void> {
           }
           expect(active === input, 'Focus should remain on the input').toBe(true);
         },
+        {timeout: 3000}
+      );
+
+      // The live region updates after a delay: wait for the final announcement.
+      await waitFor(
+        () => expect(canvasElement.textContent).toContain('suggestions are available for help.'),
         {timeout: 3000}
       );
     });

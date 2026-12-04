@@ -9,7 +9,6 @@ import {
 import {html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
-import {renderFieldsetGroup} from '@/src/components/common/fieldset-group.js';
 import {createAppLoadedListener} from '@/src/components/common/interface/store.js';
 import {renderChoices} from '@/src/components/common/items-per-page/choices.js';
 import {
@@ -30,7 +29,6 @@ import type {InitializableComponent} from '@/src/decorators/types.js';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
 import {InitializeBindingsMixin} from '@/src/mixins/bindings-mixin.js';
 import {buildCustomEvent} from '@/src/utils/event-utils.js';
-import {randomID} from '@/src/utils/utils.js';
 
 /**
  * The `atomic-results-per-page` component determines how many results to display per page.
@@ -50,11 +48,10 @@ export class AtomicResultsPerPage
   implements InitializableComponent<Bindings>
 {
   @state() public bindings!: Bindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
   public resultPerPage!: ResultsPerPage;
   public searchStatus!: SearchStatus;
   private choices!: number[];
-  private readonly radioGroupName = randomID('atomic-results-per-page-');
 
   @bindStateToController('resultPerPage')
   @state()
@@ -117,27 +114,20 @@ export class AtomicResultsPerPage
         () => html`
           <div class="flex flex-wrap items-center">
             ${renderLabel()(html`${this.label}`)}
-            ${renderFieldsetGroup({
+            ${renderChoices({
               props: {
                 label: this.label,
+                pageSize: this.resultPerPageState.numberOfResults,
+                choices: this.choices,
+                lang: this.bindings.i18n.language,
+                scrollToTopEvent: () => this.scrollToTopEvent(),
+                setItemSize: (size: number) => this.resultPerPage.set(size),
+                focusOnFirstResultAfterNextSearch: () =>
+                  this.bindings.store.state.resultList?.focusOnFirstResultAfterNextSearch(),
+                focusOnNextNewResult: () =>
+                  this.bindings.store.state.resultList?.focusOnNextNewResult(),
               },
-            })(
-              renderChoices({
-                props: {
-                  label: this.label,
-                  groupName: this.radioGroupName,
-                  pageSize: this.resultPerPageState.numberOfResults,
-                  choices: this.choices,
-                  lang: this.bindings.i18n.language,
-                  scrollToTopEvent: () => this.scrollToTopEvent(),
-                  setItemSize: (size: number) => this.resultPerPage.set(size),
-                  focusOnFirstResultAfterNextSearch: () =>
-                    this.bindings.store.state.resultList?.focusOnFirstResultAfterNextSearch(),
-                  focusOnNextNewResult: () =>
-                    this.bindings.store.state.resultList?.focusOnNextNewResult(),
-                },
-              })
-            )}
+            })}
           </div>
         `
       )}

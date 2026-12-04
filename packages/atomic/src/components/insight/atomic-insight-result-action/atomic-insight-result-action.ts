@@ -13,6 +13,7 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {LightDomMixin} from '@/src/mixins/light-dom';
+import {IconSlotController, renderBeforeChildren} from '@/src/utils/icon-slot-utils';
 import AttachIcon from '../../../images/attach.svg';
 import CopyIcon from '../../../images/copy-dark.svg';
 import EmailIcon from '../../../images/email.svg';
@@ -38,6 +39,8 @@ export enum Actions {
  * @part result-action-container - The result action container
  * @part result-action-button - The result action button
  * @part result-action-icon - The result action icon
+ *
+ * @slot icon - An `<svg>` element to display as the action icon. It replaces the `icon` value. The component copies it into the button icon, so page CSS, `::slotted` and `slotchange` don't reach the copy: style it with its own attributes, such as `fill="currentColor"`.
  * @event atomicInsightResultActionClicked - Fired when the action button is clicked. The event detail contains the action type and the result object.
  */
 @customElement('atomic-insight-result-action')
@@ -53,10 +56,31 @@ export class AtomicInsightResultAction
       @apply flex items-center justify-center;
       @apply h-8 w-8;
     }
+
+    atomic-insight-result-action > svg[slot='icon'] {
+      position: absolute !important;
+      width: 0 !important;
+      height: 0 !important;
+      overflow: hidden !important;
+      visibility: hidden !important;
+    }
   `;
 
+  protected createRenderRoot() {
+    const root = super.createRenderRoot();
+    renderBeforeChildren(this, this.renderOptions);
+    return root;
+  }
+
   /**
-   * The result action icon to display.
+   * The result action icon to display. When empty, the icon of the `action` is displayed.
+   *
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or a single `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
+   * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
+   *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="icon">` child element instead.
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    */
   @property({type: String}) icon = '';
 
@@ -77,10 +101,16 @@ export class AtomicInsightResultAction
   @property({type: String}) action: Actions | string = '';
 
   @state() public bindings!: InsightBindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
   @state() private currentTooltip = '';
 
   private itemContextController!: ItemContextController<Result>;
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
   private actions!: InsightAnalyticsActionCreators;
   private tooltipResetTimeout?: ReturnType<typeof setTimeout>;
 
@@ -144,8 +174,9 @@ export class AtomicInsightResultAction
   }
 
   private getIcon() {
-    if (this.icon) {
-      return this.icon;
+    const icon = this.iconSlot.icon;
+    if (icon) {
+      return icon;
     }
 
     switch (this.action) {
@@ -164,8 +195,8 @@ export class AtomicInsightResultAction
     }
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     if (!this.result) {
       return null;
@@ -176,6 +207,7 @@ export class AtomicInsightResultAction
         partPrefix: 'result-action',
         style: 'outline-neutral',
         icon: this.getIcon(),
+        iconSvg: this.iconSlot.svg,
         title: this.currentTooltip,
         onClick: () => this.onClick(),
       },

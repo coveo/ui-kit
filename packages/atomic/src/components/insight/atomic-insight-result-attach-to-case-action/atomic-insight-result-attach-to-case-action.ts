@@ -36,7 +36,7 @@ export class AtomicInsightResultAttachToCaseAction
   implements InitializableComponent<InsightBindings>
 {
   @state() public bindings!: InsightBindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   public attachedResults!: AttachedResults;
 
@@ -112,8 +112,8 @@ export class AtomicInsightResultAttachToCaseAction
       : this.bindings.i18n.t('attach-to-case');
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     if (!this.result || !this.attachedResults) {
       return html``;

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "@coveo/headless-ssr - search",
+    "path": "dist/index.js",
+    "import": "{ defineSearchEngine, defineResultList, defineSearchBox }",
+    "ignore": ["@coveo/headless"],
+    "limit": "4 kB"
+  },
+  {
+    "name": "@coveo/headless-ssr - commerce",
+    "path": "dist/commerce.index.js",
+    "import": "{ defineCommerceEngine, defineProductList }",
+    "ignore": ["@coveo/headless"],
+    "limit": "6 kB"
+  }
+]

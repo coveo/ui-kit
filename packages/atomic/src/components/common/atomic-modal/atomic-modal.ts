@@ -1,8 +1,7 @@
-import {css, html, LitElement} from 'lit';
+import {css, html, LitElement, type PropertyValues} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {createRef, type Ref, ref} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
-import {booleanConverter} from '@/src/converters/boolean-converter.js';
 import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types.js';
@@ -11,11 +10,10 @@ import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
 import {multiClassMap, tw} from '@/src/directives/multi-class-map.js';
 import {InitializeBindingsMixin} from '@/src/mixins/bindings-mixin';
 import {buildCustomEvent, listenOnce} from '@/src/utils/event-utils.js';
+import {FocusTrapController} from '@/src/utils/focus-trap-controller.js';
 import {updateBreakpoints} from '@/src/utils/replace-breakpoint-utils';
 import {getFocusedElement, isAncestorOf, once, randomID} from '@/src/utils/utils.js';
-import type {AtomicFocusTrap} from '../atomic-focus-trap/atomic-focus-trap.js';
 import type {AnyBindings} from '../interface/bindings.js';
-import '@/src/components/common/atomic-focus-trap/atomic-focus-trap.js';
 
 /**
  * When the modal is opened, the class `atomic-modal-opened` is added to the `interfaceElement` and the body, allowing further customization.
@@ -92,8 +90,7 @@ export class AtomicModal
   @state()
   bindings!: AnyBindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   /**
    * Whether to display the open and close animations over the entire page or the atomic-modal only.
@@ -110,14 +107,13 @@ export class AtomicModal
    */
   @property({type: Object, attribute: false}) container?: HTMLElement;
 
-  @property({type: Boolean, reflect: true, converter: booleanConverter})
+  @property({type: Boolean, reflect: true})
   fullscreen = false;
 
   @property({
     type: Boolean,
     reflect: true,
     attribute: 'is-open',
-    converter: booleanConverter,
   })
   isOpen = false;
 
@@ -135,7 +131,15 @@ export class AtomicModal
 
   private animatableContainer: Ref<HTMLElement> = createRef();
   private currentWatchToggleOpenExecution = 0;
-  private focusTrap: Ref<AtomicFocusTrap> = createRef();
+  private dialog: Ref<HTMLDivElement> = createRef();
+  private focusTrap: FocusTrapController = new FocusTrapController(this, {
+    root: () => this.dialog.value,
+    source: () => this.source ?? this.focusedElementBeforeOpen,
+    container: () => this.container ?? this,
+    scope: () => this.scope ?? this.bindings?.interfaceElement ?? document.body,
+    // Keep the error message rendered in place of the dialog visible.
+    disableHideSelf: () => !!this.error,
+  });
   private headerId = randomID('atomic-modal-header-');
   private shouldRender = false;
   private updateBreakpoints = once(() => updateBreakpoints(this));
@@ -176,22 +180,27 @@ export class AtomicModal
             @click="${(e: MouseEvent) => e.target === e.currentTarget && this.close()}"
             data-nosnippet
           >
-            <atomic-focus-trap
+            <div
               class="contents"
               role="dialog"
               aria-modal=${this.isOpen ? 'true' : 'false'}
               aria-labelledby=${this.headerId}
-              .source=${this.source ?? this.focusedElementBeforeOpen}
-              .container=${this.container ?? this}
-              ${ref(this.focusTrap)}
-              .scope=${this.scope ?? this.bindings?.interfaceElement ?? document.body}
+              ${ref(this.dialog)}
             >
               ${this.renderContent()}
-            </atomic-focus-trap>
+            </div>
           </div>
         `
       )}
     `;
+  }
+
+  updated(changedProperties: PropertyValues<this>) {
+    if (!this.dialog.value?.isConnected) {
+      this.setFocusTrapActive(false);
+    } else if (changedProperties.get('error') && this.isOpen) {
+      void this.restoreFocusTrap();
+    }
   }
 
   disconnectedCallback() {
@@ -268,6 +277,17 @@ export class AtomicModal
     }
 
     this.addModalOpenedClasses();
+
+    await this.waitForAnimationEnded();
+    if (!this.isExecutionValid(executionId)) {
+      return;
+    }
+
+    this.setFocusTrapActive(true);
+  }
+
+  private async restoreFocusTrap() {
+    const executionId = this.createExecutionTracker();
 
     await this.waitForAnimationEnded();
     if (!this.isExecutionValid(executionId)) {
@@ -376,9 +396,8 @@ export class AtomicModal
   }
 
   private setFocusTrapActive(active: boolean) {
-    if (this.focusTrap.value) {
-      this.focusTrap.value.active = active;
-    }
+    // The error message rendered in place of the dialog has nothing to trap the focus in.
+    this.focusTrap.active = active && !!this.dialog.value?.isConnected;
   }
 
   private waitForAnimationEnded() {

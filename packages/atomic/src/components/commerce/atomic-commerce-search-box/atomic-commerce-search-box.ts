@@ -24,7 +24,6 @@ import {createRef, type RefOrCallback, ref} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
 import {renderButton} from '@/src/components/common/button';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
-import {booleanConverter, createBooleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -47,6 +46,7 @@ import type {RedirectionPayload} from '../../common/search-box/redirection-paylo
 import {renderSearchBoxWrapper} from '../../common/search-box/search-box-wrapper';
 import {renderSearchBoxTextArea} from '../../common/search-box/search-text-area';
 import {renderSubmitButton} from '../../common/search-box/submit-button';
+import {renderSearchBoxSuggestion} from '@/src/components/common/suggestions/search-box-suggestion';
 import {SuggestionManager} from '../../common/suggestions/suggestion-manager';
 import type {
   SearchBoxSuggestionElement,
@@ -59,8 +59,6 @@ import type {SelectChildProductEventArgs} from '../atomic-product-children/selec
 import '../atomic-commerce-search-box-instant-products/atomic-commerce-search-box-instant-products';
 import '../atomic-commerce-search-box-query-suggestions/atomic-commerce-search-box-query-suggestions';
 import '../atomic-commerce-search-box-recent-queries/atomic-commerce-search-box-recent-queries';
-import '@coveo/atomic-legacy/atomic-suggestion-renderer';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 /**
  * The `atomic-commerce-search-box` component enables users to perform product searches with built-in query suggestions and optional redirection to a search page.
@@ -114,16 +112,6 @@ export class AtomicCommerceSearchBox
   extends LitElement
   implements InitializableComponent<CommerceBindings>
 {
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'clearFilters',
-      attribute: 'clear-filters',
-      defaultValue: true,
-      instruction: 'Use `disable-clear-filters` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-  ]);
-
   private static readonly propsSchema = new Schema({
     clearRecentButtonPosition: new StringValue({constrainTo: ['top', 'bottom']}),
   });
@@ -137,7 +125,7 @@ export class AtomicCommerceSearchBox
   `;
 
   @state() bindings!: CommerceBindings;
-  @state() error!: Error;
+  @state() public error?: Error;
   @state() isExpanded = false;
   @bindStateToController('searchBox')
   @state()
@@ -208,7 +196,6 @@ export class AtomicCommerceSearchBox
     type: Boolean,
     attribute: 'disable-search',
     reflect: true,
-    converter: booleanConverter,
   })
   public disableSearch = false;
 
@@ -218,19 +205,6 @@ export class AtomicCommerceSearchBox
    */
   @property({type: Number, attribute: 'minimum-query-length', reflect: true})
   public minimumQueryLength = 0;
-
-  /**
-   * Whether to clear all active query filters when the end user submits a new query from the search box.
-   * Setting this option to "false" is not recommended and can lead to an increasing number of queries returning no products.
-   * @deprecated - Use `disable-clear-filters` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    attribute: 'clear-filters',
-    reflect: true,
-    converter: createBooleanConverter('disable-clear-filters', {silent: true}),
-  })
-  public clearFilters = true;
 
   /**
    * Whether to keep the active query filters when the end user submits a new query from the search box.
@@ -280,8 +254,6 @@ export class AtomicCommerceSearchBox
 
   willUpdate(changedProperties: PropertyValues) {
     super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.bindings?.engine?.logger);
     if (!this.searchBoxState || !this.searchBox) {
       return;
     }
@@ -795,29 +767,29 @@ export class AtomicCommerceSearchBox
     if (index === lastIndex && item.hideIfLast) {
       return null;
     }
-    return html`
-      <atomic-suggestion-renderer
-        .i18n=${this.bindings.i18n}
-        .id=${id}
-        .suggestion=${item}
-        .isSelected=${isSelected}
-        .side=${side}
-        .index=${index}
-        .lastIndex=${lastIndex}
-        .isDoubleList=${this.suggestionManager.isDoubleList}
-        .onClick=${async (e: Event) => {
+    return renderSearchBoxSuggestion({
+      props: {
+        i18n: this.bindings.i18n,
+        id,
+        suggestion: item,
+        isSelected,
+        side,
+        index,
+        lastIndex,
+        isDoubleList: this.suggestionManager.isDoubleList,
+        onClick: async (e: Event) => {
           await this.suggestionManager.onSuggestionClick(item, e);
           if (item.key === 'recent-query-clear') {
             return;
           }
 
           this.isExpanded = false;
-        }}
-        .onMouseEnter=${async () => {
+        },
+        onMouseEnter: async () => {
           await this.suggestionManager.onSuggestionMouseOver(item, side, id);
-        }}
-      ></atomic-suggestion-renderer>
-    `;
+        },
+      },
+    });
   }
 
   private renderSlotContent() {
@@ -876,7 +848,7 @@ export class AtomicCommerceSearchBox
   }
 
   private get shouldClearFilters() {
-    return this.clearFilters && !this.disableClearFilters;
+    return !this.disableClearFilters;
   }
 }
 

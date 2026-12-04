@@ -27,13 +27,11 @@ describe('atomic-did-you-mean', () => {
   const renderDidYouMean = async ({
     didYouMeanState = {},
     queryTriggerState = {},
-    automaticallyCorrectQuery,
     disableAutomaticQueryCorrection,
     queryCorrectionMode,
   }: {
     didYouMeanState?: Partial<DidYouMeanState>;
     queryTriggerState?: Partial<QueryTriggerState>;
-    automaticallyCorrectQuery?: boolean;
     disableAutomaticQueryCorrection?: boolean;
     queryCorrectionMode?: 'legacy' | 'next';
   } = {}) => {
@@ -45,7 +43,6 @@ describe('atomic-did-you-mean', () => {
 
     const {element} = await renderInAtomicSearchInterface<AtomicDidYouMean>({
       template: html`<atomic-did-you-mean
-        .automaticallyCorrectQuery=${ifDefined(automaticallyCorrectQuery)}
         ?disable-automatic-query-correction=${disableAutomaticQueryCorrection}
         .queryCorrectionMode=${ifDefined(queryCorrectionMode)}
       ></atomic-did-you-mean>`,
@@ -69,7 +66,7 @@ describe('atomic-did-you-mean', () => {
 
   it('should call buildDidYouMean with engine and options', async () => {
     await renderDidYouMean({
-      automaticallyCorrectQuery: false,
+      disableAutomaticQueryCorrection: true,
       queryCorrectionMode: 'legacy',
     });
 
@@ -101,7 +98,7 @@ describe('atomic-did-you-mean', () => {
     expect(element).toHaveTextContent('');
   });
 
-  it('should call buildDidYouMean with automaticallyCorrectQuery: true when automaticallyCorrectQuery is true', async () => {
+  it('should call buildDidYouMean with automaticallyCorrectQuery: true by default', async () => {
     await renderDidYouMean();
 
     expect(buildDidYouMean).toHaveBeenCalledWith(
@@ -273,5 +270,15 @@ describe('atomic-did-you-mean', () => {
       undoBtn?.dispatchEvent(new Event('click'));
       expect(spy).toHaveBeenCalled();
     });
+  });
+
+  it('should set an error when #queryCorrectionMode is invalid', async () => {
+    const {element} = await renderDidYouMean();
+
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
+    (element as any).queryCorrectionMode = 'invalid';
+    await element.updateComplete;
+
+    expect(element.error?.message).toContain('queryCorrectionMode');
   });
 });

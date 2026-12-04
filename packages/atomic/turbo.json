@@ -2,6 +2,11 @@
   "$schema": "https://turbo.build/schema.json",
   "extends": ["//"],
   "tasks": {
+    "create-version": {
+      "dependsOn": ["//#version-packages", "@coveo/atomic-a11y#create-version"],
+      "cache": false,
+      "outputs": []
+    },
     "build": {
       "dependsOn": ["tsc:check", "build:storybook", "build:lit", "build:cdn"],
       "outputs": []
@@ -63,13 +68,7 @@
     },
     "build:lit": {
       "dependsOn": ["^build", "build:locales", "build:indexes"],
-      "outputs": [
-        "src/utils/custom-element-tags.ts",
-        "dist/esm/**",
-        "dist/cjs/**",
-        "dist/types/**",
-        "docs/**"
-      ],
+      "outputs": ["src/utils/custom-element-tags.ts", "dist/esm/**", "dist/types/**", "docs/**"],
       "inputs": [
         "./src/**/*.ts",
         "./rslib.config.mjs",
@@ -116,7 +115,7 @@
       "persistent": true
     },
     "dev:storybook": {
-      "dependsOn": ["@coveo/atomic-legacy#build", "pre:storybook"],
+      "dependsOn": ["pre:storybook"],
       "cache": false,
       "persistent": true
     },

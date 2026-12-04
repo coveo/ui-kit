@@ -124,8 +124,7 @@ export class AtomicIpxRecsList
 
   @state()
   bindings!: RecsBindings;
-  @state()
-  error!: Error;
+  @state() public error?: Error;
   @state()
   private currentPage = 0;
   @state()
@@ -214,8 +213,7 @@ export class AtomicIpxRecsList
         display: this.display,
         imageSize: this.imageSize,
       }),
-      AtomicIpxRecsList.propsSchema,
-      false
+      AtomicIpxRecsList.propsSchema
     );
   }
 

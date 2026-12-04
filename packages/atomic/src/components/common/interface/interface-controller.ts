@@ -11,14 +11,13 @@ type InitializeEventHandler = (bindings: AnyBindings) => void;
 export type InitializeEvent = CustomEvent<InitializeEventHandler>;
 
 export interface BaseAtomicInterface<EngineType extends AnyEngineType> {
-  analytics: boolean; // TODO - (v4) KIT-4990: Remove.
   disableAnalytics: boolean;
   i18n: i18n;
   languageAssetsPath: string;
   iconAssetsPath: string;
   bindings: AnyBindings;
   updateIconAssetsPath(): void;
-  error: Error;
+  error?: Error;
   engine?: EngineType;
   logLevel?: LogLevel;
   language?: string;
@@ -79,7 +78,7 @@ export class InterfaceController<EngineType extends AnyEngineType> implements Re
   }
 
   public get analyticsEnabled() {
-    return this.host.analytics && !this.host.disableAnalytics;
+    return !this.host.disableAnalytics;
   }
 
   public onAnalyticsChange() {

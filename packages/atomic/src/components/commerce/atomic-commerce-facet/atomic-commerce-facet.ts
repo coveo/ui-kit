@@ -17,7 +17,6 @@ import {renderFacetSearchMatches} from '@/src/components/common/facets/facet-sea
 import {renderFacetShowMoreLess} from '@/src/components/common/facets/facet-show-more-less/facet-show-more-less';
 import {renderFacetValue} from '@/src/components/common/facets/facet-value/facet-value';
 import {renderFacetValuesGroup} from '@/src/components/common/facets/facet-values-group/facet-values-group';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -92,7 +91,6 @@ export class AtomicCommerceFacet
   @property({
     type: Boolean,
     reflect: true,
-    converter: booleanConverter,
     attribute: 'is-collapsed',
   })
   public isCollapsed = false;
@@ -111,7 +109,7 @@ export class AtomicCommerceFacet
   @state()
   public facetState!: RegularFacetState;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   static styles: CSSResultGroup = [
     facetValueCheckboxStyles,

@@ -81,7 +81,7 @@ export const renderExpandableText: FunctionalComponentWithChildren<ExpandableTex
           onClick: onToggleExpand,
         },
       })(
-        html` <atomic-icon icon="${icon}" class="mx-1 w-2 align-baseline"></atomic-icon>
+        html` <atomic-icon .internalIcon=${icon} class="mx-1 w-2 align-baseline"></atomic-icon>
           ${buttonLabel}`
       )}
     </div>`;

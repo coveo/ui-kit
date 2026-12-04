@@ -143,7 +143,7 @@ describe('atomic-commerce-no-products', () => {
   it('should render an icon', async () => {
     const {icon} = await renderNoProducts();
     expect(icon).toBeInTheDocument();
-    expect(icon).toHaveAttribute('icon', MagnifyingGlassIcon);
+    expect(icon).toHaveProperty('internalIcon', MagnifyingGlassIcon);
   });
 
   it('should render the correct part attribute on the "no products" text', async () => {

@@ -1,7 +1,6 @@
 import {LitElement} from 'lit';
-import {customElement, property, state} from 'lit/decorators.js';
+import {customElement, property} from 'lit/decorators.js';
 import {LayoutStylesController} from '@/src/components/common/layout/layout-styles-controller';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {watch} from '@/src/decorators/watch';
 import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete-mixin';
 import {LightDomMixin} from '@/src/mixins/light-dom';
@@ -13,12 +12,10 @@ import {buildInsightLayout} from './insight-layout';
  */
 @customElement('atomic-insight-layout')
 export class AtomicInsightLayout extends LightDomMixin(ChildrenUpdateCompleteMixin(LitElement)) {
-  @state() error!: Error;
-
   /**
    * Whether the interface should be shown in widget format.
    */
-  @property({type: Boolean, reflect: true, converter: booleanConverter})
+  @property({type: Boolean, reflect: true})
   widget = false;
 
   /**

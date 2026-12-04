@@ -5,6 +5,7 @@ import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {createResultContextController} from '@/src/components/search/result-template-component-utils/context/result-context-controller';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import '@/src/components/common/atomic-icon/atomic-icon';
 import '@/src/components/search/atomic-text/atomic-text';
 import '@/src/components/search/atomic-result-text/atomic-result-text';
@@ -48,13 +49,14 @@ import type {Bindings} from '../atomic-search-interface/atomic-search-interface'
  * @part result-badge-icon - The icon displayed at the left-end of the badge, if present.
  * @part result-badge-label - The wrapper around the contents at the right-end of the badge. This may be text, a field or slotted elements depending on which was configured.
  * @slot default - The elements to display inside the badge, instead of a field or label.
+ * @slot icon - An `<svg>` element to display at the left-end of the badge. It replaces the `icon` value.
  */
 @customElement('atomic-result-badge')
 @withTailwindStyles
 @bindings()
 export class AtomicResultBadge extends LitElement implements InitializableComponent<Bindings> {
   @state() bindings!: Bindings;
-  public error!: Error;
+  @state() public error?: Error;
 
   initialize() {}
 
@@ -72,33 +74,44 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
   /**
    * The field to display in the badge.
    *
-   * Not compatible with `label`, slotted elements nor multi-value fields.
+   * Not compatible with `label`, elements in the default slot nor multi-value fields.
    */
   @property({type: String, reflect: true}) public field?: string;
 
   /**
    * The text to display in the badge.
    *
-   * Not compatible with `field` nor slotted elements.
+   * Not compatible with `field` nor elements in the default slot.
    */
   @property({type: String, reflect: true}) public label?: string;
 
   /**
    * Specifies an icon to display at the left-end of the badge.
-   * This can be used in conjunction with `field`, `label` or slotted elements.
+   * This can be used in conjunction with `field`, `label` or elements in the default slot.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or a single `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly
+   *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="icon">` child element instead.
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
    */
   @property({type: String, reflect: true}) public icon?: string;
+
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+  });
 
   private renderIcon() {
     return html`
       <atomic-icon
         part="result-badge-icon"
-        .icon=${this.icon!}
+        .internalIcon=${this.iconSlot.icon}
         class="h-3 w-3 fill-current"
+        ><slot name="icon"></slot
       ></atomic-icon>
     `;
   }
@@ -123,7 +136,8 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
         part="result-badge-element"
         class="bg-neutral-light text-neutral-dark inline-flex h-full place-items-center space-x-1.5 rounded-full px-3"
       >
-        ${when(this.icon, () => this.renderIcon())} ${this.renderText()}
+        ${when(this.iconSlot.icon || this.iconSlot.source, () => this.renderIcon())}
+        ${this.renderText()}
       </div>
     `;
   }
@@ -139,8 +153,8 @@ export class AtomicResultBadge extends LitElement implements InitializableCompon
     }
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return this.renderBadge();
   }

@@ -23,7 +23,6 @@ import {
 } from '@/src/components/common/facets/facet-search/facet-search-utils';
 import {renderFacetShowMoreLess} from '@/src/components/common/facets/facet-show-more-less/facet-show-more-less';
 import {renderFacetValuesGroup} from '@/src/components/common/facets/facet-values-group/facet-values-group';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -142,7 +141,6 @@ export class AtomicCommerceCategoryFacet
     reflect: true,
     type: Boolean,
     attribute: 'is-collapsed',
-    converter: booleanConverter,
   })
   public isCollapsed = false;
 
@@ -159,7 +157,7 @@ export class AtomicCommerceCategoryFacet
   @state()
   public summaryState!: SearchSummaryState | ProductListingSummaryState;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   private resultIndexToFocusOnShowMore = 0;
   private showLessFocus?: FocusTargetController;

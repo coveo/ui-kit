@@ -42,15 +42,34 @@ See SKILL.md for the decorator stack order and base class/mixin selection.
 
 ### `@bindingGuard()` and `@errorGuard()`
 
-Applied to the `render()` method. `@bindingGuard()` prevents rendering before bindings are ready. `@errorGuard()` catches render errors and displays an error state.
+Applied to the `render()` method. `@bindingGuard()` renders nothing until the bindings arrive. `@errorGuard()` renders `atomic-component-error` instead of the content while the component's `error` is set. It does not catch errors thrown in `render()`.
+
+A component can receive an error when it uses any of these:
+
+- `@bindings()` or `InitializeBindingsMixin`;
+- a `ValidatePropsController`;
+- an item, folded item list or product context controller (`ItemContextController`, `FoldedItemListContextController`, `createProductContextController`, `createResultContextController` and their interactive variants);
+- a template controller (`ResultTemplateController`, `RecsResultTemplateController`, `ProductTemplateController`);
+- `TimeframeFacetCommon` or `displayChildErrors`;
+- a write to `this.error`, with `=` or any other assignment operator.
+
+Such a component declares `@state() public error?: Error` and puts `@errorGuard()` on `render()`. A component that cannot receive an error declares no `error` and uses no guard.
+
+Decorators apply bottom-up, so the top one runs first. Where both guards appear, `@bindingGuard()` sits directly above `@errorGuard()`, so an error displays once the bindings arrive:
 
 ```typescript
+@state() public error?: Error;
+
 @bindingGuard()
 @errorGuard()
 render() {
   return html`...`;
 }
 ```
+
+Components without bindings, and the few with `@bindings()` that render before their bindings arrive, use `@errorGuard()` alone; the latter are listed in `RENDERS_BEFORE_BINDINGS` in `packages/atomic/scripts/component-error-contract.mjs`. A light DOM component whose parent renders no `<slot>`, such as `atomic-tab` or `atomic-timeframe`, declares `error` without `@errorGuard()`, and its parent displays the error with `displayChildErrors` from `src/utils/child-error-utils.ts`; these are listed in `DISPLAYED_BY_PARENT` in the same file. Its spec enforces these rules in CI. See [ADR 0002](../../../../packages/atomic/docs/adr/0002-display-component-errors-through-explicit-guards-in-one-fixed-order.md).
+
+A component that hides itself when it has nothing to show hides its host only through `HiddenStateController` or `FacetVisibilityController`. Both keep the host visible while it has an error, so the error box shows. Setting `hidden` or `display: none` on the host directly hides the error box with the content.
 
 ### `@bindStateToController('controllerFieldName')`
 
@@ -99,8 +118,7 @@ constructor() {
       injectionDepth: this.injectionDepth,
       headingLevel: this.headingLevel,
     }),
-    AtomicTimeframeFacet.propsSchema,
-    false
+    AtomicTimeframeFacet.propsSchema
   );
 }
 ```
@@ -133,10 +151,11 @@ When a component uses another `atomic-*` element in its template or creates one 
 
 ```typescript
 // Element used in template — side-effect import
+import SearchIcon from '../../../images/search.svg';
 import '@/src/components/common/atomic-icon/atomic-icon';
 
 render() {
-  return html`<atomic-icon icon="search"></atomic-icon>`;
+  return html`<atomic-icon .internalIcon=${SearchIcon}></atomic-icon>`;
 }
 ```
 

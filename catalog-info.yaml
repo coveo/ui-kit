@@ -8,7 +8,6 @@ spec:
     - ./catalog-info.ui-kit.yaml
     - ./packages/atomic-angular/projects/atomic-angular/catalog-info.yaml
     - ./packages/atomic-hosted-page/catalog-info.yaml
-    - ./packages/atomic-legacy/catalog-info.yaml
     - ./packages/atomic-react/catalog-info.yaml
     - ./packages/atomic/catalog-info.yaml
     - ./packages/auth/catalog-info.yaml
@@ -21,6 +20,7 @@ spec:
     - ./packages/create-atomic/catalog-info.yaml
     - ./packages/create-ui/catalog-info.yaml
     - ./packages/headless-react/catalog-info.yaml
+    - ./packages/headless-ssr/catalog-info.yaml
     - ./packages/headless/catalog-info.yaml
     - ./packages/quantic/catalog-info.yaml
     - ./packages/relay/catalog-info.yaml

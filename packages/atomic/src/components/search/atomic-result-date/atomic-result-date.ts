@@ -59,7 +59,7 @@ export class AtomicResultDate
 
   @state() public bindings!: Bindings;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   @state() private result!: Result;
 
@@ -74,8 +74,7 @@ export class AtomicResultDate
         field: this.field,
         format: this.format,
       }),
-      AtomicResultDate.propsSchema,
-      false
+      AtomicResultDate.propsSchema
     );
   }
 

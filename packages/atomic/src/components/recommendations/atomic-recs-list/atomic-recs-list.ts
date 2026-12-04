@@ -118,8 +118,7 @@ export class AtomicRecsList
 
   @state()
   bindings!: RecsBindings;
-  @state()
-  error!: Error;
+  @state() public error?: Error;
   @state()
   private isAppLoaded = false;
   @state()
@@ -206,9 +205,7 @@ export class AtomicRecsList
         display: this.display,
         imageSize: this.imageSize,
       }),
-      AtomicRecsList.propsSchema,
-      // TODO V4: KIT-5197 - Remove false
-      false
+      AtomicRecsList.propsSchema
     );
   }
 

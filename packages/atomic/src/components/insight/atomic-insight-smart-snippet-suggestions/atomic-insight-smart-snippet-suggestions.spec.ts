@@ -130,23 +130,6 @@ describe('atomic-insight-smart-snippet-suggestions', () => {
       expect(element.error).toBeUndefined();
     });
 
-    it('should not log a warning with valid props', async () => {
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      await renderComponent({
-        props: {headingLevel: 2},
-      });
-
-      expect(consoleWarnSpy).not.toHaveBeenCalledWith(
-        expect.stringContaining(
-          'Prop validation failed for component atomic-insight-smart-snippet-suggestions'
-        ),
-        expect.anything()
-      );
-
-      consoleWarnSpy.mockRestore();
-    });
-
     it.each<{
       validValue: number;
       invalidValue: number;
@@ -154,10 +137,8 @@ describe('atomic-insight-smart-snippet-suggestions', () => {
       {validValue: 2, invalidValue: -1},
       {validValue: 2, invalidValue: 6},
     ])(
-      'should log validation warning when #headingLevel is updated to invalid value',
+      'should set an error when #headingLevel is updated to invalid value',
       async ({validValue, invalidValue}) => {
-        const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
         const {element} = await renderComponent({
           props: {headingLevel: validValue},
         });
@@ -166,18 +147,7 @@ describe('atomic-insight-smart-snippet-suggestions', () => {
         (element as any).headingLevel = invalidValue;
         await element.updateComplete;
 
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          expect.stringContaining(
-            'Prop validation failed for component atomic-insight-smart-snippet-suggestions'
-          ),
-          element
-        );
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          expect.stringContaining('headingLevel'),
-          element
-        );
-
-        consoleWarnSpy.mockRestore();
+        expect(element.error?.message).toContain('headingLevel');
       }
     );
   });

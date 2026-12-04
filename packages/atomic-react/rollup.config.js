@@ -90,7 +90,7 @@ const externalizeDependenciesPlugin = () => {
 };
 
 /** @type {import('rollup').ExternalOption} */
-const commonExternal = [
+const esmExternal = [
   'react',
   'react-dom',
   'react-dom/client',
@@ -99,11 +99,10 @@ const commonExternal = [
   /^@lit\/.*/,
   '@coveo/atomic',
   '@coveo/atomic/loader',
+  '@coveo/atomic/components',
   '@coveo/headless',
   /@coveo\/headless\/.*/,
 ];
-
-const esmExternal = [...commonExternal, '@coveo/atomic/components'];
 
 /** @type {import('rollup').ExternalOption} */
 const cdnExternal = [
@@ -115,17 +114,14 @@ const cdnExternal = [
   /.*\/bueno\/(v|commits\/).*/,
 ];
 
-/** @returns {import('rollup').OutputOptions} */
-const outputCJS = ({useCase}) => ({
-  file: `dist/cjs/${useCase}atomic-react.cjs`,
-  format: 'cjs',
-  sourcemap: true,
-  inlineDynamicImports: true,
-});
-
-/** @returns {import('rollup').OutputOptions} */
+/**
+ * The npm files take `.js`, as `"type": "module"` makes them ES modules. The CDN files keep `.mjs`,
+ * since their URLs are public.
+ *
+ * @returns {import('rollup').OutputOptions}
+ */
 const outputESM = ({useCase}) => ({
-  file: `dist/esm/${useCase}atomic-react.mjs`,
+  file: `dist/esm/${useCase}atomic-react.${isCDN ? 'mjs' : 'js'}`,
   format: 'esm',
   sourcemap: true,
   inlineDynamicImports: true,
@@ -144,32 +140,14 @@ const plugins = [
 export default defineConfig([
   {
     input: 'src/index.ts',
-    output: [outputCJS({useCase: ''})],
-    external: isCDN ? cdnExternal : commonExternal,
-    plugins: plugins,
-  },
-  {
-    input: 'src/index.ts',
     output: [outputESM({useCase: ''})],
     external: isCDN ? cdnExternal : esmExternal,
     plugins: plugins,
   },
   {
     input: 'src/recommendation.index.ts',
-    output: [outputCJS({useCase: 'recommendation/'})],
-    external: isCDN ? cdnExternal : commonExternal,
-    plugins: plugins,
-  },
-  {
-    input: 'src/recommendation.index.ts',
     output: [outputESM({useCase: 'recommendation/'})],
     external: isCDN ? cdnExternal : esmExternal,
-    plugins: plugins,
-  },
-  {
-    input: 'src/commerce.index.ts',
-    output: [outputCJS({useCase: 'commerce/'})],
-    external: isCDN ? cdnExternal : commonExternal,
     plugins: plugins,
   },
   {

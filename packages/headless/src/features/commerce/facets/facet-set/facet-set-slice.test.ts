@@ -1,6 +1,5 @@
 import type {Action} from '@reduxjs/toolkit';
 import type {
-  DateRangeRequest,
   FacetValueRequest,
   NumericRangeRequest,
 } from '../../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
@@ -8,19 +7,16 @@ import {buildMockCategoryFacetSearchResult} from '../../../../test/mock-category
 import {buildMockCommerceFacetRequest} from '../../../../test/mock-commerce-facet-request.js';
 import {
   buildMockCategoryFacetResponse,
-  buildMockCommerceDateFacetResponse,
   buildMockCommerceNumericFacetResponse,
   buildMockCommerceRegularFacetResponse,
 } from '../../../../test/mock-commerce-facet-response.js';
 import {buildMockCommerceFacetSlice} from '../../../../test/mock-commerce-facet-slice.js';
 import {
   buildMockCategoryFacetValue,
-  buildMockCommerceDateFacetValue,
   buildMockCommerceNumericFacetValue,
   buildMockCommerceRegularFacetValue,
 } from '../../../../test/mock-commerce-facet-value.js';
 import {buildSearchResponse} from '../../../../test/mock-commerce-search.js';
-import {buildMockDateFacetValue} from '../../../../test/mock-date-facet-value.js';
 import {buildMockFacetSearchResult} from '../../../../test/mock-facet-search-result.js';
 import {buildFetchProductListingResponse} from '../../../../test/mock-product-listing.js';
 import {type FacetValueState, facetValueStates} from '../../../facets/facet-api/value.js';
@@ -30,7 +26,6 @@ import {
   selectFacetSearchResult,
 } from '../../../facets/facet-search-set/specific/specific-facet-search-actions.js';
 import {convertFacetValueToRequest} from '../../../facets/facet-set/facet-set-slice.js';
-import {convertToDateRangeRequests} from '../../../facets/range-facets/date-facet-set/date-facet-set-slice.js';
 import {findExactRangeValue} from '../../../facets/range-facets/generic/range-facet-reducers.js';
 import {convertToNumericRangeRequests} from '../../../facets/range-facets/numeric-facet-set/numeric-facet-set-slice.js';
 import {setContext, setView} from '../../context/context-actions.js';
@@ -55,11 +50,6 @@ import {
   updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../core-facet/core-facet-actions.js';
-import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-  updateDateFacetValues,
-} from '../date-facet/date-facet-actions.js';
 import {getFacetIdWithCommerceFieldSuggestionNamespace} from '../facet-search-set/commerce-facet-search-actions.js';
 import {
   toggleExcludeNumericFacetValue,
@@ -134,17 +124,20 @@ describe('commerceFacetSetReducer', () => {
         expect(finalState[facetId]).toBeUndefined();
       });
 
-      it('does not register facets with an unsupported type', () => {
-        const unsupportedFacet = {
-          ...buildMockCommerceRegularFacetResponse({facetId}),
-          type: 'location',
-        } as unknown as AnyFacetResponse;
+      it.each(['location', 'dateRange'])(
+        'does not register facets with the unsupported "%s" type',
+        (type) => {
+          const unsupportedFacet = {
+            ...buildMockCommerceRegularFacetResponse({facetId}),
+            type,
+          } as unknown as AnyFacetResponse;
 
-        const action = buildQueryAction([unsupportedFacet]);
-        const finalState = commerceFacetSetReducer(state, action);
+          const action = buildQueryAction([unsupportedFacet]);
+          const finalState = commerceFacetSetReducer(state, action);
 
-        expect(facetId in finalState).toBe(false);
-      });
+          expect(facetId in finalState).toBe(false);
+        }
+      );
 
       describe('when a facet is found in the response', () => {
         describe('when found facet is not already registered in the state', () => {
@@ -319,14 +312,14 @@ describe('commerceFacetSetReducer', () => {
 
           expect(updatedState1[facetId]?.request.type).toEqual('regular');
 
-          const facetResponse2 = buildMockCommerceDateFacetResponse({
+          const facetResponse2 = buildMockCommerceNumericFacetResponse({
             facetId,
           });
 
           const action2 = buildQueryAction([facetResponse2]);
           const updatedState2 = commerceFacetSetReducer(state, action2);
 
-          expect(updatedState2[facetId]?.request.type).toEqual('dateRange');
+          expect(updatedState2[facetId]?.request.type).toEqual('numericalRange');
         });
 
         it('when found facet #type is "regular", sets/updates #values in state from response', () => {
@@ -457,38 +450,6 @@ describe('commerceFacetSetReducer', () => {
           });
         });
 
-        it('when found facet #type is "dateRange", sets/updates #values in request from response', () => {
-          const facetValue1 = buildMockCommerceDateFacetValue({
-            start: '2023-01-01',
-            end: '2024-01-01',
-          });
-          const facetResponse1 = buildMockCommerceDateFacetResponse({
-            facetId,
-            values: [facetValue1],
-          });
-
-          const action1 = buildQueryAction([facetResponse1]);
-          const updatedState1 = commerceFacetSetReducer(state, action1);
-
-          const expectedFacetValueRequests1 = convertToDateRangeRequests([facetValue1]);
-          expect(updatedState1[facetId]?.request.values).toEqual(expectedFacetValueRequests1);
-
-          const facetValue2 = buildMockCommerceDateFacetValue({
-            start: '2024-01-01',
-            end: '2025-01-01',
-          });
-          const facetResponse2 = buildMockCommerceDateFacetResponse({
-            facetId,
-            values: [facetValue2],
-          });
-
-          const action2 = buildQueryAction([facetResponse2]);
-          const updatedState2 = commerceFacetSetReducer(state, action2);
-
-          const expectedFacetValueRequests2 = convertToDateRangeRequests([facetValue2]);
-          expect(updatedState2[facetId]?.request.values).toEqual(expectedFacetValueRequests2);
-        });
-
         describe('when found facet #type is "hierarchical"', () => {
           it('sets/updates #delimitingCharacter in state from response', () => {
             const delimitingCharacter1 = '>';
@@ -572,10 +533,6 @@ describe('commerceFacetSetReducer', () => {
         {
           type: 'numericalRange' as FacetType,
           facetResponseBuilder: buildMockCommerceNumericFacetResponse,
-        },
-        {
-          type: 'dateRange' as FacetType,
-          facetResponseBuilder: buildMockCommerceDateFacetResponse,
         },
         {
           type: 'hierarchical' as FacetType,
@@ -1444,332 +1401,6 @@ describe('commerceFacetSetReducer', () => {
     });
   });
 
-  describe('for dateRange facets', () => {
-    describe.each([
-      {
-        title: 'dispatching #toggleSelectDateFacetValue with a registered facet id',
-        facetValueState: 'selected' as FacetValueState,
-        toggleAction: toggleSelectDateFacetValue,
-      },
-      {
-        title: 'dispatching #toggleExcludeDateFacetValue with a registered facet id',
-        facetValueState: 'excluded' as FacetValueState,
-        toggleAction: toggleExcludeDateFacetValue,
-      },
-    ])(
-      '$title',
-      ({
-        facetValueState,
-        toggleAction,
-      }: {
-        facetValueState: FacetValueState;
-        toggleAction: Function;
-      }) => {
-        const facetId = '1';
-        const oppositeFacetValueState = facetValueStates.find(
-          (valueState) => ![facetValueState, 'idle'].includes(valueState)
-        );
-        describe('when the facet value exists', () => {
-          it(`sets the state of an idle value to ${facetValueState}`, () => {
-            const facetValue = buildMockCommerceDateFacetValue({
-              start: '2023-01-01',
-              end: '2024-01-01',
-              endInclusive: true,
-            });
-            const facetValueRequests = convertToDateRangeRequests([facetValue]);
-
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'dateRange',
-                values: facetValueRequests,
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            const targetValue = findExactRangeValue(
-              finalState[facetId]?.request.values as DateRangeRequest[],
-              facetValue
-            );
-            expect(targetValue?.state).toBe(facetValueState);
-          });
-
-          it(`sets the state of an ${oppositeFacetValueState} value to ${facetValueState}`, () => {
-            const facetValue = buildMockCommerceDateFacetValue({
-              start: '2023-01-01',
-              end: '2024-01-01',
-              endInclusive: true,
-              state: oppositeFacetValueState,
-            });
-            const facetValueRequests = convertToDateRangeRequests([facetValue]);
-
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'dateRange',
-                values: facetValueRequests,
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            const targetValue = findExactRangeValue(
-              finalState[facetId]?.request.values as DateRangeRequest[],
-              facetValue
-            );
-            expect(targetValue?.state).toBe(facetValueState);
-          });
-
-          it(`sets the state of a ${facetValueState} value to idle`, () => {
-            const facetValue = buildMockCommerceDateFacetValue({
-              start: '2023-01-01',
-              end: '2024-01-01',
-              endInclusive: true,
-              state: facetValueState,
-            });
-            const facetValueRequests = convertToDateRangeRequests([facetValue]);
-
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'dateRange',
-                values: facetValueRequests,
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            const targetValue = findExactRangeValue(
-              finalState[facetId]?.request.values as DateRangeRequest[],
-              facetValue
-            );
-            expect(targetValue?.state).toBe('idle');
-          });
-
-          it('sets #preventAutoSelect to true', () => {
-            const facetValue = buildMockCommerceDateFacetValue({
-              start: '2023-01-01',
-              end: '2024-01-01',
-              endInclusive: true,
-            });
-            const facetValueRequests = convertToDateRangeRequests([facetValue]);
-
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'dateRange',
-                values: facetValueRequests,
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
-          });
-        });
-
-        describe.each([
-          {
-            facetValueState: 'selected' as FacetValueState,
-            toggleAction: toggleSelectDateFacetValue,
-          },
-          {
-            facetValueState: 'excluded' as FacetValueState,
-            toggleAction: toggleExcludeDateFacetValue,
-          },
-        ])(
-          'when the facet value does not exist',
-          ({
-            facetValueState,
-            toggleAction,
-          }: {
-            facetValueState: FacetValueState;
-            toggleAction: ActionCreator;
-          }) => {
-            describe('when there are idle values', () => {
-              it('inserts the new value before the first idle value and removes the last value', () => {
-                const newFacetValue = buildMockCommerceDateFacetValue({
-                  start: '2023-01-01',
-                  end: '2024-01-01',
-                  endInclusive: false,
-                  state: facetValueState,
-                });
-
-                state[facetId] = buildMockCommerceFacetSlice({
-                  request: buildMockCommerceFacetRequest({
-                    numberOfValues: 4,
-                    type: 'dateRange',
-                    values: [
-                      buildMockCommerceDateFacetValue({
-                        start: '2024-01-01',
-                        end: '2025-01-01',
-                        endInclusive: false,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceDateFacetValue({
-                        start: '2025-01-01',
-                        end: '2026-01-01',
-                        endInclusive: false,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceDateFacetValue({
-                        start: '2026-01-01',
-                        end: '2027-01-01',
-                        endInclusive: false,
-                        state: 'idle',
-                      }),
-                      buildMockCommerceDateFacetValue({
-                        start: '2027-01-01',
-                        end: '2028-01-01',
-                        endInclusive: true,
-                        state: 'idle',
-                      }),
-                    ],
-                  }),
-                });
-
-                const action = toggleAction({
-                  facetId,
-                  selection: newFacetValue,
-                });
-
-                const finalState = commerceFacetSetReducer(state, action);
-                expect(
-                  (finalState[facetId]?.request.values as DateRangeRequest[]).indexOf(newFacetValue)
-                ).toBe(2);
-                expect(finalState[facetId]?.request.values.length).toBe(4);
-                expect(
-                  (finalState[facetId]?.request.values as DateRangeRequest[]).at(-1)?.start
-                ).toBe('2026-01-01');
-              });
-            });
-            describe('when there are no idle values', () => {
-              it('inserts the new value at the end', () => {
-                const newFacetValue = buildMockCommerceDateFacetValue({
-                  start: '2023-01-01',
-                  end: '2024-01-01',
-                  endInclusive: false,
-                  state: facetValueState,
-                });
-
-                state[facetId] = buildMockCommerceFacetSlice({
-                  request: buildMockCommerceFacetRequest({
-                    numberOfValues: 4,
-                    type: 'dateRange',
-                    values: [
-                      buildMockCommerceDateFacetValue({
-                        start: '2024-01-01',
-                        end: '2025-01-01',
-                        endInclusive: false,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceDateFacetValue({
-                        start: '2025-01-01',
-                        end: '2026-01-01',
-                        endInclusive: false,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceDateFacetValue({
-                        start: '2026-01-01',
-                        end: '2027-01-01',
-                        endInclusive: false,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceDateFacetValue({
-                        start: '2027-01-01',
-                        end: '2028-01-01',
-                        endInclusive: true,
-                        state: facetValueState,
-                      }),
-                    ],
-                  }),
-                });
-
-                const action = toggleAction({
-                  facetId,
-                  selection: newFacetValue,
-                });
-
-                const finalState = commerceFacetSetReducer(state, action);
-                expect(
-                  (finalState[facetId]?.request.values as DateRangeRequest[]).indexOf(newFacetValue)
-                ).toBe(4);
-                expect(finalState[facetId]?.request.values.length).toBe(5);
-              });
-            });
-          }
-        );
-      }
-    );
-
-    it('dispatching #toggleSelectDateFacetValue with an invalid id does not throw', () => {
-      const facetValue = buildMockCommerceDateFacetValue();
-      const action = toggleSelectDateFacetValue({
-        facetId: '1',
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleSelectDateFacetValue with an invalid facet type does not throw', () => {
-      const facetValue = buildMockCommerceDateFacetValue();
-      const facet = buildMockCommerceFacetRequest({
-        type: 'regular',
-        values: [facetValue],
-      });
-      state[facet.facetId] = buildMockCommerceFacetSlice({
-        request: facet,
-      });
-      const action = toggleSelectDateFacetValue({
-        facetId: facet.facetId,
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleExcludeDateFacetValue with an invalid id does not throw', () => {
-      const facetValue = buildMockCommerceDateFacetValue();
-      const action = toggleExcludeDateFacetValue({
-        facetId: '1',
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleExcludeDateFacetValue with an invalid facet type does not throw', () => {
-      const facetValue = buildMockCommerceDateFacetValue();
-      const facet = buildMockCommerceFacetRequest({
-        type: 'regular',
-        values: [facetValue],
-      });
-      state[facet.facetId] = buildMockCommerceFacetSlice({
-        request: facet,
-      });
-      const action = toggleExcludeDateFacetValue({
-        facetId: facet.facetId,
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-  });
-
   describe('for category facets', () => {
     let facetId: string;
 
@@ -1864,7 +1495,7 @@ describe('commerceFacetSetReducer', () => {
         }
       });
 
-      it('sets numberOfValues and retrieveCount to initialNumberOfValues when selected', () => {
+      it('sets numberOfValues to initialNumberOfValues and no retrieveCount when selected', () => {
         const selection = buildMockCategoryFacetValue({
           value: 'A',
           path: ['A'],
@@ -1874,12 +1505,8 @@ describe('commerceFacetSetReducer', () => {
           toggleSelectCategoryFacetValue({facetId, selection})
         );
         const req = newState[facetId].request;
-        if ('retrieveCount' in req) {
-          expect(req.numberOfValues).toBe(initialNumberOfValues);
-          expect(req.retrieveCount).toBe(initialNumberOfValues);
-        } else {
-          throw new Error('Request is not a CategoryFacetRequest');
-        }
+        expect(req.numberOfValues).toBe(initialNumberOfValues);
+        expect(req).not.toHaveProperty('retrieveCount');
       });
 
       it('creates missing path segments and sets intermediate nodes to idle', () => {
@@ -1956,10 +1583,7 @@ describe('commerceFacetSetReducer', () => {
         const newState = commerceFacetSetReducer(state, action);
         const req = newState[facetId].request;
         expect(req.numberOfValues).toBe(8);
-        // retrieveCount is not always present, so only check if it exists
-        if ('retrieveCount' in req) {
-          expect(req.retrieveCount).toBe(8);
-        }
+        expect(req).not.toHaveProperty('retrieveCount');
       });
 
       it('updates numberOfValues for a nested category facet', () => {
@@ -1976,9 +1600,7 @@ describe('commerceFacetSetReducer', () => {
         const newState = commerceFacetSetReducer(state, action);
         const req = newState[facetId].request;
         expect(req.numberOfValues).toBe(5);
-        if ('retrieveCount' in req) {
-          expect(req.retrieveCount).toBe(5);
-        }
+        expect(req).not.toHaveProperty('retrieveCount');
       });
     });
   });
@@ -2205,6 +1827,33 @@ describe('commerceFacetSetReducer', () => {
         .children[0];
       expect(targetValue?.state).toBe('selected');
     });
+
+    it('after a show more, sets numberOfValues back to initialNumberOfValues and no retrieveCount', () => {
+      const facetId = 'category_facet_id';
+      state[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({
+          type: 'hierarchical',
+          values: [],
+          initialNumberOfValues: 3,
+        }),
+      });
+      const afterShowMore = commerceFacetSetReducer(
+        state,
+        updateCategoryFacetNumberOfValues({facetId, numberOfValues: 13})
+      );
+
+      const finalState = commerceFacetSetReducer(
+        afterShowMore,
+        selectCategoryFacetSearchResult({
+          facetId,
+          value: buildMockCategoryFacetSearchResult({path: ['A'], rawValue: 'B'}),
+        })
+      );
+
+      const request = finalState[facetId].request;
+      expect(request.numberOfValues).toBe(3);
+      expect(request).not.toHaveProperty('retrieveCount');
+    });
   });
 
   describe('#updateNumericFacetValues', () => {
@@ -2292,84 +1941,10 @@ describe('commerceFacetSetReducer', () => {
     });
   });
 
-  describe('#updateDateFacetValues', () => {
-    it('when facet request is not found in state, does not throw', () => {
-      const action = updateDateFacetValues({
-        facetId: 'invalid!',
-        values: [],
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('when facet request type is invalid (i.e., is not "dateRange"), does not throw', () => {
-      const facetId = 'regular_facet_id';
-      state[facetId] = buildMockCommerceFacetSlice({
-        request: buildMockCommerceFacetRequest({
-          type: 'regular',
-          values: [],
-        }),
-      });
-      const action = updateDateFacetValues({
-        facetId,
-        values: [],
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('when facet request is found in state, updates its values', () => {
-      const facetId = 'date_range_facet_id';
-      const values = [
-        buildMockDateFacetValue({
-          start: '01/01/2024 16:03:05.000',
-          end: '01/15/2024 16:03:05.000',
-        }),
-        buildMockDateFacetValue({
-          start: '01/15/2024 16:03:06.000',
-          end: '01/25/2024 16:03:05.000',
-        }),
-      ];
-      const valuesRequest = convertToDateRangeRequests(values);
-
-      state[facetId] = buildMockCommerceFacetSlice({
-        request: buildMockCommerceFacetRequest({
-          type: 'dateRange',
-          values: valuesRequest,
-        }),
-      });
-
-      const newValues = [
-        buildMockDateFacetValue({
-          start: '01/01/2024 16:03:05.000',
-          end: '01/15/2024 16:03:05.000',
-        }),
-        buildMockDateFacetValue({
-          start: '01/15/2024 16:03:06.000',
-          end: '01/25/2024 16:03:05.000',
-        }),
-        buildMockDateFacetValue({
-          start: '01/25/2024 16:03:06.000',
-          end: '01/30/2024 16:03:05.000',
-        }),
-      ];
-
-      const action = updateDateFacetValues({
-        facetId,
-        values: newValues,
-      });
-      const finalState = commerceFacetSetReducer(state, action);
-
-      const targetValues = finalState[facetId]?.request.values;
-      expect(targetValues).toEqual(convertToDateRangeRequests(newValues));
-    });
-  });
-
   describe('#updateCoreFacetIsFieldExpanded', () => {
     describe.each([
       {type: 'regular' as FacetType},
       {type: 'numericalRange' as FacetType},
-      {type: 'dateRange' as FacetType},
       {type: 'hierarchical' as FacetType},
     ])('for $type facets', ({type}) => {
       it('dispatching with a registered facet id updates the value', () => {
@@ -2782,67 +2357,6 @@ describe('commerceFacetSetReducer', () => {
       );
     });
 
-    it('populates date facet requests', () => {
-      const finalState = commerceFacetSetReducer(
-        state,
-        action({
-          df: {
-            date_facet_1: [
-              {
-                start: '2020/10/01',
-                end: '2020/11/01',
-                endInclusive: false,
-              },
-              {
-                start: '2021/10/01',
-                end: '2022/10/01',
-                endInclusive: true,
-              },
-            ],
-            date_facet_2: [
-              {
-                start: '1997/10/01',
-                end: '1998/10/01',
-                endInclusive: true,
-              },
-            ],
-          },
-        })
-      );
-
-      const firstRequest = finalState.date_facet_1.request;
-      expect(firstRequest.type).toEqual('dateRange');
-      expect(firstRequest.values).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            start: '2020/10/01',
-            end: '2020/11/01',
-            endInclusive: false,
-            state: 'selected',
-          }),
-          expect.objectContaining({
-            start: '2021/10/01',
-            end: '2022/10/01',
-            endInclusive: true,
-            state: 'selected',
-          }),
-        ])
-      );
-
-      const secondRequest = finalState.date_facet_2.request;
-      expect(secondRequest.type).toEqual('dateRange');
-      expect(secondRequest.values).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            start: '1997/10/01',
-            end: '1998/10/01',
-            endInclusive: true,
-            state: 'selected',
-          }),
-        ])
-      );
-    });
-
     it('populates hierarchical facet requests', () => {
       const finalState = commerceFacetSetReducer(
         state,
@@ -2888,6 +2402,17 @@ describe('commerceFacetSetReducer', () => {
           }),
         ])
       );
+    });
+
+    it('sets numberOfValues to 8 and no retrieveCount on hierarchical facet requests', () => {
+      const finalState = commerceFacetSetReducer(
+        state,
+        action({cf: {category_facet: ['Home', 'Kitchen']}})
+      );
+
+      const request = finalState.category_facet.request;
+      expect(request.numberOfValues).toBe(8);
+      expect(request).not.toHaveProperty('retrieveCount');
     });
   });
 });

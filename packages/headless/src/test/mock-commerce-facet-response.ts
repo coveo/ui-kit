@@ -1,7 +1,6 @@
 import type {
   AnyFacetResponse,
   CategoryFacetResponse,
-  DateFacetResponse,
   NumericFacetResponse,
   RegularFacetResponse,
 } from '../features/commerce/facets/facet-set/interfaces/response.js';
@@ -37,17 +36,6 @@ export function buildMockCommerceNumericFacetResponse(
     type: 'numericalRange',
     values: [],
     interval: 'equiprobable',
-    ...config,
-  };
-}
-
-export function buildMockCommerceDateFacetResponse(
-  config: Partial<DateFacetResponse> = {}
-): DateFacetResponse {
-  return {
-    ...getMockBaseCommerceFacetResponse(),
-    type: 'dateRange',
-    values: [],
     ...config,
   };
 }

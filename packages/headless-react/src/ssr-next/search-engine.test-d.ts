@@ -3,7 +3,7 @@ import {
   getSampleSearchEngineConfiguration,
   type InferStaticState,
   type SearchEngine,
-} from '@coveo/headless/ssr-next';
+} from '@coveo/headless-ssr';
 import type {ComponentProps} from 'react';
 import {describe, expectTypeOf, it} from 'vitest';
 import type {Hydration} from '../ssr-common/types.js';

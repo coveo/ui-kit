@@ -11,11 +11,13 @@ import type {
   RelativeDateUnit,
   SearchStatusState,
 } from '@coveo/headless';
-import {html, nothing, type TemplateResult} from 'lit';
+import {html, nothing, type ReactiveControllerHost, type TemplateResult} from 'lit';
+import {AtomicTimeframe} from '@/src/components/common/atomic-timeframe/atomic-timeframe';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
 import type {Bindings as SearchBindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import type {FocusTargetController} from '@/src/utils/accessibility-utils';
 import {parseDate} from '@/src/utils/date-utils';
+import {displayChildErrors} from '@/src/utils/child-error-utils';
 import {getFieldValueCaption} from '@/src/utils/field-utils';
 import {randomID} from '@/src/utils/utils';
 import {shouldDisplayInputForFacetRange} from './facet-common';
@@ -28,7 +30,6 @@ import {renderFacetValueLink} from './facet-value-link/facet-value-link';
 import {renderFacetValuesGroup} from './facet-values-group/facet-values-group';
 import {initializePopover} from './popover/popover-type';
 import '@/src/components/common/atomic-facet-date-input/atomic-facet-date-input';
-import '@/src/components/common/atomic-timeframe/atomic-timeframe';
 
 export interface Timeframe {
   period: RelativeDatePeriod;
@@ -39,7 +40,7 @@ export interface Timeframe {
 
 interface TimeframeFacetCommonOptions {
   facetId?: string;
-  host: HTMLElement;
+  host: HTMLElement & ReactiveControllerHost & {error?: Error};
   bindings: SearchBindings | InsightBindings;
   label: string;
   field: string;
@@ -82,6 +83,13 @@ export class TimeframeFacetCommon {
     this.props.setFacetId(this.facetId);
 
     this.manualTimeframes = this.getManualTimeframes();
+    displayChildErrors(
+      this.props.host,
+      Array.from(this.props.host.querySelectorAll('atomic-timeframe')).filter(
+        (timeframe) => timeframe instanceof AtomicTimeframe
+      ),
+      'atomic-timeframe'
+    );
 
     // Initialize two facets: One that is actually used to display values for end users, which only exists
     // if we need to display something to the end user (ie: timeframes > 0)

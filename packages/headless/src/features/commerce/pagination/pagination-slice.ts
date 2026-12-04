@@ -6,10 +6,6 @@ import {
   deselectAllValuesInCoreFacet,
 } from '../facets/core-facet/core-facet-actions.js';
 import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-} from '../facets/date-facet/date-facet-actions.js';
-import {
   toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
 } from '../facets/numeric-facet/numeric-facet-actions.js';
@@ -106,8 +102,6 @@ export const paginationReducer = createReducer(getCommercePaginationInitialState
     .addCase(toggleExcludeFacetValue, handlePaginationReset)
     .addCase(toggleSelectNumericFacetValue, handlePaginationReset)
     .addCase(toggleExcludeNumericFacetValue, handlePaginationReset)
-    .addCase(toggleSelectDateFacetValue, handlePaginationReset)
-    .addCase(toggleExcludeDateFacetValue, handlePaginationReset)
     .addCase(toggleSelectCategoryFacetValue, handlePaginationReset)
     .addCase(applySort, handlePaginationReset)
     .addCase(setContext, handlePaginationReset)

@@ -58,7 +58,7 @@ const meta: Meta = {
     icon: {
       control: 'text',
       description:
-        'Custom SVG icon to display. If not provided, uses a default icon based on the action type.',
+        'The URL or `assets://` value of the icon to display. If not provided, uses a default icon based on the action type.',
     },
   },
   decorators: [
