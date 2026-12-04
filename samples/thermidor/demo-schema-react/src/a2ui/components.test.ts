@@ -56,14 +56,14 @@ describe('createThermidorCatalog (catalog build smoke)', () => {
   });
 });
 
-describe('dynamic props schemas resolve {path} bindings', () => {
-  it('accepts a { path } binding on a bindable prop', () => {
+describe('dynamic props schemas resolve {"@path"} bindings', () => {
+  it('accepts a {"@path"} binding on a bindable prop', () => {
     // The catalog feeds the DYNAMIC XxxPropsSchema, whose bindable fields admit a
-    // { path } Data_Binding object so the renderer resolves it against the data model.
+    // {'@path'} Data_Binding object so the renderer resolves it against the data model.
     expect(
       ProductCarouselPropsSchema.safeParse({
-        heading: {path: '/state/carousel/heading'},
-        products: {path: '/state/carousel/products'},
+        heading: {'@path': '/state/carousel/heading'},
+        products: {'@path': '/state/carousel/products'},
       }).success
     ).toBe(true);
   });
@@ -178,7 +178,7 @@ describe('component state contracts', () => {
       BreadboxSchema.shape.state.safeParse({
         facets: [
           {
-            facetId: 'regular-facet-1',
+            facetId: 'regular_facet_1',
             field: 'ec_brand',
             displayName: 'Brand',
             type: 'regular',
@@ -189,7 +189,7 @@ describe('component state contracts', () => {
     ).toBe(true);
     expect(
       BreadboxSchema.shape.state.safeParse({
-        facets: [{facetId: 'regular-facet-1', type: 'regular', values: []}],
+        facets: [{facetId: 'regular_facet_1', type: 'regular', values: []}],
       }).success
     ).toBe(false);
   });

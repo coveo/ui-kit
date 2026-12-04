@@ -4,11 +4,13 @@ import type {ContractsSchema} from './contracts.js';
 import {
   EMPTY_UNRECORDED_STATE,
   acceptUnrecordedWrites,
+  applyInboundOps,
   applyUnrecordedWrites,
   overlayUnrecordedState,
   releaseUnrecordedState,
   type UnrecordedState,
 } from './session-state.js';
+import {DELETED_VALUE} from './in-transit-validation.js';
 import type {Activity} from './types.js';
 
 const contracts = z.discriminatedUnion('component', [
@@ -27,7 +29,7 @@ const activities: Activity[] = [
     payload: {
       messages: [
         {
-          version: 'v1.0',
+          version: '1.0',
           createSurface: {
             surfaceId: 'shell',
             catalogId: 'commerce',
@@ -45,7 +47,7 @@ const activities: Activity[] = [
 const boots = {query: 'boots', products: ['boots 1']};
 
 function update(path: string, value: unknown, surfaceId = 'shell') {
-  return {version: 'v1.0', updateDataModel: {surfaceId, path, value}};
+  return {version: '1.0', updateDataModel: {surfaceId, path, value}};
 }
 
 function layer(entries: Record<string, Record<string, unknown>>): UnrecordedState {
@@ -56,6 +58,18 @@ function layer(entries: Record<string, Record<string, unknown>>): UnrecordedStat
     ])
   );
 }
+
+describe('applyInboundOps', () => {
+  const state = {shell: {state: {products: boots}}};
+
+  it('reads an empty JSON Pointer token as the key "", not as the value above it', () => {
+    for (const path of ['/state/products/query/', '/state/products/']) {
+      expect(applyInboundOps(state, activities, {messages: [update(path, null)]}, contracts)).toBe(
+        state
+      );
+    }
+  });
+});
 
 describe('acceptUnrecordedWrites', () => {
   it('keeps the data model updates of known nodes that their contract accepts', () => {
@@ -69,9 +83,9 @@ describe('acceptUnrecordedWrites', () => {
 
   it('leaves out any other message', () => {
     const messages = [
-      {version: 'v1.0', createSurface: {surfaceId: 'other', components: []}},
+      {version: '1.0', createSurface: {surfaceId: 'other', components: []}},
       {
-        version: 'v1.0',
+        version: '1.0',
         updateComponents: {surfaceId: 'shell', components: [{id: 'ghost', component: 'Text'}]},
       },
       update('/state/ghost', {}),
@@ -139,8 +153,41 @@ describe('releaseUnrecordedState', () => {
     });
   });
 
+  it('keeps an unrecorded deletion when a recorded write deletes under it', () => {
+    const deleted = releaseUnrecordedState(
+      applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, [
+        {surfaceId: 'shell', path: '/state/products', value: DELETED_VALUE},
+      ]),
+      activities,
+      {messages: [update('/state/products/query', null)]},
+      contracts
+    );
+
+    expect(overlayUnrecordedState({shell: {state: {root: {}, products: boots}}}, deleted)).toEqual({
+      shell: {state: {root: {}}},
+    });
+  });
+
+  it('keeps a value a concurrent write re-created under a deletion', () => {
+    const recreated = applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, [
+      {surfaceId: 'shell', path: '/state/products', value: DELETED_VALUE},
+      {surfaceId: 'shell', path: '/state/products/query', value: 'poles'},
+    ]);
+
+    const released = releaseUnrecordedState(
+      recreated,
+      activities,
+      {messages: [update('/state/products/query', null)]},
+      contracts
+    );
+
+    expect(overlayUnrecordedState({shell: {state: {root: {}, products: boots}}}, released)).toEqual(
+      {shell: {state: {root: {}, products: {}}}}
+    );
+  });
+
   it('drops the surfaces a recorded activity creates or deletes', () => {
-    expect(release([{version: 'v1.0', deleteSurface: {surfaceId: 'shell'}}])).toEqual(new Map());
+    expect(release([{version: '1.0', deleteSurface: {surfaceId: 'shell'}}])).toEqual(new Map());
   });
 
   it('returns the same layer when a recorded write leaves it be', () => {
