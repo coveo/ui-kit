@@ -1,7 +1,7 @@
 import {describe, it, expect, afterEach, beforeEach, vi} from 'vitest';
 import {act, cleanup, waitFor} from '@testing-library/react';
 import {mountSurface} from '../mount-surface.harness.js';
-import {RestoredSurfacesContext} from '../surface-controls.js';
+import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
 
 const SURFACE_ID = 'test-surface';
 
@@ -9,13 +9,18 @@ function paginationState(page: number) {
   return {path: '/state/pagination', value: {page, pageSize: 12, totalEntries: 43, totalPages: 4}};
 }
 
-function mountSearch(dispatchGate?: () => Promise<void>, restored = false) {
+function mountSearch(
+  dispatchGate?: () => Promise<void>,
+  {restored = false, earlier = false}: {restored?: boolean; earlier?: boolean} = {}
+) {
   return mountSurface({
     dispatchGate,
     wrapper: ({children}) => (
-      <RestoredSurfacesContext.Provider value={restored}>
-        {children}
-      </RestoredSurfacesContext.Provider>
+      <EarlierTurnContext.Provider value={earlier}>
+        <RestoredSurfacesContext.Provider value={restored}>
+          {children}
+        </RestoredSurfacesContext.Provider>
+      </EarlierTurnContext.Provider>
     ),
     component: {component: 'CommerceSearch', mainChild: 'pagination'},
     children: [
@@ -73,20 +78,29 @@ describe('useSearchHistory', () => {
     expect(lastAction()?.context).toEqual(snapshot);
   });
 
-  it('ignores the entries of another surface', async () => {
-    const {actions} = mountSearch();
-    await waitFor(() => expect(window.history.state).not.toBeNull());
+  it('restores the entry of an earlier surface on this surface, and makes the entry its own', async () => {
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const {lastAction, pushDataModel} = mountSearch();
+    await waitFor(() => expect(pushState).toHaveBeenCalledTimes(1));
 
-    popTo({
-      thermidorSearch: {surfaceId: 'other-surface', snapshot: {query: '', page: 0, pageSize: 12}},
-    });
+    const snapshot = {query: '', page: 2, pageSize: 12};
+    popTo({thermidorSearch: {surfaceId: 'earlier-surface', snapshot}});
+    await waitFor(() => expect(lastAction()?.name).toBe('restoreState'));
+    expect(lastAction()?.context).toEqual(snapshot);
+    pushDataModel([paginationState(2)]);
 
-    expect(actions).toEqual([]);
+    await waitFor(() =>
+      expect(window.history.state).toEqual({thermidorSearch: {surfaceId: SURFACE_ID, snapshot}})
+    );
+    expect(pushState).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps no history for a restored surface, whose actions the session refuses', async () => {
+  it.each([
+    ['a restored surface, whose actions the session refuses', {restored: true}],
+    ['a surface of an earlier turn, which the session no longer answers', {earlier: true}],
+  ])('keeps no history for %s', async (_, flags) => {
     const pushState = vi.spyOn(window.history, 'pushState');
-    const {actions} = mountSearch(undefined, true);
+    const {actions} = mountSearch(undefined, flags);
 
     popTo({
       thermidorSearch: {surfaceId: SURFACE_ID, snapshot: {query: 'surf', page: 2, pageSize: 12}},
@@ -127,14 +141,11 @@ describe('useSearchHistory', () => {
     popTo({thermidorSearch: {surfaceId: SURFACE_ID, snapshot: {query: '', page: 1, pageSize: 12}}});
     await waitFor(() => expect(actions).toHaveLength(1));
     popTo({thermidorSearch: {surfaceId: SURFACE_ID, snapshot: {query: '', page: 2, pageSize: 12}}});
-    const other = {
-      thermidorSearch: {surfaceId: 'other-surface', snapshot: {query: '', page: 0, pageSize: 12}},
-    };
-    popTo(other);
+    popTo(null);
     await act(async () => release());
     pushDataModel([paginationState(1)]);
 
-    await waitFor(() => expect(window.history.state).toEqual(other));
+    await waitFor(() => expect(window.history.state).toBeNull());
     expect(actions.map((action) => action.context)).toEqual([{query: '', page: 1, pageSize: 12}]);
     expect(pushState).toHaveBeenCalledTimes(1);
   });
