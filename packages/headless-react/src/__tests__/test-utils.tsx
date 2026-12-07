@@ -1,4 +1,4 @@
-import {type RenderResult, render} from '@testing-library/react';
+import {act, type RenderResult, render} from '@testing-library/react';
 import type {PropsWithChildren, ReactElement} from 'react';
 
 interface ProviderWrapperOptions {
@@ -17,11 +17,14 @@ export function renderWithProvider(
   });
 }
 
+// Runs inside `act` so React applies any state update scheduled by a promise that resolves while waiting
+// (e.g. the providers' hydration `setState`). Without it, React schedules the render with `setImmediate`,
+// and Node does not guarantee that it runs before the `setTimeout(0)` used here.
 export const waitForAsyncUpdates = async () => {
-  // Wait for React to flush all pending updates
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  // Wait for microtasks
-  await new Promise<void>((resolve) => queueMicrotask(resolve));
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise<void>((resolve) => queueMicrotask(resolve));
+  });
 };
 
 function createProviderWrapper(options?: ProviderWrapperOptions) {
