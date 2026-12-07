@@ -95,8 +95,9 @@ export interface DiscoveredSurface {
  * {@link Session.a2uiMessages}.
  *
  * @remarks
- * A renderer built on `@a2ui/web_core`'s v1.0 message processor, such as `@a2ui/react`, consumes
- * it as is. The message is typed no further than its envelope `version`.
+ * Any A2-UI 1.0 renderer consumes it as is, whether a published library, such as `@a2ui/react` on
+ * `@a2ui/web_core`'s v1.0 message processor, or one the consumer builds. The message is typed no
+ * further than its envelope `version`.
  *
  * @group Surfaces
  */

@@ -97,10 +97,13 @@ import type {
  * A user action as an A2-UI v1.0 renderer reports it.
  *
  * @remarks
- * This is the `ActionPayload` that `@a2ui/web_core`'s `MessageProcessor` passes to the action
- * handler given to its constructor, which is how `@a2ui/react` surfaces deliver their actions.
- * {@link Session.dispatchAction} accepts this shape, so it can be that handler as is, with no
- * adapter. It is declared structurally, so `@coveo/thermidor` depends on no renderer package.
+ * This is the `action` object of the A2-UI 1.0 renderer-to-agent message
+ * (`renderer_to_agent.json`), so any A2-UI 1.0 renderer can pass what it reports to
+ * {@link Session.dispatchAction}: the object as is, or the message's `action` if the renderer
+ * reports the whole message. `@a2ui/web_core`'s `MessageProcessor`, for example, passes this
+ * object to the action handler given to its constructor, so `dispatchAction` can be that handler
+ * with no adapter. It is declared structurally, so `@coveo/thermidor` depends on no renderer
+ * package.
  *
  * @group Actions
  */
@@ -481,8 +484,8 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * sent.
    *
    * @example
-   * Pass it as is as the action handler of `@a2ui/web_core`'s `MessageProcessor`, which
-   * `@a2ui/react` renders from:
+   * Any A2-UI 1.0 renderer's action handler can call it. With `@a2ui/web_core`'s
+   * `MessageProcessor`, for example, which `@a2ui/react` renders from, it is the handler as is:
    *
    * ```ts
    * const processor = new MessageProcessor(catalogs, session.dispatchAction, {version: '1.0'});
