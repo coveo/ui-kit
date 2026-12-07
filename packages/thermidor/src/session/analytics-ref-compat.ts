@@ -18,6 +18,8 @@ import type {ParsableSchema, ParseIssue} from './contracts.js';
 
 const ANALYTICS_REF = 'analyticsRef';
 
+type IssuePath = ParseIssue['path'];
+
 /**
  * Validates `value` again without its undeclared `analyticsRef` fields, when
  * those are the only `issues`. Returns the parsed data, or `undefined` when any
@@ -29,13 +31,14 @@ export function parseWithoutUndeclaredAnalyticsRefs(
   value: unknown,
   issues: readonly ParseIssue[]
 ): {readonly data: unknown} | undefined {
-  if (issues.length === 0 || !issues.every(isUndeclaredAnalyticsRefIssue)) {
+  const owners = undeclaredAnalyticsRefOwners(issues, []);
+  if (!owners) {
     return undefined;
   }
 
   const stripped: unknown = structuredClone(value);
-  for (const issue of issues) {
-    const owner = valueAt(stripped, issue.path);
+  for (const path of owners) {
+    const owner = valueAt(stripped, path);
     if (!isRecord(owner)) {
       return undefined;
     }
@@ -47,21 +50,57 @@ export function parseWithoutUndeclaredAnalyticsRefs(
 }
 
 /**
- * Whether `issue` reports `analyticsRef`, and only it, as a key its schema does
- * not declare. `code` and `keys` are public on Zod 3 and Zod 4 issues but not
- * part of {@link ParseIssue}, so they are checked at runtime.
+ * The paths, from the validated value, of the objects whose undeclared
+ * `analyticsRef` makes up every one of `issues`, or `undefined` when any issue
+ * is about something else. An `invalid_union` qualifies when one of its options
+ * failed only on such fields: before 4.5, Zod 4 reports an option that fails on
+ * an undeclared key this way, with paths relative to the union. `code`, `keys`
+ * and `errors` are public on Zod issues but not part of {@link ParseIssue}, so
+ * they are checked at runtime.
  */
-function isUndeclaredAnalyticsRefIssue(issue: ParseIssue): boolean {
-  const {code, keys} = issue as {readonly code?: unknown; readonly keys?: unknown};
-  return (
-    code === 'unrecognized_keys' &&
-    Array.isArray(keys) &&
-    keys.length === 1 &&
-    keys[0] === ANALYTICS_REF
-  );
+function undeclaredAnalyticsRefOwners(
+  issues: readonly ParseIssue[],
+  base: IssuePath
+): IssuePath[] | undefined {
+  if (issues.length === 0) {
+    return undefined;
+  }
+  const owners: IssuePath[] = [];
+  for (const issue of issues) {
+    const {code, keys, errors} = issue as {
+      readonly code?: unknown;
+      readonly keys?: unknown;
+      readonly errors?: unknown;
+    };
+    const path = [...base, ...issue.path];
+    if (
+      code === 'unrecognized_keys' &&
+      Array.isArray(keys) &&
+      keys.length === 1 &&
+      keys[0] === ANALYTICS_REF
+    ) {
+      owners.push(path);
+      continue;
+    }
+    const option =
+      code === 'invalid_union' && Array.isArray(errors)
+        ? errors
+            .map((optionIssues: unknown) =>
+              Array.isArray(optionIssues)
+                ? undeclaredAnalyticsRefOwners(optionIssues as ParseIssue[], path)
+                : undefined
+            )
+            .find((optionOwners) => optionOwners !== undefined)
+        : undefined;
+    if (!option) {
+      return undefined;
+    }
+    owners.push(...option);
+  }
+  return owners;
 }
 
-function valueAt(value: unknown, path: ParseIssue['path']): unknown {
+function valueAt(value: unknown, path: IssuePath): unknown {
   let current = value;
   for (const segment of path) {
     if (typeof segment === 'symbol' || current === null || typeof current !== 'object') {

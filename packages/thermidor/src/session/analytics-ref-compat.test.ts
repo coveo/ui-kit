@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {z as z3} from 'zod/v3';
 import {z as z4} from 'zod/v4';
 import type {ContractsSchema} from './contracts.js';
+import {parseWithoutUndeclaredAnalyticsRefs} from './analytics-ref-compat.js';
 import {validateInboundOp} from './in-transit-validation.js';
 import type {NodeIdentityRegistry} from './in-transit-validation.js';
 import {statePath} from './state-path.js';
@@ -99,8 +100,8 @@ describe.each([
     });
   });
 
-  // `ProductSummaryState.product` has this shape. Each Zod major reports the product's own issues
-  // rather than an `invalid_union`, and the tolerance relies on it.
+  // `ProductSummaryState.product` has this shape. Zod 3 and Zod 4.5 or later report the product's
+  // own issues; an earlier Zod 4 reports an `invalid_union`, covered below.
   it('on a product inside a nullable union is left out, and the state is updated', () => {
     expect(validate(WHOLE, {products: [], featured: {name: 'a', analyticsRef: 'r'}})).toEqual({
       kind: 'forward',
@@ -140,5 +141,58 @@ describe.each([
 
   it('does not keep an op that also misses a required field', () => {
     expect(validate(WHOLE, {products: [{analyticsRef: 'r'}]})).toEqual(DROPPED);
+  });
+});
+
+/**
+ * Before 4.5, Zod 4 reports an option that fails on an undeclared key as one
+ * `invalid_union`, with each option's issues relative to the union, as the
+ * `zod/v4` of zod 3.25.76 still does. The installed Zod no longer reports it, so
+ * these issues are built by hand.
+ */
+describe('an undeclared analyticsRef inside an invalid_union', () => {
+  const product = z4.strictObject({
+    name: z4.string(),
+    children: z4.array(z4.strictObject({name: z4.string()})).optional(),
+  });
+  const schema = z4.strictObject({featured: z4.union([product, z4.null()])});
+  const unionOf = (productIssues: unknown[]) => ({
+    code: 'invalid_union',
+    path: ['featured'],
+    message: 'Invalid input',
+    errors: [
+      productIssues,
+      [{code: 'invalid_type', expected: 'null', path: [], message: 'Invalid input'}],
+    ],
+  });
+  const undeclared = (path: (string | number)[]) => ({
+    code: 'unrecognized_keys',
+    keys: ['analyticsRef'],
+    path,
+    message: 'Unrecognized key',
+  });
+
+  it('is left out of the option it was reported on, and of its children', () => {
+    const value = {
+      featured: {name: 'a', analyticsRef: 'r', children: [{name: 'c', analyticsRef: 's'}]},
+    };
+    const issues = [unionOf([undeclared(['children', 0]), undeclared([])])];
+
+    expect(parseWithoutUndeclaredAnalyticsRefs(schema, value, issues)).toEqual({
+      data: {featured: {name: 'a', children: [{name: 'c'}]}},
+    });
+    expect(value.featured.analyticsRef).toBe('r');
+  });
+
+  it('is not left out when no option failed only on analyticsRef', () => {
+    const value = {featured: {name: 1, analyticsRef: 'r'}};
+    const issues = [
+      unionOf([
+        undeclared([]),
+        {code: 'invalid_type', expected: 'string', path: ['name'], message: 'Invalid input'},
+      ]),
+    ];
+
+    expect(parseWithoutUndeclaredAnalyticsRefs(schema, value, issues)).toBeUndefined();
   });
 });
