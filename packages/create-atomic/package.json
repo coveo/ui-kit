@@ -16,7 +16,7 @@
     "url": "git+https://github.com/coveo/ui-kit.git",
     "directory": "packages/create-atomic"
   },
-  "bin": "./index.mjs",
+  "bin": "./index.js",
   "files": [
     "/dist",
     "template/.env.example",
@@ -38,13 +38,13 @@
     "template/tsconfig.json"
   ],
   "type": "module",
-  "main": "index.mjs",
+  "main": "index.js",
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
     "publint": "publint",
-    "start": "node ./index.mjs",
+    "start": "node ./index.js",
     "build": "node ../../utils/ci/rm-rf.mjs template && pnpm run build:ts && node ./scripts/preparePackageJsonTemplate.mjs",
     "build:ts": "tsc -p tsconfig.json",
     "lint": "prettier --check . && eslint ."
