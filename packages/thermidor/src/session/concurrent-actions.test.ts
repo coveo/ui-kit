@@ -646,7 +646,7 @@ describe('concurrent and cached actions (ADR-020)', () => {
     expect(warned('known nodes')).toBe(false);
   });
 
-  it('deletes the key of a write without a value, in the state and the renderer stream', async () => {
+  it('deletes the key of a write with a null value, in the state and the renderer stream', async () => {
     const session = shellSession();
     const boots = dispatch(session, 'boots');
     answer(calls[0], 'boots');

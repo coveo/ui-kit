@@ -97,14 +97,32 @@ function rendererRejection(message: unknown): string | undefined {
 }
 
 /**
- * The messages that may enter the session (see {@link rendererRejection}), in order; the same
- * array when every message may. The session applies it to a surface snapshot before folding it,
- * so its activities, surfaces, state and renderer stream all see the same messages, and a message
- * a renderer would reject reaches none of them.
+ * Why the session does not accept a message, or `undefined` when it does: a message a renderer
+ * would reject ({@link rendererRejection}), or an `updateDataModel` without a `value`. A2-UI 1.0
+ * requires `value`, and defines a null one as deleting the key, so such a message is invalid
+ * rather than a deletion.
+ */
+function sessionRejection(message: unknown): string | undefined {
+  const rejection = rendererRejection(message);
+  if (rejection !== undefined || !isRecord(message)) {
+    return rejection;
+  }
+  const body = message['updateDataModel'];
+  if (isRecord(body) && body['value'] === undefined) {
+    return 'its updateDataModel has no value, which A2-UI 1.0 requires (null deletes the key)';
+  }
+  return undefined;
+}
+
+/**
+ * The messages the session accepts (see {@link sessionRejection}), in order; the same array when
+ * it accepts every message. The session applies it to a surface snapshot before folding it, so
+ * its activities, surfaces, state and renderer stream all see the same messages, and a message it
+ * does not accept reaches none of them.
  */
 export function inRendererProtocol(messages: readonly unknown[]): readonly unknown[] {
   const kept = messages.filter((message) => {
-    const rejection = rendererRejection(message);
+    const rejection = sessionRejection(message);
     if (rejection !== undefined) {
       devWarn(`A2-UI message dropped: ${rejection}.`);
     }
