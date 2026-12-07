@@ -140,7 +140,7 @@ export function mountSurface(config: MountSurfaceConfig): MountSurfaceResult {
       act(() => {
         pushRef.current?.([
           {version: '1.0', updateComponents: {surfaceId: SURFACE_ID, components}},
-        ] as unknown as A2uiMessage[]);
+        ]);
       });
     },
   };
