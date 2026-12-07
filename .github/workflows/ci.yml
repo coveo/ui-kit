@@ -415,8 +415,9 @@ jobs:
   es-check:
     name: 'Check output syntax'
     needs: [affected, build, build-cdn]
-    # build-cdn only warms the Turbo cache for the CDN step, which builds what it misses.
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    # Runs even when build is skipped: packages without a build script still have es-check tasks, and the
+    # guard must see new packages. build-cdn only warms the Turbo cache for the CDN step.
+    if: ${{ !cancelled() && needs.affected.result == 'success' && needs.build.result != 'failure' }}
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
