@@ -50,41 +50,21 @@ another published library, or one they build. So what follows rests on the A2-UI
 - **No adapter in the consumer.** The renderer's action callback is `session.dispatchAction`.
 - **0.x.** A breaking change to `@coveo/thermidor` is acceptable.
 
-## Considered Options
-
-### Option A: Drop the renderer stream; consumers read `activities`
-
-- **Summary:** the ADR-015 addendum's stated end state: delete the projection and
-  `session.a2uiMessages`, and let consumers feed the activities' messages to the renderer.
-- **Pros:** the least code in Thermidor.
-- **Cons:** the stream is the concatenation of independent runs, which is not a valid A2-UI 1.0
-  stream as is. The [specification](https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/docs/a2ui_protocol.md) makes it an integrity error to create a surface whose id
-  already exists without first deleting it, while ADR-018 makes re-creation a replacement for the
-  session. It also requires a surface to be created before any `updateComponents` or
-  `updateDataModel` is sent to it, while a run can write to a surface another run deleted. A
-  conforming renderer rejects both; `@a2ui/web_core`'s processor, for example, throws and abandons
-  the rest of the batch. Every consumer would re-implement the lifecycle tracking, and the
-  concurrent answers of ADR-020 are in no activity at all.
-
-### Option B (selected): Keep a session-wide stream of unchanged v1.0 messages
-
-- **Summary:** `session.a2uiMessages` keeps its name and append-only semantics, but carries the
-  gateway's v1.0 messages unchanged, applying only the lifecycle rules that make it a valid A2-UI 1.0
-  stream.
-- **Pros:** meets every driver. The renderer sees the server's messages byte for byte, and the
-  consumer's integration stays one line per side.
-- **Cons:** Thermidor still adds a `deleteSurface` and leaves out some updates, so the stream is not
-  the plain concatenation of the activities.
-
-### Option C: Keep the projection to a v1.0 renderer shape
-
-- **Summary:** keep a module that rewrites messages, in case a renderer needs a variant.
-- **Cons:** a conforming renderer needs none, and a variant for one library would favour it over
-  the others; it keeps the charter exception for nothing.
-
 ## Decision Outcome
 
-Option B.
+`session.a2uiMessages` stays one session-wide, append-only stream, now of Agent Gateway's A2-UI 1.0
+messages unchanged, keeping only the lifecycle rules that make the concatenation of the session's
+runs a valid A2-UI 1.0 stream. `session.dispatchAction` takes the specification's renderer-to-agent
+`action`. Any A2-UI 1.0 renderer consumes the one and calls the other. Option B below.
+
+The lifecycle rules are the cost of feeding one renderer from many runs, which the protocol does not
+define, so they belong in the session rather than in every consumer; because they follow the
+specification, any conforming renderer accepts the stream. Option A, dropping the stream, is the end
+state the ADR-015 addendum foresaw, but it was written per turn, before ADR-018 made the stream
+session-wide and ADR-020 added answers that no activity records. Option C, keeping a rewrite, has no
+user.
+
+### What changes
 
 - `src/session/a2ui-v09-projection.ts` is deleted. `src/session/renderer-stream.ts` holds the stream
   (`RendererStream`, `appendToRendererStream`), fed from the fold, the concurrent lane and restore.
@@ -118,14 +98,6 @@ Option B.
   the stream: v1.0 makes the default catalog optional. It used to be ignored, as the projection
   dropped it.
 
-### Rationale
-
-Option A is the end state the addendum foresaw, but it was written per turn, before ADR-018 made the
-stream session-wide and ADR-020 added answers that no activity records. The lifecycle rules are the
-cost of feeding one renderer from many runs, which the protocol does not define, so they belong in
-the session rather than in every consumer. Because they follow the specification, any conforming
-renderer accepts the stream. Option C has no user.
-
 ## Consequences
 
 - **Positive:** the charter exception of the ADR-015 addendum ends: the renderer receives the
@@ -145,3 +117,35 @@ renderer accepts the stream. Option C has no user.
   bindings. All of them, the samples (on `@a2ui/react` 0.16.1), and this change ship together.
 - Revisit the lifecycle rules if the specification comes to treat re-creation as replacement, or
   operations on unknown surfaces as no error.
+
+## Considered Options
+
+### Option A: Drop the renderer stream; consumers read `activities`
+
+- **Summary:** the ADR-015 addendum's stated end state: delete the projection and
+  `session.a2uiMessages`, and let consumers feed the activities' messages to the renderer.
+- **Pros:** the least code in Thermidor.
+- **Cons:** the stream is the concatenation of independent runs, which is not a valid A2-UI 1.0
+  stream as is. The [specification](https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/docs/a2ui_protocol.md) makes it an integrity error to create a surface whose id
+  already exists without first deleting it, while ADR-018 makes re-creation a replacement for the
+  session. It also requires a surface to be created before any `updateComponents` or
+  `updateDataModel` is sent to it, while a run can write to a surface another run deleted. A
+  conforming renderer rejects both; `@a2ui/web_core`'s processor, for example, throws and abandons
+  the rest of the batch. Every consumer would re-implement the lifecycle tracking, and the
+  concurrent answers of ADR-020 are in no activity at all.
+
+### Option B (selected): Keep a session-wide stream of unchanged v1.0 messages
+
+- **Summary:** `session.a2uiMessages` keeps its name and append-only semantics, but carries the
+  gateway's v1.0 messages unchanged, applying only the lifecycle rules that make it a valid A2-UI 1.0
+  stream.
+- **Pros:** meets every driver. The renderer sees the server's messages byte for byte, and the
+  consumer's integration stays one line per side.
+- **Cons:** Thermidor still adds a `deleteSurface` and leaves out some updates, so the stream is not
+  the plain concatenation of the activities.
+
+### Option C: Keep the projection to a v1.0 renderer shape
+
+- **Summary:** keep a module that rewrites messages, in case a renderer needs a variant.
+- **Cons:** a conforming renderer needs none, and a variant for one library would favour it over
+  the others; it keeps the charter exception for nothing.
