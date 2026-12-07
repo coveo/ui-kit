@@ -170,7 +170,7 @@ export const testInsight =
       if (withFacets) {
         await generatedAnswerObject.clickAddFacetsButton();
       }
-      configuration.configure({...options, useCase: useCaseEnum.insight});
+      await configuration.configure({...options, useCase: useCaseEnum.insight});
       await insightSetup.waitForInsightInterfaceInitialization();
 
       generatedAnswerObject.streamEndAnalyticRequestPromise =

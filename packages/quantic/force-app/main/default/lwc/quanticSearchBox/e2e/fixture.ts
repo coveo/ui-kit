@@ -77,7 +77,7 @@ export const testInsight =
       await search.mockSearchWithBaseResponse();
       await page.goto(pageUrl);
 
-      configuration.configure({...options, useCase: useCaseEnum.insight});
+      await configuration.configure({...options, useCase: useCaseEnum.insight});
       await insightSetup.waitForInsightInterfaceInitialization();
       await use(new SearchBoxObject(page, analytics));
     },

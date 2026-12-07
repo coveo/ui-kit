@@ -47,7 +47,7 @@ export const testInsight = quanticBase.extend<QuanticTabE2EFixtures>({
   tab: async ({page, options, search, configuration, insightSetup}, use) => {
     await search.mockSearchWithBaseResponse();
     await page.goto(pageUrl);
-    configuration.configure({...options, useCase: useCaseEnum.insight});
+    await configuration.configure({...options, useCase: useCaseEnum.insight});
     await insightSetup!.waitForInsightInterfaceInitialization();
     await Promise.all([
       search.waitForSearchResponse(),
