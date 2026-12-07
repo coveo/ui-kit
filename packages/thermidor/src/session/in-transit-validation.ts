@@ -350,7 +350,7 @@ function validateRootOp(
     if (!result.valid) {
       return {kind: 'drop', reason: result.reason};
     }
-    validated[nodeId] = result.data;
+    setOwn(validated, nodeId, result.data);
   }
   return {kind: 'forward', path: ROOT_POINTER, value: {[STATE_KEY]: validated}};
 }
@@ -378,10 +378,18 @@ export function validateInlineDataModel(
   for (const [nodeId, nodeState] of Object.entries(nodeStates)) {
     const result = validateNodeState(nodes, nodeId, nodeState, contracts);
     if (result.valid) {
-      validated[nodeId] = result.data;
+      setOwn(validated, nodeId, result.data);
     }
   }
   return {[STATE_KEY]: validated};
+}
+
+/**
+ * Sets `key` as an own property of `target`, even when it is `__proto__`, which plain assignment
+ * would pass to the prototype setter instead.
+ */
+function setOwn(target: Record<string, unknown>, key: string, value: unknown): void {
+  Object.defineProperty(target, key, {value, enumerable: true, writable: true, configurable: true});
 }
 
 /** Validates the whole state of one node of a surface against its component's contract. */

@@ -256,6 +256,18 @@ describe('validateInlineDataModel', () => {
     });
   });
 
+  it('keeps a node named __proto__ as an own key', () => {
+    const protoRegistry = deriveNodeIdentityRegistry([
+      surfaceActivity([{id: '__proto__', component: 'CommerceSearch'}]),
+    ]);
+    const dataModel = JSON.parse('{"state": {"__proto__": {}}}');
+
+    const kept = validateInlineDataModel(SURFACE_ID, dataModel, protoRegistry, contracts);
+
+    expect(Object.keys(kept?.state ?? {})).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(kept?.state)).toBe(Object.prototype);
+  });
+
   it('keeps nothing of a data model without a state object, or on an unknown surface', () => {
     for (const dataModel of [{}, {state: 1}, [], 'model', null]) {
       expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toBeUndefined();
@@ -306,6 +318,24 @@ describe('validateInboundOp on the whole data model', () => {
       kind: 'drop',
       reason: 'invalid-value',
     });
+  });
+
+  it('keeps a node named __proto__ as an own key', () => {
+    const protoRegistry = deriveNodeIdentityRegistry([
+      surfaceActivity([{id: '__proto__', component: 'CommerceSearch'}]),
+    ]);
+    const value = JSON.parse('{"state": {"__proto__": {}}}');
+
+    const decision = validateInboundOp(
+      {surfaceId: SURFACE_ID, path: '', value},
+      protoRegistry,
+      contracts
+    );
+
+    expect(decision.kind).toBe('forward');
+    const state = (decision as {value: {state: object}}).value.state;
+    expect(Object.keys(state)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(state)).toBe(Object.prototype);
   });
 
   it('drops a model that is not {state: {...}}', () => {
