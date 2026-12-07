@@ -35,10 +35,7 @@ const awaitingA2ui10Sample = [
   'src/a2ui/surfaces.test.tsx',
   'src/cart/AddToCartControl/product-card-cart-actions.test.tsx',
   'src/components/AppShell.session.test.tsx',
-  'src/components/ConversationDrawer/ConversationDrawer.test.tsx',
   'src/components/ConversationPage/ConversationPage.test.tsx',
-  'src/components/LandingPage/LandingPage.test.tsx',
-  'src/components/views.test.tsx',
   'src/context/session.test.tsx',
 ];
 
