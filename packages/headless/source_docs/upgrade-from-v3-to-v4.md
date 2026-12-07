@@ -108,6 +108,20 @@ const urlManager = productListingController.urlManager({
 
 Remove `excludeDefaultParameters`, and read the effective sort and page size from the `sort` and `pagination` sub-controllers rather than from the URL. Links that carry `perPage` or `sortCriteria` still restore them, and an explicit pick of the relevance sort now appears as `sortCriteria=relevance`. A URL that leaves them out, such as the one that Back returns to, restores the page size and sort that were in effect when the manager was built.
 
+The `urlManager` also notifies its subscribers when a response arrives and the fragment changed, for example when the response returns a different page than the one requested. Use `history.replaceState` for a notification that arrives while no request is loading, so that this correction doesn't add a history entry:
+
+```ts
+urlManager.subscribe(() => {
+  const hash = `#${urlManager.state.fragment}`;
+  const {responseId, isLoading} = productListingController.state;
+  if (!responseId || !isLoading) {
+    history.replaceState(null, document.title, hash);
+    return;
+  }
+  history.pushState(null, document.title, hash);
+});
+```
+
 ### Server-side rendering
 
 Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.
