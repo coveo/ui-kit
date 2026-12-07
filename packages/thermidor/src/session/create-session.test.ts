@@ -4109,6 +4109,29 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     }
   );
 
+  it("starts the state from a createSurface's inline dataModel, leaving out what fails", async () => {
+    const stream = queueStream();
+    const session = createSession(config);
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'water sports'}});
+    await stream.opened;
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+        dataModel: {state: {breadbox_2: {facets}, pagination_2: {page: -1}}},
+      },
+    };
+    stream.emit(snapshot('search', [createSurface]));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.state).toEqual({[SURFACE_ID]: {state: {breadbox_2: {facets}}}});
+    expect(session.a2uiMessages).toEqual([createSurface]);
+  });
+
   it('replaces the whole data model of an updateDataModel without a path or at "/"', async () => {
     const model = {state: {pagination_2: {...pagination, page: 1}}};
     for (const path of [undefined, '/']) {

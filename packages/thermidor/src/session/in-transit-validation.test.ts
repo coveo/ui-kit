@@ -10,6 +10,7 @@ import {
   findComponentContract,
   readUpdateDataModelOps,
   validateInboundOp,
+  validateInlineDataModel,
 } from './in-transit-validation.js';
 import {statePath} from './state-path.js';
 import type {A2uiState, Activity} from './types.js';
@@ -230,6 +231,36 @@ describe('readUpdateDataModelOps', () => {
       {surfaceId: SURFACE_ID, path: '', value},
       {surfaceId: SURFACE_ID, path: '', value},
     ]);
+  });
+});
+
+describe('validateInlineDataModel', () => {
+  const registry = deriveNodeIdentityRegistry([
+    surfaceActivity([{id: 'root', component: 'CommerceSearch'}, paginationNode]),
+  ]);
+
+  it('keeps the state of each node its contract accepts', () => {
+    const dataModel = {state: {root: {}, pagination_2: validWholePagination}};
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual(dataModel);
+  });
+
+  it('leaves out, on its own, a node state that fails, an unknown node and anything beside state', () => {
+    const dataModel = {
+      state: {root: {}, pagination_2: {page: -1}, ghost: {}},
+      extra: 1,
+    };
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual({
+      state: {root: {}},
+    });
+  });
+
+  it('keeps nothing of a data model without a state object, or on an unknown surface', () => {
+    for (const dataModel of [{}, {state: 1}, [], 'model', null]) {
+      expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toBeUndefined();
+    }
+    expect(validateInlineDataModel('other', {state: {}}, registry, contracts)).toBeUndefined();
   });
 });
 

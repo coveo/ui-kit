@@ -142,6 +142,78 @@ describe('deleting what is not there', () => {
   });
 });
 
+describe('applyInboundOps on a createSurface with an inline data model', () => {
+  function createShell(dataModel: unknown) {
+    return {
+      version: '1.0',
+      createSurface: {
+        surfaceId: 'shell',
+        catalogId: 'commerce',
+        components: [
+          {id: 'root', component: 'CommerceSearch'},
+          {id: 'products', component: 'InstantProducts'},
+        ],
+        dataModel,
+      },
+    };
+  }
+
+  it('starts the state from the node states its contracts accept', () => {
+    expect(
+      applyInboundOps(
+        {},
+        activities,
+        {messages: [createShell({state: {root: {}, products: boots}})]},
+        contracts
+      )
+    ).toEqual({shell: {state: {root: {}, products: boots}}});
+  });
+
+  it('leaves out a node state that fails, an unknown node and anything beside state', () => {
+    expect(
+      applyInboundOps(
+        {},
+        activities,
+        {
+          messages: [
+            createShell({state: {root: {}, products: 'not products', ghost: {}}, extra: 1}),
+          ],
+        },
+        contracts
+      )
+    ).toEqual({shell: {state: {root: {}}}});
+  });
+
+  it('starts a re-created surface afresh from its new data model', () => {
+    const state = {shell: {state: {root: {}, products: boots}}};
+
+    expect(
+      applyInboundOps(
+        state,
+        activities,
+        {messages: [createShell({state: {products: {query: 'poles', products: []}}})]},
+        contracts
+      )
+    ).toEqual({shell: {state: {products: {query: 'poles', products: []}}}});
+  });
+
+  it('applies later writes on top of the inline data model', () => {
+    expect(
+      applyInboundOps(
+        {},
+        activities,
+        {
+          messages: [
+            createShell({state: {root: {}, products: boots}}),
+            update('/state/products/query', 'poles'),
+          ],
+        },
+        contracts
+      )
+    ).toEqual({shell: {state: {root: {}, products: {...boots, query: 'poles'}}}});
+  });
+});
+
 describe('acceptUnrecordedWrites', () => {
   it('keeps the data model updates of known nodes that their contract accepts', () => {
     const accepted = update('/state/products', boots);

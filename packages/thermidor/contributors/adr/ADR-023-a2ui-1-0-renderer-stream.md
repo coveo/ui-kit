@@ -108,6 +108,12 @@ user.
   be the whole state its contract accepts, for a node the surface holds; any failure drops the
   whole op, so the state is never partly replaced. No backend sends one today: Agent Gateway and
   AgentSmith write at `/state/<node>`.
+- A `createSurface`'s inline `dataModel`, the surface's initial data model, now starts the
+  surface's `session.state`, as it starts the renderer's: the state used to ignore it, though Agent
+  Gateway sends the initial component state there. It reads as a whole-model write right after the
+  `createSurface`, except that each node's state under `state` is validated on its own and left out
+  alone when it fails, as a separate `updateDataModel` for that node would be; anything beside
+  `state` is left out. A re-created surface starts afresh from its new `dataModel`, or empty.
 - `session.dispatchAction` takes `A2uiRendererAction` (`name`, `surfaceId`, `sourceComponentId`,
   `context?`, `timestamp?`): the `action` object of the specification's renderer-to-agent message
   (`renderer_to_agent.json`), declared structurally. A renderer that reports that object passes it

@@ -346,21 +346,65 @@ function validateRootOp(
 
   const validated: Record<string, unknown> = {};
   for (const [nodeId, nodeState] of Object.entries(nodeStates)) {
-    const discriminant = nodes.get(nodeId);
-    if (discriminant === undefined) {
-      return {kind: 'drop', reason: 'unknown-node-identity'};
-    }
-    const stateSchema = findComponentContract(discriminant, contracts);
-    if (!stateSchema) {
-      return {kind: 'drop', reason: 'no-state-schema'};
-    }
-    const result = stateSchema.safeParse(nodeState);
-    if (!result.success) {
-      return {kind: 'drop', reason: 'invalid-value'};
+    const result = validateNodeState(nodes, nodeId, nodeState, contracts);
+    if (!result.valid) {
+      return {kind: 'drop', reason: result.reason};
     }
     validated[nodeId] = result.data;
   }
   return {kind: 'forward', path: ROOT_POINTER, value: {[STATE_KEY]: validated}};
+}
+
+/**
+ * Validates the inline `dataModel` of a `createSurface`, the surface's initial data model, and
+ * returns what of it the session keeps: `{state: {...}}` with the state of each node that its
+ * contract accepts as a whole, for a node the surface holds. Unlike a later replacement, a node
+ * state that fails is left out on its own, as a separate `updateDataModel` for that node would be,
+ * and so is anything beside `state`. Returns `undefined` when the surface is unknown or the
+ * `dataModel` holds no `state` object.
+ */
+export function validateInlineDataModel(
+  surfaceId: string,
+  dataModel: unknown,
+  registry: NodeIdentityRegistry,
+  contracts: ContractsSchema
+): {readonly state: Record<string, unknown>} | undefined {
+  const nodes = registry.get(surfaceId);
+  const nodeStates = isRecord(dataModel) ? dataModel[STATE_KEY] : undefined;
+  if (!nodes || !isRecord(nodeStates)) {
+    return undefined;
+  }
+  const validated: Record<string, unknown> = {};
+  for (const [nodeId, nodeState] of Object.entries(nodeStates)) {
+    const result = validateNodeState(nodes, nodeId, nodeState, contracts);
+    if (result.valid) {
+      validated[nodeId] = result.data;
+    }
+  }
+  return {[STATE_KEY]: validated};
+}
+
+/** Validates the whole state of one node of a surface against its component's contract. */
+function validateNodeState(
+  nodes: ReadonlyMap<string, string>,
+  nodeId: string,
+  nodeState: unknown,
+  contracts: ContractsSchema
+):
+  | {readonly valid: true; readonly data: unknown}
+  | {readonly valid: false; readonly reason: InTransitDropReason} {
+  const discriminant = nodes.get(nodeId);
+  if (discriminant === undefined) {
+    return {valid: false, reason: 'unknown-node-identity'};
+  }
+  const stateSchema = findComponentContract(discriminant, contracts);
+  if (!stateSchema) {
+    return {valid: false, reason: 'no-state-schema'};
+  }
+  const result = stateSchema.safeParse(nodeState);
+  return result.success
+    ? {valid: true, data: result.data}
+    : {valid: false, reason: 'invalid-value'};
 }
 
 /**
