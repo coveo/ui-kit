@@ -218,7 +218,7 @@ A `createSurface` without a `catalogId` is a surface like any other: from A2-UI 
 Agent Gateway emits A2-UI v1.0, and the renderer consumes it as is, whichever A2-UI 1.0 renderer the consumer uses. `src/session/renderer-stream.ts` (`appendToRendererStream`) appends each surface snapshot's messages, unchanged, to the session's renderer stream ([ADR-023](./adr/ADR-023-a2ui-1-0-renderer-stream.md)):
 
 - a `createSurface` keeps its inline `components` and `dataModel`, and an `updateDataModel` with `value: null` keeps it, since the specification defines it as deleting that key;
-- only messages whose envelope `version` is `"1.0"` enter the stream;
+- only messages whose envelope `version` is `"1.0"` enter the stream, and an `updateDataModel` without the `value` the specification requires does not;
 - the stream follows the surface lifecycle across every run of the session, because one long-lived renderer reads it and the specification makes two cases errors: a `deleteSurface` is inserted before a `createSurface` that re-creates a live surface, and an `updateComponents` or `updateDataModel` for a surface that is not live is dropped. A `deleteSurface` for a surface that is not live is forwarded, since the specification makes it no error.
 
 ## Recorded interim debt and out-of-scope items

@@ -95,16 +95,17 @@ Option B.
   requires, and what Agent Gateway sends. A message with another version, `"v1.0"`
   included, is dropped with a development-only warning before its surface snapshot is folded, on
   the recorded and the concurrent lanes alike, so the activities, `session.surfaces`, the node
-  registry, `session.state` and the stream all see the same messages.
+  registry, `session.state` and the stream all see the same messages. So is an `updateDataModel`
+  without a `value`: the specification requires `value`, a null one being the deletion, so such a
+  message is invalid rather than a deletion, and no renderer is handed it.
 - Two lifecycle rules stay, each because the specification makes the case an error: a
   `deleteSurface` is inserted before a `createSurface` that re-creates a live surface, and an
   `updateComponents` or `updateDataModel` for a surface that is not live is dropped.
 - Two rules go. A `deleteSurface` for a surface that is not live is forwarded: the specification
   makes it no error, and how to treat it is the renderer's call (`@a2ui/web_core` ignores it). An
   `updateDataModel` with `value: null` is forwarded, because the specification defines it as
-  deleting the key. `session.state` deletes it too: such an op, or one without a `value`, is a
-  deletion that skips value validation, on both lanes, as long as its path resolves to a known node
-  and a declared field.
+  deleting the key. `session.state` deletes it too: such an op is a deletion that skips value
+  validation, on both lanes, as long as its path resolves to a known node and a declared field.
 - `session.dispatchAction` takes `A2uiRendererAction` (`name`, `surfaceId`, `sourceComponentId`,
   `context?`, `timestamp?`): the `action` object of the specification's renderer-to-agent message
   (`renderer_to_agent.json`), declared structurally. A renderer that reports that object passes it
