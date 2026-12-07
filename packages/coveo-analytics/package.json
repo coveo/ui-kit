@@ -26,10 +26,6 @@
       "types": "./dist/definitions/coveoua/library.d.ts",
       "default": "./dist/library.js"
     },
-    "./modules": {
-      "types": "./dist/definitions/coveoua/library.d.ts",
-      "default": "./dist/library.js"
-    },
     "./react-native": {
       "types": "./dist/definitions/react-native/index.d.ts",
       "default": "./dist/react-native.js"
