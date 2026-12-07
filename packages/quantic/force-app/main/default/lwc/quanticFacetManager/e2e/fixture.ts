@@ -63,7 +63,7 @@ export const testInsight =
         facetResponses?.responses
       );
       await page.goto(pageUrl);
-      configuration.configure({...options, useCase: useCaseEnum.insight});
+      await configuration.configure({...options, useCase: useCaseEnum.insight});
       await insightSetup.waitForInsightInterfaceInitialization();
       const searchResponsePromise = baseFacet.waitForSearchResponse();
       await baseFacet.performSearch();

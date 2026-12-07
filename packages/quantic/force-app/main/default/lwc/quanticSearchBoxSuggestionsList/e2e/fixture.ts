@@ -104,7 +104,7 @@ export const testInsight =
       if (recentQueries.length > 0) {
         await querySuggest.setRecentQueries(recentQueries);
       }
-      configuration.configure({...options, useCase: useCaseEnum.insight});
+      await configuration.configure({...options, useCase: useCaseEnum.insight});
       await insightSetup.waitForInsightInterfaceInitialization();
       await use(new SearchBoxSuggestionsListObject(page, analytics));
     },

@@ -66,7 +66,7 @@ export const testInsight = facetBase.extend<QuanticFacetE2EFixtures>({
     await baseFacet.mockSearchWithFacetResponseSequence(
       facetResponses?.responses
     );
-    configuration.configure({...options, useCase: useCaseEnum.insight});
+    await configuration.configure({...options, useCase: useCaseEnum.insight});
     await insightSetup?.waitForInsightInterfaceInitialization();
     await Promise.all([
       baseFacet.waitForSearchResponse(),
