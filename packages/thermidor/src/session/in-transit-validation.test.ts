@@ -193,6 +193,22 @@ describe('deriveNodeIdentityRegistry', () => {
   });
 });
 
+describe('deriveNodeIdentityRegistry on a createSurface without components', () => {
+  it('ends the identities of the surface it re-creates', () => {
+    const registry = deriveNodeIdentityRegistry([
+      surfaceActivity([paginationNode]),
+      {
+        id: 'recreate',
+        kind: 'a2ui-surface',
+        replace: true,
+        payload: {messages: [{version: '1.0', createSurface: {surfaceId: SURFACE_ID}}]},
+      },
+    ]);
+
+    expect(registry.get(SURFACE_ID)).toEqual(new Map());
+  });
+});
+
 describe('findComponentContract', () => {
   it('resolves the whole *State schema by discriminant', () => {
     const schema = findComponentContract('Pagination', contracts);

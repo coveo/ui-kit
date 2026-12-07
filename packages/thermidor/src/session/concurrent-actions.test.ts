@@ -790,6 +790,36 @@ describe('concurrent and cached actions (ADR-020)', () => {
       expect(session.state[SHELL_ID]).toEqual({state: {root: {}}});
     });
 
+    it('is replaced by a model replacement that a later updateComponents of its snapshot re-types', async () => {
+      const session = await shownBoots();
+
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'jackets'}});
+      calls[1].emit({
+        type: 'ACTIVITY_SNAPSHOT',
+        messageId: 'model-update',
+        activityType: 'a2ui-surface',
+        content: {
+          messages: [
+            {version: '1.0', updateDataModel: {surfaceId: SHELL_ID, value: {state: {root: {}}}}},
+            // Re-types root as InstantProducts, whose contract rejects the replacement's `{}`.
+            {
+              version: '1.0',
+              updateComponents: {
+                surfaceId: SHELL_ID,
+                components: [{id: 'root', component: 'InstantProducts'}],
+              },
+            },
+          ],
+        },
+      });
+      calls[1].emit({type: 'RUN_FINISHED'});
+      calls[1].close();
+      await turn;
+
+      expect(shownQuery(session)).toBeUndefined();
+      expect(session.state[SHELL_ID]).toEqual({state: {root: {}}});
+    });
+
     it('is not serialized, and a restored session has none', async () => {
       const session = await shownBoots();
 

@@ -197,6 +197,17 @@ describe('applyInboundOps on a createSurface with an inline data model', () => {
     ).toEqual({shell: {state: {products: {query: 'poles', products: []}}}});
   });
 
+  it('keeps no inline node state for a surface re-created without components', () => {
+    const recreated = {
+      version: '1.0',
+      createSurface: {surfaceId: 'shell', dataModel: {state: {products: boots}}},
+    };
+
+    expect(applyInboundOps({}, [...activities], {messages: [recreated]}, contracts)).toEqual({
+      shell: {state: {}},
+    });
+  });
+
   it('applies later writes on top of the inline data model', () => {
     expect(
       applyInboundOps(

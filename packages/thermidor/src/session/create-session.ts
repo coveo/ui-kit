@@ -1079,11 +1079,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         Array.isArray(messages)
       ) {
         // The state validates each message against the components before it, as the renderer
-        // applies them, so it starts from the activities before this snapshot.
-        const activities = sessionActivities(next);
+        // applies them, so it starts from the activities before this snapshot. The unrecorded
+        // layer is released by the same writes, so it starts from the same activities.
+        const activities = sessionActivities(current);
         next.state = applyInboundOps(
           current.state ?? {},
-          sessionActivities(current),
+          activities,
           content as Record<string, unknown>,
           config.contracts
         );

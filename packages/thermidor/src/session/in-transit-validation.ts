@@ -140,7 +140,10 @@ function registerMessage(registry: NodeIdentityRegistry, message: unknown): void
     return;
   }
   const surfaceId = envelope['surfaceId'];
-  const components = envelope['components'];
+  // A2-UI 1.0 makes a `createSurface`'s `components` optional: without them the surface starts
+  // with none, so its earlier identities still end.
+  const components =
+    isRecord(createSurface) && envelope['components'] === undefined ? [] : envelope['components'];
   if (typeof surfaceId !== 'string' || surfaceId.length === 0 || !Array.isArray(components)) {
     return;
   }
