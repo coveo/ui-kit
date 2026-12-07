@@ -10,7 +10,7 @@ import {useSearchHistory} from './use-search-history.js';
  * A two-column grid whose named `sidebarChild` / `mainChild` slots are mounted via
  * `buildChild(...)` — addressed by name, not position. The schema marks both slots as component
  * ids, which is how `@a2ui/react` knows to build their child nodes. An absent slot renders an
- * empty cell. On the latest turn's surface, browser back and forward restore earlier searches.
+ * empty cell. Browser back and forward restore the searches the surface went through.
  */
 export const CommerceSearch = createComponentImplementation(
   {

@@ -7,7 +7,6 @@ import {
   useSurfaceActionInFlight,
 } from '../session-request.js';
 import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
-import {useCurrentConversationId} from '../../context/session.js';
 import {buildRestoreSnapshot} from './restore-snapshot.js';
 
 // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build the component
@@ -30,8 +29,6 @@ export interface SearchSurfaceContext {
 const HISTORY_KEY = 'thermidorSearch';
 
 interface SearchHistoryEntry {
-  /** The conversation that recorded the entry: the tab keeps one history for every conversation. */
-  conversationId?: string;
   surfaceId: string;
   snapshot: RestoreStatePayload;
 }
@@ -52,20 +49,20 @@ function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefi
 }
 
 /**
- * Keeps the browser history in step with the latest turn's commerce-search surface: each search
- * the surface settles on becomes a history entry, and going back or forward to any search entry
- * of the current conversation, one an earlier surface recorded included, restores that search on
- * this surface with `restoreState`. Agent Gateway answers only the latest search surface it
- * showed, so restoring on an earlier one would leave this one dead. Entries of another
- * conversation the tab showed are left alone. A surface of an earlier turn, or a `readOnly` one,
- * which the session refuses every action of, keeps no history.
+ * Keeps the browser history in step with a commerce-search surface: each search the surface
+ * settles on becomes a history entry, and going back or forward to one of its entries restores
+ * that search with `restoreState`. Back and forward only move through the searches of the latest
+ * turn's surface: an entry another surface recorded, an earlier search's or another
+ * conversation's, leaves the page as it is. A surface of an earlier turn keeps no history, since
+ * Agent Gateway answers only the latest search surface it showed and restoring an earlier one
+ * would leave the latest one failing every action. Nor does a `readOnly` surface, which the
+ * session refuses every action of.
  */
 export function useSearchHistory(context: SearchSurfaceContext): void {
   const restored = useContext(RestoredSurfacesContext);
   const earlier = useContext(EarlierTurnContext);
   // A context built from a bare data model has no surface, so it keeps no history.
   const surfaceId = restored || earlier ? '' : (context.dataContext.surface?.id ?? '');
-  const conversationId = useCurrentConversationId();
   const busy = useSessionBusy();
   // The surface may hold its state before it mounts, so its first render counts as a change.
   const [stateVersion, setStateVersion] = useState(1);
@@ -115,13 +112,13 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     if (answer === 'ignore') {
       return;
     }
-    const entry = {[HISTORY_KEY]: {conversationId, surfaceId, snapshot}};
+    const entry = {[HISTORY_KEY]: {surfaceId, snapshot}};
     if (answer === 'replace') {
       window.history.replaceState(entry, '');
     } else {
       window.history.pushState(entry, '');
     }
-  }, [busy, stateVersion, context, surfaceId, conversationId, pendingRestore]);
+  }, [busy, stateVersion, context, surfaceId, pendingRestore]);
 
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
@@ -129,13 +126,11 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
       if (actionInFlight) {
         restoreAnswer.current = 'ignore';
       }
-      setPendingRestore(
-        surfaceId && entry && entry.conversationId === conversationId ? entry.snapshot : undefined
-      );
+      setPendingRestore(entry?.surfaceId === surfaceId ? entry.snapshot : undefined);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [surfaceId, conversationId, actionInFlight]);
+  }, [surfaceId, actionInFlight]);
 
   useLatestWhenFree(pendingRestore, (snapshot) => {
     restoreAnswer.current = 'replace';
