@@ -694,7 +694,7 @@ describe('concurrent and cached actions (ADR-020)', () => {
 
     expect(shownQuery(session)).toBe('boots');
     expect(session.a2uiMessages).toHaveLength(messageCount);
-    expect(warned('its version is not "1.0"')).toBe(true);
+    expect(warned('its version is "v1.0", not "1.0"')).toBe(true);
   });
 
   describe('the unrecorded layer', () => {

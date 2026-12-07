@@ -4050,7 +4050,9 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
   it('deletes the key of an updateDataModel with a null value from the state', async () => {
     const session = createSession(config);
     await seed(session);
-    const {pagination_2: pagination} = (session.state[SURFACE_ID] as {state: Record<string, unknown>}).state;
+    const {pagination_2: pagination} = (
+      session.state[SURFACE_ID] as {state: Record<string, unknown>}
+    ).state;
 
     await answerWith(session, [
       {
@@ -4083,9 +4085,29 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
 
     expect(session.state).toEqual(state);
     expect(session.a2uiMessages).toHaveLength(messageCount);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('it has no value'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('has no value'));
     warn.mockRestore();
   });
+
+  it.each(['/state/pagination_2//page', '/state/pagination_2/'])(
+    'drops an updateDataModel whose path %s has an empty token',
+    async (path) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const session = createSession(config);
+      await seed(session);
+      const state = session.state;
+      const messageCount = session.a2uiMessages.length;
+
+      await answerWith(session, [
+        {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path, value: null}},
+      ]);
+
+      expect(session.state).toEqual(state);
+      expect(session.a2uiMessages).toHaveLength(messageCount);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('has an empty token'));
+      warn.mockRestore();
+    }
+  );
 
   it('leaves the state as is when a deletion names no stored key', async () => {
     const session = createSession(config);
@@ -4132,7 +4154,7 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     expect(session.state).toEqual(state);
     expect(session.a2uiMessages).toHaveLength(3);
     expect(JSON.stringify(session.turns.at(-1)?.response.activities)).not.toContain('v0.9');
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('its version is not "1.0"'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('not "1.0"'));
     warn.mockRestore();
   });
 });
