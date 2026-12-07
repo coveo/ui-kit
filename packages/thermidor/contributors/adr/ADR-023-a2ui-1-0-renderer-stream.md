@@ -93,9 +93,11 @@ user.
 - Two lifecycle rules stay, each because the specification makes the case an error: a
   `deleteSurface` is inserted before a `createSurface` that re-creates a live surface, and an
   `updateComponents` or `updateDataModel` for a surface that is not live is dropped.
-- Two rules go. A `deleteSurface` for a surface that is not live is forwarded: the specification
-  makes it no error, and how to treat it is the renderer's call (`@a2ui/web_core` ignores it). An
-  `updateDataModel` with `value: null` is forwarded, because the specification defines it as
+- A `deleteSurface` for a surface the stream has never created is dropped: the specification
+  requires that the `createSurface` for its `surfaceId` was sent before. One for a surface the
+  stream created and has since deleted is forwarded, since that `createSurface` was sent; how to
+  treat it is the renderer's call (`@a2ui/web_core` ignores it).
+- One rule goes. An `updateDataModel` with `value: null` is forwarded, because the specification defines it as
   deleting the key. `session.state` deletes it too: such an op is a deletion that skips value
   validation, on both lanes, as long as its path resolves to a known node and a declared field.
 - `session.dispatchAction` takes `A2uiRendererAction` (`name`, `surfaceId`, `sourceComponentId`,
@@ -120,6 +122,11 @@ user.
   `@a2ui/react`. `A2uiMessage` is typed no further than its envelope, so a renderer whose input is
   typed more tightly needs a cast or an untyped entry point: with `@a2ui/web_core`, `processMessages`
   is typed against its message unions, and `processMessagesWithErrors` takes `unknown`.
+- **Negative:** sessions serialized before this change can no longer be restored.
+  `SERIALIZED_SESSION_VERSION` goes from 6 to 7, so `createSession` throws an error named
+  `UnsupportedSerializedSessionVersionError` for them instead of migrating their candidate
+  `"v1.0"` messages, which would restore as surfaces with nothing to render. A consumer catches it
+  and starts a new session.
 - **Neutral:** `a2uiMessages` is still never persisted and is re-derived from the activities on
   restore (ADR-011). The renderer stream still bypasses in-transit validation, as before.
 
