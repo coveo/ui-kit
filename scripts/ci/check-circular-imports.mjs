@@ -5,10 +5,10 @@
  * exists, so baselines only shrink.
  *
  * Runtime means what the package's build emits: each TypeScript file is
- * transpiled with the package's own `verbatimModuleSyntax` setting, so
- * `import type`, `export type` and imports only used as types are ignored,
- * while `import {type X}` still counts under `verbatimModuleSyntax`, which
- * emits it as `import {}`. Dynamic `import()` calls are ignored too, since they
+ * transpiled with the package's own compiler options, so `import type`,
+ * `export type` and imports only used as types are ignored, while
+ * `import {type X}` still counts under `verbatimModuleSyntax`, which emits it
+ * as `import {}`, and so does a type that `emitDecoratorMetadata` emits. Dynamic `import()` calls are ignored too, since they
  * don't create a module evaluation cycle.
  *
  * Baselines live in `<package>/circular-imports.baseline.json`; a missing
@@ -29,6 +29,7 @@ import ts from 'typescript';
 
 const BASELINE_FILE = 'circular-imports.baseline.json';
 const MAX_CYCLES_PER_PACKAGE = 5000;
+const MAX_WALK_STEPS_PER_PACKAGE = 1_000_000;
 
 const DEFAULT_SOURCES = ['src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'];
 
@@ -59,19 +60,32 @@ if (baseArgIndex !== -1 && !baseRef) {
 }
 
 /**
+ * @param {string[]} args
+ */
+function git(args) {
+  return execFileSync('git', args, {cwd: repoRoot, encoding: 'utf8'});
+}
+
+/**
+ * Returns `null` only when the file doesn't exist at `ref`; any other git
+ * failure throws, so the base comparison can't be skipped by accident.
+ *
  * @param {string} ref
  * @param {string} path
  * @returns {string | null}
  */
 function readFileAtRef(ref, path) {
-  try {
-    return execFileSync('git', ['show', `${ref}:${path}`], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-  } catch {
+  if (git(['ls-tree', '--name-only', ref, '--', path]).trim() === '') {
     return null;
+  }
+  return git(['show', `${ref}:${path}`]);
+}
+
+if (baseRef !== null) {
+  try {
+    git(['rev-parse', '--verify', '--quiet', `${baseRef}^{commit}`]);
+  } catch {
+    throw new Error(`--base ${baseRef} isn't a commit available in this clone.`);
   }
 }
 
@@ -119,19 +133,32 @@ function resolveLwcImport(request, files) {
 }
 
 /**
+ * Reads the compiler options the package builds with, keeping ES module
+ * output so the emitted imports can be read back.
+ *
  * @param {string} tsconfigPath
- * @returns {boolean}
+ * @returns {ts.CompilerOptions}
  */
-function readVerbatimModuleSyntax(tsconfigPath) {
-  if (!existsSync(tsconfigPath)) {
-    return false;
+function readEmitOptions(tsconfigPath) {
+  let options = {};
+  if (existsSync(tsconfigPath)) {
+    const {config, error} = ts.readConfigFile(tsconfigPath, ts.sys.readFile);
+    if (error) {
+      throw new Error(ts.flattenDiagnosticMessageText(error.messageText, '\n'));
+    }
+    ({options} = ts.parseJsonConfigFileContent(config, ts.sys, dirname(tsconfigPath)));
   }
-  const {config, error} = ts.readConfigFile(tsconfigPath, ts.sys.readFile);
-  if (error) {
-    throw new Error(ts.flattenDiagnosticMessageText(error.messageText, '\n'));
-  }
-  const {options} = ts.parseJsonConfigFileContent(config, ts.sys, dirname(tsconfigPath));
-  return options.verbatimModuleSyntax === true;
+  return {
+    ...options,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.Preserve,
+    noEmit: false,
+    declaration: false,
+    emitDeclarationOnly: false,
+    sourceMap: false,
+    inlineSourceMap: false,
+  };
 }
 
 /**
@@ -139,21 +166,12 @@ function readVerbatimModuleSyntax(tsconfigPath) {
  * once its build has erased the types.
  *
  * @param {string} file
- * @param {boolean} verbatimModuleSyntax
+ * @param {ts.CompilerOptions} compilerOptions
  * @returns {Set<string>}
  */
-function emittedStaticRequests(file, verbatimModuleSyntax) {
+function emittedStaticRequests(file, compilerOptions) {
   const code = readFileSync(file, 'utf8');
-  const {outputText} = ts.transpileModule(code, {
-    fileName: file,
-    compilerOptions: {
-      module: ts.ModuleKind.ESNext,
-      target: ts.ScriptTarget.ESNext,
-      jsx: ts.JsxEmit.Preserve,
-      isolatedModules: true,
-      verbatimModuleSyntax,
-    },
-  });
+  const {outputText} = ts.transpileModule(code, {fileName: file, compilerOptions});
   const emitted = ts.createSourceFile(file, outputText, ts.ScriptTarget.ESNext);
   const requests = new Set();
   for (const statement of emitted.statements) {
@@ -175,9 +193,7 @@ function emittedStaticRequests(file, verbatimModuleSyntax) {
 async function buildRuntimeGraph(pkg) {
   const override = SOURCE_OVERRIDES[pkg.name] ?? {};
   const tsconfig = join(pkg.path, 'tsconfig.json');
-  const verbatimModuleSyntax = readVerbatimModuleSyntax(
-    join(pkg.path, override.emitTsconfig ?? 'tsconfig.json')
-  );
+  const emitOptions = readEmitOptions(join(pkg.path, override.emitTsconfig ?? 'tsconfig.json'));
   const tree = await parseDependencyTree(override.sources ?? DEFAULT_SOURCES, {
     cwd: pkg.path,
     context: pkg.path,
@@ -194,7 +210,7 @@ async function buildRuntimeGraph(pkg) {
     const runtimeRequests = /\.d\.[cm]?ts$/.test(id)
       ? new Set()
       : /\.[cm]?tsx?$/.test(id)
-        ? emittedStaticRequests(join(pkg.path, id), verbatimModuleSyntax)
+        ? emittedStaticRequests(join(pkg.path, id), emitOptions)
         : null;
     const targets = new Set();
     for (const dependency of tree[id]) {
@@ -289,6 +305,7 @@ function stronglyConnectedComponents(graph) {
  */
 function findCycles(graph, packageName) {
   const cycles = [];
+  let steps = 0;
   for (const component of stronglyConnectedComponents(graph)) {
     const members = new Set(component);
     for (const start of component) {
@@ -298,6 +315,11 @@ function findCycles(graph, packageName) {
         for (const target of graph.get(node)) {
           if (!members.has(target) || target < start) {
             continue;
+          }
+          if (++steps > MAX_WALK_STEPS_PER_PACKAGE) {
+            throw new Error(
+              `${packageName}'s import graph is too tangled to list its cycles within ${MAX_WALK_STEPS_PER_PACKAGE} steps.`
+            );
           }
           if (target === start) {
             cycles.push([...path, start].join(' -> '));
