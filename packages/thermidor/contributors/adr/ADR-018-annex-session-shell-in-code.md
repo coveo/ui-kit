@@ -56,9 +56,10 @@ const messages = useSyncExternalStore(subscribe, () => session.a2uiMessages);
 ```
 
 Since [ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), the stream carries A2-UI v1.0 messages for
-`@a2ui/react`, which takes the action handler on its message processor rather than as a prop:
-`new MessageProcessor(catalogs, session.dispatchAction)`, fed each new message of
-`session.a2uiMessages` once.
+any A2-UI 1.0 renderer, fed each new message of `session.a2uiMessages` once, with
+`session.dispatchAction` as its action handler. A renderer may take that handler elsewhere than as
+a prop: `@a2ui/web_core`'s processor, for example, takes it in its constructor,
+`new MessageProcessor(catalogs, session.dispatchAction)`.
 
 A turn still says which surfaces it created, so the transcript knows where to draw them:
 
