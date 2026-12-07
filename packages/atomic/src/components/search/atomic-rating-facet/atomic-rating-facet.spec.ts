@@ -8,11 +8,12 @@ import {
   type SearchStatus,
   type TabManager,
 } from '@coveo/headless';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {page} from 'vitest/browser';
 import './atomic-rating-facet';
+import {getClonedFacetElements} from '@/src/components/common/refine-modal/cloned-facet-elements';
 import {renderInAtomicSearchInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-search-interface-fixture';
 import {buildFakeFacetConditionsManager} from '@/vitest-utils/testing-helpers/fixtures/headless/search/facet-conditions-manager';
 import {buildFakeNumericFacet} from '@/vitest-utils/testing-helpers/fixtures/headless/search/numeric-facet-controller';
@@ -39,7 +40,11 @@ describe('atomic-rating-facet', () => {
 
   const renderRatingFacet = async ({
     props = {},
+    children,
+    logger,
   }: {
+    children?: TemplateResult;
+    logger?: {warn: Mock};
     props?: Partial<{
       field: string;
       facetId: string;
@@ -82,10 +87,14 @@ describe('atomic-rating-facet', () => {
         .tabsIncluded=${props.tabsIncluded || []}
         .tabsExcluded=${props.tabsExcluded || []}
         .dependsOn=${props.dependsOn || {}}
-      ></atomic-rating-facet>`,
+        >${children}</atomic-rating-facet
+      >`,
       selector: 'atomic-rating-facet',
       bindings: (bindings) => ({
         ...bindings,
+        ...(logger && {
+          engine: {...bindings.engine, logger} as unknown as typeof bindings.engine,
+        }),
         store: {
           ...bindings.store,
           getUniqueIDFromEngine: vi.fn().mockReturnValue('123'),
@@ -369,6 +378,56 @@ describe('atomic-rating-facet', () => {
         props: {icon: customIcon},
       });
       expect(element.icon).toBe(customIcon);
+    });
+
+    describe('with an <svg slot="icon"> child', () => {
+      const slottedIcon = html`<svg slot="icon" data-testid="custom"><circle r="1"></circle></svg>`;
+      const drawnSvgs = (facet: AtomicRatingFacet) =>
+        Array.from(facet.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]')).map((icon) =>
+          icon.querySelector(':scope > svg')
+        );
+
+      it('should draw a clone of the svg in every rating icon', async () => {
+        const {element} = await renderRatingFacet({children: slottedIcon});
+        const source = element.querySelector('[data-testid="custom"]');
+        const svgs = drawnSvgs(element);
+
+        expect(svgs.length).toBeGreaterThan(1);
+        for (const svg of svgs) {
+          expect(svg).toHaveAttribute('data-testid', 'custom');
+          expect(svg).not.toBe(source);
+        }
+      });
+
+      it('should draw the svg in the facet cloned for the refine modal', async () => {
+        const {element} = await renderRatingFacet({children: slottedIcon});
+        const modalFacets = getClonedFacetElements([element], 5, element.parentElement!);
+        element.parentElement!.append(modalFacets);
+        const clone = modalFacets.querySelector<AtomicRatingFacet>('atomic-rating-facet')!;
+        await vi.waitUntil(() => clone.shadowRoot?.querySelector('[part~="value-rating-icon"]'));
+        const svgs = drawnSvgs(clone);
+
+        expect(svgs.length).toBeGreaterThan(1);
+        for (const svg of svgs) {
+          expect(svg).toHaveAttribute('data-testid', 'custom');
+        }
+      });
+    });
+
+    it('should log a deprecation warning once when icon is a stringified SVG', async () => {
+      const logger = {warn: vi.fn()};
+      await renderRatingFacet({props: {icon: '<svg>custom</svg>'}, logger});
+
+      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+    });
+
+    it('should not log a deprecation warning for the default icon', async () => {
+      const logger = {warn: vi.fn()};
+      await renderRatingFacet({logger});
+
+      expect(logger.warn).not.toHaveBeenCalled();
     });
   });
 

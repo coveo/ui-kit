@@ -1,5 +1,21 @@
 import elementMap from '@/src/components/lazy-index.js';
 
+// Looks where `discover` looks: in the root, in the content of its templates and in the shadow roots of its custom elements.
+const hasAtomicComponents = (root: ShadowRoot | DocumentFragment): boolean =>
+  [...root.querySelectorAll('*')].some((element) => {
+    const tagName = element.tagName.toLowerCase();
+    if (tagName in elementMap) {
+      return true;
+    }
+    if (element instanceof HTMLTemplateElement) {
+      return hasAtomicComponents(element.content);
+    }
+    return tagName.includes('-') && !!element.shadowRoot && hasAtomicComponents(element.shadowRoot);
+  });
+
+// Every autoloader of the page skips the Stencil shadow roots registered with their own autoloader.
+const registeredRoots = new WeakSet<Element | ShadowRoot | DocumentFragment>();
+
 export function registerAutoloader(
   roots?: (Element | ShadowRoot | DocumentFragment)[] | Element | ShadowRoot | DocumentFragment
 ) {
@@ -9,6 +25,9 @@ export function registerAutoloader(
 
   roots ??= [document.documentElement];
   roots = Array.isArray(roots) ? roots : [roots];
+  for (const root of roots) {
+    registeredRoots.add(root);
+  }
 
   // Track visited nodes to prevent infinite recursion
   const visitedNodes = new WeakSet<Element | ShadowRoot | DocumentFragment>();
@@ -37,6 +56,9 @@ export function registerAutoloader(
         !visitedNodes.has(atomicElement.shadowRoot)
       ) {
         attributeObserver.disconnect();
+        if (registeredRoots.has(atomicElement.shadowRoot)) {
+          return;
+        }
         try {
           await discover(atomicElement.shadowRoot);
         } catch (error) {
@@ -46,6 +68,18 @@ export function registerAutoloader(
           subtree: true,
           childList: true,
         });
+        const {shadowRoot} = atomicElement;
+        if (hasAtomicComponents(shadowRoot)) {
+          await import('./stencil-deprecations.js')
+            .then(({warnOnHydratedShadowRoot}) => {
+              // Stencil adds `hydrated` before it resolves `componentOnReady()`, so a page can register the root just
+              // after this callback starts.
+              if (!registeredRoots.has(shadowRoot)) {
+                warnOnHydratedShadowRoot(atomicElement);
+              }
+            })
+            .catch(() => {});
+        }
       }
     });
 

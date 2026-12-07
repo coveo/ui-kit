@@ -32,3 +32,13 @@ export function closest(element: Element | null, selector: string): HTMLElement 
   }
   return closest(element.parentElement, selector);
 }
+
+/**
+ * Whether a Stencil element has loaded, from its hydrated flag: the `hydrated` class by default, which a design system
+ * can rename or set as an attribute, like Calcite's `calcite-hydrated`.
+ */
+export function hasStencilHydratedFlag(element: Element) {
+  return [...element.classList, ...element.getAttributeNames()].some(
+    (name) => name === 'hydrated' || name.endsWith('-hydrated')
+  );
+}

@@ -1,7 +1,11 @@
 import {html, LitElement} from 'lit';
 import {customElement} from 'lit/decorators.js';
-import {describe, expect, it, vi} from 'vitest';
-import {fetchBindings, MissingInterfaceParentError} from './initialization-common-utils';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {
+  fetchBindings,
+  MissingInterfaceParentError,
+  waitForAtomicChildrenToBeDefined,
+} from './initialization-common-utils';
 import '@/src/components/search/atomic-search-interface/atomic-search-interface.js';
 
 @customElement('test-late-slot-wrapper')
@@ -71,5 +75,109 @@ describe('fetchBindings', () => {
 
     expect(onRejected).not.toHaveBeenCalled();
     wrapper.remove();
+  });
+});
+
+describe('#waitForAtomicChildrenToBeDefined', () => {
+  const buildLogger = () => ({warn: vi.fn()});
+  let logger: ReturnType<typeof buildLogger>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    logger = buildLogger();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const waitForChildren = (interfaceTag: string, children: string, interfaceLogger = logger) => {
+    const host = document.createElement(interfaceTag);
+    host.innerHTML = children;
+    const onDefined = vi.fn();
+    waitForAtomicChildrenToBeDefined(host, interfaceLogger).then(onDefined);
+    return onDefined;
+  };
+
+  it('should warn about each child tag still undefined after 5 seconds', async () => {
+    waitForChildren(
+      'atomic-search-interface',
+      '<atomic-relevance-inspector></atomic-relevance-inspector><atomic-did-you-mean></atomic-did-you-mean><div><atomic-numeric-facet></atomic-numeric-facet></div>'
+    );
+
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(logger.warn).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(logger.warn).toHaveBeenCalledTimes(2);
+    expect(logger.warn).toHaveBeenCalledWith(
+      [
+        'atomic-search-interface: initialization is still waiting for <atomic-did-you-mean> to be defined.',
+        "If this tag doesn't come from an Atomic React or Atomic Angular component, register it:",
+        "  import '@coveo/atomic/components/atomic-did-you-mean';",
+        'If you load Atomic from the CDN or call defineCustomElements(), Atomic registers this tag itself: check that its code loaded (network, content security policy, ad blocker).',
+      ].join('\n')
+    );
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('waiting for <atomic-numeric-facet>')
+    );
+  });
+
+  it('should warn once per tag, whatever the number of interfaces waiting on it', async () => {
+    const otherLogger = buildLogger();
+    waitForChildren('atomic-search-interface', '<atomic-result-list></atomic-result-list>');
+    waitForChildren(
+      'atomic-insight-interface',
+      '<atomic-result-list></atomic-result-list>',
+      otherLogger
+    );
+
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(logger.warn).toHaveBeenCalledOnce();
+    expect(otherLogger.warn).not.toHaveBeenCalled();
+  });
+
+  it('should not warn when the children are defined within 5 seconds', async () => {
+    const onDefined = waitForChildren(
+      'atomic-search-interface',
+      '<atomic-sort-dropdown></atomic-sort-dropdown>'
+    );
+
+    await vi.advanceTimersByTimeAsync(4000);
+    customElements.define('atomic-sort-dropdown', class extends HTMLElement {});
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(onDefined).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(logger.warn).not.toHaveBeenCalled();
+  });
+
+  it('should keep waiting after the warning, until the tag is defined', async () => {
+    const onDefined = waitForChildren(
+      'atomic-search-interface',
+      '<atomic-breadbox></atomic-breadbox>'
+    );
+
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(onDefined).not.toHaveBeenCalled();
+
+    customElements.define('atomic-breadbox', class extends HTMLElement {});
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onDefined).toHaveBeenCalledOnce();
+  });
+
+  it('should not warn about tags inside a template', async () => {
+    waitForChildren(
+      'atomic-search-interface',
+      '<atomic-facet></atomic-facet><template><atomic-pager></atomic-pager></template>'
+    );
+
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect(logger.warn).toHaveBeenCalledOnce();
+    expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('waiting for <atomic-facet>'));
   });
 });

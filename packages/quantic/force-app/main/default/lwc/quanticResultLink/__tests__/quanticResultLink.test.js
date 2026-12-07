@@ -1,4 +1,5 @@
 import * as mockHeadlessLoader from 'c/quanticHeadlessLoader';
+import {warnDeprecatedPropertyOnce} from 'c/quanticUtils';
 import {
   getNavigateCalledWith,
   getGenerateUrlCalledWith,
@@ -16,6 +17,10 @@ const selectors = {
 };
 
 jest.mock('c/quanticHeadlessLoader');
+jest.mock('c/quanticUtils', () => ({
+  ...jest.requireActual('c/quanticUtils'),
+  warnDeprecatedPropertyOnce: jest.fn(),
+}));
 
 function createTestComponent(options) {
   const element = createElement('c-quantic-result-link', {
@@ -281,8 +286,41 @@ describe('c-quantic-result-link', () => {
     });
   });
 
-  describe('with a custom value for the displayed field property', () => {
-    it('should display the correct field as the link text', async () => {
+  describe('with a custom value for the field property', () => {
+    beforeEach(() => {
+      // @ts-ignore
+      warnDeprecatedPropertyOnce.mockClear();
+    });
+
+    it('should display the correct field as the link text without warning about a deprecation', async () => {
+      const customFieldToDisplay = 'exampleField';
+
+      const element = createTestComponent({
+        result: {
+          ...exampleResult,
+          raw: {[customFieldToDisplay]: 'exampleValue'},
+        },
+        field: customFieldToDisplay,
+      });
+      await flushPromises();
+
+      const quanticTextFieldComponent = element.shadowRoot.querySelector(
+        selectors.quanticTextField
+      );
+
+      expect(quanticTextFieldComponent).not.toBeNull();
+      expect(quanticTextFieldComponent.field).toBe(customFieldToDisplay);
+      expect(warnDeprecatedPropertyOnce).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('with a custom value for the deprecated displayedField property', () => {
+    beforeEach(() => {
+      // @ts-ignore
+      warnDeprecatedPropertyOnce.mockClear();
+    });
+
+    it('should display the correct field as the link text and warn about the deprecation', async () => {
       const customFieldToDisplay = 'exampleField';
 
       const element = createTestComponent({
@@ -298,12 +336,56 @@ describe('c-quantic-result-link', () => {
         selectors.quanticTextField
       );
 
-      expect(quanticTextFieldComponent).not.toBeNull();
       expect(quanticTextFieldComponent.field).toBe(customFieldToDisplay);
+      expect(element.field).toBe(customFieldToDisplay);
+      expect(warnDeprecatedPropertyOnce).toHaveBeenCalledWith(
+        'c-quantic-result-link',
+        'displayedField',
+        'field'
+      );
     });
   });
 
-  describe('with the default value for the displayed field property', () => {
+  describe('when both field and the deprecated displayedField are set', () => {
+    const customField = 'exampleField';
+    const deprecatedField = 'otherField';
+    const result = {
+      ...exampleResult,
+      raw: {[customField]: 'exampleValue', [deprecatedField]: 'otherValue'},
+    };
+
+    it('should display the field value when field is set first', async () => {
+      const element = createTestComponent({
+        result,
+        field: customField,
+        displayedField: deprecatedField,
+      });
+      await flushPromises();
+
+      const quanticTextFieldComponent = element.shadowRoot.querySelector(
+        selectors.quanticTextField
+      );
+
+      expect(quanticTextFieldComponent.field).toBe(customField);
+    });
+
+    it('should display the field value when displayedField is set first', async () => {
+      const element = createTestComponent({
+        result,
+        displayedField: deprecatedField,
+        field: customField,
+      });
+      await flushPromises();
+
+      const quanticTextFieldComponent = element.shadowRoot.querySelector(
+        selectors.quanticTextField
+      );
+
+      expect(quanticTextFieldComponent.field).toBe(customField);
+    });
+  });
+
+  describe('with the default value for the field property', () => {
     describe('when the title field exists on the result', () => {
       it('should display the title field as the link text', async () => {
         const defaultFieldToDisplay = 'title';

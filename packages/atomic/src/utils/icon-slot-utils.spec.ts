@@ -19,6 +19,7 @@ class TestIconSlotElement extends LitElement {
   @property({reflect: true}) icon = DEFAULT_SVG;
 
   logger?: ReturnType<typeof buildLogger>;
+  onChange = vi.fn();
 
   iconSlot = new IconSlotController(this, {
     attribute: 'icon',
@@ -26,6 +27,7 @@ class TestIconSlotElement extends LitElement {
     defaultValue: DEFAULT_SVG,
     getValue: () => this.icon,
     getLogger: () => this.logger,
+    onChange: () => this.onChange(),
   });
 
   render() {
@@ -259,6 +261,22 @@ describe('icon-slot-utils', () => {
         await reattach(element, () => element.querySelector('svg')!.remove());
         expect(drawnSvgs(element)).toHaveLength(0);
       });
+    });
+
+    it('should call onChange when the slotted svg changes', async () => {
+      const {element} = await setup(html`<svg slot="icon"><circle r="1"></circle></svg>`);
+      element.onChange.mockClear();
+      element.querySelector('circle')!.setAttribute('r', '2');
+      await settle(element);
+      expect(element.onChange).toHaveBeenCalledOnce();
+    });
+
+    it('should call onChange when the slotted svg is removed', async () => {
+      const {element} = await setup(html`<svg slot="icon"></svg>`);
+      element.onChange.mockClear();
+      element.querySelector('svg')!.remove();
+      await settle(element);
+      expect(element.onChange).toHaveBeenCalledOnce();
     });
 
     it('should log a deprecation warning when the property holds a customer stringified SVG', async () => {

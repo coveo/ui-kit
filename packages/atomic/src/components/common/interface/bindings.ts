@@ -39,6 +39,7 @@ export interface NonceBindings {
    * Creates a Style Information element with the nonce attribute if it exists.
    * Note: the element is **not** appended to the DOM.
    * @returns a style element.
+   * @deprecated Will be removed in Atomic v4. Use `document.createElement` and set the `nonce` yourself instead.
    */
   createStyleElement: () => HTMLStyleElement;
 
@@ -46,6 +47,7 @@ export interface NonceBindings {
    * Creates a Script element with the nonce attribute if it exists.
    * Note: the element is **not** appended to the DOM.
    * @returns a script element.
+   * @deprecated Will be removed in Atomic v4. Use `document.createElement` and set the `nonce` yourself instead.
    */
   createScriptElement: () => HTMLScriptElement;
 }

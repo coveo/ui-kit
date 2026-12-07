@@ -40,3 +40,24 @@ export type PreprocessRequest = (
 ) => PlatformRequestOptions | Promise<PlatformRequestOptions>;
 
 export const NoopPreprocessRequest: PreprocessRequest = (request) => request;
+
+/**
+ * Set by the Headless functions that wrap the `preprocessRequest` hook of a configuration, such as the server-side
+ * rendering ones that add the `x-forwarded-for` header: the hook they call, or `undefined` when there is none.
+ */
+export const wrappedPreprocessRequest = Symbol('wrappedPreprocessRequest');
+
+export interface PreprocessRequestWrapper extends PreprocessRequest {
+  [wrappedPreprocessRequest]?: PreprocessRequest;
+}
+
+/**
+ * Returns the hook that a Headless wrapper calls, or the hook itself when it isn't a wrapper.
+ */
+export function unwrapPreprocessRequest(
+  preprocessRequest: PreprocessRequestWrapper
+): PreprocessRequest | undefined {
+  return wrappedPreprocessRequest in preprocessRequest
+    ? preprocessRequest[wrappedPreprocessRequest]
+    : preprocessRequest;
+}

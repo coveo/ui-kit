@@ -240,4 +240,30 @@ describe('parameter manager', () => {
       expect(parameterManager.state.parameters).toEqual(parameters);
     });
   });
+
+  describe('#excludeDefaultParameters deprecation', () => {
+    it.each([
+      ['omitted', {}],
+      ['true', {excludeDefaultParameters: true}],
+    ])('when the prop is %s, logs no warning', (_, props) => {
+      initParameterManager(props);
+
+      expect(engine.logger.warn).not.toHaveBeenCalled();
+    });
+
+    it('when the prop is false, logs a deprecation warning once per engine', () => {
+      initParameterManager({excludeDefaultParameters: false});
+      initParameterManager({excludeDefaultParameters: false});
+
+      expect(engine.logger.warn).toHaveBeenCalledOnce();
+      expect(engine.logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('`excludeDefaultParameters` prop')
+      );
+
+      initEngine();
+      initParameterManager({excludeDefaultParameters: false});
+
+      expect(engine.logger.warn).toHaveBeenCalledOnce();
+    });
+  });
 });

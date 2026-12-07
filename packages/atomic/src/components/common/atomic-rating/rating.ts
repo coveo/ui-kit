@@ -4,12 +4,17 @@ import {html} from 'lit';
 import {styleMap} from 'lit/directives/style-map.js';
 import {multiClassMap, tw} from '@/src/directives/multi-class-map';
 import type {FunctionalComponent} from '@/src/utils/functional-component-utils';
+import {cloneIcon} from '@/src/utils/icon-slot-utils';
 
 interface RatingProps {
   i18n: i18n;
   numberOfTotalIcons: number;
   numberOfActiveIcons: number;
   icon: string;
+  /**
+   * A sanitized `<svg>` to clone into each icon, which replaces `icon`.
+   */
+  iconSvg?: SVGSVGElement | null;
   iconSize?: number;
 }
 
@@ -43,7 +48,8 @@ export const renderRating: FunctionalComponent<RatingProps> = ({props}) => {
       class=${multiClassMap(iconClass)}
       style=${styleMap(iconStyle)}
       part="value-rating-icon"
-    ></atomic-icon>`;
+      >${cloneIcon(props.iconSvg)}</atomic-icon
+    >`;
   };
 
   const emptyIconDisplay = () => {

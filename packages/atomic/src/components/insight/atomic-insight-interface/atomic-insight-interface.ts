@@ -305,7 +305,7 @@ export class AtomicInsightInterface
     this.initResultsPerPage();
     this.dispatchFieldsToInclude();
     this.insightStore.unsetLoadingFlag(FirstInsightRequestExecutedFlag);
-    await waitForAtomicChildrenToBeDefined(this);
+    await waitForAtomicChildrenToBeDefined(this, this.bindings.engine.logger);
     await this.getUpdateComplete();
     this.initialized = true;
   }
