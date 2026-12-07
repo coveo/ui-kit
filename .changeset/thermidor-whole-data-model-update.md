@@ -8,3 +8,5 @@ Apply to `session.state` the whole data models that a renderer applies:
 - A `createSurface`'s inline `dataModel`, the surface's initial data model, as Agent Gateway sends it. Each node's state under `state` that its contract accepts starts the surface's state; one that fails is left out on its own. `session.state` used to ignore it, so a surface's initial component state appeared there only once an `updateDataModel` wrote it.
 
 Within one surface snapshot, each write is now validated against the components declared before it, so the same messages give the same `session.state` whether they arrive in one snapshot or several. A write for a node that only a later message of the snapshot declares is dropped, as it was when sent in a separate snapshot.
+
+Both tolerate an `analyticsRef` the contract doesn't declare, as a single-path `updateDataModel` already does: it is left out of the node's state instead of failing it.

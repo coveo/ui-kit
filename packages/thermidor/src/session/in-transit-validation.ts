@@ -422,9 +422,15 @@ function validateNodeState(
     return {valid: false, reason: 'no-state-schema'};
   }
   const result = stateSchema.safeParse(nodeState);
-  return result.success
-    ? {valid: true, data: result.data}
-    : {valid: false, reason: 'invalid-value'};
+  if (result.success) {
+    return {valid: true, data: result.data};
+  }
+  const tolerated = parseWithoutUndeclaredAnalyticsRefs(
+    stateSchema,
+    nodeState,
+    result.error.issues
+  );
+  return tolerated ? {valid: true, data: tolerated.data} : {valid: false, reason: 'invalid-value'};
 }
 
 /**

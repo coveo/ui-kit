@@ -3,12 +3,13 @@ import {z as z3} from 'zod/v3';
 import {z as z4} from 'zod/v4';
 import type {ContractsSchema} from './contracts.js';
 import {parseWithoutUndeclaredAnalyticsRefs} from './analytics-ref-compat.js';
-import {validateInboundOp} from './in-transit-validation.js';
+import {validateInboundOp, validateInlineDataModel} from './in-transit-validation.js';
 import type {NodeIdentityRegistry} from './in-transit-validation.js';
 import {statePath} from './state-path.js';
 
 /**
- * The temporary `analyticsRef` tolerance, through `validateInboundOp`, against
+ * The temporary `analyticsRef` tolerance, through `validateInboundOp` and
+ * `validateInlineDataModel`, against
  * one contract that predates `analyticsRef`, built with each supported Zod
  * major: issue codes are what the tolerance reads, and each major reports them.
  */
@@ -141,6 +142,44 @@ describe.each([
 
   it('does not keep an op that also misses a required field', () => {
     expect(validate(WHOLE, {products: [{analyticsRef: 'r'}]})).toEqual(DROPPED);
+  });
+
+  it('on a node state of a whole-model replacement is left out, and the model is replaced', () => {
+    const value = {state: {[PRODUCTS_ID]: {products: [{name: 'a', analyticsRef: 'r'}]}}};
+
+    expect(validate('', value)).toEqual({
+      kind: 'forward',
+      path: '',
+      value: {state: {[PRODUCTS_ID]: {products: [{name: 'a'}]}}},
+    });
+    expect(value.state[PRODUCTS_ID].products[0]).toHaveProperty('analyticsRef', 'r');
+  });
+
+  it('does not keep a whole-model replacement with another undeclared field', () => {
+    expect(
+      validate('', {
+        state: {[PRODUCTS_ID]: {products: [{name: 'a', analyticsRef: 'r', surprise: 1}]}},
+      })
+    ).toEqual(DROPPED);
+  });
+
+  it('on a node state of an inline dataModel is left out, and the node state is kept', () => {
+    const dataModel = {state: {[PRODUCTS_ID]: {products: [{name: 'a', analyticsRef: 'r'}]}}};
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual({
+      state: {[PRODUCTS_ID]: {products: [{name: 'a'}]}},
+    });
+    expect(dataModel.state[PRODUCTS_ID].products[0]).toHaveProperty('analyticsRef', 'r');
+  });
+
+  it('does not keep a node state of an inline dataModel with another undeclared field', () => {
+    const dataModel = {
+      state: {[PRODUCTS_ID]: {products: [{name: 'a', analyticsRef: 'r', surprise: 1}]}},
+    };
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual({
+      state: {},
+    });
   });
 });
 
