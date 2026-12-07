@@ -62,7 +62,7 @@ function isA2uiMessage(message: unknown): message is A2uiMessage {
  * conforming renderer rejects any other message, and may reject the rest of its batch with it.
  * A single operation the session does not handle is forwarded: it is the renderer's call.
  */
-export function rendererRejection(message: unknown): string | undefined {
+function rendererRejection(message: unknown): string | undefined {
   if (!isRecord(message)) {
     return 'it is not an A2-UI message';
   }
