@@ -14,7 +14,6 @@ import {renderFieldsetGroup} from '@/src/components/common/fieldset-group';
 import {renderIconButton} from '@/src/components/common/icon-button';
 import type {AnyBindings} from '@/src/components/common/interface/bindings';
 import {renderRadioButton} from '@/src/components/common/radio-button';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -136,7 +135,6 @@ export class AtomicGeneratedAnswerFeedbackModal
     type: Boolean,
     reflect: true,
     attribute: 'is-open',
-    converter: booleanConverter,
   })
   isOpen = false;
 
@@ -155,8 +153,7 @@ export class AtomicGeneratedAnswerFeedbackModal
   @state()
   bindings!: AnyBindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   @state()
   private currentAnswer: Partial<GeneratedAnswerFeedback> = this.getInitialAnswerState();
@@ -426,7 +423,7 @@ export class AtomicGeneratedAnswerFeedbackModal
   private renderSuccessMessage() {
     return html`
       <div slot="body" class=${multiClassMap({'my-4 flex flex-col items-center gap-4': true})}>
-        <atomic-icon icon=${Success} class=${multiClassMap({'w-48': true})}></atomic-icon>
+        <atomic-icon .internalIcon=${Success} class=${multiClassMap({'w-48': true})}></atomic-icon>
         <p
           class=${multiClassMap({'text-base': true})}
           role="status"
@@ -507,8 +504,8 @@ export class AtomicGeneratedAnswerFeedbackModal
     return this.renderSuccessFormFooter();
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     this.updateBreakpoints();
 

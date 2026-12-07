@@ -55,7 +55,7 @@ export class AtomicCommerceSortDropdown
   @state()
   searchOrListingState?: SearchState | ProductListingState;
 
-  @state() error!: Error;
+  @state() public error?: Error;
 
   public initialize() {
     if (this.bindings.interfaceElement.type === 'product-listing') {
@@ -107,8 +107,8 @@ export class AtomicCommerceSortDropdown
     );
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     const {responseId, error, products, isLoading} = this.searchOrListingState!;
     return html`${sortGuard(

@@ -24,8 +24,8 @@ With prebuilds enabled, your codespace will be ready in ~30 seconds instead of 5
 
 Following [pnpm Docker best practices](https://pnpm.io/docker), we use a custom Dockerfile that:
 
-- Uses Node.js 22 LTS via the `node:krypton-bookworm` image (pinned by digest)
-- Enables pnpm 11.28.12 via corepack (matching `packageManager` in `package.json`)
+- Uses Node.js 24 LTS via the `node:krypton-bookworm` image (pinned by digest)
+- Enables pnpm 11.29.0 via corepack (matching `packageManager` in `package.json`)
 - Runs as the `node` user to avoid permission issues
 - Includes git and essential development tools
 
@@ -65,7 +65,7 @@ This separation ensures expensive operations are cached in the prebuild, while c
 
 ### Pre-installed Tools
 
-- Node.js 22.x
+- Node.js 24.x
 - pnpm 10.24.0
 - turbo 2.5.5
 - git

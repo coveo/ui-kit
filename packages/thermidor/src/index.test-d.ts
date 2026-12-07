@@ -29,6 +29,7 @@ import type {
   SessionRequest,
   SerializedInitialization,
   SerializedSession,
+  SerializedTurn,
   Session,
   SessionConfig,
   SessionSnapshot,
@@ -107,6 +108,7 @@ test('exposes the initialization of the session', () => {
   expectTypeOf<SerializedSession['initialization']>().toEqualTypeOf<
     SerializedInitialization | undefined
   >();
+  expectTypeOf<SerializedTurn>().not.toHaveProperty('serverTurnId');
 });
 
 // ── POSITIVE: the session exposes one snapshot of its state ────────────────
@@ -283,3 +285,7 @@ import type {GenerativeThunk} from '@/src/index.js';
 import {createPrivateSession} from '@/src/index.js';
 // @ts-expect-error `PrivateSessionConfig` must not be exported from the root entry.
 import type {PrivateSessionConfig} from '@/src/index.js';
+// @ts-expect-error `PrivateTurn` must not be exported from the root entry.
+import type {PrivateTurn} from '@/src/index.js';
+// @ts-expect-error `PrivateSerializedSession` must not be exported from the root entry.
+import type {PrivateSerializedSession} from '@/src/index.js';

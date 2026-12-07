@@ -69,14 +69,18 @@ export function parseSSEEvent(raw: RawSSEEvent): NormalizedStreamEvent {
         if (record.type !== 'RUN_STARTED' && record.type !== 'RUN_FINISHED') {
           return event;
         }
+        const {turnId: _rawTurnId, ...run} = event as NormalizedStreamEvent & {
+          turnId?: unknown;
+        };
         return {
-          ...event,
+          ...run,
           ...(typeof record.conversationSessionId === 'string'
             ? {conversationSessionId: record.conversationSessionId}
             : {}),
           ...(typeof record.conversationToken === 'string'
             ? {conversationToken: record.conversationToken}
             : {}),
+          ...(typeof record.turnId === 'string' && record.turnId ? {turnId: record.turnId} : {}),
         } as NormalizedStreamEvent;
       }
 

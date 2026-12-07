@@ -27,7 +27,7 @@ export const loadQueryErrorIcon = (
 export const renderQueryErrorIcon: FunctionalComponent<QueryErrorIconProps> = ({props}) => {
   return html`<atomic-icon
     part="icon"
-    icon=${until(loadQueryErrorIcon(props.errorType), '')}
+    .internalIcon=${until(loadQueryErrorIcon(props.errorType), '')}
     class="w-1/2 max-w-lg"
   ></atomic-icon>`;
 };

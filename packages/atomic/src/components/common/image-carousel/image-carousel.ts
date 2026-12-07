@@ -37,7 +37,7 @@ export const renderImageCarousel: FunctionalComponentWithChildren<CarouselProps>
     })(html`
       <atomic-icon
         part="previous-icon"
-        icon=${ArrowRight}
+        .internalIcon=${ArrowRight}
         class=${`${commonArrowClasses} rotate-180`}
       ></atomic-icon>
     `);
@@ -56,7 +56,11 @@ export const renderImageCarousel: FunctionalComponentWithChildren<CarouselProps>
         class: `${commonPaginationClasses} right-0 mr-1`,
       },
     })(html`
-      <atomic-icon part="next-icon" icon=${ArrowRight} class=${commonArrowClasses}></atomic-icon>
+      <atomic-icon
+        part="next-icon"
+        .internalIcon=${ArrowRight}
+        class=${commonArrowClasses}
+      ></atomic-icon>
     `);
   };
 

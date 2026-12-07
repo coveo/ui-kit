@@ -47,7 +47,6 @@ describe('atomic-insight-facet', () => {
     props: {
       field?: string;
       injectionDepth?: number;
-      filterFacetCount?: boolean;
       disableFacetCountFiltering?: boolean;
       resultsMustMatch?: 'allValues' | 'atLeastOneValue';
       sortCriteria?:
@@ -77,10 +76,9 @@ describe('atomic-insight-facet', () => {
         results-must-match=${ifDefined(props.resultsMustMatch)}
         injection-depth=${ifDefined(props.injectionDepth)}
         heading-level=${ifDefined(props.headingLevel)}
-        filter-facet-count=${ifDefined(props.filterFacetCount)}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
-        is-collapsed=${ifDefined(props.isCollapsed)}
-        enable-exclusion=${ifDefined(props.enableExclusion)}
+        ?is-collapsed=${props.isCollapsed ?? false}
+        ?enable-exclusion=${props.enableExclusion ?? false}
       ></atomic-insight-facet>`,
       selector: 'atomic-insight-facet',
       bindings: (bindings) => ({
@@ -439,70 +437,25 @@ describe('atomic-insight-facet', () => {
   });
 
   describe('prop validation', () => {
-    describe('#field', () => {
-      it('should not log warning when field is valid', async () => {
-        await setupElement({field: 'validField'});
+    it.each<{prop: 'field' | 'numberOfValues' | 'injectionDepth'; value: string | number}>([
+      {prop: 'field', value: 'validField'},
+      {prop: 'numberOfValues', value: 10},
+      {prop: 'injectionDepth', value: 1000},
+      {prop: 'injectionDepth', value: 0},
+    ])('should not set an error when #$prop is $value', async ({prop, value}) => {
+      const {element} = await setupElement({[prop]: value});
 
-        expect(mockedConsole.warn).not.toHaveBeenCalled();
-      });
-
-      it('should log warning when field is empty', async () => {
-        const {element} = await setupElement({field: ''});
-
-        expect(mockedConsole.warn).toHaveBeenCalledWith(
-          expect.stringContaining('Prop validation failed for component atomic-insight-facet'),
-          element
-        );
-        expect(mockedConsole.warn).toHaveBeenCalledWith(expect.stringContaining('field'), element);
-      });
+      expect(element.error).toBeUndefined();
     });
 
-    describe('#numberOfValues', () => {
-      it('should not log warning when numberOfValues is valid', async () => {
-        await setupElement({numberOfValues: 10});
+    it.each<{prop: 'field' | 'numberOfValues' | 'injectionDepth'; value: string | number}>([
+      {prop: 'field', value: ''},
+      {prop: 'numberOfValues', value: 0},
+      {prop: 'injectionDepth', value: -1},
+    ])('should set an error when #$prop is $value', async ({prop, value}) => {
+      const {element} = await setupElement({[prop]: value});
 
-        expect(mockedConsole.warn).not.toHaveBeenCalled();
-      });
-
-      it('should log warning when numberOfValues is less than 1', async () => {
-        const {element} = await setupElement({numberOfValues: 0});
-
-        expect(mockedConsole.warn).toHaveBeenCalledWith(
-          expect.stringContaining('Prop validation failed for component atomic-insight-facet'),
-          element
-        );
-        expect(mockedConsole.warn).toHaveBeenCalledWith(
-          expect.stringContaining('numberOfValues'),
-          element
-        );
-      });
-    });
-
-    describe('#injectionDepth', () => {
-      it('should not log warning when injectionDepth is valid', async () => {
-        await setupElement({injectionDepth: 1000});
-
-        expect(mockedConsole.warn).not.toHaveBeenCalled();
-      });
-
-      it('should not log warning when injectionDepth is 0', async () => {
-        await setupElement({injectionDepth: 0});
-
-        expect(mockedConsole.warn).not.toHaveBeenCalled();
-      });
-
-      it('should log warning when injectionDepth is negative', async () => {
-        const {element} = await setupElement({injectionDepth: -1});
-
-        expect(mockedConsole.warn).toHaveBeenCalledWith(
-          expect.stringContaining('Prop validation failed for component atomic-insight-facet'),
-          element
-        );
-        expect(mockedConsole.warn).toHaveBeenCalledWith(
-          expect.stringContaining('injectionDepth'),
-          element
-        );
-      });
+      expect(element.error?.message).toContain(prop);
     });
   });
 

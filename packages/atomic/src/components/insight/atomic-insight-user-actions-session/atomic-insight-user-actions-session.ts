@@ -7,6 +7,7 @@ import {renderButton} from '@/src/components/common/button';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
+import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import Flag from '../../../images/flag.svg';
@@ -54,8 +55,7 @@ export class AtomicInsightUserActionsSession
   @state()
   public bindings!: InsightBindings;
 
-  @state()
-  public error!: Error;
+  @state() public error?: Error;
 
   /**
    * The start time of the session as a Unix timestamp.
@@ -128,7 +128,7 @@ export class AtomicInsightUserActionsSession
               part="session-start-icon__container"
               class="session-start-icon__container mr-2 flex h-5 w-5 items-center justify-center rounded-full"
             >
-              <atomic-icon icon=${Flag} class="h-3 w-3"></atomic-icon>
+              <atomic-icon .internalIcon=${Flag} class="h-3 w-3"></atomic-icon>
             </div>
           `
         )}
@@ -160,7 +160,7 @@ export class AtomicInsightUserActionsSession
     return html`
       <div data-testid="show-more-actions-button" class="flex items-center px-3 pb-3">
         <div class="flex justify-center pr-2">
-          <atomic-icon icon=${ThreeDotsIcon} class="h-3 w-3"></atomic-icon>
+          <atomic-icon .internalIcon=${ThreeDotsIcon} class="h-3 w-3"></atomic-icon>
         </div>
         <div class="flex-1">
           ${renderButton({
@@ -178,6 +178,7 @@ export class AtomicInsightUserActionsSession
   }
 
   @bindingGuard()
+  @errorGuard()
   public render() {
     const isShowMoreActionsButtonVisible =
       !this.areActionsAfterCaseCreationVisible && !!this.userActionsAfterCaseCreation.length;

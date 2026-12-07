@@ -97,7 +97,7 @@ function CoveoDocsSearchBox() {
     <div id="coveo-docs-search-container">
       <atomic-search-interface
         ref={searchInterfaceRef}
-        analytics="false"
+        disable-analytics
         search-hub="Coveo Docs Unified Search"
       >
         <atomic-search-box

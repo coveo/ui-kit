@@ -12,7 +12,6 @@ import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {renderNumericFacetValuesGroup} from '@/src/components/common/facets/numeric-facet/values-container';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -42,7 +41,6 @@ import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerc
  * @part value-label - The text label for individual facet values.
  * @part value-count - The count indicator showing the number of products for each value.
  * @part value-checkbox-label - The label associated with facet value checkboxes.
- * @part value-exclude-button - The button to exclude specific facet values.
  * @part input-form - The form container for numeric range inputs.
  * @part label-start - The label for the minimum value input field.
  * @part input-start - The input field to enter the minimum numeric value.
@@ -72,7 +70,6 @@ export class AtomicCommerceNumericFacet
     type: Boolean,
     reflect: true,
     attribute: 'is-collapsed',
-    converter: booleanConverter,
   })
   isCollapsed = false;
   /**
@@ -97,7 +94,7 @@ export class AtomicCommerceNumericFacet
   @state()
   public contextState!: ContextState;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   private headerFocus!: FocusTargetController;
   private unsubscribeFacetController?: () => void;

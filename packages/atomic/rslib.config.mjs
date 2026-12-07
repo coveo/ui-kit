@@ -12,7 +12,7 @@ const {version: headlessVersion} = JSON.parse(
 
 const shared = {
   bundle: false,
-  syntax: 'es2021',
+  syntax: 'es2024',
   redirect: {
     style: {
       path: true,
@@ -35,15 +35,6 @@ export default defineConfig({
         },
       },
     },
-    {
-      ...shared,
-      format: 'cjs',
-      output: {
-        distPath: {
-          root: './dist/cjs',
-        },
-      },
-    },
   ],
   source: {
     entry: {
@@ -52,10 +43,6 @@ export default defineConfig({
     define: {
       'process.env.VERSION': JSON.stringify(version),
       'process.env.HEADLESS_VERSION': JSON.stringify(headlessVersion),
-      // import.meta.url is only used for CDN detection in resource-url-utils.ts.
-      // CDN builds go through rsbuild (not rslib), so safe to stub it out here.
-      // This also prevents CJS output from containing invalid import.meta syntax.
-      'import.meta.url': JSON.stringify('https://localhost'),
     },
     decorators: {
       version: 'legacy',

@@ -51,7 +51,7 @@ export class AtomicTimeframe
    */
   @property({type: String, reflect: true}) public label?: string;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   constructor() {
     super();
@@ -59,8 +59,7 @@ export class AtomicTimeframe
     new ValidatePropsController(
       this,
       () => ({period: this.period, unit: this.unit, amount: this.amount}),
-      AtomicTimeframe.propsSchema,
-      false
+      AtomicTimeframe.propsSchema
     );
   }
 }

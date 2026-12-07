@@ -20,7 +20,6 @@ import type {
   ItemDisplayImageSize,
   ItemDisplayLayout,
 } from '@/src/components/common/layout/item-layout-utils';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete-mixin';
 import {parentNodeToString} from '@/src/utils/dom-utils';
@@ -47,7 +46,6 @@ export class AtomicProduct extends ChildrenUpdateCompleteMixin(LitElement) {
   @property({
     attribute: 'stop-propagation',
     type: Boolean,
-    converter: booleanConverter,
     reflect: true,
   })
   stopPropagation?: boolean;

@@ -22,7 +22,6 @@ import {
   InterfaceController,
 } from '@/src/components/common/interface/interface-controller';
 import {arrayConverter} from '@/src/converters/array-converter';
-import {createBooleanConverter} from '@/src/converters/boolean-converter';
 import {errorGuard} from '@/src/decorators/error-guard';
 import {watch} from '@/src/decorators/watch';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
@@ -31,7 +30,6 @@ import {markParentAsReady} from '@/src/utils/init-queue';
 import {waitForAtomicChildrenToBeDefined} from '@/src/utils/initialization-common-utils';
 import {getAnalyticsConfig} from './analytics-config';
 import {createRecsStore, type RecsStore} from './store';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 type RecsInitializationOptions = RecommendationEngineConfiguration;
 export type RecsBindings = CommonBindings<RecommendationEngine, RecsStore, AtomicRecsInterface>;
@@ -51,20 +49,10 @@ export class AtomicRecsInterface
   extends ChildrenUpdateCompleteMixin(LitElement)
   implements BaseAtomicInterface<RecommendationEngine>
 {
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'analytics',
-      attribute: 'analytics',
-      defaultValue: true,
-      instruction: 'Use `disable-analytics` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-  ]);
-
   @state()
   @provide({context: bindingsContext})
   public bindings: RecsBindings = {} as RecsBindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   private initialized = false;
   private store: RecsStore;
@@ -104,18 +92,6 @@ export class AtomicRecsInterface
    */
   @property({type: String, attribute: 'search-hub', reflect: true})
   public searchHub?: string;
-
-  // TODO - (v4) KIT-4990: Remove.
-  /**
-   * Whether analytics should be enabled.
-   * @deprecated - Use `disable-analytics` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    converter: createBooleanConverter('disable-analytics', {silent: true}),
-    reflect: true,
-  })
-  public analytics = true;
 
   /**
    * Whether to disable analytics.
@@ -199,8 +175,6 @@ export class AtomicRecsInterface
 
   public willUpdate(changedProperties: PropertyValues) {
     super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.engine?.logger);
 
     if (changedProperties.has('fieldsToInclude')) {
       this.updateFieldsToInclude();
@@ -269,7 +243,6 @@ export class AtomicRecsInterface
     );
   }
 
-  @watch('analytics')
   @watch('disableAnalytics')
   public toggleAnalytics() {
     if (!this.interfaceController.engineIsCreated(this.engine)) {

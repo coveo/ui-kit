@@ -142,9 +142,6 @@ export type {
   CategoryFacetState,
   CategoryFacetValue,
   CoreCommerceFacet,
-  DateFacet,
-  DateFacetState,
-  DateFacetValue,
   FacetGenerator,
   FacetGeneratorState,
   FacetType,
@@ -326,13 +323,7 @@ export * from './features/commerce/context/cart/cart-actions-loader.js';
 export * from './features/commerce/context/context-actions-loader.js';
 export * from './features/commerce/facets/category-facet/category-facet-actions-loader.js';
 export * from './features/commerce/facets/core-facet/core-facet-actions-loader.js';
-export * from './features/commerce/facets/date-facet/date-facet-actions-loader.js';
 export * from './features/commerce/facets/numeric-facet/numeric-facet-actions-loader.js';
-export type {
-  LocationFacet,
-  LocationFacetState,
-  LocationFacetValue,
-} from './controllers/commerce/core/facets/location/headless-commerce-location-facet.js';
 export * from './features/commerce/facets/regular-facet/regular-facet-actions-loader.js';
 export * from './features/commerce/instant-products/instant-products-actions-loader.js';
 export * from './features/commerce/pagination/pagination-actions-loader.js';

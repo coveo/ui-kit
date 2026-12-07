@@ -1,9 +1,6 @@
 import type {CommerceEngine} from '../../../../../app/commerce-engine/commerce-engine.js';
 import {stateKey} from '../../../../../app/state-key.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectFacetValue} from '../../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
 import {specificFacetSearchStateSelector} from '../../../../../features/facets/facet-search-set/specific/specific-facet-search-state-selector.js';
 import {
   buildCoreCommerceFacet,
@@ -25,10 +22,7 @@ import {
  * @group Sub-controllers
  * @category RegularFacet
  */
-export type RegularFacetOptions = Omit<
-  CoreCommerceFacetOptions,
-  'toggleSelectActionCreator' | 'toggleExcludeActionCreator'
-> &
+export type RegularFacetOptions = Omit<CoreCommerceFacetOptions, 'toggleSelectActionCreator'> &
   SearchableFacetOptions;
 
 /**
@@ -72,7 +66,6 @@ export function buildCommerceRegularFacet(
     options: {
       ...options,
       toggleSelectActionCreator: toggleSelectFacetValue,
-      toggleExcludeActionCreator: toggleExcludeFacetValue,
     },
   });
   const getFacetId = () => coreController.state.facetId;
@@ -81,9 +74,6 @@ export function buildCommerceRegularFacet(
   const facetSearch = buildRegularFacetSearch(engine, {
     options: {facetId: getFacetId(), ...options.facetSearch},
     select: () => {
-      dispatch(options.fetchProductsActionCreator());
-    },
-    exclude: () => {
       dispatch(options.fetchProductsActionCreator());
     },
     isForFieldSuggestions: false,

@@ -7,18 +7,9 @@ import {
   clearAllCoreFacets,
   deselectAllValuesInCoreFacet,
 } from '../facets/core-facet/core-facet-actions.js';
-import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-} from '../facets/date-facet/date-facet-actions.js';
-import {
-  toggleExcludeNumericFacetValue,
-  toggleSelectNumericFacetValue,
-} from '../facets/numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectNumericFacetValue} from '../facets/numeric-facet/numeric-facet-actions.js';
+import {toggleSelectFacetValue} from '../facets/regular-facet/regular-facet-actions.js';
+import {restoreDefaultParameters} from '../parameters/parameters-actions.js';
 import {fetchProductListing} from '../product-listing/product-listing-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {fetchRecommendations} from '../recommendations/recommendations-actions.js';
@@ -275,6 +266,25 @@ describe('pagination slice', () => {
     });
   });
 
+  describe('#restoreDefaultParameters', () => {
+    it('restores the principal page size and keeps the page', () => {
+      state.principal.page = 2;
+      state.principal.perPage = 12;
+
+      const finalState = paginationReducer(state, restoreDefaultParameters({perPage: 24}));
+
+      expect(finalState.principal).toEqual({...state.principal, perPage: 24});
+    });
+
+    it('keeps the principal page size when the defaults leave it out', () => {
+      state.principal.perPage = 12;
+
+      const finalState = paginationReducer(state, restoreDefaultParameters({}));
+
+      expect(finalState.principal.perPage).toBe(12);
+    });
+  });
+
   describe.each([
     {
       actionName: '#clearAllCoreFacets',
@@ -289,24 +299,8 @@ describe('pagination slice', () => {
       action: toggleSelectFacetValue,
     },
     {
-      actionName: '#toggleExcludeFacetValue',
-      action: toggleExcludeFacetValue,
-    },
-    {
       actionName: '#toggleSelectNumericFacetValue',
       action: toggleSelectNumericFacetValue,
-    },
-    {
-      actionName: '#toggleExcludeNumericFacetValue',
-      action: toggleExcludeNumericFacetValue,
-    },
-    {
-      actionName: '#toggleSelectDateFacetValue',
-      action: toggleSelectDateFacetValue,
-    },
-    {
-      actionName: '#toggleExcludeDateFacetValue',
-      action: toggleExcludeDateFacetValue,
     },
     {
       actionName: '#toggleSelectCategoryFacetValue',

@@ -110,12 +110,12 @@ describe('#renderExpandableText', () => {
   it('should apply the correct icon when isExpanded is false', async () => {
     const {icon} = await renderComponent();
 
-    expect(icon).toHaveAttribute('icon', PlusIcon);
+    expect(icon).toHaveProperty('internalIcon', PlusIcon);
   });
 
   it('should apply the correct icon when isExpanded is true', async () => {
     const {icon} = await renderComponent({isExpanded: true});
 
-    expect(icon).toHaveAttribute('icon', MinusIcon);
+    expect(icon).toHaveProperty('internalIcon', MinusIcon);
   });
 });

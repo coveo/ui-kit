@@ -25,7 +25,7 @@ export class AtomicProductNumericFieldValue
   @state()
   bindings!: CommerceBindings;
 
-  @state() error!: Error;
+  @state() public error?: Error;
 
   private productController = createProductContextController(this);
 
@@ -66,8 +66,8 @@ export class AtomicProductNumericFieldValue
     return this.formatter(value, this.bindings.i18n.languages as string[]);
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`${when(this.value !== null, () => html`${this.value}`)}`;
   }

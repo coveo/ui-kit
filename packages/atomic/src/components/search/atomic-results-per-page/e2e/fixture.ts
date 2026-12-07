@@ -1,4 +1,6 @@
 import {test as base} from '@playwright/test';
+
+export {expect} from '@playwright/test';
 import {AtomicResultsPerPagePageObject} from './page-object';
 
 type Fixtures = {

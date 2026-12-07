@@ -10,6 +10,7 @@ import {
   buildMockInsightFoldedResult,
   renderInAtomicInsightResult,
 } from '@/vitest-utils/testing-helpers/fixtures/atomic/insight/atomic-insight-result-fixture';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {buildFakeAttachedResults} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/attached-results-controller';
 import {buildFakeInsightEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/engine';
 import {mockConsole} from '@/vitest-utils/testing-helpers/testing-utils/mock-console';
@@ -119,12 +120,16 @@ describe('atomic-insight-result-attach-to-case-action', () => {
       const {element: detachedElement} = await renderComponent({
         isAttached: false,
       });
-      const detachedIcon = detachedElement.querySelector('atomic-icon')?.getAttribute('icon');
+      const detachedIcon = (
+        detachedElement.querySelector('atomic-icon') as AtomicIcon | null | undefined
+      )?.internalIcon;
 
       const {element: attachedElement} = await renderComponent({
         isAttached: true,
       });
-      const attachedIcon = attachedElement.querySelector('atomic-icon')?.getAttribute('icon');
+      const attachedIcon = (
+        attachedElement.querySelector('atomic-icon') as AtomicIcon | null | undefined
+      )?.internalIcon;
 
       expect(detachedIcon).toBeTruthy();
       expect(attachedIcon).toBeTruthy();

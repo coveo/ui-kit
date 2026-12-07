@@ -1,0 +1,12 @@
+node_modules
+
+/.cache
+/dist
+.env
+.react-router/
+
+# testing
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

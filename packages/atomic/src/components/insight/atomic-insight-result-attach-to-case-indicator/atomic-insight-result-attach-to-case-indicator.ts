@@ -29,7 +29,7 @@ export class AtomicInsightResultAttachToCaseIndicator
   implements InitializableComponent<InsightBindings>
 {
   @state() public bindings!: InsightBindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   public attachToCase!: AttachToCase;
 
@@ -61,8 +61,8 @@ export class AtomicInsightResultAttachToCaseIndicator
     });
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   public render() {
     if (!this.attachToCase?.isAttached()) {
       return nothing;
@@ -72,7 +72,7 @@ export class AtomicInsightResultAttachToCaseIndicator
       <atomic-icon
         part="icon"
         class="flex w-5 justify-center"
-        .icon=${AttachIcon}
+        .internalIcon=${AttachIcon}
         title=${this.bindings.i18n.t('result-is-attached')}
       ></atomic-icon>
     `;

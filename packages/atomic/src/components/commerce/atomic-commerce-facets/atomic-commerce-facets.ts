@@ -1,7 +1,6 @@
 import {NumberValue, Schema} from '@coveo/bueno';
 import type {
   CategoryFacet,
-  DateFacet,
   NumericFacet,
   ProductListingSummaryState,
   RegularFacet,
@@ -27,7 +26,6 @@ import '../atomic-commerce-category-facet/atomic-commerce-category-facet';
 import '../atomic-commerce-facet/atomic-commerce-facet';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface';
 import '../atomic-commerce-numeric-facet/atomic-commerce-numeric-facet';
-import '../atomic-commerce-timeframe-facet/atomic-commerce-timeframe-facet';
 import type {FacetType, MappedGeneratedFacetController} from '@coveo/headless/commerce';
 import {keyed} from 'lit/directives/keyed.js';
 import {bindStateToController} from '@/src/decorators/bind-state';
@@ -50,7 +48,7 @@ export class AtomicCommerceFacets
   @state()
   bindings!: CommerceBindings;
 
-  @state() error!: Error;
+  @state() public error?: Error;
 
   @bindStateToController('facetGenerator')
   @state()
@@ -142,16 +140,6 @@ export class AtomicCommerceFacets
               .facet=${facet as NumericFacet}
               .field=${facet.state.field}
             ></atomic-commerce-numeric-facet>`
-          )}`;
-        case 'dateRange':
-          return html`${keyed(
-            facet.state.facetId,
-            html`<atomic-commerce-timeframe-facet
-              .isCollapsed=${isCollapsed}
-              .summary=${this.summary}
-              .facet=${facet as DateFacet}
-              .field=${facet.state.field}
-            ></atomic-commerce-timeframe-facet>`
           )}`;
         case 'hierarchical':
           return html`${keyed(

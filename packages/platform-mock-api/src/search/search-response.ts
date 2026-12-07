@@ -284,6 +284,7 @@ export const baseResponse: SearchResponse = {
     score: 0.0,
     relatedQuestions: [],
   },
+  extendedResults: {},
 };
 
 const searchChildResult1 = {

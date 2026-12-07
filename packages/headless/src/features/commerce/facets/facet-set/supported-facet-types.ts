@@ -2,7 +2,6 @@ import type {FacetType} from './interfaces/common.js';
 
 const supportedFacetTypeMap: Record<FacetType, true> = {
   regular: true,
-  dateRange: true,
   numericalRange: true,
   hierarchical: true,
 };

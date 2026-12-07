@@ -45,7 +45,7 @@ export const renderCategoryFacetSelectedValue: FunctionalComponent<
       html`<atomic-icon
           part="selected-value-clear-button-icon"
           class="mr-1 h-2 w-2"
-          .icon=${CloseIcon}
+          .internalIcon=${CloseIcon}
         ></atomic-icon>
         <span>${i18n.t('clear')}</span>`
     )}

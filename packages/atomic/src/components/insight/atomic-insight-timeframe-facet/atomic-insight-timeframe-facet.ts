@@ -16,7 +16,7 @@ import {
   type SearchStatus,
   type SearchStatusState,
 } from '@coveo/headless/insight';
-import {type CSSResultGroup, html, LitElement, type PropertyValues} from 'lit';
+import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {parseDependsOn} from '@/src/components/common/facets/depends-on';
@@ -26,7 +26,6 @@ import {renderFacetPlaceholder} from '@/src/components/common/facets/facet-place
 import {TimeframeFacetCommon} from '@/src/components/common/facets/timeframe-facet-common';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
-import {booleanConverter, createBooleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -35,7 +34,6 @@ import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {FocusTargetController} from '@/src/utils/accessibility-utils';
 import {mapProperty} from '@/src/utils/props-utils';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 /**
  * The `atomic-insight-timeframe-facet` component displays a facet of results for the current query as date intervals.
@@ -67,22 +65,6 @@ export class AtomicInsightTimeframeFacet
   extends LitElement
   implements InitializableComponent<InsightBindings>
 {
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'filterFacetCount',
-      attribute: 'filter-facet-count',
-      defaultValue: true,
-      instruction: 'Use `disable-facet-count-filtering` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-  ]);
-
-  willUpdate(changedProperties: PropertyValues) {
-    super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.bindings?.engine?.logger);
-  }
-
   private static readonly propsSchema = new Schema({
     injectionDepth: new NumberValue({min: 0, required: false}),
     headingLevel: new NumberValue({min: 0, max: 6, required: false}),
@@ -109,7 +91,6 @@ export class AtomicInsightTimeframeFacet
   @property({
     type: Boolean,
     reflect: true,
-    converter: booleanConverter,
     attribute: 'with-date-picker',
   })
   withDatePicker = false;
@@ -119,7 +100,6 @@ export class AtomicInsightTimeframeFacet
   @property({
     type: Boolean,
     reflect: true,
-    converter: booleanConverter,
     attribute: 'is-collapsed',
   })
   isCollapsed = false;
@@ -129,21 +109,9 @@ export class AtomicInsightTimeframeFacet
   @property({type: Number, reflect: true, attribute: 'heading-level'})
   headingLevel = 0;
   /**
-   * Whether to exclude the parents of folded results when estimating the result count for each facet value.
-   *
-   * Note: Resulting count is only an estimation, in some cases this value could be incorrect.
-   * @deprecated - Use `disable-facet-count-filtering` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    reflect: true,
-    converter: createBooleanConverter('disable-facet-count-filtering', {silent: true}),
-    attribute: 'filter-facet-count',
-  })
-  filterFacetCount = true;
-
-  /**
    * Whether to stop excluding the parents of folded results when estimating the result count for each facet value.
+   *
+   * When this isn't set, the resulting count is only an estimation and can be incorrect. The target folding field must be a facet field with the **Use cache for nested queries** option enabled (see [Manage fields](https://docs.coveo.com/en/1833/)).
    */
   @property({type: Boolean, attribute: 'disable-facet-count-filtering', reflect: true})
   public disableFacetCountFiltering = false;
@@ -192,7 +160,7 @@ export class AtomicInsightTimeframeFacet
   @property({reflect: true, attribute: 'facet-id'}) facetId?: string;
 
   @state() bindings!: InsightBindings;
-  @state() error!: Error;
+  @state() public error?: Error;
 
   @bindStateToController('searchStatus')
   @state()
@@ -214,8 +182,7 @@ export class AtomicInsightTimeframeFacet
         headingLevel: this.headingLevel,
         sortCriteria: this.sortCriteria as string,
       }),
-      AtomicInsightTimeframeFacet.propsSchema,
-      false
+      AtomicInsightTimeframeFacet.propsSchema
     );
   }
 
@@ -345,7 +312,7 @@ export class AtomicInsightTimeframeFacet
   }
 
   private get shouldFilterFacetCount() {
-    return this.filterFacetCount && !this.disableFacetCountFiltering;
+    return !this.disableFacetCountFiltering;
   }
 }
 

@@ -11,6 +11,11 @@ export {
 } from './dialog.js';
 export {COVERED_CRITERIA as TABS_COVERED_CRITERIA, testTabsA11y} from './tabs.js';
 export {
+  COVERED_CRITERIA as BUTTON_GROUP_COVERED_CRITERIA,
+  testButtonGroupA11y,
+  type ButtonGroupA11yOptions,
+} from './button-group.js';
+export {
   COVERED_CRITERIA as RADIOGROUP_COVERED_CRITERIA,
   testRadioGroupA11y,
   type RadioGroupA11yOptions,

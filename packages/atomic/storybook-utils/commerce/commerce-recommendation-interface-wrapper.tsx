@@ -21,7 +21,7 @@ export const wrapInCommerceRecommendationInterface = (
   decorator: (story) => html`
     <atomic-commerce-recommendation-interface
       ${spreadProps(includeCodeRoot ? {id: 'code-root'} : {})}
-      .analytics=${analytics}
+      .disableAnalytics=${!analytics}
     >
       ${story()}
     </atomic-commerce-recommendation-interface>

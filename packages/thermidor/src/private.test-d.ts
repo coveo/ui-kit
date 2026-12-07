@@ -5,18 +5,49 @@ import {expectTypeOf, test} from 'vitest';
 import type {
   ContractsSchema,
   NavigatorContextProvider,
+  SerializedSession,
   Session,
   SessionConfig,
+  Turn,
 } from '@/src/index.js';
 import {createPrivateSession} from '@/src/private.js';
-import type {PrivateSession, PrivateSessionConfig} from '@/src/private.js';
+import type {
+  PrivateSerializedSession,
+  PrivateSerializedTurn,
+  PrivateSession,
+  PrivateSessionConfig,
+  PrivateTurn,
+} from '@/src/private.js';
+import type {StoredSerializedTurn} from '@/src/session/serialize.js';
+import type {StoredTurn} from '@/src/session/types.js';
 
 declare const contracts: ContractsSchema;
 
 test('exposes createPrivateSession, which returns a Session', () => {
   expectTypeOf(createPrivateSession).toBeFunction();
   expectTypeOf(createPrivateSession<ContractsSchema>).returns.toEqualTypeOf<PrivateSession>();
-  expectTypeOf<PrivateSession>().toEqualTypeOf<Session>();
+  expectTypeOf<PrivateSession>().toMatchTypeOf<Session>();
+});
+
+test('exposes the server turn id on private turns only', () => {
+  expectTypeOf<PrivateSession['turns']>().toEqualTypeOf<readonly PrivateTurn[]>();
+  expectTypeOf<ReturnType<PrivateSession['getSnapshot']>['turns']>().toEqualTypeOf<
+    readonly PrivateTurn[]
+  >();
+  expectTypeOf<PrivateTurn['serverTurnId']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<Turn>().not.toHaveProperty('serverTurnId');
+  expectTypeOf<PrivateTurn>().toEqualTypeOf<StoredTurn>();
+});
+
+test('serializes and restores the server turn id with private types only', () => {
+  expectTypeOf<PrivateSession['serialize']>().toEqualTypeOf<() => PrivateSerializedSession>();
+  expectTypeOf<PrivateSerializedSession['turns']>().toEqualTypeOf<PrivateSerializedTurn[]>();
+  expectTypeOf<PrivateSerializedTurn['serverTurnId']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<PrivateSerializedTurn>().toEqualTypeOf<StoredSerializedTurn>();
+  expectTypeOf<PrivateSessionConfig['sessionToRestore']>().toEqualTypeOf<
+    PrivateSerializedSession | undefined
+  >();
+  expectTypeOf<PrivateSerializedSession>().toMatchTypeOf<SerializedSession>();
 });
 
 test('takes the public config with optional ids, and no locale fields', () => {
@@ -30,8 +61,10 @@ test('takes the public config with optional ids, and no locale fields', () => {
   expectTypeOf<PrivateSessionConfig>().not.toHaveProperty('language');
   expectTypeOf<PrivateSessionConfig>().not.toHaveProperty('country');
   expectTypeOf<PrivateSessionConfig>().not.toHaveProperty('currency');
-  expectTypeOf<Omit<PrivateSessionConfig, 'agentConfigurationId' | 'trackingId'>>().toEqualTypeOf<
-    Omit<SessionConfig, 'agentConfigurationId' | 'trackingId'>
+  expectTypeOf<
+    Omit<PrivateSessionConfig, 'agentConfigurationId' | 'trackingId' | 'sessionToRestore'>
+  >().toEqualTypeOf<
+    Omit<SessionConfig, 'agentConfigurationId' | 'trackingId' | 'sessionToRestore'>
   >();
   expectTypeOf<PrivateSessionConfig>().not.toHaveProperty('request');
 

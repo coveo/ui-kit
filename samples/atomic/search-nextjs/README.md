@@ -4,16 +4,21 @@ This sample demonstrates how to use `@coveo/atomic-react` components with Next.j
 
 ## Setup Requirements
 
-To make atomic-react work with Next.js App Router, you need these 3 configurations:
+To make atomic-react work with Next.js App Router, you need these 4 configurations:
 
 ### 1. Next.js Configuration
 
-Add `transpilePackages` to your `next.config.js`:
+Add `transpilePackages` to your `next.config.js`, and tell Turbopack to ignore the import it can't resolve in the Stencil lazy loader, which Atomic doesn't use:
 
 ```js
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ['@coveo/atomic-react', '@coveo/atomic'],
+  turbopack: {
+    ignoreIssue: [
+      {path: /@stencil\/core\/internal\/client\/index\.js$/, title: /^Module not found/},
+    ],
+  },
 };
 
 export default nextConfig;
@@ -43,6 +48,18 @@ Add the atomic styles to your `app/layout.tsx`:
 
 ```tsx
 import '@coveo/atomic/themes/coveo.css';
+```
+
+### 4. Render Atomic in the Browser
+
+Atomic components need browser APIs, so load them from a Client Component with `ssr: false`, as `src/app/page.tsx` does:
+
+```tsx
+'use client';
+
+import dynamic from 'next/dynamic';
+
+const SearchPage = dynamic(() => import('../components/atomic-search-page'), {ssr: false});
 ```
 
 ## Getting Started

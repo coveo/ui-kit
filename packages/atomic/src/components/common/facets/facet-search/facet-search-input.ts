@@ -40,7 +40,7 @@ export const renderFacetSearchInput: FunctionalComponent<FacetSearchInputProps> 
         <div
           class="search-icon text-on-background pointer-events-none absolute left-0 inline-flex h-full w-9 items-center justify-center"
         >
-          <atomic-icon part="search-icon" .icon=${SearchIcon}></atomic-icon>
+          <atomic-icon part="search-icon" .internalIcon=${SearchIcon}></atomic-icon>
         </div>
         ${when(props.query !== '', () =>
           renderButton({
@@ -54,7 +54,9 @@ export const renderFacetSearchInput: FunctionalComponent<FacetSearchInputProps> 
                 inputRef.value?.focus();
               },
             },
-          })(html`<atomic-icon part="search-clear-button" .icon=${CloseIcon}></atomic-icon>`)
+          })(
+            html`<atomic-icon part="search-clear-button" .internalIcon=${CloseIcon}></atomic-icon>`
+          )
         )}
       </div>
     </div>

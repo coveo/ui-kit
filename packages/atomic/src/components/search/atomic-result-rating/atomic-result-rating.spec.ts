@@ -1,6 +1,6 @@
 import type {Result} from '@coveo/headless';
 import type {i18n} from 'i18next';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import type {MockedObject} from 'vitest';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
@@ -47,6 +47,7 @@ describe('atomic-result-rating', () => {
       field?: string;
       maxValueInIndex?: number;
       icon?: string;
+      iconChild?: TemplateResult;
       result?: Result | null;
     } = {}
   ) => {
@@ -56,12 +57,13 @@ describe('atomic-result-rating', () => {
         field=${ifDefined(options.field)}
         max-value-in-index=${ifDefined(options.maxValueInIndex)}
         icon=${ifDefined(options.icon)}
-      ></atomic-result-rating>`,
+        >${options.iconChild}</atomic-result-rating
+      >`,
       selector: 'atomic-result-rating',
       result: resultToUse === null ? undefined : resultToUse,
       bindings: (bindings) => {
         bindings.i18n = i18n;
-        bindings.engine.logger = {warn: vi.fn()} as never;
+        bindings.engine.logger = {warn: vi.fn(), error: vi.fn()} as never;
         return bindings;
       },
     });
@@ -115,7 +117,7 @@ describe('atomic-result-rating', () => {
   });
 
   it('should use custom icon when provided', async () => {
-    const customIcon = '<svg>custom-star</svg>';
+    const customIcon = 'https://example.com/star.svg';
     const element = await renderComponent({
       field: 'snrating',
       icon: customIcon,
@@ -123,7 +125,7 @@ describe('atomic-result-rating', () => {
     const icons = locators.getRatingIcons(element);
 
     icons?.forEach((icon) => {
-      expect(icon).toHaveAttribute('icon', customIcon);
+      expect(icon).toHaveProperty('internalIcon', customIcon);
     });
   });
 
@@ -157,8 +159,39 @@ describe('atomic-result-rating', () => {
     expect(element).toHaveAttribute('max-value-in-index', '10');
   });
 
+  it('should draw a clone of an <svg slot="icon"> child in every rating icon', async () => {
+    const element = await renderComponent({
+      field: 'snrating',
+      iconChild: html`<svg slot="icon" data-testid="custom"></svg>`,
+    });
+    const source = element.querySelector('[data-testid="custom"]');
+    const svgs = Array.from(locators.getRatingIcons(element)!).map((icon) =>
+      icon.querySelector(':scope > svg')
+    );
+
+    expect(svgs).toHaveLength(10);
+    for (const svg of svgs) {
+      expect(svg).toHaveAttribute('data-testid', 'custom');
+      expect(svg).not.toBe(source);
+    }
+  });
+
+  it('should log an error once when icon is a stringified SVG', async () => {
+    const element = await renderComponent({field: 'snrating', icon: '<svg>custom</svg>'});
+
+    expect(element.bindings.engine.logger.error).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('<svg slot="icon">')
+    );
+  });
+
+  it('should not log an error for the default icon', async () => {
+    const element = await renderComponent({field: 'snrating'});
+
+    expect(element.bindings.engine.logger.error).not.toHaveBeenCalled();
+  });
+
   it('should reflect icon property to attribute', async () => {
-    const customIcon = 'custom-icon';
+    const customIcon = 'assets://custom-icon';
     const element = await renderComponent({
       field: 'snrating',
       icon: customIcon,
@@ -183,19 +216,49 @@ describe('atomic-result-rating', () => {
     expect(ratingContainer).toHaveAttribute('aria-label', '3.5 stars out of 5');
   });
 
-  // TODO V4: KIT-5197 - Remove this test (validation will set error in V4)
-  it('should log validation warning when maxValueInIndex is updated to invalid value', async () => {
-    const element = await renderComponent({
-      field: 'snrating',
-      maxValueInIndex: 5,
+  describe('outline', () => {
+    const getIconPath = async (root: ParentNode, state: 'active' | 'inactive') => {
+      const selector = `.text-rating-icon-${state} svg path`;
+      await expect.poll(() => root.querySelector(selector)).not.toBeNull();
+      return root.querySelector(selector)!;
+    };
+
+    it.each(['--atomic-rating-icon-outline', '--atomic-rating-icon-outline-color'])(
+      'should set the stroke of the active and inactive icons to %s',
+      async (variable) => {
+        const element = await renderComponent({field: 'snrating'});
+        element.style.setProperty(variable, 'rgb(255, 0, 0)');
+
+        for (const state of ['active', 'inactive'] as const) {
+          const path = await getIconPath(element.shadowRoot!, state);
+          expect(getComputedStyle(path).stroke).toBe('rgb(255, 0, 0)');
+        }
+      }
+    );
+
+    it('should give --atomic-rating-icon-outline-color precedence over --atomic-rating-icon-outline', async () => {
+      const element = await renderComponent({field: 'snrating'});
+      element.style.setProperty('--atomic-rating-icon-outline', 'rgb(255, 0, 0)');
+      element.style.setProperty('--atomic-rating-icon-outline-color', 'rgb(0, 0, 255)');
+
+      const path = await getIconPath(element.shadowRoot!, 'active');
+      expect(getComputedStyle(path).stroke).toBe('rgb(0, 0, 255)');
     });
+
+    it('should not outline the icons when no outline variable is set', async () => {
+      const element = await renderComponent({field: 'snrating'});
+
+      const path = await getIconPath(element.shadowRoot!, 'active');
+      expect(getComputedStyle(path).stroke).toBe('none');
+    });
+  });
+
+  it('should set an error when #maxValueInIndex is invalid', async () => {
+    const element = await renderComponent({field: 'snrating'});
 
     element.maxValueInIndex = 0;
     await element.updateComplete;
 
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed for component atomic-result-rating'),
-      element
-    );
+    expect(element.error?.message).toContain('maxValueInIndex');
   });
 });

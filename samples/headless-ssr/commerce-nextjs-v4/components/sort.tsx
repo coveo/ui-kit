@@ -1,6 +1,6 @@
 'use client';
 
-import {SortBy, type SortCriterion} from '@coveo/headless-react/ssr-commerce-next';
+import {SortBy, type SortCriterion} from '@coveo/headless-ssr/react/commerce';
 import {useSort} from '@/lib/commerce-engine';
 
 export default function Sort() {
@@ -35,7 +35,7 @@ export default function Sort() {
 
   return (
     <div className="Sort">
-      <label htmlFor="sport-select">Sort by: </label>
+      <label htmlFor="sorts-select">Sort by: </label>
       <select
         name="sorts"
         id="sorts-select"

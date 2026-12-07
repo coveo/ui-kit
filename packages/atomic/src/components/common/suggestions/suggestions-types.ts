@@ -1,4 +1,3 @@
-import type {VNode} from '@stencil/core';
 import type {AnyBindings} from '../interface/bindings';
 
 /**
@@ -6,17 +5,14 @@ import type {AnyBindings} from '../interface/bindings';
  */
 export interface SearchBoxSuggestionElement {
   /**
-   * Stable identity which enables Stencil to reuse DOM elements for better performance.
+   * Stable identity of the suggestion, used in the `id` of the element that holds it.
    * The best way to pick a key is to use a string that uniquely identifies that list item among its siblings (often your data will already have IDs).
    */
   key: string;
   /**
    * Rendered content of the element.
-   *
-   * @remarks
-   * Passing a Stencil `VNode` is deprecated and logs a warning. Use an `Element` instead: version 4 accepts only an `Element`.
    */
-  content: Element | VNode;
+  content: Element;
   /**
    * Hook called when the selection is selected.
    * @param e DOM event.

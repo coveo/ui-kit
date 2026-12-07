@@ -108,9 +108,9 @@ const meta: Meta = {
     <atomic-search-interface
       language-assets-path="./lang"
       icon-assets-path="./assets"
-      .analytics=${isTestMode()}
+      .disableAnalytics=${!isTestMode()}
     >
-      <atomic-ipx-modal is-open="true">
+      <atomic-ipx-modal is-open>
         <div slot="header">
           <atomic-layout-section class="search-section" section="search">
             <atomic-search-box class="search-box" textarea></atomic-search-box>

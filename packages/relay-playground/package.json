@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@coveo/relay": "workspace:*",
-    "@mantine/core": "9.8.1",
-    "@mantine/hooks": "9.8.1",
+    "@mantine/core": "9.8.2",
+    "@mantine/hooks": "9.8.2",
     "@monaco-editor/react": "4.7.0",
     "next": "catalog:",
     "react": "catalog:",
@@ -24,6 +24,6 @@
     "@types/react-dom": "catalog:"
   },
   "engines": {
-    "node": "^20.9.0 || ^22.11.0 || ^24.11.0"
+    "node": "^24.11.0"
   }
 }

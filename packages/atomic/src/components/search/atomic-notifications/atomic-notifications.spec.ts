@@ -1,5 +1,5 @@
 import {buildNotifyTrigger, type NotifyTriggerState} from '@coveo/headless';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {describe, expect, it, vi} from 'vitest';
 import {renderInAtomicSearchInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-search-interface-fixture';
 import {buildFakeSearchEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/search/engine';
@@ -16,8 +16,12 @@ describe('atomic-notifications', () => {
   const renderNotifications = async ({
     props = {},
     notifyTriggerState = {},
+    children,
+    engine = mockedEngine,
   }: {
     props?: Partial<AtomicNotifications>;
+    children?: TemplateResult;
+    engine?: typeof mockedEngine;
     notifyTriggerState?: Partial<NotifyTriggerState>;
   } = {}) => {
     mockedNotifyTrigger = buildFakeNotifyTrigger({state: notifyTriggerState});
@@ -28,10 +32,11 @@ describe('atomic-notifications', () => {
       template: html`<atomic-notifications
         .headingLevel=${props.headingLevel ?? 0}
         .icon=${props.icon}
-      ></atomic-notifications>`,
+        >${children}</atomic-notifications
+      >`,
       selector: 'atomic-notifications',
       bindings: (bindings) => {
-        bindings.engine = mockedEngine;
+        bindings.engine = engine;
         return bindings;
       },
     });
@@ -143,14 +148,55 @@ describe('atomic-notifications', () => {
     });
 
     it('should use custom icon when provided', async () => {
-      const customIcon = 'custom-icon.svg';
+      const customIcon = './custom-icon.svg';
       const {element} = await renderNotifications({
         props: {icon: customIcon},
         notifyTriggerState: {notifications},
       });
 
       const iconElement = element.shadowRoot?.querySelector('atomic-icon');
-      expect(iconElement).toHaveAttribute('icon', customIcon);
+      expect(iconElement).toHaveProperty('internalIcon', customIcon);
+    });
+
+    it('should draw a clone of an <svg slot="icon"> child in every notification icon', async () => {
+      const {element, parts} = await renderNotifications({
+        notifyTriggerState: {notifications},
+        children: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const source = element.querySelector('[data-testid="custom"]');
+      const svgs = Array.from(parts(element).icon!).map((icon) =>
+        icon.querySelector(':scope > svg')
+      );
+
+      expect(svgs).toHaveLength(notifications.length);
+      for (const svg of svgs) {
+        expect(svg).toHaveAttribute('data-testid', 'custom');
+        expect(svg).not.toBe(source);
+      }
+    });
+
+    it('should log an error once when icon is a stringified SVG', async () => {
+      const engine = buildFakeSearchEngine();
+      await renderNotifications({
+        props: {icon: '<svg>custom</svg>'},
+        notifyTriggerState: {notifications},
+        engine,
+      });
+
+      expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+    });
+
+    it('should not log an error when icon is a URL', async () => {
+      const engine = buildFakeSearchEngine();
+      await renderNotifications({
+        props: {icon: 'https://example.com/icon.svg'},
+        notifyTriggerState: {notifications},
+        engine,
+      });
+
+      expect(engine.logger.error).not.toHaveBeenCalled();
     });
   });
 
@@ -174,8 +220,7 @@ describe('atomic-notifications', () => {
     expect(element.icon).toBe(icon);
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when headingLevel is invalid (negative)', async () => {
+  it('should set error when headingLevel is invalid (negative)', async () => {
     const {element} = await renderNotifications();
 
     expect(element.error).toBeUndefined();
@@ -185,11 +230,10 @@ describe('atomic-notifications', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/headingLevel/i);
+    expect(element.error?.message).toMatch(/headingLevel/i);
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when headingLevel is invalid (greater than 6)', async () => {
+  it('should set error when headingLevel is invalid (greater than 6)', async () => {
     const {element} = await renderNotifications();
 
     expect(element.error).toBeUndefined();
@@ -199,58 +243,6 @@ describe('atomic-notifications', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/headingLevel/i);
-  });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when headingLevel is invalid (negative)', async () => {
-    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    const {element} = await renderNotifications({props: {headingLevel: 2}});
-
-    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-    (element as any).headingLevel = -1;
-    await element.updateComplete;
-
-    expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed for component atomic-notifications'),
-      element
-    );
-    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('headingLevel'), element);
-
-    consoleWarnSpy.mockRestore();
-  });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when headingLevel is invalid (greater than 6)', async () => {
-    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    const {element} = await renderNotifications({props: {headingLevel: 2}});
-
-    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-    (element as any).headingLevel = 7;
-    await element.updateComplete;
-
-    expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed for component atomic-notifications'),
-      element
-    );
-    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('headingLevel'), element);
-
-    consoleWarnSpy.mockRestore();
-  });
-
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when valid headingLevel is updated to an invalid value', async () => {
-    const {element} = await renderNotifications({props: {headingLevel: 3}});
-
-    expect(element.error).toBeUndefined();
-
-    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-    (element as any).headingLevel = 10;
-    await element.updateComplete;
-
-    expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/headingLevel/i);
+    expect(element.error?.message).toMatch(/headingLevel/i);
   });
 });

@@ -6,18 +6,12 @@ const defaultValues: RegularFacetValue[] = [
   {
     value: 'value-1',
     numberOfResults: 15,
-    moreValuesAvailable: false,
     state: 'idle',
-    isAutoSelected: false,
-    isSuggested: false,
   },
   {
     value: 'value-2',
     numberOfResults: 8,
-    moreValuesAvailable: false,
     state: 'idle',
-    isAutoSelected: false,
-    isSuggested: false,
   },
 ];
 
@@ -46,18 +40,13 @@ export const defaultImplementation = {
   showLessValues: vi.fn(),
   showMoreValues: vi.fn(),
   toggleSelect: vi.fn(),
-  toggleExclude: vi.fn(),
   toggleSingleSelect: vi.fn(),
-  toggleSingleExclude: vi.fn(),
   isValueSelected: vi.fn(),
-  isValueExcluded: vi.fn(),
   facetSearch: {
     updateText: vi.fn(),
     search: vi.fn(),
     select: vi.fn(),
     singleSelect: vi.fn(),
-    exclude: vi.fn(),
-    singleExclude: vi.fn(),
     showMoreResults: vi.fn(),
     clear: vi.fn(),
   },

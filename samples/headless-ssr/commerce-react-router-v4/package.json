@@ -1,0 +1,38 @@
+{
+  "name": "@samples/headless-ssr-commerce-react-router-v4",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Commerce server-side rendering (SSR) with the Headless v4 SSR API and React Router",
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "build": "react-router build",
+    "dev": "react-router dev",
+    "start": "react-router-serve ./dist/server/index.js",
+    "typecheck": "react-router typegen && tsc",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@coveo/headless-ssr": "workspace:*",
+    "@react-router/fs-routes": "catalog:",
+    "@react-router/node": "catalog:",
+    "@react-router/serve": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router": "catalog:"
+  },
+  "devDependencies": {
+    "@coveo/platform-mock-api": "workspace:*",
+    "@mswjs/http-middleware": "catalog:",
+    "@playwright/test": "catalog:",
+    "@react-router/dev": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "express": "catalog:",
+    "msw": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-tsconfig-paths": "6.1.1"
+  }
+}

@@ -4,6 +4,9 @@ metadata:
   name: atomic-angular
   title: '@coveo/atomic-angular'
   description: An Angular component library for building modern UIs interfacing with the Coveo platform, wrapping the core Atomic web components
+  links:
+    - url: https://www.npmjs.com/package/@coveo/atomic-angular
+      title: npm package
 spec:
   type: library
   lifecycle: production

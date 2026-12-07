@@ -31,7 +31,7 @@ export const renderCopyButton: FunctionalComponent<CopyButtonProps> = ({props}) 
     },
   })(html`
     <div class="icon-container text-neutral-dark">
-      <atomic-icon class="w-5" .icon=${CopyIcon} aria-hidden="true"></atomic-icon>
+      <atomic-icon class="w-5" .internalIcon=${CopyIcon} aria-hidden="true"></atomic-icon>
     </div>
   `);
 };

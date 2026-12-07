@@ -13,7 +13,8 @@ import {
 } from '@coveo/headless/insight';
 import {html} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
-import {beforeEach, describe, expect, it, type Mock, type MockInstance, vi} from 'vitest';
+import {unsafeHTML} from 'lit/directives/unsafe-html.js';
+import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {page, userEvent} from 'vitest/browser';
 import {shouldDisplayInputForFacetRange} from '@/src/components/common/facets/facet-common';
 import {FocusTargetController} from '@/src/utils/accessibility-utils';
@@ -129,12 +130,12 @@ describe('atomic-insight-timeframe-facet', () => {
       withDatePicker: boolean;
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       dependsOn: Record<string, string>;
       sortCriteria: 'ascending' | 'descending';
       facetId: string;
+      timeframes: string;
     }>
   ) => {
     vi.mocked(buildDateFacet).mockReturnValue(mockedDateFacet);
@@ -154,13 +155,15 @@ describe('atomic-insight-timeframe-facet', () => {
         injection-depth=${ifDefined(props?.injectionDepth)}
         heading-level=${ifDefined(props?.headingLevel)}
         .dependsOn=${props?.dependsOn || {}}
-        ?filter-facet-count=${props?.filterFacetCount}
         ?disable-facet-count-filtering=${props?.disableFacetCountFiltering}
         ?is-collapsed=${props?.isCollapsed}
         ?with-date-picker=${props?.withDatePicker}
       >
-        <atomic-timeframe period="past" unit="month" amount="1"></atomic-timeframe>
-        <atomic-timeframe period="past" unit="year" amount="1"></atomic-timeframe>
+        ${unsafeHTML(
+          props?.timeframes ??
+            `<atomic-timeframe period="past" unit="month" amount="1"></atomic-timeframe>
+            <atomic-timeframe period="past" unit="year" amount="1"></atomic-timeframe>`
+        )}
       </atomic-insight-timeframe-facet>`,
       selector: 'atomic-insight-timeframe-facet',
       bindings: (bindings) => ({
@@ -294,12 +297,6 @@ describe('atomic-insight-timeframe-facet', () => {
     });
 
     describe('when prop validation fails', () => {
-      let consoleWarnSpy: MockInstance;
-
-      beforeEach(() => {
-        consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      });
-
       it.each<{
         prop: 'sortCriteria' | 'headingLevel' | 'injectionDepth';
         validValue: string | number;
@@ -313,7 +310,7 @@ describe('atomic-insight-timeframe-facet', () => {
         {prop: 'headingLevel', validValue: 2, invalidValue: 7},
         {prop: 'injectionDepth', validValue: 1000, invalidValue: -1},
       ])(
-        'should log validation warning when #$prop is updated to invalid value',
+        'should set an error when #$prop is updated to invalid value',
         async ({prop, validValue, invalidValue}) => {
           const {element} = await setupElement({[prop]: validValue});
 
@@ -321,13 +318,7 @@ describe('atomic-insight-timeframe-facet', () => {
           (element as any)[prop] = invalidValue;
           await element.updateComplete;
 
-          expect(consoleWarnSpy).toHaveBeenCalledWith(
-            expect.stringContaining(
-              'Prop validation failed for component atomic-insight-timeframe-facet'
-            ),
-            element
-          );
-          expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining(prop), element);
+          expect(element.error?.message).toContain(prop);
         }
       );
     });
@@ -411,6 +402,23 @@ describe('atomic-insight-timeframe-facet', () => {
       expect(facet).not.toBeInTheDocument();
       expect(element.matches(':state(hidden)')).toBe(true);
       expect(getComputedStyle(element).display).toBe('none');
+    });
+
+    it('should show the error box of an invalid atomic-timeframe when the facet has no values', async () => {
+      mockedDateFacet = createMockDateFacet({state: {values: []}});
+      const {element} = await setupElement({
+        timeframes: '<atomic-timeframe period="now" unit="day"></atomic-timeframe>',
+      });
+      await vi.waitFor(() => expect(element.error?.message).toContain('atomic-timeframe'));
+      await element.updateComplete;
+
+      const timeframe = element.querySelector('atomic-timeframe')!;
+      expect(element.error?.cause).toBe(timeframe.error);
+
+      expect(element.matches(':state(hidden)')).toBe(false);
+      expect(element.shadowRoot?.querySelector('atomic-component-error')?.checkVisibility()).toBe(
+        true
+      );
     });
 
     it('should not render facet when disabled', async () => {

@@ -37,7 +37,6 @@ describe('atomic-no-results', () => {
     engine = mockedEngine,
   }: {
     props?: {
-      enableCancelLastAction?: boolean;
       hideCancelLastAction?: boolean;
     };
     searchStatusState?: Partial<SearchStatusState>;
@@ -83,9 +82,6 @@ describe('atomic-no-results', () => {
       },
     });
 
-    if (props.enableCancelLastAction !== undefined) {
-      element.enableCancelLastAction = props.enableCancelLastAction;
-    }
     if (props.hideCancelLastAction !== undefined) {
       element.hideCancelLastAction = props.hideCancelLastAction;
     }
@@ -186,7 +182,7 @@ describe('atomic-no-results', () => {
     it('should render an icon', async () => {
       const {element, parts} = await renderNoResults();
       expect(parts(element).icon).toBeInTheDocument();
-      expect(parts(element).icon).toHaveAttribute('icon', MagnifyingGlassIcon);
+      expect(parts(element).icon).toHaveProperty('internalIcon', MagnifyingGlassIcon);
     });
 
     it('should render the correct part attribute on the "no results" text', async () => {
@@ -248,13 +244,9 @@ describe('atomic-no-results', () => {
     });
   });
 
-  // TODO (v4): adjust the enable/hide cancel last action tests when we remove the enableCancelLastAction prop altogether.
-  describe('when enableCancelLastAction is true', () => {
+  describe('when hideCancelLastAction is false', () => {
     it('should render cancel button when history has past actions', async () => {
       const {element, parts} = await renderNoResults({
-        props: {
-          enableCancelLastAction: true,
-        },
         historyState: {
           past: [{name: 'action1', value: 'value1'}],
         },
@@ -265,9 +257,6 @@ describe('atomic-no-results', () => {
 
     it('should not render cancel button when history has no past actions', async () => {
       const {element, parts} = await renderNoResults({
-        props: {
-          enableCancelLastAction: true,
-        },
         historyState: {
           past: [],
         },
@@ -278,9 +267,6 @@ describe('atomic-no-results', () => {
 
     it('should render the correct part attribute for the cancel button', async () => {
       const {element, parts} = await renderNoResults({
-        props: {
-          enableCancelLastAction: true,
-        },
         historyState: {
           past: [{name: 'action1', value: 'value1'}],
         },
@@ -291,9 +277,6 @@ describe('atomic-no-results', () => {
 
     it('should call history.backOnNoResults when cancel button is clicked', async () => {
       const {element, parts} = await renderNoResults({
-        props: {
-          enableCancelLastAction: true,
-        },
         historyState: {
           past: [{name: 'action1', value: 'value1'}],
         },
@@ -302,21 +285,6 @@ describe('atomic-no-results', () => {
       parts(element).cancelButton?.click();
 
       expect(mockedHistory.backOnNoResults).toHaveBeenCalled();
-    });
-  });
-
-  describe('when enableCancelLastAction is false', () => {
-    it('should not render cancel button even when history has past actions', async () => {
-      const {element, parts} = await renderNoResults({
-        props: {
-          enableCancelLastAction: false,
-        },
-        historyState: {
-          past: [{name: 'action1', value: 'value1'}],
-        },
-      });
-
-      expect(parts(element).cancelButton).not.toBeInTheDocument();
     });
   });
 
@@ -332,77 +300,6 @@ describe('atomic-no-results', () => {
       });
 
       expect(parts(element).cancelButton).not.toBeInTheDocument();
-    });
-
-    it('should not render cancel button regardless of enableCancelLastAction', async () => {
-      const {element, parts} = await renderNoResults({
-        props: {
-          enableCancelLastAction: true,
-          hideCancelLastAction: true,
-        },
-        historyState: {
-          past: [{name: 'action1', value: 'value1'}],
-        },
-      });
-
-      expect(parts(element).cancelButton).not.toBeInTheDocument();
-    });
-  });
-
-  describe('when hideCancelLastAction is false', () => {
-    it('should render cancel button when enableCancelLastAction is true and history has past actions', async () => {
-      const {element, parts} = await renderNoResults({
-        props: {
-          enableCancelLastAction: true,
-          hideCancelLastAction: false,
-        },
-        historyState: {
-          past: [{name: 'action1', value: 'value1'}],
-        },
-      });
-
-      expect(parts(element).cancelButton).toBeInTheDocument();
-    });
-
-    it('should not render cancel button when enableCancelLastAction is false', async () => {
-      const {element, parts} = await renderNoResults({
-        props: {
-          enableCancelLastAction: false,
-          hideCancelLastAction: false,
-        },
-        historyState: {
-          past: [{name: 'action1', value: 'value1'}],
-        },
-      });
-
-      expect(parts(element).cancelButton).not.toBeInTheDocument();
-    });
-  });
-
-  describe('deprecation warnings', () => {
-    const deprecationWarnings = (engine: {logger: {warn: unknown}}) =>
-      vi
-        .mocked(engine.logger.warn as (message: string) => void)
-        .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
-
-    it('should log one deprecation warning when enable-cancel-last-action is set', async () => {
-      const engine = buildFakeSearchEngine();
-      await renderNoResults({engine, props: {enableCancelLastAction: false}});
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] The `enable-cancel-last-action` property of `atomic-no-results` is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when enable-cancel-last-action is not set', async () => {
-      const engine = buildFakeSearchEngine();
-      await renderNoResults({engine});
-
-      expect(deprecationWarnings(engine)).toEqual([]);
     });
   });
 });

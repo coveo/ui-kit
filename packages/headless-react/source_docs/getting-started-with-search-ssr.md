@@ -15,7 +15,7 @@ Before getting started, make sure that:
 - You have a working knowledge of [React](https://react.dev/) and a React-based framework such as [Next.js](https://nextjs.org/).
 - You're familiar with Coveo Headless engines and controllers.
   You can refer to the [Headless usage documentation](https://docs.coveo.com/en/headless/latest/reference/documents/usage/index.html) for an introduction.
-- You have Node.js 20 (20.9.0 or later), 22 (22.11.0 or later), or 24 (24.11.0 or later) installed.
+- You have Node.js 24 (24.11.0 or later) installed.
 
 ## Install
 
@@ -31,7 +31,7 @@ npm install @coveo/headless-react@{{packageVersion}} react react-dom
 
 > [!NOTE]
 >
-> `@coveo/headless-react` requires React 18 or later.
+> `@coveo/headless-react` requires React 19.
 > If you use TypeScript, note that Headless doesn't support the `classic` or `node10`/`node` `moduleResolution` options.
 
 ## Core concepts

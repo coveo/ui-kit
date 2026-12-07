@@ -46,7 +46,6 @@ describe('atomic-insight-interface', () => {
 
   const setupElement = async (
     props: {
-      analytics?: boolean; // TODO - (v4) KIT-4990: remove.
       disableAnalytics?: boolean;
       fieldsToInclude?: string[];
       iconAssetsPath?: string;
@@ -58,7 +57,6 @@ describe('atomic-insight-interface', () => {
   ) => {
     const element = (await fixture<AtomicInsightInterface>(
       html`<atomic-insight-interface
-        analytics=${props.analytics}
         ?disable-analytics=${props.disableAnalytics}
         fields-to-include=${ifDefined(JSON.stringify(props.fieldsToInclude))}
         icon-assets-path=${ifDefined(props.iconAssetsPath)}
@@ -276,10 +274,7 @@ describe('atomic-insight-interface', () => {
 
         await element.initialize(insightEngineConfig);
 
-        expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(
-          insightEngineConfig,
-          element.analytics
-        );
+        expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(insightEngineConfig, true);
         expect(buildInsightEngine).toHaveBeenCalledExactlyOnceWith({
           configuration: {
             ...insightEngineConfig,
@@ -369,22 +364,6 @@ describe('atomic-insight-interface', () => {
   });
 
   // #toggleAnalytics
-  it('should call InterfaceController.onAnalyticsChange when the analytics attribute changes', async () => {
-    const element = await setupElement();
-    const onAnalyticsChangeSpy = vi.spyOn(InterfaceController.prototype, 'onAnalyticsChange');
-
-    expect(onAnalyticsChangeSpy).not.toHaveBeenCalled();
-
-    element.analytics = false;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledOnce();
-
-    element.analytics = true;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledTimes(2);
-  });
 
   it('should call InterfaceController.onAnalyticsChange when the disable-analytics attribute changes', async () => {
     const element = await setupElement();

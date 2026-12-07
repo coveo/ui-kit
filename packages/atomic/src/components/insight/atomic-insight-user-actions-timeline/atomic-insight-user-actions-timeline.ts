@@ -16,6 +16,7 @@ import type {InsightBindings} from '@/src/components/insight/atomic-insight-inte
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
+import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import ArrowDownIcon from '../../../images/big-arrow-down.svg';
@@ -66,7 +67,7 @@ export class AtomicInsightUserActionsTimeline
   });
 
   @state() public bindings!: InsightBindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   public userActions!: InsightUserActions;
 
@@ -103,8 +104,7 @@ export class AtomicInsightUserActionsTimeline
         ticketCreationDateTime: this.ticketCreationDateTime,
         excludedCustomActions: this.excludedCustomActions,
       }),
-      AtomicInsightUserActionsTimeline.propsSchema,
-      false
+      AtomicInsightUserActionsTimeline.propsSchema
     );
   }
 
@@ -176,7 +176,7 @@ export class AtomicInsightUserActionsTimeline
           <atomic-icon
             part="toggle-following-sessions-icon"
             class=${iconClasses}
-            .icon=${icon}
+            .internalIcon=${icon}
           ></atomic-icon>
           <span class="truncate">${label}</span>
         `)}
@@ -206,7 +206,7 @@ export class AtomicInsightUserActionsTimeline
           <atomic-icon
             part="toggle-preceding-sessions-icon"
             class=${iconClasses}
-            .icon=${icon}
+            .internalIcon=${icon}
           ></atomic-icon>
           <span class="truncate">${label}</span>
         `)}
@@ -286,6 +286,7 @@ export class AtomicInsightUserActionsTimeline
   }
 
   @bindingGuard()
+  @errorGuard()
   render() {
     const areUserActionsAvailable = this.userActionsState?.timeline?.session;
     const hasError = this.userActionsState?.error;

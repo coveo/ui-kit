@@ -34,7 +34,7 @@ export const renderCategoryFacetParentButton: FunctionalComponent<
       ariaLabel: ariaLabel,
     },
   })(html`
-    <atomic-icon icon=${LeftArrow} part="back-arrow" class="back-arrow"></atomic-icon>
+    <atomic-icon .internalIcon=${LeftArrow} part="back-arrow" class="back-arrow"></atomic-icon>
     <span class="truncate">${displayValue}</span>
   `);
 };

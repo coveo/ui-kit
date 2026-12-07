@@ -41,7 +41,7 @@ export const renderUserAction: FunctionalComponent<UserActionProps> = ({props}) 
     });
 
     return html`<atomic-icon
-      icon=${icons[props.action.actionType]}
+      .internalIcon=${icons[props.action.actionType]}
       class=${multiClassMap(iconClasses)}
     ></atomic-icon>`;
   };

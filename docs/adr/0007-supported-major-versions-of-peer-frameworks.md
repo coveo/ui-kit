@@ -8,6 +8,7 @@ related:
   - docs/adr/0005-peer-dependency-compatibility-catalog.md
   - https://coveord.atlassian.net/browse/KIT-5994
   - https://github.com/coveo/ui-kit/pull/8228
+  - https://coveord.atlassian.net/browse/KIT-6127
 ---
 
 # Bound peer dependency ranges to validated framework majors
@@ -74,9 +75,9 @@ Option C. Concretely:
 4. **The upper bound is the newest major CI validates**, which is at minimum the major the monorepo itself builds against. It may extend one major beyond that — the pattern `@angular/material` uses with `^22.0.0 || ^23.0.0` — but only once a CI leg validates that next major. Being `latest` on npm is not evidence.
 5. **CI validates the floor** of every framework range, by building a consumer application pinned to that major against the packed wrapper. The ceiling needs no dedicated check: it is the version the monorepo builds against, so the in-repo samples already exercise it.
 6. **Narrowing a range is a bug fix when it removes majors that could never resolve**, and a breaking change otherwise.
-7. **The lower bound rises only at a major of the affected package.** At each major, it is raised to the oldest framework major still in upstream long-term support at that time. Between majors the range only widens. Determining which majors are still supported is part of planning that major release; it is not tracked continuously.
+7. **Apart from the bug-fix narrowing of rule 6, the range narrows only at a major of the affected package.** At each major, the range keeps the framework majors that have had an upstream release in the 12 months before that major is planned, and drops every major that has not. The floor is the oldest major kept and the ceiling the newest, subject to rules 3 and 4: a kept major that cannot resolve alongside the package's other peers is dropped too. Between majors the range only widens. Checking each major's latest release date on npm is part of planning that major release; it is not tracked continuously.
 
-TypeScript is an explicit exception to rules 2 and 4: it keeps an open lower bound with no ceiling.
+TypeScript follows rules 2 and 7 like any framework peer, one clause per TypeScript major (`^6`).
 
 Rules 2 through 5 apply to framework peers — the packages a consumer builds their application with, where a major version is a migration. They do not apply to incidental peers such as an optional log formatter, which should instead be marked optional so consumers are not warned about dependencies they never install.
 
@@ -90,27 +91,31 @@ The maintenance cost of an upper bound is what makes it affordable. ADR-0005 red
 
 Rule 2 chooses the caret union over a hyphen range for three reasons. A hyphen range is easy to misread: `16 - 21` resolves to `>=16.0.0 <22.0.0-0`, so it accepts `21.99.99`, but it is commonly read as stopping at `21.0.0`. A union enumerates the supported majors explicitly, so adding or removing one is a single clause in the diff. And because a genuinely non-contiguous range such as `pino-pretty` requires a union anyway, using it everywhere means one form rather than two, and no per-case judgement about whether a span counts as contiguous. `^16` and `^16.0.0` are semver-identical; the bare major form is used for brevity.
 
-This also matches what the repository and the ecosystem already do. `@coveo/atomic-react` publishes `^18 || ^19`, and `@angular/material` publishes `^22.0.0 || ^23.0.0`. No surveyed Angular library uses a hyphen range.
+This also matches what the repository and the ecosystem already do. `@coveo/atomic-react` published `^18 || ^19` before v4, and `@angular/material` publishes `^22.0.0 || ^23.0.0`. No surveyed Angular library uses a hyphen range.
 
 Rule 6 distinguishes the two cases because they differ in observable effect. Removing `14 - 15` cannot break any consumer, since no coherent install existed. Removing a major that did resolve is a breaking change regardless of what the release is called, because consumers experience it as a hard resolution change.
 
-Rule 7 exists so that narrowing is predictable and semver-honest. Tying retirement to the framework's own cadence was considered and rejected: Angular ships a major every six months, while `@coveo/atomic-angular` versions along the Atomic line, so retiring on Angular's schedule would mean shipping breaking changes in patch or minor releases. Deferring to our own majors keeps the release type honest, and batching the increase means one large, well-communicated jump instead of a series of small breaking ones.
+Rule 7 exists so that narrowing is predictable and semver-honest. It measures upstream support by release recency rather than by a published long-term support schedule, because React and TypeScript publish none: React 18 had its last release in April 2024 and was never declared unsupported, and TypeScript patches only its current version. A release in the last 12 months can be read from npm for every framework, so the same test applies to all of them, and a major that still gets security fixes, as Angular majors in long-term support do, passes it. Tying retirement to the framework's own cadence was considered and rejected: Angular ships a major every six months, while `@coveo/atomic-angular` versions along the Atomic line, so retiring on Angular's schedule would mean shipping breaking changes in patch or minor releases. Deferring to our own majors keeps the release type honest, and batching the increase means one large, well-communicated jump instead of a series of small breaking ones.
 
-This also keeps the two wrappers consistent. The same question was settled for React in KIT-5994 and pull request #8228, which considered narrowing to `^19` only and rejected it: neither React package used a React-19-only API, React 18 remained security-supported, and narrowing would have forced a migration on consumers for no functional gain. `@coveo/atomic-react` was widened to `^18 || ^19` instead. Angular 18 and 19 are in the same position today — they resolve and build — so they are retained until a major, at which point rule 7 applies.
+This also keeps the two wrappers consistent. The same question was settled for React in KIT-5994 and pull request #8228, which considered narrowing to `^19` only and rejected it: neither React package used a React-19-only API, React 18 remained security-supported, and narrowing would have forced a migration on consumers for no functional gain. `@coveo/atomic-react` was widened to `^18 || ^19` instead. Angular 18 and 19 were in the same position when this ADR was written — they resolved and built — so they were retained until a major. v4 is that major: rule 7 then dropped React 18 and Angular 18 to 21 (see Implementation and Follow-up).
 
 Wide ranges are a legacy position rather than a goal. Across the Angular ecosystem, one or two supported majors is the norm: `ngx-markdown` and `@ng-bootstrap/ng-bootstrap` each pin a single major, and `@angular/material` supports the current major plus the next. Rule 4 borrows Material's pattern rather than inventing one.
 
-TypeScript is carved out of the ceiling rule deliberately. It releases roughly quarterly, so a ceiling would generate near-continuous warnings, and its failure mode is a type error the consumer sees at compile time rather than a silent runtime break. The monorepo also always builds against the newest TypeScript.
+Until v4, TypeScript was carved out of rules 2 and 4 with `>=5.0.0`, on the ground that it releases roughly quarterly and a ceiling would generate near-continuous warnings. With one caret clause per TypeScript major, the quarterly minor releases fall inside a clause, so the ceiling moves only when TypeScript ships a new major. The open range had also stopped being accurate: with `skipLibCheck: false`, TypeScript 5.0 to 5.5 cannot type-check the declarations Headless and Atomic publish, because those reach dependencies such as `@reduxjs/toolkit` and `@types/node` that need newer TypeScript.
 
 ## Consequences
 
 - **Positive:** No published range can advertise a combination that cannot resolve. Ranges state only what CI verified. All framework peers become visible in one catalog, in one style.
 - **Negative:** Each new framework major needs its ceiling raised, and until then its consumers see a peer warning. Rule 5 means adding a framework peer obliges adding CI coverage for it.
 - **Negative:** A caret union is verbose for a wide span: `^18 || ^19 || ^20 || ^21` against `18 - 21`. Rule 7 narrows the span at each major, so the verbosity is self-limiting.
-- **Negative:** Under rule 7 a range stays wider than the set of majors we would otherwise choose to support, for as long as the next major release is away. Angular 18 and 19 remain in the published range despite having left upstream long-term support.
-- **Neutral:** Lower bounds will rise as the TypeScript floor in `@coveo/atomic` and `@coveo/headless` rises. Each rise is a separate decision, and breaking once it excludes a major that previously resolved.
+- **Negative:** Under rule 7 a range stays wider than the set of majors we would otherwise choose to support, for as long as the next major release is away.
+- **Negative:** A TypeScript floor rise can exclude framework majors that still release, because those frameworks cap the TypeScript they accept. At v4, Angular 19, 20 and 21 pass rule 7, and 21 is still in upstream long-term support, but their build tools accept only TypeScript below 6.0, so rule 3 drops them and Atomic Angular supports a single Angular major.
 
 ## Enforcement
+
+> [!NOTE]
+>
+> The floor check described in this section was proposed in pull request #8324 and closed without merging: the measured cost of not verifying (one floor regression in the package's lifetime) did not justify a permanent CI job. No CI job verifies range floors today. Floors are checked by hand when a range moves, by building a consumer application at the floor, and the section is kept as the design to start from if a floor check is wanted.
 
 Enforcement rests on building a real consumer application against the packed wrapper at each range floor.
 
@@ -159,11 +164,21 @@ Angular is the first application of this policy, under epic KIT-4735:
 
 Note that `@angular/core` and `@angular/common` also appear under `pnpm.overrides` in `pnpm-workspace.yaml`. Those entries pin the version used to build and test inside this workspace and have no effect on published manifests. They are not a substitute for, and must not be confused with, the `peer-compatibility` entries.
 
+Rule 7 was first applied at v4 (KIT-6127), on 2026-12-03, from the latest release of each major on npm:
+
+| Peer       | Latest release per major                        | Kept by rule 7 | v4 range |
+| ---------- | ----------------------------------------------- | -------------- | -------- |
+| Angular    | 18: 2025-09 · 19: 2026-06 · 20, 21, 22: 2026-12 | 19 to 22       | `^22`    |
+| React      | 18: 2024-04 · 19: 2026-10                       | 19             | `^19`    |
+| TypeScript | 5: 2025-09 · 6: 2026-04 · 7: 2026-07            | 6, 7           | `^6`     |
+
+- Angular 19, 20 and 21 pass rule 7 but cannot resolve with the TypeScript range, so rule 3 drops them. The binding constraint is the build tooling rather than the compiler: `@angular/compiler-cli@21` accepts `>=5.9 <6.1`, but `@angular/build@21` and `@angular-devkit/build-angular@21` accept `>=5.9 <6.0`, and installing the packed v4 packages into an Angular 21 application scaffolded by its CLI fails with `ERESOLVE` on the `typescript` peer of `@coveo/atomic`. Keeping TypeScript 5.9 in range to retain Angular 21 was considered and rejected, since TypeScript 5 fails rule 7.
+- `@types/react` and `@types/react-dom` follow `react`, since they describe it.
+- TypeScript 7 passes rule 7, but rule 4 caps the ceiling at 6, the major the monorepo builds against, until a CI leg validates 7. A consumer of the packed Headless and Atomic packages type-checks cleanly with TypeScript 7.0, so `^7` is added, as a widening, with the change that moves the monorepo to TypeScript 7.
+
 Remaining work, each its own change:
 
-- At the next major of `@coveo/atomic-angular`, apply rule 7 and raise the floor to the oldest Angular major then in long-term support. On today's schedule that would be 20, since Angular 19 left support in May 2026. This is not yet scheduled: the v4 Feature (KIT-5934) is on hold.
 - Determine the real supported `pino-pretty` range (KIT-6103). The declared `^6.0.0 || ^10.0.0 || ^11.0.0 || ^13.0.0` skips majors 7 through 9 and 12, which looks accreted rather than deliberate. Under rule 1 it stays in the `@coveo/headless` manifest, since no other package declares it.
-- Confirm the React range against rules 2 to 4. Rule 5 does not apply to React, which imposes no TypeScript requirement of its own.
 
 Node.js is deliberately out of scope. It is expressed through `engines` rather than `peerDependencies` and already tracks Node's own LTS lines.
 

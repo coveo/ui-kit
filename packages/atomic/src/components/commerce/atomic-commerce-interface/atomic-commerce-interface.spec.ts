@@ -77,31 +77,25 @@ describe('atomic-commerce-interface', () => {
 
   const setupElement = async (
     props: {
-      analytics?: boolean; // TODO - (v4) KIT-4990: remove.
       disableAnalytics?: boolean;
       type?: 'search' | 'product-listing';
       disableStateReflectionInUrl?: boolean;
       iconAssetsPath?: string;
       language?: string; // TODO - (v4) KIT-4365: Remove.
       languageAssetsPath?: string;
-      localizeWithCountry?: boolean;
       logLevel?: LogLevel;
       mobileBreakpoint?: string;
-      reflectStateInUrl?: boolean; // TODO - (v4) KIT-4823: Remove.
       scrollContainer?: string;
     } = {}
   ) => {
     const element = (await fixture<AtomicCommerceInterface>(
       html`<atomic-commerce-interface
-        analytics=${props.analytics}
         ?disable-analytics=${props.disableAnalytics}
         ?disable-state-reflection-in-url=${props.disableStateReflectionInUrl}
         icon-assets-path=${ifDefined(props.iconAssetsPath)}
         language=${ifDefined(props.language)}
         language-assets-path=${ifDefined(props.languageAssetsPath)}
-        ?localize-with-country=${props.localizeWithCountry}
         log-level=${ifDefined(props.logLevel)}
-        reflect-state-in-url=${ifDefined(props.reflectStateInUrl)}
         scroll-container=${ifDefined(props.scrollContainer)}
         type=${ifDefined(props.type)}
         >${when(props.mobileBreakpoint, () => html`<atomic-commerce-layout mobile-breakpoint=${ifDefined(props.mobileBreakpoint)}></atomic-commerce-layout>`)}<div>Interface content</div></atomic-commerce-layout></atomic-commerce-interface
@@ -241,6 +235,12 @@ describe('atomic-commerce-interface', () => {
       expect(addEventListenerSpy).toHaveBeenCalledWith('atomic/scrollToTop', expect.any(Function));
     });
 
+    it('should not expose a scrollToTop method on the element', async () => {
+      const element = await setupElement();
+
+      expect('scrollToTop' in element).toBe(false);
+    });
+
     describe("when an 'atomic/scrollToTop' event is dispatched", () => {
       it('should log a warning when no element in the DOM matches the scrollContainer selector', async () => {
         const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -319,16 +319,16 @@ describe('atomic-commerce-interface', () => {
       await callTestedInitMethod(element);
 
       expect(fakeContext.setLanguage).toHaveBeenCalledExactlyOnceWith('fr');
-      expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr');
+      expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-US');
     });
 
     // TODO - (v4) KIT-4365: Eliminate the describe wrapper; we'll always set the language from the context state in v4.
     describe('when the language prop is not specified', () => {
-      it('should set the language from the context state', async () => {
+      it('should set the language and the country from the context state', async () => {
         const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
         const element = await setupElement();
         const fakeContext = buildFakeContext({
-          state: {language: 'es'},
+          state: {language: 'fr', country: 'CA'},
         });
         vi.mocked(buildContext).mockReturnValue(fakeContext);
 
@@ -336,19 +336,19 @@ describe('atomic-commerce-interface', () => {
 
         await callTestedInitMethod(element);
 
-        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('es');
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-CA');
       });
 
-      it('should set the language and the country from the context state when #localizeWithCountry is true', async () => {
+      it('should set the language alone when the context has no country', async () => {
         const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
-        const element = await setupElement({localizeWithCountry: true});
+        const element = await setupElement();
         vi.mocked(buildContext).mockReturnValue(
-          buildFakeContext({state: {language: 'fr', country: 'CA'}})
+          buildFakeContext({state: {language: 'es', country: ''}})
         );
 
         await callTestedInitMethod(element);
 
-        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-CA');
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('es');
       });
 
       // TODO - (v4) KIT-4365: Remove this test in v4
@@ -579,16 +579,7 @@ describe('atomic-commerce-interface', () => {
       expect(element.urlManager).toBeUndefined();
     });
 
-    it('should not initialize the url manager when reflectStateInUrl is false', async () => {
-      vi.spyOn(console, 'warn').mockImplementation(() => {}); // TODO: remove in v4 - This suppresses a deprecation warning for explicitly setting a boolean to false
-      const element = await setupElement({reflectStateInUrl: false});
-
-      await callTestedInitMethod(element);
-
-      expect(element.urlManager).toBeUndefined();
-    });
-
-    describe('when disableStateReflectionInUrl is false and reflectStateInUrl is true', () => {
+    describe('when disableStateReflectionInUrl is false ', () => {
       let element: Awaited<ReturnType<typeof setupElement>>;
       let urlManagerSubscribeSpy: MockInstance;
       let addEventListenerSpy: MockInstance;
@@ -701,7 +692,24 @@ describe('atomic-commerce-interface', () => {
           });
         });
 
-        describe('when the first search has been executed', () => {
+        describe('when the first search has been executed and no request is loading', () => {
+          beforeEach(async () => {
+            await callTestedInitMethod(element);
+
+            element.summary.state.firstRequestExecuted = true;
+            element.summary.state.isLoading = false;
+            element.urlManager!.state.fragment = 'test-fragment';
+          });
+
+          it('should replace the history state with the #-prefixed new fragment', async () => {
+            urlManagerSubscribeSpy.mock.calls[0][0]();
+
+            expect(replaceStateSpy).toHaveBeenCalledWith(null, document.title, '#test-fragment');
+            expect(pushStateSpy).not.toHaveBeenCalled();
+          });
+        });
+
+        describe('when the first search has been executed and a request is loading', () => {
           let urlManagerSubscribeCallback: () => void;
           let loggerSpy: MockInstance;
 
@@ -709,6 +717,7 @@ describe('atomic-commerce-interface', () => {
             await callTestedInitMethod(element);
 
             element.summary.state.firstRequestExecuted = true;
+            element.summary.state.isLoading = true;
             element.urlManager!.state.fragment = 'test-fragment';
             urlManagerSubscribeCallback = urlManagerSubscribeSpy.mock.calls[0][0];
 
@@ -768,10 +777,7 @@ describe('atomic-commerce-interface', () => {
 
         await element.initialize(commerceEngineConfig);
 
-        expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(
-          commerceEngineConfig,
-          element.analytics
-        );
+        expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(commerceEngineConfig, true);
         expect(buildCommerceEngine).toHaveBeenCalledExactlyOnceWith({
           configuration: {
             ...commerceEngineConfig,
@@ -1082,33 +1088,25 @@ describe('atomic-commerce-interface', () => {
       it('should call InterfaceController.onLanguageChange when the language property is provided', async () => {
         element.updateLocale({language: 'fr'});
 
-        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr');
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-US');
       });
 
-      it('should not call InterfaceController.onLanguageChange when the language property is not provided', async () => {
-        element.updateLocale({country: 'FR', currency: 'EUR'});
+      it('should call InterfaceController.onLanguageChange with the language and the country', () => {
+        element.updateLocale({language: 'fr', country: 'CA'});
+
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-CA');
+      });
+
+      it('should call InterfaceController.onLanguageChange with the context language when only the country is provided', () => {
+        element.updateLocale({country: 'CA'});
+
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('en-CA');
+      });
+
+      it('should not call InterfaceController.onLanguageChange when only the currency is provided', () => {
+        element.updateLocale({currency: 'EUR'});
 
         expect(onLanguageChangeSpy).not.toHaveBeenCalled();
-      });
-
-      describe('when #localizeWithCountry is true', () => {
-        beforeEach(async () => {
-          element.localizeWithCountry = true;
-          await element.updateComplete;
-          onLanguageChangeSpy.mockClear();
-        });
-
-        it('should call InterfaceController.onLanguageChange with the language and the country', () => {
-          element.updateLocale({language: 'fr', country: 'CA'});
-
-          expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-CA');
-        });
-
-        it('should call InterfaceController.onLanguageChange with the context language when only the country is provided', () => {
-          element.updateLocale({country: 'CA'});
-
-          expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('en-CA');
-        });
       });
 
       it('should dispatch a setContext action with the new language when it is defined and different from the language value in the context', async () => {
@@ -1168,35 +1166,7 @@ describe('atomic-commerce-interface', () => {
     });
   });
 
-  describe('#scrollToTop', () => {
-    it('should scroll the element matching the scrollContainer selector into view', async () => {
-      const element = await setupElement();
-      const scrollIntoViewSpy = vi.spyOn(element, 'scrollIntoView');
-
-      element.scrollToTop();
-
-      expect(scrollIntoViewSpy).toHaveBeenCalledExactlyOnceWith();
-    });
-  });
-
   // #toggleAnalytics
-  it('should call InterfaceController.onAnalyticsChange when the analytics attribute changes', async () => {
-    const element = await setupElement();
-    await element.initialize(commerceEngineConfig);
-    const onAnalyticsChangeSpy = vi.spyOn(InterfaceController.prototype, 'onAnalyticsChange');
-
-    expect(onAnalyticsChangeSpy).not.toHaveBeenCalled();
-
-    element.analytics = false;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledOnce();
-
-    element.analytics = true;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledTimes(2);
-  });
 
   it('should call InterfaceController.onAnalyticsChange when the disable-analytics attribute changes', async () => {
     const element = await setupElement();
@@ -1303,32 +1273,8 @@ describe('atomic-commerce-interface', () => {
         element.language = 'fr';
         await element.updateComplete;
 
-        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr');
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-US');
       });
-    });
-  });
-
-  describe('when the localize-with-country attribute changes', () => {
-    it('should do nothing when the context is not defined', async () => {
-      const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
-      const element = await setupElement();
-
-      element.localizeWithCountry = true;
-      await element.updateComplete;
-
-      expect(onLanguageChangeSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call InterfaceController.onLanguageChange with the context language and country', async () => {
-      const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
-      const element = await setupElement();
-      await element.initializeWithEngine(buildFakeCommerceEngine());
-      onLanguageChangeSpy.mockClear();
-
-      element.localizeWithCountry = true;
-      await element.updateComplete;
-
-      expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('en-US');
     });
   });
 
@@ -1347,7 +1293,6 @@ describe('atomic-commerce-interface', () => {
 
     it('should unsubscribe from urlManager state updates when subscribed', async () => {
       const element = await setupElement({
-        reflectStateInUrl: true,
         disableStateReflectionInUrl: false,
         type: 'search',
       });
@@ -1373,7 +1318,6 @@ describe('atomic-commerce-interface', () => {
 
     it('should remove the hashchange event listener on the window object', async () => {
       const element = await setupElement({
-        reflectStateInUrl: true,
         disableStateReflectionInUrl: false,
         type: 'search',
       });
@@ -1431,57 +1375,6 @@ describe('atomic-commerce-interface', () => {
         .mocked(engine.logger.warn as (message: string) => void)
         .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
 
-    it('should log one deprecation warning when reflect-state-in-url is set', async () => {
-      const element = await setupElement({reflectStateInUrl: false});
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-      await element.updateComplete;
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] The `reflect-state-in-url` property of `atomic-commerce-interface` is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when reflect-state-in-url is not set', async () => {
-      const element = await setupElement();
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-      await element.updateComplete;
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should log one deprecation warning when #scrollToTop is called', async () => {
-      const element = await setupElement();
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-
-      element.scrollToTop();
-      element.scrollToTop();
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] The `scrollToTop` method of `atomic-commerce-interface` is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when an "atomic/scrollToTop" event is dispatched', async () => {
-      const element = await setupElement();
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-
-      element.dispatchEvent(new CustomEvent('atomic/scrollToTop'));
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
     it('should log one deprecation warning when #updateLocale is called with separate arguments', async () => {
       const element = await setupElement();
       const engine = buildFakeCommerceEngine();
@@ -1507,13 +1400,6 @@ describe('atomic-commerce-interface', () => {
       element.updateLocale({language: 'fr'});
 
       expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should not log a console warning when reflect-state-in-url is set to "false"', async () => {
-      const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      await setupElement({reflectStateInUrl: false});
-
-      expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('boolean attribute'));
     });
   });
 });

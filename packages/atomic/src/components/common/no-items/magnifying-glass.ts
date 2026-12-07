@@ -7,7 +7,7 @@ export const renderMagnifyingGlass: FunctionalComponentNoProps = () => {
   return html`
     <atomic-icon
       part="icon"
-      icon=${MagnifyingGlassIcon}
+      .internalIcon=${MagnifyingGlassIcon}
       class="my-6 flex w-1/2 max-w-lg flex-col items-center"
     ></atomic-icon>
   `;

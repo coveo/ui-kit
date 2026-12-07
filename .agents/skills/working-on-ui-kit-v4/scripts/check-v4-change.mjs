@@ -5,7 +5,7 @@
  *   - the changeset bumps match the track (v3: no major, v4: at least one major, experimental: no major,
  *     no-release: no changeset and no published source change),
  *   - a major bump comes with an upgrade guide entry,
- *   - guide entries and changesets do not point customers at an experimental entry point,
+ *   - guide entries and changesets do not name the `-next` SSR entry points that `@coveo/headless-ssr` replaced,
  *   - new deprecation notices name a replacement.
  *
  * Usage:
@@ -24,16 +24,31 @@ import {parseArgs} from 'node:util';
 const HEADLESS_GUIDE = 'packages/headless/source_docs/upgrade-from-v3-to-v4.md';
 const HEADLESS_REACT_GUIDE = 'packages/headless-react/source_docs/upgrade-from-v3-to-v4.md';
 const ATOMIC_GUIDE = 'packages/atomic/upgrade-from-v3-to-v4.md';
-const GUIDE_FILES = [HEADLESS_GUIDE, HEADLESS_REACT_GUIDE, ATOMIC_GUIDE];
+const OTHER_PACKAGES_GUIDE = 'docs/upgrade-from-v3-to-v4.md';
+const GUIDE_FILES = [HEADLESS_GUIDE, HEADLESS_REACT_GUIDE, ATOMIC_GUIDE, OTHER_PACKAGES_GUIDE];
 const GUIDE_BY_PACKAGE = {
   '@coveo/headless': HEADLESS_GUIDE,
   '@coveo/headless-react': HEADLESS_REACT_GUIDE,
+  '@coveo/headless-ssr': HEADLESS_GUIDE,
   '@coveo/atomic': ATOMIC_GUIDE,
   '@coveo/atomic-react': ATOMIC_GUIDE,
   '@coveo/atomic-angular': ATOMIC_GUIDE,
+  '@coveo/atomic-hosted-page': OTHER_PACKAGES_GUIDE,
+  '@coveo/auth': OTHER_PACKAGES_GUIDE,
+  '@coveo/bueno': OTHER_PACKAGES_GUIDE,
+  'coveo.analytics': OTHER_PACKAGES_GUIDE,
+  '@coveo/create-atomic': OTHER_PACKAGES_GUIDE,
+  '@coveo/create-atomic-component': OTHER_PACKAGES_GUIDE,
+  '@coveo/create-atomic-component-project': OTHER_PACKAGES_GUIDE,
+  '@coveo/create-atomic-result-component': OTHER_PACKAGES_GUIDE,
+  '@coveo/create-atomic-rollup-plugin': OTHER_PACKAGES_GUIDE,
+  '@coveo/create-ui': OTHER_PACKAGES_GUIDE,
+  '@coveo/quantic': OTHER_PACKAGES_GUIDE,
+  '@coveo/relay': OTHER_PACKAGES_GUIDE,
+  '@coveo/shopify': OTHER_PACKAGES_GUIDE,
 };
 const PUBLISHED_SOURCE_ROOTS = ['src/', 'force-app/main/default/'];
-const EXPERIMENTAL_ENTRY_POINTS = /ssr-next|ssr-commerce-next/;
+const NEXT_SSR_ENTRY_POINTS = /ssr-next|ssr-commerce-next/;
 const TRACKS = ['v3', 'v4', 'experimental', 'no-release'];
 
 const {values: options} = parseArgs({
@@ -115,15 +130,15 @@ for (const {name} of bumps.filter((bump) => bump.level === 'major')) {
 
 for (const file of guideTouched) {
   for (const line of addedLines(file)) {
-    if (EXPERIMENTAL_ENTRY_POINTS.test(line)) {
-      failures.push(`${file} points at an experimental entry point: ${line.trim()}`);
+    if (NEXT_SSR_ENTRY_POINTS.test(line)) {
+      failures.push(`${file} names a -next SSR entry point: ${line.trim()}`);
     }
   }
 }
 for (const file of changesets) {
   for (const line of addedLines(file)) {
-    if (EXPERIMENTAL_ENTRY_POINTS.test(line)) {
-      warnings.push(`${file} names an experimental entry point; write "the experimental SSR sub-package" instead`);
+    if (NEXT_SSR_ENTRY_POINTS.test(line)) {
+      warnings.push(`${file} names a -next SSR entry point; name @coveo/headless-ssr instead`);
     }
   }
 }

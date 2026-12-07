@@ -4,7 +4,6 @@ import {html, LitElement, nothing} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {createRef} from 'lit/directives/ref.js';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -35,7 +34,7 @@ export class AtomicProductExcerpt
   @state()
   bindings!: CommerceBindings;
 
-  public error!: Error;
+  @state() public error?: Error;
 
   private productController = createProductContextController(this);
 
@@ -57,7 +56,6 @@ export class AtomicProductExcerpt
   @property({
     type: Boolean,
     attribute: 'is-collapsible',
-    converter: booleanConverter,
   })
   public isCollapsible = false;
 

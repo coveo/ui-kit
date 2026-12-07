@@ -70,6 +70,33 @@ describe('parseSSEEvent', () => {
     });
   });
 
+  it('preserves the Gateway turnId on RUN_STARTED events', () => {
+    const result = parseSSEEvent({
+      event: 'RUN_STARTED',
+      data: JSON.stringify({
+        type: 'RUN_STARTED',
+        threadId: 'gateway-session-123',
+        runId: 'gateway-run-123',
+        turnId: 'gateway-turn-123',
+      }),
+    });
+
+    expect(result).toMatchObject({type: 'RUN_STARTED', turnId: 'gateway-turn-123'});
+  });
+
+  it.each([
+    ['a number', 42],
+    ['a blank string', ''],
+  ])('drops a Gateway turnId that is %s', (_label, turnId) => {
+    const result = parseSSEEvent({
+      event: 'RUN_STARTED',
+      data: JSON.stringify({type: 'RUN_STARTED', threadId: 's', runId: 'r', turnId}),
+    });
+
+    expect(result).toMatchObject({type: 'RUN_STARTED'});
+    expect(result).not.toHaveProperty('turnId');
+  });
+
   it('handles CUSTOM event type', () => {
     const result = parseSSEEvent({
       event: 'message',

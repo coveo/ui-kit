@@ -49,8 +49,8 @@ describe('atomic-product-text', () => {
   const renderComponent = async (
     options: {
       field?: string;
-      shouldHighlight?: boolean;
       default?: string;
+      disableHighlight?: boolean;
       product?: Product | null;
       engine?: CommerceEngine;
     } = {}
@@ -59,8 +59,8 @@ describe('atomic-product-text', () => {
     const {element, atomicInterface} = await renderInAtomicProduct<AtomicProductText>({
       template: html`<atomic-product-text
         field=${ifDefined(options.field)}
-        should-highlight=${ifDefined(options.shouldHighlight)}
         default=${ifDefined(options.default)}
+        ?no-highlight=${options.disableHighlight ?? false}
       ></atomic-product-text>`,
       selector: 'atomic-product-text',
       product: productToUse === null ? undefined : productToUse,
@@ -200,15 +200,6 @@ describe('atomic-product-text', () => {
       expect(commerceText?.shadowRoot?.textContent).toContain('Test Brand');
     });
 
-    it('should handle #shouldHighlight property changes', async () => {
-      const element = await renderComponent({shouldHighlight: true});
-
-      element.shouldHighlight = false;
-      await element.updateComplete;
-
-      expect(element.shouldHighlight).toBe(false);
-    });
-
     it('should handle #default property changes', async () => {
       const element = await renderComponent({
         field: 'nonexistent_field',
@@ -237,7 +228,7 @@ describe('atomic-product-text', () => {
     });
   });
 
-  describe('when #shouldHighlight is true', () => {
+  describe('when #disableHighlight is false', () => {
     it('should render highlights for #ec_name field with highlight keywords', async () => {
       const productWithHighlights = buildFakeProduct({
         ec_name: 'Test Product Name',
@@ -251,7 +242,6 @@ describe('atomic-product-text', () => {
 
       const element = await renderComponent({
         field: 'ec_name',
-        shouldHighlight: true,
         product: productWithHighlights,
       });
 
@@ -274,7 +264,6 @@ describe('atomic-product-text', () => {
 
       const element = await renderComponent({
         field: 'excerpt',
-        shouldHighlight: true,
         product: productWithExcerptHighlights,
       });
 
@@ -287,7 +276,6 @@ describe('atomic-product-text', () => {
     it('should render plain text when #field is not supported for highlighting', async () => {
       const element = await renderComponent({
         field: 'ec_brand',
-        shouldHighlight: true,
       });
 
       const commerceText = locators.getCommerceText(element);
@@ -303,7 +291,6 @@ describe('atomic-product-text', () => {
 
       const element = await renderComponent({
         field: 'ec_name',
-        shouldHighlight: true,
         product: productWithoutHighlights,
       });
 
@@ -320,7 +307,6 @@ describe('atomic-product-text', () => {
 
       const element = await renderComponent({
         field: 'ec_name',
-        shouldHighlight: true,
         product: productWithNullHighlights,
       });
 
@@ -329,11 +315,7 @@ describe('atomic-product-text', () => {
       expect(commerceText?.shadowRoot?.textContent).toContain('Test Product Name');
     });
 
-    describe('when #shouldHighlight is false', () => {
-      beforeEach(() => {
-        vi.spyOn(console, 'warn').mockImplementation(() => {});
-      });
-
+    describe('when #disableHighlight is true', () => {
       it('should render plain text even for supported highlight fields', async () => {
         const productWithHighlights = buildFakeProduct({
           ec_name: 'Test Product Name',
@@ -347,7 +329,7 @@ describe('atomic-product-text', () => {
 
         const element = await renderComponent({
           field: 'ec_name',
-          shouldHighlight: false,
+          disableHighlight: true,
           product: productWithHighlights,
         });
 
@@ -369,7 +351,7 @@ describe('atomic-product-text', () => {
 
         const element = await renderComponent({
           field: 'excerpt',
-          shouldHighlight: false,
+          disableHighlight: true,
           product: productWithExcerptHighlights,
         });
 
@@ -384,25 +366,22 @@ describe('atomic-product-text', () => {
     it('should support highlighting for #ec_name field', async () => {
       const element = await renderComponent({
         field: 'ec_name',
-        shouldHighlight: true,
       });
 
-      expect(element.shouldHighlight).toBe(true);
+      expect(element.disableHighlight).toBe(false);
     });
 
     it('should support highlighting for #excerpt field', async () => {
       const element = await renderComponent({
         field: 'excerpt',
-        shouldHighlight: true,
       });
 
-      expect(element.shouldHighlight).toBe(true);
+      expect(element.disableHighlight).toBe(false);
     });
 
     it('should not support highlighting for other fields', async () => {
       const element = await renderComponent({
         field: 'ec_brand',
-        shouldHighlight: true,
       });
 
       const commerceText = locators.getCommerceText(element);
@@ -422,7 +401,6 @@ describe('atomic-product-text', () => {
 
       const element = await renderComponent({
         field: 'ec_name',
-        shouldHighlight: true,
         product: productWithHighlights,
       });
 
@@ -511,39 +489,5 @@ describe('atomic-product-text', () => {
 
     expect(element).toBeDefined();
     expect(element?.field).toBe('ec_name');
-  });
-
-  describe('deprecation warnings', () => {
-    const deprecationWarnings = (engine: {logger: {warn: unknown}}) =>
-      vi
-        .mocked(engine.logger.warn as (message: string) => void)
-        .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
-
-    it('should log one deprecation warning when should-highlight is set', async () => {
-      const engine = buildFakeCommerceEngine();
-      await renderComponent({field: 'ec_name', shouldHighlight: false, engine});
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] The `should-highlight` property of `atomic-product-text` is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when should-highlight is not set', async () => {
-      const engine = buildFakeCommerceEngine();
-      await renderComponent({field: 'ec_name', engine});
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should not log a console warning when should-highlight is set to "false"', async () => {
-      const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      await renderComponent({field: 'ec_name', shouldHighlight: false});
-
-      expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('boolean attribute'));
-    });
   });
 });

@@ -49,6 +49,16 @@ type UnknownEvent = {
   payload: unknown;
 };
 
+/** The fields the gateway adds at the root of `RUN_STARTED` and `RUN_FINISHED`. */
+type GatewayRunFields = {
+  conversationSessionId?: string;
+  conversationToken?: string;
+  turnId?: string;
+};
+
+type GatewayRunStartedEvent = RunStartedEvent & GatewayRunFields;
+type GatewayRunFinishedEvent = RunFinishedEvent & GatewayRunFields;
+
 // ============================================================================
 // Union type
 // ============================================================================
@@ -70,8 +80,8 @@ import type {
 } from '@ag-ui/core';
 
 export type NormalizedStreamEvent =
-  | RunStartedEvent
-  | RunFinishedEvent
+  | GatewayRunStartedEvent
+  | GatewayRunFinishedEvent
   | RunErrorEvent
   | TurnStartedEvent
   | TurnCompleteEvent

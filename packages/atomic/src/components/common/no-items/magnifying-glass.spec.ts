@@ -1,5 +1,6 @@
 import {html} from 'lit';
 import {describe, expect, it} from 'vitest';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {renderMagnifyingGlass} from './magnifying-glass';
 
@@ -28,7 +29,7 @@ describe('#renderMagnifyingGlass', () => {
   it('should have the correct icon attribute', async () => {
     const {icon} = await renderComponent();
 
-    const iconValue = icon?.getAttribute('icon');
+    const iconValue = (icon as AtomicIcon | null | undefined)?.internalIcon;
     expect(iconValue).toBeTruthy();
     expect(typeof iconValue).toBe('string');
   });

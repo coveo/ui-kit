@@ -22,7 +22,7 @@ export class AtomicInsightGenerateAnswerButton
   implements InitializableComponent<InsightBindings>
 {
   @state() bindings!: InsightBindings;
-  @state() error!: Error;
+  @state() public error?: Error;
 
   public querySummary!: QuerySummary;
 
@@ -39,8 +39,8 @@ export class AtomicInsightGenerateAnswerButton
     this.querySummary = buildQuerySummary(this.bindings.engine);
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     const {hasQuery, total} = this.querySummaryState;
 

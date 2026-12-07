@@ -75,17 +75,13 @@ describe('#renderFacetShowMoreLess', () => {
   it('renders an icon inside the "show more" button', async () => {
     await renderComponent({canShowMoreValues: true});
     await expect.element(locators.showMoreIcon).toBeVisible();
-    await expect
-      .element(locators.showMoreIcon)
-      .toHaveAttribute('icon', expect.stringMatching(/<svg/));
+    expect(locators.showMoreIcon).toHaveProperty('internalIcon', expect.stringMatching(/<svg/));
   });
 
   it('renders an icon inside the "show less" button', async () => {
     await renderComponent({canShowLessValues: true});
     await expect.element(locators.showLessIcon).toBeVisible();
-    await expect
-      .element(locators.showLessIcon)
-      .toHaveAttribute('icon', expect.stringMatching(/<svg/));
+    expect(locators.showLessIcon).toHaveProperty('internalIcon', expect.stringMatching(/<svg/));
   });
 
   it('should have the correct part attribute for the "show more" button', async () => {

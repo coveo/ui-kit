@@ -31,6 +31,8 @@ export const renderTextAreaClearButton: FunctionalComponent<Props> = ({
         },
         ariaLabel: i18n.t('clear-searchbox'),
       },
-    })(html`<atomic-icon part="clear-icon" icon=${ClearSlim} class="h-4 w-4"></atomic-icon>`)}
+    })(
+      html`<atomic-icon part="clear-icon" .internalIcon=${ClearSlim} class="h-4 w-4"></atomic-icon>`
+    )}
   </div>`;
 };

@@ -33,7 +33,7 @@ const buenoBase = commitSha ? `/bueno/commits/${commitSha}` : `/bueno/${buenoVer
 const buenoCdnPath = `${buenoBase}/bueno.esm.js`;
 
 /**
- * Shared by the browser and node configs so they cannot drift. Every deep import into
+ * Used by the browser builds. Every deep import into
  * coveo.analytics must be listed here, see {@link resolveSubpath}.
  */
 const coveoAnalyticsAliases = {
@@ -49,8 +49,6 @@ function getUmdGlobalName(useCase) {
     insight: 'CoveoHeadlessInsight',
     ssr: 'CoveoHeadlessSSR',
     'ssr-commerce': 'CoveoHeadlessCommerceSSR',
-    'ssr-next': 'CoveoHeadlessSSRNext',
-    'ssr-commerce-next': 'CoveoHeadlessCommerceSSRNext',
     commerce: 'CoveoHeadlessCommerce',
   };
 
@@ -72,10 +70,16 @@ function getUseCaseDir(prefix, useCase) {
 }
 
 /**
+ * The Quantic bundle runs in Salesforce Lightning Locker, which is why it also gets the shims injected in
+ * {@link quanticUmd}. It keeps its own target so that raising the CDN target can't change it.
+ */
+const quanticTarget = ['es2020'];
+
+/**
  * @type {import('esbuild').BuildOptions}
  */
 const base = {
-  target: ['es2020'],
+  target: ['es2024'],
   bundle: true,
   tsconfig: './src/tsconfig.build.json',
   define: {
@@ -194,6 +198,7 @@ const quanticUmd = Object.entries(quanticUseCaseEntries).map((entry) => {
       entryPoints: [entryPoint],
       outfile,
       format: 'cjs',
+      target: quanticTarget,
       banner: {
         js: `${base.banner.js}`,
       },
@@ -222,10 +227,8 @@ function resolveEsm(moduleName) {
 }
 
 /**
- * Absolute path for a package subpath. `packages: 'external'` does not externalize absolute
- * paths, so aliasing to one keeps the module bundled. Required for the unbundled ESM modules of
- * coveo.analytics: left as bare specifiers they would emit `require()` of an `.mjs` file, which
- * throws `ERR_REQUIRE_ESM` on the older Node versions this package still supports.
+ * Absolute path for a package subpath, so that the browser builds bundle the exact file that
+ * Headless expects, whatever the `exports` and fields of the package resolve to.
  *
  * @param {string} subpath
  */
@@ -275,51 +278,13 @@ async function buildBrowserConfig(options, outDir) {
   return out;
 }
 
-const nodeCjs = Object.entries(useCaseEntries).map((entry) => {
-  const [useCase, entryPoint] = entry;
-  const dir = getUseCaseDir('dist/cjs', useCase);
-  const outfile = `${dir}/headless.cjs`;
-  return buildNodeConfig(
-    {
-      entryPoints: [entryPoint],
-      outfile,
-      format: 'cjs',
-    },
-    dir
-  );
-});
-
-/**
- * @param {import('esbuild').BuildOptions} options
- * @returns {Promise<import('esbuild').BuildResult>}
- */
-async function buildNodeConfig(options, outDir) {
-  const out = await build({
-    ...base,
-    metafile: true,
-    platform: 'node',
-    packages: 'external',
-    treeShaking: true,
-    plugins: [
-      alias({
-        ...coveoAnalyticsAliases,
-      }),
-    ],
-    ...options,
-  });
-
-  outputMetafile(`node.${options.format}`, outDir, out.metafile);
-
-  return out;
-}
-
 function outputMetafile(platform, outDir, metafile) {
   const outFile = resolve(outDir, `${platform}.stats.json`);
   writeFileSync(outFile, JSON.stringify(metafile));
 }
 
 async function main() {
-  await Promise.all([...browserEsm, ...browserUmd, ...nodeCjs, ...quanticUmd]);
+  await Promise.all([...browserEsm, ...browserUmd, ...quanticUmd]);
 }
 
 main();

@@ -132,7 +132,7 @@ function applyFacetSelections(
         reqFacet.values || [],
         reqFacet.numberOfValues
       );
-    } else if (reqFacet.type === 'numericalRange' || reqFacet.type === 'dateRange') {
+    } else if (reqFacet.type === 'numericalRange') {
       updatedFacet.values = applyRangeSelection(resFacet, reqFacet.values || []);
     }
 

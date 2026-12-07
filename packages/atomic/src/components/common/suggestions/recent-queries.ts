@@ -3,6 +3,7 @@ import {HighlightUtils} from '@coveo/headless';
 import type {i18n} from 'i18next';
 import {html, render} from 'lit';
 import {when} from 'lit/directives/when.js';
+import {cloneIcon} from '../../../utils/icon-slot-utils';
 import {encodeForDomAttribute} from '../../../utils/string-utils';
 import type {SearchBoxSuggestionElement} from './suggestions-types';
 
@@ -35,13 +36,18 @@ export const getPartialRecentQueryClearElement = (
 };
 
 export interface RecentQueriesContainerProps {
-  icon: string;
+  icon?: string;
+  /**
+   * A sanitized `<svg>` to clone into the icon, which replaces `icon`.
+   */
+  iconSvg?: SVGSVGElement | null;
   query: string;
   value: string;
 }
 
 export const renderRecentQuery = ({
   icon,
+  iconSvg,
   query,
   value,
 }: RecentQueriesContainerProps): HTMLElement => {
@@ -51,7 +57,9 @@ export const renderRecentQuery = ({
     part="recent-query-content"
     class="pointer-events-none flex items-center text-left break-all"
   >
-    <atomic-icon part="recent-query-icon" icon=${icon} class="mr-2 h-4 w-4 shrink-0"></atomic-icon>
+    <atomic-icon part="recent-query-icon" .internalIcon=${icon} class="mr-2 h-4 w-4 shrink-0"
+      >${cloneIcon(iconSvg)}</atomic-icon
+    >
 
     ${when(
       hasQuery,

@@ -3,7 +3,10 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "outputs": [".next/**", "!.next/cache/**", "public/assets/**", "public/lang/**"]
+    },
+    "e2e": {
+      "env": ["PORT"]
     }
   }
 }

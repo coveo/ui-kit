@@ -148,4 +148,18 @@ describe('atomic-field-condition', () => {
 
     expect(isContentVisible()).toBe(true);
   });
+
+  it('should show its error box when moved out of the result after its conditions hid it', async () => {
+    const {element, isContentVisible} = await renderFieldCondition({
+      ifDefined: 'author',
+      resultState: {raw: {}},
+    });
+    expect(isContentVisible()).toBe(false);
+
+    document.body.append(element);
+    await element.updateComplete;
+
+    expect(element.error).toBeDefined();
+    expect(element.querySelector('atomic-component-error')?.checkVisibility()).toBe(true);
+  });
 });

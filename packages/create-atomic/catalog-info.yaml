@@ -4,6 +4,9 @@ metadata:
   name: create-atomic
   title: '@coveo/create-atomic'
   description: Coveo Atomic Generator
+  links:
+    - url: https://www.npmjs.com/package/@coveo/create-atomic
+      title: npm package
 spec:
   type: library
   lifecycle: production

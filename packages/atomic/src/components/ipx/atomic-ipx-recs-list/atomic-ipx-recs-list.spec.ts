@@ -693,6 +693,19 @@ describe('atomic-ipx-recs-list', () => {
       expect(atomicRecsResultElement?.renderingFunction).toBe(mockRenderingFunction);
     });
   });
+  it.each<{prop: 'density' | 'display' | 'imageSize'}>([
+    {prop: 'density'},
+    {prop: 'display'},
+    {prop: 'imageSize'},
+  ])('should set an error when #$prop is invalid', async ({prop}) => {
+    const element = await setupElement();
+
+    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
+    (element as any)[prop] = 'invalid';
+    await element.updateComplete;
+
+    expect(element.error?.message).toContain(prop);
+  });
 });
 
 const createDefaultBindings = (isAppLoaded: boolean) => ({

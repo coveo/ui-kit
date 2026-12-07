@@ -16,7 +16,7 @@ export default function Cart() {
   const currency = () => contextState.currency;
 
   return (
-    <div>
+    <div className="Cart">
       <ul id="cart">
         {state.items.map((item) => (
           <li key={item.productId}>
@@ -38,13 +38,25 @@ export default function Cart() {
               <span>{formatCurrency(item.price * item.quantity, language(), currency())}</span>
               <span> {item.price * item.quantity}</span>
             </p>
-            <button type="button" onClick={() => adjustQuantity(methods!, item, 1)}>
+            <button
+              type="button"
+              disabled={!methods}
+              onClick={() => methods && adjustQuantity(methods, item, 1)}
+            >
               Add one
             </button>
-            <button type="button" onClick={() => adjustQuantity(methods!, item, -1)}>
+            <button
+              type="button"
+              disabled={!methods}
+              onClick={() => methods && adjustQuantity(methods, item, -1)}
+            >
               Remove one
             </button>
-            <button type="button" onClick={() => adjustQuantity(methods!, item, -item.quantity)}>
+            <button
+              type="button"
+              disabled={!methods}
+              onClick={() => methods && adjustQuantity(methods, item, -item.quantity)}
+            >
               Remove all
             </button>
           </li>
@@ -57,12 +69,16 @@ export default function Cart() {
       </p>
       <button
         type="button"
-        disabled={isCartEmpty()}
-        onClick={() => purchase(methods!, state.totalPrice)}
+        disabled={!methods || isCartEmpty()}
+        onClick={() => methods && purchase(methods, state.totalPrice)}
       >
         Purchase
       </button>
-      <button type="button" disabled={isCartEmpty()} onClick={() => emptyCart(methods!)}>
+      <button
+        type="button"
+        disabled={!methods || isCartEmpty()}
+        onClick={() => methods && emptyCart(methods)}
+      >
         Empty cart
       </button>
     </div>

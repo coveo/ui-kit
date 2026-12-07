@@ -4,6 +4,9 @@ metadata:
   name: auth
   title: '@coveo/auth'
   description: Functions to help authenticate with the Coveo platform.
+  links:
+    - url: https://www.npmjs.com/package/@coveo/auth
+      title: npm package
 spec:
   type: library
   lifecycle: production

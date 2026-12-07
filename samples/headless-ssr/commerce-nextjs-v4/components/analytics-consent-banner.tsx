@@ -1,6 +1,6 @@
 'use client';
 
-import {CLIENT_ID_COOKIE_NAME} from '@coveo/headless-react/ssr-commerce-next';
+import {CLIENT_ID_COOKIE_NAME} from '@coveo/headless-ssr/react/commerce';
 import {useRouter} from 'next/navigation';
 import {ANALYTICS_CONSENT_COOKIE_NAME, CLIENT_ID_COOKIE_DOMAIN} from '@/lib/analytics-consent';
 
@@ -31,8 +31,8 @@ export default function AnalyticsConsentBanner() {
   };
 
   return (
-    <div role="region" aria-label="Analytics consent">
-      <span>This store uses a cookie to measure how visitors search and shop. </span>
+    <div className="ConsentBanner" role="region" aria-label="Analytics consent">
+      <span>This store uses a cookie to measure how visitors search and shop.</span>
       <button type="button" onClick={() => answer('granted')}>
         Accept analytics
       </button>

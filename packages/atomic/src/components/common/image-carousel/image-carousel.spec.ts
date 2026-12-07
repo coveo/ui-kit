@@ -70,13 +70,16 @@ describe('image-carousel', () => {
   it('should render an icon inside the previous button', async () => {
     await renderComponent();
     await expect(locators.previousButtonIcon).toBeVisible();
-    expect(locators.previousButtonIcon).toHaveAttribute('icon', expect.stringMatching(/<svg/));
+    expect(locators.previousButtonIcon).toHaveProperty(
+      'internalIcon',
+      expect.stringMatching(/<svg/)
+    );
   });
 
   it('should render an icon inside the next button', async () => {
     await renderComponent();
     expect(locators.nextButtonIcon).toBeVisible();
-    expect(locators.nextButtonIcon).toHaveAttribute('icon', expect.stringMatching(/<svg/));
+    expect(locators.nextButtonIcon).toHaveProperty('internalIcon', expect.stringMatching(/<svg/));
   });
 
   it('should have the correct part attribute for the previous button', async () => {

@@ -2,25 +2,28 @@
   "name": "@samples/headless-ssr-commerce-nextjs-v4",
   "version": "0.0.0",
   "private": true,
-  "description": "Examples of @coveo/headless-react/ssr-commerce-next utils using Next.js app router",
+  "description": "Commerce server-side rendering (SSR) with the Headless React v4 commerce SSR API and the Next.js App Router",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "prod": "next start",
-    "lint": "next lint",
-    "test:e2e": "playwright test"
+    "start": "next start",
+    "e2e": "playwright test"
   },
   "dependencies": {
-    "@coveo/headless-react": "workspace:*",
+    "@coveo/headless-ssr": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@coveo/platform-mock-api": "workspace:*",
+    "@mswjs/http-middleware": "catalog:",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "express": "catalog:",
+    "msw": "catalog:",
     "typescript": "catalog:"
   }
 }

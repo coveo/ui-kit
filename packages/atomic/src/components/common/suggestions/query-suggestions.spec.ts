@@ -79,7 +79,7 @@ describe('#renderQuerySuggestion', () => {
 
     expect(icon).toBeInTheDocument();
     expect(icon).toHaveAttribute('part', 'query-suggestion-icon');
-    expect(icon).toHaveAttribute('icon', 'fake-icon');
+    expect(icon).toHaveProperty('internalIcon', 'fake-icon');
   });
 
   it('should not render the icon if hasMultipleKindOfSuggestions is false', async () => {

@@ -180,22 +180,25 @@ it('should render only show more when canShowMoreValues is true', async () => {
 it('should render children content', async () => {
   const element = await renderComponent(
     {},
-    html`<atomic-icon icon=${PlusIcon}></atomic-icon><span>Show more</span>`
+    html`<atomic-icon .internalIcon=${PlusIcon}></atomic-icon><span>Show more</span>`
   );
   expect(element.querySelector('atomic-icon')).toBeInTheDocument();
   expect(element).toHaveTextContent('Show more');
 });
 ```
 
-### Icon attributes
+### Icons
 
-Icons are rendered as `<atomic-icon>` custom elements. Test via attributes:
+Icons are rendered as `<atomic-icon>` custom elements. Atomic's own icons are set through the `internalIcon` property (`.internalIcon=${SomeIcon}`), never through the `icon` attribute, which is reserved for values the user provides. Test the property, not the attribute:
 
 ```typescript
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
+
 it('should render with the correct icon', async () => {
   await renderComponent({canShowMoreValues: true});
   const icon = locators.showMoreButton.element().querySelector('atomic-icon');
-  await expect.element(icon).toHaveAttribute('icon', expect.stringMatching(/<svg/));
+  expect((icon as AtomicIcon).internalIcon).toMatch(/<svg/);
+  expect(icon).not.toHaveAttribute('icon');
 });
 ```
 

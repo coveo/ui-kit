@@ -1,7 +1,7 @@
-import type {ContextOptions} from '@coveo/headless-react/ssr-commerce-next';
+import type {ContextOptions} from '@coveo/headless-ssr/react/commerce';
 import * as externalCartAPI from '@/actions/external-cart-api';
-import ContextDropdown from '@/components/context-dropdown';
 import ProductBadges from '@/components/product-badges';
+import ProductDetail from '@/components/product-detail';
 import ProductViewer from '@/components/product-viewer';
 import {StandaloneProvider} from '@/components/providers/providers';
 import ViewedTogether from '@/components/recommendations/viewed-together';
@@ -9,21 +9,25 @@ import StandaloneSearchBox from '@/components/standalone-search-box';
 import {standaloneEngineDefinition} from '@/lib/commerce-engine';
 import {getNavigatorContext} from '@/lib/navigator-context';
 import {defaultContext} from '@/utils/context';
+import {readProductSummary} from '@/utils/product-url';
 
-export default async function ProductDescriptionPage({
+export default async function ProductPage({
   params,
   searchParams,
 }: {
   params: Promise<{productId: string}>;
   searchParams: Promise<{[key: string]: string | string[] | undefined}>;
 }) {
+  const {productId} = await params;
+  const product = readProductSummary(await searchParams, productId);
+
   const navigatorContext = await getNavigatorContext();
 
-  // Fetches the cart items from an external service
+  // Fetch the cart items from the external service.
   const items = await externalCartAPI.getCart();
-  const {productId} = await params;
 
-  // Define the context options for listing and recommendations
+  // `view.url` defaults to the page URL of the navigator context; this sample sets it because the
+  // merchandising rules of the sample organization target the storefront URL, not localhost.
   const context: ContextOptions = {
     language: defaultContext.language,
     country: defaultContext.country,
@@ -35,32 +39,23 @@ export default async function ProductDescriptionPage({
 
   // The product ID seeds the "viewed together" slot and the badges with the product being viewed.
   const staticState = await standaloneEngineDefinition.fetchStaticState({
-    cart: {items},
-    context,
     navigatorContext,
+    context,
+    cart: {items},
     recommendations: ['viewedTogether'],
     productId,
   });
 
-  const resolvedSearchParams = await searchParams;
-  const price = Number(resolvedSearchParams.price);
-  const name = Array.isArray(resolvedSearchParams.name)
-    ? productId
-    : (resolvedSearchParams.name ?? productId);
-
   return (
     <StandaloneProvider staticState={staticState}>
-      <h2>Product description page</h2>
-      <ContextDropdown />
+      <ProductViewer productId={productId} name={product.name} price={product.price} />
       <StandaloneSearchBox />
-      <ProductViewer productId={productId} name={name} price={price} />
-      <p>
-        {name} ({productId}) - ${price}
-      </p>
-      <ProductBadges />
-      <br />
-
-      <ViewedTogether />
+      <ProductDetail productId={productId} {...product}>
+        <ProductBadges />
+      </ProductDetail>
+      <section className="Recommendations">
+        <ViewedTogether />
+      </section>
     </StandaloneProvider>
   );
 }

@@ -137,8 +137,7 @@ describe('atomic-result-date', () => {
   });
 
   describe('when #field is empty', () => {
-    // TODO V4: KIT-5197 - Remove skip
-    it.skip('should set error', async () => {
+    it('should set error', async () => {
       const element = await renderComponent({field: 'date'});
 
       expect(element.error).toBeUndefined();
@@ -147,25 +146,7 @@ describe('atomic-result-date', () => {
       await element.updateComplete;
 
       expect(element.error).toBeDefined();
-      expect(element.error.message).toMatch(/field/i);
-    });
-
-    // TODO V4: KIT-5197 - Remove this test
-    it('should log validation warning', async () => {
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      const element = await renderComponent({field: 'date'});
-
-      element.field = '';
-      await element.updateComplete;
-
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Prop validation failed for component atomic-result-date'),
-        element
-      );
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('field'), element);
-
-      consoleWarnSpy.mockRestore();
+      expect(element.error?.message).toMatch(/field/i);
     });
   });
 

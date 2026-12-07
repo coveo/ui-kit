@@ -60,8 +60,7 @@ export class AtomicSmartSnippetCollapseWrapper
   @state()
   bindings!: Bindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   /**
    * The maximum height in pixels.
@@ -141,7 +140,7 @@ export class AtomicSmartSnippetCollapseWrapper
       >
         ${this.bindings.i18n.t(this.isExpanded ? 'show-less' : 'show-more')}
         <atomic-icon
-          .icon=${ArrowDown}
+          .internalIcon=${ArrowDown}
           class=${multiClassMap(
             tw({
               'ml-2 w-3 align-baseline': true,
@@ -166,8 +165,8 @@ export class AtomicSmartSnippetCollapseWrapper
     this.classList.toggle('invisible', isInvisible);
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`
       <div

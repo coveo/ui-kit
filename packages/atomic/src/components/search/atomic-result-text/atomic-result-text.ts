@@ -1,6 +1,6 @@
 import {BooleanValue, Schema, StringValue} from '@coveo/bueno';
 import {HighlightUtils, type Result, ResultTemplatesHelpers} from '@coveo/headless';
-import {html, LitElement, nothing, type PropertyValues} from 'lit';
+import {html, LitElement, nothing} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {renderItemTextFallback} from '@/src/components/common/item-text/item-text-fallback';
@@ -8,7 +8,6 @@ import {renderItemTextHighlighted} from '@/src/components/common/item-text/item-
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {createResultContextController} from '@/src/components/search/result-template-component-utils/context/result-context-controller';
-import {createBooleanConverter} from '@/src/converters/boolean-converter';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -17,7 +16,6 @@ import {LightDomMixin} from '@/src/mixins/light-dom';
 import {getFieldValueCaption} from '@/src/utils/field-utils';
 import {getStringValueFromResultOrNull} from '@/src/utils/result-utils';
 import '../atomic-text/atomic-text';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 /**
  * The `atomic-result-text` component renders the value of a string field for a given result.
@@ -30,7 +28,6 @@ export class AtomicResultText
 {
   private static readonly propsSchema = new Schema({
     field: new StringValue({required: true, emptyAllowed: false}),
-    shouldHighlight: new BooleanValue(),
     disableHighlight: new BooleanValue(),
   });
 
@@ -40,19 +37,6 @@ export class AtomicResultText
    * It is important to include the necessary field in the `atomic-search-interface` component.
    */
   @property({type: String, reflect: true}) public field!: string;
-
-  /**
-   * Whether to highlight the string field value.
-   * @deprecated - replaced by `no-highlight` (this defaults to `true`, while the replacement is the inverse and defaults to `false`).
-   * Only works if the `field` property is set to `title`, `excerpt`, `firstSentences`, `printableUri`, or `summary`.
-   */
-  @property({
-    type: Boolean,
-    attribute: 'should-highlight',
-    reflect: true,
-    converter: createBooleanConverter('no-highlight', {silent: true}),
-  })
-  public shouldHighlight = true;
 
   /**
    * Disable highlighting of the string field value.
@@ -77,16 +61,7 @@ export class AtomicResultText
 
   @state() public bindings!: Bindings;
 
-  @state() public error!: Error;
-
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'shouldHighlight',
-      attribute: 'should-highlight',
-      defaultValue: true,
-      instruction: 'Use `no-highlight` instead, which is its inverse and defaults to `false`.',
-    },
-  ]);
+  @state() public error?: Error;
 
   constructor() {
     super();
@@ -95,7 +70,6 @@ export class AtomicResultText
       this,
       () => ({
         field: this.field,
-        shouldHighlight: this.shouldHighlight,
         disableHighlight: this.disableHighlight,
       }),
       AtomicResultText.propsSchema
@@ -113,12 +87,6 @@ export class AtomicResultText
     }
   }
 
-  willUpdate(changedProperties: PropertyValues) {
-    super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.bindings?.engine?.logger);
-  }
-
   @bindingGuard()
   @errorGuard()
   render() {
@@ -132,7 +100,7 @@ export class AtomicResultText
   }
 
   private get shouldRenderHighlights(): boolean {
-    return !this.disableHighlight && this.shouldHighlight && this.isFieldSupportedForHighlighting();
+    return !this.disableHighlight && this.isFieldSupportedForHighlighting();
   }
 
   private isFieldSupportedForHighlighting(): boolean {

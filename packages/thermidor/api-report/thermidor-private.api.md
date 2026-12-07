@@ -101,6 +101,20 @@ export interface ComponentContractSchema {
 }
 
 // @public
+export interface ConcurrentFailure extends ConcurrentRequest {
+    errorCode?: string;
+    message: string;
+}
+
+// @public
+export interface ConcurrentRequest {
+    component: string;
+    name: string;
+    sourceComponentId: string;
+    surfaceId: string;
+}
+
+// @public
 export interface ContractsSchema {
     readonly options: readonly ComponentContractSchema[];
 }
@@ -150,12 +164,37 @@ export interface ParseIssue {
 }
 
 // @public
-export type PrivateSession<TContracts extends ContractsSchema = ContractsSchema> = Session<TContracts>;
+export interface PrivateSerializedSession extends Omit<SerializedSession, 'turns'> {
+    turns: PrivateSerializedTurn[];
+}
 
 // @public
-export interface PrivateSessionConfig<TContracts extends ContractsSchema = ContractsSchema> extends Omit<SessionConfig<TContracts>, 'agentConfigurationId' | 'trackingId'> {
+export interface PrivateSerializedTurn extends SerializedTurn {
+    serverTurnId?: string;
+}
+
+// @public
+export interface PrivateSession<TContracts extends ContractsSchema = ContractsSchema> extends Omit<Session<TContracts>, 'turns' | 'getSnapshot' | 'serialize'> {
+    getSnapshot(): PrivateSessionSnapshot;
+    serialize(): PrivateSerializedSession;
+    readonly turns: readonly PrivateTurn[];
+}
+
+// @public
+export interface PrivateSessionConfig<TContracts extends ContractsSchema = ContractsSchema> extends Omit<SessionConfig<TContracts>, 'agentConfigurationId' | 'trackingId' | 'sessionToRestore'> {
     agentConfigurationId?: string;
+    sessionToRestore?: PrivateSerializedSession;
     trackingId?: string;
+}
+
+// @public
+export interface PrivateSessionSnapshot extends Omit<SessionSnapshot, 'turns'> {
+    readonly turns: readonly PrivateTurn[];
+}
+
+// @public
+export interface PrivateTurn extends Turn {
+    serverTurnId?: string;
 }
 
 // @public
@@ -223,6 +262,8 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
     readonly a2uiMessages: readonly A2uiV09Message[];
     readonly actionError: ActionError | undefined;
     cancel(): void;
+    readonly concurrentFailures: readonly ConcurrentFailure[];
+    readonly concurrentRequests: readonly ConcurrentRequest[];
     readonly contracts: TContracts;
     dispatchAction: (message: A2uiClientMessage | SubmitPromptAction) => Promise<void>;
     getSnapshot(): SessionSnapshot;
@@ -275,6 +316,8 @@ export type SessionRequest = InitializeRequest | PromptRequest | ActionRequest;
 export interface SessionSnapshot {
     readonly a2uiMessages: readonly A2uiV09Message[];
     readonly actionError: ActionError | undefined;
+    readonly concurrentFailures: readonly ConcurrentFailure[];
+    readonly concurrentRequests: readonly ConcurrentRequest[];
     readonly initialization: SessionInitialization | undefined;
     readonly request: SessionRequest | undefined;
     readonly state: A2uiState;

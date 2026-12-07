@@ -19,7 +19,6 @@ import {loadReducerError} from '../../../../../utils/errors.js';
 import {buildController, type Controller} from '../../../../controller/headless-controller.js';
 import type {FetchProductsActionCreator} from '../../common.js';
 import type {CategoryFacet} from '../category/headless-commerce-category-facet.js';
-import type {DateFacet} from '../date/headless-commerce-date-facet.js';
 import type {CommerceFacetOptions, CoreCommerceFacet} from '../headless-core-commerce-facet.js';
 import type {NumericFacet} from '../numeric/headless-commerce-numeric-facet.js';
 import type {RegularFacet} from '../regular/headless-commerce-regular-facet.js';
@@ -72,17 +71,15 @@ export type MappedGeneratedFacetController = {
     ? NumericFacet
     : T extends 'regular'
       ? RegularFacet
-      : T extends 'dateRange'
-        ? DateFacet
-        : T extends 'hierarchical'
-          ? CategoryFacet
-          : never;
+      : T extends 'hierarchical'
+        ? CategoryFacet
+        : never;
 };
 
 type CommerceFacetBuilder<
   Facet extends Omit<
     CoreCommerceFacet<AnyFacetValueRequest, AnyFacetValueResponse>,
-    'isValueExcluded' | 'toggleExclude' | 'toggleSingleExclude' | 'toggleSingleSelect'
+    'toggleSingleSelect'
   >,
 > = (engine: CommerceEngine, options: CommerceFacetOptions) => Facet;
 
@@ -97,7 +94,6 @@ export type CommerceSearchableFacetBuilder<
 export interface FacetGeneratorOptions {
   buildRegularFacet: CommerceFacetBuilder<RegularFacet>;
   buildNumericFacet: CommerceFacetBuilder<NumericFacet>;
-  buildDateFacet: CommerceFacetBuilder<DateFacet>;
   buildCategoryFacet: CommerceFacetBuilder<CategoryFacet>;
   fetchProductsActionCreator: FetchProductsActionCreator;
 }
@@ -139,8 +135,6 @@ export function buildFacetGenerator(
 
     (type, facetId) => {
       switch (type) {
-        case 'dateRange':
-          return options.buildDateFacet(engine, {facetId});
         case 'hierarchical':
           return options.buildCategoryFacet(engine, {facetId});
         case 'numericalRange':

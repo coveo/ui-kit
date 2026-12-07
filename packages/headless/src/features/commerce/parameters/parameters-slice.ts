@@ -1,11 +1,7 @@
 import {createReducer} from '@reduxjs/toolkit';
 import {selectCategoryFacetSearchResult} from '../../facets/facet-search-set/category/category-facet-search-actions.js';
-import {
-  excludeFacetSearchResult,
-  selectFacetSearchResult,
-} from '../../facets/facet-search-set/specific/specific-facet-search-actions.js';
+import {selectFacetSearchResult} from '../../facets/facet-search-set/specific/specific-facet-search-actions.js';
 import type {ToggleSelectFacetValueActionCreatorPayload} from '../../facets/facet-set/facet-set-actions.js';
-import type {DateRangeRequest} from '../../facets/range-facets/date-facet-set/interfaces/request.js';
 import type {NumericRangeRequest} from '../../facets/range-facets/numeric-facet-set/interfaces/request.js';
 import {setView} from '../context/context-actions.js';
 import {
@@ -19,22 +15,12 @@ import {
   deselectAllValuesInCoreFacet,
 } from '../facets/core-facet/core-facet-actions.js';
 import {
-  type ToggleSelectDateFacetValuePayload,
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-} from '../facets/date-facet/date-facet-actions.js';
-import {
-  type ToggleExcludeNumericFacetValuePayload,
   type ToggleSelectNumericFacetValuePayload,
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   type UpdateManualNumericFacetRangePayload,
   updateManualNumericFacetRange,
 } from '../facets/numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectFacetValue} from '../facets/regular-facet/regular-facet-actions.js';
 import {
   type NextPagePayload,
   nextPage,
@@ -45,8 +31,11 @@ import {
   selectPage,
   setPageSize,
 } from '../pagination/pagination-actions.js';
+import {fetchProductListing} from '../product-listing/product-listing-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {type UpdateQueryPayload, updateQuery} from '../query/query-actions.js';
+import {selectQuerySuggestion} from '../query-suggest/query-suggest-actions.js';
+import {executeSearch} from '../search/search-actions.js';
 import {restoreSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {type ApplySortPayload, applySort} from '../sort/sort-actions.js';
 import {
@@ -68,6 +57,10 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
 
     .addCase(updateQuery, (state, action) => handleUpdateQuery(state, action.payload))
 
+    .addCase(selectQuerySuggestion, (state, action) =>
+      handleUpdateQuery(state, {query: action.payload.expression})
+    )
+
     .addCase(clearAllCoreFacets, (state) => handleClearAllCoreFacets(state))
 
     .addCase(deleteAllCoreFacets, (state) => handleClearAllCoreFacets(state))
@@ -88,36 +81,16 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
       handleToggleSelectFacetValue(state, action.payload)
     )
 
-    .addCase(toggleExcludeFacetValue, (state, action) =>
-      handleToggleExcludeFacetValue(state, action.payload)
-    )
-
     .addCase(selectFacetSearchResult, (state, action) =>
       handleSelectFacetSearchResult(state, action)
-    )
-
-    .addCase(excludeFacetSearchResult, (state, action) =>
-      handleExcludeFacetSearchResult(state, action)
     )
 
     .addCase(toggleSelectNumericFacetValue, (state, action) =>
       handleToggleSelectNumericFacetValue(state, action.payload)
     )
 
-    .addCase(toggleExcludeNumericFacetValue, (state, action) =>
-      handleToggleExcludeNumericFacetValue(state, action.payload)
-    )
-
     .addCase(updateManualNumericFacetRange, (state, action) =>
       handleUpdateManualNumericFacetRange(state, action.payload)
-    )
-
-    .addCase(toggleSelectDateFacetValue, (state, action) =>
-      handleToggleSelectDateFacetValue(state, action.payload)
-    )
-
-    .addCase(toggleExcludeDateFacetValue, (state, action) =>
-      handleToggleExcludeDateFacetValue(state, action.payload)
     )
 
     .addCase(setView, getCommerceParametersInitialState)
@@ -130,8 +103,20 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
     .addCase(restoreSearchParameters, (state, action) => {
       state = action.payload;
       return state;
-    });
+    })
+
+    .addCase(executeSearch.fulfilled, (state, action) =>
+      handleResponsePage(state, action.payload.response.pagination.page)
+    )
+
+    .addCase(fetchProductListing.fulfilled, (state, action) =>
+      handleResponsePage(state, action.payload.response.pagination.page)
+    );
 });
+
+const handleResponsePage = (state: CommerceParametersState, page: number) => {
+  state.page = page > 0 ? page : undefined;
+};
 
 const handleNextPage = (state: CommerceParametersState, payload?: NextPagePayload) => {
   if (payload?.slotId !== undefined) {
@@ -202,14 +187,9 @@ const handleUpdateQuery = (state: CommerceParametersState, payload: UpdateQueryP
 const handleClearAllCoreFacets = (state: CommerceParametersState) => {
   state.page = undefined;
   state.cf = undefined;
-  state.df = undefined;
-  state.dfExcluded = undefined;
   state.mnf = undefined;
-  state.mnfExcluded = undefined;
   state.nf = undefined;
-  state.nfExcluded = undefined;
   state.f = undefined;
-  state.fExcluded = undefined;
 };
 
 const handleDeselectAllValuesInCoreFacet = (
@@ -225,24 +205,9 @@ const handleDeselectAllValuesInCoreFacet = (
     Object.keys(state.cf).length === 0 && delete state.cf;
   }
 
-  if (state.df) {
-    delete state.df[facetId];
-    Object.keys(state.df).length === 0 && delete state.df;
-  }
-
-  if (state.dfExcluded) {
-    delete state.dfExcluded[facetId];
-    Object.keys(state.dfExcluded).length === 0 && delete state.dfExcluded;
-  }
-
   if (state.mnf) {
     delete state.mnf[facetId];
     Object.keys(state.mnf).length === 0 && delete state.mnf;
-  }
-
-  if (state.mnfExcluded) {
-    delete state.mnfExcluded[facetId];
-    Object.keys(state.mnfExcluded).length === 0 && delete state.mnfExcluded;
   }
 
   if (state.nf) {
@@ -250,19 +215,9 @@ const handleDeselectAllValuesInCoreFacet = (
     Object.keys(state.nf).length === 0 && delete state.nf;
   }
 
-  if (state.nfExcluded) {
-    delete state.nfExcluded[facetId];
-    Object.keys(state.nfExcluded).length === 0 && delete state.nfExcluded;
-  }
-
   if (state.f) {
     delete state.f[facetId];
     Object.keys(state.f).length === 0 && delete state.f;
-  }
-
-  if (state.fExcluded) {
-    delete state.fExcluded[facetId];
-    Object.keys(state.fExcluded).length === 0 && delete state.fExcluded;
   }
 };
 
@@ -302,18 +257,13 @@ const handleToggleSelectFacetValue = (
 ) => {
   state.page = undefined;
 
-  unsetRegularValue(state, 'fExcluded', state.fExcluded, payload.facetId, payload.selection.value);
-
-  switch (payload.selection.state) {
-    case 'selected':
-      unsetRegularValue(state, 'f', state.f, payload.facetId, payload.selection.value);
-      break;
-    case 'excluded':
-    case 'idle':
-      state.f ??= {};
-      state.f[payload.facetId] = [...(state.f[payload.facetId] ?? []), payload.selection.value];
-      break;
+  if (payload.selection.state === 'selected') {
+    unsetRegularValue(state, payload.facetId, payload.selection.value);
+    return;
   }
+
+  state.f ??= {};
+  state.f[payload.facetId] = [...(state.f[payload.facetId] ?? []), payload.selection.value];
 };
 
 const handleSelectFacetSearchResult = (
@@ -323,55 +273,8 @@ const handleSelectFacetSearchResult = (
   const payload = action.payload;
   state.page = undefined;
 
-  unsetRegularValue(state, 'fExcluded', state.fExcluded, payload.facetId, payload.value.rawValue);
-
   state.f ??= {};
   state.f[payload.facetId] = [...(state.f[payload.facetId] ?? []), payload.value.rawValue];
-};
-
-const handleToggleExcludeFacetValue = (
-  state: CommerceParametersState,
-  payload: ToggleSelectFacetValueActionCreatorPayload
-) => {
-  state.page = undefined;
-
-  unsetRegularValue(state, 'f', state.f, payload.facetId, payload.selection.value);
-
-  switch (payload.selection.state) {
-    case 'excluded':
-      unsetRegularValue(
-        state,
-        'fExcluded',
-        state.fExcluded,
-        payload.facetId,
-        payload.selection.value
-      );
-      break;
-    case 'selected':
-    case 'idle':
-      state.fExcluded ??= {};
-      state.fExcluded[payload.facetId] = [
-        ...(state.fExcluded[payload.facetId] ?? []),
-        payload.selection.value,
-      ];
-      break;
-  }
-};
-
-const handleExcludeFacetSearchResult = (
-  state: CommerceParametersState,
-  action: ReturnType<typeof excludeFacetSearchResult>
-) => {
-  const payload = action.payload;
-  state.page = undefined;
-
-  unsetRegularValue(state, 'f', state.f, payload.facetId, payload.value.rawValue);
-
-  state.fExcluded ??= {};
-  state.fExcluded[payload.facetId] = [
-    ...(state.fExcluded[payload.facetId] ?? []),
-    payload.value.rawValue,
-  ];
 };
 
 const handleToggleSelectNumericFacetValue = (
@@ -380,49 +283,18 @@ const handleToggleSelectNumericFacetValue = (
 ) => {
   state.page = undefined;
 
-  unsetRangeValue(state, 'mnf', state.mnf, payload.facetId, payload.selection);
-  unsetRangeValue(state, 'mnfExcluded', state.mnfExcluded, payload.facetId, payload.selection);
-  unsetRangeValue(state, 'nfExcluded', state.nfExcluded, payload.facetId, payload.selection);
+  deleteFacetRanges(state, 'mnf', payload.facetId);
 
-  switch (payload.selection.state) {
-    case 'selected':
-      unsetRangeValue(state, 'nf', state.nf, payload.facetId, payload.selection);
-      break;
-    case 'excluded':
-    case 'idle':
-      state.nf ??= {};
-      state.nf[payload.facetId] = [...(state.nf[payload.facetId] ?? []), payload.selection];
-      break;
-    default:
-      break;
+  if (payload.selection.state === 'selected') {
+    unsetRangeValue(state, 'nf', state.nf, payload.facetId, payload.selection);
+    return;
   }
-};
 
-const handleToggleExcludeNumericFacetValue = (
-  state: CommerceParametersState,
-  payload: ToggleExcludeNumericFacetValuePayload
-) => {
-  state.page = undefined;
-
-  unsetRangeValue(state, 'mnf', state.mnf, payload.facetId, payload.selection);
-  unsetRangeValue(state, 'mnfExcluded', state.mnfExcluded, payload.facetId, payload.selection);
-  unsetRangeValue(state, 'nf', state.nf, payload.facetId, payload.selection);
-
-  switch (payload.selection.state) {
-    case 'excluded':
-      unsetRangeValue(state, 'nfExcluded', state.nfExcluded, payload.facetId, payload.selection);
-      break;
-    case 'selected':
-    case 'idle':
-      state.nfExcluded ??= {};
-      state.nfExcluded[payload.facetId] = [
-        ...(state.nfExcluded[payload.facetId] ?? []),
-        payload.selection,
-      ];
-      break;
-    default:
-      break;
-  }
+  state.nf ??= {};
+  state.nf[payload.facetId] = [
+    ...(state.nf[payload.facetId] ?? []),
+    toSelectedRange(payload.selection),
+  ];
 };
 
 const handleUpdateManualNumericFacetRange = (
@@ -431,106 +303,55 @@ const handleUpdateManualNumericFacetRange = (
 ) => {
   state.page = undefined;
 
-  unsetRangeValue(state, 'nf', state.nf, payload.facetId, payload);
-  unsetRangeValue(state, 'nfExcluded', state.nfExcluded, payload.facetId, payload);
+  deleteFacetRanges(state, 'nf', payload.facetId);
 
-  const {facetId: _facetId, ...restOfPayload} = payload;
-
-  switch (payload.state) {
-    case 'idle':
-      unsetRangeValue(state, 'mnf', state.mnf, payload.facetId, payload);
-      unsetRangeValue(state, 'mnfExcluded', state.mnfExcluded, payload.facetId, payload);
-      break;
-    case 'excluded':
-      unsetRangeValue(state, 'mnf', state.mnf, payload.facetId, payload);
-      state.mnfExcluded ??= {};
-      state.mnfExcluded[payload.facetId] = [restOfPayload];
-      break;
-    case 'selected':
-      unsetRangeValue(state, 'mnfExcluded', state.mnfExcluded, payload.facetId, payload);
-      state.mnf ??= {};
-      state.mnf[payload.facetId] = [restOfPayload];
-      break;
-    default:
-      break;
+  if (payload.state !== 'selected') {
+    unsetRangeValue(state, 'mnf', state.mnf, payload.facetId, payload);
+    return;
   }
+
+  state.mnf ??= {};
+  state.mnf[payload.facetId] = [toSelectedRange(payload)];
 };
 
-const handleToggleSelectDateFacetValue = (
-  state: CommerceParametersState,
-  payload: ToggleSelectDateFacetValuePayload
-) => {
-  state.page = undefined;
+const toSelectedRange = ({start, end, endInclusive}: NumericRangeRequest): NumericRangeRequest => ({
+  start,
+  end,
+  endInclusive,
+  state: 'selected',
+});
 
-  unsetRangeValue(state, 'dfExcluded', state.dfExcluded, payload.facetId, payload.selection);
-
-  const {numberOfResults: _numberOfResults, ...restOfPayload} = payload.selection;
-
-  switch (payload.selection.state) {
-    case 'selected':
-      unsetRangeValue(state, 'df', state.df, payload.facetId, payload.selection);
-      break;
-    case 'excluded':
-    case 'idle':
-      state.df ??= {};
-      state.df[payload.facetId] = [...(state.df[payload.facetId] ?? []), restOfPayload];
-      break;
-    default:
-      break;
-  }
-};
-
-const handleToggleExcludeDateFacetValue = (
-  state: CommerceParametersState,
-  payload: ToggleSelectDateFacetValuePayload
-) => {
-  state.page = undefined;
-
-  unsetRangeValue(state, 'df', state.df, payload.facetId, payload.selection);
-
-  const {numberOfResults: _numberOfResults, ...restOfPayload} = payload.selection;
-
-  switch (payload.selection.state) {
-    case 'excluded':
-      unsetRangeValue(state, 'dfExcluded', state.dfExcluded, payload.facetId, payload.selection);
-      break;
-    case 'selected':
-    case 'idle':
-      state.dfExcluded ??= {};
-      state.dfExcluded[payload.facetId] = [
-        ...(state.dfExcluded[payload.facetId] ?? []),
-        restOfPayload,
-      ];
-      break;
-    default:
-      break;
-  }
-};
-
-const unsetRegularValue = (
-  state: CommerceParametersState,
-  stateKey: keyof Pick<CommerceParametersState, 'f' | 'fExcluded'>,
-  stateParameter: Record<string, string[]> | undefined,
-  facetId: string,
-  selection: string
-) => {
-  if (stateParameter !== undefined && stateParameter[facetId] !== undefined) {
-    stateParameter[facetId] = stateParameter[facetId].filter((value) => value !== selection);
-    if (stateParameter[facetId].length === 0) {
-      delete stateParameter[facetId];
+const unsetRegularValue = (state: CommerceParametersState, facetId: string, selection: string) => {
+  if (state.f !== undefined && state.f[facetId] !== undefined) {
+    state.f[facetId] = state.f[facetId].filter((value) => value !== selection);
+    if (state.f[facetId].length === 0) {
+      delete state.f[facetId];
     }
-    if (Object.keys(stateParameter).length === 0) {
-      state[stateKey] = undefined;
+    if (Object.keys(state.f).length === 0) {
+      state.f = undefined;
     }
   }
 };
 
-const unsetRangeValue = <T extends NumericRangeRequest | DateRangeRequest>(
+const deleteFacetRanges = (
   state: CommerceParametersState,
-  stateKey: keyof Pick<
-    CommerceParametersState,
-    'nf' | 'nfExcluded' | 'mnf' | 'mnfExcluded' | 'df' | 'dfExcluded'
-  >,
+  stateKey: keyof Pick<CommerceParametersState, 'nf' | 'mnf'>,
+  facetId: string
+) => {
+  const ranges = state[stateKey];
+  if (ranges === undefined || ranges[facetId] === undefined) {
+    return;
+  }
+
+  delete ranges[facetId];
+  if (Object.keys(ranges).length === 0) {
+    state[stateKey] = undefined;
+  }
+};
+
+const unsetRangeValue = <T extends NumericRangeRequest>(
+  state: CommerceParametersState,
+  stateKey: keyof Pick<CommerceParametersState, 'nf' | 'mnf'>,
   stateParameter: Record<string, T[]> | undefined,
   facetId: string,
   selection: T

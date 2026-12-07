@@ -1,0 +1,120 @@
+# Upgrade from v3 to v4: other packages
+
+These are the v4 breaking changes of the UI-Kit packages that have no upgrade guide of their own: `@coveo/atomic-hosted-page`, `@coveo/auth`, `@coveo/bueno`, `coveo.analytics`, `@coveo/create-atomic`, `@coveo/create-atomic-component`, `@coveo/create-atomic-component-project`, `@coveo/create-atomic-result-component`, `@coveo/create-atomic-rollup-plugin`, `@coveo/create-ui`, `@coveo/quantic`, `@coveo/relay` and `@coveo/shopify`. This page also covers `@coveo/atomic-legacy`, which has no v4 version.
+
+Headless, Headless React and Atomic (with Atomic React and Atomic Angular) have their own guides:
+
+- [Headless](../packages/headless/source_docs/upgrade-from-v3-to-v4.md)
+- [Headless React](../packages/headless-react/source_docs/upgrade-from-v3-to-v4.md)
+- [Atomic](../packages/atomic/upgrade-from-v3-to-v4.md)
+
+> [!IMPORTANT]
+>
+> The following are breaking changes from the versions released with UI-Kit v3 to the versions released with UI-Kit v4.
+
+## Requirements
+
+### Node.js 24 <!-- KIT-6387 -->
+
+The packages above require Node.js 24 and no longer support earlier Node.js versions. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
+
+**Version released with UI-Kit 3**
+
+Node.js 20 (20.9.0 or later), 22 (22.11.0 or later) or 24 (24.11.0 or later), except:
+
+- `coveo.analytics`: Node.js 22 (22.11.0 or later) or 24 (24.11.0 or later).
+- `@coveo/create-ui`: Node.js 22 (22.12.0 or later) or 24 (24.11.0 or later).
+
+**Version released with UI-Kit 4**
+
+Node.js 24 (24.11.0 or later).
+
+Run the build, the tests and any server-side code that uses these packages on Node.js 24.11.0 or later.
+
+## Modified behaviors
+
+### CommonJS build of `@coveo/relay` <!-- KIT-6875 -->
+
+`@coveo/relay` ships only ES modules: the CommonJS file (`lib/npm/relay.cjs`) and the `require` condition of its `exports` are removed, and the ES module file is renamed from `lib/npm/relay.mjs` to `lib/npm/relay.js`. The v3 CommonJS file required the ES-module-only `uuid` package, so it only loaded through a bundler or Node.js's `require()` of ES modules.
+
+**Version released with UI-Kit 3**
+
+```js
+const {createRelay} = require('@coveo/relay'); // lib/npm/relay.cjs
+```
+
+**Version released with UI-Kit 4**
+
+```js
+import {createRelay} from '@coveo/relay'; // lib/npm/relay.js
+```
+
+Use `import`, or `require()` on Node.js 24, which loads the ES module file. Bundlers need no change.
+
+### `coveo.analytics`
+
+#### HTTP requests in Node.js <!-- KIT-6886 -->
+
+`coveo.analytics` sends its requests through the runtime's global `fetch`, which it reads each time it sends a request, and no longer depends on `cross-fetch`, which bundled `node-fetch` into its Node.js build.
+
+**Version released with UI-Kit 3**
+
+In Node.js, requests went through the `node-fetch` copy bundled into `dist/library.cjs` and `dist/library.mjs`.
+
+**Version released with UI-Kit 4**
+
+In Node.js, requests go through the built-in `fetch` of Node.js 24. Browsers and React Native keep using their own `fetch`, as before.
+
+No code change is needed on Node.js 24, in browsers or in React Native. A runtime without a global `fetch` must provide one, for example with a polyfill, before the first request; otherwise each event isn't sent, and `coveo.analytics` logs an error with `console.error` that says to provide one. To use another implementation, such as a request mock, set `globalThis.fetch`: `coveo.analytics` picks it up on the next request. If your Node.js code relied on `node-fetch` specifics, such as its error messages or the `agent`, `timeout` or `compress` options returned by `preprocessRequest`, check it against the built-in `fetch`: it ignores those options, so a proxy set through `agent` is no longer used.
+
+#### React Native polyfill <!-- KIT-6887 -->
+
+`coveo.analytics/react-native` no longer bundles the `react-native-get-random-values` polyfill. Hermes doesn't provide `crypto.getRandomValues`, which `coveo.analytics` needs to create a visitor ID, so install a polyfill and import it once, before `coveo.analytics/react-native`.
+
+**Version released with UI-Kit 3**
+
+```js
+import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-native';
+```
+
+**Version released with UI-Kit 4**
+
+```js
+import 'react-native-get-random-values';
+import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-native';
+```
+
+Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-crypto` to `globalThis.crypto.getRandomValues`. Without a polyfill, creating a visitor ID throws an error that names both options. See the README, "Using React Native".
+
+## Removals
+
+### `@coveo/bueno`
+
+#### CommonJS builds of `@coveo/bueno` <!-- KIT-3980 -->
+
+`@coveo/bueno` ships only ES modules.
+
+| Removed                                                                       | Replacement                                                                                                   |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| The `require` export of `@coveo/bueno` and its CommonJS build                 | `import {Schema} from '@coveo/bueno'`, or `require('@coveo/bueno')` on Node.js 24, which loads the ES module  |
+| The CommonJS and AMD branches of the CDN's `bueno.js`, which was a UMD bundle | The same file as a plain `<script>` that sets the `Bueno` global, or the CDN's `bueno.esm.js` as an ES module |
+
+### `@coveo/atomic-legacy`
+
+| Removed                                              | Replacement                                                                                                                                                                                                                             |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The `@coveo/atomic-legacy` package <!-- KIT-4468 --> | None: it served only `@coveo/atomic`, which no longer depends on it. Instead of `resultContext` and `productContext` from its `item-decorators` entry point, import `fetchResultContext` and `fetchProductContext` from `@coveo/atomic` |
+
+### `@coveo/auth`
+
+#### CommonJS build of `@coveo/auth` <!-- KIT-6876 -->
+
+`@coveo/auth` ships only ES modules, and its `exports` field now lists the only path you can import: `@coveo/auth`.
+
+| Removed                                                                                                       | Replacement                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| The CommonJS build, which was the `main` entry                                                                | `import {buildSamlClient} from '@coveo/auth'`, or `require('@coveo/auth')` on Node.js 24, which loads the ES module |
+| Deep imports such as `@coveo/auth/dist/auth.js`, `@coveo/auth/dist/auth.esm.js` or `@coveo/auth/package.json` | `import {buildSamlClient} from '@coveo/auth'`                                                                       |
+| The `module` and `browser` fields of its `package.json`                                                       | None: bundlers read the `exports` field                                                                             |
+
+A test runner that cannot load ES modules through `require`, such as Jest without its ESM support, must transform `@coveo/auth` or map it to a mock. With `"module": "node16"` or `"node18"`, or `"nodenext"` before TypeScript 5.8, a static import of `@coveo/auth` in a CommonJS file fails type-checking with TS1479: use `"nodenext"` (TypeScript 5.8 or later), `"node20"` (TypeScript 5.9 or later) or a dynamic `import()`. `"module": "commonjs"` needs no change.

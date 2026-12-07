@@ -19,12 +19,12 @@ export type RegularFacetSearchState = CoreFacetSearchState<SpecificFacetSearchRe
 
 export type RegularFacetSearch = Omit<
   ReturnType<typeof buildFacetSearch>,
-  'updateCaptions' | 'state'
+  'updateCaptions' | 'state' | 'exclude' | 'singleExclude'
 >;
 
 export interface RegularFacetSearchProps extends Omit<
   FacetSearchProps,
-  'executeFacetSearchActionCreator' | 'executeFieldSuggestActionCreator'
+  'exclude' | 'executeFacetSearchActionCreator' | 'executeFieldSuggestActionCreator'
 > {
   options: FacetSearchOptions & {type: FacetSearchType};
 }
@@ -40,9 +40,12 @@ export function buildRegularFacetSearch(
   const {
     state: _state,
     updateCaptions: _updateCaptions,
+    exclude: _exclude,
+    singleExclude: _singleExclude,
     ...restOfFacetSearch
   } = buildFacetSearch(engine, {
     ...props,
+    exclude: () => {},
     executeFacetSearchActionCreator: (facetId: string) =>
       executeCommerceFacetSearch({
         facetId,

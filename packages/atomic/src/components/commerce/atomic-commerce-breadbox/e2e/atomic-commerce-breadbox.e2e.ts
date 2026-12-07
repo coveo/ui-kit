@@ -20,11 +20,6 @@ test.describe('atomic-commerce-breadbox', () => {
         breadcrumbLabel: 'Price: $15.00 to $20.00',
       },
       {
-        facetType: 'date range',
-        filter: '&df-cat_date_added=2021/01/01@12:00:00..2021/12/31@12:00:00',
-        breadcrumbLabel: 'Date: 2021-01-01 to 2021-12-31',
-      },
-      {
         facetType: 'category',
         filter: '&cf-ec_category=Accessories',
         breadcrumbLabel: 'Category: Accessories',
@@ -269,48 +264,6 @@ test.describe('atomic-commerce-breadbox', () => {
       const breadcrumbButton = breadbox.getBreadcrumbButtons(firstValueText);
 
       await expect(breadcrumbButton).toContainText(`Price: ${firstValueText}`);
-    });
-  });
-
-  test.describe('when a date range facet value is selected', () => {
-    let firstValueText: string | RegExp;
-
-    test.beforeEach(async ({breadbox}) => {
-      await breadbox.getFacetValue('dateRange').first().click();
-      firstValueText = (await breadbox
-        .getFacetValue('dateRange')
-        .first()
-        .locator('span')
-        .nth(1)
-        .textContent()) as string;
-      await breadbox.getBreadcrumbButtons(firstValueText).waitFor({state: 'visible'});
-    });
-
-    test('should disappear when clicking on the breadcrumb button', async ({breadbox}) => {
-      const breadcrumbButton = breadbox.getBreadcrumbButtons(firstValueText);
-      await breadcrumbButton.click();
-
-      await expect(breadcrumbButton).not.toBeVisible();
-    });
-
-    test('should display the "Clear all" button', async ({breadbox}) => {
-      await expect(breadbox.getClearAllButton()).toBeVisible();
-    });
-
-    test('should disappear when clicking on the "Clear all" button', async ({breadbox}) => {
-      const breadcrumbButton = breadbox.getBreadcrumbButtons(firstValueText);
-      const clearButton = breadbox.getClearAllButton();
-      await clearButton.click();
-
-      await expect(breadcrumbButton).not.toBeVisible();
-    });
-
-    test('should contain the selected value and the facet name in the breadcrumb button', async ({
-      breadbox,
-    }) => {
-      const breadcrumbButton = breadbox.getBreadcrumbButtons(firstValueText);
-
-      await expect(breadcrumbButton).toContainText(`Date: ${firstValueText}`);
     });
   });
 

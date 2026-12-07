@@ -1,6 +1,7 @@
 import {html, type nothing, type TemplateResult} from 'lit';
 import type {RefOrCallback} from 'lit/directives/ref.js';
 import type {FunctionalComponent} from '../../utils/functional-component-utils';
+import {cloneIcon} from '../../utils/icon-slot-utils';
 import './atomic-icon/atomic-icon';
 import {when} from 'lit/directives/when.js';
 import {type ButtonProps, renderButton} from './button';
@@ -8,7 +9,11 @@ import {type ButtonProps, renderButton} from './button';
 export interface IconButtonProps extends ButtonProps {
   badge?: TemplateResult | typeof nothing;
   buttonRef?: RefOrCallback;
-  icon: string;
+  icon?: string;
+  /**
+   * A sanitized `<svg>` to clone into the icon, which replaces `icon`.
+   */
+  iconSvg?: SVGSVGElement | null;
   partPrefix: string;
 }
 
@@ -26,10 +31,11 @@ export const renderIconButton: FunctionalComponent<IconButtonProps> = ({props}) 
         },
       })(html`
         <atomic-icon
-          icon=${props.icon}
+          .internalIcon=${props.icon}
           class="h-4 w-4 shrink-0"
           part="${props.partPrefix}-icon"
-        ></atomic-icon>
+          >${cloneIcon(props.iconSvg)}</atomic-icon
+        >
       `)}
       ${when(
         props.badge,

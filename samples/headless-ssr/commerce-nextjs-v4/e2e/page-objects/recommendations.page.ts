@@ -1,6 +1,6 @@
 import type {Page} from '@playwright/test';
 
-export type RecommendationSlot = 'popularBought' | 'popularViewed';
+export type RecommendationSlot = 'popularBought' | 'popularViewed' | 'viewedTogether';
 
 export class RecommendationsPageObject {
   readonly page: Page;
@@ -14,6 +14,6 @@ export class RecommendationsPageObject {
   }
 
   products(name: RecommendationSlot) {
-    return this.slot(name).locator('li');
+    return this.slot(name).getByRole('listitem');
   }
 }

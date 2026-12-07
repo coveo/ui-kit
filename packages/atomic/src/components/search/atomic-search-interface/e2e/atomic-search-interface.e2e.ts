@@ -19,7 +19,7 @@ test.describe('AtomicSearchInterface', () => {
     });
 
     test.describe('when selecting a facet value', () => {
-      test.describe('when reflectStateInUrl is true', () => {
+      test.describe('when disableStateReflectionInUrl is false', () => {
         test('should update the url', async ({page, searchInterface}) => {
           const facetValueLabel = searchInterface.getFacetValue('Susan Cook');
 

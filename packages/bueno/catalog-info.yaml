@@ -4,6 +4,9 @@ metadata:
   name: bueno
   title: '@coveo/bueno'
   description: A simple validator
+  links:
+    - url: https://www.npmjs.com/package/@coveo/bueno
+      title: npm package
 spec:
   type: library
   lifecycle: production

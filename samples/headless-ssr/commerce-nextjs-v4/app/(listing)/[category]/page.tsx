@@ -1,35 +1,25 @@
-import {
-  buildParameterSerializer,
-  type ContextOptions,
-} from '@coveo/headless-react/ssr-commerce-next';
+import {buildParameterSerializer, type ContextOptions} from '@coveo/headless-ssr/react/commerce';
 import {notFound} from 'next/navigation';
 import * as externalCartAPI from '@/actions/external-cart-api';
 import BreadcrumbManager from '@/components/breadcrumb-manager';
-import Cart from '@/components/cart';
-import ContextDropdown from '@/components/context-dropdown';
 import FacetGenerator from '@/components/facets/facet-generator';
 import Pagination from '@/components/pagination';
 import ParameterManager from '@/components/parameter-manager';
 import ProductList from '@/components/product-list';
-import ProductsPerPage from '@/components/products-per-page';
 import {ListingProvider} from '@/components/providers/providers';
 import PopularBought from '@/components/recommendations/popular-bought';
 import PopularViewed from '@/components/recommendations/popular-viewed';
 import Sort from '@/components/sort';
 import StandaloneSearchBox from '@/components/standalone-search-box';
 import Summary from '@/components/summary';
-import NotifyTrigger from '@/components/triggers/notify-trigger';
 import {listingEngineDefinition} from '@/lib/commerce-engine';
 import {getNavigatorContext} from '@/lib/navigator-context';
 import {defaultContext} from '@/utils/context';
 
-// This is a hardcoded list of categories that are available in my coveo merchandising hub.
+// Categories available in the sample merchandising hub. In a real storefront
+// these would come from your catalog rather than a hardcoded list.
 const categoryList = ['surf-accessories', 'paddleboards', 'toys'];
-/**
- * This file defines a List component that uses the Coveo Headless SSR commerce library to manage its state.
- *
- * The Listing function is the entry point for server-side rendering (SSR).
- */
+
 export default async function Listing({
   params,
   searchParams,
@@ -39,9 +29,7 @@ export default async function Listing({
 }) {
   const {category} = await params;
 
-  const isCategoryMatched = categoryList.includes(category);
-
-  if (!isCategoryMatched) {
+  if (!categoryList.includes(category)) {
     notFound();
   }
 
@@ -50,10 +38,11 @@ export default async function Listing({
   const {deserialize} = buildParameterSerializer();
   const parameters = deserialize(await searchParams);
 
-  // Fetches the cart items from an external service
+  // Fetch the cart items from the external service.
   const items = await externalCartAPI.getCart();
 
-  // Define the context options for listing and recommendations
+  // `view.url` defaults to the page URL of the navigator context; this sample sets it because the
+  // merchandising rules of the sample organization target the storefront URL, not localhost.
   const context: ContextOptions = {
     language: defaultContext.language,
     country: defaultContext.country,
@@ -65,9 +54,9 @@ export default async function Listing({
 
   // One call sends the listing request and one request per recommendation slot the page shows.
   const staticState = await listingEngineDefinition.fetchStaticState({
-    cart: {items},
-    context,
     navigatorContext,
+    context,
+    cart: {items},
     searchParams: parameters,
     recommendations: ['popularBought', 'popularViewed'],
   });
@@ -75,34 +64,25 @@ export default async function Listing({
   return (
     <ListingProvider staticState={staticState}>
       <ParameterManager url={navigatorContext.location} />
-      <NotifyTrigger />
-      <ContextDropdown useCase="listing" />
-      <div style={{display: 'flex', flexDirection: 'row'}}>
-        <div style={{flex: 1}}>
+      <StandaloneSearchBox />
+      <div className="PageLayout">
+        <aside className="Sidebar">
           <FacetGenerator />
-        </div>
-
-        <div style={{flex: 2}}>
-          <StandaloneSearchBox />
+        </aside>
+        <div className="Results">
+          <div className="Toolbar">
+            <Summary />
+            <Sort />
+          </div>
           <BreadcrumbManager />
-          <Summary />
-          <Sort />
           <ProductList />
-          {/* The search page uses ShowMore instead: the two components showcase two frequent ways to implement pagination. */}
           <Pagination />
-          <ProductsPerPage />
-        </div>
-
-        <div style={{flex: 3}}>
-          <h3>My Cart</h3>
-          <Cart />
-        </div>
-
-        <div style={{flex: 4}}>
-          <PopularBought />
-          <PopularViewed />
         </div>
       </div>
+      <section className="Recommendations">
+        <PopularBought />
+        <PopularViewed />
+      </section>
     </ListingProvider>
   );
 }

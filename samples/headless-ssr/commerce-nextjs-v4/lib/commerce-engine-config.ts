@@ -4,27 +4,48 @@ import {
   defineDidYouMean,
   defineFacetGenerator,
   defineInstantProducts,
-  defineNotifyTrigger,
   definePagination,
   defineProductEnrichment,
   defineProductList,
   defineProductView,
-  defineQueryTrigger,
-  defineRecentQueriesList,
   defineRecommendations,
-  defineRedirectionTrigger,
   defineSearchBox,
   defineSort,
   defineStandaloneSearchBox,
   defineSummary,
   getSampleCommerceEngineConfiguration,
-} from '@coveo/headless-react/ssr-commerce-next';
+} from '@coveo/headless-ssr/react/commerce';
+import {MOCK_API_URL_GLOBAL} from './mock-api-url';
+
+const sampleCommerceEngineConfiguration = getSampleCommerceEngineConfiguration();
+
+// Used internally in https://github.com/coveo/ui-kit for testing purposes, not
+// needed in your own implementation.
+//
+// On the server this reads the environment directly. In the browser it reads the
+// value published by the root layout, so the mock URL stays a runtime concern and
+// never has to be baked into the client bundle at build time.
+function getMockApiUrl() {
+  if (typeof window === 'undefined') {
+    return process.env.MOCK_API_URL;
+  }
+  return window[MOCK_API_URL_GLOBAL];
+}
+
+const mockApiUrl = getMockApiUrl();
 
 export default {
-  // By default, the logger level is set to 'warn'. This level may not provide enough information for some server-side errors. To get more detailed error messages, set the logger level to a more verbose level, such as 'debug'.
+  // By default, the logger level is set to 'warn'. To get more detailed error
+  // messages while debugging, set it to a more verbose level such as 'debug'.
   // loggerOptions: {level: 'debug'},
   configuration: {
-    ...getSampleCommerceEngineConfiguration(),
+    ...sampleCommerceEngineConfiguration,
+    // Used internally in https://github.com/coveo/ui-kit for testing purposes, not needed in your own implementation.
+    // When MOCK_API_URL is set (e.g. during e2e tests), route all API calls
+    // through the local @mswjs/http-middleware mock server.
+    ...(mockApiUrl && {
+      proxyBaseUrl: `${mockApiUrl}/rest/organizations/${sampleCommerceEngineConfiguration.organizationId}/commerce/v2`,
+    }),
   },
   // Every listing and search request fills `results` (products and spotlight content).
   enableResults: true,
@@ -46,16 +67,23 @@ export default {
         slotId: 'ff5d8804-d398-4dd5-b68c-6a729c66454b',
       },
     }),
-    searchBox: defineSearchBox(),
-    recentQueriesList: defineRecentQueriesList(),
-    notifyTrigger: defineNotifyTrigger(),
-    queryTrigger: defineQueryTrigger(),
-    redirectionTrigger: defineRedirectionTrigger(),
+    searchBox: defineSearchBox({
+      options: {
+        highlightOptions: {
+          exactMatchDelimiters: {open: '<strong>', close: '</strong>'},
+        },
+      },
+    }),
     standaloneSearchBox: defineStandaloneSearchBox({
-      options: {redirectionUrl: '/search'},
+      options: {
+        redirectionUrl: '/search',
+        highlightOptions: {
+          exactMatchDelimiters: {open: '<strong>', close: '</strong>'},
+        },
+      },
     }),
     instantProducts: defineInstantProducts(),
-    pagination: definePagination({options: {pageSize: 9}}),
+    pagination: definePagination({options: {pageSize: 15}}),
     sort: defineSort(),
     productView: defineProductView(),
     didYouMean: defineDidYouMean(),

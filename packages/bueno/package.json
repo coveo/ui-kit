@@ -13,13 +13,10 @@
   ],
   "type": "module",
   "main": "./dist/bueno.esm.js",
-  "module": "./dist/bueno.esm.js",
   "types": "./dist/definitions/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/definitions/index.d.ts",
-      "import": "./dist/bueno.esm.js",
-      "require": "./dist/bueno.js",
       "default": "./dist/bueno.esm.js"
     }
   },
@@ -36,12 +33,11 @@
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",
-    "esbuild-plugin-umd-wrapper": "catalog:",
     "publint": "catalog:",
     "size-limit": "catalog:",
     "vitest": "catalog:"
   },
   "engines": {
-    "node": "^20.9.0 || ^22.11.0 || ^24.11.0"
+    "node": "^24.11.0"
   }
 }

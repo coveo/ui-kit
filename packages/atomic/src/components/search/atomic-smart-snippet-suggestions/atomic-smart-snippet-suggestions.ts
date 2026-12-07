@@ -83,7 +83,7 @@ export class AtomicSmartSnippetSuggestions
   static styles: CSSResultGroup = styles;
 
   @state() public bindings!: Bindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   @bindStateToController('smartSnippetQuestionsList')
   @state()
@@ -118,8 +118,7 @@ export class AtomicSmartSnippetSuggestions
     new ValidatePropsController(
       this,
       () => ({headingLevel: this.headingLevel}),
-      AtomicSmartSnippetSuggestions.propsSchema,
-      false
+      AtomicSmartSnippetSuggestions.propsSchema
     );
   }
 
@@ -128,8 +127,8 @@ export class AtomicSmartSnippetSuggestions
     this.smartSnippetQuestionsList = buildSmartSnippetQuestionsList(this.bindings.engine);
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   public render() {
     return html`${when(
       this.smartSnippetQuestionsListState.questions.length > 0,
@@ -171,7 +170,7 @@ export class AtomicSmartSnippetSuggestions
       },
     })(html`
       <atomic-icon
-        .icon=${relatedQuestion.expanded ? ArrowDown : ArrowRight}
+        .internalIcon=${relatedQuestion.expanded ? ArrowDown : ArrowRight}
         part=${getQuestionPart('icon', relatedQuestion.expanded)}
         class="mr-3 w-2.5 stroke-[1.25]"
       ></atomic-icon>

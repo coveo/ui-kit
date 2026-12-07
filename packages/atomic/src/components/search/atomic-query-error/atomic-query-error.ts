@@ -46,15 +46,15 @@ export class AtomicQueryError extends LitElement implements InitializableCompone
 
   @state() public bindings!: Bindings;
   public queryError!: QueryError;
-  @state() public error!: Error;
+  @state() public error?: Error;
   @state() public showMoreInfo = false;
 
   public initialize() {
     this.queryError = buildQueryError(this.bindings.engine);
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     const {hasError, error} = this.queryErrorState;
     const i18n = this.bindings.i18n;

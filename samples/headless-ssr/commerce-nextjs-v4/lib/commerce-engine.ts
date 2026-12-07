@@ -1,14 +1,10 @@
-import {defineCommerceEngine} from '@coveo/headless-react/ssr-commerce-next';
+import {defineCommerceEngine} from '@coveo/headless-ssr/react/commerce';
 import engineConfig from './commerce-engine-config';
 
 const engineDefinition = defineCommerceEngine(engineConfig);
 
-export const {
-  listingEngineDefinition,
-  searchEngineDefinition,
-  standaloneEngineDefinition,
-  useEngine,
-} = engineDefinition;
+export const {listingEngineDefinition, searchEngineDefinition, standaloneEngineDefinition} =
+  engineDefinition;
 
 export const {
   useCart,
@@ -16,15 +12,11 @@ export const {
   useProductList,
   useDidYouMean,
   useInstantProducts,
-  useNotifyTrigger,
   usePagination,
   usePopularBought,
   usePopularViewed,
   useViewedTogether,
   useProductView,
-  useQueryTrigger,
-  useRecentQueriesList,
-
   useSearchBox,
   useSort,
   useStandaloneSearchBox,

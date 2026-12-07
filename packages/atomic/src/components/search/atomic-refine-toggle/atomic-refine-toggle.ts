@@ -28,8 +28,7 @@ export class AtomicRefineToggle extends LitElement implements InitializableCompo
   @state()
   bindings!: Bindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   public searchStatus!: SearchStatus;
 
@@ -70,8 +69,8 @@ export class AtomicRefineToggle extends LitElement implements InitializableCompo
     }
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`${refineToggleGuard(
       {

@@ -1,6 +1,7 @@
 import {html} from 'lit';
 import {userEvent} from 'storybook/test';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {renderSubmitButton} from './submit-button';
@@ -67,7 +68,7 @@ describe('#renderSubmitButton', () => {
 
   it('should have an svg icon on the atomic-icon', async () => {
     const {icon} = await renderComponent();
-    expect(icon?.getAttribute('icon')).toContain('<svg');
+    expect((icon as AtomicIcon | null | undefined)?.internalIcon).toContain('<svg');
   });
 
   it('should be disabled when the disabled prop is true', async () => {

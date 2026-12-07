@@ -1,20 +1,15 @@
-import {
-  buildParameterSerializer,
-  type ContextOptions,
-} from '@coveo/headless-react/ssr-commerce-next';
+import {buildParameterSerializer, type ContextOptions} from '@coveo/headless-ssr/react/commerce';
 import * as externalCartAPI from '@/actions/external-cart-api';
 import BreadcrumbManager from '@/components/breadcrumb-manager';
-import ContextDropdown from '@/components/context-dropdown';
 import DidYouMean from '@/components/did-you-mean';
 import FacetGenerator from '@/components/facets/facet-generator';
+import Pagination from '@/components/pagination';
 import ParameterManager from '@/components/parameter-manager';
 import ProductList from '@/components/product-list';
 import {SearchProvider} from '@/components/providers/providers';
 import SearchBox from '@/components/search-box';
-import ShowMore from '@/components/show-more';
+import Sort from '@/components/sort';
 import Summary from '@/components/summary';
-import NotifyTrigger from '@/components/triggers/notify-trigger';
-import QueryTrigger from '@/components/triggers/query-trigger';
 import {searchEngineDefinition} from '@/lib/commerce-engine';
 import {getNavigatorContext} from '@/lib/navigator-context';
 import {defaultContext} from '@/utils/context';
@@ -25,11 +20,11 @@ export default async function Search({searchParams}: {searchParams: Promise<URLS
   const {deserialize} = buildParameterSerializer();
   const parameters = deserialize(await searchParams);
 
-  // Fetches the cart items from an external service
+  // Fetch the cart items from the external service.
   const items = await externalCartAPI.getCart();
 
-  // The context of the storefront. `view.url` defaults to the page URL of the navigator context; this sample
-  // sets it explicitly because its merchandising rules are configured on the storefront URL, not on localhost.
+  // `view.url` defaults to the page URL of the navigator context; this sample sets it because the
+  // merchandising rules of the sample organization target the storefront URL, not localhost.
   const context: ContextOptions = {
     language: defaultContext.language,
     country: defaultContext.country,
@@ -39,39 +34,33 @@ export default async function Search({searchParams}: {searchParams: Promise<URLS
     },
   };
 
-  // Fetches the static state of the app with initial state (when applicable)
   const staticState = await searchEngineDefinition.fetchStaticState({
-    cart: {items},
-    context,
     navigatorContext,
+    context,
+    cart: {items},
     searchParams: parameters,
   });
 
   return (
-    <>
-      <h2>Search</h2>
-
-      <SearchProvider staticState={staticState}>
-        <ParameterManager url={navigatorContext.location} />
-        <DidYouMean />
-        <NotifyTrigger />
-        <QueryTrigger />
-        <ContextDropdown useCase="search" />
-        <div style={{display: 'flex', flexDirection: 'row'}}>
-          <div style={{flex: 1}}>
-            <FacetGenerator />
-          </div>
-          <div style={{flex: 2}}>
-            <SearchBox />
-            <BreadcrumbManager />
+    <SearchProvider staticState={staticState}>
+      <ParameterManager url={navigatorContext.location} />
+      <SearchBox />
+      <DidYouMean />
+      <div className="PageLayout">
+        <aside className="Sidebar">
+          <FacetGenerator />
+        </aside>
+        <div className="Results">
+          <div className="Toolbar">
             <Summary />
-            <ProductList />
-            {/* The listing pages use Pagination instead: the two components showcase two frequent ways to implement pagination. */}
-            <ShowMore />
+            <Sort />
           </div>
+          <BreadcrumbManager />
+          <ProductList />
+          <Pagination />
         </div>
-      </SearchProvider>
-    </>
+      </div>
+    </SearchProvider>
   );
 }
 

@@ -54,7 +54,7 @@ export class AtomicInsightSmartSnippet
   static styles = styles;
 
   @state() bindings!: InsightBindings;
-  @state() error!: Error;
+  @state() public error?: Error;
 
   @bindStateToController('smartSnippet')
   @state()
@@ -177,8 +177,8 @@ export class AtomicInsightSmartSnippet
     });
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     const shouldDisplay = this.smartSnippetState?.answerFound ?? false;
     this.classList.toggle('atomic-hidden', !shouldDisplay);

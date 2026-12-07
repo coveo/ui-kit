@@ -25,7 +25,7 @@ let isWidgetView = true;
 
 const applyWidgetView = () => {
   for (const element of widgetElements) {
-    element.setAttribute('widget', String(isWidgetView));
+    element.toggleAttribute('widget', isWidgetView);
   }
 };
 

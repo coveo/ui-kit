@@ -1,0 +1,29 @@
+import {
+  buildInstantProducts,
+  type InstantProducts,
+  type InstantProductsOptions,
+  type InstantProductsProps,
+  type InstantProductsState,
+} from '@coveo/headless/commerce';
+import type {UniversalControllerDefinition} from '../../types/controller-definitions.js';
+
+export type {InstantProducts, InstantProductsOptions, InstantProductsProps, InstantProductsState};
+
+export type InstantProductsDefinition = UniversalControllerDefinition<InstantProducts>;
+
+/**
+ * Defines the `InstantProducts` controller for the purpose of server-side rendering.
+ * @group Definers
+ *
+ * @returns The `InstantProducts` controller definition.
+ */
+export function defineInstantProducts(
+  props: InstantProductsProps = {options: {}}
+): InstantProductsDefinition {
+  return {
+    listing: true,
+    search: true,
+    standalone: true,
+    build: (engine) => buildInstantProducts(engine, props),
+  };
+}

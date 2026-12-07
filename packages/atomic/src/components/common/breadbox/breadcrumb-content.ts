@@ -52,6 +52,6 @@ export const renderBreadcrumbContent: FunctionalComponent<BreadcrumbContentProps
     <span part="breadcrumb-value" class=${multiClassMap(valueClass)}>
       ${props.breadcrumb.content ?? value}
     </span>
-    <atomic-icon part="breadcrumb-clear" class="mt-px ml-2 h-2.5 w-2.5" icon=${CloseIcon}>
+    <atomic-icon part="breadcrumb-clear" class="mt-px ml-2 h-2.5 w-2.5" .internalIcon=${CloseIcon}>
     </atomic-icon>`;
 };

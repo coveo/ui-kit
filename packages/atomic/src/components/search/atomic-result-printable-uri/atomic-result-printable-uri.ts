@@ -44,7 +44,7 @@ export class AtomicResultPrintableUri
   maxNumberOfParts = 5;
 
   @state() public bindings!: Bindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
   @state() private listExpanded = false;
   @state() private result!: Result;
 
@@ -155,7 +155,7 @@ export class AtomicResultPrintableUri
     return html`
       <atomic-icon
         class="result-printable-uri-separator"
-        .icon=${Arrow}
+        .internalIcon=${Arrow}
         role="separator"
       ></atomic-icon>
     `;

@@ -10,7 +10,6 @@ describe('#renderChoices', () => {
       html`${renderChoices({
         props: {
           label: 'Items per page',
-          groupName: 'items-per-page',
           pageSize: 10,
           choices: [5, 10, 25, 50],
           lang: 'en',
@@ -23,11 +22,12 @@ describe('#renderChoices', () => {
       })}`
     );
 
+    const buttons = Array.from(element.querySelectorAll('button'));
     return {
       container: element.querySelector('div[part="buttons"]'),
-      radioButtons: element.querySelectorAll('input[type="radio"]'),
-      getRadioButtonByValue: (value: string) =>
-        element.querySelector(`input[type="radio"][value="${value}"]`),
+      buttons,
+      getButtonByText: (text: string) =>
+        buttons.find((button) => button.textContent?.trim() === text),
     };
   };
 
@@ -37,113 +37,125 @@ describe('#renderChoices', () => {
     expect(container).toHaveAttribute('part', 'buttons');
   });
 
-  it('should render a radiogroup with the correct aria-label', async () => {
+  it('should render a group with the correct aria-label', async () => {
     const {container} = await renderComponent({
       label: 'Custom label',
     });
 
-    expect(container).toHaveAttribute('role', 'radiogroup');
+    expect(container).toHaveAttribute('role', 'group');
     expect(container).toHaveAttribute('aria-label', 'Custom label');
   });
 
-  it('should render the correct number of radio buttons', async () => {
-    const {radioButtons} = await renderComponent({
+  it('should not render any radio input', async () => {
+    const {container} = await renderComponent();
+
+    expect(container?.querySelector('input')).toBeNull();
+  });
+
+  it('should render one button per choice', async () => {
+    const {buttons} = await renderComponent({
       choices: [10, 20, 30],
     });
 
-    expect(radioButtons).toHaveLength(3);
+    expect(buttons).toHaveLength(3);
   });
 
-  it('should render radio buttons with correct values', async () => {
-    const {getRadioButtonByValue} = await renderComponent({
+  it('should render buttons of type "button"', async () => {
+    const {buttons} = await renderComponent();
+
+    buttons.forEach((button) => {
+      expect(button).toHaveAttribute('type', 'button');
+    });
+  });
+
+  it('should render each choice as the button text', async () => {
+    const {getButtonByText} = await renderComponent({
       choices: [5, 10, 25],
     });
 
-    expect(getRadioButtonByValue('5')).toBeInTheDocument();
-    expect(getRadioButtonByValue('10')).toBeInTheDocument();
-    expect(getRadioButtonByValue('25')).toBeInTheDocument();
+    expect(getButtonByText('5')).toBeInTheDocument();
+    expect(getButtonByText('10')).toBeInTheDocument();
+    expect(getButtonByText('25')).toBeInTheDocument();
   });
 
-  it('should render radio buttons with the correct group name', async () => {
-    const {radioButtons} = await renderComponent({
-      groupName: 'custom-group',
-    });
-
-    radioButtons.forEach((button) => {
-      expect(button).toHaveAttribute('name', 'custom-group');
-    });
-  });
-
-  it('should mark the correct radio button as checked based on pageSize', async () => {
-    const {getRadioButtonByValue} = await renderComponent({
+  it('should set aria-current="true" on the current choice only', async () => {
+    const {getButtonByText} = await renderComponent({
       pageSize: 25,
       choices: [5, 10, 25, 50],
     });
 
-    expect(getRadioButtonByValue('25')).toBeChecked();
-    expect(getRadioButtonByValue('10')).not.toBeChecked();
-    expect(getRadioButtonByValue('50')).not.toBeChecked();
-  });
-
-  it('should render radio buttons with correct aria-labels using localized text', async () => {
-    const {getRadioButtonByValue} = await renderComponent({
-      choices: [1000, 2000],
-      lang: 'en-US',
-    });
-
-    const button1000 = getRadioButtonByValue('1,000');
-    const button2000 = getRadioButtonByValue('2,000');
-
-    expect(button1000).toHaveAttribute('aria-label', '1,000');
-    expect(button2000).toHaveAttribute('aria-label', '2,000');
+    expect(getButtonByText('25')).toHaveAttribute('aria-current', 'true');
+    expect(getButtonByText('10')).toHaveAttribute('aria-current', 'false');
+    expect(getButtonByText('50')).toHaveAttribute('aria-current', 'false');
   });
 
   it('should render active button with correct part attribute', async () => {
-    const {getRadioButtonByValue} = await renderComponent({
+    const {getButtonByText} = await renderComponent({
       pageSize: 10,
       choices: [5, 10, 25],
     });
 
-    const activeButton = getRadioButtonByValue('10');
-    expect(activeButton).toHaveAttribute('part', 'button active-button');
+    expect(getButtonByText('10')).toHaveAttribute('part', 'button active-button');
   });
 
   it('should render non-active buttons with correct part attribute', async () => {
-    const {getRadioButtonByValue} = await renderComponent({
+    const {getButtonByText} = await renderComponent({
       pageSize: 10,
       choices: [5, 10, 25],
     });
 
-    const nonActiveButton = getRadioButtonByValue('5');
-    expect(nonActiveButton).toHaveAttribute('part', 'button');
+    expect(getButtonByText('5')).toHaveAttribute('part', 'button');
   });
 
-  it('should call setItemSize when a radio button is clicked', async () => {
+  it('should call setItemSize when a button is clicked', async () => {
     const setItemSize = vi.fn();
-    const {getRadioButtonByValue} = await renderComponent({
+    const {getButtonByText} = await renderComponent({
       setItemSize,
       choices: [5, 10, 25],
     });
 
-    const button25 = getRadioButtonByValue('25');
-    await userEvent.click(button25!);
+    await userEvent.click(getButtonByText('25')!);
 
     expect(setItemSize).toHaveBeenCalledWith(25);
+  });
+
+  it('should call setItemSize when a button is activated with the keyboard', async () => {
+    const setItemSize = vi.fn();
+    const {getButtonByText} = await renderComponent({
+      setItemSize,
+      choices: [5, 10, 25],
+    });
+
+    getButtonByText('25')!.focus();
+    await userEvent.keyboard('{Enter}');
+
+    expect(setItemSize).toHaveBeenCalledWith(25);
+  });
+
+  it('should not call setItemSize when a button only receives focus', async () => {
+    const setItemSize = vi.fn();
+    const {getButtonByText} = await renderComponent({
+      setItemSize,
+      choices: [5, 10, 25],
+    });
+
+    getButtonByText('25')!.focus();
+
+    expect(setItemSize).not.toHaveBeenCalled();
   });
 
   it('should call focusOnFirstResultAfterNextSearch and scrollToTopEvent when selecting smaller page size', async () => {
     const scrollToTopEvent = vi.fn();
     const focusOnFirstResultAfterNextSearch = vi.fn().mockResolvedValue(undefined);
 
-    const {getRadioButtonByValue} = await renderComponent({
+    const {getButtonByText} = await renderComponent({
       pageSize: 25,
       choices: [5, 10, 25, 50],
       scrollToTopEvent,
       focusOnFirstResultAfterNextSearch,
     });
 
-    const button5 = getRadioButtonByValue('5');
-    await userEvent.click(button5!);
+    await userEvent.click(getButtonByText('5')!);
 
     expect(focusOnFirstResultAfterNextSearch).toHaveBeenCalled();
     expect(scrollToTopEvent).toHaveBeenCalled();
@@ -152,49 +164,47 @@ describe('#renderChoices', () => {
   it('should call focusOnNextNewResult when selecting larger page size', async () => {
     const focusOnNextNewResult = vi.fn();
 
-    const {getRadioButtonByValue} = await renderComponent({
+    const {getButtonByText} = await renderComponent({
       pageSize: 10,
       choices: [5, 10, 25, 50],
       focusOnNextNewResult,
     });
 
-    const button50 = getRadioButtonByValue('50');
-    await userEvent.click(button50!);
+    await userEvent.click(getButtonByText('50')!);
 
     expect(focusOnNextNewResult).toHaveBeenCalled();
   });
 
-  it('should not call focus functions when selecting the same page size', async () => {
+  it('should do nothing when the current choice is clicked', async () => {
     const focusOnFirstResultAfterNextSearch = vi.fn();
     const focusOnNextNewResult = vi.fn();
     const scrollToTopEvent = vi.fn();
+    const setItemSize = vi.fn();
 
-    const {getRadioButtonByValue} = await renderComponent({
+    const {getButtonByText} = await renderComponent({
       pageSize: 10,
       choices: [5, 10, 25],
       focusOnFirstResultAfterNextSearch,
       focusOnNextNewResult,
       scrollToTopEvent,
+      setItemSize,
     });
 
-    const button10 = getRadioButtonByValue('10');
-    await userEvent.click(button10!);
+    await userEvent.click(getButtonByText('10')!);
 
     expect(focusOnFirstResultAfterNextSearch).not.toHaveBeenCalled();
     expect(focusOnNextNewResult).not.toHaveBeenCalled();
     expect(scrollToTopEvent).not.toHaveBeenCalled();
+    expect(setItemSize).not.toHaveBeenCalled();
   });
 
   it('should handle different locales for number formatting', async () => {
-    const {getRadioButtonByValue} = await renderComponent({
+    const {getButtonByText} = await renderComponent({
       choices: [1000, 5000],
       lang: 'de-DE',
     });
 
-    const button1000 = getRadioButtonByValue('1.000');
-    const button5000 = getRadioButtonByValue('5.000');
-
-    expect(button1000).toBeInTheDocument();
-    expect(button5000).toBeInTheDocument();
+    expect(getButtonByText('1.000')).toBeInTheDocument();
+    expect(getButtonByText('5.000')).toBeInTheDocument();
   });
 });

@@ -13,6 +13,13 @@
  */
 
 export {createPrivateSession} from '@/src/session/create-private-session.js';
-export type {PrivateSession, PrivateSessionConfig} from '@/src/session/create-private-session.js';
+export type {
+  PrivateSerializedSession,
+  PrivateSerializedTurn,
+  PrivateSession,
+  PrivateSessionConfig,
+  PrivateSessionSnapshot,
+  PrivateTurn,
+} from '@/src/session/create-private-session.js';
 
 export * from '@/src/index.js';

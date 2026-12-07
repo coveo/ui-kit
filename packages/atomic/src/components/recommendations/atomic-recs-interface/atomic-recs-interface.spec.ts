@@ -52,7 +52,6 @@ describe('atomic-recs-interface', () => {
 
   const setupElement = async (
     props: {
-      analytics?: boolean;
       disableAnalytics?: boolean;
       iconAssetsPath?: string;
       language?: string;
@@ -66,7 +65,6 @@ describe('atomic-recs-interface', () => {
   ) => {
     const element = (await fixture<AtomicRecsInterface>(
       html`<atomic-recs-interface
-        analytics=${props.analytics}
         ?disable-analytics=${props.disableAnalytics}
         icon-assets-path=${ifDefined(props.iconAssetsPath)}
         language=${ifDefined(props.language)}
@@ -274,10 +272,7 @@ describe('atomic-recs-interface', () => {
 
         await element.initialize(configWithoutSearchHub);
 
-        expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(
-          configWithoutSearchHub,
-          element.analytics
-        );
+        expect(getAnalyticsConfig).toHaveBeenCalledExactlyOnceWith(configWithoutSearchHub, true);
         expect(mockedBuildRecommendationEngine).toHaveBeenCalledExactlyOnceWith({
           configuration: {
             ...configWithoutSearchHub,
@@ -523,23 +518,6 @@ describe('atomic-recs-interface', () => {
   });
 
   // #toggleAnalytics
-  it('should call InterfaceController.onAnalyticsChange when the analytics attribute changes', async () => {
-    const element = await setupElement();
-    await element.initialize(recommendationEngineConfig);
-    const onAnalyticsChangeSpy = vi.spyOn(InterfaceController.prototype, 'onAnalyticsChange');
-
-    expect(onAnalyticsChangeSpy).not.toHaveBeenCalled();
-
-    element.analytics = false;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledOnce();
-
-    element.analytics = true;
-    await element.updateComplete;
-
-    expect(onAnalyticsChangeSpy).toHaveBeenCalledTimes(2);
-  });
 
   it('should call InterfaceController.onAnalyticsChange when the disable-analytics attribute changes', async () => {
     const element = await setupElement();

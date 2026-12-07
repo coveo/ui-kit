@@ -6,12 +6,12 @@ title: Contributing
 
 ## Entry points
 
-| Sub-package                                    | Entry point                               |
-| ---------------------------------------------- | ----------------------------------------- |
-| Search SSR                                     | `@coveo/headless-react/ssr`               |
-| Commerce SSR (Open Beta)                       | `@coveo/headless-react/ssr-commerce`      |
-| Search SSR (experimental, subject to change)   | `@coveo/headless-react/ssr-next`          |
-| Commerce SSR (experimental, subject to change) | `@coveo/headless-react/ssr-commerce-next` |
+| Sub-package              | Entry point                          |
+| ------------------------ | ------------------------------------ |
+| Search SSR               | `@coveo/headless-react/ssr`          |
+| Commerce SSR (Open Beta) | `@coveo/headless-react/ssr-commerce` |
+
+The React utilities of the upcoming major version of the SSR API are in `@coveo/headless-ssr/react` and `@coveo/headless-ssr/react/commerce`, built from `packages/headless-ssr/src/react`.
 
 ## Getting started
 
@@ -70,12 +70,6 @@ Handwritten documentation articles live in `source_docs/` and are included via t
 `/src/ssr` contains the search SSR engine definition, React hooks, and context providers.
 
 `/src/ssr-commerce` contains the commerce SSR engine definition, React hooks, and context providers.
-
-`/src/ssr-next` contains the search SSR engine definition, React hooks, and providers built on `@coveo/headless/ssr-next`, the upcoming major version of the search SSR API.
-
-`/src/ssr-common` contains the hook and provider builders shared by the two `-next` sub-packages.
-
-`/src/ssr-commerce-next` contains the commerce SSR engine definition, React hooks, and providers built on `@coveo/headless/ssr-commerce-next`, the upcoming major version of the commerce SSR API.
 
 `/src/__tests__` contains shared test utilities, mocks, and setup.
 

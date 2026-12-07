@@ -49,7 +49,7 @@ const externalComponentDecorator = (story: () => unknown) => html`
           data-interface-id="interface-1"
           pipeline="UI_KIT_E2E"
           search-hub="UI_KIT_E2E"
-          reflect-state-in-url="false"
+          disable-state-reflection-in-url
         >
           <atomic-query-summary></atomic-query-summary>
           <atomic-numeric-facet field="ec_price" label="Cost" with-input="integer">

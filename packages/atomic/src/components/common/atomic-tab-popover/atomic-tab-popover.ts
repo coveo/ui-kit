@@ -53,7 +53,7 @@ export class AtomicTabPopover extends LitElement implements InitializableCompone
   `;
 
   @state() public bindings!: Bindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
   @state() public show = false;
   @state() private isOpen = false;
 
@@ -241,7 +241,7 @@ export class AtomicTabPopover extends LitElement implements InitializableCompone
         class="group-hover:text-primary group-focus:text-primary ml-auto w-2 ${
           this.isOpen ? 'rotate-180' : ''
         }"
-        .icon=${ArrowBottomIcon}
+        .internalIcon=${ArrowBottomIcon}
       ></atomic-icon>
     `);
   }

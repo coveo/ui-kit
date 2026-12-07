@@ -71,7 +71,7 @@ describe('#renderCardHeader', () => {
     const {headerIcon} = await renderComponent();
 
     expect(headerIcon).toBeInTheDocument();
-    expect(headerIcon).toHaveAttribute('icon', 'assets://sparkles.svg');
+    expect(headerIcon).toHaveProperty('internalIcon', 'assets://sparkles.svg');
   });
 
   describe('when answer is visible', () => {

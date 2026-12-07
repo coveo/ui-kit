@@ -1,6 +1,7 @@
 import {html} from 'lit';
 import {describe, expect, it, vi} from 'vitest';
 import {page} from 'vitest/browser';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {renderTriStateCheckbox, type TriStateCheckboxProps} from './triStateCheckbox';
 
@@ -76,14 +77,14 @@ describe('#renderTriStateCheckbox', () => {
     const container = await renderComponent({state: 'selected'});
     const icon = container.querySelector('atomic-icon');
     await expect.element(icon).toBeVisible();
-    expect(icon?.getAttribute('icon')).toMatchSnapshot();
+    expect((icon as AtomicIcon | null | undefined)?.internalIcon).toMatchSnapshot();
   });
 
   it('renders the correct icon for "excluded" state', async () => {
     const container = await renderComponent({state: 'excluded'});
     const icon = container.querySelector('atomic-icon');
     await expect.element(icon).toBeVisible();
-    expect(icon?.getAttribute('icon')).toMatchSnapshot();
+    expect((icon as AtomicIcon | null | undefined)?.internalIcon).toMatchSnapshot();
   });
 
   it('hides the icon when the state is "idle"', async () => {

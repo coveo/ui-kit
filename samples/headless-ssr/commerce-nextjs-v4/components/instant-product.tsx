@@ -1,37 +1,64 @@
-import type {Product} from '@coveo/headless-react/ssr-commerce-next';
+import type {Product} from '@coveo/headless-ssr/react/commerce';
+import Image from 'next/image';
 import {useRouter} from 'next/navigation';
-import {useCart, useInstantProducts} from '@/lib/commerce-engine';
-import {addToCart} from '@/utils/cart';
+import {useCommerceContext, useInstantProducts} from '@/lib/commerce-engine';
+import {effectivePrice} from '@/utils/effective-price';
+import {formatCurrency} from '@/utils/format-currency';
+import {productUrl} from '@/utils/product-url';
 
+/**
+ * Compact preview of the products that best match the current query, shown in
+ * the search box dropdown. Clicking a product logs a product-click event and
+ * opens the product page of the sample.
+ */
 export default function InstantProducts() {
-  const router = useRouter();
-
   const {state, methods} = useInstantProducts();
-  const {state: cartState, methods: cartMethods} = useCart();
+  const {state: contextState} = useCommerceContext();
+  const router = useRouter();
 
   const clickProduct = (product: Product) => {
     methods?.interactiveProduct({options: {product}}).select();
-    router.push(
-      `/products/${product.ec_product_id}?name=${product.ec_name}&price=${product.ec_price}`
-    );
+    router.push(productUrl(product));
   };
 
   return (
-    <ul>
-      Instant Products :
-      {state.products.map((product) => (
-        <li key={product.ec_product_id}>
-          <button type="button" onClick={() => clickProduct(product)}>
-            {product.ec_name} ({product.ec_product_id})
-          </button>
-          <button
-            type="button"
-            onClick={() => addToCart(cartMethods!, cartState, product, methods)}
-          >
-            Add to cart
-          </button>
-        </li>
-      ))}
+    <ul className="InstantProducts">
+      {state.products.map((product) => {
+        const image = product.ec_images?.[0];
+        const price = effectivePrice(product);
+        return (
+          <li key={product.ec_product_id} className="InstantProduct">
+            <button
+              type="button"
+              className="InstantProductLink"
+              onClick={() => clickProduct(product)}
+            >
+              {image ? (
+                <Image
+                  className="InstantProductImage"
+                  src={image}
+                  alt={product.ec_name ?? ''}
+                  width={48}
+                  height={48}
+                />
+              ) : (
+                <span
+                  className="InstantProductImage InstantProductImagePlaceholder"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="InstantProductInfo">
+                <span className="InstantProductName">{product.ec_name}</span>
+                {price != null && (
+                  <span className="InstantProductPrice">
+                    {formatCurrency(price, contextState.language, contextState.currency)}
+                  </span>
+                )}
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

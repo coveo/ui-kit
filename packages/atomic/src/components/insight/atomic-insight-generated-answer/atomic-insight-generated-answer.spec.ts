@@ -36,11 +36,13 @@ describe('atomic-insight-generated-answer', () => {
     generatedAnswerState = {},
     searchStatusState = {},
     engine = mockedEngine,
+    fieldsToIncludeInCitationsAttribute,
   }: {
     props?: Partial<AtomicInsightGeneratedAnswer>;
     generatedAnswerState?: Partial<GeneratedAnswerState>;
     searchStatusState?: {hasError?: boolean};
     engine?: InsightEngine;
+    fieldsToIncludeInCitationsAttribute?: string;
   } = {}) => {
     mockedGeneratedAnswer = buildFakeGeneratedAnswer({
       answer: 'Test answer',
@@ -71,7 +73,8 @@ describe('atomic-insight-generated-answer', () => {
         .collapsible=${props.collapsible ?? false}
         .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
         .answerConfigurationId=${props.answerConfigurationId}
-        fields-to-include-in-citations=${ifDefined(props.fieldsToIncludeInCitations)}
+        .fieldsToIncludeInCitations=${ifDefined(props.fieldsToIncludeInCitations)}
+        fields-to-include-in-citations=${ifDefined(fieldsToIncludeInCitationsAttribute)}
         .maxCollapsedHeight=${props.maxCollapsedHeight ?? 16}
       ></atomic-insight-generated-answer>`,
       selector: 'atomic-insight-generated-answer',
@@ -276,19 +279,6 @@ describe('atomic-insight-generated-answer', () => {
     });
     likeButton.click();
     expect(mockedGeneratedAnswer.like).toHaveBeenCalled();
-  });
-
-  it('should warn when maxCollapsedHeight is out of range', async () => {
-    const mockedConsole = mockConsole();
-    const {element, container} = await renderGeneratedAnswer({
-      props: {collapsible: true},
-      generatedAnswerState: {isVisible: true, answer: 'Test'},
-    });
-    element.maxCollapsedHeight = 50;
-    await element.updateComplete;
-
-    expect(mockedConsole.warn).toHaveBeenCalled();
-    expect(container).toBeInTheDocument();
   });
 
   it('should call dislike when dislike button is clicked', async () => {
@@ -643,48 +633,54 @@ describe('atomic-insight-generated-answer', () => {
   });
 
   describe('fieldsToIncludeInCitations property', () => {
-    // TODO V4 (KIT-5306): Remove legacy comma-separated string support and update tests
-    it('should parse comma-separated fields and pass to buildGeneratedAnswer', async () => {
+    it('should pass the fields of a JSON array attribute and the required fields to buildGeneratedAnswer', async () => {
       await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: 'author,date,custom_field'},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        fieldsToIncludeInCitationsAttribute: '["author","date","custom_field"]',
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
         expect.objectContaining({
-          fieldsToIncludeInCitations: expect.arrayContaining(['author', 'date', 'custom_field']),
+          fieldsToIncludeInCitations: ['author', 'date', 'custom_field', 'filetype'],
         })
       );
     });
 
-    it('should handle empty fieldsToIncludeInCitations', async () => {
-      await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ''},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
+    it('should pass the fields of an array property and the required fields to buildGeneratedAnswer', async () => {
+      await renderGeneratedAnswer({props: {fieldsToIncludeInCitations: ['author', 'date']}});
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
-        expect.objectContaining({
-          fieldsToIncludeInCitations: expect.any(Array),
-        })
+        expect.objectContaining({fieldsToIncludeInCitations: ['author', 'date', 'filetype']})
       );
     });
 
-    it('should trim whitespace from field names', async () => {
-      await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ' field1 , field2 , field3 '},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
+    it('should pass only the required fields to buildGeneratedAnswer when the attribute is not set', async () => {
+      await renderGeneratedAnswer();
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
-        expect.objectContaining({
-          fieldsToIncludeInCitations: expect.arrayContaining(['field1', 'field2', 'field3']),
-        })
+        expect.objectContaining({fieldsToIncludeInCitations: ['filetype']})
       );
     });
+
+    it.each(['author,date', 'author'])(
+      'should pass only the required fields to buildGeneratedAnswer when the attribute is %s, which is not a JSON array',
+      async (value) => {
+        const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        await renderGeneratedAnswer({fieldsToIncludeInCitationsAttribute: value});
+
+        expect(buildGeneratedAnswer).toHaveBeenCalledWith(
+          mockedEngine,
+          expect.objectContaining({fieldsToIncludeInCitations: ['filetype']})
+        );
+        expect(consoleWarnSpy).toHaveBeenCalledWith(
+          expect.stringContaining(`Failed to parse the array attribute value: ${value}`)
+        );
+        consoleWarnSpy.mockRestore();
+      }
+    );
   });
 
   describe('maxCollapsedHeight property', () => {
@@ -697,86 +693,29 @@ describe('atomic-insight-generated-answer', () => {
       expect(element.maxCollapsedHeight).toBe(20);
     });
 
-    it('should warn when maxCollapsedHeight is below minimum', async () => {
-      const {element} = await renderGeneratedAnswer({
-        props: {collapsible: true, maxCollapsedHeight: 5},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
-      await element.updateComplete;
-
-      expect(console.warn).toHaveBeenCalled();
-    });
-
-    it('should warn when maxCollapsedHeight is above maximum', async () => {
-      const {element} = await renderGeneratedAnswer({
-        props: {collapsible: true, maxCollapsedHeight: 35},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
-      await element.updateComplete;
-
-      expect(console.warn).toHaveBeenCalled();
-    });
-
-    it('should not warn when maxCollapsedHeight is within valid range', async () => {
+    it('should not set an error when maxCollapsedHeight is within valid range', async () => {
       const {element} = await renderGeneratedAnswer({
         props: {collapsible: true, maxCollapsedHeight: 16},
         generatedAnswerState: {isVisible: true, answer: 'Test'},
       });
       await element.updateComplete;
 
-      expect(console.warn).not.toHaveBeenCalled();
+      expect(element.error).toBeUndefined();
     });
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when maxCollapsedHeight is invalid', async () => {
+  it.each([
+    {case: 'below the minimum', invalidValue: 5},
+    {case: 'above the maximum', invalidValue: 35},
+  ])('should set error when maxCollapsedHeight is $case', async ({invalidValue}) => {
     const {element} = await renderGeneratedAnswer();
 
     expect(element.error).toBeUndefined();
 
-    element.maxCollapsedHeight = 5; // Below minimum
+    element.maxCollapsedHeight = invalidValue;
     await element.updateComplete;
 
-    expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/maxCollapsedHeight/i);
-  });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when maxCollapsedHeight is updated to invalid value', async () => {
-    const mockedConsole = mockConsole();
-
-    const {element} = await renderGeneratedAnswer({
-      props: {maxCollapsedHeight: 16}, // Valid value
-    });
-
-    element.maxCollapsedHeight = 5; // Invalid value (below minimum)
-    await element.updateComplete;
-
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining(
-        'Prop validation failed for component atomic-insight-generated-answer'
-      ),
-      element
-    );
-    expect(mockedConsole.warn).toHaveBeenCalledWith(
-      expect.stringContaining('maxCollapsedHeight'),
-      element
-    );
-  });
-
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should throw error when maxCollapsedHeight is invalid after valid value', async () => {
-    const {element} = await renderGeneratedAnswer({
-      props: {maxCollapsedHeight: 16}, // Valid value
-    });
-
-    expect(element.error).toBeUndefined();
-
-    element.maxCollapsedHeight = 35; // Invalid value (above maximum)
-    await element.updateComplete;
-
-    expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/maxCollapsedHeight/i);
+    expect(element.error?.message).toMatch(/maxCollapsedHeight/i);
   });
 
   describe('disableCitationAnchoring property', () => {
@@ -873,42 +812,5 @@ describe('atomic-insight-generated-answer', () => {
 
     element.remove();
     expect(disconnectSpy).toHaveBeenCalled();
-  });
-
-  describe('deprecation warnings', () => {
-    const deprecationWarnings = (engine: {logger: {warn: unknown}}) =>
-      vi
-        .mocked(engine.logger.warn as (message: string) => void)
-        .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
-
-    it('should log one deprecation warning when fields-to-include-in-citations is a comma-separated string', async () => {
-      const engine = buildFakeInsightEngine();
-      await renderGeneratedAnswer({engine, props: {fieldsToIncludeInCitations: 'author,date'}});
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] A comma-separated `fields-to-include-in-citations` value on `atomic-insight-generated-answer`'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when fields-to-include-in-citations is a JSON array', async () => {
-      const engine = buildFakeInsightEngine();
-      await renderGeneratedAnswer({
-        engine,
-        props: {fieldsToIncludeInCitations: '["author","date"]'},
-      });
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should not log a deprecation warning when fields-to-include-in-citations is not set', async () => {
-      const engine = buildFakeInsightEngine();
-      await renderGeneratedAnswer({engine});
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
   });
 });

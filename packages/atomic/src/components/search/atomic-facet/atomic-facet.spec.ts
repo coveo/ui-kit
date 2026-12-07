@@ -42,14 +42,12 @@ describe('atomic-facet', () => {
       customSort?: string[];
       allowedValues?: string[];
       injectionDepth?: number;
-      filterFacetCount?: boolean;
       disableFacetCountFiltering?: boolean;
       resultsMustMatch?: 'allValues' | 'atLeastOneValue';
       sortCriteria?: 'score' | 'alphanumeric' | 'occurrences';
       numberOfValues?: number;
       isCollapsed?: boolean;
       displayValuesAs?: 'checkbox' | 'link' | 'box';
-      withSearch?: boolean;
       disableFacetSearch?: boolean;
       enableExclusion?: boolean;
       facetId?: string;
@@ -72,12 +70,10 @@ describe('atomic-facet', () => {
         .customSort=${props.customSort || []}
         .tabsIncluded=${props.tabsIncluded || []}
         .tabsExcluded=${props.tabsExcluded || []}
-        filter-facet-count=${ifDefined(props.filterFacetCount)}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
-        is-collapsed=${ifDefined(props.isCollapsed)}
-        with-search=${ifDefined(props.withSearch)}
+        ?is-collapsed=${props.isCollapsed ?? false}
         ?disable-facet-search=${props.disableFacetSearch}
-        enable-exclusion=${ifDefined(props.enableExclusion)}
+        ?enable-exclusion=${props.enableExclusion ?? false}
       ></atomic-facet>`,
       selector: 'atomic-facet',
       bindings: (bindings) => ({
@@ -187,12 +183,6 @@ describe('atomic-facet', () => {
       await expect.element(locators.facet).toBeInTheDocument();
     });
 
-    it('should not render search parts when search is disabled', async () => {
-      const {locators} = await setupElement({withSearch: false});
-      await expect.element(locators.searchWrapper).not.toBeInTheDocument();
-      await expect.element(locators.searchInput).not.toBeInTheDocument();
-    });
-
     it('should not render search parts when disableFacetSearch is true', async () => {
       const {locators} = await setupElement({disableFacetSearch: true});
       await expect.element(locators.searchWrapper).not.toBeInTheDocument();
@@ -220,6 +210,36 @@ describe('atomic-facet', () => {
       expect(locators.facet).not.toBeInTheDocument();
       expect(element.matches(':state(hidden)')).toBe(true);
       expect(getComputedStyle(element).display).toBe('none');
+    });
+
+    describe('when a prop of a facet with no value becomes invalid', () => {
+      const setupInvalidFacet = async () => {
+        vi.mocked(buildFacet).mockReturnValue(buildFakeFacet({state: {values: []}}));
+        const result = await setupElement();
+        result.element.numberOfValues = 0;
+        await result.element.updateComplete;
+        return result;
+      };
+
+      it('should show the error box', async () => {
+        const {element} = await setupInvalidFacet();
+
+        expect(element.error?.message).toContain('numberOfValues');
+        expect(element.matches(':state(hidden)')).toBe(false);
+        expect(element.shadowRoot?.querySelector('atomic-component-error')?.checkVisibility()).toBe(
+          true
+        );
+      });
+
+      it('should hide the facet again once the prop is fixed', async () => {
+        const {element} = await setupInvalidFacet();
+
+        element.numberOfValues = 8;
+        await element.updateComplete;
+
+        expect(element.error).toBeUndefined();
+        expect(element.matches(':state(hidden)')).toBe(true);
+      });
     });
 
     it('should not display facet is disabled', async () => {
@@ -893,19 +913,6 @@ describe('atomic-facet', () => {
       );
     });
 
-    it('should pass filterFacetCount to buildFacet options', async () => {
-      await setupElement({filterFacetCount: false});
-
-      expect(buildFacet).toHaveBeenCalledWith(
-        mockedEngine,
-        expect.objectContaining({
-          options: expect.objectContaining({
-            filterFacetCount: false,
-          }),
-        })
-      );
-    });
-
     it('should pass filterFacetCount as false to buildFacet options when disableFacetCountFiltering is true', async () => {
       await setupElement({disableFacetCountFiltering: true});
 
@@ -1240,50 +1247,6 @@ describe('atomic-facet', () => {
       await element.remove();
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(stopWatching).toHaveBeenCalled();
-    });
-  });
-
-  describe('deprecation warnings', () => {
-    const deprecationWarnings = (engine: SearchEngine) =>
-      vi
-        .mocked(engine.logger.warn)
-        .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
-
-    it('should log one deprecation warning when with-search is set to "false"', async () => {
-      const engine = buildFakeSearchEngine();
-      await setupElement({withSearch: false, engine});
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] The `with-search` property of `atomic-facet` is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should log one deprecation warning when #withSearch is set to false as a property', async () => {
-      const engine = buildFakeSearchEngine();
-      const {element} = await setupElement({engine});
-
-      element.withSearch = false;
-      await element.updateComplete;
-
-      expect(deprecationWarnings(engine)).toHaveLength(1);
-    });
-
-    it('should not log a deprecation warning when the attributes keep their default values, as on a cloned facet', async () => {
-      const engine = buildFakeSearchEngine();
-      await setupElement({withSearch: true, filterFacetCount: true, engine});
-
-      expect(deprecationWarnings(engine)).toEqual([]);
-    });
-
-    it('should not log a console warning when filter-facet-count is set to "false"', async () => {
-      const consoleWarn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      await setupElement({filterFacetCount: false, engine: buildFakeSearchEngine()});
-
-      expect(consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('boolean attribute'));
     });
   });
 });

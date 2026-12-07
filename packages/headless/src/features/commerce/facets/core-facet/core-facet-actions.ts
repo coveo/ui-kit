@@ -19,15 +19,9 @@ export const updateCoreFacetNumberOfValues = createAction(
     })
 );
 
-/**
- * @deprecated Use the `showMoreValues` and `showLessValues` methods of the facet controller instead. This type will
- * be removed in the next major version.
- */
-export type UpdateCoreFacetIsFieldExpandedPayload = UpdateFacetIsFieldExpandedActionCreatorPayload;
-
 export const updateCoreFacetIsFieldExpanded = createAction(
   'commerce/facets/core/updateIsFieldExpanded',
-  (payload: UpdateCoreFacetIsFieldExpandedPayload) =>
+  (payload: UpdateFacetIsFieldExpandedActionCreatorPayload) =>
     validatePayload(payload, {
       facetId: requiredNonEmptyString,
       isFieldExpanded: new BooleanValue({required: true}),
@@ -77,16 +71,9 @@ export const updateCoreFacetFreezeCurrentValues = createAction(
     })
 );
 
-/**
- * @deprecated The Commerce API has never used `preventAutoSelect`, so the action creator that takes this payload has
- * no effect and no replacement. This type will be removed in the next major version.
- */
-export type UpdateAutoSelectionForAllCoreFacetsPayload =
-  UpdateFacetAutoSelectionActionCreatorPayload;
-
 export const updateAutoSelectionForAllCoreFacets = createAction(
   'commerce/facets/core/updateAutoSelectionForAll',
-  (payload: UpdateAutoSelectionForAllCoreFacetsPayload) =>
+  (payload: UpdateFacetAutoSelectionActionCreatorPayload) =>
     validatePayload(payload, {
       allow: new BooleanValue({required: true}),
     })

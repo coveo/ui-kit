@@ -1,7 +1,6 @@
-import type {ContextOptions} from '@coveo/headless-react/ssr-commerce-next';
+import type {ContextOptions} from '@coveo/headless-ssr/react/commerce';
 import * as externalCartAPI from '@/actions/external-cart-api';
 import Cart from '@/components/cart';
-import ContextDropdown from '@/components/context-dropdown';
 import {StandaloneProvider} from '@/components/providers/providers';
 import PopularBought from '@/components/recommendations/popular-bought';
 import StandaloneSearchBox from '@/components/standalone-search-box';
@@ -12,10 +11,11 @@ import {defaultContext} from '@/utils/context';
 export default async function CartPage() {
   const navigatorContext = await getNavigatorContext();
 
-  // Fetches the cart items from an external service
+  // Fetch the cart items from the external service.
   const items = await externalCartAPI.getCart();
 
-  // Define the context options for listing and recommendations
+  // `view.url` defaults to the page URL of the navigator context; this sample sets it because the
+  // merchandising rules of the sample organization target the storefront URL, not localhost.
   const context: ContextOptions = {
     language: defaultContext.language,
     country: defaultContext.country,
@@ -27,19 +27,20 @@ export default async function CartPage() {
 
   // One call builds the static state of the page and requests its recommendation slot.
   const staticState = await standaloneEngineDefinition.fetchStaticState({
-    cart: {items},
-    context,
     navigatorContext,
+    context,
+    cart: {items},
     recommendations: ['popularBought'],
   });
+
   return (
     <StandaloneProvider staticState={staticState}>
-      <div style={{display: 'flex', flexDirection: 'column'}}>
-        <ContextDropdown />
-        <StandaloneSearchBox />
-        <Cart />
+      <StandaloneSearchBox />
+      <h2>Cart</h2>
+      <Cart />
+      <section className="Recommendations">
         <PopularBought />
-      </div>
+      </section>
     </StandaloneProvider>
   );
 }

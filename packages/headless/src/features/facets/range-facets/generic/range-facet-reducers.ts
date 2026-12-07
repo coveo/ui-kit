@@ -178,7 +178,7 @@ function findRange(values: RangeValueRequest[], value: RangeValueRequest) {
   return values.find((range) => range.start === start && range.end === end);
 }
 
-export function findExactRangeValue(values: RangeValueRequest[], value: RangeValueRequest) {
+export function findExactRangeValue<T extends RangeValueRequest>(values: T[], value: T) {
   const {start, end, endInclusive} = value;
   return values.find(
     (range) => range.start === start && range.end === end && range.endInclusive === endInclusive

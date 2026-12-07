@@ -9,6 +9,7 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {LightDomMixin} from '@/src/mixins/light-dom';
+import {HiddenStateController} from '@/src/utils/hidden-state-controller';
 import {mapProperty} from '@/src/utils/props-utils';
 
 /**
@@ -16,6 +17,7 @@ import {mapProperty} from '@/src/utils/props-utils';
  * Supports checking if fields are defined/undefined or match/don't match specific values.
  *
  * @slot default - The content to display if the conditions are met.
+ * @cssState empty - Hides the element when its conditions are not met.
  */
 @customElement('atomic-field-condition')
 @bindings()
@@ -24,9 +26,10 @@ export class AtomicFieldCondition
   implements InitializableComponent<Bindings>
 {
   @state() bindings!: Bindings;
-  @state() error!: Error;
+  @state() public error?: Error;
 
   private resultController = createResultContextController(this);
+  #hiddenState = new HiddenStateController(this);
 
   /**
    * A condition that is satisfied when the specified field is defined on a result (for example, `if-defined="author"` is satisfied when a result has the `author` field).
@@ -71,12 +74,12 @@ export class AtomicFieldCondition
     const result = this.getResult();
 
     if (!result) {
-      this.hidden = true;
+      this.#hiddenState.isEmpty = true;
       return nothing;
     }
 
     const conditionsMet = this.conditions.every((condition) => condition(result));
-    this.hidden = !conditionsMet;
+    this.#hiddenState.isEmpty = !conditionsMet;
 
     return conditionsMet ? html`<slot></slot>` : nothing;
   }

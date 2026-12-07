@@ -4,6 +4,9 @@ metadata:
   name: create-atomic-result-component
   title: '@coveo/create-atomic-result-component'
   description: Initialize a Coveo Atomic Result Component
+  links:
+    - url: https://www.npmjs.com/package/@coveo/create-atomic-result-component
+      title: npm package
 spec:
   type: library
   lifecycle: production

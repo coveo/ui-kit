@@ -181,6 +181,20 @@ describe('atomic-sort-expression', () => {
         expect.anything()
       );
     });
+
+    it('should clear its error once moved inside an atomic-sort-dropdown', async () => {
+      const {element} = await renderSortExpression({insideDropdown: false});
+      expect(element.error?.message).toMatch(/has to be used inside an atomic-sort-dropdown/);
+
+      const dropdown = document.createElement('atomic-sort-dropdown');
+      document.body.append(dropdown);
+      dropdown.append(element);
+      await element.updateComplete;
+
+      expect(element.error).toBeUndefined();
+      expect(element.querySelector('atomic-component-error')).not.toBeInTheDocument();
+      dropdown.remove();
+    });
   });
 
   describe('when inside atomic-sort-dropdown', () => {
@@ -195,6 +209,24 @@ describe('atomic-sort-expression', () => {
 
       const errorComponent = element.querySelector('atomic-component-error');
       expect(errorComponent).not.toBeInTheDocument();
+    });
+
+    it('should restore an error it displaced once moved out of the dropdown and back in', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      const {element} = await renderSortExpression({insideDropdown: true});
+      const dropdown = element.parentElement!;
+      const otherError = new Error('other error');
+      element.error = otherError;
+      await element.updateComplete;
+
+      document.body.append(element);
+      await element.updateComplete;
+      expect(element.error?.message).toMatch(/has to be used inside an atomic-sort-dropdown/);
+
+      dropdown.append(element);
+      await element.updateComplete;
+      expect(element.error).toBe(otherError);
+      element.remove();
     });
   });
 
@@ -215,9 +247,8 @@ describe('atomic-sort-expression', () => {
     });
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip.each<{
-    prop: 'label' | 'expression' | 'tabsIncluded';
+  it.each<{
+    prop: 'label' | 'expression' | 'tabsExcluded';
     invalidValue: string | number | unknown[];
   }>([
     {
@@ -229,7 +260,7 @@ describe('atomic-sort-expression', () => {
       invalidValue: '',
     },
     {
-      prop: 'tabsIncluded',
+      prop: 'tabsExcluded',
       invalidValue: ['invalid', 123, null],
     },
   ])('should set error when #$prop is invalid', async ({prop, invalidValue}) => {
@@ -242,6 +273,6 @@ describe('atomic-sort-expression', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(new RegExp(prop, 'i'));
+    expect(element.error?.message).toMatch(new RegExp(prop, 'i'));
   });
 });

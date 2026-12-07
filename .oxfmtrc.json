@@ -16,7 +16,6 @@
     "**/packages/create-atomic-component-project/template/**/*",
     "**/packages/create-atomic-result-component/template/**/*",
     "**/.deployment.config/**/*",
-    "**/packages/atomic-legacy/**/*.tsx",
     "**/packages/atomic/**/*.d.ts",
     "**/packages/documentation/**/assets/**/*",
     "**/packages/headless/**/coveo.analytics/**/*",

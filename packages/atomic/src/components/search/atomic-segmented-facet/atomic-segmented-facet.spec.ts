@@ -55,7 +55,6 @@ describe('atomic-segmented-facet', () => {
       label: string;
       tabsIncluded: string[];
       tabsExcluded: string[];
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       numberOfValues: number;
@@ -100,7 +99,6 @@ describe('atomic-segmented-facet', () => {
         label=${ifDefined(props.label)}
         .tabsIncluded=${props.tabsIncluded ?? []}
         .tabsExcluded=${props.tabsExcluded ?? []}
-        .filterFacetCount=${props.filterFacetCount ?? true}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
         injection-depth=${ifDefined(props.injectionDepth)}
         number-of-values=${ifDefined(props.numberOfValues)}
@@ -320,21 +318,6 @@ describe('atomic-segmented-facet', () => {
         expect.objectContaining({
           options: expect.objectContaining({
             hasBreadcrumbs: false,
-          }),
-        })
-      );
-    });
-
-    it('should include filterFacetCount property', async () => {
-      const {element} = await renderComponent({
-        props: {filterFacetCount: false},
-      });
-
-      expect(buildFacet).toHaveBeenCalledWith(
-        element.bindings.engine,
-        expect.objectContaining({
-          options: expect.objectContaining({
-            filterFacetCount: false,
           }),
         })
       );

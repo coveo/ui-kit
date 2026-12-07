@@ -134,53 +134,16 @@ describe('atomic-smart-snippet-suggestions', () => {
       expect(element.error).toBeUndefined();
     });
 
-    // TODO V4: KIT-5197 - Remove skip
-    it.skip('should set error when #headingLevel is invalid', async () => {
+    it('should set error when #headingLevel is invalid', async () => {
       const {element} = await renderComponent({
         props: {headingLevel: 6},
       });
 
       expect(element.error).toBeDefined();
-      expect(element.error.message).toMatch(/headingLevel/i);
+      expect(element.error?.message).toMatch(/headingLevel/i);
     });
 
-    // TODO V4: KIT-5197 - Remove this test
-    it.each<{
-      validValue: number;
-      invalidValue: number;
-    }>([
-      {validValue: 2, invalidValue: -1},
-      {validValue: 2, invalidValue: 6},
-    ])(
-      'should log validation warning when #headingLevel is updated to invalid value',
-      async ({validValue, invalidValue}) => {
-        const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-        const {element} = await renderComponent({
-          props: {headingLevel: validValue},
-        });
-
-        // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-        (element as any).headingLevel = invalidValue;
-        await element.updateComplete;
-
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          expect.stringContaining(
-            'Prop validation failed for component atomic-smart-snippet-suggestions'
-          ),
-          element
-        );
-        expect(consoleWarnSpy).toHaveBeenCalledWith(
-          expect.stringContaining('headingLevel'),
-          element
-        );
-
-        consoleWarnSpy.mockRestore();
-      }
-    );
-
-    // TODO V4: KIT-5197 - Remove skip
-    it.skip('should set error when valid #headingLevel is updated to an invalid value', async () => {
+    it('should set error when valid #headingLevel is updated to an invalid value', async () => {
       const {element} = await renderComponent({
         props: {headingLevel: 2},
       });
@@ -192,7 +155,7 @@ describe('atomic-smart-snippet-suggestions', () => {
       await element.updateComplete;
 
       expect(element.error).toBeDefined();
-      expect(element.error.message).toMatch(/headingLevel/i);
+      expect(element.error?.message).toMatch(/headingLevel/i);
     });
   });
 

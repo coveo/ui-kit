@@ -22,7 +22,7 @@ A commerce experience built with [`@coveo/headless-react/ssr-commerce`](https://
 
 ## Prerequisites
 
-- Node.js 20+ (LTS recommended)
+- Node.js 24 (24.11.0 or later)
 - pnpm
 
 ## Getting started

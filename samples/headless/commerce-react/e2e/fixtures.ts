@@ -1,12 +1,14 @@
 import {test as base, expect} from '@playwright/test';
 import {defineNetworkFixture, type NetworkFixture} from '@msw/playwright';
-import {MockCommerceApi} from '@coveo/platform-mock-api';
+import {commercePaginationTransformer, MockCommerceApi} from '@coveo/platform-mock-api/commerce';
 
 interface Fixtures {
   network: NetworkFixture;
 }
 
 const commerceApi = new MockCommerceApi();
+commerceApi.searchEndpoint.addRequestTransformer(commercePaginationTransformer);
+commerceApi.productListingEndpoint.addRequestTransformer(commercePaginationTransformer);
 
 export const test = base.extend<Fixtures>({
   network: [

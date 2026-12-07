@@ -22,9 +22,9 @@ export interface AtomicGeneratedAnswerThreadItemProps {
    */
   isExpanded: boolean;
   /**
-   * Whether the thread item should display its timeline dot.
+   * Whether to hide the timeline dot of the thread item.
    */
-  showTimelineDot: boolean;
+  hideTimelineDot: boolean;
 }
 
 /**
@@ -64,10 +64,10 @@ export class AtomicGeneratedAnswerThreadItem extends LitElement {
   public isExpanded = false;
 
   /**
-   * Whether the thread item should display its timeline dot.
+   * Whether to hide the timeline dot of the thread item.
    */
-  @property({type: Boolean, attribute: 'show-timeline-dot'})
-  public showTimelineDot = true;
+  @property({type: Boolean, attribute: 'hide-timeline-dot'})
+  public hideTimelineDot = false;
 
   @state()
   private isDotHovered = false;
@@ -100,7 +100,7 @@ export class AtomicGeneratedAnswerThreadItem extends LitElement {
   };
 
   public render() {
-    const isTimelineDotInteractive = !this.disableCollapse && this.showTimelineDot;
+    const isTimelineDotInteractive = !this.disableCollapse && !this.hideTimelineDot;
     const isTimelineLineInteractive = !this.disableCollapse && !this.hideLine;
     const clampedTitleStyles =
       'display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: calc(4.5rem + 1px);';
@@ -178,7 +178,7 @@ export class AtomicGeneratedAnswerThreadItem extends LitElement {
         <div class="row-span-2 flex flex-col items-center" aria-hidden="true">
           <div class=${timelineDotToggleClasses}>
             ${when(
-              this.showTimelineDot,
+              !this.hideTimelineDot,
               () => html`
                 <span
                   class=${timelineDotClasses}

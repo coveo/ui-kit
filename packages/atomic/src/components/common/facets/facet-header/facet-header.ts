@@ -50,7 +50,7 @@ export const renderFacetHeader: FunctionalComponent<FacetHeaderProps> = ({props}
         <atomic-icon
           part="label-button-icon"
           class="ml-4 w-3 shrink-0 self-center"
-          .icon=${props.isCollapsed ? ArrowBottomIcon : ArrowTopIcon}
+          .internalIcon=${props.isCollapsed ? ArrowBottomIcon : ArrowTopIcon}
         ></atomic-icon>`
     )}
     ${when(
@@ -68,7 +68,7 @@ export const renderFacetHeader: FunctionalComponent<FacetHeaderProps> = ({props}
           html`<atomic-icon
               part="clear-button-icon"
               class="mr-1 h-2 w-2"
-              .icon=${CloseIcon}
+              .internalIcon=${CloseIcon}
             ></atomic-icon>
             <span>${clearFilters}</span>`
         )}`,

@@ -62,7 +62,19 @@ Control the number of rating levels and the maximum/minimum values:
 
 ### Custom Icons
 
-Replace the default star icon with a custom SVG:
+Replace the default star icon with a custom SVG by adding it as an `<svg slot="icon">` child element:
+
+```html
+<atomic-rating-range-facet field="rating">
+  <svg slot="icon" viewBox="0 0 24 24">
+    <path fill="currentColor" d="..."></path>
+  </svg>
+</atomic-rating-range-facet>
+```
+
+The component copies the `<svg>` into each rating icon, so page CSS doesn't reach the copies: style the icon with its own attributes and the variables below.
+
+You can also set the `icon` property:
 
 ```html
 <atomic-rating-range-facet
@@ -71,10 +83,12 @@ Replace the default star icon with a custom SVG:
 </atomic-rating-range-facet>
 ```
 
-You can use:
-- URLs starting with `http://`, `https://`, `./`, or `../` to load external icons
+The `icon` property accepts only:
+- URLs starting with `http://`, `https://`, `./`, `../`, or `/` to load external icons
+- `data:image/svg+xml` URLs to use an icon encoded in the URL, decoded locally rather than fetched
 - `assets://` prefix to use icons from the Atomic package
-- Inline SVG strings
+
+Any other value, such as a stringified SVG, is ignored: use an `<svg slot="icon">` child element instead.
 
 Make sure your custom icon includes `fill="currentColor"` to allow color customization via CSS variables:
 - `--atomic-rating-icon-active-color`: Color for filled/active icons

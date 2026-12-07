@@ -4,6 +4,9 @@ metadata:
   name: create-atomic-rollup-plugin
   title: '@coveo/create-atomic-rollup-plugin'
   description: Rollup plugin for resolving Coveo Atomic dependencies from CDN or npm
+  links:
+    - url: https://www.npmjs.com/package/@coveo/create-atomic-rollup-plugin
+      title: npm package
 spec:
   type: library
   lifecycle: production

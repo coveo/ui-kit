@@ -41,7 +41,13 @@ export const renderRefineModal: FunctionalComponentWithChildren<RefineModalProps
               onClick: props.onClose,
               ariaLabel: props.i18n.t('close'),
             },
-          })(html`<atomic-icon part="close-icon" class="h-5 w-5" icon=${CloseIcon}></atomic-icon>`)}
+          })(
+            html`<atomic-icon
+              part="close-icon"
+              class="h-5 w-5"
+              .internalIcon=${CloseIcon}
+            ></atomic-icon>`
+          )}
         </div>
       `;
     };

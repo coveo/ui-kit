@@ -21,7 +21,6 @@ import {
 } from '@/src/components/common/refine-modal/filters';
 import {renderRefineModal} from '@/src/components/common/refine-modal/modal';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -80,8 +79,7 @@ export class AtomicIpxRefineModal extends LitElement implements InitializableCom
   @state()
   bindings!: Bindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   /**
    * The element that opens the modal when clicked.
@@ -94,7 +92,6 @@ export class AtomicIpxRefineModal extends LitElement implements InitializableCom
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     reflect: true,
     attribute: 'is-open',
   })

@@ -6,6 +6,13 @@ if (!process.env.INIT_CWD) {
 }
 process.chdir(process.env.INIT_CWD);
 
-if (process.env.DEPLOYMENT_ENVIRONMENT !== 'CDN' && process.argv.length === 3) {
-  execSync(process.argv[process.argv.length - 1], {stdio: 'inherit'});
+const args = process.argv.slice(2);
+if (args.length !== 1) {
+  throw new Error(
+    `Expected one quoted command, as in: pnpm --filter @coveo/ci if-not-cdn "vite build". Got: ${JSON.stringify(args)}`
+  );
+}
+
+if (process.env.DEPLOYMENT_ENVIRONMENT !== 'CDN') {
+  execSync(args[0], {stdio: 'inherit'});
 }

@@ -4,6 +4,9 @@ metadata:
   name: thermidor
   title: '@coveo/thermidor'
   description: Experimental package for a unified, framework-agnostic headless engine for search and conversational experiences
+  links:
+    - url: https://www.npmjs.com/package/@coveo/thermidor
+      title: npm package
 spec:
   type: library
   lifecycle: experimental

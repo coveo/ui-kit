@@ -82,7 +82,6 @@
         "!**/packages/create-atomic-component-project/template/**/*",
         "!**/packages/create-atomic-result-component/template/**/*",
         "!**/.deployment.config/**/*",
-        "!**/packages/atomic-legacy/**/*.tsx",
         "!**/packages/atomic/**/*.d.ts",
         "!**/packages/documentation/**/assets/**/*",
         "!**/packages/headless/**/coveo.analytics/**/*",
@@ -147,7 +146,6 @@
         "!**/packages/create-atomic-component-project/template/**/*",
         "!**/packages/create-atomic-result-component/template/**/*",
         "!**/.deployment.config/**/*",
-        "!**/packages/atomic-legacy/**/*.tsx",
         "!**/packages/atomic/**/*.d.ts",
         "!**/packages/documentation/**/assets/**/*",
         "!**/packages/headless/**/coveo.analytics/**/*",
@@ -257,6 +255,14 @@
     },
     "lint:fix:all": {
       "dependsOn": ["//#lint:fix:all"],
+      "outputs": []
+    },
+    "//#version-packages": {
+      "cache": false
+    },
+    "create-version": {
+      "dependsOn": ["//#version-packages"],
+      "cache": false,
       "outputs": []
     },
     "clean": {

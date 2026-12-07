@@ -9,30 +9,18 @@ import {
   deselectAllValuesInCoreFacet,
   updateCoreFacetFreezeCurrentValues,
 } from '../../../../features/commerce/facets/core-facet/core-facet-actions.js';
-import {
-  toggleExcludeDateFacetValue,
-  toggleSelectDateFacetValue,
-} from '../../../../features/commerce/facets/date-facet/date-facet-actions.js';
 import {commerceFacetOrderReducer as facetOrder} from '../../../../features/commerce/facets/facet-order/commerce-facet-order-slice.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../../../../features/commerce/facets/facet-set/facet-set-slice.js';
-import type {FacetType} from '../../../../features/commerce/facets/facet-set/interfaces/common.js';
 import type {
   AnyFacetResponse,
   AnyFacetValueResponse,
   BaseFacetValue,
   CategoryFacetResponse,
-  DateFacetResponse,
   NumericFacetResponse,
   RegularFacetResponse,
 } from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
-import {
-  toggleExcludeNumericFacetValue,
-  toggleSelectNumericFacetValue,
-} from '../../../../features/commerce/facets/numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectNumericFacetValue} from '../../../../features/commerce/facets/numeric-facet/numeric-facet-actions.js';
+import {toggleSelectFacetValue} from '../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
 import {findActiveValueAncestry} from '../../../../features/facets/category-facet-set/category-facet-utils.js';
 import type {CommerceFacetSetSection, FacetOrderSection} from '../../../../state/state-sections.js';
 import {loadReducerError} from '../../../../utils/errors.js';
@@ -109,27 +97,12 @@ export type BreadcrumbManager = Omit<CoreBreadcrumbManager, 'deselectBreadcrumb'
   state: BreadcrumbManagerState;
 };
 
-interface ActionCreators {
-  toggleSelectActionCreator: ToggleActionCreator;
-  toggleExcludeActionCreator?: ToggleActionCreator;
-}
-
-const actions: Record<FacetType, ActionCreators> = {
-  regular: {
-    toggleSelectActionCreator: toggleSelectFacetValue,
-    toggleExcludeActionCreator: toggleExcludeFacetValue,
-  },
-  numericalRange: {
-    toggleSelectActionCreator: toggleSelectNumericFacetValue,
-    toggleExcludeActionCreator: toggleExcludeNumericFacetValue,
-  },
-  dateRange: {
-    toggleSelectActionCreator: toggleSelectDateFacetValue,
-    toggleExcludeActionCreator: toggleExcludeDateFacetValue,
-  },
-  hierarchical: {
-    toggleSelectActionCreator: deselectAllValuesInCoreFacet,
-  },
+const toggleSelectActionCreators: Record<
+  (RegularFacetResponse | NumericFacetResponse)['type'],
+  ToggleActionCreator
+> = {
+  regular: toggleSelectFacetValue,
+  numericalRange: toggleSelectNumericFacetValue,
 };
 
 /**
@@ -162,44 +135,25 @@ export function buildCoreBreadcrumbManager(
         : getValuesForNonCategoryFacet(facet),
   });
 
-  const getValuesForNonCategoryFacet = (
-    facet: RegularFacetResponse | NumericFacetResponse | DateFacetResponse
-  ) => {
+  const getValuesForNonCategoryFacet = (facet: RegularFacetResponse | NumericFacetResponse) => {
     return facet.values
-      .filter((value) => value.state !== 'idle')
+      .filter((value) => value.state === 'selected')
       .map((selection) => ({
         value: selection,
         deselect: () => {
-          if (selection.state === 'selected') {
-            dispatch(
-              actions[facet.type].toggleSelectActionCreator({
-                facetId: facet.facetId,
-                selection,
-              })
-            );
-
-            dispatch(
-              updateCoreFacetFreezeCurrentValues({
-                facetId: facet.facetId,
-                freezeCurrentValues: false,
-              })
-            );
-            dispatch(options.fetchProductsActionCreator());
-          } else if (selection.state === 'excluded') {
-            dispatch(
-              actions[facet.type].toggleExcludeActionCreator!({
-                facetId: facet.facetId,
-                selection,
-              })
-            );
-            dispatch(
-              updateCoreFacetFreezeCurrentValues({
-                facetId: facet.facetId,
-                freezeCurrentValues: false,
-              })
-            );
-            dispatch(options.fetchProductsActionCreator());
-          }
+          dispatch(
+            toggleSelectActionCreators[facet.type]({
+              facetId: facet.facetId,
+              selection,
+            })
+          );
+          dispatch(
+            updateCoreFacetFreezeCurrentValues({
+              facetId: facet.facetId,
+              freezeCurrentValues: false,
+            })
+          );
+          dispatch(options.fetchProductsActionCreator());
         },
       }));
   };
@@ -217,7 +171,7 @@ export function buildCoreBreadcrumbManager(
         value: activeValue,
         deselect: () => {
           dispatch(
-            actions.hierarchical.toggleSelectActionCreator({
+            deselectAllValuesInCoreFacet({
               facetId: facet.facetId,
             })
           );
@@ -238,7 +192,7 @@ export function buildCoreBreadcrumbManager(
       return findActiveValueAncestry(facet.values).length > 0;
     }
 
-    return facet.values.some((value) => value.state !== 'idle');
+    return facet.values.some((value) => value.state === 'selected');
   };
 
   const commerceFacetSelector = createSelector(

@@ -38,6 +38,13 @@ export class SortObject {
       .locator('[role="option"]')
       .first()
       .waitFor({state: 'visible'});
+    // The combobox highlights the selected option shortly after the overlay
+    // shows. Pressing ArrowDown before that only moves the highlight onto the
+    // currently selected option.
+    await expect(this.sortDropDown).toHaveAttribute(
+      'aria-activedescendant',
+      /.+/
+    );
   }
 
   async selectNextSortOptionUsingKeyboard(
@@ -45,10 +52,15 @@ export class SortObject {
   ): Promise<void> {
     const previousDescendant =
       await this.sortDropDown.getAttribute('aria-activedescendant');
+    expect(previousDescendant).toBeTruthy();
     await this.sortDropDown.press('ArrowDown');
+    await expect(this.sortDropDown).toHaveAttribute(
+      'aria-activedescendant',
+      /.+/
+    );
     await expect(this.sortDropDown).not.toHaveAttribute(
       'aria-activedescendant',
-      previousDescendant ?? ''
+      previousDescendant as string
     );
     await this.sortDropDown.press('Enter');
     await expect(this.sortDropDown).toHaveText(expectedLabel);

@@ -18,9 +18,22 @@ test.describe('atomic-commerce-search-box-instant-products', () => {
     instantProduct,
     page,
   }) => {
-    await expect(instantProduct.instantProducts.first()).toBeEnabled();
-    await instantProduct.instantProducts.first().click();
-    await page.waitForURL(/https:\/\/sports\.barca\.group\/*/);
+    const firstProduct = instantProduct.instantProducts.first();
+    await expect(firstProduct).toBeEnabled();
+    const href = await firstProduct.locator('a[href]').first().getAttribute('href');
+    expect(href).toBeTruthy();
+
+    // Stub the external page so the test doesn't depend on the live site.
+    await page.route(href!, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: '<!doctype html><title>Stub</title>',
+      })
+    );
+
+    await firstProduct.click();
+    await expect(page).toHaveURL(href!);
   });
 
   test.describe('with density set to comfortable', () => {

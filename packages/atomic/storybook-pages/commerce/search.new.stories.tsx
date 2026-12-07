@@ -68,7 +68,7 @@ const meta: Meta = {
       type="search"
       language-assets-path="./lang"
       icon-assets-path="./assets"
-      .analytics=${isTestMode()}
+      .disableAnalytics=${!isTestMode()}
     >
       <atomic-commerce-layout>
         <atomic-layout-section section="search">

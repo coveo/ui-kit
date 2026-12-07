@@ -30,11 +30,11 @@ export class SearchBoxSuggestionsListObject {
   }
 
   get firstSuggestion(): Locator {
-    return this.suggestionsList.getByRole('option').first();
+    return this.suggestions.first();
   }
 
-  get suggestionCount(): Promise<number> {
-    return this.suggestionsList.getByRole('option').count();
+  get suggestions(): Locator {
+    return this.suggestionsList.getByRole('option');
   }
 
   get clearRecentQueriesButton(): Locator {
@@ -42,11 +42,11 @@ export class SearchBoxSuggestionsListObject {
   }
 
   getSuggestionAtIndex(index: number): Locator {
-    return this.suggestionsList.getByRole('option').nth(index);
+    return this.suggestions.nth(index);
   }
 
   getSuggestionByText(text: string): Locator {
-    return this.suggestionsList.getByRole('option').filter({
+    return this.suggestions.filter({
       hasText: text,
     });
   }

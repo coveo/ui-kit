@@ -1,5 +1,6 @@
 import {html} from 'lit';
 import {describe, expect, it, vi} from 'vitest';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import Thumbs from '../../../images/thumbs.svg';
 import {type FeedbackButtonProps, renderFeedbackButton} from './feedback-button';
@@ -68,7 +69,7 @@ describe('#renderFeedbackButton', () => {
   it('should render an atomic-icon inside the button', async () => {
     const button = await renderComponent({});
     const icon = button.querySelector('atomic-icon');
-    expect(icon?.getAttribute('icon')).toBe(Thumbs);
+    expect((icon as AtomicIcon | null | undefined)?.internalIcon).toBe(Thumbs);
   });
 
   it('should call onClick when the button is clicked', async () => {

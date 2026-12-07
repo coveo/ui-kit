@@ -39,7 +39,6 @@ Because `customElements.define` throws on re-registration, component edits trigg
 
 The `dev` task only depends on the minimal set of copy/codegen scripts:
 
-- `@coveo/atomic-legacy#build` (Stencil components still required)
 - `@coveo/atomic#build:indexes` (generated `index.ts` / `lazy-index.ts`)
 - `@coveo/atomic#build:locales` (locale JSON files)
 - `@coveo/atomic#build:assets` (icon SVG files → `dist/assets`)

@@ -32,9 +32,6 @@ import {renderFeedbackAndCopyButtons} from '@/src/components/common/generated-an
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {arrayConverter} from '@/src/converters/array-converter';
-import {booleanConverter} from '@/src/converters/boolean-converter';
-import {createLegacyArrayStringConverter} from '@/src/converters/legacy-array-string-converter';
-import {warnOnCommaSeparatedFieldList} from '@/src/utils/deprecation-utils';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -155,12 +152,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     }),
   });
 
-  // TODO V4 (KIT-5306): Remove converter and use arrayConverter directly.
-  private static readonly fieldsToIncludeInCitationsConverter = createLegacyArrayStringConverter();
-
   private readonly DEFAULT_COLLAPSED_HEIGHT = 16;
-  private readonly MAX_COLLAPSED_HEIGHT = 32;
-  private readonly MIN_COLLAPSED_HEIGHT = 9;
   private readonly REQUIRED_FIELDS_TO_INCLUDE_IN_CITATIONS = ['filetype'];
 
   private resizeObserver?: ResizeObserver;
@@ -173,7 +165,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   @property({
     type: Boolean,
     attribute: 'with-toggle',
-    converter: booleanConverter,
   })
   withToggle = false;
 
@@ -181,7 +172,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
    * Whether to allow the answer to be collapsed when the text is taller than the specified `--atomic-crga-collapsed-height` value (16rem by default).
    * The `collapsible` property is disabled when follow-up questions are enabled. The threaded conversation layout manages its own content display.
    */
-  @property({type: Boolean, converter: booleanConverter})
+  @property({type: Boolean})
   collapsible = false;
 
   /**
@@ -213,11 +204,11 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
    * ```
    */
   @property({
-    type: String,
+    type: Array,
     attribute: 'fields-to-include-in-citations',
-    converter: AtomicGeneratedAnswer.fieldsToIncludeInCitationsConverter,
+    converter: arrayConverter,
   })
-  fieldsToIncludeInCitations?: string[] | string;
+  fieldsToIncludeInCitations?: string[];
 
   /**
    * Whether to disable citation anchoring.
@@ -225,7 +216,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   @property({
     type: Boolean,
     attribute: 'disable-citation-anchoring',
-    converter: booleanConverter,
   })
   disableCitationAnchoring = false;
 
@@ -264,8 +254,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   @state()
   bindings!: Bindings;
 
-  @state()
-  public error!: Error;
+  @state() public error?: Error;
 
   @bindStateToController('generatedAnswer', {
     onUpdateCallbackMethod: 'onGeneratedAnswerStateUpdate',
@@ -300,9 +289,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     new ValidatePropsController(
       this,
       () => ({maxCollapsedHeight: this.maxCollapsedHeight}),
-      AtomicGeneratedAnswer.propsSchema,
-      // TODO: V4: KIT-5197 - Remove skipValidation flag
-      false
+      AtomicGeneratedAnswer.propsSchema
     );
   }
 
@@ -360,12 +347,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   }
 
   protected willUpdate(changedProperties: PropertyValueMap<this>) {
-    warnOnCommaSeparatedFieldList(
-      this,
-      this.bindings?.engine?.logger,
-      'fields-to-include-in-citations',
-      this.fieldsToIncludeInCitations
-    );
     if (changedProperties.has('tabManagerState' as keyof this)) {
       const oldValue = changedProperties.get('tabManagerState' as keyof this) as
         | TabManagerState
@@ -581,32 +562,14 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   }
 
   private getCitationFields() {
-    // Defensive: handle both string and array for backward compatibility
-    // TODO V4 (KIT-5306): remove string handling
-    let fields: string[] = [];
-    if (Array.isArray(this.fieldsToIncludeInCitations)) {
-      fields = this.fieldsToIncludeInCitations;
-    } else if (typeof this.fieldsToIncludeInCitations === 'string') {
-      fields = this.fieldsToIncludeInCitations
-        .split(',')
-        .map((f) => f.trim())
-        .filter((f) => f.length > 0);
-    }
+    const fields = Array.isArray(this.fieldsToIncludeInCitations)
+      ? this.fieldsToIncludeInCitations
+      : [];
     return fields.concat(this.REQUIRED_FIELDS_TO_INCLUDE_IN_CITATIONS);
   }
 
-  private validateMaxCollapsedHeight(): number {
-    const isValid =
-      this.maxCollapsedHeight >= this.MIN_COLLAPSED_HEIGHT &&
-      this.maxCollapsedHeight <= this.MAX_COLLAPSED_HEIGHT;
-
-    if (!isValid) {
-      console.warn(
-        `max-collapsed-height (${this.maxCollapsedHeight}rem) is out of the valid range (${this.MIN_COLLAPSED_HEIGHT}rem - ${this.MAX_COLLAPSED_HEIGHT}rem). Falling back to default value (${this.DEFAULT_COLLAPSED_HEIGHT}rem).`
-      );
-    }
-
-    return isValid ? this.maxCollapsedHeight : this.DEFAULT_COLLAPSED_HEIGHT;
+  private get collapsedHeight(): number {
+    return this.maxCollapsedHeight ?? this.DEFAULT_COLLAPSED_HEIGHT;
   }
 
   private toggleClass(element: Element, className: string, condition: boolean) {
@@ -649,7 +612,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   private updateAnswerHeight() {
     const container = this.getAnswerContainer() as HTMLElement;
     const footer = this.getAnswerFooter();
-    const maxHeight = this.validateMaxCollapsedHeight();
+    const maxHeight = this.collapsedHeight;
 
     if (!container || !footer) {
       return;
@@ -772,7 +735,7 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     return (
       this.collapsible &&
       !this.areFollowUpsEnabled &&
-      (this.fullAnswerHeight ?? 0) > this.validateMaxCollapsedHeight()
+      (this.fullAnswerHeight ?? 0) > this.collapsedHeight
     );
   }
 

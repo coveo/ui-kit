@@ -2,6 +2,7 @@ import {html} from 'lit';
 import {createRef, type Ref} from 'lit/directives/ref.js';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 import {userEvent} from 'vitest/browser';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {renderTextAreaClearButton} from './text-area-clear-button';
@@ -76,7 +77,7 @@ describe('#renderTextAreaClearButton', () => {
 
   it('should have an svg icon on the atomic-icon', async () => {
     const {icon} = await renderComponent();
-    expect(icon!.getAttribute('icon')).toContain('<svg');
+    expect((icon as AtomicIcon | null | undefined)?.internalIcon).toContain('<svg');
   });
 
   it('should prevent default on pointerdown to keep focus in the textarea', async () => {

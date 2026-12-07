@@ -24,7 +24,6 @@ const EXCLUDED_FACET_IDS = new Set(['ec_price', 'ec_rating']);
 const FACET_CLASS: Record<string, string> = {
   regular: 'RegularFacet',
   numericalRange: 'NumericFacet',
-  dateRange: 'DateFacet',
   hierarchical: 'CategoryFacet',
 };
 
@@ -33,7 +32,7 @@ function hasVisibleFacets(states: FacetStates): boolean {
 }
 
 function facetValueLabel(facet: FacetState, value: FacetValueView): string {
-  if (facet.type === 'numericalRange' || facet.type === 'dateRange') {
+  if (facet.type === 'numericalRange') {
     return `${value.start} – ${value.end}`;
   }
   return String(value.value ?? '');
@@ -131,12 +130,6 @@ function toggleFacetValue(
     }
     case 'numericalRange': {
       const facet = facetGenerator.getFacetController(facetId, 'numericalRange');
-      const value = facet?.state.values[index];
-      if (facet && value) facet.toggleSelect(value);
-      break;
-    }
-    case 'dateRange': {
-      const facet = facetGenerator.getFacetController(facetId, 'dateRange');
       const value = facet?.state.values[index];
       if (facet && value) facet.toggleSelect(value);
       break;

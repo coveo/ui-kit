@@ -41,8 +41,7 @@ export class AtomicInsightUserActionsToggle
   @state()
   bindings!: InsightBindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   public userActions!: InsightUserActions;
 
@@ -80,8 +79,7 @@ export class AtomicInsightUserActionsToggle
         userId: this.userId,
         ticketCreationDateTime: this.ticketCreationDateTime,
       }),
-      AtomicInsightUserActionsToggle.propsSchema,
-      false
+      AtomicInsightUserActionsToggle.propsSchema
     );
   }
 
@@ -103,6 +101,7 @@ export class AtomicInsightUserActionsToggle
 
   private loadModal() {
     if (this.modalRef) {
+      this.modalRef.openButton = this.buttonRef;
       return;
     }
 
@@ -115,8 +114,8 @@ export class AtomicInsightUserActionsToggle
     this.modalRef.excludedCustomActions = this.excludedCustomActions;
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`${renderIconButton({
       props: {

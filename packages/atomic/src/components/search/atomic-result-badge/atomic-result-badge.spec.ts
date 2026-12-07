@@ -1,9 +1,9 @@
 import type {Result} from '@coveo/headless';
 import {ResultTemplatesHelpers} from '@coveo/headless';
 import type {i18n} from 'i18next';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
 import {renderInAtomicResult} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-result-fixture';
 import {buildFakeResult} from '@/vitest-utils/testing-helpers/fixtures/headless/search/result';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
@@ -48,6 +48,8 @@ describe('atomic-result-badge', () => {
       label?: string;
       icon?: string;
       slottedContent?: string;
+      iconChild?: TemplateResult;
+      logger?: {warn: MockInstance};
       result?: Result;
     } = {}
   ) => {
@@ -57,12 +59,21 @@ describe('atomic-result-badge', () => {
         field=${ifDefined(options.field)}
         label=${ifDefined(options.label)}
         icon=${ifDefined(options.icon)}
-        >${options.slottedContent}</atomic-result-badge
+        >${options.slottedContent}${options.iconChild}</atomic-result-badge
       >`,
       selector: 'atomic-result-badge',
       result: resultToUse,
       bindings: (bindings) => {
         bindings.i18n = i18n;
+        if (options.logger) {
+          return {
+            ...bindings,
+            engine: {
+              ...bindings.engine,
+              logger: options.logger,
+            } as unknown as typeof bindings.engine,
+          };
+        }
         return bindings;
       },
     });
@@ -151,6 +162,50 @@ describe('atomic-result-badge', () => {
 
       expect(iconPart()).toBeDefined();
       expect(iconPart()?.getAttribute('part')).toBe('result-badge-icon');
+    });
+
+    it('should render the icon with an <svg slot="icon"> child assigned to a slot inside it', async () => {
+      const {element, iconPart} = await renderComponent({
+        label: 'trending',
+        iconChild: html`<svg slot="icon" data-testid="custom"></svg>`,
+      });
+      const iconSlot = iconPart()!.querySelector<HTMLSlotElement>('slot[name="icon"]')!;
+
+      expect(iconSlot.assignedElements()).toEqual([
+        element.querySelector('[data-testid="custom"]'),
+      ]);
+    });
+
+    it('should render the icon once an existing <svg> child is reassigned to the icon slot', async () => {
+      const {element, iconPart} = await renderComponent({
+        label: 'trending',
+        iconChild: html`<svg slot="other" data-testid="custom"></svg>`,
+      });
+      expect(iconPart()).toBeNull();
+
+      const svg = element.querySelector('[data-testid="custom"]')!;
+      svg.setAttribute('slot', 'icon');
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await element.updateComplete;
+
+      const iconSlot = iconPart()!.querySelector<HTMLSlotElement>('slot[name="icon"]')!;
+      expect(iconSlot.assignedElements()).toEqual([svg]);
+    });
+
+    it('should log an error once when icon is a stringified SVG', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      await renderComponent({label: 'trending', icon: '<svg>custom</svg>', logger});
+
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+    });
+
+    it('should not log an error when icon is an assets:// value', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      await renderComponent({label: 'trending', icon: 'assets://star', logger});
+
+      expect(logger.error).not.toHaveBeenCalled();
     });
   });
 

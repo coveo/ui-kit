@@ -11,7 +11,6 @@ import {html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import type {CommerceBindings} from '@/src/components/commerce/atomic-commerce-interface/atomic-commerce-interface.js';
-import {renderFieldsetGroup} from '@/src/components/common/fieldset-group.js';
 import {createAppLoadedListener} from '@/src/components/common/interface/store.js';
 import {renderChoices} from '@/src/components/common/items-per-page/choices.js';
 import {renderLabel} from '@/src/components/common/items-per-page/label.js';
@@ -26,7 +25,6 @@ import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types.js';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
 import {buildCustomEvent} from '@/src/utils/event-utils.js';
-import {randomID} from '@/src/utils/utils.js';
 
 /**
  * The `atomic-commerce-products-per-page` component lets the end user select how many products to display per page.
@@ -55,11 +53,10 @@ export class AtomicCommerceProductsPerPage
   @state()
   private summaryState!: SearchSummaryState | ProductListingSummaryState;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
   @state() private isAppLoaded = false;
 
   private choices!: number[];
-  private readonly radioGroupName = randomID('atomic-commerce-products-per-page-');
 
   /**
    * A list of choices for the number of products to display per page, separated by commas.
@@ -108,27 +105,20 @@ export class AtomicCommerceProductsPerPage
         () => html`
           <div class="flex flex-wrap items-center">
             ${renderLabel()(html`${this.label}`)}
-            ${renderFieldsetGroup({
+            ${renderChoices({
               props: {
                 label: this.label,
+                pageSize: this.paginationState.pageSize,
+                choices: this.choices,
+                lang: this.bindings.i18n.language,
+                scrollToTopEvent: () => this.scrollToTopEvent(),
+                setItemSize: (size: number) => this.pagination.setPageSize(size),
+                focusOnFirstResultAfterNextSearch: () =>
+                  this.bindings.store.state.resultList?.focusOnFirstResultAfterNextSearch(),
+                focusOnNextNewResult: () =>
+                  this.bindings.store.state.resultList?.focusOnNextNewResult(),
               },
-            })(
-              renderChoices({
-                props: {
-                  label: this.label,
-                  groupName: this.radioGroupName,
-                  pageSize: this.paginationState.pageSize,
-                  choices: this.choices,
-                  lang: this.bindings.i18n.language,
-                  scrollToTopEvent: () => this.scrollToTopEvent(),
-                  setItemSize: (size: number) => this.pagination.setPageSize(size),
-                  focusOnFirstResultAfterNextSearch: () =>
-                    this.bindings.store.state.resultList?.focusOnFirstResultAfterNextSearch(),
-                  focusOnNextNewResult: () =>
-                    this.bindings.store.state.resultList?.focusOnNextNewResult(),
-                },
-              })
-            )}
+            })}
           </div>
         `
       )}

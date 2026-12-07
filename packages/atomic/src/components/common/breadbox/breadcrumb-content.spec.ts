@@ -1,6 +1,7 @@
 import type {i18n} from 'i18next';
 import {html} from 'lit';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
+import type {AtomicIcon} from '@/src/components/common/atomic-icon/atomic-icon';
 import {renderFunctionFixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {renderBreadcrumbContent} from './breadcrumb-content';
@@ -122,7 +123,7 @@ describe('#renderBreadcrumbContent', () => {
 
   it('should have an svg icon', async () => {
     const {icon} = await renderComponent();
-    expect(icon?.getAttribute('icon')).toContain('<svg');
+    expect((icon as AtomicIcon | null | undefined)?.internalIcon).toContain('<svg');
   });
 
   describe('when the breadcrumb is in an exclusion state', () => {

@@ -1,0 +1,19 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: headless-ssr
+  title: '@coveo/headless-ssr'
+  description: Server-side rendering (SSR) for Coveo Headless
+  links:
+    - url: https://www.npmjs.com/package/@coveo/headless-ssr
+      title: npm package
+    - url: https://docs.coveo.com/en/headless/latest/
+      title: Documentation
+spec:
+  type: library
+  lifecycle: production
+  owner: group:default/dxui
+  system: ui-kit
+  dependsOn:
+    - component:bueno
+    - component:headless

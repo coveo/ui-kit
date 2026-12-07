@@ -17,7 +17,6 @@ import type {
   AnyFacetValueResponse,
   BaseFacetValue,
   CategoryFacetValue,
-  DateFacetValue,
   NumericFacetValue,
   RegularFacetValue,
 } from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
@@ -30,32 +29,13 @@ import type {
   CoreFacetState,
   CoreFacet as HeadlessCoreFacet,
 } from '../../../core/facets/facet/headless-core-facet.js';
-import type {DateRangeRequest as CoreDateRangeRequest} from '../../../core/facets/range-facet/date-facet/headless-core-date-facet.js';
-import type {DateFilterRange as CoreDateFilterRange} from '../../../core/facets/range-facet/date-facet/headless-core-date-filter.js';
 import type {NumericRangeRequest} from '../../../core/facets/range-facet/numeric-facet/headless-core-numeric-facet.js';
 import type {FetchProductsActionCreator, ToggleActionCreator} from '../common.js';
-
-/**
- * The options defining a value to display in a `DateFacet`.
- *
- * @deprecated The Commerce API removes date range facets in June 2027, with no replacement. This type will be
- * removed in the next major version.
- */
-export interface DateRangeRequest extends CoreDateRangeRequest {}
-
-/**
- * A date range, defined by its start and end dates.
- *
- * @deprecated The Commerce API removes date range facets in June 2027, with no replacement. This type will be
- * removed in the next major version.
- */
-export interface DateFilterRange extends CoreDateFilterRange {}
 
 export type {
   BaseFacetValue,
   CategoryFacetValue,
   CategoryFacetValueRequest,
-  DateFacetValue,
   FacetType,
   FacetValueRequest,
   NumericFacetValue,
@@ -79,7 +59,6 @@ interface CoreCommerceFacetProps {
 export interface CoreCommerceFacetOptions {
   facetId: string;
   toggleSelectActionCreator: ToggleActionCreator;
-  toggleExcludeActionCreator?: ToggleActionCreator;
   fetchProductsActionCreator: FetchProductsActionCreator;
   facetResponseSelector: (
     state: CommerceEngine[typeof stateKey],
@@ -92,7 +71,6 @@ export type CommerceFacetOptions = Omit<
   CoreCommerceFacetOptions,
   | 'fetchProductsActionCreator'
   | 'toggleSelectActionCreator'
-  | 'toggleExcludeActionCreator'
   | 'facetResponseSelector'
   | 'isFacetLoadingResponseSelector'
 >;
@@ -108,35 +86,17 @@ export type CoreCommerceFacet<
    */
   toggleSelect(selection: ValueRequest): void;
   /**
-   * Toggles exclusion of the specified facet value.
-   *
-   * @param selection - The facet value to exclude.
-   */
-  toggleExclude(selection: ValueRequest): void;
-  /**
    * Toggles selection of the specified facet value, deselecting all others.
    *
    * @param selection - The facet value to single select.
    */
   toggleSingleSelect(selection: ValueRequest): void;
   /**
-   * Toggles exclusion of the specified facet value, deselecting all others.
-   *
-   * @param selection - The facet value to single exclude.
-   */
-  toggleSingleExclude(selection: ValueRequest): void;
-  /**
    * Whether the specified facet value is selected.
    *
    * @param value - The facet value to evaluate.
    */
   isValueSelected(value: ValueResponse): boolean;
-  /**
-   * Whether the specified facet value is excluded.
-   *
-   * @param value - The facet value to evaluate.
-   */
-  isValueExcluded(value: ValueResponse): boolean;
 };
 
 /**
@@ -201,19 +161,6 @@ export function buildCoreCommerceFacet<
       dispatch(props.options.fetchProductsActionCreator());
     },
 
-    toggleExclude: (selection: ValueRequest) => {
-      // TODO CAPI-409: Rework facet type definitions
-      if (!props.options.toggleExcludeActionCreator) {
-        engine.logger.warn(
-          'No toggle exclude action creator provided; calling #toggleExclude had no effect.'
-        );
-        return;
-      }
-
-      dispatch(props.options.toggleExcludeActionCreator({selection, facetId}));
-      dispatch(props.options.fetchProductsActionCreator());
-    },
-
     // Must use a function here to properly support inheritance with `this`.
     toggleSingleSelect: function (selection: ValueRequest) {
       if (selection.state === 'idle') {
@@ -223,29 +170,8 @@ export function buildCoreCommerceFacet<
       this.toggleSelect(selection);
     },
 
-    // Must use a function here to properly support inheritance with `this`.
-    toggleSingleExclude: function (selection: ValueRequest) {
-      // TODO CAPI-409: Rework facet type definitions
-      if (!props.options.toggleExcludeActionCreator) {
-        engine.logger.warn(
-          'No toggle exclude action creator provided; calling #toggleSingleExclude had no effect.'
-        );
-        return;
-      }
-
-      if (selection.state === 'idle') {
-        dispatch(deselectAllValuesInCoreFacet({facetId}));
-      }
-
-      this.toggleExclude(selection);
-    },
-
     isValueSelected: (value: ValueResponse) => {
       return value.state === 'selected';
-    },
-
-    isValueExcluded: (value: ValueResponse) => {
-      return value.state === 'excluded';
     },
 
     deselectAll() {

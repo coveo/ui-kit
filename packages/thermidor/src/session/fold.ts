@@ -4,6 +4,7 @@ import {devWarn} from '@/src/internal/utils/dev-warn.js';
 import type {
   Activity,
   DiscoveredSurface,
+  StoredTurn,
   SessionInitialization,
   ToolCall,
   Turn,
@@ -30,14 +31,20 @@ function cloneResponse(response: TurnResponse): TurnResponse {
   return next;
 }
 
-function cloneTurn(turn: Turn): Turn {
+function cloneTurn(turn: StoredTurn): StoredTurn {
   return {
     id: turn.id,
     input: {...turn.input},
     response: cloneResponse(turn.response),
     status: turn.status,
     ...runOutcome(turn),
+    ...(turn.serverTurnId !== undefined && {serverTurnId: turn.serverTurnId}),
   };
+}
+
+/** What the fold does beyond the public `Turn`. */
+export interface FoldOptions {
+  keepServerTurnId?: boolean;
 }
 
 function ensureAgent(response: TurnResponse): TurnAgent {
@@ -58,8 +65,15 @@ function ensureAgent(response: TurnResponse): TurnAgent {
  * activity sequence twice yields deeply-equal turns. The session's surfaces, renderer stream and
  * component state span every turn, so the session derives them from all the turns' activities
  * (ADR-018), not the fold.
+ *
+ * With `keepServerTurnId`, a `RUN_STARTED` sets the turn's `serverTurnId` from the gateway's
+ * `turnId`; only a private session asks for it.
  */
-export function foldActivity(previousTurn: Turn, activity: NormalizedStreamEvent): Turn {
+export function foldActivity(
+  previousTurn: StoredTurn,
+  activity: NormalizedStreamEvent,
+  {keepServerTurnId = false}: FoldOptions = {}
+): StoredTurn {
   const turn = cloneTurn(previousTurn);
   const response = turn.response;
 
@@ -194,7 +208,15 @@ export function foldActivity(previousTurn: Turn, activity: NormalizedStreamEvent
       return turn;
     }
 
-    case 'RUN_STARTED':
+    case 'RUN_STARTED': {
+      // A named SSE frame skips the parser's check, so the type is checked here too.
+      const {turnId} = activity as {turnId?: unknown};
+      if (keepServerTurnId && typeof turnId === 'string' && turnId) {
+        turn.serverTurnId = turnId;
+      }
+      return turn;
+    }
+
     case 'CUSTOM':
     case 'turn_started': {
       return turn;
@@ -405,8 +427,15 @@ export function runOutcome(
  * Folds an entire activity sequence over an initial turn. Convenience wrapper
  * used by determinism checks and the session runtime.
  */
-export function foldActivities(initialTurn: Turn, activities: NormalizedStreamEvent[]): Turn {
-  return activities.reduce((turn, activity) => foldActivity(turn, activity), initialTurn);
+export function foldActivities(
+  initialTurn: Turn,
+  activities: NormalizedStreamEvent[],
+  options?: FoldOptions
+): StoredTurn {
+  return activities.reduce<StoredTurn>(
+    (turn, activity) => foldActivity(turn, activity, options),
+    initialTurn
+  );
 }
 
 /**

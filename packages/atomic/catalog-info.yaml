@@ -4,12 +4,16 @@ metadata:
   name: atomic
   title: '@coveo/atomic'
   description: A web-component library for building modern UIs interfacing with the Coveo platform
+  links:
+    - url: https://www.npmjs.com/package/@coveo/atomic
+      title: npm package
+    - url: https://docs.coveo.com/en/atomic/latest/
+      title: Documentation
 spec:
   type: library
   lifecycle: production
   owner: group:default/dxui
   system: ui-kit
   dependsOn:
-    - component:atomic-legacy
     - component:bueno
     - component:headless

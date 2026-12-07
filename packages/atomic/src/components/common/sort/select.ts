@@ -28,7 +28,7 @@ export const renderSortSelect: FunctionalComponentWithChildren<SortSelectProps> 
           part="select-separator"
           class="border-neutral peer-hover:border-primary-light peer-focus-within:border-primary-light peer-hover:text-primary-light peer-focus-within:text-primary-light pointer-events-none absolute top-px right-0 bottom-px flex w-10 items-center justify-center border-l"
         >
-          <atomic-icon class="w-3" icon=${ArrowBottomIcon}></atomic-icon>
+          <atomic-icon class="w-3" .internalIcon=${ArrowBottomIcon}></atomic-icon>
         </div>
       </div>
     `;

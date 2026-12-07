@@ -152,7 +152,7 @@ describe('#renderIconButton', () => {
     });
     const icon = locators(element).icon;
 
-    expect(icon).toHaveAttribute('icon', 'user');
+    expect(icon).toHaveProperty('internalIcon', 'user');
   });
 
   describe('when badge is provided', () => {

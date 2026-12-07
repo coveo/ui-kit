@@ -32,7 +32,7 @@ export const wrapInCommerceInterface = ({
       ${spreadProps(includeCodeRoot ? {id: 'code-root'} : {})}
       type="${type}"
       ?disable-state-reflection-in-url=${disableStateReflectionInUrl}
-      .analytics=${analytics}
+      .disableAnalytics=${!analytics}
     >
       ${story()}
     </atomic-commerce-interface>
@@ -68,7 +68,6 @@ export const hideFacetTypesHook = async (
 ): Promise<void> => {
   const allFacetTypes = [
     'atomic-commerce-facet',
-    'atomic-commerce-timeframe-facet',
     'atomic-commerce-numeric-facet',
     'atomic-commerce-category-facet',
   ];

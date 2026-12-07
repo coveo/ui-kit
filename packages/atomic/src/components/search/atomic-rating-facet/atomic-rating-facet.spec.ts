@@ -8,11 +8,12 @@ import {
   type SearchStatus,
   type TabManager,
 } from '@coveo/headless';
-import {html} from 'lit';
+import {html, type TemplateResult} from 'lit';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {page} from 'vitest/browser';
 import './atomic-rating-facet';
+import {getClonedFacetElements} from '@/src/components/common/refine-modal/cloned-facet-elements';
 import {renderInAtomicSearchInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-search-interface-fixture';
 import {buildFakeFacetConditionsManager} from '@/vitest-utils/testing-helpers/fixtures/headless/search/facet-conditions-manager';
 import {buildFakeNumericFacet} from '@/vitest-utils/testing-helpers/fixtures/headless/search/numeric-facet-controller';
@@ -39,7 +40,11 @@ describe('atomic-rating-facet', () => {
 
   const renderRatingFacet = async ({
     props = {},
+    children,
+    logger,
   }: {
+    children?: TemplateResult;
+    logger?: {warn: Mock};
     props?: Partial<{
       field: string;
       facetId: string;
@@ -51,7 +56,6 @@ describe('atomic-rating-facet', () => {
       icon: string;
       isCollapsed: boolean;
       headingLevel: number;
-      filterFacetCount: boolean;
       disableFacetCountFiltering: boolean;
       injectionDepth: number;
       tabsIncluded: string[];
@@ -76,16 +80,19 @@ describe('atomic-rating-facet', () => {
         icon=${ifDefined(props.icon)}
         ?is-collapsed=${props.isCollapsed}
         heading-level=${ifDefined(props.headingLevel)}
-        filter-facet-count=${props.filterFacetCount}
         ?disable-facet-count-filtering=${props.disableFacetCountFiltering}
         injection-depth=${ifDefined(props.injectionDepth)}
         .tabsIncluded=${props.tabsIncluded || []}
         .tabsExcluded=${props.tabsExcluded || []}
         .dependsOn=${props.dependsOn || {}}
-      ></atomic-rating-facet>`,
+        >${children}</atomic-rating-facet
+      >`,
       selector: 'atomic-rating-facet',
       bindings: (bindings) => ({
         ...bindings,
+        ...(logger && {
+          engine: {...bindings.engine, logger} as unknown as typeof bindings.engine,
+        }),
         store: {
           ...bindings.store,
           getUniqueIDFromEngine: vi.fn().mockReturnValue('123'),
@@ -130,7 +137,7 @@ describe('atomic-rating-facet', () => {
       expect(element.numberOfIntervals).toBe(5);
       expect(element.displayValuesAs).toBe('checkbox');
       expect(element.isCollapsed).toBe(false);
-      expect(element.filterFacetCount).toBe(true);
+      expect(element.disableFacetCountFiltering).toBe(false);
       expect(element.injectionDepth).toBe(1000);
     });
 
@@ -139,7 +146,7 @@ describe('atomic-rating-facet', () => {
         props: {
           field: 'testfield',
           numberOfIntervals: 7,
-          filterFacetCount: false,
+          disableFacetCountFiltering: true,
           injectionDepth: 500,
         },
       });
@@ -191,8 +198,7 @@ describe('atomic-rating-facet', () => {
   });
 
   describe('props validation', () => {
-    // TODO V4: KIT-5197 - Remove skip
-    it.skip.each<{
+    it.each<{
       prop:
         | 'displayValuesAs'
         | 'numberOfIntervals'
@@ -231,7 +237,7 @@ describe('atomic-rating-facet', () => {
       await element.updateComplete;
 
       expect(element.error).toBeDefined();
-      expect(element.error.message).toMatch(new RegExp(prop, 'i'));
+      expect(element.error?.message).toMatch(new RegExp(prop, 'i'));
     });
 
     it('should warn when both tabsIncluded and tabsExcluded are provided', async () => {
@@ -364,11 +370,167 @@ describe('atomic-rating-facet', () => {
     });
 
     it('should use custom icon when provided', async () => {
-      const customIcon = '<svg>custom</svg>';
+      const customIcon = 'assets://heart';
       const {element} = await renderRatingFacet({
         props: {icon: customIcon},
       });
       expect(element.icon).toBe(customIcon);
+    });
+
+    describe('with an <svg slot="icon"> child', () => {
+      const slottedIcon = html`<svg slot="icon" data-testid="custom"><circle r="1"></circle></svg>`;
+      const drawnSvgs = (facet: AtomicRatingFacet) =>
+        Array.from(facet.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]')).map((icon) =>
+          icon.querySelector(':scope > svg')
+        );
+
+      it('should draw a clone of the svg in every rating icon', async () => {
+        const {element} = await renderRatingFacet({children: slottedIcon});
+        const source = element.querySelector('[data-testid="custom"]');
+        const svgs = drawnSvgs(element);
+
+        expect(svgs.length).toBeGreaterThan(1);
+        for (const svg of svgs) {
+          expect(svg).toHaveAttribute('data-testid', 'custom');
+          expect(svg).not.toBe(source);
+        }
+      });
+
+      it('should draw the svg in the facet cloned for the refine modal', async () => {
+        const {element} = await renderRatingFacet({children: slottedIcon});
+        const modalFacets = getClonedFacetElements([element], 5, element.parentElement!);
+        element.parentElement!.append(modalFacets);
+        const clone = modalFacets.querySelector<AtomicRatingFacet>('atomic-rating-facet')!;
+        await vi.waitUntil(() => clone.shadowRoot?.querySelector('[part~="value-rating-icon"]'));
+        const svgs = drawnSvgs(clone);
+
+        expect(svgs.length).toBeGreaterThan(1);
+        for (const svg of svgs) {
+          expect(svg).toHaveAttribute('data-testid', 'custom');
+        }
+      });
+    });
+
+    it('should keep a URL set on the icon property in the facet cloned for the refine modal', async () => {
+      const customIcon = 'https://example.com/star.svg';
+      const {element} = await renderRatingFacet();
+      element.icon = customIcon;
+      await element.updateComplete;
+
+      const modalFacets = getClonedFacetElements([element], 5, element.parentElement!);
+      element.parentElement!.append(modalFacets);
+      const clone = modalFacets.querySelector<AtomicRatingFacet>('atomic-rating-facet')!;
+      await vi.waitUntil(() => clone.shadowRoot?.querySelector('[part~="value-rating-icon"]'));
+
+      expect(clone).toHaveAttribute('icon', customIcon);
+      expect(clone.icon).toBe(customIcon);
+      for (const icon of clone.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]')) {
+        expect(icon).toHaveProperty('internalIcon', customIcon);
+      }
+    });
+
+    it.each([
+      ['a stringified SVG', '<svg>custom</svg>'],
+      ['a data URL that is not an SVG', 'data:image/png;base64,iVBORw0KGgo='],
+    ])('should log an error once and draw the built-in icon when icon is %s', async (_, icon) => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      const {element} = await renderRatingFacet({props: {icon}, logger});
+
+      expect(logger.error).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining('<svg slot="icon">')
+      );
+      const icons = element.shadowRoot!.querySelectorAll('[part~="value-rating-icon"]');
+      expect(icons.length).toBeGreaterThan(0);
+      for (const ratingIcon of icons) {
+        expect(ratingIcon).toHaveProperty('internalIcon', expect.stringContaining('<svg'));
+        expect(ratingIcon).not.toHaveProperty('internalIcon', icon);
+      }
+    });
+
+    it('should not log an error for the default icon', async () => {
+      const logger = {warn: vi.fn(), error: vi.fn()};
+      await renderRatingFacet({logger});
+
+      expect(logger.error).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('outline', () => {
+    const getIconPath = async (root: ParentNode, state: 'active' | 'inactive') => {
+      const selector = `.text-rating-icon-${state} svg path`;
+      await expect.poll(() => root.querySelector(selector)).not.toBeNull();
+      return root.querySelector(selector)!;
+    };
+
+    it.each(['--atomic-rating-icon-outline', '--atomic-rating-icon-outline-color'])(
+      'should set the stroke of the active and inactive icons to %s',
+      async (variable) => {
+        const {element} = await renderRatingFacet();
+        element.style.setProperty(variable, 'rgb(255, 0, 0)');
+
+        for (const state of ['active', 'inactive'] as const) {
+          const path = await getIconPath(element.shadowRoot!, state);
+          expect(getComputedStyle(path).stroke).toBe('rgb(255, 0, 0)');
+        }
+      }
+    );
+
+    it('should give --atomic-rating-icon-outline-color precedence over --atomic-rating-icon-outline', async () => {
+      const {element} = await renderRatingFacet();
+      element.style.setProperty('--atomic-rating-icon-outline', 'rgb(255, 0, 0)');
+      element.style.setProperty('--atomic-rating-icon-outline-color', 'rgb(0, 0, 255)');
+
+      const path = await getIconPath(element.shadowRoot!, 'active');
+      expect(getComputedStyle(path).stroke).toBe('rgb(0, 0, 255)');
+    });
+
+    it('should not outline the icons when no outline variable is set', async () => {
+      const {element} = await renderRatingFacet();
+
+      const path = await getIconPath(element.shadowRoot!, 'active');
+      expect(getComputedStyle(path).stroke).toBe('none');
+    });
+  });
+
+  describe('icon attributes', () => {
+    const getElementsWithSvgInAttributes = (root: Element) => {
+      const elements = [root, ...(root.shadowRoot?.querySelectorAll('*') ?? [])];
+      return elements.filter((el) =>
+        el.getAttributeNames().some((name) => el.getAttribute(name)?.includes('<svg'))
+      );
+    };
+
+    it('should not write any SVG to an attribute when rendered with the default icon', async () => {
+      const {element} = await renderRatingFacet();
+      await element.updateComplete;
+
+      expect(
+        element.shadowRoot?.querySelectorAll('[part~="value-rating-icon"]').length
+      ).toBeGreaterThan(0);
+      expect(getElementsWithSvgInAttributes(element)).toEqual([]);
+      await expect
+        .poll(() =>
+          [...element.shadowRoot!.querySelectorAll('atomic-icon')].every((icon) =>
+            icon.querySelector('svg')
+          )
+        )
+        .toBe(true);
+    });
+
+    it('should not set the icon attribute on the host when the icon is not set', async () => {
+      const {element} = await renderRatingFacet();
+
+      expect(element).not.toHaveAttribute('icon');
+    });
+
+    it('should reflect a custom icon set as a property to the host attribute', async () => {
+      const customIcon = 'https://example.com/star.svg';
+      const {element} = await renderRatingFacet();
+
+      element.icon = customIcon;
+      await element.updateComplete;
+
+      expect(element).toHaveAttribute('icon', customIcon);
     });
   });
 

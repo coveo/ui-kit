@@ -1,0 +1,32 @@
+{
+  "name": "@samples/headless-ssr-commerce-express-v4",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Commerce server-side rendering (SSR) with the Headless v4 SSR API and an Express server",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm build && (pnpm build:client --watch=forever & pnpm build:server --watch & node --watch ./dist/server.js)",
+    "build": "pnpm type-check && pnpm build:server && pnpm build:client",
+    "build:e2e": "pnpm build && pnpm build:mocks",
+    "build:server": "tsc -p tsconfig.build.json",
+    "build:client": "esbuild ./src/client.ts --bundle --outfile=dist/client.js --format=esm --target=es2022",
+    "build:mocks": "esbuild ./mocks/register.ts --bundle --outfile=dist-mocks/register.mjs --format=esm --platform=node",
+    "start": "node ./dist/server.js",
+    "e2e": "pnpm build:e2e && playwright test",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@coveo/headless-ssr": "workspace:*",
+    "express": "catalog:"
+  },
+  "devDependencies": {
+    "@coveo/platform-mock-api": "workspace:*",
+    "@msw/playwright": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/express": "5.0.6",
+    "@types/node": "catalog:",
+    "esbuild": "catalog:",
+    "msw": "catalog:",
+    "typescript": "catalog:"
+  }
+}

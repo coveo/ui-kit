@@ -9,8 +9,9 @@ import '@/src/components/search/atomic-result-rating/atomic-result-rating.js';
 
 const searchApiHarness = new MockSearchApi();
 
-const CircleIcon =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>';
+const CircleIcon = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>'
+)}`;
 
 const {events, args, argTypes, template} = getStorybookHelpers('atomic-result-rating', {
   excludeCategories: ['methods'],

@@ -41,7 +41,7 @@ const renderPreviousButton = (
     html`<atomic-icon
       part="previous-icon"
       class=${`${commonArrowClasses} rotate-180`}
-      icon=${ArrowRight}
+      .internalIcon=${ArrowRight}
     ></atomic-icon>`
   );
 };
@@ -63,7 +63,7 @@ const renderNextButton = (numberOfPages: number, nextPage: () => void, bindings:
     html`<atomic-icon
       part="next-icon"
       class=${commonArrowClasses}
-      icon=${ArrowRight}
+      .internalIcon=${ArrowRight}
     ></atomic-icon>`
   );
 };

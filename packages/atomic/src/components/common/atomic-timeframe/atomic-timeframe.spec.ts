@@ -90,50 +90,7 @@ describe('atomic-timeframe', () => {
     expect(timeframe.getAttribute('label')).toBe('Custom Label');
   });
 
-  // TODO V4: KIT-5197 - Remove this test
   it.each<{
-    prop: 'period' | 'unit' | 'amount';
-    validValue: string | number;
-    invalidValue: string | number;
-  }>([
-    {
-      prop: 'period',
-      validValue: 'past',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'unit',
-      validValue: 'day',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'amount',
-      validValue: 1,
-      invalidValue: 0,
-    },
-  ])(
-    'should log validation warning when #$prop is updated to invalid value',
-    async ({prop, validValue, invalidValue}) => {
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      const {timeframe} = await renderTimeframe({[prop]: validValue});
-
-      // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-      (timeframe as any)[prop] = invalidValue;
-      await timeframe.updateComplete;
-
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Prop validation failed for component atomic-timeframe'),
-        timeframe
-      );
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining(prop), timeframe);
-
-      consoleWarnSpy.mockRestore();
-    }
-  );
-
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip.each<{
     prop: 'period' | 'unit' | 'amount';
     validValue: string | number;
     invalidValue: string | number;
@@ -170,7 +127,7 @@ describe('atomic-timeframe', () => {
       await timeframe.updateComplete;
 
       expect(timeframe.error).toBeDefined();
-      expect(timeframe.error.message).toMatch(new RegExp(prop, 'i'));
+      expect(timeframe.error?.message).toMatch(new RegExp(prop, 'i'));
     }
   );
 });

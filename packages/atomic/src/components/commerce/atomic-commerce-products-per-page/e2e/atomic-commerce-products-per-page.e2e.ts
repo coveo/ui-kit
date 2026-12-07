@@ -13,14 +13,50 @@ test.describe('atomic-commerce-products-per-page', () => {
     await expect(productsPerPage.choice(100)).toBeVisible();
   });
 
-  test('should select the initial choice', async ({productsPerPage}) => {
-    await expect(productsPerPage.choice(10)).toBeChecked();
+  test('should not render radio buttons', async ({productsPerPage, page}) => {
+    await expect(productsPerPage.group).toBeVisible();
+    await expect(page.getByRole('radio')).toHaveCount(0);
   });
 
-  test('should update the number of products per page when a choice is selected', async ({
+  test('should mark the initial choice as current', async ({productsPerPage}) => {
+    await expect(productsPerPage.choice(10)).toHaveAttribute('aria-current', 'true');
+    await expect(productsPerPage.choice(25)).toHaveAttribute('aria-current', 'false');
+  });
+
+  test('should update the number of products per page when a choice is clicked', async ({
     productsPerPage,
   }) => {
     await productsPerPage.choice(25).click();
-    await expect(productsPerPage.choice(25)).toBeChecked();
+    await expect(productsPerPage.choice(25)).toHaveAttribute('aria-current', 'true');
+    await expect(productsPerPage.choice(10)).toHaveAttribute('aria-current', 'false');
+  });
+
+  test('should not change the choice when a button only receives focus', async ({
+    productsPerPage,
+  }) => {
+    await productsPerPage.choice(25).focus();
+    await expect(productsPerPage.choice(10)).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('should update the number of products per page when a choice is activated with the keyboard', async ({
+    productsPerPage,
+  }) => {
+    await productsPerPage.choice(50).focus();
+    await productsPerPage.choice(50).press('Enter');
+    await expect(productsPerPage.choice(50)).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('should restore the initial choice and leave it out of the URL when going back', async ({
+    productsPerPage,
+    page,
+  }) => {
+    await expect(page).not.toHaveURL(/perPage=/);
+    await productsPerPage.choice(25).click();
+    await expect(page).toHaveURL(/#perPage=25$/);
+
+    await page.goBack();
+
+    await expect(productsPerPage.choice(10)).toHaveAttribute('aria-current', 'true');
+    await expect(page).not.toHaveURL(/perPage=/);
   });
 });

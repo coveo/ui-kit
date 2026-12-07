@@ -1,0 +1,30 @@
+{
+  "name": "@samples/headless-ssr-search-nextjs-v4",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Search server-side rendering (SSR) with the Headless v4 SSR API and the Next.js App Router",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@coveo/headless-ssr": "workspace:*",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@coveo/platform-mock-api": "workspace:*",
+    "@mswjs/http-middleware": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "express": "catalog:",
+    "msw": "catalog:",
+    "typescript": "catalog:"
+  }
+}

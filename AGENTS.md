@@ -29,7 +29,6 @@
 - [`@coveo/atomic`](packages/atomic/): A web-component library for building modern UIs interfacing with the Coveo platform
 - [`@coveo/atomic-angular`](packages/atomic-angular/projects/atomic-angular/): An Angular component library for building modern UIs interfacing with the Coveo platform, wrapping the core Atomic web components
 - [`@coveo/atomic-hosted-page`](packages/atomic-hosted-page/): Web Component used to inject a Coveo Hosted Search Page in the DOM.
-- [`@coveo/atomic-legacy`](packages/atomic-legacy/): Package used internally by @coveo/atomic for components using legacy technologies (e.g., Stencil). This package is not intended for public use.
 - [`@coveo/atomic-react`](packages/atomic-react/): React specific wrapper for the Atomic component library
 - [`@coveo/auth`](packages/auth/): Functions to help authenticate with the Coveo platform.
 - [`@coveo/bueno`](packages/bueno/): A simple validator
@@ -42,6 +41,7 @@
 - [`@coveo/create-ui`](packages/create-ui/): Scaffold a Coveo UI project (Atomic or Headless) from the official samples.
 - [`@coveo/headless`](packages/headless/): A headless library for building search experiences on the Coveo platform
 - [`@coveo/headless-react`](packages/headless-react/): React utilities for SSR (Server Side Rendering) with headless
+- [`@coveo/headless-ssr`](packages/headless-ssr/): Server-side rendering (SSR) for Coveo Headless
 - [`@coveo/quantic`](packages/quantic/): A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform
 - [`@coveo/relay`](packages/relay/): A library for sending analytics events using Coveo's Event protocol.
 - [`@coveo/shopify`](packages/shopify/): Utilities to integrate Shopify with Coveo's commerce engine
@@ -74,7 +74,8 @@
 **Always**:
 
 - Discover available Agent Skills under `.agents/skills` when beginning a new session
-- Add a changeset file when modifying source code of any public package
+- Add a changeset file when modifying source code of any public package, except in a cherry-pick of a released `v3` commit onto `main` (see [Where does my PR go?](CONTRIBUTING.md#where-does-my-pr-go))
+- Pick each PR's base branch from [Where does my PR go?](CONTRIBUTING.md#where-does-my-pr-go): until the v4 GA, a fix, feature or deprecation in any published package goes to `v3`, except in Thermidor and the experimental SSR entry points
 - Run `pnpm run lint:fix` before committing work
 
 ---

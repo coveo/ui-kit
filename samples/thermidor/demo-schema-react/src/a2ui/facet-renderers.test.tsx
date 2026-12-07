@@ -8,9 +8,9 @@ import type {
 import {mountSurface} from './mount-surface.harness.js';
 
 /**
- * The facet components are `createReactComponent` implementations driven by the generic binder,
+ * The facet components are `createComponentImplementation` implementations driven by the generic binder,
  * mounted end-to-end through the real thermidor catalog: resolved state is written to the surface
- * data model via `{path}` bindings, and every gesture dispatches an action that surfaces
+ * data model via `{ path }` bindings, and every gesture dispatches an action that surfaces
  * (unwrapped) on `lastAction()` as `{name, context}`. FacetManager mounts its ordered children by
  * id via `buildChild`; the tests assert the observable mounted DOM order.
  */
@@ -393,6 +393,35 @@ describe('NumericFacet', () => {
 
     await waitFor(() => expect(screen.getByText('100 - 200')).toBeDefined());
     expect(screen.queryByText(/\$/)).toBeNull();
+  });
+
+  it('hides idle ranges with no results', async () => {
+    mountFacet({
+      ...stateWithRanges,
+      values: [
+        ...stateWithRanges.values!,
+        {start: 200, end: 300, numberOfResults: 0, state: 'idle'},
+      ],
+    });
+
+    await waitFor(() => expect(screen.getByText('$100 - $200')).toBeDefined());
+    expect(screen.queryByText('$200 - $300')).toBeNull();
+  });
+
+  it('keeps a selected range with no results visible so it can be deselected', async () => {
+    mountFacet({
+      ...stateWithRanges,
+      hasActiveValues: true,
+      values: [
+        ...stateWithRanges.values!,
+        {start: 200, end: 300, numberOfResults: 0, state: 'selected'},
+      ],
+    });
+
+    await waitFor(() => expect(screen.getByText('$200 - $300')).toBeDefined());
+    expect(screen.getByText('$200 - $300').closest('button')!.getAttribute('aria-pressed')).toBe(
+      'true'
+    );
   });
 
   it('dispatches toggleSingleSelect with the range start/end when a listed range is clicked', async () => {
@@ -1019,9 +1048,9 @@ describe('FacetManager', () => {
   }
 
   const CHILD_FIELDS: Record<string, string> = {
-    'facet-brand-1': 'brand',
-    'facet-price-1': 'price',
-    'facet-category-1': 'category',
+    facet_brand_1: 'brand',
+    facet_price_1: 'price',
+    facet_category_1: 'category',
   };
 
   function mountManager(childIds: string[]) {
@@ -1044,7 +1073,7 @@ describe('FacetManager', () => {
   }
 
   it('mounts each facet child id in declared order via buildChild', async () => {
-    const childIds = ['facet-category-1', 'facet-brand-1', 'facet-price-1'];
+    const childIds = ['facet_category_1', 'facet_brand_1', 'facet_price_1'];
     const {container} = mountManager(childIds);
 
     await waitFor(() => expect(screen.getByTestId('facet-manager')).toBeDefined());
@@ -1055,10 +1084,10 @@ describe('FacetManager', () => {
   });
 
   it.each([
-    ['facet-brand-1', 'facet-price-1', 'facet-category-1'],
-    ['facet-price-1', 'facet-category-1', 'facet-brand-1'],
-    ['facet-category-1', 'facet-brand-1', 'facet-price-1'],
-    ['facet-price-1', 'facet-brand-1', 'facet-category-1'],
+    ['facet_brand_1', 'facet_price_1', 'facet_category_1'],
+    ['facet_price_1', 'facet_category_1', 'facet_brand_1'],
+    ['facet_category_1', 'facet_brand_1', 'facet_price_1'],
+    ['facet_price_1', 'facet_brand_1', 'facet_category_1'],
   ])('mounts DOM order equal to the children list for permutation %#', async (...childIds) => {
     const {container} = mountManager(childIds);
 
@@ -1068,7 +1097,7 @@ describe('FacetManager', () => {
   });
 
   it('skips a declared child id with no corresponding component, keeping the rest in order', async () => {
-    const childIds = ['facet-brand-1', 'facet-unknown-1', 'facet-price-1'];
+    const childIds = ['facet_brand_1', 'facet_unknown_1', 'facet_price_1'];
     const {container} = mountManager(childIds);
 
     await waitFor(() => expect(screen.getByTestId('facet-manager')).toBeDefined());

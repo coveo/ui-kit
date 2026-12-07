@@ -5,6 +5,8 @@ import {errorGuard} from '@/src/decorators/error-guard';
 import type {SearchBoxSuggestionsComponent} from '@/src/decorators/types';
 import {SafeStorage, StorageItems} from '@/src/utils/local-storage-utils';
 import {once} from '@/src/utils/utils';
+import {SuggestionIcons} from '@/src/components/common/suggestions/suggestions-utils';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import Clock from '../../../images/clock.svg';
 import {
   getPartialRecentQueryClearElement,
@@ -22,6 +24,8 @@ import type {Bindings} from '../atomic-search-interface/interfaces';
 
 /**
  * The `atomic-search-box-recent-queries` component can be added as a child of an `atomic-search-box` component, allowing for the configuration of recent query suggestions.
+ *
+ * @slot icon - An `<svg>` element to display next to each suggestion. It replaces the `icon` value. The component copies it into each suggestion, so page CSS, `::slotted` and `slotchange` don't reach the copies: style it with its own attributes, such as `fill="currentColor"`.
  */
 @customElement('atomic-search-box-recent-queries')
 export class AtomicSearchBoxRecentQueries
@@ -32,16 +36,32 @@ export class AtomicSearchBoxRecentQueries
   private recentQueriesList!: RecentQueriesList;
   private storage!: SafeStorage;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   /**
    * The SVG icon to display.
    *
-   * - Use a value that starts with `http://`, `https://`, `./`, or `../`, to fetch and display an icon from a given location.
+   * - Use a value that starts with `http://`, `https://`, `./`, `../`, or a single `/`, to fetch and display an icon from a given location.
+   * - Use a `data:image/svg+xml` URL, to display an icon encoded in the URL. It is decoded locally, not fetched.
    * - Use a value that starts with `assets://`, to display an icon from the Atomic package.
-   * - Use a stringified SVG to display it directly.
+   *
+   * Any other value is ignored and logs an error. To display an inline SVG, use a `<svg slot="icon">` child element instead.
+   * When the component has a `<svg slot="icon">` child element, that element is displayed instead of this value.
+   * When neither is set, the component displays its built-in icon.
    */
   @property() public icon?: string;
+
+  private iconSlot = new IconSlotController(this, {
+    attribute: 'icon',
+    slot: 'icon',
+    builtInIcon: Clock,
+    getValue: () => this.icon,
+    getLogger: () => this.bindings?.engine?.logger,
+    onChange: () =>
+      this.suggestionIcons.refresh(this.bindings?.getSuggestionElements() ?? [], this.iconSlot.svg),
+  });
+
+  private suggestionIcons = new SuggestionIcons();
 
   /**
    * The maximum number of suggestions to display when the user types in the input field.
@@ -72,6 +92,7 @@ export class AtomicSearchBoxRecentQueries
   }
 
   public initialize(): SearchBoxSuggestions {
+    this.iconSlot.validate();
     this.storage = new SafeStorage();
     this.recentQueriesList = buildRecentQueriesList(this.bindings.engine, {
       initialState: {queries: this.retrieveLocalStorage()},
@@ -152,11 +173,15 @@ export class AtomicSearchBoxRecentQueries
     const partialItem = getPartialRecentQueryElement(value, this.bindings.i18n);
     return {
       ...partialItem,
-      content: renderRecentQuery({
-        icon: this.icon || Clock,
-        query,
-        value,
-      }),
+      content: this.suggestionIcons.track(
+        renderRecentQuery({
+          icon: this.iconSlot.icon,
+          iconSvg: this.iconSlot.svg,
+          query,
+          value,
+        }),
+        this.iconSlot.svg
+      ),
       onSelect: () => {
         if (this.bindings.isStandalone) {
           this.bindings.searchBoxController.updateText(value);

@@ -19,6 +19,18 @@ The `@coveo/atomic` package exposes the following entry points:
 - `@coveo/atomic/assets`: exports the SVG icons used by Coveo Atomic.
 - `@coveo/atomic/lang`: exports the localization files used by Coveo Atomic.
 
+## Bundlers
+
+When you install Atomic from npm, your bundler decides which components end up in your app. We no longer recommend [esbuild](https://esbuild.github.io/), or tools built on it such as Angular CLI's default builder (`@angular/build:application`). With Atomic Angular or Atomic React, an app built with esbuild loads and registers Atomic components that it doesn't use: about 0.7 MB more JavaScript on a small page.
+
+| Your app                 | Recommended bundler                                                                                                                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Atomic without a wrapper | [Vite](https://vite.dev/) or [Rsbuild](https://rsbuild.rs/)                                                                                                                                                                        |
+| Atomic React             | Vite or Rsbuild                                                                                                                                                                                                                    |
+| Atomic Angular           | [Nx's Angular Rspack builder](https://www.npmjs.com/package/@nx/angular-rspack) (`@nx/angular-rspack`), with Angular 20 or later and Atomic 3.67.0 or later. See the [Atomic Angular README](../atomic-angular/README.md#bundlers) |
+
+Starting with Atomic v4, `@coveo/atomic` also exports `defineCustomElements`, which holds one dynamic `import()` per component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when the code holding that `import()` never runs ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). In an app built with esbuild that imports a value from `@coveo/atomic`, such as `initializeBindings`, the build then holds a file for every component. With Atomic Angular or Atomic React, which import those same files, the page also loads and registers components it doesn't use. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+
 ## Getting Started
 
 Once you have cloned the repo, follow the instructions in the top-level [README.md](../../README.md) to install dependencies and link packages.

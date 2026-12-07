@@ -21,7 +21,6 @@ import {
 } from '../breadcrumb-manager/headless-core-breadcrumb-manager.js';
 import type {FetchProductsActionCreator} from '../common.js';
 import {buildCategoryFacet} from '../facets/category/headless-commerce-category-facet.js';
-import {buildCommerceDateFacet} from '../facets/date/headless-commerce-date-facet.js';
 import {
   buildFacetGenerator,
   type FacetGenerator,
@@ -164,7 +163,6 @@ export interface SearchAndListingSubControllerProps<
   requestIdSelector: (state: CommerceEngine[typeof stateKey]) => string;
   serializer: Serializer<P>;
   parametersDefinition: SchemaDefinition<Required<P>>;
-  activeParametersSelector: (state: CommerceEngine[typeof stateKey]) => P;
   restoreActionCreator: (parameters: P) => UnknownAction;
   facetSearchType: FacetSearchType;
 }
@@ -235,7 +233,6 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
     requestIdSelector,
     serializer,
     parametersDefinition,
-    activeParametersSelector,
     restoreActionCreator,
     facetSearchType,
     responseIdSelector,
@@ -260,8 +257,6 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
           buildCommerceRegularFacet(engine, {...options, ...commonOptions}),
         buildNumericFacet: (_engine, options) =>
           buildCommerceNumericFacet(engine, {...options, ...commonOptions}),
-        buildDateFacet: (_engine, options) =>
-          buildCommerceDateFacet(engine, {...options, ...commonOptions}),
         buildCategoryFacet: (_engine, options) =>
           buildCategoryFacet(engine, {...options, ...commonOptions}),
         fetchProductsActionCreator,
@@ -277,6 +272,7 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
       return buildCoreUrlManager(engine, {
         ...props,
         requestIdSelector,
+        responseIdSelector,
         parameterManagerBuilder: (_engine, props) => this.parameterManager(props),
         serializer,
       });
@@ -285,7 +281,6 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
       return buildCoreParameterManager(engine, {
         ...props,
         parametersDefinition,
-        activeParametersSelector,
         restoreActionCreator,
         fetchProductsActionCreator,
       });

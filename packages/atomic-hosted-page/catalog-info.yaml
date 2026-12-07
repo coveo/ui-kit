@@ -4,6 +4,9 @@ metadata:
   name: atomic-hosted-page
   title: '@coveo/atomic-hosted-page'
   description: Web Component used to inject a Coveo Hosted Search Page in the DOM.
+  links:
+    - url: https://www.npmjs.com/package/@coveo/atomic-hosted-page
+      title: npm package
 spec:
   type: library
   lifecycle: production

@@ -6,7 +6,6 @@ import {when} from 'lit/directives/when.js';
 import {ATOMIC_MODAL_EXPORT_PARTS} from '@/src/components/common/atomic-modal/export-parts';
 import {renderButton} from '@/src/components/common/button';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -53,8 +52,7 @@ export class AtomicInsightUserActionsModal
   @state()
   public bindings!: InsightBindings;
 
-  @state()
-  public error!: Error;
+  @state() public error?: Error;
 
   @state()
   private interfaceDimensions?: DOMRect;
@@ -71,7 +69,6 @@ export class AtomicInsightUserActionsModal
   @property({
     type: Boolean,
     reflect: true,
-    converter: booleanConverter,
     attribute: 'is-open',
   })
   public isOpen = false;
@@ -113,8 +110,8 @@ export class AtomicInsightUserActionsModal
     }
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`
       ${when(
@@ -161,7 +158,7 @@ export class AtomicInsightUserActionsModal
             ariaLabel: this.bindings.i18n.t('close'),
           },
         })(html`
-          <atomic-icon part="close-icon" class="w-5 h-5" .icon=${CloseIcon}></atomic-icon>
+          <atomic-icon part="close-icon" class="w-5 h-5" .internalIcon=${CloseIcon}></atomic-icon>
         `)}
       </div>
     `;

@@ -1,6 +1,6 @@
 {
   "name": "@coveo/thermidor",
-  "version": "0.10.0",
+  "version": "0.12.0",
   "description": "Experimental package for a unified, framework-agnostic headless engine for search and conversational experiences",
   "license": "Apache-2.0",
   "repository": {
@@ -50,7 +50,7 @@
     "@coveo/documentation": "workspace:*",
     "@microsoft/api-extractor": "7.60.1",
     "@size-limit/preset-small-lib": "catalog:",
-    "fast-check": "4.10.2",
+    "fast-check": "4.11.0",
     "publint": "catalog:",
     "size-limit": "catalog:",
     "tsdown": "0.23.7",
@@ -63,6 +63,6 @@
     "zod": "3.25.76 || ^4"
   },
   "engines": {
-    "node": "^22.11.0 || ^24.11.0"
+    "node": "^24.11.0"
   }
 }

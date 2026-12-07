@@ -18,6 +18,7 @@ import {buildFakeSearchStatus} from '@/vitest-utils/testing-helpers/fixtures/hea
 import {buildFakeSort} from '@/vitest-utils/testing-helpers/fixtures/headless/search/sort-controller';
 import {buildFakeTabManager} from '@/vitest-utils/testing-helpers/fixtures/headless/search/tab-manager-controller';
 import type {AtomicSortDropdown} from './atomic-sort-dropdown';
+import '@/src/components/search/atomic-sort-expression/atomic-sort-expression';
 import './atomic-sort-dropdown';
 
 vi.mock('@coveo/headless', {spy: true});
@@ -222,6 +223,19 @@ describe('atomic-sort-dropdown', () => {
 
       await expect(select).not.toBeInTheDocument();
       expect(element.shadowRoot?.querySelector('atomic-component-error')).toBeInTheDocument();
+    });
+
+    it('should show the error box of an invalid atomic-sort-expression', async () => {
+      const {element} = await renderSortDropdown({
+        slotContent: `
+          <atomic-sort-expression label="relevance" expression="relevancy" tabs-excluded='[1]'></atomic-sort-expression>
+        `,
+      });
+      const sortExpression = element.querySelector('atomic-sort-expression')!;
+      await sortExpression.updateComplete;
+
+      expect(sortExpression.error?.message).toContain('tabsExcluded');
+      expect(sortExpression.querySelector('atomic-component-error')?.checkVisibility()).toBe(true);
     });
 
     it('should render nothing when all sort expressions are filtered out by the active tab', async () => {

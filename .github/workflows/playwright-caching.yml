@@ -10,7 +10,7 @@ permissions:
 jobs:
   mirror-playwright-image:
     runs-on: ubuntu-latest
-    container: gcr.io/go-containerregistry/crane@sha256:61bc716946c2779e1dc0fb8068d116edf8de10e5402262c17e8e4904ddcc14ac
+    container: gcr.io/go-containerregistry/crane@sha256:9f0aac085eddac0efccf4e75ad52602aa625b61def1117b727c58c2875633d1b
 
     permissions:
       contents: read
@@ -21,7 +21,7 @@ jobs:
       PLAYWRIGHT_VERSION: v1.57.0-noble
     steps:
       - name: Harden the runner (Audit all outbound calls)
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: audit
 

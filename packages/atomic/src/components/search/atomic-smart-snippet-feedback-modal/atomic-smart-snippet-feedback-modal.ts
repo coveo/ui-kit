@@ -12,7 +12,6 @@ import {renderModalFooter} from '@/src/components/common/smart-snippets/atomic-s
 import {renderModalHeader} from '@/src/components/common/smart-snippets/atomic-smart-snippet-feedback-modal/modal-header';
 import {renderModalOption} from '@/src/components/common/smart-snippets/atomic-smart-snippet-feedback-modal/modal-option';
 import {renderModalOptions} from '@/src/components/common/smart-snippets/atomic-smart-snippet-feedback-modal/modal-options';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -59,8 +58,7 @@ export class AtomicSmartSnippetFeedbackModal
   @state()
   bindings!: Bindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   /**
    * The element that triggers the feedback modal.
@@ -75,7 +73,6 @@ export class AtomicSmartSnippetFeedbackModal
     type: Boolean,
     reflect: true,
     attribute: 'is-open',
-    converter: booleanConverter,
   })
   public isOpen = false;
 
@@ -97,8 +94,8 @@ export class AtomicSmartSnippetFeedbackModal
     }
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     updateBreakpoints(this);
 

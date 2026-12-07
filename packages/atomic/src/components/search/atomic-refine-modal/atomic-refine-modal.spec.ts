@@ -504,6 +504,19 @@ describe('atomic-refine-modal', () => {
     });
   });
 
+  it('should show the error box when the closed modal has an error', async () => {
+    const {element} = await renderRefineModal({isOpen: false});
+    expect(element.matches(':state(empty)')).toBe(true);
+
+    element.error = new Error('invalid');
+    await element.updateComplete;
+
+    expect(element.matches(':state(empty)')).toBe(false);
+    expect(element.shadowRoot?.querySelector('atomic-component-error')?.checkVisibility()).toBe(
+      true
+    );
+  });
+
   describe('properties', () => {
     it('should accept collapseFacetsAfter property', async () => {
       const {element} = await renderRefineModal({

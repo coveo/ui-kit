@@ -27,8 +27,7 @@ import type {Parameters} from './parameters-actions.js';
 
 const sortFieldAndDirectionSeparator = ' ';
 const sortFieldsJoiner = ',';
-export const commerceFacetsRegex =
-  /^(f|fExcluded|cf|nf|nfExcluded|df|dfExcluded|mnf|mnfExcluded)-(.+)$/;
+export const commerceFacetsRegex = /^(f|cf|nf|mnf)-(.+)$/;
 
 export interface Serializer<T extends Parameters> {
   serialize: (parameters: T) => string;
@@ -47,22 +46,14 @@ export const productListingSerializer = {
 
 type ParametersKey = keyof CommerceSearchParameters;
 
-export type FacetParameters = keyof Pick<
-  Parameters,
-  'f' | 'fExcluded' | 'cf' | 'nf' | 'nfExcluded' | 'df' | 'dfExcluded' | 'mnf' | 'mnfExcluded'
->;
+export type FacetParameters = keyof Pick<Parameters, 'f' | 'cf' | 'nf' | 'mnf'>;
 
 type FacetKey = keyof typeof supportedFacetParameters;
 const supportedFacetParameters: Record<FacetParameters, boolean> = {
   f: true,
-  fExcluded: true,
   cf: true,
   nf: true,
-  nfExcluded: true,
-  df: true,
-  dfExcluded: true,
   mnf: true,
-  mnfExcluded: true,
 };
 
 function serialize(parameters: CommerceSearchParameters): string {
@@ -84,7 +75,7 @@ function serializePair(pair: [string, unknown]) {
     return isFacetObject(val) ? serializeFacets(key, val) : '';
   }
 
-  if (key === 'nf' || key === 'df' || key === 'mnf') {
+  if (key === 'nf' || key === 'mnf') {
     return isRangeFacetObject(val) ? serializeRangeFacets(key, val) : '';
   }
 
@@ -145,10 +136,7 @@ function isSortCriteriaObject(obj: unknown): obj is SortCriterion | undefined {
 
 function isValidBasicKey(key: string): key is Exclude<SearchParameterKey, FacetKey> {
   const supportedBasicParameters: Record<
-    Exclude<
-      keyof Omit<CommerceSearchParameters, 'dfExcluded' | 'mnfExcluded' | 'nfExcluded'>,
-      FacetParameters
-    >,
+    Exclude<keyof CommerceSearchParameters, FacetParameters>,
     boolean
   > = {
     q: true,

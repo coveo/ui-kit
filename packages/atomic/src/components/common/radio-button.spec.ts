@@ -45,40 +45,6 @@ describe('#renderRadioButton', () => {
     expect(onChecked).toHaveBeenCalled();
   });
 
-  it('should handle keyboard navigation', async () => {
-    const props = {
-      groupName: 'test-group',
-      selectWhenFocused: false,
-    };
-
-    const element = await renderFunctionFixture(
-      html`${renderRadioButton({props: {...props, text: 'radio-1'}})}
-      ${renderRadioButton({props: {...props, text: 'radio-2'}})}
-      ${renderRadioButton({props: {...props, text: 'radio-3'}})}
-      ${renderRadioButton({props: {...props, text: 'radio-4'}})}`
-    );
-
-    const inputs = element.querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>;
-
-    inputs[0].focus();
-    expect(document.activeElement).toBe(inputs[0]);
-
-    inputs[0].dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
-    expect(document.activeElement).toBe(inputs[1]);
-
-    inputs[1].dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
-    expect(document.activeElement).toBe(inputs[2]);
-
-    inputs[2].dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
-    expect(document.activeElement).toBe(inputs[3]);
-
-    inputs[3].dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
-    expect(document.activeElement).toBe(inputs[0]);
-
-    inputs[0].dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowLeft', bubbles: true}));
-    expect(document.activeElement).toBe(inputs[3]);
-  });
-
   it('should create a ripple effect on mousedown', async () => {
     const mockedRipple = vi.mocked(createRipple);
     const props: Partial<RadioButtonProps> = {

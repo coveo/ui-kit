@@ -1,13 +1,9 @@
 import {isNullOrUndefined} from '@coveo/bueno';
-import type {
-  DateRangeRequest,
-  NumericRangeRequest,
-} from '../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
+import type {NumericRangeRequest} from '../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
 import {arrayEqualStrictlyDifferentOrder} from '../../../utils/compare-utils.js';
 import {isEmptyString} from '../../../utils/utils.js';
 import {
   allEntriesAreValid,
-  buildDateRanges,
   buildNumericRanges,
   castUnknownObject,
   isFacetObject,
@@ -32,7 +28,7 @@ import {
 
 type CommerceSearchParametersKey = keyof CommerceSearchParameters;
 type CommerceSearchParamPair<T> = [CommerceSearchParametersKey, T];
-type RangeFacetValueSearchParam = Record<string, DateRangeRequest[] | NumericRangeRequest[]>;
+type RangeFacetValueSearchParam = Record<string, NumericRangeRequest[]>;
 
 export function buildParameterSerializer() {
   return {deserialize, serialize};
@@ -223,22 +219,12 @@ function extendSearchParams(
     }
     const add = addFacetValuesToSearchParams(facetId, paramKey);
 
-    let range: NumericRangeRequest[] | DateRangeRequest[] | string[];
+    let range: NumericRangeRequest[] | string[];
 
     switch (paramKey) {
       case 'nf':
       case 'mnf':
         range = buildNumericRanges(toArray(value), 'selected');
-        break;
-      case 'nfExcluded':
-      case 'mnfExcluded':
-        range = buildNumericRanges(toArray(value), 'excluded');
-        break;
-      case 'df':
-        range = buildDateRanges(toArray(value), 'selected');
-        break;
-      case 'dfExcluded':
-        range = buildDateRanges(toArray(value), 'excluded');
         break;
       default:
         range = toArray(value);
@@ -270,8 +256,15 @@ function cast<K extends CommerceSearchParametersKey>(
   return [key, decode ? decodeURIComponent(value) : value];
 }
 
+// Links from v3 can still carry these retired facet keys; wiping them keeps them from following every navigation.
+const retiredFacetParametersRegex = /^(df|dfExcluded|lf|fExcluded|nfExcluded|mnfExcluded)-.+$/;
+
 function isValidSearchParam(key: string) {
-  return commerceFacetsRegex.exec(key) !== null || isValidBasicKey(key);
+  return (
+    commerceFacetsRegex.exec(key) !== null ||
+    isValidBasicKey(key) ||
+    retiredFacetParametersRegex.test(key)
+  );
 }
 
 function isSortPair(
@@ -292,7 +285,7 @@ function isFacetPair(
   return isValidKey && isValidValue;
 }
 
-const validRangeFacetKeys = ['nf', 'nfExcluded', 'mnf', 'mnfExcluded', 'df', 'dfExcluded'];
+const validRangeFacetKeys = ['nf', 'mnf'];
 
 function isRangeFacetPair(
   pair: [CommerceSearchParametersKey, unknown]
@@ -303,9 +296,7 @@ function isRangeFacetPair(
   return isValidKey && isValidValue;
 }
 
-function isRangeFacetObject(
-  obj: unknown
-): obj is Record<string, (DateRangeRequest | NumericRangeRequest)[]> {
+function isRangeFacetObject(obj: unknown): obj is Record<string, NumericRangeRequest[]> {
   if (!isObject(obj)) {
     return false;
   }

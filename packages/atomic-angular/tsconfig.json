@@ -3,11 +3,11 @@
   "compileOnSave": false,
   "compilerOptions": {
     "ignoreDeprecations": "6.0",
-    "lib": ["DOM", "ES2023"],
+    "lib": ["DOM", "ES2024"],
     "module": "ES2022",
     "moduleResolution": "Bundler",
     "esModuleInterop": true,
-    "target": "ES2022",
+    "target": "ES2024",
     "paths": {
       "atomic-angular": ["dist/atomic-angular/atomic-angular", "dist/atomic-angular"]
     },

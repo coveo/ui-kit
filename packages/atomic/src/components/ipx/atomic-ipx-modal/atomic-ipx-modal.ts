@@ -3,7 +3,6 @@ import {customElement, property, state} from 'lit/decorators.js';
 import type {AnyBindings} from '@/src/components/common/interface/bindings';
 import {renderIpxBody} from '@/src/components/ipx/atomic-ipx-body/ipx-body';
 import {ipxBodyStyles} from '@/src/components/ipx/atomic-ipx-body/ipx-body-styles';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -49,11 +48,6 @@ export class AtomicIpxModal extends InitializeBindingsMixin(LitElement) {
     css`
       @reference '../../../utils/tailwind.global.tw.css';
 
-      atomic-focus-trap {
-        @apply contents;
-        height: inherit;
-      }
-
       :host {
         width: var(--atomic-ipx-width, 31.25rem);
         height: var(--atomic-ipx-height, 43.75rem);
@@ -86,8 +80,7 @@ export class AtomicIpxModal extends InitializeBindingsMixin(LitElement) {
   @state()
   bindings!: AnyBindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   public initialize() {
     if (this.isOpen) {
@@ -116,7 +109,6 @@ export class AtomicIpxModal extends InitializeBindingsMixin(LitElement) {
     type: Boolean,
     reflect: true,
     attribute: 'is-open',
-    converter: booleanConverter,
   })
   isOpen = false;
 

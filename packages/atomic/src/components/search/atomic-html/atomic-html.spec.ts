@@ -16,7 +16,6 @@ describe('atomic-html', () => {
     const element = await fixture<AtomicHtml>(
       html`<atomic-html
         .value=${props.value ?? '<p>Test content</p>'}
-        .sanitize=${props.sanitize ?? true}
         ?disable-sanitization=${props.disableSanitization}
       ></atomic-html>`
     );
@@ -41,7 +40,7 @@ describe('atomic-html', () => {
 
   it('should render with default properties', async () => {
     const {element} = await renderComponent();
-    expect(element.sanitize).toBe(true);
+    expect(element.disableSanitization).toBe(false);
   });
 
   it('should display HTML content when value is provided', async () => {
@@ -52,22 +51,11 @@ describe('atomic-html', () => {
     expect(DOMPurify.sanitize).toHaveBeenCalledWith(testContent);
   });
 
-  it('should sanitize content when sanitize is true', async () => {
+  it('should sanitize content by default', async () => {
     const testContent = '<script>alert("xss")</script><p>Safe content</p>';
-    await renderComponent({value: testContent, sanitize: true});
+    await renderComponent({value: testContent});
 
     expect(DOMPurify.sanitize).toHaveBeenCalledWith(testContent);
-  });
-
-  it('should not sanitize content when sanitize is false', async () => {
-    const testContent = '<p>Unsafe content</p>';
-    const {locators} = await renderComponent({
-      value: testContent,
-      sanitize: false,
-    });
-
-    expect(DOMPurify.sanitize).not.toHaveBeenCalled();
-    expect(locators.span?.innerHTML).toBe(testContent);
   });
 
   it('should not sanitize content when disableSanitization is true', async () => {
@@ -81,8 +69,7 @@ describe('atomic-html', () => {
     expect(locators.span?.innerHTML).toBe(testContent);
   });
 
-  it('should still sanitize content when the sanitize attribute is set to "false"', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  it('should still sanitize content when the removed sanitize attribute is set to "false"', async () => {
     const testContent = '<p>Unsafe content</p>';
     await fixture<AtomicHtml>(
       html`<atomic-html .value=${testContent} sanitize="false"></atomic-html>`

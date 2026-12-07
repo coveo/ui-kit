@@ -16,9 +16,51 @@ The engine definition, `fetchStaticState()` and `hydrateStaticState()` changes a
 
 ## Requirements
 
-<!-- TODO: KIT-6388 -->
+### Node.js 24 <!-- KIT-6387 -->
 
-The minimum React, Node.js and TypeScript versions for v4 will be listed here.
+Headless React v4 requires Node.js 24 and no longer supports Node.js 20 or 22. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
+
+**Headless Version 3**
+
+Node.js 20 (20.9.0 or later), 22 (22.11.0 or later) or 24 (24.11.0 or later).
+
+**Headless Version 4**
+
+Node.js 24 (24.11.0 or later).
+
+Run your server-side rendering server, your build and your tests on Node.js 24.11.0 or later.
+
+### ECMAScript 2024 output <!-- KIT-6735 -->
+
+Headless React v4 is compiled to ECMAScript 2024. It moves from ES2022, so its code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless React uses neither. Headless moves to ES2024 too: see "ECMAScript 2024 output" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
+
+**Headless Version 3**
+
+ES2022.
+
+**Headless Version 4**
+
+ES2024.
+
+If your project parses or re-bundles Headless React, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+
+### React 19 <!-- KIT-6127 -->
+
+Headless React v4 requires React 19 and no longer supports React 18, which hasn't had a release since April 2024. The optional `@types/react` and `@types/react-dom` peers move to 19 too.
+
+**Headless Version 3**
+
+React 18 or 19.
+
+**Headless Version 4**
+
+React 19.
+
+Upgrade React and React DOM to 19 with the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) before you upgrade Headless React.
+
+### TypeScript 6 <!-- KIT-6127 -->
+
+Headless v4 requires TypeScript 6 when your project uses TypeScript, and no longer supports TypeScript 5. See "TypeScript 6" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
 
 ## Modified behaviors
 
@@ -28,7 +70,7 @@ Modified behaviors outside server-side rendering will be listed here.
 
 ### Server-side rendering
 
-The `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` sub-packages keep their paths, but the API behind them is new.
+The React bindings of server-side rendering move out of Headless React into the `@coveo/headless-ssr` package, and their API is new.
 `defineSearchEngine()` and `defineCommerceEngine()` return engine definitions and hooks, and `buildProviderWithDefinition()` builds the provider that renders the static state and hydrates it.
 
 | Topic                         | Headless v3                                                                                                                             | Headless v4                                                                                           |
@@ -42,9 +84,9 @@ The `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` sub-pac
 
 #### Sub-package paths
 
-<!-- decided 2026-10-21, not yet built -->
+<!-- decided 2026-12-02, not yet built: the v3 API still ships under /ssr and /ssr-commerce -->
 
-The v3 API of `/ssr` and `/ssr-commerce` is removed, and the API that v3 shipped as a preview is published under the same paths, so your imports still resolve but the members behind them change.
+The v3 API of `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` is removed. The React bindings move to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import them from `@coveo/headless-ssr/react` for search and from `@coveo/headless-ssr/react/commerce` for commerce.
 
 **Headless Version 3**
 
@@ -73,7 +115,7 @@ export const {
 **Headless Version 4**
 
 ```ts
-import {defineSearchEngine} from '@coveo/headless-react/ssr';
+import {defineSearchEngine} from '@coveo/headless-ssr/react';
 
 export const {
   searchEngineDefinition,
@@ -85,6 +127,8 @@ export const {
 ```
 
 Each controller of the definition still yields a `use<Name>` hook, and `useParameterManager` comes from the `parameterManager` controller that every search definition includes.
+
+In your dependencies, replace `@coveo/headless-react` with `@coveo/headless-ssr`, at the version of `@coveo/headless`. `@coveo/headless-ssr` ships ES modules only, with no CommonJS build.
 
 #### Providers
 
@@ -134,7 +178,7 @@ export function SearchPageProvider({
 ```tsx
 'use client';
 
-import {buildProviderWithDefinition} from '@coveo/headless-react/ssr';
+import {buildProviderWithDefinition} from '@coveo/headless-ssr/react';
 import {searchEngineDefinition, standaloneEngineDefinition} from '../lib/engine';
 
 export const SearchProvider = buildProviderWithDefinition(searchEngineDefinition);
@@ -260,11 +304,22 @@ Removals outside server-side rendering will be listed here.
 
 ### Server-side rendering
 
-| Removed                                                                                       | Replacement                                                                                         |
-| --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `StaticStateProvider` and `HydratedStateProvider` on the search and commerce definitions      | The provider built with `buildProviderWithDefinition(definition)`                                   |
-| `setNavigatorContextProvider()`                                                               | `navigatorContext` option of `fetchStaticState()`                                                   |
-| `navigatorContext` and `accessToken` props of the commerce provider                           | None: the static state carries both to `hydrateStaticState()`                                       |
-| `recommendationEngineDefinition` and its provider                                             | `recommendations` option of the page's `fetchStaticState()`; the page's provider                    |
-| `useContext`                                                                                  | `useCommerceContext` on the commerce definitions, `useSearchContext` on the search definitions      |
-| The `use<Name>` hook of a `searchParameterManager: defineSearchParameterManager()` controller | `useParameterManager`, from the `parameterManager` controller that every search definition includes |
+`@coveo/headless-ssr/react/commerce` re-exports the Headless commerce members, so the commerce members that Headless v4 removes are also missing from it.
+
+| Removed                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Replacement                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `StaticStateProvider` and `HydratedStateProvider` on the search and commerce definitions                                                                                                                                                                                                                                                                                                                                                                     | The provider built with `buildProviderWithDefinition(definition)`                                      |
+| `setNavigatorContextProvider()`, `NavigatorContextProvider`, and `BrowserNavigatorContextProvider` (commerce)                                                                                                                                                                                                                                                                                                                                                | `navigatorContext` option of `fetchStaticState()`                                                      |
+| `navigatorContext` and `accessToken` props of the commerce provider                                                                                                                                                                                                                                                                                                                                                                                          | None: the static state carries both to `hydrateStaticState()`                                          |
+| `recommendationEngineDefinition` and its provider                                                                                                                                                                                                                                                                                                                                                                                                            | `recommendations` option of the page's `fetchStaticState()`; the page's provider                       |
+| `useContext`                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `useCommerceContext` on the commerce definitions, `useSearchContext` on the search definitions         |
+| The `use<Name>` hook of a `searchParameterManager: defineSearchParameterManager()` controller                                                                                                                                                                                                                                                                                                                                                                | `useParameterManager`, from the `parameterManager` controller that every search definition includes    |
+| `DateFacet`, `DateFacetState`, `DateFacetValue`, `loadDateFacetActions`, `DateFacetActionCreators`, `ToggleSelectDateFacetValuePayload`, `ToggleExcludeDateFacetValuePayload`, `UpdateDateFacetValuesPayload`, the `'dateRange'` member of `FacetType`, and the `df` and `dfExcluded` keys of `Parameters`                                                                                                                                                   | None: the Commerce API removes date range facets in June 2027 <!-- KIT-6839 -->                        |
+| `isAutoSelected` and `isSuggested` on commerce facet values                                                                                                                                                                                                                                                                                                                                                                                                  | None: the Commerce API stops returning them in June 2027 <!-- KIT-6840 -->                             |
+| `moreValuesAvailable` on regular and numeric commerce facet values                                                                                                                                                                                                                                                                                                                                                                                           | The facet's `moreValuesAvailable`, exposed as `canShowMoreValues` in the facet state <!-- KIT-6840 --> |
+| `updateCoreFacetIsFieldExpanded` of `loadCoreFacetActions`, and `UpdateCoreFacetIsFieldExpandedPayload`                                                                                                                                                                                                                                                                                                                                                      | `showMoreValues` and `showLessValues` on the facet controller <!-- KIT-6840 -->                        |
+| `updateAutoSelectionForAllCoreFacets` of `loadCoreFacetActions`, and `UpdateAutoSelectionForAllCoreFacetsPayload`                                                                                                                                                                                                                                                                                                                                            | None: the Commerce API has never used `preventAutoSelect` <!-- KIT-6840 -->                            |
+| `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                     | `numberOfValues`, which carries the same count under a selected category <!-- KIT-4347 -->             |
+| `toggleExclude`, `toggleSingleExclude` and `isValueExcluded` on commerce regular and numeric facets, `exclude` and `singleExclude` on the commerce regular facet's `facetSearch`, `toggleExcludeFacetValue` of `loadRegularFacetActions`, `ToggleExcludeFacetValuePayload`, `toggleExcludeNumericFacetValue` of `loadNumericFacetActions`, `ToggleExcludeNumericFacetValuePayload`, and the `fExcluded`, `nfExcluded` and `mnfExcluded` keys of `Parameters` | None: the Commerce API has never supported facet value exclusion <!-- KIT-6895 -->                     |
+| `CoreSearchBox` (commerce)                                                                                                                                                                                                                                                                                                                                                                                                                                   | `SearchBox`                                                                                            |
+| `ExternalEngineOptions`                                                                                                                                                                                                                                                                                                                                                                                                                                      | `SearchEngineDefinitionOptions` or `CommerceEngineDefinitionOptions`                                   |

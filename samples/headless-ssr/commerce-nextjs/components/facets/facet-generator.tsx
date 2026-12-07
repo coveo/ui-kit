@@ -2,7 +2,6 @@
 
 import {useFacetGenerator} from '@/lib/commerce-engine';
 import CategoryFacet from './category-facet';
-import DateFacet from './date-facet';
 import NumericFacet from './numeric-facet';
 import RegularFacet from './regular-facet';
 
@@ -32,14 +31,6 @@ export default function FacetGenerator() {
                 <NumericFacet
                   key={facetId}
                   controller={methods?.getFacetController(facetId, 'numericalRange')}
-                  staticState={facetState}
-                />
-              );
-            case 'dateRange':
-              return (
-                <DateFacet
-                  key={facetId}
-                  controller={methods?.getFacetController(facetId, 'dateRange')}
                   staticState={facetState}
                 />
               );

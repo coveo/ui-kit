@@ -8,20 +8,14 @@ const defaultValues: NumericFacetValue[] = [
     end: 9,
     endInclusive: true,
     numberOfResults: 15,
-    moreValuesAvailable: false,
     state: 'idle',
-    isAutoSelected: false,
-    isSuggested: false,
   },
   {
     numberOfResults: 8,
     start: 10,
     end: 100,
     endInclusive: true,
-    moreValuesAvailable: false,
     state: 'idle',
-    isAutoSelected: false,
-    isSuggested: false,
   },
 ];
 
@@ -45,11 +39,8 @@ export const defaultImplementation = {
   showLessValues: vi.fn(),
   showMoreValues: vi.fn(),
   toggleSelect: vi.fn(),
-  toggleExclude: vi.fn(),
   toggleSingleSelect: vi.fn(),
-  toggleSingleExclude: vi.fn(),
   isValueSelected: vi.fn(),
-  isValueExcluded: vi.fn(),
   setRanges: vi.fn(),
   type: 'numericalRange' as const,
 } satisfies NumericFacet;

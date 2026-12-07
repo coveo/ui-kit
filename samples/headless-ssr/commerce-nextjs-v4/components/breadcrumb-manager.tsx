@@ -1,39 +1,32 @@
 'use client';
 
-import type {
-  CategoryFacetValue,
-  DateFacetValue,
-  NumericFacetValue,
-  RegularFacetValue,
-} from '@coveo/headless-react/ssr-commerce-next';
+import type {BreadcrumbManagerState} from '@coveo/headless-ssr/react/commerce';
 import {useBreadcrumbManager} from '@/lib/commerce-engine';
 
 type FacetBreadcrumbValue =
-  | CategoryFacetValue
-  | RegularFacetValue
-  | NumericFacetValue
-  | DateFacetValue;
+  BreadcrumbManagerState['facetBreadcrumbs'][number]['values'][number]['value'];
+
+// A breadcrumb's `type` does not narrow the type of its values, so the value's own shape does.
+function renderBreadcrumbValue(value: FacetBreadcrumbValue) {
+  if ('path' in value) {
+    return value.path.join(' > ');
+  }
+  if ('start' in value) {
+    return `${value.start} - ${value.end}`;
+  }
+  return value.value;
+}
 
 export default function BreadcrumbManager() {
   const {state, methods} = useBreadcrumbManager();
 
-  const renderBreadcrumbValue = (value: FacetBreadcrumbValue, type: string) => {
-    switch (type) {
-      case 'hierarchical':
-        return (value as CategoryFacetValue).path.join(' > ');
-      case 'regular':
-        return (value as RegularFacetValue).value;
-      case 'numericalRange':
-        return (value as NumericFacetValue).start + ' - ' + (value as NumericFacetValue).end;
-      case 'dateRange':
-        return (value as DateFacetValue).start + ' - ' + (value as DateFacetValue).end;
-      default:
-        return null;
-    }
-  };
+  // Only render the breadcrumbs (and "Clear all filters") when filters are applied.
+  if (state.facetBreadcrumbs.length === 0) {
+    return null;
+  }
 
   return (
-    <div>
+    <div className="Breadcrumbs">
       <div>
         <button type="button" onClick={methods?.deselectAll}>
           Clear all filters
@@ -47,15 +40,10 @@ export default function BreadcrumbManager() {
                 return (
                   <button
                     type="button"
-                    key={`${value.value}-breadcrumb-${index}`}
+                    key={`${facetBreadcrumb.facetId}-breadcrumb-${index}`}
                     onClick={() => value.deselect()}
                   >
-                    {facetBreadcrumb.facetDisplayName}:{' '}
-                    {renderBreadcrumbValue(
-                      value.value as FacetBreadcrumbValue,
-                      facetBreadcrumb.type
-                    )}{' '}
-                    X
+                    {facetBreadcrumb.facetDisplayName}: {renderBreadcrumbValue(value.value)} X
                   </button>
                 );
               })}

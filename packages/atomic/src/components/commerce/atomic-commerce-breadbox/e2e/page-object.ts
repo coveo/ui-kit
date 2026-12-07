@@ -27,7 +27,7 @@ export class AtomicCommerceBreadboxPageObject extends BasePageObject {
   }
 
   getFacetValue(
-    facetType: 'regular' | 'category' | 'nestedCategory' | 'numerical' | 'dateRange',
+    facetType: 'regular' | 'category' | 'nestedCategory' | 'numerical',
     value?: string | RegExp
   ) {
     const facetTypeLocators = {
@@ -35,7 +35,6 @@ export class AtomicCommerceBreadboxPageObject extends BasePageObject {
       category: 'atomic-commerce-category-facet',
       nestedCategory: 'atomic-commerce-category-facet [part="values"]',
       numerical: 'atomic-commerce-numeric-facet',
-      dateRange: 'atomic-commerce-timeframe-facet',
     };
 
     const baseLocator = this.page.locator(facetTypeLocators[facetType]).getByRole('listitem');

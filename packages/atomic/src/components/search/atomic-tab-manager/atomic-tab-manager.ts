@@ -9,13 +9,14 @@ import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import '@/src/components/common/atomic-tab-button/atomic-tab-button';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
-import {booleanConverter} from '@/src/converters/boolean-converter';
+import {AtomicTab} from '@/src/components/search/atomic-tab/atomic-tab';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {displayChildErrors} from '@/src/utils/child-error-utils';
 import styles from './atomic-tab-manager.tw.css';
 import '@/src/components/common/atomic-tab-bar/atomic-tab-bar';
 
@@ -27,8 +28,9 @@ interface TabInfo {
 
 /**
  * The `atomic-tab-manager` component manages a collection of tabs,
- * allowing users to switch between them. Each child `atomic-tab` represents an
- * individual tab within the manager.
+ * allowing users to switch between them. Each child `atomic-tab` configures an
+ * individual tab within the manager. The manager renders a button for each one and does
+ * not display the `atomic-tab` elements themselves.
  *
  * @part button-container - The container for the tab button.
  * @part button-container-active - The container for the active tab button.
@@ -42,7 +44,7 @@ interface TabInfo {
  * @part overflow-tabs - The list of tabs shown when the "More" button is clicked.
  * @part popover-tab - The individual tab buttons shown when the "More" button is clicked.
  * @part backdrop - The backdrop shown when the "More" button is clicked.
- * @slot default - The `atomic-tab` elements that represent the tabs.
+ * @slot default - The `atomic-tab` elements that configure the tabs. They are read, not displayed.
  */
 @customElement('atomic-tab-manager')
 @bindings()
@@ -57,7 +59,7 @@ export class AtomicTabManager extends LitElement implements InitializableCompone
   @state()
   private tabManagerState!: TabManagerState;
 
-  @state() public error!: Error;
+  @state() public error?: Error;
 
   private tabs: TabInfo[] = [];
 
@@ -66,7 +68,6 @@ export class AtomicTabManager extends LitElement implements InitializableCompone
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     attribute: 'clear-filters-on-tab-change',
   })
   clearFiltersOnTabChange = false;
@@ -108,6 +109,12 @@ export class AtomicTabManager extends LitElement implements InitializableCompone
         tabController,
       });
     });
+
+    displayChildErrors(
+      this,
+      tabElements.filter((tabElement) => tabElement instanceof AtomicTab),
+      'atomic-tab'
+    );
   }
 
   @bindingGuard()

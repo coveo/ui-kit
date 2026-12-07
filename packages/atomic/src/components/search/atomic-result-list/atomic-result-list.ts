@@ -121,8 +121,7 @@ export class AtomicResultList
 
   @state()
   bindings!: Bindings;
-  @state()
-  error!: Error;
+  @state() public error?: Error;
   @state()
   private isAppLoaded = false;
   @state()
@@ -205,9 +204,7 @@ export class AtomicResultList
         tabsIncluded: this.tabsIncluded,
         tabsExcluded: this.tabsExcluded,
       }),
-      AtomicResultList.propsSchema,
-      // TODO V4: KIT-5197 - Remove false
-      false
+      AtomicResultList.propsSchema
     );
   }
 

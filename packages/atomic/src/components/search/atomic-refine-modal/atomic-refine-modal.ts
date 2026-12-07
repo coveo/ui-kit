@@ -30,7 +30,6 @@ import {
 } from '@/src/components/common/refine-modal/filters';
 import {renderRefineModal} from '@/src/components/common/refine-modal/modal';
 import {renderRefineModalSortSection} from '@/src/components/common/refine-modal/sort';
-import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -106,8 +105,7 @@ export class AtomicRefineModal extends LitElement implements InitializableCompon
   @state()
   bindings!: Bindings;
 
-  @state()
-  error!: Error;
+  @state() public error?: Error;
 
   /**
    * The element that opens the modal when clicked.
@@ -120,7 +118,6 @@ export class AtomicRefineModal extends LitElement implements InitializableCompon
    */
   @property({
     type: Boolean,
-    converter: booleanConverter,
     reflect: true,
     attribute: 'is-open',
   })

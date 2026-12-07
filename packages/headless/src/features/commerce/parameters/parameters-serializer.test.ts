@@ -1,5 +1,4 @@
 import {describe, expect, it} from 'vitest';
-import {buildDateRange} from '../../../controllers/core/facets/range-facet/date-facet/date-range.js';
 import {buildNumericRange} from '../../../controllers/core/facets/range-facet/numeric-facet/numeric-range.js';
 import type {CommerceSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {buildFieldsSortCriterion, SortDirection} from '../sort/sort.js';
@@ -25,8 +24,7 @@ describe('searchSerializer', () => {
   });
 
   it('should serialize and deserialize all search parameters', () => {
-    const parameters: Omit<CommerceSearchParameters, 'dfExcluded' | 'mnfExcluded' | 'nfExcluded'> =
-      getParameters();
+    const parameters: CommerceSearchParameters = getParameters();
 
     const serialized = serialize(parameters);
     const deserialized = deserialize(serialized);
@@ -39,10 +37,7 @@ describe('productListingSerializer', () => {
   const {serialize, deserialize} = productListingSerializer;
 
   it('should serialize and deserialize all product listing parameters', () => {
-    const parameters: Omit<
-      CommerceSearchParameters,
-      'dfExcluded' | 'mnfExcluded' | 'nfExcluded' | 'q'
-    > = getParameters(false);
+    const parameters: Omit<CommerceSearchParameters, 'q'> = getParameters(false);
 
     const serialized = serialize(parameters);
     const deserialized = deserialize(serialized);
@@ -64,46 +59,10 @@ describe.each([
       expect(result).toBe('cf-one=a&cf-two=b,c');
     });
 
-    it('should serialize df-* records', () => {
-      const result = serialize({
-        df: {
-          one: [
-            buildDateRange({
-              start: '2010/01/01@05:00:00',
-              end: '2011/01/01@05:00:00',
-              state: 'selected',
-            }),
-          ],
-          two: [
-            buildDateRange({
-              start: '2012/01/01@05:00:00',
-              end: '2013/01/01@05:00:00',
-              state: 'selected',
-            }),
-            buildDateRange({
-              start: '2014/01/01@05:00:00',
-              end: '2015/01/01@05:00:00',
-              state: 'selected',
-            }),
-          ],
-        },
-      });
-
-      expect(result).toBe(
-        'df-one=2010/01/01@05:00:00..2011/01/01@05:00:00&df-two=2012/01/01@05:00:00..2013/01/01@05:00:00,2014/01/01@05:00:00..2015/01/01@05:00:00'
-      );
-    });
-
     it('should serialize f-* records', () => {
       const result = serialize({f: {one: ['a'], two: ['b', 'c']}});
 
       expect(result).toBe('f-one=a&f-two=b,c');
-    });
-
-    it('should serialize fExcluded-* records', () => {
-      const result = serialize({fExcluded: {one: ['a'], two: ['b', 'c']}});
-
-      expect(result).toBe('fExcluded-one=a&fExcluded-two=b,c');
     });
 
     it('should serialize mnf-* records', () => {
@@ -206,34 +165,12 @@ describe.each([
       expect(result).toStrictEqual({cf: {one: ['a'], two: ['b', 'c']}});
     });
 
-    it('should deserialize df-* parameters', () => {
+    it('should ignore the retired df-*, dfExcluded-* and lf-* parameters', () => {
       const result = deserialize(
-        'df-one=2010/01/01@05:00:00..2011/01/01@05:00:00&df-two=2012/01/01@05:00:00..2013/01/01@05:00:00,2014/01/01@05:00:00..2015/01/01@05:00:00'
+        'f-one=a&df-two=2012/01/01@05:00:00..2013/01/01@05:00:00&dfExcluded-three=2014/01/01@05:00:00..2015/01/01@05:00:00&lf-four=nearby'
       );
 
-      expect(result).toStrictEqual({
-        df: {
-          one: [
-            buildDateRange({
-              start: '2010/01/01@05:00:00',
-              end: '2011/01/01@05:00:00',
-              state: 'selected',
-            }),
-          ],
-          two: [
-            buildDateRange({
-              start: '2012/01/01@05:00:00',
-              end: '2013/01/01@05:00:00',
-              state: 'selected',
-            }),
-            buildDateRange({
-              start: '2014/01/01@05:00:00',
-              end: '2015/01/01@05:00:00',
-              state: 'selected',
-            }),
-          ],
-        },
-      });
+      expect(result).toStrictEqual({f: {one: ['a']}});
     });
 
     it('should deserialize f-* parameters', () => {
@@ -242,10 +179,10 @@ describe.each([
       expect(result).toStrictEqual({f: {one: ['a'], two: ['b', 'c']}});
     });
 
-    it('should deserialize fExcluded-* parameters', () => {
-      const result = deserialize('fExcluded-one=a&fExcluded-two=b,c');
+    it('should ignore fExcluded-*, nfExcluded-* and mnfExcluded-* parameters', () => {
+      const result = deserialize('f-a=1&fExcluded-b=2&nfExcluded-c=0..10&mnfExcluded-d=0..10');
 
-      expect(result).toStrictEqual({fExcluded: {one: ['a'], two: ['b', 'c']}});
+      expect(result).toStrictEqual({f: {a: ['1']}});
     });
 
     it('should deserialize mnf-* parameters', () => {
@@ -328,11 +265,6 @@ const getParameters = (includeQ = true) => {
   return {
     ...(includeQ && {q: valueWithSpecialCharacters}),
     f: {one: [valueWithSpecialCharacters, 'b'], two: ['c']},
-    fExcluded: {
-      one: ['c'],
-      two: ['d', 'e'],
-      three: [valueWithSpecialCharacters],
-    },
     cf: {six: [valueWithSpecialCharacters, 'b'], seven: ['c']},
     nf: {
       eight: [
@@ -343,15 +275,6 @@ const getParameters = (includeQ = true) => {
     },
     mnf: {
       eight: [buildNumericRange({start: 21, end: 30, state: 'selected'})],
-    },
-    df: {
-      ten: [
-        buildDateRange({
-          start: '2010/01/01@05:00:00',
-          end: '2011/01/01@05:00:00',
-          state: 'selected',
-        }),
-      ],
     },
     page: 4,
     perPage: 96,

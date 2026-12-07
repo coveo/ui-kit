@@ -4,6 +4,9 @@ metadata:
   name: create-atomic-component-project
   title: '@coveo/create-atomic-component-project'
   description: Initialize a Coveo Atomic Library Project
+  links:
+    - url: https://www.npmjs.com/package/@coveo/create-atomic-component-project
+      title: npm package
 spec:
   type: library
   lifecycle: production

@@ -26,7 +26,6 @@ describe('CSR FacetGenerator', () => {
   let facetGenerator: FacetGenerator;
   const mockBuildNumericFacet = vi.fn();
   const mockBuildRegularFacet = vi.fn();
-  const mockBuildDateFacet = vi.fn();
   const mockBuildCategoryFacet = vi.fn();
   const mockFetchProductsActionCreator = vi.fn();
 
@@ -58,7 +57,6 @@ describe('CSR FacetGenerator', () => {
     options = {
       buildNumericFacet: mockBuildNumericFacet,
       buildRegularFacet: mockBuildRegularFacet,
-      buildDateFacet: mockBuildDateFacet,
       buildCategoryFacet: mockBuildCategoryFacet,
       fetchProductsActionCreator: mockFetchProductsActionCreator,
     };
@@ -102,14 +100,6 @@ describe('CSR FacetGenerator', () => {
       expect(mockBuildNumericFacet).toHaveBeenCalledWith(engine, {facetId});
     });
 
-    it('when engine facet state contains a date facet, generates a date facet controller', () => {
-      const facetId = 'date_facet_id';
-      setFacetState([{facetId, type: 'dateRange'}]);
-
-      expect(facetGenerator.facets.length).toEqual(1);
-      expect(mockBuildDateFacet).toHaveBeenCalledWith(engine, {facetId});
-    });
-
     it('when engine facet state contains a category facet, generates a category facet controller', () => {
       const facetId = 'category_facet_id';
       setFacetState([{facetId, type: 'hierarchical'}]);
@@ -129,10 +119,6 @@ describe('CSR FacetGenerator', () => {
           type: 'numericalRange',
         },
         {
-          facetId: 'date_facet_id',
-          type: 'dateRange',
-        },
-        {
           facetId: 'category_facet_id',
           type: 'hierarchical',
         },
@@ -146,16 +132,13 @@ describe('CSR FacetGenerator', () => {
       mockBuildNumericFacet.mockReturnValue({
         state: {facetId: facets[index++].facetId},
       });
-      mockBuildDateFacet.mockReturnValue({
-        state: {facetId: facets[index++].facetId},
-      });
       mockBuildCategoryFacet.mockReturnValue({
         state: {facetId: facets[index++].facetId},
       });
 
       const facetState = facetGenerator.facets;
 
-      expect(facetState.length).toEqual(4);
+      expect(facetState.length).toEqual(3);
       expect(facetState.map((f) => f.state.facetId)).toEqual(facets.map((f) => f.facetId));
     });
   });

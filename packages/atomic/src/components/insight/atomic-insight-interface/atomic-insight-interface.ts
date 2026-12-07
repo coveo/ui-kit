@@ -9,7 +9,7 @@ import {
 } from '@coveo/headless/insight';
 import {provide} from '@lit/context';
 import i18next, {type i18n} from 'i18next';
-import {type CSSResultGroup, css, html, LitElement, type PropertyValues} from 'lit';
+import {type CSSResultGroup, css, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {bindingsContext} from '@/src/components/common/context/bindings-context';
 import type {CommonBindings} from '@/src/components/common/interface/bindings';
@@ -18,7 +18,6 @@ import {
   InterfaceController,
 } from '@/src/components/common/interface/interface-controller';
 import {arrayConverter} from '@/src/converters/array-converter.js';
-import {createBooleanConverter} from '@/src/converters/boolean-converter';
 import {errorGuard} from '@/src/decorators/error-guard';
 import {watch} from '@/src/decorators/watch';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
@@ -28,7 +27,6 @@ import {type InitializeEvent, markParentAsReady} from '@/src/utils/init-queue';
 import {waitForAtomicChildrenToBeDefined} from '@/src/utils/initialization-common-utils';
 import {getAnalyticsConfig} from './analytics-config.js';
 import {createInsightStore, type InsightStore} from './store.js';
-import {DeprecatedPropertyWarnings} from '@/src/utils/deprecation-utils';
 
 const FirstInsightRequestExecutedFlag = 'firstInsightRequestExecuted';
 type InsightInitializationOptions = InsightEngineConfiguration;
@@ -47,26 +45,10 @@ export class AtomicInsightInterface
   extends ChildrenUpdateCompleteMixin(LitElement)
   implements BaseAtomicInterface<InsightEngine>
 {
-  private deprecatedPropertyWarnings = new DeprecatedPropertyWarnings(this, [
-    {
-      property: 'analytics',
-      attribute: 'analytics',
-      defaultValue: true,
-      instruction: 'Use `disable-analytics` instead of setting it to `false`.',
-      onlyWhenFalse: true,
-    },
-  ]);
-
-  willUpdate(changedProperties: PropertyValues) {
-    super.willUpdate(changedProperties);
-    this.deprecatedPropertyWarnings.track(changedProperties);
-    this.deprecatedPropertyWarnings.warn(this.engine?.logger);
-  }
-
   @state()
   @provide({context: bindingsContext})
   public bindings: InsightBindings = {} as InsightBindings;
-  @state() public error!: Error;
+  @state() public error?: Error;
   private initialized = false;
   private interfaceController = new InterfaceController<InsightEngine>(
     this,
@@ -92,18 +74,6 @@ export class AtomicInsightInterface
    * The service insight interface headless engine.
    */
   @property({type: Object}) public engine?: InsightEngine;
-
-  // TODO - (v4) KIT-4990: Remove.
-  /**
-   * Whether analytics should be enabled.
-   * @deprecated - Use `disable-analytics` instead (this defaults to `true`, while the replacement defaults to `false`).
-   */
-  @property({
-    type: Boolean,
-    converter: createBooleanConverter('disable-analytics', {silent: true}),
-    reflect: true,
-  })
-  public analytics = true;
 
   /**
    * Whether to disable analytics.
@@ -225,7 +195,6 @@ export class AtomicInsightInterface
     this.engine.executeFirstSearch();
   }
 
-  @watch('analytics')
   @watch('disableAnalytics')
   public toggleAnalytics() {
     this.interfaceController.onAnalyticsChange();

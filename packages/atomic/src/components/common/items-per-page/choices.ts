@@ -1,10 +1,9 @@
 import {html} from 'lit';
 import type {FunctionalComponent} from '@/src/utils/functional-component-utils';
-import {renderRadioButton} from '../radio-button';
+import {renderButton} from '../button';
 
 interface ChoicesProps {
   label: string;
-  groupName: string;
   pageSize: number;
   choices: number[];
   lang: string;
@@ -17,7 +16,6 @@ interface ChoicesProps {
 export const renderChoices: FunctionalComponent<ChoicesProps> = ({props}) => {
   const {
     label,
-    groupName,
     pageSize,
     choices,
     lang,
@@ -27,40 +25,32 @@ export const renderChoices: FunctionalComponent<ChoicesProps> = ({props}) => {
     focusOnNextNewResult,
   } = props;
 
-  const focusOnProperResultDependingOnChoice = (choice: number) => {
+  const selectChoice = (choice: number) => {
+    if (choice === pageSize) {
+      return;
+    }
     if (choice < pageSize) {
       focusOnFirstResultAfterNextSearch()?.then(() => scrollToTopEvent());
-    } else if (choice > pageSize) {
+    } else {
       focusOnNextNewResult();
     }
+    setItemSize(choice);
   };
 
   return html`
-    <div part="buttons" role="radiogroup" aria-label=${label} class="flex flex-wrap gap-2">
+    <div part="buttons" role="group" aria-label=${label} class="flex flex-wrap gap-2">
       ${choices.map((choice) => {
         const isSelected = pageSize === choice;
-        const parts = ['button'];
-        if (isSelected) {
-          parts.push('active-button');
-        }
-        const text = choice.toLocaleString(lang);
-        return renderRadioButton({
+        return renderButton({
           props: {
-            key: 'choice',
-            groupName,
             style: 'outline-neutral',
-            checked: isSelected,
-            ariaLabel: text,
-            onChecked: () => {
-              focusOnProperResultDependingOnChoice(choice);
-              setItemSize(choice);
-            },
-            class: 'btn-page focus-visible:bg-neutral-light',
-            part: parts.join(' '),
-            text,
-            selectWhenFocused: false,
+            type: 'button',
+            ariaCurrent: isSelected ? 'true' : 'false',
+            class: `btn-page focus-visible:bg-neutral-light${isSelected ? ' selected' : ''}`,
+            part: isSelected ? 'button active-button' : 'button',
+            onClick: () => selectChoice(choice),
           },
-        });
+        })(html`${choice.toLocaleString(lang)}`);
       })}
     </div>
   `;

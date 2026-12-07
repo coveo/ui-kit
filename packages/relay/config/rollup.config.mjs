@@ -51,12 +51,8 @@ const npm = {
   input: './src/relay.ts',
   output: [
     {
-      file: './lib/npm/relay.mjs',
+      file: './lib/npm/relay.js',
       format: 'esm',
-    },
-    {
-      file: './lib/npm/relay.cjs',
-      format: 'cjs',
     },
   ],
   plugins: [...commonPlugins(), externalizeProductionDependencies()],

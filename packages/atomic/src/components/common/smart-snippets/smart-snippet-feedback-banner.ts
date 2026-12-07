@@ -47,7 +47,7 @@ export const renderSmartSnippetFeedbackBanner: FunctionalComponent<
           'hover:underline': !props.liked,
         })}
       >
-        <atomic-icon icon=${Checkmark} class="w-3.5"></atomic-icon>
+        <atomic-icon .internalIcon=${Checkmark} class="w-3.5"></atomic-icon>
         ${renderRadioButton({
           props: {
             groupName: radioGroupName,
@@ -69,7 +69,7 @@ export const renderSmartSnippetFeedbackBanner: FunctionalComponent<
           'hover:underline': !props.disliked,
         })}
       >
-        <atomic-icon icon=${Cross} class="w-3.5"></atomic-icon>
+        <atomic-icon .internalIcon=${Cross} class="w-3.5"></atomic-icon>
         ${renderRadioButton({
           props: {
             groupName: radioGroupName,

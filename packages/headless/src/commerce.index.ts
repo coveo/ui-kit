@@ -85,11 +85,6 @@ export type {
   CategoryFacetSearchState,
 } from './controllers/commerce/core/facets/category/headless-commerce-category-facet-search.js';
 export type {
-  DateFacet,
-  DateFacetState,
-} from './controllers/commerce/core/facets/date/headless-commerce-date-facet.js';
-export {buildDateRange} from './controllers/commerce/core/facets/date/headless-commerce-date-facet.js';
-export type {
   FacetGenerator,
   FacetGeneratorState,
   GeneratedFacetControllers,
@@ -99,21 +94,12 @@ export type {
   BaseFacetValue,
   CategoryFacetValue,
   CategoryFacetValueRequest,
-  DateFacetValue,
-  DateFilterRange,
-  DateRangeRequest,
   FacetType,
   FacetValueRequest,
   NumericFacetValue,
   NumericRangeRequest,
   RegularFacetValue,
 } from './controllers/commerce/core/facets/headless-core-commerce-facet.js';
-export type {
-  LocationFacet,
-  LocationFacetState,
-  LocationFacetValue,
-  LocationFacetValueRequest,
-} from './controllers/commerce/core/facets/location/headless-commerce-location-facet.js';
 export type {
   NumericFacet,
   NumericFacetState,
@@ -300,9 +286,7 @@ export type {CartItemWithMetadata} from './features/commerce/context/cart/cart-s
 export * from './features/commerce/context/context-actions-loader.js';
 export * from './features/commerce/facets/category-facet/category-facet-actions-loader.js';
 export * from './features/commerce/facets/core-facet/core-facet-actions-loader.js';
-export * from './features/commerce/facets/date-facet/date-facet-actions-loader.js';
 export type {FieldSuggestionsFacet} from './features/commerce/facets/field-suggestions-order/field-suggestions-order-state.ts';
-export * from './features/commerce/facets/location-facet/location-facet-actions-loader.js';
 export * from './features/commerce/facets/numeric-facet/numeric-facet-actions-loader.js';
 export * from './features/commerce/facets/regular-facet/regular-facet-actions-loader.js';
 export * from './features/commerce/instant-products/instant-products-actions-loader.js';

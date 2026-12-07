@@ -1,6 +1,7 @@
 import '@/src/components/common/atomic-icon/atomic-icon';
 import type {i18n} from 'i18next';
 import {html} from 'lit';
+import {when} from 'lit/directives/when.js';
 import type {
   FunctionalComponent,
   FunctionalComponentWithChildren,
@@ -8,7 +9,11 @@ import type {
 import {type ButtonProps, renderButton} from '../button';
 
 interface PagerNavigationButtonProps extends Omit<ButtonProps, 'style' | 'part' | 'class'> {
-  icon: string;
+  icon?: string;
+  /**
+   * The name of the host slot to render inside the icon, whose `<svg>` replaces `icon`.
+   */
+  iconSlot?: string;
   i18n: i18n;
 }
 
@@ -25,10 +30,11 @@ export const renderPagerPreviousButton: FunctionalComponent<PagerNavigationButto
     },
   })(
     html`<atomic-icon
-      icon=${props.icon}
+      .internalIcon=${props.icon}
       part="previous-button-icon"
       class="w-5 align-middle"
-    ></atomic-icon>`
+      >${when(props.iconSlot, (name) => html`<slot name=${name}></slot>`)}</atomic-icon
+    >`
   );
 };
 
@@ -42,11 +48,9 @@ export const renderPagerNextButton: FunctionalComponent<PagerNavigationButtonPro
       class: 'flex min-h-10 min-w-10 items-center justify-center p-1',
     },
   })(
-    html`<atomic-icon
-      icon=${props.icon}
-      part="next-button-icon"
-      class="w-5 align-middle"
-    ></atomic-icon>`
+    html`<atomic-icon .internalIcon=${props.icon} part="next-button-icon" class="w-5 align-middle"
+      >${when(props.iconSlot, (name) => html`<slot name=${name}></slot>`)}</atomic-icon
+    >`
   );
 };
 

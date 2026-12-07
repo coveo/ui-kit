@@ -15,6 +15,7 @@ import {
   getPartialSearchBoxSuggestionElement,
   renderQuerySuggestion,
 } from '@/src/components/common/suggestions/query-suggestions';
+import {renderSearchBoxSuggestion} from '@/src/components/common/suggestions/search-box-suggestion';
 import {SuggestionManager} from '@/src/components/common/suggestions/suggestion-manager';
 import type {SearchBoxSuggestionElement} from '@/src/components/common/suggestions/suggestions-types';
 import {elementHasQuery} from '@/src/components/common/suggestions/suggestions-utils';
@@ -31,7 +32,6 @@ import SearchSlimIcon from '../../../images/search-slim.svg';
 import '@/src/components/common/atomic-icon/atomic-icon';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import styles from './atomic-insight-search-box.tw.css';
-import '@coveo/atomic-legacy/atomic-suggestion-renderer';
 
 /**
  * The `atomic-insight-search-box` component allows users to enter and submit search queries within the Insight interface.
@@ -62,8 +62,7 @@ export class AtomicInsightSearchBox
   @state()
   public bindings!: InsightBindings;
 
-  @state()
-  public error!: Error;
+  @state() public error?: Error;
 
   public searchBox!: InsightSearchBox;
 
@@ -209,22 +208,24 @@ export class AtomicInsightSearchBox
       return nothing;
     }
 
-    return html`<atomic-suggestion-renderer
-      .i18n=${this.bindings.i18n}
-      .id=${id}
-      .suggestion=${item}
-      .isSelected=${isSelected}
-      .side=${'left'}
-      .index=${index}
-      .lastIndex=${lastIndex}
-      .isDoubleList=${false}
-      @click=${(e: Event) => {
-        this.suggestionManager.onSuggestionClick(item, e);
-      }}
-      @mouseenter=${() => {
-        this.suggestionManager.onSuggestionMouseOver(item, 'left', id);
-      }}
-    ></atomic-suggestion-renderer>`;
+    return renderSearchBoxSuggestion({
+      props: {
+        i18n: this.bindings.i18n,
+        id,
+        suggestion: item,
+        isSelected,
+        side: 'left',
+        index,
+        lastIndex,
+        isDoubleList: false,
+        onClick: (e: Event) => {
+          this.suggestionManager.onSuggestionClick(item, e);
+        },
+        onMouseEnter: () => {
+          this.suggestionManager.onSuggestionMouseOver(item, 'left', id);
+        },
+      },
+    });
   }
 
   private renderSuggestionItem(suggestion: InsightSuggestion): SearchBoxSuggestionElement {
@@ -351,8 +352,8 @@ export class AtomicInsightSearchBox
       : this.bindings.i18n.t('query-suggestions-unavailable');
   }
 
-  @errorGuard()
   @bindingGuard()
+  @errorGuard()
   render() {
     return html`${renderSearchBoxWrapper({
       props: {
@@ -368,7 +369,7 @@ export class AtomicInsightSearchBox
     })(html`
       <atomic-icon
         part="submit-icon"
-        .icon=${SearchSlimIcon}
+        .internalIcon=${SearchSlimIcon}
         class="my-auto mr-0 ml-4 h-4 w-4"
       ></atomic-icon>
       ${renderSearchBoxTextArea({
