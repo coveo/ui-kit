@@ -329,11 +329,20 @@ describe('validateInboundOp on the whole data model', () => {
     });
   });
 
-  it('drops the whole op when anything sits beside state', () => {
-    expect(validateRoot({state: {pagination_2: validWholePagination}, extra: 1})).toEqual({
-      kind: 'drop',
-      reason: 'invalid-value',
+  it('keeps only state when the loading flag or anything else sits beside it', () => {
+    const state = {pagination_2: validWholePagination};
+
+    expect(validateRoot({isLoading: false, state, extra: 1})).toEqual({
+      kind: 'forward',
+      path: '',
+      value: {state},
     });
+  });
+
+  it('reads a model without state as one whose nodes hold no state', () => {
+    for (const value of [{}, {isLoading: false}]) {
+      expect(validateRoot(value)).toEqual({kind: 'forward', path: '', value: {state: {}}});
+    }
   });
 
   it('keeps a node named __proto__ as an own key', () => {
@@ -354,8 +363,8 @@ describe('validateInboundOp on the whole data model', () => {
     expect(Object.getPrototypeOf(state)).toBe(Object.prototype);
   });
 
-  it('drops a model that is not {state: {...}}', () => {
-    for (const value of [undefined, {}, {state: []}, {state: 1}, [], 'model']) {
+  it('drops a model that is not an object, or whose state is not one', () => {
+    for (const value of [undefined, {state: []}, {state: 1}, {state: null}, [], 'model']) {
       expect(validateRoot(value)).toEqual({kind: 'drop', reason: 'invalid-value'});
     }
   });

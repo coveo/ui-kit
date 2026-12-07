@@ -4149,6 +4149,40 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     }
   });
 
+  it('applies a model replacement that also clears the loading flag', async () => {
+    const stream = queueStream();
+    const session = createSession(config);
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+        dataModel: {isLoading: true},
+      },
+    };
+    const replacement = {
+      version: '1.0',
+      updateDataModel: {
+        surfaceId: SURFACE_ID,
+        path: '/',
+        value: {isLoading: false, state: {pagination_2: pagination}},
+      },
+    };
+    stream.emit(snapshot('s0', [createSurface]));
+    stream.emit(snapshot('s1', [replacement]));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.state).toEqual({[SURFACE_ID]: {state: {pagination_2: pagination}}});
+    expect(session.surfaces).toEqual([
+      expect.objectContaining({surfaceId: SURFACE_ID, isLoading: false}),
+    ]);
+  });
+
   it('applies a model replacement whether a later updateComponents shares its snapshot or not', async () => {
     const createSurface = {
       version: '1.0',

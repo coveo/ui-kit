@@ -107,7 +107,7 @@ describe('applyInboundOps', () => {
     for (const model of [
       {state: {products: boots, root: 'not root'}},
       {state: {products: boots, ghost: {}}},
-      {state: {products: boots}, extra: {}},
+      {state: [boots]},
     ]) {
       expect(
         applyInboundOps(

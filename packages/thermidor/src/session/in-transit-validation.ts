@@ -332,9 +332,12 @@ const STATE_KEY = 'state';
 
 /**
  * Validates an op that replaces a surface's whole data model. A null value deletes the whole
- * model. Any other value must be `{state: {...}}`, with nothing else at the top level, and the
- * state of each node under `state` must be the whole state its contract accepts, for a node the
- * surface holds. Any failure drops the whole op: the model is never partly replaced.
+ * model. Any other value must be an object, and only its `state` is validated and kept: the
+ * renderer reads what sits beside it, such as the `isLoading` flag, and the session reads that flag
+ * from the activities. A value without `state` leaves the surface no node state, as it leaves the
+ * renderer none. Otherwise `state` must be an object, and the state of each node under it must be
+ * the whole state its contract accepts, for a node the surface holds. Any failure drops the whole
+ * op: the model is never partly replaced.
  */
 function validateRootOp(
   op: InboundUpdateDataModelOp,
@@ -348,10 +351,10 @@ function validateRootOp(
   if (op.value === null) {
     return {kind: 'forward', path: ROOT_POINTER, value: DELETED_VALUE};
   }
-  if (!isRecord(op.value) || Object.keys(op.value).some((key) => key !== STATE_KEY)) {
+  if (!isRecord(op.value)) {
     return {kind: 'drop', reason: 'invalid-value'};
   }
-  const nodeStates = op.value[STATE_KEY];
+  const nodeStates = Object.hasOwn(op.value, STATE_KEY) ? op.value[STATE_KEY] : {};
   if (!isRecord(nodeStates)) {
     return {kind: 'drop', reason: 'invalid-value'};
   }

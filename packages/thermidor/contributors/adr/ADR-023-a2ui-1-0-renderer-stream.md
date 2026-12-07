@@ -103,10 +103,12 @@ user.
 - An `updateDataModel` without a `path`, or at `"/"`, replaces the surface's whole data model, as
   the specification defines it; the stream forwards it unchanged, and `session.state` now applies
   it too, on both lanes, rather than ignoring it. It reads as the root pointer `""`, although under
-  RFC 6901 `"/"` would be the key `""`. A null value empties the data model. Any other value must be
-  `{state: {…}}`, with nothing else at the top level, and the state of each node under `state` must
-  be the whole state its contract accepts, for a node the surface holds; any failure drops the
-  whole op, so the state is never partly replaced. No backend sends one today: Agent Gateway and
+  RFC 6901 `"/"` would be the key `""`. A null value empties the data model. Any other value must be an
+  object, of which `session.state` keeps only `state`: the renderer reads what sits beside it, such
+  as the `isLoading` flag, which the session reads from the activities, and a value without `state`
+  leaves no node state. The state of each node under `state` must be the whole state its contract
+  accepts, for a node the surface holds; any failure drops the whole op, so the state is never
+  partly replaced. No backend sends one today: Agent Gateway and
   AgentSmith write at `/state/<node>`.
 - A `createSurface`'s inline `dataModel`, the surface's initial data model, now starts the
   surface's `session.state`, as it starts the renderer's: the state used to ignore it, though Agent
