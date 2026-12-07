@@ -145,7 +145,7 @@ export default class QuanticResultList extends LightningElement {
   }
 
   get fields() {
-    const customFields = this.fieldsToInclude
+    const customFields = (this.fieldsToInclude ?? '')
       .split(',')
       .map((field) => field.trim())
       .filter((field) => field.length > 0);

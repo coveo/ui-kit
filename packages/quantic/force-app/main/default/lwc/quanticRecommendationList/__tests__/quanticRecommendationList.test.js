@@ -262,6 +262,21 @@ describe('c-quantic-recommendation-list', () => {
       );
     });
 
+    it('should register only the fields needed to open Salesforce records when #fieldsToInclude is undefined', async () => {
+      createTestComponent({fieldsToInclude: undefined});
+      await flushPromises();
+
+      expect(functionMocks.dispatch).toHaveBeenCalledWith(
+        functionMocks.registerFieldsToInclude([
+          'sfid',
+          'sfkbid',
+          'sfkavid',
+          'sfparentid',
+          'documenttype',
+        ])
+      );
+    });
+
     describe('with custom #numberOfRecommendations option', () => {
       it('should build the buildRecommendationList controller with the custom number of recommendation value', async () => {
         createTestComponent({

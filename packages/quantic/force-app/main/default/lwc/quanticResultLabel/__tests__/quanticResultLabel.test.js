@@ -24,19 +24,9 @@ describe('c-quantic-result-label', () => {
   });
 
   describe('when the result is a knowledge article', () => {
-    it('should display the knowledge label and icon when the result only has the #sfkbid field', () => {
-      const element = createTestComponent({raw: {sfkbid: 'kA05G000000001'}});
-
-      const icon = element.shadowRoot.querySelector(selectors.icon);
-      const label = element.shadowRoot.querySelector(selectors.label);
-
-      expect(icon.iconName).toBe('standard:knowledge');
-      expect(label.textContent).toBe('Knowledge');
-    });
-
-    it('should display the knowledge label and icon when the result only has the #sfknowledgearticleid field', () => {
+    it('should display the knowledge label and icon when the result has the #sfkbid and #sfkavid fields', () => {
       const element = createTestComponent({
-        raw: {sfknowledgearticleid: 'kA05G000000001'},
+        raw: {sfkbid: 'kA05G000000001', sfkavid: 'ka05G000000001'},
       });
 
       const icon = element.shadowRoot.querySelector(selectors.icon);
@@ -44,6 +34,20 @@ describe('c-quantic-result-label', () => {
 
       expect(icon.iconName).toBe('standard:knowledge');
       expect(label.textContent).toBe('Knowledge');
+    });
+  });
+
+  describe('when the result has the #sfkbid field but not the #sfkavid field', () => {
+    it('should display its object type label and icon', () => {
+      const element = createTestComponent({
+        raw: {sfkbid: 'kA05G000000001', objecttype: 'Attachment'},
+      });
+
+      const icon = element.shadowRoot.querySelector(selectors.icon);
+      const label = element.shadowRoot.querySelector(selectors.label);
+
+      expect(icon.iconName).toBe('standard:attachment');
+      expect(label.textContent).toBe('Attachment');
     });
   });
 });

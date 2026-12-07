@@ -312,6 +312,26 @@ describe('c-quantic-result-list', () => {
         }
       );
     });
+
+    it('should send only the fields needed to open Salesforce records when #fieldsToInclude is undefined', async () => {
+      createTestComponent({fieldsToInclude: undefined});
+      await flushPromises();
+
+      expect(functionsMocks.buildResultList).toHaveBeenCalledWith(
+        exampleEngine,
+        {
+          options: {
+            fieldsToInclude: [
+              'sfid',
+              'sfkbid',
+              'sfkavid',
+              'sfparentid',
+              'documenttype',
+            ],
+          },
+        }
+      );
+    });
   });
 
   describe('rendering results', () => {
