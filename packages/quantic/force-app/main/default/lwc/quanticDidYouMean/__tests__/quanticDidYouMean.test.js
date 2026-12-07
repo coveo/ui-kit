@@ -188,6 +188,66 @@ describe('c-quantic-did-you-mean', () => {
     });
 
     describe('#queryCorrectionMode property', () => {
+      let consoleWarnSpy;
+
+      beforeEach(() => {
+        consoleWarnSpy = jest
+          .spyOn(console, 'warn')
+          .mockImplementation(() => {});
+      });
+
+      afterEach(() => {
+        consoleWarnSpy.mockRestore();
+      });
+
+      describe('when queryCorrectionMode is not set', () => {
+        it('should initialize the controller with the legacy mode and warn that the default changes in v4', async () => {
+          const optionsWithoutMode = {...defaultOptions};
+          delete optionsWithoutMode.queryCorrectionMode;
+          const element = buildCreateTestComponent(
+            QuanticDidYouMean,
+            'c-quantic-did-you-mean',
+            optionsWithoutMode
+          )();
+          await flushPromises();
+
+          expect(element.queryCorrectionMode).toBe('legacy');
+          expect(functionsMocks.buildDidYouMean).toHaveBeenCalledWith(
+            exampleEngine,
+            expect.objectContaining({
+              options: expect.objectContaining({
+                queryCorrectionMode: 'legacy',
+              }),
+            })
+          );
+          expect(consoleWarnSpy).toHaveBeenCalledWith(
+            expect.stringContaining(
+              '[Deprecated] c-quantic-did-you-mean uses the "legacy" query correction mode by default'
+            )
+          );
+        });
+      });
+
+      describe('when queryCorrectionMode is set to null', () => {
+        it('should pass null to the controller without warning', async () => {
+          createTestComponent({
+            ...defaultOptions,
+            queryCorrectionMode: null,
+          });
+          await flushPromises();
+
+          expect(functionsMocks.buildDidYouMean).toHaveBeenCalledWith(
+            exampleEngine,
+            expect.objectContaining({
+              options: expect.objectContaining({
+                queryCorrectionMode: null,
+              }),
+            })
+          );
+          expect(consoleWarnSpy).not.toHaveBeenCalled();
+        });
+      });
+
       describe.each([['legacy'], ['next']])(
         'when queryCorrectionMode is %s',
         (queryCorrectionMode) => {
@@ -207,6 +267,7 @@ describe('c-quantic-did-you-mean', () => {
                 }),
               })
             );
+            expect(consoleWarnSpy).not.toHaveBeenCalled();
           });
         }
       );
