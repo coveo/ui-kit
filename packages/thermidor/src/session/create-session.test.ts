@@ -710,6 +710,21 @@ describe('createSession lifecycle', () => {
       // Only the initial prompt reached the endpoint; the action was dropped.
       expect(callMock).toHaveBeenCalledTimes(1);
     });
+
+    it.each(['userAction', 'action'])(
+      'sends nothing for an action wrapped in %s, and says to unwrap it',
+      async (wrapper) => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const session = createSession(baseConfig);
+
+        await session.dispatchAction({
+          [wrapper]: selectPageMessage(2),
+        } as unknown as Parameters<typeof session.dispatchAction>[0]);
+
+        expect(callMock).not.toHaveBeenCalled();
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('the action is wrapped'));
+      }
+    );
   });
 
   describe('session-scoped surfaces (ADR-018)', () => {

@@ -100,6 +100,37 @@ describe('appendToRendererStream', () => {
     expect(stream).toBe(EMPTY_RENDERER_STREAM);
   });
 
+  it('drops a message that is not one well-formed operation, and says why', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const stream = appendToRendererStream(EMPTY_RENDERER_STREAM, [
+      {version: '1.0'},
+      {version: '1.0', createSurface: {catalogId: 'commerce'}},
+      {version: '1.0', createSurface: {surfaceId: ''}},
+      {...createSurface('s'), updateDataModel: {surfaceId: 's', path: '/isLoading', value: false}},
+      {version: 'v1.0', createSurface: {surfaceId: 's'}},
+      null,
+    ]);
+
+    expect(stream).toBe(EMPTY_RENDERER_STREAM);
+    expect(warn.mock.calls.map(([message]) => message)).toEqual([
+      expect.stringContaining('it carries 0 operations instead of exactly one'),
+      expect.stringContaining('its createSurface names no surfaceId'),
+      expect.stringContaining('its createSurface names no surfaceId'),
+      expect.stringContaining('it carries 2 operations instead of exactly one'),
+      expect.stringContaining('its version is "v1.0", not "1.0"'),
+      expect.stringContaining('it is not an A2-UI message'),
+    ]);
+  });
+
+  it('forwards a single operation it does not handle, and an actionId beside an operation', () => {
+    const messages = [
+      {version: '1.0', callRendererFunction: {callId: 'c1', call: 'openUrl'}},
+      {version: '1.0', actionId: 'a1', actionResponse: {surfaceId: 's'}},
+    ];
+
+    expect(appendToRendererStream(EMPTY_RENDERER_STREAM, messages).messages).toEqual(messages);
+  });
+
   it('returns the same stream when nothing is appended', () => {
     const stream = appendToRendererStream(EMPTY_RENDERER_STREAM, [createSurface('s')]);
 
