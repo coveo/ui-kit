@@ -34,11 +34,13 @@ useCaseTestCases.forEach((useCase) => {
 
       const filteredIds = filterInputFacets(facets);
 
-      for (const [index, facetId] of filteredIds.entries()) {
-        await expect(
-          facetManager.getFacetManagerItemByIndex(index)
-        ).toHaveAttribute('data-facet-id', facetId);
-      }
+      await Promise.all(
+        filteredIds.map((facetId, index) =>
+          expect(
+            facetManager.getFacetManagerItemByIndex(index)
+          ).toHaveAttribute('data-facet-id', facetId)
+        )
+      );
     });
 
     test.describe('when the facets are reordered', () => {
@@ -54,11 +56,13 @@ useCaseTestCases.forEach((useCase) => {
         const {facets} = await searchResponse.json();
         expect(facets).not.toBeNull();
 
-        for (const [index, facetId] of exampleFacetsOrder.entries()) {
-          await expect(
-            facetManager.getFacetManagerItemByIndex(index)
-          ).toHaveAttribute('data-facet-id', facetId);
-        }
+        await Promise.all(
+          exampleFacetsOrder.map((facetId, index) =>
+            expect(
+              facetManager.getFacetManagerItemByIndex(index)
+            ).toHaveAttribute('data-facet-id', facetId)
+          )
+        );
       });
     });
 
@@ -70,9 +74,12 @@ useCaseTestCases.forEach((useCase) => {
         expect(facetManager.itemTemplateSlot).not.toBeNull();
 
         await expect(facetManager.facetManagerItems.first()).toBeVisible();
-        for (const item of await facetManager.facetManagerItems.all()) {
-          await expect(item).toHaveClass(expectedClassPattern);
-        }
+        const facetManagerItems = await facetManager.facetManagerItems.all();
+        await Promise.all(
+          facetManagerItems.map((item) =>
+            expect(item).toHaveClass(expectedClassPattern)
+          )
+        );
       });
     });
   });
