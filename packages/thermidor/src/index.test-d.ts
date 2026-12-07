@@ -159,11 +159,24 @@ test('names the dispatching component, and types action lists by the contracts',
 });
 
 // ── POSITIVE: `dispatchAction` is the single action-dispatch entry point ─────
-test('exposes Session.dispatchAction assignable to the renderer action handler', () => {
+test('exposes Session.dispatchAction assignable to any A2-UI 1.0 renderer action handler', () => {
   expectTypeOf<Session>().toHaveProperty('dispatchAction');
 
-  // `@a2ui/web_core`'s `ActionListener`, which `new MessageProcessor(catalogs, actionHandler)`
-  // takes and `@a2ui/react` surfaces deliver their actions to.
+  // The A2-UI 1.0 renderer-to-agent `action` object (`renderer_to_agent.json`), which any 1.0
+  // renderer reports.
+  type SpecAction = {
+    name: string;
+    userMessage?: string;
+    surfaceId: string;
+    sourceComponentId: string;
+    timestamp: string;
+    context: Record<string, unknown>;
+    metadata?: {extensions?: Record<string, unknown>};
+  };
+  expectTypeOf<Session['dispatchAction']>().toMatchTypeOf<(action: SpecAction) => unknown>();
+
+  // One renderer's handler type, as an example: `@a2ui/web_core`'s `ActionListener`, which
+  // `new MessageProcessor(catalogs, actionHandler)` takes.
   type ActionListener = (action: {
     name: string;
     surfaceId: string;

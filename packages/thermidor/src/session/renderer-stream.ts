@@ -2,30 +2,30 @@
  * The session-wide renderer stream (`Session.a2uiMessages`): every A2-UI v1.0 message Agent
  * Gateway streamed, across all of the session's runs, in the order a renderer must process them.
  *
- * Messages are forwarded unchanged. A renderer processes them with a single long-lived
- * `@a2ui/web_core` `MessageProcessor`, which is built for one continuous protocol stream. The
- * session's stream is instead the concatenation of independent runs, and each run starts from
- * whatever its own surface snapshots say, so the stream keeps the two lifecycle rules the processor
- * needs to accept that concatenation. The processor's v1.0 path (`processCreateSurfaceOp`,
- * `processUpdateComponentsOp`, `processUpdateDataModelOp`) throws an integrity error otherwise, and
- * a throw abandons the rest of the batch it was processing:
+ * Messages are forwarded unchanged, for any A2-UI 1.0 renderer. A renderer processes them as one
+ * continuous protocol stream, for the session's lifetime. The session's stream is instead the
+ * concatenation of independent runs, and each run starts from whatever its own surface snapshots
+ * say, so the stream keeps the two lifecycle rules that make that concatenation a valid A2-UI 1.0
+ * stream. The specification (`a2ui_protocol.md`, `createSurface`) makes both cases errors, so a
+ * conforming renderer rejects them; `@a2ui/web_core`'s processor, for example, throws and abandons
+ * the rest of the batch it was processing:
  *
  * - a `createSurface` for a surface that is still live is preceded by a `deleteSurface` for that
- *   surface. A2-UI defines re-creation as replacement for the session, but the spec makes
- *   creating an existing surface an error for the renderer ("It is an error to try to create a
- *   surface with an existing ID without first deleting it"), and the processor throws
- *   `Surface <id> already exists.`;
- * - an `updateComponents` or `updateDataModel` for a surface that is not live is dropped: the
- *   processor throws `Surface not found for message`. Such a message reaches the stream when a
- *   run, or a concurrent answer, writes to a surface that another run already deleted.
+ *   surface. ADR-018 defines re-creation as replacement for the session, but the specification
+ *   makes it an integrity error "to try to create a surface with a `surfaceId` that already exists
+ *   without first deleting it via `deleteSurface`";
+ * - an `updateComponents` or `updateDataModel` for a surface that is not live is dropped: "a
+ *   surface must be created before any `updateComponents` or `updateDataModel` messages can be
+ *   sent to it". Such a message reaches the stream when a run, or a concurrent answer, writes to a
+ *   surface that another run already deleted.
  *
- * Nothing else is needed. A `deleteSurface` for a surface that is not live is forwarded, because the
- * processor ignores it. An `updateDataModel` with `value: null` is forwarded as is, because v1.0
- * defines it as a deletion and the processor's v1.0 data model deletes the key.
+ * Nothing else is needed. A `deleteSurface` for a surface that is not live is forwarded: the
+ * specification makes it no error, and how to treat it is the renderer's call. An `updateDataModel`
+ * with `value: null` is forwarded as is, because the specification defines it as deleting the key.
  *
- * Only messages whose envelope `version` is `"1.0"` enter the stream, the version Agent Gateway
- * emits and the only one the processor's v1.0 schema accepts. Anything else is dropped, so a
- * message from another protocol version can never reach a v1.0 renderer.
+ * Only messages whose envelope `version` is `"1.0"` enter the stream: the version Agent Gateway
+ * emits and the const the specification requires. Anything else is dropped, so a message from
+ * another protocol version can never reach a 1.0 renderer.
  */
 
 import {devWarn} from '@/src/internal/utils/dev-warn.js';
