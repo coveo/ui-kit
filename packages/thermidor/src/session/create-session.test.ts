@@ -4047,26 +4047,44 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     await turn;
   }
 
-  it('deletes the key of an updateDataModel without a value from the state', async () => {
+  it('deletes the key of an updateDataModel with a null value from the state', async () => {
     const session = createSession(config);
     await seed(session);
+    const {pagination_2: pagination} = (session.state[SURFACE_ID] as {state: Record<string, unknown>}).state;
 
     await answerWith(session, [
       {
         version: '1.0',
         updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
       },
-      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2'}},
     ]);
 
-    expect(session.state).toEqual({[SURFACE_ID]: {state: {breadbox_2: {}}}});
+    expect(session.state).toEqual({
+      [SURFACE_ID]: {state: {breadbox_2: {}, pagination_2: pagination}},
+    });
     expect(session.a2uiMessages.slice(3)).toEqual([
       {
         version: '1.0',
         updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
       },
+    ]);
+  });
+
+  it('drops an updateDataModel without a value, which A2-UI 1.0 requires', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(config);
+    await seed(session);
+    const state = session.state;
+    const messageCount = session.a2uiMessages.length;
+
+    await answerWith(session, [
       {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2'}},
     ]);
+
+    expect(session.state).toEqual(state);
+    expect(session.a2uiMessages).toHaveLength(messageCount);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('it has no value'));
+    warn.mockRestore();
   });
 
   it('leaves the state as is when a deletion names no stored key', async () => {
