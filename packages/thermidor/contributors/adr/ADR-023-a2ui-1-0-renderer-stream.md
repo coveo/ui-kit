@@ -141,8 +141,11 @@ user.
   stream.
 - **Pros:** meets every driver. The renderer sees the server's messages byte for byte, and the
   consumer's integration stays one line per side.
-- **Cons:** Thermidor still adds a `deleteSurface` and leaves out some updates, so the stream is not
-  the plain concatenation of the activities.
+- **Cons:** Thermidor inserts a `deleteSurface` before a replacement and leaves out the updates the
+  specification makes errors, so the stream is not a byte-for-byte copy of the activities. No
+  renderer misses anything it could have applied: the inserted delete is what a replacement means,
+  and a conforming renderer would reject the updates left out. The difference shows only when
+  comparing the stream with the raw transport.
 
 ### Option C: Keep the projection to a v1.0 renderer shape
 
