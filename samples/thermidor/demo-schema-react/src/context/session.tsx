@@ -179,6 +179,11 @@ export function useConversations(): Conversations {
   return conversations;
 }
 
+/** The id of the conversation the page shows, or `undefined` outside a {@link SessionProvider}. */
+export function useCurrentConversationId(): string | undefined {
+  return useContext(ConversationsContext)?.currentId;
+}
+
 function defaultFactory(cart: CartStore | null): SessionFactory {
   return (saved, options) => {
     if (!cart) {

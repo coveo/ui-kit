@@ -2,6 +2,8 @@ import {describe, it, expect, afterEach, beforeEach, vi} from 'vitest';
 import {act, cleanup, waitFor} from '@testing-library/react';
 import {mountSurface} from '../mount-surface.harness.js';
 import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
+import {SessionProvider} from '../../context/session.js';
+import {createTestSession} from '../../test/session.js';
 
 const SURFACE_ID = 'test-surface';
 
@@ -11,17 +13,25 @@ function paginationState(page: number) {
 
 function mountSearch(
   dispatchGate?: () => Promise<void>,
-  {restored = false, earlier = false}: {restored?: boolean; earlier?: boolean} = {}
+  {
+    restored = false,
+    earlier = false,
+    inConversation = false,
+  }: {restored?: boolean; earlier?: boolean; inConversation?: boolean} = {}
 ) {
+  const session = inConversation ? createTestSession().session : undefined;
   return mountSurface({
     dispatchGate,
-    wrapper: ({children}) => (
-      <EarlierTurnContext.Provider value={earlier}>
-        <RestoredSurfacesContext.Provider value={restored}>
-          {children}
-        </RestoredSurfacesContext.Provider>
-      </EarlierTurnContext.Provider>
-    ),
+    wrapper: ({children}) => {
+      const surface = (
+        <EarlierTurnContext.Provider value={earlier}>
+          <RestoredSurfacesContext.Provider value={restored}>
+            {children}
+          </RestoredSurfacesContext.Provider>
+        </EarlierTurnContext.Provider>
+      );
+      return session ? <SessionProvider session={session}>{surface}</SessionProvider> : surface;
+    },
     component: {component: 'CommerceSearch', mainChild: 'pagination'},
     children: [
       {
@@ -93,6 +103,44 @@ describe('useSearchHistory', () => {
       expect(window.history.state).toEqual({thermidorSearch: {surfaceId: SURFACE_ID, snapshot}})
     );
     expect(pushState).toHaveBeenCalledTimes(1);
+  });
+
+  it('ignores the entries of another conversation the tab showed', async () => {
+    const {actions} = mountSearch();
+    await waitFor(() => expect(window.history.state).not.toBeNull());
+
+    popTo({
+      thermidorSearch: {
+        conversationId: 'another-conversation',
+        surfaceId: 'another-surface',
+        snapshot: {query: 'kayaks', page: 0, pageSize: 12},
+      },
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(actions).toEqual([]);
+  });
+
+  it('restores only the entries of the conversation the page shows', async () => {
+    const {actions, lastAction} = mountSearch(undefined, {inConversation: true});
+    await waitFor(() => expect(window.history.state).not.toBeNull());
+    const {conversationId} = window.history.state.thermidorSearch;
+    expect(conversationId).toEqual(expect.any(String));
+
+    popTo({
+      thermidorSearch: {
+        conversationId: 'another-conversation',
+        surfaceId: 'another-surface',
+        snapshot: {query: 'kayaks', page: 0, pageSize: 12},
+      },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(actions).toEqual([]);
+
+    const snapshot = {query: 'tents', page: 1, pageSize: 12};
+    popTo({thermidorSearch: {conversationId, surfaceId: 'earlier-surface', snapshot}});
+    await waitFor(() => expect(lastAction()?.name).toBe('restoreState'));
+    expect(lastAction()?.context).toEqual(snapshot);
   });
 
   it.each([
