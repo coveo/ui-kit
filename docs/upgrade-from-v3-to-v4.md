@@ -99,6 +99,14 @@ Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-cry
 | The `require` export of `@coveo/bueno` and its CommonJS build                 | `import {Schema} from '@coveo/bueno'`, or `require('@coveo/bueno')` on Node.js 24, which loads the ES module  |
 | The CommonJS and AMD branches of the CDN's `bueno.js`, which was a UMD bundle | The same file as a plain `<script>` that sets the `Bueno` global, or the CDN's `bueno.esm.js` as an ES module |
 
+#### npm file name of `@coveo/bueno` <!-- KIT-6896 -->
+
+The ES module of the npm package moves from `dist/bueno.esm.js` to `dist/bueno.js`. The `exports` field already listed `@coveo/bueno` as the only path you can import, so only code that loads the file by its path, such as a jsDelivr or unpkg URL to the npm package, is affected. The CDN files on `static.cloud.coveo.com`, `bueno.esm.js` and `bueno.js`, keep their names.
+
+| Removed                                         | Replacement                                                                |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| The `dist/bueno.esm.js` file of the npm package | `import {Schema} from '@coveo/bueno'`, or the `dist/bueno.js` file by path |
+
 ### `@coveo/atomic-legacy`
 
 | Removed                                              | Replacement                                                                                                                                                                                                                             |
