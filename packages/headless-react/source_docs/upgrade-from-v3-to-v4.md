@@ -70,7 +70,7 @@ Modified behaviors outside server-side rendering will be listed here.
 
 ### Server-side rendering
 
-The `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` sub-packages keep their paths, but the API behind them is new.
+The React bindings of server-side rendering move out of Headless React into the `@coveo/headless-ssr` package, and their API is new.
 `defineSearchEngine()` and `defineCommerceEngine()` return engine definitions and hooks, and `buildProviderWithDefinition()` builds the provider that renders the static state and hydrates it.
 
 | Topic                         | Headless v3                                                                                                                             | Headless v4                                                                                           |
@@ -84,9 +84,9 @@ The `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` sub-pac
 
 #### Sub-package paths
 
-<!-- decided 2026-10-21, not yet built -->
+<!-- decided 2026-12-02, not yet built: the v3 API still ships under /ssr and /ssr-commerce -->
 
-The v3 API of `/ssr` and `/ssr-commerce` is removed, and the API that v3 shipped as a preview is published under the same paths, so your imports still resolve but the members behind them change.
+The v3 API of `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` is removed. The React bindings move to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import them from `@coveo/headless-ssr/react` for search and from `@coveo/headless-ssr/react/commerce` for commerce.
 
 **Headless Version 3**
 
@@ -115,7 +115,7 @@ export const {
 **Headless Version 4**
 
 ```ts
-import {defineSearchEngine} from '@coveo/headless-react/ssr';
+import {defineSearchEngine} from '@coveo/headless-ssr/react';
 
 export const {
   searchEngineDefinition,
@@ -127,6 +127,8 @@ export const {
 ```
 
 Each controller of the definition still yields a `use<Name>` hook, and `useParameterManager` comes from the `parameterManager` controller that every search definition includes.
+
+In your dependencies, replace `@coveo/headless-react` with `@coveo/headless-ssr`, at the version of `@coveo/headless`. `@coveo/headless-ssr` ships ES modules only, with no CommonJS build.
 
 #### Providers
 
@@ -176,7 +178,7 @@ export function SearchPageProvider({
 ```tsx
 'use client';
 
-import {buildProviderWithDefinition} from '@coveo/headless-react/ssr';
+import {buildProviderWithDefinition} from '@coveo/headless-ssr/react';
 import {searchEngineDefinition, standaloneEngineDefinition} from '../lib/engine';
 
 export const SearchProvider = buildProviderWithDefinition(searchEngineDefinition);
@@ -302,7 +304,7 @@ Removals outside server-side rendering will be listed here.
 
 ### Server-side rendering
 
-`@coveo/headless-react/ssr-commerce` re-exports the Headless commerce members, so the commerce members that Headless v4 removes are also removed from it.
+`@coveo/headless-ssr/react/commerce` re-exports the Headless commerce members, so the commerce members that Headless v4 removes are also missing from it.
 
 | Removed                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Replacement                                                                                            |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |

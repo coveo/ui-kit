@@ -1,7 +1,4 @@
-import {
-  loadProductListingActions,
-  loadSearchActions,
-} from '@coveo/headless-react/ssr-commerce-next';
+import {loadProductListingActions, loadSearchActions} from '@coveo/headless-ssr/react/commerce';
 import {useFetcher} from 'react-router';
 import {useCommerceContext, useEngine} from '@/lib/commerce-engine';
 import {

@@ -4,5 +4,11 @@
     "paths": {},
     "types": []
   },
-  "exclude": ["src/**/*.test.ts", "src/**/*.test-d.ts", "src/test/**"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/**/*.test-d.ts",
+    "src/test/**",
+    "src/react/__tests__/**"
+  ]
 }

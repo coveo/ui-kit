@@ -6,11 +6,11 @@ import type {
   SearchEngineDefinition,
   SearchHydratedState,
   SearchStaticState,
-} from '@coveo/headless-ssr';
+} from '../../index.js';
 import type {FunctionComponent, PropsWithChildren} from 'react';
-import type {ControllerHook, StateProviderProps} from '../ssr-common/types.js';
+import type {ControllerHook, StateProviderProps} from '../common/types.js';
 
-export type {ControllerHook, Hydration, HydrationStatus} from '../ssr-common/types.js';
+export type {ControllerHook, Hydration, HydrationStatus} from '../common/types.js';
 
 export type SearchControllerDefinitionsMap = ControllerDefinitionsMap<SearchEngine, Controller>;
 

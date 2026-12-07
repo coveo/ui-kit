@@ -12,5 +12,12 @@
     "import": "{ defineCommerceEngine, defineProductList }",
     "ignore": ["@coveo/headless"],
     "limit": "6 kB"
+  },
+  {
+    "name": "@coveo/headless-ssr - react commerce",
+    "path": "dist/react/commerce/index.js",
+    "import": "{ defineCommerceEngine, defineProductList }",
+    "ignore": ["@coveo/headless", "react"],
+    "limit": "7 kB"
   }
 ]

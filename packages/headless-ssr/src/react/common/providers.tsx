@@ -1,6 +1,6 @@
 'use client';
 
-import type {EngineDefinition} from '@coveo/headless-ssr';
+import type {EngineDefinition} from '../../index.js';
 import {
   type ComponentType,
   type FunctionComponent,

@@ -4,6 +4,7 @@
     "isolatedModules": true,
     "declaration": true,
     "sourceMap": true,
+    "jsx": "react-jsx",
     "lib": ["DOM", "ES2024"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
@@ -18,5 +19,5 @@
       "@coveo/headless-src/*": ["../headless/src/*"]
     }
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

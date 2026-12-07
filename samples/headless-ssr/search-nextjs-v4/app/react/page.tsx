@@ -1,4 +1,4 @@
-import {buildSSRSearchParameterSerializer} from '@coveo/headless-react/ssr-next';
+import {buildSSRSearchParameterSerializer} from '@coveo/headless-ssr/react';
 import AuthorFacet from '@/components/react/author-facet';
 import HydrationMetadata from '@/components/react/hydration-metadata';
 import ParameterManager from '@/components/react/parameter-manager';
