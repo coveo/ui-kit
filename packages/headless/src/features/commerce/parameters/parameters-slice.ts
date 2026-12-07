@@ -49,6 +49,7 @@ import {
 } from '../pagination/pagination-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {type UpdateQueryPayload, updateQuery} from '../query/query-actions.js';
+import {selectQuerySuggestion} from '../query-suggest/query-suggest-actions.js';
 import {restoreSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {type ApplySortPayload, applySort} from '../sort/sort-actions.js';
 import {
@@ -69,6 +70,10 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
     .addCase(applySort, (state, action) => handleApplySort(state, action.payload))
 
     .addCase(updateQuery, (state, action) => handleUpdateQuery(state, action.payload))
+
+    .addCase(selectQuerySuggestion, (state, action) =>
+      handleUpdateQuery(state, {query: action.payload.expression})
+    )
 
     .addCase(clearAllCoreFacets, (state) => handleClearAllCoreFacets(state))
 

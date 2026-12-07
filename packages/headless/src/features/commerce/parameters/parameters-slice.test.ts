@@ -32,6 +32,7 @@ import {
   restoreProductListingParameters,
 } from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {updateQuery} from '../query/query-actions.js';
+import {selectQuerySuggestion} from '../query-suggest/query-suggest-actions.js';
 import type {CommerceSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {SortBy, SortDirection} from '../sort/sort.js';
 import {applySort} from '../sort/sort-actions.js';
@@ -225,6 +226,17 @@ describe('commerceParameters slice', () => {
       expect(finalState).toEqual({...initialState, sortCriteria: newSort});
     });
   });
+  it('when #selectQuerySuggestion is dispatched, sets state.q to payload.expression and state.page to undefined', () => {
+    const state = {...initialState, q: 'shoes', page: 2};
+
+    const finalState = parametersReducer(
+      state,
+      selectQuerySuggestion({id: 'search-box', expression: 'boots'})
+    );
+
+    expect(finalState).toEqual({q: 'boots'});
+  });
+
   describe('when #updateQuery is dispatched', () => {
     it('sets state.page to undefined', () => {
       const state = {
