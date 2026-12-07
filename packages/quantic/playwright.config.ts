@@ -20,7 +20,9 @@ function shardFromEnv() {
  */
 export default defineConfig({
   testDir: './force-app',
-  testMatch: '*.e2e.ts',
+  // TEMP (KIT-6916 validation, revert before merge): repeat the two changed specs 20x with no retries.
+  testMatch: ['**/quanticRecentQueriesList.e2e.ts', '**/quanticFacetManager.e2e.ts'],
+  repeatEach: 20,
   shard: shardFromEnv(),
   globalSetup: './playwright/global-setup.ts',
   /* Run tests in files in parallel */
@@ -28,7 +30,7 @@ export default defineConfig({
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
+  retries: 0,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 4 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
