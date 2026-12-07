@@ -214,7 +214,7 @@ describe('applyInboundOps on a createSurface with an inline data model', () => {
   });
 });
 
-describe('applyInboundOps on an inline data model and a later updateComponents', () => {
+describe('applyInboundOps on writes and a later updateComponents of one snapshot', () => {
   const create = {
     version: '1.0',
     createSurface: {
@@ -235,14 +235,38 @@ describe('applyInboundOps on an inline data model and a later updateComponents',
     {id: 'shell-activity', kind: 'a2ui-surface', replace: true, payload: {messages}},
   ];
 
+  it('validates each write against the components before it, batched or split', () => {
+    const bare = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: 'shell',
+        components: [{id: 'products', component: 'InstantProducts'}],
+      },
+    };
+    const replace = {
+      version: '1.0',
+      updateDataModel: {surfaceId: 'shell', value: {state: {products: boots}}},
+    };
+    const node = update('/state/products', boots);
+    for (const write of [replace, node]) {
+      const batched = applyInboundOps({}, [], {messages: [bare, write, retype]}, contracts);
+      let split = applyInboundOps({}, [], {messages: [bare]}, contracts);
+      split = applyInboundOps(split, surfaceActivity([bare]), {messages: [write]}, contracts);
+      split = applyInboundOps(
+        split,
+        surfaceActivity([bare, write]),
+        {messages: [retype]},
+        contracts
+      );
+
+      expect(batched).toEqual({shell: {state: {products: boots}}});
+      expect(batched).toEqual(split);
+    }
+  });
+
   it('validates the inline data model against its own createSurface, batched or split', () => {
-    const batched = applyInboundOps(
-      {},
-      surfaceActivity([create, retype]),
-      {messages: [create, retype]},
-      contracts
-    );
-    const first = applyInboundOps({}, surfaceActivity([create]), {messages: [create]}, contracts);
+    const batched = applyInboundOps({}, [], {messages: [create, retype]}, contracts);
+    const first = applyInboundOps({}, [], {messages: [create]}, contracts);
     const split = applyInboundOps(
       first,
       surfaceActivity([create, retype]),

@@ -1078,10 +1078,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         snapshot.activityType === SURFACE_ACTIVITY_KIND &&
         Array.isArray(messages)
       ) {
+        // The state validates each message against the components before it, as the renderer
+        // applies them, so it starts from the activities before this snapshot.
         const activities = sessionActivities(next);
         next.state = applyInboundOps(
           current.state ?? {},
-          activities,
+          sessionActivities(current),
           content as Record<string, unknown>,
           config.contracts
         );

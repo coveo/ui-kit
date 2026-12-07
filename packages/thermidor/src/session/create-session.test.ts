@@ -4149,6 +4149,47 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     }
   });
 
+  it('applies a model replacement whether a later updateComponents shares its snapshot or not', async () => {
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+      },
+    };
+    const replacement = {
+      version: '1.0',
+      updateDataModel: {surfaceId: SURFACE_ID, value: {state: {pagination_2: pagination}}},
+    };
+    // Re-types pagination_2 as a Breadbox, whose contract rejects a pagination state.
+    const retype = {
+      version: '1.0',
+      updateComponents: {
+        surfaceId: SURFACE_ID,
+        components: [{id: 'pagination_2', component: 'Breadbox'}],
+      },
+    };
+
+    async function stateAfter(...snapshots: unknown[][]) {
+      const stream = queueStream();
+      const session = createSession(config);
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await stream.opened;
+      snapshots.forEach((messages, index) => stream.emit(snapshot(`s${index}`, messages)));
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await turn;
+      return session.state;
+    }
+
+    const batched = await stateAfter([createSurface, replacement, retype]);
+    const split = await stateAfter([createSurface], [replacement], [retype]);
+
+    expect(batched).toEqual({[SURFACE_ID]: {state: {pagination_2: pagination}}});
+    expect(batched).toEqual(split);
+  });
+
   it('empties the data model of an updateDataModel deleting the whole of it', async () => {
     const session = createSession(config);
     await seed(session);

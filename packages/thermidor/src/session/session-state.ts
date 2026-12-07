@@ -6,8 +6,8 @@
 import type {ContractsSchema} from './contracts.js';
 import {
   DELETED_VALUE,
-  createdSurfaceRegistry,
   deriveNodeIdentityRegistry,
+  registerNodeIdentities,
   readUpdateDataModelOps,
   validateInboundOp,
   validateInlineDataModel,
@@ -24,8 +24,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * model, so a surface re-created under a live id starts afresh: from the validated node states of
  * the `createSurface`'s inline `dataModel`, or empty. Its `updateDataModel` ops are applied
  * after in-transit validation. The node-identity registry is
- * re-derived from `activities`, every turn's folded activities in order, so an
- * op on a surface an earlier turn created resolves (ADR-018). Each op runs
+ * derived from `activities`, every run's folded activities in order BEFORE this snapshot, so an
+ * op on a surface an earlier turn created resolves (ADR-018). Each message of the snapshot then
+ * applies its own identities as it is reached, so a write is validated against the components the
+ * renderer holds when it applies it, not those a later message of the snapshot sets: batching
+ * messages into one snapshot or splitting them across several gives the same state. Each op runs
  * through {@link validateInboundOp}: FORWARD writes the validated value at its
  * JSON Pointer within `state[surfaceId]` (shallow copy); DROP leaves state
  * untouched, so the prior rendered value stays. Returns the input reference
@@ -77,19 +80,17 @@ function* inboundWrites(
     return;
   }
 
-  let registry: ReturnType<typeof deriveNodeIdentityRegistry> | undefined;
+  const registry = deriveNodeIdentityRegistry(activities);
   for (const message of messages) {
+    registerNodeIdentities(registry, message);
     const ended = endedSurfaceId(message);
     if (ended !== undefined) {
       yield {kind: 'end', surfaceId: ended};
       // A `createSurface`'s inline `dataModel` is the surface's initial data model: the renderer
-      // starts from it, so the state does too, as from a whole-model write right after. It is
-      // validated against that `createSurface`'s own components, as the renderer applies it before
-      // any later `updateComponents` of the batch, so batched and split snapshots agree.
+      // starts from it, so the state does too, as from a whole-model write right after.
       const dataModel = createdDataModel(message);
       if (dataModel !== undefined) {
-        const created = createdSurfaceRegistry(message);
-        const model = validateInlineDataModel(ended, dataModel, created, contracts);
+        const model = validateInlineDataModel(ended, dataModel, registry, contracts);
         if (model) {
           yield {kind: 'write', surfaceId: ended, path: '', value: model};
         }
@@ -97,7 +98,6 @@ function* inboundWrites(
       continue;
     }
     for (const op of readUpdateDataModelOps([message])) {
-      registry ??= deriveNodeIdentityRegistry(activities);
       const decision = validateInboundOp(op, registry, contracts);
       if (decision.kind === 'forward') {
         yield {kind: 'write', surfaceId: op.surfaceId, path: decision.path, value: decision.value};
