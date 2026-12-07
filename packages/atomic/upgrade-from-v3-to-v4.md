@@ -594,7 +594,7 @@ searchInterface.disableAnalytics = !consentGiven;
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` <!-- KIT-6386 --> | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page, as "`defineCustomElements` arguments" shows  |
 | Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class <!-- KIT-6386 -->               | `defineCustomElements(shadowRoot)`, called with that element's shadow root in its `componentWillLoad()` or `componentDidLoad()` |
-| `applyPolyfills` and `setNonce` <!-- KIT-6866 -->                                                                                       | None: neither does anything in v3, where `applyPolyfills` throws and `setNonce` only logs a warning. Delete the calls           |
+| `applyPolyfills` and `setNonce`, from `@coveo/atomic/loader` and the CDN `index.js` and `index.esm.js` <!-- KIT-6866 -->                | None: neither does anything in v3, where `applyPolyfills` throws and `setNonce` only logs a warning. Delete the calls           |
 
 ### Types
 
