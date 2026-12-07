@@ -674,27 +674,36 @@ describe('concurrent and cached actions (ADR-020)', () => {
     expect(session.a2uiMessages.at(-1)).toEqual(deletion);
   });
 
-  it('replaces the whole data model with a concurrent write without a path', async () => {
+  // ADR-020: a concurrent answer only updates the data model of known nodes. A whole-model write
+  // would also replace surface-level keys, such as the loading flag, that no unrecorded layer holds.
+  it.each([
+    ['a replacement', {state: {[PRODUCTS_ID]: {query: 'poles', products: []}}}],
+    ['a replacement that sets the loading flag', {isLoading: true}],
+    ['a deletion', null],
+  ])('applies no concurrent write of the whole data model: %s', async (_label, value) => {
     const session = shellSession();
     const boots = dispatch(session, 'boots');
     answer(calls[0], 'boots');
     await boots;
-    const model = {state: {[PRODUCTS_ID]: {query: 'poles', products: []}}};
-    const replacement = {version: '1.0', updateDataModel: {surfaceId: SHELL_ID, value: model}};
+    const state = session.state;
+    const surfaces = session.surfaces;
+    const messageCount = session.a2uiMessages.length;
 
     const sent = dispatch(session, 'poles');
     calls[1].emit({
       type: 'ACTIVITY_SNAPSHOT',
       messageId: 'replacement',
       activityType: 'a2ui-surface',
-      content: {messages: [replacement]},
+      content: {messages: [{version: '1.0', updateDataModel: {surfaceId: SHELL_ID, value}}]},
     });
     calls[1].emit({type: 'RUN_FINISHED'});
     calls[1].close();
     await sent;
 
-    expect(session.state[SHELL_ID]).toEqual(model);
-    expect(session.a2uiMessages.at(-1)).toEqual(replacement);
+    expect(session.state).toEqual(state);
+    expect(session.surfaces).toEqual(surfaces);
+    expect(session.a2uiMessages).toHaveLength(messageCount);
+    expect(warned('may only update the data model of known nodes')).toBe(true);
   });
 
   it('applies no write of another version from a concurrent answer', async () => {

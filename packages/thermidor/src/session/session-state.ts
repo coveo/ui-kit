@@ -121,6 +121,9 @@ export const EMPTY_UNRECORDED_STATE: UnrecordedState = new Map();
  */
 const ENSURED_OBJECT: unique symbol = Symbol('thermidor.ensuredObject');
 
+/** The JSON Pointer of a surface's whole data model, as `readUpdateDataModelOps` reads it. */
+const WHOLE_DATA_MODEL = '';
+
 /** An unrecorded answer's `updateDataModel` messages that pass validation, and their writes. */
 export interface UnrecordedWrites {
   messages: readonly unknown[];
@@ -130,7 +133,9 @@ export interface UnrecordedWrites {
 /**
  * Keeps the messages of an unrecorded answer that only update the data model of a node the
  * recorded runs hold, and whose value its contract accepts, so the state and the renderer stream
- * receive the same writes. Any other message, such as a new surface or component, is left out.
+ * receive the same writes. Any other message, such as a new surface or component, is left out, and
+ * so is a write of a surface's whole data model: it would also replace surface-level keys, such as
+ * the loading flag that `session.surfaces` reads from the recorded runs alone.
  */
 export function acceptUnrecordedWrites(
   messages: readonly unknown[],
@@ -142,7 +147,7 @@ export function acceptUnrecordedWrites(
   let registry: ReturnType<typeof deriveNodeIdentityRegistry> | undefined;
   for (const message of messages) {
     const [op] = isDataModelUpdate(message) ? readUpdateDataModelOps([message]) : [];
-    if (!op) {
+    if (!op || op.path === WHOLE_DATA_MODEL) {
       continue;
     }
     registry ??= deriveNodeIdentityRegistry(activities);

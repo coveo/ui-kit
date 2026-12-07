@@ -102,7 +102,10 @@ user.
   validation, on both lanes, as long as its path resolves to a known node and a declared field.
 - An `updateDataModel` without a `path`, or at `"/"`, replaces the surface's whole data model, as
   the specification defines it; the stream forwards it unchanged, and `session.state` now applies
-  it too, on both lanes, rather than ignoring it. It reads as the root pointer `""`, although under
+  it too, rather than ignoring it. A concurrent answer's whole-model write is still dropped, from
+  the state and the stream alike: ADR-020 lets such an answer update only the data model of known
+  nodes, and a whole-model write would also replace surface-level keys, such as the `isLoading`
+  flag, that `session.surfaces` reads from the recorded runs alone. It reads as the root pointer `""`, although under
   RFC 6901 `"/"` would be the key `""`. A null value empties the data model. Any other value must be an
   object, of which `session.state` keeps only `state`: the renderer reads what sits beside it, such
   as the `isLoading` flag, which the session reads from the activities, and a value without `state`

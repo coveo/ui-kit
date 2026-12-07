@@ -336,14 +336,10 @@ describe('applyUnrecordedWrites', () => {
     expect(before).toEqual(layer({shell: {'/state/products/query': 'old', '/state/root': {}}}));
   });
 
-  it('replaces the whole layer of a surface with an accepted write of its whole data model', () => {
+  it('replaces the whole layer of a surface with a write of its whole data model', () => {
     const before = layer({shell: {'/state/products': boots, '/state/root': {}}});
     const model = {state: {root: {}}};
-    const {writes} = acceptUnrecordedWrites(
-      [{version: '1.0', updateDataModel: {surfaceId: 'shell', value: model}}],
-      activities,
-      contracts
-    );
+    const writes = [{surfaceId: 'shell', path: '', value: model}];
 
     expect(applyUnrecordedWrites(before, writes)).toEqual(layer({shell: {'': model}}));
   });
@@ -448,13 +444,8 @@ describe('releaseUnrecordedState', () => {
 
   it('writes a recorded write into an unrecorded data model, keeping its other nodes', () => {
     const model = {state: {root: {}, products: boots}};
-    const {writes} = acceptUnrecordedWrites(
-      [{version: '1.0', updateDataModel: {surfaceId: 'shell', path: '/', value: model}}],
-      activities,
-      contracts
-    );
     const released = releaseUnrecordedState(
-      applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, writes),
+      layer({shell: {'': model}}),
       activities,
       {messages: [update('/state/products/query', 'jackets')]},
       contracts
@@ -556,30 +547,23 @@ describe('the parents a concurrent write creates', () => {
 });
 
 describe('acceptUnrecordedWrites on the whole data model', () => {
-  it('keeps a valid replacement or deletion of the whole data model, at the root pointer', () => {
-    const model = {state: {root: {}, products: boots}};
-    const replaced = {version: '1.0', updateDataModel: {surfaceId: 'shell', value: model}};
-    const deleted = {version: '1.0', updateDataModel: {surfaceId: 'shell', path: '/', value: null}};
+  // ADR-020: an unrecorded answer only updates the data model of known nodes. A whole-model write
+  // would also replace surface-level keys, such as the loading flag, that the layer does not hold.
+  it('leaves out every write of the whole data model, valid or not, and keeps the node writes', () => {
+    const nodeWrite = update('/state/products/query', 'poles');
+    const wholeModel = [
+      {state: {root: {}, products: boots}},
+      {isLoading: false, state: {root: {}}},
+      {state: {root: {}, ghost: {}}},
+      null,
+    ].flatMap((value) => [
+      {version: '1.0', updateDataModel: {surfaceId: 'shell', value}},
+      {version: '1.0', updateDataModel: {surfaceId: 'shell', path: '/', value}},
+    ]);
 
-    expect(acceptUnrecordedWrites([replaced, deleted], activities, contracts)).toEqual({
-      messages: [replaced, deleted],
-      writes: [
-        {surfaceId: 'shell', path: '', value: model},
-        {surfaceId: 'shell', path: '', value: DELETED_VALUE},
-      ],
-    });
-  });
-
-  it('leaves out a replacement of the whole data model that is invalid in any part', () => {
-    const valid = {version: '1.0', updateDataModel: {surfaceId: 'shell', value: {state: {}}}};
-    const invalid = {
-      version: '1.0',
-      updateDataModel: {surfaceId: 'shell', value: {state: {root: {}, ghost: {}}}},
-    };
-
-    expect(acceptUnrecordedWrites([invalid, valid], activities, contracts)).toEqual({
-      messages: [valid],
-      writes: [{surfaceId: 'shell', path: '', value: {state: {}}}],
+    expect(acceptUnrecordedWrites([...wholeModel, nodeWrite], activities, contracts)).toEqual({
+      messages: [nodeWrite],
+      writes: [{surfaceId: 'shell', path: '/state/products/query', value: 'poles'}],
     });
   });
 });
