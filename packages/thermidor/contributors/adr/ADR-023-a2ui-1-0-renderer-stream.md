@@ -114,6 +114,11 @@ user.
   `createSurface`, except that each node's state under `state` is validated on its own and left out
   alone when it fails, as a separate `updateDataModel` for that node would be; anything beside
   `state` is left out. A re-created surface starts afresh from its new `dataModel`, or empty.
+- Within a snapshot, `session.state` validates each write against the components declared before
+  it, as the renderer applies them in order, not against those the whole snapshot leaves: a later
+  `updateComponents` that re-types a node no longer decides whether an earlier write is kept, and
+  a write for a node that only a later message declares is dropped. Batching messages into one
+  snapshot or splitting them across several gives the same state.
 - `session.dispatchAction` takes `A2uiRendererAction` (`name`, `surfaceId`, `sourceComponentId`,
   `context?`, `timestamp?`): the `action` object of the specification's renderer-to-agent message
   (`renderer_to_agent.json`), declared structurally. A renderer that reports that object passes it
