@@ -1,5 +1,6 @@
 import {testSearch, testInsight, expect} from './fixture';
 import {useCaseTestCases} from '../../../../../../playwright/utils/useCase';
+import facetManagerData, {updatedFacetManagerData} from './data';
 
 const fixtures = {
   search: testSearch,
@@ -34,12 +35,13 @@ useCaseTestCases.forEach((useCase) => {
 
       const filteredIds = filterInputFacets(facets);
 
-      filteredIds.forEach(async (facetId: any, index: number) => {
-        const facetManagerItem = facetManager.getFacetManagerItemByIndex(index);
-        expect(await facetManagerItem.getAttribute('data-facet-id')).toEqual(
-          facetId
-        );
-      });
+      await Promise.all(
+        filteredIds.map((facetId, index) =>
+          expect(
+            facetManager.getFacetManagerItemByIndex(index)
+          ).toHaveAttribute('data-facet-id', facetId)
+        )
+      );
     });
 
     test.describe('when the facets are reordered', () => {
@@ -55,13 +57,13 @@ useCaseTestCases.forEach((useCase) => {
         const {facets} = await searchResponse.json();
         expect(facets).not.toBeNull();
 
-        exampleFacetsOrder.forEach(async (facetId: string, index: number) => {
-          const facetManagerItem =
-            facetManager.getFacetManagerItemByIndex(index);
-          expect(await facetManagerItem.getAttribute('data-facet-id')).toEqual(
-            facetId
-          );
-        });
+        await Promise.all(
+          exampleFacetsOrder.map((facetId, index) =>
+            expect(
+              facetManager.getFacetManagerItemByIndex(index)
+            ).toHaveAttribute('data-facet-id', facetId)
+          )
+        );
       });
     });
 
@@ -73,9 +75,38 @@ useCaseTestCases.forEach((useCase) => {
         expect(facetManager.itemTemplateSlot).not.toBeNull();
 
         const facetManagerItems = await facetManager.facetManagerItems.all();
-        facetManagerItems.forEach(async (item: any) => {
-          expect(await item.getAttribute('class')).toContain(expectedClass);
-        });
+        expect(facetManagerItems.length).toBeGreaterThan(0);
+        await Promise.all(
+          facetManagerItems.map((item) =>
+            expect(item).toContainClass(expectedClass)
+          )
+        );
+      });
+    });
+
+    test.describe('when a search is performed after the facets were moved', () => {
+      test.use({
+        facetResponses: {
+          responses: [facetManagerData, updatedFacetManagerData],
+        },
+      });
+
+      test('should update the values of the moved facets', async ({
+        facetManager,
+        baseFacet,
+      }) => {
+        const languageValues = facetManager.getFacetValuesByFacetId('language');
+        const objectTypeValues =
+          facetManager.getFacetValuesByFacetId('objecttype');
+        await expect(languageValues.first()).toContainText('(100)');
+        await expect(objectTypeValues.first()).toContainText('(50)');
+
+        const searchResponsePromise = baseFacet.waitForSearchResponse();
+        await baseFacet.performSearch();
+        await searchResponsePromise;
+
+        await expect(languageValues.first()).toContainText('(200)');
+        await expect(objectTypeValues.first()).toContainText('(150)');
       });
     });
   });

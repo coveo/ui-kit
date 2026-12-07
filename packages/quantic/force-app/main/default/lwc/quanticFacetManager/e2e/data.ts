@@ -56,4 +56,12 @@ const facetManagerData = [
   },
 ];
 
+export const updatedFacetManagerData = facetManagerData.map((facet) => ({
+  ...facet,
+  values: facet.values.map((value) => ({
+    ...value,
+    numberOfResults: value.numberOfResults + 100,
+  })),
+}));
+
 export default facetManagerData;
