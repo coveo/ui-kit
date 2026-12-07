@@ -8,6 +8,7 @@ import {
   type SearchSummaryState,
   type Sort,
   SortBy,
+  type SortCriterion,
   type SortState,
   type Summary,
 } from '@coveo/headless/commerce';
@@ -380,6 +381,27 @@ describe('atomic-commerce-refine-modal', () => {
       by: SortBy.Fields,
       fields: [{name: 'Price (Low to High)'}],
     });
+  });
+
+  it('should show the applied sort after it changes without user input, once the user has picked options', async () => {
+    let appliedSortName = '';
+    const {element, select} = await renderRefineModal();
+    const selectElement = select as HTMLSelectElement;
+    mockedSort.isSortedBy = (sort: SortCriterion) =>
+      sort.by === SortBy.Fields && sort.fields[0].name === appliedSortName;
+    const applySort = async (name: string) => {
+      appliedSortName = name;
+      element.sortState = {...element.sortState};
+      await element.updateComplete;
+    };
+
+    await userEvent.selectOptions(selectElement, 'bar');
+    await applySort('bar');
+    await userEvent.selectOptions(selectElement, 'foo');
+    await applySort('foo');
+    await applySort('bar');
+
+    expect(selectElement).toHaveValue('bar');
   });
 
   it('should render the select icon wrapper with the correct part attribute', async () => {

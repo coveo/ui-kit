@@ -4,6 +4,7 @@ import {
   buildTabManager,
   loadSortCriteriaActions,
   type SearchStatusState,
+  type Sort,
   SortBy,
   SortOrder,
   type SortState,
@@ -42,6 +43,7 @@ describe('atomic-sort-dropdown', () => {
 
   const renderSortDropdown = async ({
     sortState,
+    sortImplementation,
     searchStatusState,
     tabManagerState,
     withChildren = true,
@@ -53,6 +55,7 @@ describe('atomic-sort-dropdown', () => {
     `,
   }: {
     sortState?: Partial<SortState>;
+    sortImplementation?: Partial<Sort>;
     searchStatusState?: Partial<SearchStatusState>;
     tabManagerState?: Partial<TabManagerState>;
     withChildren?: boolean;
@@ -62,7 +65,7 @@ describe('atomic-sort-dropdown', () => {
     vi.mocked(buildSort).mockReturnValue(
       buildFakeSort({
         state: {sortCriteria: 'relevancy', ...sortState},
-        implementation: {sortBy: mockedSortBy},
+        implementation: {sortBy: mockedSortBy, ...sortImplementation},
       })
     );
     vi.mocked(buildSearchStatus).mockReturnValue(
@@ -247,6 +250,30 @@ describe('atomic-sort-dropdown', () => {
       await select.selectOptions('date descending');
 
       expect(mockedSortBy).toHaveBeenCalled();
+    });
+
+    it('should show the applied sort after it changes without user input, once the user has picked options', async () => {
+      let appliedSort: unknown;
+      const relevancy = defaultSortOptions[0];
+      const date = defaultSortOptions[1];
+      const {element, select} = await renderSortDropdown({
+        sortImplementation: {
+          isSortedBy: (criteria) => JSON.stringify(criteria) === JSON.stringify(appliedSort),
+        },
+      });
+      const applySort = async (criteria: unknown) => {
+        appliedSort = criteria;
+        element.sortState = {...element.sortState};
+        await element.updateComplete;
+      };
+
+      await select.selectOptions(date.expression);
+      await applySort(date.criteria);
+      await select.selectOptions(relevancy.expression);
+      await applySort(relevancy.criteria);
+      await applySort(date.criteria);
+
+      await expect.element(select).toHaveValue(date.expression);
     });
   });
 

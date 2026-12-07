@@ -1,6 +1,6 @@
 import {renderInAtomicCommerceInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/commerce/atomic-commerce-interface-fixture';
 import '@/vitest-utils/testing-helpers/fixtures/atomic/commerce/atomic-commerce-interface-fixture';
-import {buildProductListing, buildSearch} from '@coveo/headless/commerce';
+import {buildProductListing, buildSearch, type SortCriterion} from '@coveo/headless/commerce';
 import {html} from 'lit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {page} from 'vitest/browser';
@@ -99,6 +99,27 @@ describe('atomic-commerce-sort-dropdown', () => {
         },
       ],
     });
+  });
+
+  it('should show the applied sort after it changes without user input, once the user has picked options', async () => {
+    let appliedSortName = '';
+    const isSortedBy = (sort: SortCriterion) =>
+      sort.by === 'fields' && sort.fields[0].name === appliedSortName;
+    const applySort = async (element: AtomicCommerceSortDropdown, name: string) => {
+      appliedSortName = name;
+      element.sortState = {...element.sortState};
+      await element.updateComplete;
+    };
+    mockedSort.mockReturnValue(buildFakeSort({implementation: {isSortedBy}}));
+    const element = await setupElement();
+
+    await locators.select.selectOptions('bar');
+    await applySort(element, 'bar');
+    await locators.select.selectOptions('foo');
+    await applySort(element, 'foo');
+    await applySort(element, 'bar');
+
+    await expect.element(locators.select).toHaveValue('bar');
   });
 
   it('renders nothing when there is an error', async () => {

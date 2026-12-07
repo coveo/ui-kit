@@ -393,6 +393,44 @@ describe('atomic-refine-modal', () => {
       expect(consoleWarnSpy).not.toHaveBeenCalled();
     });
 
+    it('should show the applied sort after it changes without user input, once the user has picked options', async () => {
+      const relevancy = [{by: 'relevancy' as const}];
+      const date = [{by: 'date' as const, order: 'descending' as const}];
+      let appliedSort: unknown;
+      const {element, select} = await renderRefineModal({
+        sortOptions: [
+          {
+            expression: 'relevancy',
+            criteria: relevancy,
+            label: 'Relevance',
+            tabs: {included: [], excluded: []},
+          },
+          {
+            expression: 'date descending',
+            criteria: date,
+            label: 'Date (Newest)',
+            tabs: {included: [], excluded: []},
+          },
+        ],
+      });
+      const selectElement = select as HTMLSelectElement;
+      mockedSort.isSortedBy = (criteria) =>
+        JSON.stringify(criteria) === JSON.stringify(appliedSort);
+      const applySort = async (criteria: unknown) => {
+        appliedSort = criteria;
+        element.sortState = {...element.sortState};
+        await element.updateComplete;
+      };
+
+      await userEvent.selectOptions(selectElement, 'date descending');
+      await applySort(date);
+      await userEvent.selectOptions(selectElement, 'relevancy');
+      await applySort(relevancy);
+      await applySort(date);
+
+      expect(selectElement).toHaveValue('date descending');
+    });
+
     it('should not render sort section when no sort options', async () => {
       const {sortTitle} = await renderRefineModal({sortOptions: []});
 
