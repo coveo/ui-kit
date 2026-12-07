@@ -105,6 +105,19 @@ export function deriveNodeIdentityRegistry(activities: readonly Activity[]): Nod
   return registry;
 }
 
+/**
+ * The node identities a single `createSurface` message declares, as a registry holding that one
+ * surface (empty when the message is no `createSurface`). Its inline `dataModel` is validated
+ * against these, not against what later messages of the same batch make of the surface.
+ */
+export function createdSurfaceRegistry(message: unknown): NodeIdentityRegistry {
+  const registry: NodeIdentityRegistry = new Map();
+  if (isRecord(message) && isRecord(message['createSurface'])) {
+    registerMessage(registry, message);
+  }
+  return registry;
+}
+
 function registerMessage(registry: NodeIdentityRegistry, message: unknown): void {
   if (!isRecord(message)) {
     return;

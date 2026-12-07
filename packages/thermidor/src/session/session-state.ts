@@ -6,6 +6,7 @@
 import type {ContractsSchema} from './contracts.js';
 import {
   DELETED_VALUE,
+  createdSurfaceRegistry,
   deriveNodeIdentityRegistry,
   readUpdateDataModelOps,
   validateInboundOp,
@@ -82,11 +83,13 @@ function* inboundWrites(
     if (ended !== undefined) {
       yield {kind: 'end', surfaceId: ended};
       // A `createSurface`'s inline `dataModel` is the surface's initial data model: the renderer
-      // starts from it, so the state does too, as from a whole-model write right after.
+      // starts from it, so the state does too, as from a whole-model write right after. It is
+      // validated against that `createSurface`'s own components, as the renderer applies it before
+      // any later `updateComponents` of the batch, so batched and split snapshots agree.
       const dataModel = createdDataModel(message);
       if (dataModel !== undefined) {
-        registry ??= deriveNodeIdentityRegistry(activities);
-        const model = validateInlineDataModel(ended, dataModel, registry, contracts);
+        const created = createdSurfaceRegistry(message);
+        const model = validateInlineDataModel(ended, dataModel, created, contracts);
         if (model) {
           yield {kind: 'write', surfaceId: ended, path: '', value: model};
         }

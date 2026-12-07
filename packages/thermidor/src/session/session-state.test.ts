@@ -214,6 +214,47 @@ describe('applyInboundOps on a createSurface with an inline data model', () => {
   });
 });
 
+describe('applyInboundOps on an inline data model and a later updateComponents', () => {
+  const create = {
+    version: '1.0',
+    createSurface: {
+      surfaceId: 'shell',
+      components: [{id: 'products', component: 'InstantProducts'}],
+      dataModel: {state: {products: boots}},
+    },
+  };
+  // Makes `products` a CommerceSearch, whose contract rejects the inline InstantProducts state.
+  const retype = {
+    version: '1.0',
+    updateComponents: {
+      surfaceId: 'shell',
+      components: [{id: 'products', component: 'CommerceSearch'}],
+    },
+  };
+  const surfaceActivity = (messages: unknown[]): Activity[] => [
+    {id: 'shell-activity', kind: 'a2ui-surface', replace: true, payload: {messages}},
+  ];
+
+  it('validates the inline data model against its own createSurface, batched or split', () => {
+    const batched = applyInboundOps(
+      {},
+      surfaceActivity([create, retype]),
+      {messages: [create, retype]},
+      contracts
+    );
+    const first = applyInboundOps({}, surfaceActivity([create]), {messages: [create]}, contracts);
+    const split = applyInboundOps(
+      first,
+      surfaceActivity([create, retype]),
+      {messages: [retype]},
+      contracts
+    );
+
+    expect(batched).toEqual({shell: {state: {products: boots}}});
+    expect(batched).toEqual(split);
+  });
+});
+
 describe('acceptUnrecordedWrites', () => {
   it('keeps the data model updates of known nodes that their contract accepts', () => {
     const accepted = update('/state/products', boots);
