@@ -16,17 +16,17 @@ const SURFACE_ID = 'ui-surface-1';
 const PRODUCTS_ID = 'products-1';
 
 function buildZod4Contracts(): ContractsSchema {
+  const product = z4.strictObject({
+    name: z4.string(),
+    children: z4.array(z4.strictObject({name: z4.string()})).optional(),
+  });
   return z4.discriminatedUnion('component', [
     z4.looseObject({
       component: z4.literal('ProductList'),
       state: z4
         .strictObject({
-          products: z4.array(
-            z4.strictObject({
-              name: z4.string(),
-              children: z4.array(z4.strictObject({name: z4.string()})).optional(),
-            })
-          ),
+          products: z4.array(product),
+          featured: z4.union([product, z4.null()]).optional(),
         })
         .optional(),
     }),
@@ -34,20 +34,20 @@ function buildZod4Contracts(): ContractsSchema {
 }
 
 function buildZod3Contracts(): ContractsSchema {
+  const product = z3
+    .object({
+      name: z3.string(),
+      children: z3.array(z3.object({name: z3.string()}).strict()).optional(),
+    })
+    .strict();
   return z3.discriminatedUnion('component', [
     z3
       .object({
         component: z3.literal('ProductList'),
         state: z3
           .object({
-            products: z3.array(
-              z3
-                .object({
-                  name: z3.string(),
-                  children: z3.array(z3.object({name: z3.string()}).strict()).optional(),
-                })
-                .strict()
-            ),
+            products: z3.array(product),
+            featured: z3.union([product, z3.null()]).optional(),
           })
           .strict()
           .optional(),
@@ -71,7 +71,7 @@ describe.each([
   const validate = (path: string, value: unknown) =>
     validateInboundOp({surfaceId: SURFACE_ID, path, value}, registry, contracts);
 
-  it('on a whole state is left out, and the state is kept', () => {
+  it('on a whole state is left out, and the state is updated', () => {
     expect(validate(WHOLE, {products: [], analyticsRef: 'r'})).toEqual({
       kind: 'forward',
       path: WHOLE,
@@ -79,7 +79,7 @@ describe.each([
     });
   });
 
-  it('on a product inside a list is left out, and the state is kept', () => {
+  it('on a product inside a list is left out, and the state is updated', () => {
     expect(validate(WHOLE, {products: [{name: 'a'}, {name: 'b', analyticsRef: 'r'}]})).toEqual({
       kind: 'forward',
       path: WHOLE,
@@ -87,7 +87,7 @@ describe.each([
     });
   });
 
-  it('on a product and its child is left out, and the state is kept', () => {
+  it('on a product and its child is left out, and the state is updated', () => {
     expect(
       validate(WHOLE, {
         products: [{name: 'a', analyticsRef: 'r', children: [{name: 'c', analyticsRef: 's'}]}],
@@ -96,6 +96,16 @@ describe.each([
       kind: 'forward',
       path: WHOLE,
       value: {products: [{name: 'a', children: [{name: 'c'}]}]},
+    });
+  });
+
+  // `ProductSummaryState.product` has this shape. Each Zod major reports the product's own issues
+  // rather than an `invalid_union`, and the tolerance relies on it.
+  it('on a product inside a nullable union is left out, and the state is updated', () => {
+    expect(validate(WHOLE, {products: [], featured: {name: 'a', analyticsRef: 'r'}})).toEqual({
+      kind: 'forward',
+      path: WHOLE,
+      value: {products: [], featured: {name: 'a'}},
     });
   });
 

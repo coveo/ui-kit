@@ -6,9 +6,9 @@
  * products, product children and related documents. An app whose injected
  * contract predates it validates against strict `*State` objects, so every op
  * that carries the field would be dropped whole. This module removes each
- * undeclared `analyticsRef` and validates the value again, so such an app keeps
- * its state. Any other issue, including any other undeclared field, still drops
- * the op.
+ * undeclared `analyticsRef` and validates the value again, so such an app still
+ * gets its state updates. Any other issue, including any other undeclared field,
+ * still drops the op.
  *
  * Remove this module and its call in `in-transit-validation.ts` once every known
  * app is on a contract that declares `analyticsRef` (KIT-6910).
