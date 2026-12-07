@@ -44,6 +44,9 @@ export interface RendererStream {
 export const EMPTY_RENDERER_STREAM: RendererStream = {messages: [], liveSurfaceIds: new Set()};
 
 const UPDATE_OPERATIONS = ['updateComponents', 'updateDataModel'] as const;
+const SURFACE_OPERATIONS = ['createSurface', 'deleteSurface', ...UPDATE_OPERATIONS] as const;
+/** Envelope keys that are not operations: the version, and Agent Gateway's `actionId`. */
+const ENVELOPE_KEYS = new Set(['version', 'actionId']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -51,6 +54,33 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isA2uiMessage(message: unknown): message is A2uiMessage {
   return isRecord(message) && message['version'] === RENDERER_PROTOCOL_VERSION;
+}
+
+/**
+ * Why a message cannot enter the stream, or `undefined` when it can: it must be an A2-UI 1.0
+ * envelope carrying exactly one operation, and a surface operation must name its surface. A
+ * conforming renderer rejects any other message, and may reject the rest of its batch with it.
+ * A single operation the session does not handle is forwarded: it is the renderer's call.
+ */
+export function rendererRejection(message: unknown): string | undefined {
+  if (!isRecord(message)) {
+    return 'it is not an A2-UI message';
+  }
+  if (message['version'] !== RENDERER_PROTOCOL_VERSION) {
+    return `its version is ${JSON.stringify(message['version'])}, not "${RENDERER_PROTOCOL_VERSION}"`;
+  }
+  const operations = Object.keys(message).filter((key) => !ENVELOPE_KEYS.has(key));
+  if (operations.length !== 1) {
+    return `it carries ${operations.length} operations instead of exactly one`;
+  }
+  const [operation] = operations;
+  if (!(SURFACE_OPERATIONS as readonly string[]).includes(operation)) {
+    return undefined;
+  }
+  const body = message[operation];
+  return isRecord(body) && typeof body['surfaceId'] === 'string' && body['surfaceId'] !== ''
+    ? undefined
+    : `its ${operation} names no surfaceId`;
 }
 
 function operationSurfaceId(message: A2uiMessage, operation: string): string | null {
@@ -70,10 +100,9 @@ export function appendToRendererStream(
   const appended: A2uiMessage[] = [];
   const live = new Set(stream.liveSurfaceIds);
   for (const message of messages) {
-    if (!isA2uiMessage(message)) {
-      devWarn(
-        `A2-UI message dropped from the renderer stream: its version is not "${RENDERER_PROTOCOL_VERSION}".`
-      );
+    const rejection = rendererRejection(message);
+    if (rejection !== undefined || !isA2uiMessage(message)) {
+      devWarn(`A2-UI message dropped from the renderer stream: ${rejection}.`);
       continue;
     }
     const createdId = operationSurfaceId(message, 'createSurface');

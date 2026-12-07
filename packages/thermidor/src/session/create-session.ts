@@ -1658,7 +1658,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   function issue(action: A2uiRendererAction): Promise<void> {
     const {name, surfaceId, sourceComponentId, context} = action;
     if (!sourceComponentId) {
-      devWarn('dispatchAction: action has no sourceComponentId; nothing sent.');
+      devWarn(
+        'userAction' in action || 'action' in action
+          ? 'dispatchAction: the action is wrapped (`userAction` or `action`); pass the renderer-to-agent `action` object itself. Nothing sent.'
+          : 'dispatchAction: action has no sourceComponentId; nothing sent.'
+      );
       return withhold();
     }
 

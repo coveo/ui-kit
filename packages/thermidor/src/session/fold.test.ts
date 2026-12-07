@@ -704,7 +704,7 @@ describe('fold loading placeholder lifecycle', () => {
     ]);
   });
 
-  it('flags a surface whose inline data model keys the flag as a JSON Pointer', () => {
+  it('does not read an inline data-model key written as a JSON Pointer as the flag', () => {
     const turn = foldActivities(createTurn('t1', {}), [
       surfaceSnapshotWith('activity-1', true, [
         {
@@ -720,7 +720,7 @@ describe('fold loading placeholder lifecycle', () => {
     ]);
 
     expect(turn.response.surfaces).toEqual([
-      {surfaceId: 'skel', rootComponentType: 'ProductCarousel', isLoading: true},
+      {surfaceId: 'skel', rootComponentType: 'ProductCarousel', isLoading: false},
     ]);
   });
 

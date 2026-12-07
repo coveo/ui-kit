@@ -479,8 +479,8 @@ const LOADING_FLAG = 'isLoading';
  * Messages are applied in stream order, following the A2-UI surface lifecycle:
  * `deleteSurface` removes a surface, and `isLoading` tracks the surface's
  * effective data model — its `createSurface.dataModel`, then any
- * `updateDataModel` written at `/` (or with no or an empty path) or at `/isLoading`. A data model may key the flag plainly
- * (`isLoading`) or as its JSON Pointer (`/isLoading`).
+ * `updateDataModel` written at `/` (or with no or an empty path) or at `/isLoading`. The flag is
+ * the data model's root `isLoading` key.
  */
 export function deriveSurfaces(activities: Activity[]): DiscoveredSurface[] {
   const surfaces = new Map<string, DiscoveredSurface>();
@@ -646,15 +646,10 @@ function warnSurfaceSpecErrors(
 }
 
 /**
- * Reads the loading flag an inline `createSurface.dataModel` seeds. The flag may be keyed plainly
- * (`isLoading`) or as its JSON Pointer (`/isLoading`); the last of the two wins.
+ * Reads the loading flag an inline `createSurface.dataModel` seeds, at its root `isLoading` key. A
+ * key such as `/isLoading` is a literal key in an A2-UI 1.0 data model, not a JSON Pointer, so the
+ * renderer never reads it as the flag, and neither does the session.
  */
 function readInlineLoadingFlag(dataModel: Record<string, unknown>): boolean {
-  let isLoading = false;
-  for (const [key, value] of Object.entries(dataModel)) {
-    if (key === LOADING_FLAG || key === `/${LOADING_FLAG}`) {
-      isLoading = value === true;
-    }
-  }
-  return isLoading;
+  return dataModel[LOADING_FLAG] === true;
 }
