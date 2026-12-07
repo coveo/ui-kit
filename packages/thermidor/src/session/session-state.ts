@@ -48,10 +48,11 @@ export function applyInboundOps(
     const surfaceState = isRecord(next[write.surfaceId])
       ? (next[write.surfaceId] as A2uiState)
       : {};
-    next = {
-      ...next,
-      [write.surfaceId]: setAtPointer(surfaceState, write.path, write.value),
-    };
+    const written = setAtPointer(surfaceState, write.path, write.value);
+    // A write that changes nothing (deleting what is not there) keeps the state's identity.
+    if (written !== surfaceState) {
+      next = {...next, [write.surfaceId]: written};
+    }
   }
   return next;
 }
@@ -236,11 +237,15 @@ export function overlayUnrecordedState(state: A2uiState, layer: UnrecordedState)
   }
   let next = state;
   for (const [surfaceId, writes] of layer) {
-    let surfaceState = isRecord(next[surfaceId]) ? (next[surfaceId] as A2uiState) : {};
+    const original = isRecord(next[surfaceId]) ? (next[surfaceId] as A2uiState) : {};
+    let surfaceState = original;
     for (const [path, value] of writes) {
       surfaceState = setAtPointer(surfaceState, path, value);
     }
-    next = {...next, [surfaceId]: surfaceState};
+    // Writes that change nothing (deleting what is not there) keep the state's identity.
+    if (surfaceState !== original) {
+      next = {...next, [surfaceId]: surfaceState};
+    }
   }
   return next;
 }
@@ -299,7 +304,7 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
 
 function deleteAtPointer(state: A2uiState, segments: readonly string[]): A2uiState {
   const [head, ...rest] = segments;
-  if (!(head in state)) {
+  if (!Object.hasOwn(state, head)) {
     return state;
   }
   if (rest.length === 0) {

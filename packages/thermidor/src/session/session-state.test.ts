@@ -71,6 +71,27 @@ describe('applyInboundOps', () => {
   });
 });
 
+describe('deleting what is not there', () => {
+  const state = {shell: {state: {products: boots}}};
+
+  it('keeps the state when an inbound deletion names no own key', () => {
+    for (const path of ['/state/products/constructor', '/state/products/missing']) {
+      expect(applyInboundOps(state, activities, {messages: [update(path, null)]}, contracts)).toBe(
+        state
+      );
+    }
+  });
+
+  it('keeps the state when an unrecorded deletion names nothing, on any surface', () => {
+    const deletions = layer({
+      shell: {'/state/products/missing': DELETED_VALUE},
+      other: {'/state/products': DELETED_VALUE},
+    });
+
+    expect(overlayUnrecordedState(state, deletions)).toBe(state);
+  });
+});
+
 describe('acceptUnrecordedWrites', () => {
   it('keeps the data model updates of known nodes that their contract accepts', () => {
     const accepted = update('/state/products', boots);

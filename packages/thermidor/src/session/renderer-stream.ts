@@ -98,9 +98,11 @@ function rendererRejection(message: unknown): string | undefined {
 
 /**
  * Why the session does not accept a message, or `undefined` when it does: a message a renderer
- * would reject ({@link rendererRejection}), or an `updateDataModel` without a `value`. A2-UI 1.0
- * requires `value`, and defines a null one as deleting the key, so such a message is invalid
- * rather than a deletion.
+ * would reject ({@link rendererRejection}), or an `updateDataModel` without a `value`, or whose
+ * `path` has an empty token (`/a//b`, or a trailing `/`). A2-UI 1.0 requires `value`, and defines
+ * a null one as deleting the key, so a missing one is invalid rather than a deletion. RFC 6901
+ * reads an empty token as the `""` key, which no contract declares, while a renderer may skip the
+ * token and write elsewhere, so the session and the renderer would disagree on what changed.
  */
 function sessionRejection(message: unknown): string | undefined {
   const rejection = rendererRejection(message);
@@ -108,8 +110,15 @@ function sessionRejection(message: unknown): string | undefined {
     return rejection;
   }
   const body = message['updateDataModel'];
-  if (isRecord(body) && body['value'] === undefined) {
+  if (!isRecord(body)) {
+    return undefined;
+  }
+  if (body['value'] === undefined) {
     return 'its updateDataModel has no value, which A2-UI 1.0 requires (null deletes the key)';
+  }
+  const path = body['path'];
+  if (typeof path === 'string' && path !== '/' && path.split('/').slice(1).includes('')) {
+    return `its updateDataModel path ${JSON.stringify(path)} has an empty token`;
   }
   return undefined;
 }

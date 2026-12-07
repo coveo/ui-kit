@@ -250,18 +250,16 @@ export function createConcurrentActions({
   }
 
   function accept(messages: readonly unknown[]) {
-    return acceptUnrecordedWrites(
-      inRendererProtocol(messages),
-      sessionActivities(store.getState()),
-      config.contracts
-    );
+    return acceptUnrecordedWrites(messages, sessionActivities(store.getState()), config.contracts);
   }
 
   // A cache hit, or an answer applied again, reuses its messages, so each apply delivers copies:
   // a renderer can then tell a write from a render by identity.
   function applying(messages: readonly unknown[]): Update | undefined {
-    const accepted = accept(structuredClone(messages));
-    if (accepted.messages.length < messages.length) {
+    // `inRendererProtocol` warns about what it drops; the warning below is only for the rest.
+    const inProtocol = inRendererProtocol(structuredClone(messages));
+    const accepted = accept(inProtocol);
+    if (accepted.messages.length < inProtocol.length) {
       devWarn(
         'dispatchAction: a concurrent answer may only update the data model of known nodes; the rest is dropped.'
       );
@@ -416,7 +414,7 @@ export function createConcurrentActions({
           key,
           lanes.sendCachedMiss(key, (joined) =>
             stream(action, navigatorRead.navigatorContext, dispatch, key, {joined}).then(
-              (messages) => cache.set(key, accept(messages).messages)
+              (messages) => cache.set(key, accept(inRendererProtocol(messages)).messages)
             )
           )
         )

@@ -228,6 +228,10 @@ function stateFieldSchema(
     if (!isObjectSchema(unwrapped)) {
       return undefined;
     }
+    // Own keys only: `constructor` or `__proto__` is no declared field.
+    if (!Object.hasOwn(unwrapped.shape, segment)) {
+      return undefined;
+    }
     const next = unwrapped.shape[segment];
     if (!next) {
       return undefined;
