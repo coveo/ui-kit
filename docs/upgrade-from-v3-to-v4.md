@@ -107,6 +107,17 @@ The ES module of the npm package moves from `dist/bueno.esm.js` to `dist/bueno.j
 | ----------------------------------------------- | -------------------------------------------------------------------------- |
 | The `dist/bueno.esm.js` file of the npm package | `import {Schema} from '@coveo/bueno'`, or the `dist/bueno.js` file by path |
 
+### `@coveo/atomic-hosted-page`
+
+#### npm file name of `@coveo/atomic-hosted-page` <!-- KIT-6896 -->
+
+The ES module that defines the custom elements moves from `dist/atomic-hosted-page.esm.js` to `dist/atomic-hosted-page.js` in the npm package. The `@coveo/atomic-hosted-page/loader` entry point and the `unpkg` field point to the new file, so `defineCustomElements()` needs no change. The CDN files on `static.cloud.coveo.com`, such as `atomic-hosted-page/atomic-hosted-page.esm.js`, keep their names.
+
+| Removed                                                                                                                          | Replacement                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `@coveo/atomic-hosted-page/dist/atomic-hosted-page.esm.js`, and the same file through a jsDelivr or unpkg URL to the npm package | `defineCustomElements()` from `@coveo/atomic-hosted-page/loader`, or `@coveo/atomic-hosted-page/dist/atomic-hosted-page.js` |
+| The `module`, `es2015` and `es2017` fields of its `package.json`                                                                 | None: bundlers read the `exports` field                                                                                     |
+
 ### `@coveo/atomic-legacy`
 
 | Removed                                              | Replacement                                                                                                                                                                                                                             |

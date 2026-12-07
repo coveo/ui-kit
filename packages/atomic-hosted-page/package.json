@@ -15,7 +15,7 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "unpkg": "dist/atomic-hosted-page.esm.js",
+  "unpkg": "dist/atomic-hosted-page.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
