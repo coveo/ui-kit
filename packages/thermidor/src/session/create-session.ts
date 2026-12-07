@@ -1007,7 +1007,9 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    * surfaces and nodes derived from them, the state and the renderer stream then agree. Any other
    * event, or a snapshot whose messages all match, is returned as is.
    */
-  function withRendererProtocolMessages(event: NormalizedStreamEvent): NormalizedStreamEvent {
+  function withRendererProtocolMessages(
+    event: NormalizedStreamEvent
+  ): NormalizedStreamEvent | undefined {
     const snapshot = event as unknown as {activityType?: string; content?: unknown};
     if (event.type !== 'ACTIVITY_SNAPSHOT' || snapshot.activityType !== SURFACE_ACTIVITY_KIND) {
       return event;
@@ -1018,9 +1020,16 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       return event;
     }
     const kept = inRendererProtocol(messages);
-    return kept === messages
-      ? event
-      : ({...event, content: {...content, messages: kept}} as NormalizedStreamEvent);
+    if (kept === messages) {
+      return event;
+    }
+    // With every message rejected and no metadata, such as announced actions, to record, the
+    // snapshot changes nothing; folding it would only erase an earlier snapshot with its id.
+    const metadata = (event as {metadata?: unknown}).metadata;
+    if (kept.length === 0 && (!metadata || Object.keys(metadata).length === 0)) {
+      return undefined;
+    }
+    return {...event, content: {...content, messages: kept}} as NormalizedStreamEvent;
   }
 
   /** Folds `event` into the run `target` records, or returns `current` when that run is gone. */
@@ -1049,6 +1058,9 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    */
   function foldEvent(target: RunTarget, received: NormalizedStreamEvent): void {
     const event = withRendererProtocolMessages(received);
+    if (!event) {
+      return;
+    }
     store.setState((stored) => {
       const current =
         target.kind === 'initialization' && event.type === 'ACTIVITY_SNAPSHOT'
