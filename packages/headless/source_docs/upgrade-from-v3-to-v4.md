@@ -61,8 +61,6 @@ Use TypeScript 6, and keep `"moduleResolution": "bundler"`. TypeScript 7 isn't s
 
 <!-- TODO: KIT-6388 -->
 
-Modified behaviors outside server-side rendering will be listed here.
-
 ### Entry points
 
 #### CommonJS build <!-- KIT-6874 -->
@@ -82,6 +80,45 @@ import {buildSearchEngine} from '@coveo/headless'; // dist/esm/index.js
 ```
 
 Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
+
+### Commerce
+
+#### Default parameters in commerce URLs <!-- KIT-6893 -->
+
+The commerce `urlManager` and `parameterManager` sub-controllers always leave out the parameters that the Commerce API applies by default, such as the merchandiser's page size and default sort, so URLs hold only what the shopper changed or restored. In v3, this took `excludeDefaultParameters: true`; without it, every URL carried `perPage`, and `sortCriteria` when the default sort wasn't relevance.
+
+**Headless Version 3**
+
+```ts
+const urlManager = productListingController.urlManager({
+  initialState: {fragment: fragment()},
+  excludeDefaultParameters: true,
+});
+```
+
+**Headless Version 4**
+
+```ts
+const urlManager = productListingController.urlManager({
+  initialState: {fragment: fragment()},
+});
+```
+
+Remove `excludeDefaultParameters`, and read the effective sort and page size from the `sort` and `pagination` sub-controllers rather than from the URL. Links that carry `perPage` or `sortCriteria` still restore them, and an explicit pick of the relevance sort now appears as `sortCriteria=relevance`. A URL that leaves them out, such as the one that Back returns to, restores the page size and sort that were in effect when the manager was built.
+
+The `urlManager` also notifies its subscribers when a response arrives and the fragment changed, for example when the response returns a different page than the one requested. Use `history.replaceState` for a notification that arrives while no request is loading, so that this correction doesn't add a history entry:
+
+```ts
+urlManager.subscribe(() => {
+  const hash = `#${urlManager.state.fragment}`;
+  const {responseId, isLoading} = productListingController.state;
+  if (!responseId || !isLoading) {
+    history.replaceState(null, document.title, hash);
+    return;
+  }
+  history.pushState(null, document.title, hash);
+});
+```
 
 ### Server-side rendering
 
@@ -557,6 +594,7 @@ The Commerce API doesn't support facet value exclusion: it ignores an excluded f
 | `updateAutoSelectionForAllCoreFacets` of `loadCoreFacetActions`, and `UpdateAutoSelectionForAllCoreFacetsPayload`                                                                                                                                                                                                                                                                                                                                            | None: the Commerce API has never used `preventAutoSelect` <!-- KIT-6840 -->                                                     |
 | `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                     | `numberOfValues`, which carries the same count under a selected category <!-- KIT-4347 -->                                      |
 | `toggleExclude`, `toggleSingleExclude` and `isValueExcluded` on commerce regular and numeric facets, `exclude` and `singleExclude` on the commerce regular facet's `facetSearch`, `toggleExcludeFacetValue` of `loadRegularFacetActions`, `ToggleExcludeFacetValuePayload`, `toggleExcludeNumericFacetValue` of `loadNumericFacetActions`, `ToggleExcludeNumericFacetValuePayload`, and the `fExcluded`, `nfExcluded` and `mnfExcluded` keys of `Parameters` | None: the Commerce API has never supported facet value exclusion <!-- KIT-6895 -->                                              |
+| `excludeDefaultParameters` of `ParameterManagerProps` and `UrlManagerProps`                                                                                                                                                                                                                                                                                                                                                                                  | None: the commerce parameter and URL managers always leave out the default parameters <!-- KIT-6893 -->                         |
 
 ### Server-side rendering
 

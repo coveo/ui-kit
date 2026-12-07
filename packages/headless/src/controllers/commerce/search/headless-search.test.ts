@@ -10,7 +10,6 @@ import {searchSerializer} from '../../../features/commerce/parameters/parameters
 import {queryReducer as commerceQuery} from '../../../features/commerce/query/query-slice.js';
 import * as SearchActions from '../../../features/commerce/search/search-actions.js';
 import {
-  activeParametersSelector,
   enrichedSummarySelector,
   errorSelector,
   isLoadingSelector,
@@ -68,7 +67,6 @@ describe('headless search', () => {
     expect(options.serializer).toBe(searchSerializer);
     expect(options.parametersDefinition).toBe(searchParametersDefinition);
     expect(options.restoreActionCreator).toBe(restoreSearchParameters);
-    expect(options.activeParametersSelector).toBe(activeParametersSelector);
     expect(options.isLoadingSelector).toBe(isLoadingSelector);
     expect(options.errorSelector).toBe(errorSelector);
     expect(options.pageSelector).toBe(pagePrincipalSelector);

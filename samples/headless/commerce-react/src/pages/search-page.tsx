@@ -37,7 +37,6 @@ export default function Search(props: ISearchProps) {
     const fragment = () => window.location.hash.slice(1);
     const urlManager = searchController.urlManager({
       initialState: {fragment: fragment()},
-      excludeDefaultParameters: true,
     });
 
     const onHashChange = () => {
@@ -49,7 +48,8 @@ export default function Search(props: ISearchProps) {
     const unsubscribeManager = urlManager.subscribe(() => {
       const hash = `#${urlManager.state.fragment}`;
 
-      if (!searchController.state.responseId) {
+      const {responseId, isLoading} = searchController.state;
+      if (!responseId || !isLoading) {
         window.history.replaceState(null, document.title, hash);
         return;
       }

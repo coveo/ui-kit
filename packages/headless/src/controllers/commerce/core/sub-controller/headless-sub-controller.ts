@@ -163,7 +163,6 @@ export interface SearchAndListingSubControllerProps<
   requestIdSelector: (state: CommerceEngine[typeof stateKey]) => string;
   serializer: Serializer<P>;
   parametersDefinition: SchemaDefinition<Required<P>>;
-  activeParametersSelector: (state: CommerceEngine[typeof stateKey]) => P;
   restoreActionCreator: (parameters: P) => UnknownAction;
   facetSearchType: FacetSearchType;
 }
@@ -234,7 +233,6 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
     requestIdSelector,
     serializer,
     parametersDefinition,
-    activeParametersSelector,
     restoreActionCreator,
     facetSearchType,
     responseIdSelector,
@@ -274,6 +272,7 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
       return buildCoreUrlManager(engine, {
         ...props,
         requestIdSelector,
+        responseIdSelector,
         parameterManagerBuilder: (_engine, props) => this.parameterManager(props),
         serializer,
       });
@@ -282,7 +281,6 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
       return buildCoreParameterManager(engine, {
         ...props,
         parametersDefinition,
-        activeParametersSelector,
         restoreActionCreator,
         fetchProductsActionCreator,
       });

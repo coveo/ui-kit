@@ -10,6 +10,7 @@ describe('core url manager', () => {
   let engine: MockedCommerceEngine;
   let manager: UrlManager;
   const mockRequestIdSelector = vi.fn();
+  const mockResponseIdSelector = vi.fn();
   const mockExecuteSearchAction = vi.fn();
   const mockParameterManagerBuilder = vi.fn();
   const mockSerializer = {
@@ -27,6 +28,7 @@ describe('core url manager', () => {
         fragment,
       },
       requestIdSelector: mockRequestIdSelector,
+      responseIdSelector: mockResponseIdSelector,
       parameterManagerBuilder: mockParameterManagerBuilder,
       serializer: mockSerializer,
     });
@@ -123,11 +125,36 @@ describe('core url manager', () => {
         expect(listener).not.toHaveBeenCalled();
       });
 
+      it('when only the responseId changes', () => {
+        const listener = vi.fn();
+        manager.subscribe(listener);
+
+        mockResponseIdSelector.mockReturnValue('new-response-id');
+        callListener();
+
+        expect(listener).not.toHaveBeenCalled();
+      });
+
       it('when only a fragment value is modified', () => {
         const listener = vi.fn();
         manager.subscribe(listener);
 
         mockSerializer.serialize.mockReturnValue('q=albums');
+        callListener();
+
+        expect(listener).not.toHaveBeenCalled();
+      });
+
+      it('when a response arrives and the fragment was already notified', () => {
+        mockSerializer.deserialize.mockImplementation((fragment) => fragment);
+        mockSerializer.serialize.mockReturnValue('page=2');
+        mockRequestIdSelector.mockReturnValue('new-request-id');
+        const listener = vi.fn();
+        manager.subscribe(listener);
+        callListener();
+        listener.mockClear();
+
+        mockResponseIdSelector.mockReturnValue('new-response-id');
         callListener();
 
         expect(listener).not.toHaveBeenCalled();
@@ -147,6 +174,37 @@ describe('core url manager', () => {
         callListener();
 
         expect(listener).toHaveBeenCalledTimes(1);
+      });
+
+      it('when a fragment value is modified and a response arrives', () => {
+        mockSerializer.deserialize.mockImplementation((fragment) => fragment);
+        mockResponseIdSelector.mockReturnValue('first-response-id');
+        initUrlManager();
+        const listener = vi.fn();
+        manager.subscribe(listener);
+
+        mockResponseIdSelector.mockReturnValue('second-response-id');
+        mockSerializer.serialize.mockReturnValue('page=2');
+        callListener();
+
+        expect(listener).toHaveBeenCalledTimes(1);
+      });
+
+      it('when each of two overlapping responses modifies a fragment value', () => {
+        mockSerializer.deserialize.mockImplementation((fragment) => fragment);
+        mockResponseIdSelector.mockReturnValue('first-response-id');
+        initUrlManager();
+        const listener = vi.fn();
+        manager.subscribe(listener);
+
+        mockResponseIdSelector.mockReturnValue('second-response-id');
+        mockSerializer.serialize.mockReturnValue('page=2');
+        callListener();
+        mockResponseIdSelector.mockReturnValue('third-response-id');
+        mockSerializer.serialize.mockReturnValue('page=3');
+        callListener();
+
+        expect(listener).toHaveBeenCalledTimes(2);
       });
 
       it('when a fragment value is removed and the requestId has changed', () => {
