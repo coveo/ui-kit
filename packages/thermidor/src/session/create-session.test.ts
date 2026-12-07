@@ -4133,6 +4133,65 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     });
   });
 
+  it('keeps the surfaces of a snapshot when a later one with its id has only rejected messages', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(baseConfig);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    stream.emit(PAGINATION_SURFACE);
+    stream.emit({
+      ...PAGINATION_SURFACE,
+      content: {
+        messages: [{version: 'v1.0', deleteSurface: {surfaceId: 'commerce-search-surface'}}],
+      },
+    });
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([
+      'commerce-search-surface',
+    ]);
+    expect(session.a2uiMessages).toEqual(PAGINATION_SURFACE.content.messages);
+    warn.mockRestore();
+  });
+
+  it('still records what a snapshot with only rejected messages announces', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(baseConfig);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    stream.emit({
+      type: 'RUN_STARTED',
+      threadId: 'gateway-session',
+      runId: 'gateway-run',
+      conversationSessionId: 'gateway-session',
+      conversationToken: 'gateway-token',
+    });
+    stream.emit(PAGINATION_SURFACE);
+    stream.emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'announcement',
+      activityType: 'a2ui-surface',
+      content: {
+        messages: [{version: 'v1.0', deleteSurface: {surfaceId: 'commerce-search-surface'}}],
+      },
+      metadata: {concurrentActions: {'commerce-search-surface': {selectPage: {}}}},
+    });
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.isConcurrent({surfaceId: 'commerce-search-surface', name: 'selectPage'})).toBe(
+      true
+    );
+    warn.mockRestore();
+  });
+
   it('folds no message of another version, so the surfaces, state and stream agree', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const session = createSession(config);

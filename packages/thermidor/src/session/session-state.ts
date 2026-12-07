@@ -99,6 +99,13 @@ export type UnrecordedState = ReadonlyMap<string, ReadonlyMap<string, unknown>>;
 
 export const EMPTY_UNRECORDED_STATE: UnrecordedState = new Map();
 
+/**
+ * A layer value for a parent object a write created: it keeps an object that is there, and
+ * creates an empty one otherwise. The renderer creates the missing parents of a write and keeps
+ * them when the write is later replaced or deleted, so the layer keeps them too.
+ */
+const ENSURED_OBJECT: unique symbol = Symbol('thermidor.ensuredObject');
+
 /** An unrecorded answer's `updateDataModel` messages that pass validation, and their writes. */
 export interface UnrecordedWrites {
   messages: readonly unknown[];
@@ -156,10 +163,21 @@ export function applyUnrecordedWrites(
       if (isAtOrUnder(written, path)) {
         continue;
       }
-      // A write under a deleted value re-creates it, as the renderer creates the missing parents.
-      const recreated =
-        writtenValue === DELETED_VALUE && value !== DELETED_VALUE && isAtOrUnder(path, written);
-      surfaceWrites.set(written, recreated ? {} : writtenValue);
+      // A write under a value that is no object (a deleted one included) replaces it with an
+      // object, as the renderer does with the missing parents of a write.
+      const replaced =
+        value !== DELETED_VALUE &&
+        isAtOrUnder(path, written) &&
+        writtenValue !== ENSURED_OBJECT &&
+        !isRecord(writtenValue);
+      surfaceWrites.set(written, replaced ? {} : writtenValue);
+    }
+    if (value !== DELETED_VALUE) {
+      for (const parent of parentPaths(path)) {
+        if (!surfaceWrites.has(parent)) {
+          surfaceWrites.set(parent, ENSURED_OBJECT);
+        }
+      }
     }
     surfaceWrites.set(path, value);
     next.set(surfaceId, surfaceWrites);
@@ -215,7 +233,7 @@ function rebaseUnrecordedWrites(
   for (const [written, writtenValue] of writes) {
     if (isAtOrUnder(written, path)) {
       changed = true;
-    } else if (isAtOrUnder(path, written)) {
+    } else if (isAtOrUnder(path, written) && writtenValue !== ENSURED_OBJECT) {
       changed = true;
       // Deleting under a deleted value leaves it deleted: the renderer has nothing there to delete.
       if (writtenValue === DELETED_VALUE && value === DELETED_VALUE) {
@@ -248,6 +266,23 @@ export function overlayUnrecordedState(state: A2uiState, layer: UnrecordedState)
     }
   }
   return next;
+}
+
+/** The JSON Pointers of the objects above `path`, outermost first (`/a/b/c` → `/a`, `/a/b`). */
+function parentPaths(path: string): string[] {
+  const tokens = path.split('/').slice(1, -1);
+  return tokens.map((_, index) => `/${tokens.slice(0, index + 1).join('/')}`);
+}
+
+function readAtPointer(state: A2uiState, segments: readonly string[]): unknown {
+  let cursor: unknown = state;
+  for (const segment of segments) {
+    if (!isRecord(cursor) || !Object.hasOwn(cursor, segment)) {
+      return undefined;
+    }
+    cursor = (cursor as Record<string, unknown>)[segment];
+  }
+  return cursor;
 }
 
 function isAtOrUnder(path: string, ancestor: string): boolean {
@@ -287,6 +322,9 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
   }
   if (value === DELETED_VALUE) {
     return deleteAtPointer(state, segments);
+  }
+  if (value === ENSURED_OBJECT) {
+    return isRecord(readAtPointer(state, segments)) ? state : setAtPointer(state, path, {});
   }
 
   const root: Record<string, unknown> = {...state};

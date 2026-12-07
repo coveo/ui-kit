@@ -124,9 +124,17 @@ describe('applyUnrecordedWrites', () => {
   it('adds the writes, each replacing the values at and under its path', () => {
     const before = layer({shell: {'/state/products/query': 'old', '/state/root': {}}});
 
-    expect(
-      applyUnrecordedWrites(before, [{surfaceId: 'shell', path: '/state/products', value: boots}])
-    ).toEqual(layer({shell: {'/state/root': {}, '/state/products': boots}}));
+    const after = applyUnrecordedWrites(before, [
+      {surfaceId: 'shell', path: '/state/products', value: boots},
+    ]);
+
+    // `/state` is kept as the object the write needs, without replacing what is there.
+    expect([...(after.get('shell')?.keys() ?? [])]).toEqual([
+      '/state/root',
+      '/state',
+      '/state/products',
+    ]);
+    expect(after.get('shell')?.get('/state/products')).toBe(boots);
     expect(before).toEqual(layer({shell: {'/state/products/query': 'old', '/state/root': {}}}));
   });
 
@@ -216,6 +224,68 @@ describe('releaseUnrecordedState', () => {
     expect(
       releaseUnrecordedState(EMPTY_UNRECORDED_STATE, activities, {messages: []}, contracts)
     ).toBe(EMPTY_UNRECORDED_STATE);
+  });
+});
+
+describe('the parents a concurrent write creates', () => {
+  const write = (path: string, value: unknown) => ({surfaceId: 'shell', path, value});
+
+  function recordedDeletion(unrecorded: UnrecordedState, path: string) {
+    return releaseUnrecordedState(
+      unrecorded,
+      activities,
+      {messages: [update(path, null)]},
+      contracts
+    );
+  }
+
+  it('keeps a parent the recorded state lacks when a recorded deletion removes the write', () => {
+    const recorded = {shell: {state: {root: {}}}};
+    const written = applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, [
+      write('/state/products/query', 'poles'),
+    ]);
+
+    const released = recordedDeletion(written, '/state/products/query');
+
+    expect(overlayUnrecordedState(recorded, released)).toEqual({
+      shell: {state: {root: {}, products: {}}},
+    });
+  });
+
+  it('keeps the parents of a write that a later deletion removes', () => {
+    const recorded = {shell: {state: {root: {}}}};
+    const written = applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, [
+      write('/state/products/nested/field', 'poles'),
+      write('/state/products/nested/field', DELETED_VALUE),
+    ]);
+
+    expect(overlayUnrecordedState(recorded, written)).toEqual({
+      shell: {state: {root: {}, products: {nested: {}}}},
+    });
+  });
+
+  it('replaces a value that is no object with the parent a write needs', () => {
+    const recorded = {shell: {state: {root: {}}}};
+    const written = applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, [
+      write('/state/products', 'poles'),
+      write('/state/products/query', 'poles'),
+      write('/state/products/query', DELETED_VALUE),
+    ]);
+
+    expect(overlayUnrecordedState(recorded, written)).toEqual({
+      shell: {state: {root: {}, products: {}}},
+    });
+  });
+
+  it('leaves the recorded parents as they are', () => {
+    const recorded = {shell: {state: {root: {}, products: boots}}};
+    const written = applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, [
+      write('/state/products/query', 'poles'),
+    ]);
+
+    expect(overlayUnrecordedState(recorded, written)).toEqual({
+      shell: {state: {root: {}, products: {...boots, query: 'poles'}}},
+    });
   });
 });
 
