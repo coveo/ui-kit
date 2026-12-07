@@ -192,3 +192,14 @@ The subpaths resolve only through `exports`: the `modules/` and `react-native/` 
 | Removed                                                                 | Replacement                                                          |
 | ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Deep imports such as `@coveo/create-atomic-rollup-plugin/dist/index.js` | `import {coveoCdnResolve} from '@coveo/create-atomic-rollup-plugin'` |
+
+### `@coveo/shopify`
+
+#### npm file names of `@coveo/shopify` <!-- KIT-6896 -->
+
+The ES modules of the npm package drop their `.esm.js` suffix, such as `dist/headless.esm.js`, which becomes `dist/headless.js`, and the unbundled files that TypeScript emitted next to them, such as `dist/utilities/index.js`, are no longer published. The `exports` field already listed every path you can import, so only code that loads a file by its path, such as a jsDelivr or unpkg URL to the npm package, is affected. The CDN files on `static.cloud.coveo.com`, such as `headless/commerce.esm.js`, keep their names.
+
+| Removed                                                                | Replacement                                                                                 |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| The `.esm.js` files of the npm package, such as `dist/headless.esm.js` | The entry points of `exports`, such as `@coveo/shopify/headless`, or the `.js` file by path |
+| The `module` field of its `package.json`                               | None: bundlers read the `exports` field                                                     |
