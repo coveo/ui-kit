@@ -73,6 +73,8 @@ const meta: Meta = {
   component: 'atomic-modal',
   title: 'Common/Modal',
   id: 'atomic-modal',
+  // atomic-modal is internal: keep these stories as tests, but out of the published Storybook.
+  tags: ['!dev', '!autodocs'],
   render: () => renderModalWithTrigger({isOpen: true}),
   decorators: [decorator],
   parameters: {

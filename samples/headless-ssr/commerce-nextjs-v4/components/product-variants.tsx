@@ -5,7 +5,7 @@ import type {
   Product,
   ProductList,
   Recommendations,
-} from '@coveo/headless-react/ssr-commerce-next';
+} from '@coveo/headless-ssr/react/commerce';
 import Image from 'next/image';
 
 const MAX_VISIBLE_VARIANTS = 5;

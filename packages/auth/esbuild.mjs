@@ -17,21 +17,13 @@ const base = {
 function esm() {
   return build({
     ...base,
-    outfile: 'dist/auth.esm.js',
+    outfile: 'dist/auth.js',
     format: 'esm',
   });
 }
 
-function cjs() {
-  return build({
-    ...base,
-    outfile: 'dist/auth.js',
-    format: 'cjs',
-  });
-}
-
 async function main() {
-  await Promise.all([esm(), cjs()]);
+  await esm();
 }
 
 main();

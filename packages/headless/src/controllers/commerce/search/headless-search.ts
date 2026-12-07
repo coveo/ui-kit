@@ -18,7 +18,6 @@ import {
   promoteChildToParent,
 } from '../../../features/commerce/search/search-actions.js';
 import {
-  activeParametersSelector,
   enrichedSummarySelector,
   errorSelector,
   isLoadingSelector,
@@ -135,7 +134,6 @@ export function buildSearch(
       serializer: searchSerializer,
       parametersDefinition: searchParametersDefinition,
       restoreActionCreator: restoreSearchParameters,
-      activeParametersSelector,
       isLoadingSelector,
       errorSelector,
       pageSelector: pagePrincipalSelector,

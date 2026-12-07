@@ -2,13 +2,11 @@ import type {PayloadAction} from '@reduxjs/toolkit';
 import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engine.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../facet-set/facet-set-slice.js';
 import {
-  type ToggleExcludeFacetValuePayload,
   type ToggleSelectFacetValuePayload,
-  toggleExcludeFacetValue,
   toggleSelectFacetValue,
 } from './regular-facet-actions.js';
 
-export type {ToggleExcludeFacetValuePayload, ToggleSelectFacetValuePayload};
+export type {ToggleSelectFacetValuePayload};
 
 /**
  * The regular facet action creators.
@@ -17,16 +15,6 @@ export type {ToggleExcludeFacetValuePayload, ToggleSelectFacetValuePayload};
  * @category RegularFacet
  */
 export interface RegularFacetActionCreators {
-  /**
-   * Toggles the exclusion of a given regular facet value.
-   *
-   * @param payload - The action creator payload.
-   * @returns A dispatchable action.
-   */
-  toggleExcludeFacetValue(
-    payload: ToggleExcludeFacetValuePayload
-  ): PayloadAction<ToggleExcludeFacetValuePayload>;
-
   /**
    * Toggles the selection of a given regular facet value.
    *
@@ -50,7 +38,6 @@ export interface RegularFacetActionCreators {
 export function loadRegularFacetActions(engine: CommerceEngine): RegularFacetActionCreators {
   engine.addReducers({commerceFacetSet});
   return {
-    toggleExcludeFacetValue,
     toggleSelectFacetValue,
   };
 }

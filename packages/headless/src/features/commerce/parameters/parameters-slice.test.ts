@@ -1,10 +1,8 @@
 import type {ActionCreatorWithoutPayload} from '@reduxjs/toolkit';
 import type {FacetValueState} from '../../facets/facet-api/value.js';
 import {selectCategoryFacetSearchResult} from '../../facets/facet-search-set/category/category-facet-search-actions.js';
-import {
-  excludeFacetSearchResult,
-  selectFacetSearchResult,
-} from '../../facets/facet-search-set/specific/specific-facet-search-actions.js';
+import {selectFacetSearchResult} from '../../facets/facet-search-set/specific/specific-facet-search-actions.js';
+import type {NumericRangeRequest} from '../../facets/range-facets/numeric-facet-set/interfaces/request.js';
 import {setView} from '../context/context-actions.js';
 import {toggleSelectCategoryFacetValue} from '../facets/category-facet/category-facet-actions.js';
 import {
@@ -13,23 +11,24 @@ import {
   deselectAllValuesInCoreFacet,
 } from '../facets/core-facet/core-facet-actions.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
 } from '../facets/numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectFacetValue} from '../facets/regular-facet/regular-facet-actions.js';
 import {nextPage, previousPage, selectPage, setPageSize} from '../pagination/pagination-actions.js';
 import {
   type ProductListingParameters,
   restoreProductListingParameters,
 } from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {updateQuery} from '../query/query-actions.js';
+import {selectQuerySuggestion} from '../query-suggest/query-suggest-actions.js';
 import type {CommerceSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {SortBy, SortDirection} from '../sort/sort.js';
 import {applySort} from '../sort/sort-actions.js';
+import {buildSearchResponse} from '../../../test/mock-commerce-search.js';
+import {buildFetchProductListingResponse} from '../../../test/mock-product-listing.js';
+import {fetchProductListing} from '../product-listing/product-listing-actions.js';
+import {executeSearch} from '../search/search-actions.js';
 import {parametersReducer} from './parameters-slice.js';
 import {
   type CommerceParametersState,
@@ -263,6 +262,26 @@ describe('commerceParameters slice', () => {
     });
   });
 
+  describe('when #selectQuerySuggestion is dispatched', () => {
+    it('sets state.q to the suggestion and state.page to undefined', () => {
+      const state = {...initialState, q: 'shoes', page: 5};
+      const finalState = parametersReducer(
+        state,
+        selectQuerySuggestion({id: 'search-box', expression: 'boots'})
+      );
+      expect(finalState).toEqual({...state, q: 'boots', page: undefined});
+    });
+
+    it('when the suggestion is blank, sets state.q to undefined', () => {
+      const state = {...initialState, q: 'shoes'};
+      const finalState = parametersReducer(
+        state,
+        selectQuerySuggestion({id: 'search-box', expression: '  '})
+      );
+      expect(finalState.q).toBeUndefined();
+    });
+  });
+
   describe.each<{action: ActionCreatorWithoutPayload; actionName: string}>([
     {action: clearAllCoreFacets, actionName: 'clearAllCoreFacets'},
     {action: deleteAllCoreFacets, actionName: 'deleteAllCoreFacets'},
@@ -276,7 +295,7 @@ describe('commerceParameters slice', () => {
       expect(finalState.page).toBeUndefined();
     });
 
-    it('sets cf, mnf, mnfExcluded, nf, nfExcluded, f, and fExcluded to undefined in state', () => {
+    it('sets cf, mnf, nf and f to undefined in state', () => {
       const finalState = parametersReducer(
         {
           ...initialState,
@@ -284,17 +303,10 @@ describe('commerceParameters slice', () => {
           mnf: {
             facetId4: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
           },
-          mnfExcluded: {
-            facetId4: [{start: 100, end: 200, endInclusive: true, state: 'selected'}],
-          },
           nf: {
             facetId5: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
           },
-          nfExcluded: {
-            facetId5: [{start: 100, end: 200, endInclusive: true, state: 'selected'}],
-          },
           f: {facetId6: ['value']},
-          fExcluded: {facetId7: ['value']},
         },
         action()
       );
@@ -311,17 +323,10 @@ describe('commerceParameters slice', () => {
         mnf: {
           facetId1: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
         },
-        mnfExcluded: {
-          facetId1: [{start: 100, end: 200, endInclusive: true, state: 'excluded'}],
-        },
         nf: {
           facetId1: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
         },
-        nfExcluded: {
-          facetId1: [{start: 100, end: 200, endInclusive: true, state: 'excluded'}],
-        },
         f: {facetId1: ['value1']},
-        fExcluded: {facetId1: ['value1']},
       };
     });
 
@@ -346,20 +351,11 @@ describe('commerceParameters slice', () => {
             ...state.mnf,
             facetId2: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
           },
-          mnfExcluded: {
-            ...state.mnfExcluded,
-            facetId2: [{start: 100, end: 200, endInclusive: true, state: 'excluded'}],
-          },
           nf: {
             ...state.nf,
             facetId2: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
           },
-          nfExcluded: {
-            ...state.nfExcluded,
-            facetId2: [{start: 100, end: 200, endInclusive: true, state: 'excluded'}],
-          },
           f: {...state.f, facetId2: ['value2']},
-          fExcluded: {...state.fExcluded, facetId2: ['value2']},
         },
         deselectAllValuesInCoreFacet({facetId: 'facetId2'})
       );
@@ -529,7 +525,7 @@ describe('commerceParameters slice', () => {
   const testUnsetValueAfterRegularFacetToggle = (
     stateKey: keyof CommerceParametersState,
     payloadValueState: FacetValueState,
-    action: typeof toggleSelectFacetValue | typeof toggleExcludeFacetValue
+    action: typeof toggleSelectFacetValue
   ) => {
     describe(`when state.${stateKey}[payload.facetId] is defined`, () => {
       let state: CommerceParametersState;
@@ -617,16 +613,10 @@ describe('commerceParameters slice', () => {
     });
 
     describe('when payload.selection.state is "selected"', () => {
-      testUnsetValueAfterRegularFacetToggle('fExcluded', 'selected', toggleSelectFacetValue);
       testUnsetValueAfterRegularFacetToggle('f', 'selected', toggleSelectFacetValue);
     });
 
-    describe.each<{payloadValueState: FacetValueState}>([
-      {payloadValueState: 'excluded'},
-      {payloadValueState: 'idle'},
-    ])('when payload.selection.state is $payloadValueState', ({payloadValueState}) => {
-      testUnsetValueAfterRegularFacetToggle('fExcluded', payloadValueState, toggleSelectFacetValue);
-
+    describe('when payload.selection.state is "idle"', () => {
       it('when state.f[payload.facetId] is undefined, creates it and pushes payload.selection.value to it', () => {
         const finalState = parametersReducer(
           initialState,
@@ -634,7 +624,7 @@ describe('commerceParameters slice', () => {
             facetId: 'facetId',
             selection: {
               value: 'value',
-              state: payloadValueState,
+              state: 'idle',
               numberOfResults: 1,
             },
           })
@@ -651,7 +641,7 @@ describe('commerceParameters slice', () => {
             facetId: 'facetId',
             selection: {
               value: 'value2',
-              state: payloadValueState,
+              state: 'idle',
               numberOfResults: 1,
             },
           })
@@ -663,145 +653,6 @@ describe('commerceParameters slice', () => {
       });
     });
   });
-
-  describe('when #toggleExcludeFacetValue is dispatched', () => {
-    it('sets state.page to undefined', () => {
-      const state = {
-        ...initialState,
-        page: 5,
-      };
-      const finalState = parametersReducer(
-        state,
-        toggleExcludeFacetValue({
-          facetId: 'facetId',
-          selection: {
-            value: 'value',
-            state: 'excluded',
-            numberOfResults: 1,
-          },
-        })
-      );
-      expect(finalState.page).toBeUndefined();
-    });
-
-    describe('when payload.selection.state is "excluded"', () => {
-      testUnsetValueAfterRegularFacetToggle('f', 'excluded', toggleExcludeFacetValue);
-      testUnsetValueAfterRegularFacetToggle('fExcluded', 'excluded', toggleExcludeFacetValue);
-    });
-
-    describe.each<{payloadValueState: FacetValueState}>([
-      {payloadValueState: 'selected'},
-      {payloadValueState: 'idle'},
-    ])('when payload.selection.state is $payloadValueState', ({payloadValueState}) => {
-      testUnsetValueAfterRegularFacetToggle('f', payloadValueState, toggleExcludeFacetValue);
-
-      it('when state.fExcluded[payload.facetId] is undefined, creates it and pushes payload.selection.value to it', () => {
-        const finalState = parametersReducer(
-          initialState,
-          toggleExcludeFacetValue({
-            facetId: 'facetId',
-            selection: {
-              value: 'value',
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState).toEqual({
-          ...initialState,
-          fExcluded: {facetId: ['value']},
-        });
-      });
-      it('when state.fExcluded[payload.facetId] is defined, appends payload.selection.value to it', () => {
-        const finalState = parametersReducer(
-          {...initialState, fExcluded: {facetId: ['value1']}},
-          toggleExcludeFacetValue({
-            facetId: 'facetId',
-            selection: {
-              value: 'value2',
-              state: payloadValueState,
-              numberOfResults: 1,
-            },
-          })
-        );
-        expect(finalState).toEqual({
-          ...initialState,
-          fExcluded: {facetId: ['value1', 'value2']},
-        });
-      });
-    });
-  });
-
-  const testUnsetValueAfterFacetSearch = (
-    key: 'f' | 'fExcluded',
-    action: typeof selectFacetSearchResult | typeof excludeFacetSearchResult
-  ) => {
-    describe(`when state.${key}[payload.facetId] is defined`, () => {
-      let state: CommerceParametersState;
-      beforeEach(() => {
-        state = {
-          ...initialState,
-          [key]: {
-            facetId1: ['f1v1raw'],
-            facetId2: ['f2v1raw', 'f2v2raw'],
-          },
-        };
-      });
-
-      it(`deletes payload.value.rawValue from state.${key}[payload.facetId]`, () => {
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId2',
-            value: {
-              count: 1,
-              displayValue: 'f2v2',
-              rawValue: 'f2v2raw',
-            },
-          })
-        );
-        expect(finalState[key]).toEqual({
-          facetId1: ['f1v1raw'],
-          facetId2: ['f2v1raw'],
-        });
-      });
-
-      it(`when state.${key}[payload.facetId] is empty, sets state.${key}[payload.facetId] to undefined`, () => {
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId1',
-            value: {
-              count: 1,
-              displayValue: 'f1v1',
-              rawValue: 'f1v1raw',
-            },
-          })
-        );
-        expect(finalState[key]).toEqual({facetId2: ['f2v1raw', 'f2v2raw']});
-      });
-
-      it(`when state.${key} has no keys, sets state.${key} to undefined`, () => {
-        state = {
-          ...state,
-          [key]: {facetId1: ['f1v1raw']},
-        };
-
-        const finalState = parametersReducer(
-          state,
-          action({
-            facetId: 'facetId1',
-            value: {
-              count: 1,
-              displayValue: 'f1v1',
-              rawValue: 'f1v1raw',
-            },
-          })
-        );
-        expect(finalState[key]).toBeUndefined();
-      });
-    });
-  };
 
   describe('when #selectFacetSearchResult is dispatched', () => {
     it('sets state.page to undefined', () => {
@@ -822,7 +673,6 @@ describe('commerceParameters slice', () => {
       );
       expect(finalState.page).toBeUndefined();
     });
-    testUnsetValueAfterFacetSearch('fExcluded', selectFacetSearchResult);
     it('appends payload.value.rawValue to state.f[payload.facetId]', () => {
       const state = {
         ...initialState,
@@ -846,55 +696,10 @@ describe('commerceParameters slice', () => {
     });
   });
 
-  describe('when #excludeFacetSearchResult is dispatched', () => {
-    it('sets state.page to undefined', () => {
-      const state = {
-        ...initialState,
-        page: 5,
-      };
-      const finalState = parametersReducer(
-        state,
-        excludeFacetSearchResult({
-          facetId: 'facetId',
-          value: {
-            count: 1,
-            displayValue: 'displayValue2',
-            rawValue: 'rawValue2',
-          },
-        })
-      );
-      expect(finalState.page).toBeUndefined();
-    });
-    testUnsetValueAfterFacetSearch('f', excludeFacetSearchResult);
-    it('appends payload.value.rawValue to state.fExcluded[payload.facetId]', () => {
-      const state = {
-        ...initialState,
-        fExcluded: {
-          facetId: ['rawValue1'],
-        },
-      };
-
-      const finalState = parametersReducer(
-        state,
-        excludeFacetSearchResult({
-          facetId: 'facetId',
-          value: {
-            count: 1,
-            displayValue: 'displayValue2',
-            rawValue: 'rawValue2',
-          },
-        })
-      );
-      expect(finalState.fExcluded).toEqual({
-        facetId: ['rawValue1', 'rawValue2'],
-      });
-    });
-  });
-
   const testUnsetValueAfterNumericRangeToggle = (
     stateKey: keyof CommerceParametersState,
     payloadValueState: FacetValueState,
-    action: typeof toggleSelectNumericFacetValue | typeof toggleExcludeNumericFacetValue
+    action: typeof toggleSelectNumericFacetValue
   ) => {
     describe(`when state.${stateKey}[payload.facetId] is defined`, () => {
       let state: CommerceParametersState;
@@ -1023,6 +828,36 @@ describe('commerceParameters slice', () => {
     });
   };
 
+  const testClearOtherNumericMode = (
+    stateKey: 'nf' | 'mnf',
+    dispatchFor: (state: CommerceParametersState) => CommerceParametersState
+  ) => {
+    it(`deletes state.${stateKey}[payload.facetId], whatever its bounds`, () => {
+      const finalState = dispatchFor({
+        ...initialState,
+        [stateKey]: {
+          facetId1: [{start: 5, end: 15, endInclusive: true, state: 'selected'}],
+          facetId2: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
+        },
+      });
+
+      expect(finalState[stateKey]).toEqual({
+        facetId2: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
+      });
+    });
+
+    it(`when state.${stateKey} has no other facet, sets state.${stateKey} to undefined`, () => {
+      const finalState = dispatchFor({
+        ...initialState,
+        [stateKey]: {
+          facetId1: [{start: 5, end: 15, endInclusive: true, state: 'selected'}],
+        },
+      });
+
+      expect(finalState[stateKey]).toBeUndefined();
+    });
+  };
+
   describe('when #toggleSelectNumericfacetValue is dispatched', () => {
     it('sets state.page to undefined', () => {
       const state = {
@@ -1044,61 +879,46 @@ describe('commerceParameters slice', () => {
       expect(finalState.page).toBeUndefined();
     });
 
+    describe.each<FacetValueState>(['selected', 'idle'])(
+      'when payload.selection.state is "%s"',
+      (selectionState) =>
+        testClearOtherNumericMode('mnf', (state) =>
+          parametersReducer(
+            state,
+            toggleSelectNumericFacetValue({
+              facetId: 'facetId1',
+              selection: {start: 0, end: 10, endInclusive: false, state: selectionState},
+            })
+          )
+        )
+    );
+
     describe('when payload.selection.state is "selected"', () => {
-      testUnsetValueAfterNumericRangeToggle('mnf', 'selected', toggleSelectNumericFacetValue);
-      testUnsetValueAfterNumericRangeToggle(
-        'mnfExcluded',
-        'selected',
-        toggleSelectNumericFacetValue
-      );
-      testUnsetValueAfterNumericRangeToggle(
-        'nfExcluded',
-        'selected',
-        toggleSelectNumericFacetValue
-      );
       testUnsetValueAfterNumericRangeToggle('nf', 'selected', toggleSelectNumericFacetValue);
     });
 
-    describe.each([
-      {payloadValueState: 'excluded' as FacetValueState},
-      {payloadValueState: 'idle' as FacetValueState},
-    ])('when payload.selection.state is "$payloadValueState"', ({payloadValueState}) => {
-      testUnsetValueAfterNumericRangeToggle(
-        'mnf',
-        payloadValueState,
-        toggleSelectNumericFacetValue
-      );
-      testUnsetValueAfterNumericRangeToggle(
-        'mnfExcluded',
-        payloadValueState,
-        toggleSelectNumericFacetValue
-      );
-      testUnsetValueAfterNumericRangeToggle(
-        'nfExcluded',
-        payloadValueState,
-        toggleSelectNumericFacetValue
-      );
-      it('when state.nf[payload.facetId] is undefined, creates it and pushes payload.selection.value to it', () => {
-        const value = {
-          start: 0,
-          end: 100,
-          endInclusive: true,
-          state: payloadValueState,
-        };
-
+    describe('when payload.selection.state is "idle"', () => {
+      const payloadValueState: FacetValueState = 'idle';
+      it('when state.nf[payload.facetId] is undefined, creates it and pushes the selection to it as selected', () => {
         const finalState = parametersReducer(
           initialState,
           toggleSelectNumericFacetValue({
             facetId: 'facetId',
-            selection: value,
+            selection: {
+              start: 0,
+              end: 100,
+              endInclusive: true,
+              state: payloadValueState,
+              numberOfResults: 3,
+            } as NumericRangeRequest,
           })
         );
         expect(finalState).toEqual({
           ...initialState,
-          nf: {facetId: [value]},
+          nf: {facetId: [{start: 0, end: 100, endInclusive: true, state: 'selected'}]},
         });
       });
-      it('when state.nf[payload.facetId] is defined, appends payload.selection.value to it', () => {
+      it('when state.nf[payload.facetId] is defined, appends the selection to it as selected', () => {
         const state: CommerceParametersState = {
           ...initialState,
           nf: {
@@ -1126,119 +946,7 @@ describe('commerceParameters slice', () => {
                 start: 100,
                 end: 200,
                 endInclusive: true,
-                state: payloadValueState,
-              },
-            ],
-          },
-        });
-      });
-    });
-  });
-
-  describe('when #toggleExcludeNumericFacetValue is dispatched', () => {
-    it('sets state.page to undefined', () => {
-      const state = {
-        ...initialState,
-        page: 5,
-      };
-      const finalState = parametersReducer(
-        state,
-        toggleExcludeNumericFacetValue({
-          facetId: 'facetId',
-          selection: {
-            start: 0,
-            end: 100,
-            endInclusive: true,
-            state: 'selected',
-          },
-        })
-      );
-      expect(finalState.page).toBeUndefined();
-    });
-
-    describe('when payload.selection.state is "excluded"', () => {
-      testUnsetValueAfterNumericRangeToggle('mnf', 'excluded', toggleExcludeNumericFacetValue);
-      testUnsetValueAfterNumericRangeToggle(
-        'mnfExcluded',
-        'excluded',
-        toggleExcludeNumericFacetValue
-      );
-      testUnsetValueAfterNumericRangeToggle('nf', 'excluded', toggleExcludeNumericFacetValue);
-      testUnsetValueAfterNumericRangeToggle(
-        'nfExcluded',
-        'excluded',
-        toggleExcludeNumericFacetValue
-      );
-    });
-
-    describe.each([
-      {payloadValueState: 'selected' as FacetValueState},
-      {payloadValueState: 'idle' as FacetValueState},
-    ])('when payload.selection.state is "$payloadValueState"', ({payloadValueState}) => {
-      testUnsetValueAfterNumericRangeToggle(
-        'mnf',
-        payloadValueState,
-        toggleExcludeNumericFacetValue
-      );
-      testUnsetValueAfterNumericRangeToggle(
-        'mnfExcluded',
-        payloadValueState,
-        toggleExcludeNumericFacetValue
-      );
-      testUnsetValueAfterNumericRangeToggle(
-        'nf',
-        payloadValueState,
-        toggleExcludeNumericFacetValue
-      );
-      it('when state.nfExcluded[payload.facetId] is undefined, creates it and pushes payload.selection.value to it', () => {
-        const value = {
-          start: 0,
-          end: 100,
-          endInclusive: true,
-          state: payloadValueState,
-        };
-
-        const finalState = parametersReducer(
-          initialState,
-          toggleExcludeNumericFacetValue({
-            facetId: 'facetId',
-            selection: value,
-          })
-        );
-        expect(finalState).toEqual({
-          ...initialState,
-          nfExcluded: {facetId: [value]},
-        });
-      });
-      it('when state.nfExcluded[payload.facetId] is defined, appends payload.selection.value to it', () => {
-        const state: CommerceParametersState = {
-          ...initialState,
-          nfExcluded: {
-            facetId: [{start: 0, end: 100, endInclusive: true, state: 'excluded'}],
-          },
-        };
-        const finalState = parametersReducer(
-          state,
-          toggleExcludeNumericFacetValue({
-            facetId: 'facetId',
-            selection: {
-              start: 100,
-              end: 200,
-              endInclusive: true,
-              state: payloadValueState,
-            },
-          })
-        );
-        expect(finalState).toEqual({
-          ...state,
-          nfExcluded: {
-            facetId: [
-              ...state.nfExcluded!.facetId,
-              {
-                start: 100,
-                end: 200,
-                endInclusive: true,
-                state: payloadValueState,
+                state: 'selected',
               },
             ],
           },
@@ -1385,55 +1093,34 @@ describe('commerceParameters slice', () => {
           start: 0,
           end: 100,
           endInclusive: true,
-          state: 'excluded',
+          state: 'selected',
         })
       );
       expect(finalState.page).toBeUndefined();
     });
 
-    describe.each<{stateKey: keyof CommerceParametersState}>([
-      {stateKey: 'nf'},
-      {stateKey: 'nfExcluded'},
-    ])('modifies state.$stateKey as required', ({stateKey}) =>
-      testUnsetValueAfterManualNumericRangeUpdate(stateKey)
+    describe.each<FacetValueState>(['selected', 'idle'])('when payload.state is "%s"', (state) =>
+      testClearOtherNumericMode('nf', (initial) =>
+        parametersReducer(
+          initial,
+          updateManualNumericFacetRange({
+            facetId: 'facetId1',
+            start: 0,
+            end: 10,
+            endInclusive: false,
+            state,
+          })
+        )
+      )
     );
 
     describe('when payload.state is "idle"', () => {
-      describe.each<{stateKey: keyof CommerceParametersState}>([
-        {stateKey: 'mnf'},
-        {stateKey: 'mnfExcluded'},
-      ])('modifies state.$stateKey as required', ({stateKey}) =>
-        testUnsetValueAfterManualNumericRangeUpdate(stateKey)
-      );
-    });
-
-    describe('when payload.state is "excluded"', () => {
       describe('modifies state.mnf as required', () =>
         testUnsetValueAfterManualNumericRangeUpdate('mnf'));
-      it('sets state.mnfExcluded[payload.facetId] to [payload] without facetId', () => {
-        const finalState = parametersReducer(
-          initialState,
-          updateManualNumericFacetRange({
-            facetId: 'facetId',
-            start: 0,
-            end: 100,
-            endInclusive: true,
-            state: 'excluded',
-          })
-        );
-        expect(finalState).toEqual({
-          ...initialState,
-          mnfExcluded: {
-            facetId: [{start: 0, end: 100, endInclusive: true, state: 'excluded'}],
-          },
-        });
-      });
     });
 
     describe('when payload.state is "selected"', () => {
-      describe('modifies state.mnfExcluded as required', () =>
-        testUnsetValueAfterManualNumericRangeUpdate('mnfExcluded'));
-      it('sets state.mnf[payload.facetId] to [payload] without facetId', () => {
+      it('sets state.mnf[payload.facetId] to the selected range', () => {
         const finalState = parametersReducer(
           initialState,
           updateManualNumericFacetRange({
@@ -1464,7 +1151,6 @@ describe('commerceParameters slice', () => {
         facetId1: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
       },
       f: {facetId1: ['value1']},
-      fExcluded: {facetId1: ['value1']},
       page: 1,
       perPage: 10,
       q: 'query',
@@ -1491,17 +1177,10 @@ describe('commerceParameters slice', () => {
       mnf: {
         facetId4: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
       },
-      mnfExcluded: {
-        facetId4: [{start: 100, end: 200, endInclusive: true, state: 'excluded'}],
-      },
       nf: {
         facetId5: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
       },
-      nfExcluded: {
-        facetId5: [{start: 100, end: 200, endInclusive: true, state: 'excluded'}],
-      },
       f: {facetId6: ['value1']},
-      fExcluded: {facetId6: ['value2']},
       page: 1,
       perPage: 10,
       sortCriteria: {
@@ -1527,17 +1206,10 @@ describe('commerceParameters slice', () => {
       mnf: {
         facetId4: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
       },
-      mnfExcluded: {
-        facetId4: [{start: 100, end: 200, endInclusive: true, state: 'excluded'}],
-      },
       nf: {
         facetId5: [{start: 0, end: 100, endInclusive: true, state: 'selected'}],
       },
-      nfExcluded: {
-        facetId5: [{start: 100, end: 200, endInclusive: true, state: 'excluded'}],
-      },
       f: {facetId6: ['value1']},
-      fExcluded: {facetId6: ['value2']},
       page: 1,
       perPage: 10,
       sortCriteria: {
@@ -1556,5 +1228,43 @@ describe('commerceParameters slice', () => {
     const finalState = parametersReducer(initialState, restoreProductListingParameters(payload));
 
     expect(finalState).toEqual(payload);
+  });
+
+  const pagination = (page: number) => ({
+    page,
+    perPage: 10,
+    totalEntries: 30,
+    totalPages: 3,
+    totalProducts: 30,
+    totalSpotlightContent: 0,
+  });
+
+  describe.each([
+    {
+      name: '#executeSearch.fulfilled',
+      action: (page: number) =>
+        executeSearch.fulfilled(buildSearchResponse({pagination: pagination(page)}), '', {}),
+    },
+    {
+      name: '#fetchProductListing.fulfilled',
+      action: (page: number) =>
+        fetchProductListing.fulfilled(
+          buildFetchProductListingResponse({pagination: pagination(page)}),
+          '',
+          {}
+        ),
+    },
+  ])('when $name is dispatched', ({action}) => {
+    it('sets state.page to the page of the response', () => {
+      const finalState = parametersReducer({...initialState, page: 3}, action(2));
+
+      expect(finalState.page).toBe(2);
+    });
+
+    it('when the response is on the first page, sets state.page to undefined', () => {
+      const finalState = parametersReducer({...initialState, page: 5}, action(0));
+
+      expect(finalState.page).toBeUndefined();
+    });
   });
 });

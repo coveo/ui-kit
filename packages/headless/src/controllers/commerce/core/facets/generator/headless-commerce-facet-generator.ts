@@ -79,7 +79,7 @@ export type MappedGeneratedFacetController = {
 type CommerceFacetBuilder<
   Facet extends Omit<
     CoreCommerceFacet<AnyFacetValueRequest, AnyFacetValueResponse>,
-    'isValueExcluded' | 'toggleExclude' | 'toggleSingleExclude' | 'toggleSingleSelect'
+    'toggleSingleSelect'
   >,
 > = (engine: CommerceEngine, options: CommerceFacetOptions) => Facet;
 

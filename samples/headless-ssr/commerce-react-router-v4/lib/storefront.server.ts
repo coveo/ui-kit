@@ -1,4 +1,4 @@
-import type {CartInitialState, ContextOptions} from '@coveo/headless-react/ssr-commerce-next';
+import type {CartInitialState, ContextOptions} from '@coveo/headless-ssr/react/commerce';
 import externalCartService from '@/external-services/external-cart-service';
 import externalContextService from '@/external-services/external-context-service';
 import {toCoveoCartItem} from '@/utils/external-api-conversions';

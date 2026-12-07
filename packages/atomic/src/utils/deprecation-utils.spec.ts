@@ -2,11 +2,7 @@ import {fixture} from '@/vitest-utils/testing-helpers/fixture';
 import {html, LitElement, type PropertyValues} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {describe, expect, it, vi} from 'vitest';
-import {
-  DeprecatedPropertyWarnings,
-  warnDeprecatedOnce,
-  warnOnCommaSeparatedFieldList,
-} from './deprecation-utils';
+import {DeprecatedPropertyWarnings, warnDeprecatedOnce} from './deprecation-utils';
 
 const buildLogger = () => ({warn: vi.fn()});
 
@@ -154,78 +150,6 @@ describe('deprecation-utils', () => {
       await element.updateComplete;
 
       expect(logger.warn).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe('#warnOnCommaSeparatedFieldList', () => {
-    const attribute = 'fields-to-include-in-citations';
-
-    const buildHost = (attributeValue?: string) => {
-      const host = document.createElement('test-host');
-      if (attributeValue !== undefined) {
-        host.setAttribute(attribute, attributeValue);
-      }
-      return host;
-    };
-
-    it('should log a warning when the property is a comma-separated string', () => {
-      const logger = buildLogger();
-
-      warnOnCommaSeparatedFieldList(buildHost(), logger, attribute, 'fieldA,fieldB');
-
-      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-        '[Deprecated] A comma-separated `fields-to-include-in-citations` value on `test-host` is deprecated and will be removed in Atomic v4. Pass an array of strings instead, for example `fields-to-include-in-citations=\'["fieldA","fieldB"]\'`.'
-      );
-    });
-
-    it('should log a warning when the property is a stringified JSON array', () => {
-      const logger = buildLogger();
-
-      warnOnCommaSeparatedFieldList(buildHost(), logger, attribute, '["fieldA","fieldB"]');
-
-      expect(logger.warn).toHaveBeenCalledExactlyOnceWith(
-        expect.stringContaining(
-          '[Deprecated] A string `fields-to-include-in-citations` property value on `test-host`'
-        )
-      );
-    });
-
-    it('should log a warning when the attribute is a comma-separated string', () => {
-      const logger = buildLogger();
-
-      warnOnCommaSeparatedFieldList(buildHost('fieldA,fieldB'), logger, attribute, [
-        'fieldA',
-        'fieldB',
-      ]);
-
-      expect(logger.warn).toHaveBeenCalledOnce();
-    });
-
-    it('should not log a warning when the attribute is a JSON array', () => {
-      const logger = buildLogger();
-
-      warnOnCommaSeparatedFieldList(buildHost('["fieldA","fieldB"]'), logger, attribute, [
-        'fieldA',
-        'fieldB',
-      ]);
-
-      expect(logger.warn).not.toHaveBeenCalled();
-    });
-
-    it('should not log a warning when the property is an array', () => {
-      const logger = buildLogger();
-
-      warnOnCommaSeparatedFieldList(buildHost(), logger, attribute, ['fieldA']);
-
-      expect(logger.warn).not.toHaveBeenCalled();
-    });
-
-    it('should not log a warning when there is no value', () => {
-      const logger = buildLogger();
-
-      warnOnCommaSeparatedFieldList(buildHost(), logger, attribute, undefined);
-
-      expect(logger.warn).not.toHaveBeenCalled();
     });
   });
 });

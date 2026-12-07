@@ -4,7 +4,7 @@ import type {
   RegularFacet as HeadlessRegularFacet,
   RegularFacetState,
   RegularFacetValue,
-} from '@coveo/headless-react/ssr-commerce-next';
+} from '@coveo/headless-ssr/react/commerce';
 import {useEffect, useState} from 'react';
 
 interface IRegularFacetProps {

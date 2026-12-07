@@ -1,6 +1,6 @@
-import {type BrowserFetch, getBrowserFetch} from './browser-fetch';
-import {type BrowserHistory, getBrowserHistory} from './browser-history';
-import {type BrowserLocation, getBrowserLocation} from './browser-location';
+import {type BrowserFetch, getBrowserFetch} from './browser-fetch.js';
+import {type BrowserHistory, getBrowserHistory} from './browser-history.js';
+import {type BrowserLocation, getBrowserLocation} from './browser-location.js';
 
 export interface SamlFlowOptions {
   organizationId: string;
