@@ -155,6 +155,21 @@ describe('search-parameter-serializer', () => {
         });
       });
 
+      it('keeps a stray percent sign in the query as typed', () => {
+        const result = deserialize('q=100%');
+        expect(result).toEqual({q: '100%'});
+      });
+
+      it('decodes the valid escapes of a query that has a stray percent sign', () => {
+        const result = deserialize('q=50%25%20off%');
+        expect(result).toEqual({q: '50% off%'});
+      });
+
+      it('decodes the valid escapes of a facet value that has a stray percent sign', () => {
+        const result = deserialize('f-brand=caf%C3%A9%');
+        expect(result).toEqual({f: {brand: ['café%']}});
+      });
+
       it('removes keys that are invalid', () => {
         const result = deserialize('invalid=b');
         expect(result).toEqual({});

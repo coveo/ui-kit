@@ -10,6 +10,7 @@ export * from './timeAndDateUtils';
 export * from './accessibilityUtils';
 export * from './facetStoreUtils';
 export * from './deprecationNoticeUtils';
+export * from './deprecationUtils';
 
 /**
  * Utility class for debouncing function calls.

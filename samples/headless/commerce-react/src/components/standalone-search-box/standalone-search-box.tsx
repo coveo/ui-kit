@@ -8,6 +8,7 @@ import type {
   RegularFacetSearchResult,
   Suggestion,
 } from '@coveo/headless/commerce';
+import {searchSerializer} from '@coveo/headless/commerce';
 import {useEffect, useRef, useState} from 'react';
 import FilterSuggestionsGenerator from '../filter-suggestions/filter-suggestions-generator.js';
 import InstantProducts from '../instant-products/instant-products.js';
@@ -35,7 +36,7 @@ export default function StandaloneSearchBox(props: IStandaloneSearchBoxProps) {
 
   useEffect(() => {
     if (state.redirectTo === '/search') {
-      navigate(`${state.redirectTo}#q=${state.value}`);
+      navigate(`${state.redirectTo}#${searchSerializer.serialize({q: state.value})}`);
       controller.afterRedirection();
     } else if (state.redirectTo !== '') {
       // This handles query pipeline redirect triggers.

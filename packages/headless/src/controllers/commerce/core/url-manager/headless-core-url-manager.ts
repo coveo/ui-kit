@@ -2,7 +2,7 @@ import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engi
 import {stateKey} from '../../../../app/state-key.js';
 import type {Parameters} from '../../../../features/commerce/parameters/parameters-actions.js';
 import type {Serializer} from '../../../../features/commerce/parameters/parameters-serializer.js';
-import {deepEqualAnyOrder} from '../../../../utils/compare-utils.js';
+import {deepEqual, deepEqualAnyOrder} from '../../../../utils/compare-utils.js';
 import {validateInitialState} from '../../../../utils/validate-payload.js';
 import {buildController} from '../../../controller/headless-controller.js';
 import {
@@ -22,9 +22,12 @@ export type {BaseUrlManagerProps, UrlManager, UrlManagerInitialState, UrlManager
 export interface UrlManagerProps extends BaseUrlManagerProps {
   /**
    * Whether the controller's state should exclude the default parameters returned by the Commerce API, and only include
-   * the parameters that were set explicitly set through dispatched actions.
+   * the parameters that were explicitly set through dispatched actions.
    *
    * Defaults to `false`.
+   *
+   * @deprecated Use `excludeDefaultParameters: true` instead, and read the effective sort and page size from the `Sort`
+   * and `Pagination` sub-controllers. The next major version always excludes default parameters and removes this prop.
    */
   excludeDefaultParameters?: boolean;
 }
@@ -70,7 +73,7 @@ export function buildCoreUrlManager<T extends Parameters>(
     initialState: {
       parameters: props.serializer.deserialize(previousFragment),
     },
-    excludeDefaultParameters: props.excludeDefaultParameters ?? false,
+    excludeDefaultParameters: props.excludeDefaultParameters,
   });
 
   return {
@@ -107,7 +110,10 @@ export function buildCoreUrlManager<T extends Parameters>(
   };
 }
 
-function areFragmentsEquivalent<T>(
+// The order of sort fields sets their priority, and the order of category facet values is the selected path.
+const orderSensitiveKeys = new Set<string>(['sortCriteria', 'cf']);
+
+function areFragmentsEquivalent<T extends Parameters>(
   deserialize: (fragment: string) => T,
   fragment1: string,
   fragment2: string
@@ -116,7 +122,20 @@ function areFragmentsEquivalent<T>(
     return true;
   }
 
-  const params1 = deserialize(fragment1);
-  const params2 = deserialize(fragment2);
-  return deepEqualAnyOrder(params1, params2);
+  return areParametersEquivalent(deserialize(fragment1), deserialize(fragment2));
+}
+
+function areParametersEquivalent(first: Parameters, second: Parameters) {
+  const keys = Object.keys(first) as (keyof Parameters)[];
+
+  return (
+    keys.length === Object.keys(second).length &&
+    keys.every(
+      (key) =>
+        key in second &&
+        (orderSensitiveKeys.has(key)
+          ? deepEqual(first[key], second[key])
+          : deepEqualAnyOrder<unknown>(first[key], second[key]))
+    )
+  );
 }

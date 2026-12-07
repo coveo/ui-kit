@@ -1,5 +1,19 @@
-import {afterAll, beforeAll, beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  type Mock,
+  type MockInstance,
+  onTestFinished,
+  vi,
+} from 'vitest';
 import {registerAutoloader} from './index';
+import {warnOnHydratedShadowRoot} from './stencil-deprecations';
+
+vi.mock('./stencil-deprecations', {spy: true});
 
 const mockCustomElementsRegistry = new Map<string, CustomElementConstructor>();
 
@@ -36,9 +50,11 @@ vi.mock('@/src/components/lazy-index.js', () => ({
 }));
 
 describe('autoloader', () => {
-  beforeAll(() => {
+  beforeAll(async () => {
     vi.stubGlobal('customElements', mockCustomElements);
     vi.useFakeTimers();
+    // The autoloader imports its deprecation warnings on demand; loading them first keeps that import fast.
+    await import('./stencil-deprecations');
   });
 
   afterAll(() => {
@@ -138,6 +154,147 @@ describe('autoloader', () => {
 
       await setupComponent(() => document.createElement('div'));
       expect(upgradeSpy).toHaveBeenCalled();
+    });
+
+    describe('when a custom element has a shadow root', () => {
+      let warn: Mock;
+
+      beforeEach(() => {
+        // The deprecation warning is logged once per logger, so each test gets a console of its own.
+        warn = vi.fn();
+        vi.stubGlobal('console', {...console, warn});
+      });
+
+      const hydrate = async (element: HTMLElement, shadowContent: string) => {
+        element.attachShadow({mode: 'open'}).innerHTML = shadowContent;
+        element.classList.add('hydrated');
+        await waitForNextTick();
+      };
+
+      // The warning comes after an import, so a warning from an earlier test can land here: count only this tag.
+      const warningsAboutStencilElement = async () => {
+        await import('./stencil-deprecations');
+        await waitForNextTick();
+        return warn.mock.calls.filter(([message]) => String(message).includes('`stencil-element`'));
+      };
+
+      it('should log a deprecation warning once when the elements get the hydrated class and their shadow roots have Atomic components', async () => {
+        const first = await setupComponent(() => document.createElement('stencil-element'));
+        const second = document.createElement('stencil-element');
+        document.body.appendChild(second);
+        await waitForNextTick();
+
+        await hydrate(first, '<x-test-component></x-test-component>');
+        await hydrate(second, '<x-test-component></x-test-component>');
+        await vi.waitFor(() =>
+          expect(warn).toHaveBeenCalledWith(expect.stringContaining('`stencil-element`'))
+        );
+
+        expect(await warningsAboutStencilElement()).toEqual([
+          [
+            "[Deprecated] Loading the Atomic components in the shadow root of `stencil-element` when it gets the `hydrated` class is deprecated and will be removed in Atomic v4. Register the element's shadow root with `defineCustomElements(shadowRoot)` in its `componentWillLoad()` or `componentDidLoad()` instead.",
+          ],
+        ]);
+      });
+
+      it('should log a deprecation warning when the Atomic components of the shadow root are inside a template', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+
+        await hydrate(element, '<template><x-test-component></x-test-component></template>');
+        await vi.waitFor(() =>
+          expect(warn).toHaveBeenCalledWith(expect.stringContaining('`stencil-element`'))
+        );
+
+        expect(await warningsAboutStencilElement()).toHaveLength(1);
+      });
+
+      it('should log a deprecation warning when the Atomic components are in the shadow root of a nested custom element', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+        const shadowRoot = element.attachShadow({mode: 'open'});
+        shadowRoot.innerHTML = '<nested-custom-element></nested-custom-element>';
+        shadowRoot.querySelector('nested-custom-element')!.attachShadow({mode: 'open'}).innerHTML =
+          '<x-test-component></x-test-component>';
+
+        element.classList.add('hydrated');
+        await waitForNextTick();
+        await vi.waitFor(() =>
+          expect(warn).toHaveBeenCalledWith(expect.stringContaining('`stencil-element`'))
+        );
+
+        expect(await warningsAboutStencilElement()).toHaveLength(1);
+      });
+
+      it('should not log a deprecation warning when the shadow root is registered as soon as the element has loaded', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+        const shadowRoot = element.attachShadow({mode: 'open'});
+        shadowRoot.innerHTML = '<x-test-component></x-test-component>';
+
+        // Like `await element.componentOnReady()`: Stencil resolves it right after it adds `hydrated`.
+        element.classList.add('hydrated');
+        await Promise.resolve();
+        registerAutoloader(shadowRoot);
+        await waitForNextTick();
+
+        expect(await warningsAboutStencilElement()).toEqual([]);
+      });
+
+      it('should not log a deprecation warning when the shadow root was registered before the element gets the hydrated class', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+        const shadowRoot = element.attachShadow({mode: 'open'});
+        shadowRoot.innerHTML = '<x-test-component></x-test-component>';
+        registerAutoloader(shadowRoot);
+        await waitForNextTick();
+
+        element.classList.add('hydrated');
+        await waitForNextTick();
+
+        expect(customElements.get('x-test-component')).toBe(XTestComponent);
+        expect(await warningsAboutStencilElement()).toEqual([]);
+      });
+
+      it('should not log a deprecation warning when the element gets the hydrated class and its shadow root has no Atomic component', async () => {
+        const element = await setupComponent(() => document.createElement('stencil-element'));
+
+        await hydrate(element, '<div></div>');
+
+        expect(await warningsAboutStencilElement()).toEqual([]);
+      });
+
+      it('should not log a deprecation warning when the shadow root exists before the autoloader runs', async () => {
+        await setupComponent(() => {
+          const element = document.createElement('stencil-element');
+          element.attachShadow({mode: 'open'}).innerHTML = '<x-test-component></x-test-component>';
+          return element;
+        });
+
+        expect(await warningsAboutStencilElement()).toEqual([]);
+      });
+
+      it('should not leave an unhandled rejection when the deprecation warning fails', async () => {
+        vi.mocked(warnOnHydratedShadowRoot).mockImplementationOnce(() => {
+          throw new Error('warning failed');
+        });
+        const unhandledRejection = vi.fn();
+        window.addEventListener('unhandledrejection', unhandledRejection);
+        onTestFinished(() => window.removeEventListener('unhandledrejection', unhandledRejection));
+        // A rejection is reported in a task of its own, after the promise jobs.
+        const nextTask = () =>
+          new Promise<void>((resolve) => {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = () => resolve();
+            channel.port2.postMessage(undefined);
+          });
+
+        const element = await setupComponent(() =>
+          document.createElement('stencil-element-without-warnings')
+        );
+        await hydrate(element, '<x-test-component></x-test-component>');
+        await vi.waitFor(() => expect(warnOnHydratedShadowRoot).toHaveBeenCalled());
+        await nextTask();
+        await nextTask();
+
+        expect(unhandledRejection).not.toHaveBeenCalled();
+      });
     });
 
     describe('when a component fails to register', () => {

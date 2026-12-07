@@ -131,10 +131,11 @@ describe('CoreCommerceFacet', () => {
       });
 
       it('logs a warning', () => {
-        vi.spyOn(engine.logger, 'warn');
         facet.toggleExclude(facetValue());
 
-        expect(engine.logger.warn).toHaveBeenCalledTimes(1);
+        expect(engine.logger.warn).toHaveBeenCalledWith(
+          'No toggle exclude action creator provided; calling #toggleExclude had no effect.'
+        );
       });
 
       it('does not dispatch #fetchProductsActionCreator', () => {
@@ -216,10 +217,11 @@ describe('CoreCommerceFacet', () => {
       });
 
       it('logs a warning', () => {
-        vi.spyOn(engine.logger, 'warn');
         facet.toggleSingleExclude(facetValue());
 
-        expect(engine.logger.warn).toHaveBeenCalledTimes(1);
+        expect(engine.logger.warn).toHaveBeenCalledWith(
+          'No toggle exclude action creator provided; calling #toggleSingleExclude had no effect.'
+        );
       });
 
       it('does not dispatch #deselectAllValuesInCoreFacet', () => {
@@ -227,11 +229,9 @@ describe('CoreCommerceFacet', () => {
         expect(deselectAllValuesInCoreFacet).not.toHaveBeenCalled();
       });
 
-      it('does not call #toggleExclude', () => {
-        vi.spyOn(facet, 'toggleExclude');
+      it('does not dispatch #fetchProductsActionCreator', () => {
         facet.toggleSingleExclude(facetValue());
-
-        expect(facet.toggleExclude).not.toHaveBeenCalled();
+        expect(fetchProductsActionCreator).not.toHaveBeenCalled();
       });
     });
 
@@ -243,11 +243,13 @@ describe('CoreCommerceFacet', () => {
           expect(deselectAllValuesInCoreFacet).toHaveBeenCalledWith({facetId});
         });
 
-        it('calls #toggleExclude', () => {
-          vi.spyOn(facet, 'toggleExclude');
+        it('dispatches #toggleExcludeActionCreator with correct payload', () => {
           facet.toggleSingleExclude(facetValue());
 
-          expect(facet.toggleExclude).toHaveBeenCalled();
+          expect(toggleExcludeActionCreator).toHaveBeenCalledWith({
+            facetId,
+            selection: facetValue(),
+          });
         });
       });
 
@@ -259,14 +261,16 @@ describe('CoreCommerceFacet', () => {
           state: 'selected' as FacetValueState,
         },
       ])('when toggled facet value state is $state', ({state}) => {
-        it('calls #toggleExclude', () => {
-          vi.spyOn(facet, 'toggleExclude');
+        it('dispatches #toggleExcludeActionCreator with correct payload', () => {
           const excludedFacetValue = buildMockCommerceRegularFacetValue({
             state,
           });
 
           facet.toggleSingleExclude(excludedFacetValue);
-          expect(facet.toggleExclude).toHaveBeenCalled();
+          expect(toggleExcludeActionCreator).toHaveBeenCalledWith({
+            facetId,
+            selection: excludedFacetValue,
+          });
         });
 
         it('does not dispatch #deselectAllValuesInCoreFacet', () => {
@@ -305,6 +309,26 @@ describe('CoreCommerceFacet', () => {
       });
       expect(facet.isValueExcluded(facetValue)).toBe(expected);
     });
+  });
+
+  it.each([
+    {name: 'toggleExclude', use: () => facet.toggleExclude(buildMockCommerceRegularFacetValue())},
+    {
+      name: 'toggleSingleExclude',
+      use: () => facet.toggleSingleExclude(buildMockCommerceRegularFacetValue()),
+    },
+    {
+      name: 'isValueExcluded',
+      use: () => facet.isValueExcluded(buildMockCommerceRegularFacetValue()),
+    },
+  ])('logs a deprecation warning once per engine when #$name is used', ({name, use}) => {
+    use();
+    use();
+
+    expect(engine.logger.warn).toHaveBeenCalledOnce();
+    expect(engine.logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining(`The commerce facet \`${name}\` method`)
+    );
   });
 
   describe('#deselectAll', () => {
