@@ -35,7 +35,7 @@ npm install @coveo/headless-react@{{packageVersion}} react react-dom
 
 > [!NOTE]
 >
-> `@coveo/headless-react` requires React 18 or later.
+> `@coveo/headless-react` requires React 19.
 > If you use TypeScript, note that Headless doesn't support the `classic` or `node10`/`node` `moduleResolution` options.
 
 ## Core concepts

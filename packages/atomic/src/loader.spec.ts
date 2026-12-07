@@ -47,5 +47,34 @@ describe('loader', () => {
 
       expect(registerAutoloader).toHaveBeenCalledExactlyOnceWith(root);
     });
+
+    describe('when its argument is not a node', () => {
+      it.each([
+        ['window', () => window],
+        ['an options object', () => ({})],
+        ['a selector', () => 'body'],
+      ])(
+        'should reject with a TypeError that names the v4 call for %s',
+        async (_, buildArgument) => {
+          await expect(defineCustomElements(buildArgument() as never)).rejects.toThrow(
+            new TypeError(
+              'defineCustomElements takes only the root to watch: call `defineCustomElements()` to watch the whole page, or pass an element, shadow root, fragment or document. Atomic v4 removed the Stencil loader arguments (window, options, root).'
+            )
+          );
+          expect(registerAutoloader).not.toHaveBeenCalled();
+        }
+      );
+
+      it('should reject for the Stencil loader arguments (window, options, root)', async () => {
+        const defineWithStencilArguments = defineCustomElements as (
+          ...args: unknown[]
+        ) => Promise<void>;
+
+        await expect(
+          defineWithStencilArguments(window, {}, document.createElement('div'))
+        ).rejects.toThrow(TypeError);
+        expect(registerAutoloader).not.toHaveBeenCalled();
+      });
+    });
   });
 });

@@ -205,9 +205,7 @@ export class AtomicRecsList
         display: this.display,
         imageSize: this.imageSize,
       }),
-      AtomicRecsList.propsSchema,
-      // TODO V4: KIT-5197 - Remove false
-      false
+      AtomicRecsList.propsSchema
     );
   }
 

@@ -21,6 +21,7 @@
     ],
     [
       "@coveo/headless",
+      "@coveo/headless-ssr",
       "@coveo/ui-kit-sample-headless-search-vite",
       "@coveo/ui-kit-sample-headless-commerce-vite",
       "@coveo/ui-kit-sample-headless-search-react",
@@ -36,6 +37,7 @@
   "ignore": [
     "@coveo/headless",
     "@coveo/headless-react",
+    "@coveo/headless-ssr",
     "@coveo/atomic",
     "@coveo/atomic-react",
     "@coveo/atomic-angular",

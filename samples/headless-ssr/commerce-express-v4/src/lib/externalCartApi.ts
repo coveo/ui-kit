@@ -1,4 +1,4 @@
-import type {CartItem} from '@coveo/headless/ssr-commerce-next';
+import type {CartItem} from '@coveo/headless-ssr/commerce';
 import {CART_COOKIE, CART_COOKIE_MAX_AGE, parseCartItems, serializeCartItems} from './cart.js';
 
 /**

@@ -12,24 +12,18 @@ import ts from 'typescript';
  *   `dayjs/plugin/utc.js`), must name the file, extension included.
  * - The import of a subpath of a package with an `exports` map (such as `lit/decorators.js`) must
  *   match one of its keys, and the target must be a file.
- *
- * In the CommonJS build, only relative imports are checked: Node.js never tries `.cjs`, the
- * extension of its files, and its package imports follow CommonJS resolution.
  */
 
-const BUILDS = [
-  {dir: 'dist/esm', extension: '.js', checksPackages: true},
-  {dir: 'dist/cjs', extension: '.cjs', checksPackages: false},
-];
+const BUILD_DIR = 'dist/esm';
 
 /** The export conditions of an import in a browser build. */
 const CONDITIONS = ['import', 'module', 'browser', 'default'];
 
-const SUGGESTED_SUFFIXES = ['.js', '.mjs', '.cjs', '.json', '/index.js'];
+const SUGGESTED_SUFFIXES = ['.js', '.mjs', '.json', '/index.js'];
 
 /**
- * Lists the module specifiers of a built module: static imports, re-exports, and `import()` and
- * `require()` calls with a literal specifier.
+ * Lists the module specifiers of a built module: static imports, re-exports, and `import()`
+ * calls with a literal specifier.
  *
  * @param {string} fileName
  * @param {string} code
@@ -55,8 +49,7 @@ export function moduleSpecifiers(fileName, code) {
       specifiers.push(node.moduleSpecifier.text);
     } else if (
       ts.isCallExpression(node) &&
-      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-        (ts.isIdentifier(node.expression) && node.expression.text === 'require')) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
       node.arguments[0] &&
       ts.isStringLiteralLike(node.arguments[0])
     ) {
@@ -199,12 +192,11 @@ function namedFile(specifier, importer) {
  *
  * @param {string} specifier
  * @param {string} importer The path of the importing file.
- * @param {boolean} checksPackages Whether package imports are checked too.
  */
-function unspecifiedImportProblem(specifier, importer, checksPackages) {
+function unspecifiedImportProblem(specifier, importer) {
   if (!isRelative(specifier)) {
     const {packageName, subpath} = splitPackageSpecifier(specifier);
-    if (!checksPackages || !subpath) {
+    if (!subpath) {
       return undefined;
     }
     if (!findPackageJson(packageName, dirname(importer))) {
@@ -233,25 +225,23 @@ export function findUnspecifiedImports(packageRoot) {
   /** @type {string[]} */
   const problems = [];
 
-  for (const {dir, extension, checksPackages} of BUILDS) {
-    const buildDir = join(packageRoot, dir);
-    if (!existsSync(buildDir)) {
-      throw new Error(
-        `${dir} does not exist. Build the package first: pnpm turbo build:lit --filter=@coveo/atomic`
-      );
-    }
+  const buildDir = join(packageRoot, BUILD_DIR);
+  if (!existsSync(buildDir)) {
+    throw new Error(
+      `${BUILD_DIR} does not exist. Build the package first: pnpm turbo build:lit --filter=@coveo/atomic`
+    );
+  }
 
-    const files = readdirSync(buildDir, {recursive: true})
-      .filter((name) => name.endsWith(extension))
-      .map((name) => join(buildDir, name))
-      .sort();
-    for (const file of files) {
-      const displayPath = relative(packageRoot, file).split(sep).join('/');
-      for (const specifier of moduleSpecifiers(file, readFileSync(file, 'utf8'))) {
-        const problem = unspecifiedImportProblem(specifier, file, checksPackages);
-        if (problem) {
-          problems.push(`${displayPath}: ${problem}`);
-        }
+  const files = readdirSync(buildDir, {recursive: true})
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => join(buildDir, name))
+    .sort();
+  for (const file of files) {
+    const displayPath = relative(packageRoot, file).split(sep).join('/');
+    for (const specifier of moduleSpecifiers(file, readFileSync(file, 'utf8'))) {
+      const problem = unspecifiedImportProblem(specifier, file);
+      if (problem) {
+        problems.push(`${displayPath}: ${problem}`);
       }
     }
   }

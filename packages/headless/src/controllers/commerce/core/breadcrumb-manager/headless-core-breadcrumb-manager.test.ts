@@ -1,4 +1,3 @@
-import type {Action} from '@reduxjs/toolkit';
 import {
   clearAllCoreFacets,
   deselectAllValuesInCoreFacet,
@@ -13,15 +12,8 @@ import type {
   NumericFacetValue,
   RegularFacetValue,
 } from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
-import {
-  toggleExcludeNumericFacetValue,
-  toggleSelectNumericFacetValue,
-} from '../../../../features/commerce/facets/numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
-import type {FacetValueState} from '../../../../features/facets/facet-api/value.js';
+import {toggleSelectNumericFacetValue} from '../../../../features/commerce/facets/numeric-facet/numeric-facet-actions.js';
+import {toggleSelectFacetValue} from '../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
 import type {CommerceAppState} from '../../../../state/commerce-app-state.js';
 import {buildMockCommerceFacetRequest} from '../../../../test/mock-commerce-facet-request.js';
 import {
@@ -174,7 +166,7 @@ describe('core breadcrumb manager', () => {
       expect(breadcrumbManager.state.hasBreadcrumbs).toEqual(true);
     });
 
-    it('#hasBreadcrumbs is true when there is an excluded facet value', () => {
+    it('#hasBreadcrumbs is false when the only active value in a non-category facet is excluded', () => {
       setFacetsState(
         buildMockCommerceRegularFacetResponse({
           facetId,
@@ -182,7 +174,7 @@ describe('core breadcrumb manager', () => {
         })
       );
 
-      expect(breadcrumbManager.state.hasBreadcrumbs).toEqual(true);
+      expect(breadcrumbManager.state.hasBreadcrumbs).toEqual(false);
     });
   });
 
@@ -217,10 +209,7 @@ describe('core breadcrumb manager', () => {
       expectBreadcrumbToBePresentInState(breadcrumb);
     });
 
-    describe.each([
-      ['selected', toggleSelectFacetValue],
-      ['excluded', toggleExcludeFacetValue],
-    ])('#deselect when facet is %s', generateDeselectionTestCases(breadcrumb));
+    describe('#deselect', generateDeselectionTestCases(breadcrumb, toggleSelectFacetValue));
   });
 
   describe('numeric facet breadcrumbs', () => {
@@ -243,10 +232,7 @@ describe('core breadcrumb manager', () => {
       expectBreadcrumbToBePresentInState(breadcrumb);
     });
 
-    describe.each([
-      ['selected', toggleSelectNumericFacetValue],
-      ['excluded', toggleExcludeNumericFacetValue],
-    ])('#deselect when facet is %s', generateDeselectionTestCases(breadcrumb));
+    describe('#deselect', generateDeselectionTestCases(breadcrumb, toggleSelectNumericFacetValue));
   });
 
   describe('category facet breadcrumbs', () => {
@@ -301,10 +287,12 @@ describe('core breadcrumb manager', () => {
     );
   }
 
-  function generateDeselectionTestCases(breadcrumb: AnyFacetValueResponse) {
-    return (state: string, action: Action) => {
+  function generateDeselectionTestCases(
+    breadcrumb: AnyFacetValueResponse,
+    action: typeof toggleSelectFacetValue | typeof toggleSelectNumericFacetValue
+  ) {
+    return () => {
       beforeEach(() => {
-        breadcrumb.state = state as FacetValueState;
         deselectBreadcrumb();
       });
 

@@ -131,7 +131,6 @@ export function buildFilterSuggestions(
   const facetSearch = buildRegularFacetSearch(engine, {
     options: {facetId: namespacedFacetId, ...options.facetSearch},
     select: () => {},
-    exclude: () => {},
     isForFieldSuggestions: true,
   });
 

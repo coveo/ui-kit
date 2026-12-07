@@ -4,7 +4,7 @@ import {
   defineSearchEngine as defineBaseSearchEngine,
   type SearchEngine,
   type SearchEngineDefinitionOptions,
-} from '@coveo/headless/ssr-next';
+} from '@coveo/headless-ssr';
 // Workaround to prevent Next.js erroring about importing CSR only hooks
 import React from 'react';
 import {

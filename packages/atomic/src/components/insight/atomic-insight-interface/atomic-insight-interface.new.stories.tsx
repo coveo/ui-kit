@@ -121,7 +121,10 @@ export const Default: Story = {
         <atomic-layout-section section="search">
           <atomic-insight-search-box></atomic-insight-search-box>
           <atomic-insight-refine-toggle></atomic-insight-refine-toggle>
-          <atomic-insight-user-actions-toggle></atomic-insight-user-actions-toggle>
+          <atomic-insight-user-actions-toggle
+            user-id="user123@example.com"
+            ticket-creation-date-time="2024-01-15T10:30:00Z"
+          ></atomic-insight-user-actions-toggle>
           <atomic-insight-tabs>
             <atomic-insight-tab label="All" expression="" active></atomic-insight-tab>
             <atomic-insight-tab label="Videos" expression="@ytchanneltitle"></atomic-insight-tab>

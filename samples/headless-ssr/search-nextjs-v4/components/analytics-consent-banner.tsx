@@ -1,6 +1,6 @@
 'use client';
 
-import {CLIENT_ID_COOKIE_NAME} from '@coveo/headless/ssr-next';
+import {CLIENT_ID_COOKIE_NAME} from '@coveo/headless-ssr';
 import {useRouter} from 'next/navigation';
 import {
   ANALYTICS_CONSENT_COOKIE_NAME,

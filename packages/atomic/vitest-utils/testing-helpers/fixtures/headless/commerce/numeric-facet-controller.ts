@@ -39,11 +39,8 @@ export const defaultImplementation = {
   showLessValues: vi.fn(),
   showMoreValues: vi.fn(),
   toggleSelect: vi.fn(),
-  toggleExclude: vi.fn(),
   toggleSingleSelect: vi.fn(),
-  toggleSingleExclude: vi.fn(),
   isValueSelected: vi.fn(),
-  isValueExcluded: vi.fn(),
   setRanges: vi.fn(),
   type: 'numericalRange' as const,
 } satisfies NumericFacet;

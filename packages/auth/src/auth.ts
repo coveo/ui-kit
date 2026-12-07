@@ -1,1 +1,1 @@
-export * from './saml/saml-client';
+export * from './saml/saml-client.js';

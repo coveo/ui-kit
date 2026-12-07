@@ -56,8 +56,8 @@ describe('atomic-results-per-page', () => {
 
     return {
       element,
-      get radioButtons() {
-        return element.shadowRoot?.querySelectorAll('input[type="radio"]');
+      get buttons() {
+        return Array.from(element.shadowRoot?.querySelectorAll('button') ?? []);
       },
       parts: (element: AtomicResultsPerPage) => {
         const qs = (part: string) => element?.shadowRoot?.querySelector(`[part="${part}"]`);
@@ -68,22 +68,26 @@ describe('atomic-results-per-page', () => {
     };
   };
 
-  it('should render correctly with radio buttons container', async () => {
+  it('should render the buttons container as a labelled group', async () => {
     const {element, parts} = await renderResultsPerPage({});
 
     expect(parts(element).buttons).toBeDefined();
-    expect(parts(element).buttons?.getAttribute('role')).toBe('radiogroup');
+    expect(parts(element).buttons?.getAttribute('role')).toBe('group');
+    expect(parts(element).buttons?.getAttribute('aria-label')).toBe('Results per page');
   });
 
-  it('should render default choices as radio buttons', async () => {
-    const {radioButtons} = await renderResultsPerPage();
+  it('should not render radio inputs or a fieldset', async () => {
+    const {element} = await renderResultsPerPage();
 
-    expect(radioButtons).toHaveLength(4); // Default: 10,25,50,100
+    expect(element.shadowRoot?.querySelector('input')).toBeNull();
+    expect(element.shadowRoot?.querySelector('fieldset')).toBeNull();
+  });
 
-    const values = Array.from(radioButtons || []).map(
-      (button) => (button as HTMLInputElement).value
-    );
-    expect(values).toEqual(['10', '25', '50', '100']);
+  it('should render default choices as buttons', async () => {
+    const {buttons} = await renderResultsPerPage();
+
+    expect(buttons).toHaveLength(4);
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual(['10', '25', '50', '100']);
   });
 
   it('should build search status controller', async () => {
@@ -102,69 +106,45 @@ describe('atomic-results-per-page', () => {
     expect(element.resultPerPage).toBeDefined();
   });
 
-  it('should render custom choices as radio buttons with correct values', async () => {
+  it('should render custom choices as buttons with correct text', async () => {
     const choicesDisplayed = '5,15,30';
     const initialChoice = 5;
-    const {radioButtons} = await renderResultsPerPage({
+    const {buttons} = await renderResultsPerPage({
       props: {
         choicesDisplayed,
         initialChoice,
       },
     });
 
-    expect(radioButtons).toHaveLength(3);
-
-    const values = Array.from(radioButtons || []).map(
-      (button) => (button as HTMLInputElement).value
-    );
-    expect(values).toEqual(['5', '15', '30']);
+    expect(buttons).toHaveLength(3);
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual(['5', '15', '30']);
   });
 
-  it('should mark correct radio button as checked based on initial choice', async () => {
-    const {radioButtons} = await renderResultsPerPage({
+  it('should set aria-current="true" on the initial choice only', async () => {
+    const {buttons} = await renderResultsPerPage({
       props: {
         choicesDisplayed: '10,25,50',
         initialChoice: 25,
       },
     });
 
-    const checkedButton = Array.from(radioButtons || []).find(
-      (button) => (button as HTMLInputElement).checked
-    );
-
-    expect(checkedButton).toBeDefined();
-    expect((checkedButton as HTMLInputElement).value).toBe('25');
+    expect(buttons.map((button) => button.getAttribute('aria-current'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
   });
 
-  it('should have correct radio button group name for all buttons', async () => {
-    const {radioButtons} = await renderResultsPerPage();
-
-    const groupNames = Array.from(radioButtons || []).map(
-      (button) => (button as HTMLInputElement).name
-    );
-
-    // All radio buttons should have the same group name
-    expect(groupNames.every((name) => name === groupNames[0])).toBe(true);
-    expect(groupNames[0]).toMatch(/^atomic-results-per-page-/); // Should start with component prefix
-  });
-
-  it('should render radio buttons with correct part attributes', async () => {
-    const {radioButtons} = await renderResultsPerPage({
+  it('should render buttons with correct part attributes', async () => {
+    const {buttons} = await renderResultsPerPage({
       props: {
         choicesDisplayed: '10,25',
         initialChoice: 25,
       },
     });
 
-    const button10 = Array.from(radioButtons || []).find(
-      (button) => (button as HTMLInputElement).value === '10'
-    );
-    const button25 = Array.from(radioButtons || []).find(
-      (button) => (button as HTMLInputElement).value === '25'
-    );
-
-    expect(button10?.getAttribute('part')).toBe('button');
-    expect(button25?.getAttribute('part')).toBe('button active-button');
+    expect(buttons[0].getAttribute('part')).toBe('button');
+    expect(buttons[1].getAttribute('part')).toBe('button active-button');
   });
 
   describe('when search has error', () => {
