@@ -13,6 +13,7 @@
 - **Check for linting errors across the monorepo**: `pnpm run lint:check`
 - **Fix linting errors across the monorepo**: `pnpm run lint:fix`
 - **Add a changeset**: `pnpm changeset`
+- **Check for new runtime circular imports in published packages**: `pnpm run circular-imports:check` (after fixing one, `pnpm run circular-imports:prune`)
 
 **Linting and formatting**:
 

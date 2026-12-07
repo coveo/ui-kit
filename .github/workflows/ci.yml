@@ -299,6 +299,21 @@ jobs:
         with:
           affected-tasks: ${{ needs.affected.outputs.tasks }}
           tasks: lint:check:all
+  circular-imports:
+    name: 'Check for new circular imports'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      - run: pnpm run circular-imports:check
   validate-light-dom-styles:
     name: 'Validate Light DOM styles'
     needs: affected
@@ -914,6 +929,7 @@ jobs:
       - 'affected'
       - 'build'
       - 'lint-check'
+      - 'circular-imports'
       - 'knip'
       - 'unit-test'
       - 'chromatic'
@@ -950,6 +966,7 @@ jobs:
       - 'affected'
       - 'build'
       - 'lint-check'
+      - 'circular-imports'
       - 'knip'
       - 'unit-test'
       - 'chromatic'
