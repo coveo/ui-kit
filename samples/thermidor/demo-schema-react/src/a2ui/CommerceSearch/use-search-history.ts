@@ -8,6 +8,7 @@ import {
 } from '../session-request.js';
 import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
 import {buildRestoreSnapshot} from './restore-snapshot.js';
+import {pageSearchHistoryRun, SearchHistoryRunContext} from './search-history-run.js';
 
 // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build the component
 // through `view({node, buildChild})`, read `dataModel`, `componentsModel` and `id` from
@@ -26,22 +27,11 @@ export interface SearchSurfaceContext {
   dispatchAction(action: CommerceSearchAction): Promise<void>;
 }
 
-const HISTORY_KEY = 'thermidorSearch';
-
-interface SearchHistoryEntry {
-  surfaceId: string;
-  snapshot: RestoreStatePayload;
-}
-
 /**
  * What to do with the answer of this surface's action in flight: replace the entry a restore
  * restored, or leave the history alone once the shopper has moved to another entry.
  */
 type RestoreAnswer = 'replace' | 'ignore';
-
-function entryOf(state: unknown): SearchHistoryEntry | undefined {
-  return (state as Record<string, SearchHistoryEntry> | null)?.[HISTORY_KEY];
-}
 
 function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefined {
   const nodes = Array.from(context.surfaceComponents.entries, ([id, {type}]) => ({id, type}));
@@ -49,21 +39,24 @@ function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefi
 }
 
 /**
- * Keeps the browser history in step with a commerce-search surface: each search the surface
- * settles on becomes a history entry, and going back or forward to one of its entries restores
- * that search with `restoreState`. Back and forward only move through the searches of the latest
- * turn's surface: an entry another surface recorded, an earlier search's or another
- * conversation's, leaves the page as it is. A surface of an earlier turn keeps no history, since
- * Agent Gateway answers only the latest search surface it showed and restoring an earlier one
- * would leave the latest one failing every action. Nor does a `readOnly` surface, which the
- * session refuses every action of.
+ * Keeps the browser history in step with the latest turn's commerce-search surface, through the
+ * page's {@link SearchHistoryRun}: the surface's first search takes over the run's first entry,
+ * each search it settles on after that adds an entry, and going back or forward to one of its
+ * entries restores that search with `restoreState`. Back and Forward therefore move only through
+ * the searches of this surface, and Back from its first search leaves the page. A surface of an
+ * earlier turn gives the run up, since Agent Gateway answers only the latest search surface it
+ * showed and restoring an earlier one would leave the latest one failing every action. A
+ * `readOnly` surface, which the session refuses every action of, keeps no history either.
  */
 export function useSearchHistory(context: SearchSurfaceContext): void {
   const restored = useContext(RestoredSurfacesContext);
   const earlier = useContext(EarlierTurnContext);
+  const run = useContext(SearchHistoryRunContext) ?? pageSearchHistoryRun();
   // A context built from a bare data model has no surface, so it keeps no history.
   const surfaceId = restored || earlier ? '' : (context.dataContext.surface?.id ?? '');
   const busy = useSessionBusy();
+  // The last search recorded, so that a surface mounted again claims the run back.
+  const recorded = useRef<RestoreStatePayload | undefined>(undefined);
   // The surface may hold its state before it mounts, so its first render counts as a change.
   const [stateVersion, setStateVersion] = useState(1);
   const recordedVersion = useRef(0);
@@ -93,18 +86,7 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     }
     recordedVersion.current = stateVersion;
     const snapshot = snapshotOf(context);
-    if (!snapshot) {
-      return;
-    }
-    const current = entryOf(window.history.state);
-    if (
-      current?.surfaceId === surfaceId &&
-      JSON.stringify(current.snapshot) === JSON.stringify(snapshot)
-    ) {
-      restoreAnswer.current = undefined;
-      return;
-    }
-    if (pendingRestore) {
+    if (!snapshot || pendingRestore) {
       return;
     }
     const answer = restoreAnswer.current;
@@ -112,25 +94,36 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     if (answer === 'ignore') {
       return;
     }
-    const entry = {[HISTORY_KEY]: {surfaceId, snapshot}};
-    if (answer === 'replace') {
-      window.history.replaceState(entry, '');
+    if (!recorded.current) {
+      run.claim(surfaceId, snapshot);
+    } else if (answer === 'replace') {
+      run.replace(surfaceId, snapshot);
     } else {
-      window.history.pushState(entry, '');
+      run.record(surfaceId, snapshot);
     }
-  }, [busy, stateVersion, context, surfaceId, pendingRestore]);
+    recorded.current = snapshot;
+  }, [run, busy, stateVersion, context, surfaceId, pendingRestore]);
 
   useEffect(() => {
-    const onPopState = (event: PopStateEvent) => {
-      const entry = entryOf(event.state);
-      if (actionInFlight) {
-        restoreAnswer.current = 'ignore';
-      }
-      setPendingRestore(entry?.surfaceId === surfaceId ? entry.snapshot : undefined);
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [surfaceId, actionInFlight]);
+    if (!surfaceId) {
+      return;
+    }
+    if (recorded.current) {
+      run.claim(surfaceId, recorded.current);
+    }
+    return () => run.release(surfaceId);
+  }, [run, surfaceId]);
+
+  useEffect(
+    () =>
+      run.subscribe((entry) => {
+        if (actionInFlight) {
+          restoreAnswer.current = 'ignore';
+        }
+        setPendingRestore(surfaceId && entry?.surfaceId === surfaceId ? entry.snapshot : undefined);
+      }),
+    [run, surfaceId, actionInFlight]
+  );
 
   useLatestWhenFree(pendingRestore, (snapshot) => {
     restoreAnswer.current = 'replace';
