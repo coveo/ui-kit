@@ -534,7 +534,8 @@ export class AtomicCommerceInterface
   private updateHash() {
     const newFragment = this.urlManager.state.fragment;
 
-    if (!this.summary.state.firstRequestExecuted) {
+    const {firstRequestExecuted, isLoading} = this.summary.state;
+    if (!firstRequestExecuted || !isLoading) {
       history.replaceState(null, document.title, `#${newFragment}`);
       this.bindings.engine.logger.info(`History replaceState #${newFragment}`);
 

@@ -10,10 +10,8 @@ test.describe('atomic-commerce-sort-dropdown', () => {
       await commerceSortDropdown.select.selectOption('relevance');
     });
 
-    test('should not reflect sortCriteria in the URL when the default (relevance) sort is active', async ({
-      page,
-    }) => {
-      expect(page.url()).not.toContain('sortCriteria=');
+    test('should reflect relevance sortCriteria in the URL', async ({page}) => {
+      await expect(page).toHaveURL(/sortCriteria=relevance/);
     });
   });
 
@@ -27,7 +25,7 @@ test.describe('atomic-commerce-sort-dropdown', () => {
     });
 
     test('should reflect price sortCriteria in the URL', async ({page}) => {
-      expect(page.url()).toContain('sortCriteria=ec_price%20asc');
+      await expect(page).toHaveURL(/sortCriteria=ec_price%20asc/);
     });
   });
 });

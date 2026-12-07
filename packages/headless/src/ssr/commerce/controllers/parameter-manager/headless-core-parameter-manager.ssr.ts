@@ -60,10 +60,7 @@ export function defineParameterManager<TOptions extends ControllerDefinitionOpti
         if (!loadCommerceProductListingParameterReducers(engine)) {
           throw loadReducerError;
         }
-        const controller = buildProductListing(engine).parameterManager({
-          ...props,
-          excludeDefaultParameters: true,
-        });
+        const controller = buildProductListing(engine).parameterManager(props);
 
         return createControllerWithKind(controller, Kind.ParameterManager);
       } else {
@@ -71,10 +68,7 @@ export function defineParameterManager<TOptions extends ControllerDefinitionOpti
           throw loadReducerError;
         }
 
-        const controller = buildSearch(engine).parameterManager({
-          ...props,
-          excludeDefaultParameters: true,
-        });
+        const controller = buildSearch(engine).parameterManager(props);
 
         return createControllerWithKind(controller, Kind.ParameterManager);
       }
@@ -87,10 +81,7 @@ export function defineParameterManager<TOptions extends ControllerDefinitionOpti
   return withSolutionTypeOptionsWarning(definition, 'defineParameterManager', options);
 }
 
-export interface SSRParameterManagerProps<T extends Parameters> extends Omit<
-  ParameterManagerProps<T>,
-  'excludeDefaultParameters'
-> {}
+export type SSRParameterManagerProps<T extends Parameters> = ParameterManagerProps<T>;
 
 type MappedParameterTypes<TOptions extends ControllerDefinitionOption | undefined> =
   TOptions extends {listing: true; search: true} | undefined
