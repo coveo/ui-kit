@@ -73,10 +73,23 @@ describe('appendToRendererStream', () => {
     expect(stream.liveSurfaceIds.size).toBe(0);
   });
 
-  it('forwards a deleteSurface for a surface that is not live', () => {
-    const stream = appendToRendererStream(EMPTY_RENDERER_STREAM, [deleteSurface('earlier')]);
+  it('forwards a deleteSurface for a surface it created and already deleted', () => {
+    const stream = appendToRendererStream(EMPTY_RENDERER_STREAM, [
+      createSurface('s'),
+      deleteSurface('s'),
+      deleteSurface('s'),
+    ]);
 
-    expect(stream.messages).toEqual([deleteSurface('earlier')]);
+    expect(stream.messages).toEqual([createSurface('s'), deleteSurface('s'), deleteSurface('s')]);
+  });
+
+  it('drops a deleteSurface for a surface it never created, and warns', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const stream = appendToRendererStream(EMPTY_RENDERER_STREAM, [deleteSurface('never')]);
+
+    expect(stream).toBe(EMPTY_RENDERER_STREAM);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"never" was never created'));
   });
 
   it.each([['v1.0'], ['v0.9'], [undefined]])(

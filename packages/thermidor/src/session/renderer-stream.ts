@@ -19,9 +19,11 @@
  *   sent to it". Such a message reaches the stream when a run, or a concurrent answer, writes to a
  *   surface that another run already deleted.
  *
- * Nothing else is needed. A `deleteSurface` for a surface that is not live is forwarded: the
- * specification makes it no error, and how to treat it is the renderer's call. An `updateDataModel`
- * with `value: null` is forwarded as is, because the specification defines it as deleting the key.
+ * A `deleteSurface` for a surface the stream has never created is dropped too: the specification
+ * requires that the `createSurface` for its `surfaceId` was sent before. One for a surface the
+ * stream created and has since deleted is forwarded, since that `createSurface` was sent; how to
+ * treat it is the renderer's call. An `updateDataModel` with `value: null` is forwarded as is,
+ * because the specification defines it as deleting the key.
  *
  * Only messages whose envelope `version` is `"1.0"` enter the stream: the version Agent Gateway
  * emits and the const the specification requires. Anything else is dropped, so a message from
@@ -34,14 +36,19 @@ import type {A2uiMessage} from './types.js';
 /** The A2-UI protocol version Agent Gateway emits and the renderer stream carries. */
 export const RENDERER_PROTOCOL_VERSION = '1.0';
 
-/** The session's renderer stream, and the surfaces live at its end. */
+/** The session's renderer stream, the surfaces live at its end, and every surface it created. */
 export interface RendererStream {
   readonly messages: readonly A2uiMessage[];
   readonly liveSurfaceIds: ReadonlySet<string>;
+  readonly createdSurfaceIds: ReadonlySet<string>;
 }
 
 /** The stream of a session that has received nothing yet. */
-export const EMPTY_RENDERER_STREAM: RendererStream = {messages: [], liveSurfaceIds: new Set()};
+export const EMPTY_RENDERER_STREAM: RendererStream = {
+  messages: [],
+  liveSurfaceIds: new Set(),
+  createdSurfaceIds: new Set(),
+};
 
 const UPDATE_OPERATIONS = ['updateComponents', 'updateDataModel'] as const;
 const SURFACE_OPERATIONS = ['createSurface', 'deleteSurface', ...UPDATE_OPERATIONS] as const;
@@ -105,6 +112,7 @@ export function appendToRendererStream(
 ): RendererStream {
   const appended: A2uiMessage[] = [];
   const live = new Set(stream.liveSurfaceIds);
+  const created = new Set(stream.createdSurfaceIds);
   for (const message of messages) {
     const rejection = rendererRejection(message);
     if (rejection !== undefined || !isA2uiMessage(message)) {
@@ -117,11 +125,18 @@ export function appendToRendererStream(
         appended.push({version: RENDERER_PROTOCOL_VERSION, deleteSurface: {surfaceId: createdId}});
       }
       live.add(createdId);
+      created.add(createdId);
       appended.push(message);
       continue;
     }
     const deletedId = operationSurfaceId(message, 'deleteSurface');
     if (deletedId !== null) {
+      if (!created.has(deletedId)) {
+        devWarn(
+          `A2-UI deleteSurface dropped from the renderer stream: surface "${deletedId}" was never created.`
+        );
+        continue;
+      }
       live.delete(deletedId);
       appended.push(message);
       continue;
@@ -137,5 +152,9 @@ export function appendToRendererStream(
   if (appended.length === 0) {
     return stream;
   }
-  return {messages: [...stream.messages, ...appended], liveSurfaceIds: live};
+  return {
+    messages: [...stream.messages, ...appended],
+    liveSurfaceIds: live,
+    createdSurfaceIds: created,
+  };
 }

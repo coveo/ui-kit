@@ -807,14 +807,17 @@ describe('fold loading placeholder lifecycle', () => {
   });
 
   it('forwards to the renderer a delete for a surface an earlier turn created', () => {
+    const earlier = foldActivities(createTurn('t1', {}), [
+      surfaceSnapshotWith('activity-0', true, [surfaceMessage('earlier', 'CommerceSearch')]),
+    ]);
     const turn = foldActivities(createTurn('t2', {}), [
       surfaceSnapshotWith('activity-1', true, [deleteSurfaceMessage('earlier')]),
     ]);
 
     expect(turn.response.surfaces).toEqual([]);
-    expect(rendererMessages(turn.response.activities)).toEqual([
-      {version: '1.0', deleteSurface: {surfaceId: 'earlier'}},
-    ]);
+    expect(
+      rendererMessages([...earlier.response.activities, ...turn.response.activities]).at(-1)
+    ).toEqual({version: '1.0', deleteSurface: {surfaceId: 'earlier'}});
   });
 
   it('ignores data-model writes that do not reach the flag', () => {
