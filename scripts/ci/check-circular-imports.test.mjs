@@ -62,14 +62,41 @@ describe('findCycles', () => {
     assert.deepEqual(findCycles(dir), ['src/a.ts -> src/b.ts -> src/a.ts']);
   });
 
-  it('ignores dynamic imports and unpublished test files', () => {
+  it('ignores dynamic imports', () => {
     const dir = fixture({
       'src/a.ts': "import {b} from './b.js';\nexport const a = () => b;\n",
       'src/b.ts': "export const b = () => import('./a.js');\n",
-      'src/a.test.ts': "import {a} from './a.js';\nexport const t = a;\n",
-      'src/test/helper.ts': "import {a} from '../a.js';\nexport const h = a;\n",
     });
     assert.deepEqual(findCycles(dir), []);
+  });
+
+  it('ignores cycles between unpublished files', () => {
+    /** @type {Record<string, string>} */
+    const files = {};
+    const pairs = [
+      ['src/x.test.ts', 'src/y.test.ts'],
+      ['src/x.spec.ts', 'src/y.spec.ts'],
+      ['src/x.stories.ts', 'src/y.stories.ts'],
+      ['src/x.test-utils.ts', 'src/y.test-utils.ts'],
+      ['src/test/x.ts', 'src/test/y.ts'],
+      ['src/__tests__/x.ts', 'src/__tests__/y.ts'],
+      ['src/__mocks__/x.ts', 'src/__mocks__/y.ts'],
+      ['src/e2e/x.ts', 'src/e2e/y.ts'],
+    ];
+    for (const [x, y] of pairs) {
+      const name = (file) => `./${file.split('/').pop().replace(/\.ts$/, '.js')}`;
+      files[x] = `import {y} from '${name(y)}';\nexport const x = () => y;\n`;
+      files[y] = `import {x} from '${name(x)}';\nexport const y = () => x;\n`;
+    }
+    assert.deepEqual(findCycles(fixture(files)), []);
+  });
+
+  it('would report those cycles in published files', () => {
+    const dir = fixture({
+      'src/x.ts': "import {y} from './y.js';\nexport const x = () => y;\n",
+      'src/y.ts': "import {x} from './x.js';\nexport const y = () => x;\n",
+    });
+    assert.deepEqual(findCycles(dir), ['src/x.ts -> src/y.ts -> src/x.ts']);
   });
 });
 
