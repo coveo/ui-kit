@@ -38,13 +38,10 @@
     "size": "node ../../scripts/size-limit.mjs run"
   },
   "dependencies": {
-    "cross-fetch": "4.1.0",
     "uuid": "catalog:"
   },
   "devDependencies": {
-    "@rollup/plugin-alias": "6.0.1",
     "@rollup/plugin-commonjs": "catalog:",
-    "@rollup/plugin-json": "catalog:",
     "@rollup/plugin-node-resolve": "catalog:",
     "@rollup/plugin-replace": "catalog:",
     "@rollup/plugin-terser": "catalog:",
