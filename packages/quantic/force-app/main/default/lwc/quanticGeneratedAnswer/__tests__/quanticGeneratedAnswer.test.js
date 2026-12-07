@@ -50,6 +50,7 @@ jest.mock('c/quanticUtils', () => ({
   I18nUtils: {
     format: jest.fn(),
   },
+  warnDeprecationOnce: jest.fn(),
 }));
 jest.mock(
   '@salesforce/label/c.quantic_NoGeneratedAnswer',
@@ -316,6 +317,60 @@ describe('c-quantic-generated-answer', () => {
       expect(functionsMocks.buildSearchStatus).toHaveBeenCalledWith(
         exampleEngine
       );
+    });
+
+    describe('when the stored generated answer is hidden', () => {
+      beforeEach(() => {
+        sessionStorage.setItem(
+          'coveo-generated-answer-data',
+          JSON.stringify({isVisible: false})
+        );
+      });
+
+      afterEach(() => {
+        sessionStorage.removeItem('coveo-generated-answer-data');
+      });
+
+      it('should pass isVisible as true when withToggle is false', async () => {
+        createTestComponent();
+        await flushPromises();
+
+        expect(functionsMocks.buildGeneratedAnswer).toHaveBeenCalledWith(
+          exampleEngine,
+          expect.objectContaining({
+            initialState: expect.objectContaining({isVisible: true}),
+          })
+        );
+      });
+
+      it('should pass isVisible as false when withToggle is true', async () => {
+        createTestComponent({...defaultOptions, withToggle: true});
+        await flushPromises();
+
+        expect(functionsMocks.buildGeneratedAnswer).toHaveBeenCalledWith(
+          exampleEngine,
+          expect.objectContaining({
+            initialState: expect.objectContaining({isVisible: false}),
+          })
+        );
+      });
+    });
+
+    it('should warn that withToggle is deprecated when withToggle is true', async () => {
+      createTestComponent({...defaultOptions, withToggle: true});
+      await flushPromises();
+
+      expect(mockQuanticUtils.warnDeprecationOnce).toHaveBeenCalledWith(
+        'c-quantic-generated-answer.withToggle',
+        expect.stringContaining('"withToggle" is deprecated')
+      );
+    });
+
+    it('should not warn about withToggle when withToggle is false', async () => {
+      createTestComponent();
+      await flushPromises();
+
+      expect(mockQuanticUtils.warnDeprecationOnce).not.toHaveBeenCalled();
     });
 
     it('should subscribe to the headless generated answer and search status state changes', async () => {

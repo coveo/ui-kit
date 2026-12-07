@@ -17,7 +17,7 @@ import {
   initializeWithHeadless,
   getHeadlessBundle,
 } from 'c/quanticHeadlessLoader';
-import {AriaLiveRegion, I18nUtils} from 'c/quanticUtils';
+import {AriaLiveRegion, I18nUtils, warnDeprecationOnce} from 'c/quanticUtils';
 import {LightningElement, api} from 'lwc';
 // @ts-ignore
 import errorTemplate from './templates/errorTemplate.html';
@@ -77,6 +77,7 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   @api collapsible = false;
   /**
    * Whether the generated answer can be toggled on or off.
+   * @deprecated The generated answer is always shown in v4. Remove this property. To save space, set `collapsible` instead. `collapsible` has no effect when an `agent-id` is set and follow-up questions are enabled.
    * @api
    * @type {boolean}
    * @default {false}
@@ -171,6 +172,10 @@ export default class QuanticGeneratedAnswer extends LightningElement {
       this.handleGeneratedAnswerCopyToClipboard
     );
     if (this.withToggle) {
+      warnDeprecationOnce(
+        'c-quantic-generated-answer.withToggle',
+        'c-quantic-generated-answer "withToggle" is deprecated and will be removed in the next major version, where the generated answer is always shown. Remove this property. To save space, set "collapsible" instead.'
+      );
       this.template.addEventListener(
         'quantic__generatedanswertoggle',
         this.handleGeneratedAnswerToggle
@@ -204,13 +209,8 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   };
 
   buildHeadlessGeneratedAnswerController(engine) {
-    let initialVisibility = true;
-    if (this.withToggle) {
-      const storedGeneratedAnswerData = this.readStoredData();
-      if (storedGeneratedAnswerData?.isVisible === false) {
-        initialVisibility = false;
-      }
-    }
+    const initialVisibility =
+      !this.withToggle || this.readStoredData()?.isVisible !== false;
     return this.headless.buildGeneratedAnswer(engine, {
       initialState: {
         isVisible: initialVisibility,
