@@ -66,7 +66,7 @@ quantic{ComponentName}/
 | CSS naming | BEM-like with component prefix: `.generated-answer__card-header--collapsed` |
 | Lightning base components | **Always prefer an existing `lightning-*` base component over custom markup or an SLDS blueprint.** Before building any UI element, discover candidates with the `salesforce-lbc` MCP tools (see Working Workflow step 2). Build custom markup only when no base component fits, and state why |
 | SLDS tokens | Use `var(--lwc-*)` design tokens. Use SLDS utility classes for every style need they cover; write custom CSS only for what no SLDS class achieves |
-| Meta XML | `isExposed: false`; no `targets` or `targetConfigs`; **always generated via `sf lightning generate component`** — never created manually (manual creation risks using a stale `apiVersion`) |
+| Meta XML | `isExposed: false`; no `targets` or `targetConfigs`; `apiVersion` **must equal `sourceApiVersion` in `packages/quantic/sfdx-project.json`**, whatever version `sf lightning generate component` stamps. `pnpm run lint:check` fails on any other value and `pnpm run lint:fix` aligns it |
 | `render()` | Only for multi-template components; always the **last method** in the class |
 | Property validation | Use `getBueno(this)` from `c/quanticHeadlessLoader` to validate user-supplied `@api` props (strings, numbers). Log via `console.error` with `this.template.host.localName` and call `this.setInitializationError()` on failure |
 | `@api` getter/setter | When an `@api` prop needs validation or side-effects, use a getter/setter pair with a `_`-prefixed backing field (e.g. `_isCollapsed`) |
@@ -162,7 +162,7 @@ Before marking any task as complete, verify every applicable item and output thi
 | Labels defined + translated (FR + ES)                                                                                      | ✅/❌     |
 | Placeholder labels use I18nUtils.format                                                                                    | ✅/❌/N/A |
 | Labels with variables tested with `0`, `1`, and `>1` — add `_plural`/`_zero` variants if sentence changes in EN, FR, or ES | ✅/❌/N/A |
-| sf command used; apiVersion correct                                                                                        | ✅/❌     |
+| apiVersion matches sourceApiVersion                                                                                        | ✅/❌     |
 | isExposed false, no targets                                                                                                | ✅/❌     |
 | Component class JSDoc complete                                                                                             | ✅/❌     |
 | All @api props documented                                                                                                  | ✅/❌     |

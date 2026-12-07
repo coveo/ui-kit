@@ -950,4 +950,42 @@ describe('c-quantic-numeric-facet', () => {
       expect(functionsMocks.stopWatching).toHaveBeenCalledTimes(2);
     });
   });
+
+  describe('when the component is moved in the DOM', () => {
+    it('should subscribe again to the headless state changes', async () => {
+      const element = createTestComponent({
+        ...defaultOptions,
+        withInput: true,
+      });
+      await flushPromises();
+
+      document.body
+        .appendChild(document.createElement('div'))
+        .appendChild(element);
+
+      expect(functionsMocks.facetStateSubscriber).toHaveBeenCalledTimes(2);
+      expect(functionsMocks.searchStatusStateSubscriber).toHaveBeenCalledTimes(
+        2
+      );
+      expect(functionsMocks.filterStateSubscriber).toHaveBeenCalledTimes(2);
+    });
+
+    it('should build the condition manager again', async () => {
+      const element = createTestComponent({
+        ...defaultOptions,
+        withInput: true,
+        dependsOn: {parentFacetId: 'filetype', expectedValue: 'txt'},
+      });
+      await flushPromises();
+
+      document.body
+        .appendChild(document.createElement('div'))
+        .appendChild(element);
+
+      expect(functionsMocks.stopWatching).toHaveBeenCalledTimes(2);
+      expect(functionsMocks.buildFacetConditionsManager).toHaveBeenCalledTimes(
+        4
+      );
+    });
+  });
 });

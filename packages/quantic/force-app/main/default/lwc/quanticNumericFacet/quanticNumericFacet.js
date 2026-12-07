@@ -245,6 +245,10 @@ export default class QuanticNumericFacet extends LightningElement {
 
   connectedCallback() {
     registerComponentForInit(this, this.engineId);
+    // quanticFacetManager moves facets in the DOM, which disconnects and reconnects them.
+    if (this.engine) {
+      this.subscribeToControllers();
+    }
   }
 
   renderedCallback() {
@@ -263,9 +267,6 @@ export default class QuanticNumericFacet extends LightningElement {
     this.validateDependsOnProperty();
     this.headless = getHeadlessBundle(this.engineId);
     this.searchStatus = this.headless.buildSearchStatus(engine);
-    this.unsubscribeSearchStatus = this.searchStatus.subscribe(() =>
-      this.updateState()
-    );
 
     if (this.numberOfValues > 0) {
       this.initializeFacet();
@@ -279,7 +280,34 @@ export default class QuanticNumericFacet extends LightningElement {
       format: this.formattingFunction,
       element: this.template.host,
     });
+    this.subscribeToControllers();
   };
+
+  subscribeToControllers() {
+    this.unsubscribeSearchStatus = this.searchStatus.subscribe(() =>
+      this.updateState()
+    );
+    if (this.facet) {
+      this.unsubscribe = this.facet.subscribe(() => this.updateState());
+      if (this.dependsOn) {
+        this.numericFacetConditionsManager = this.initFacetConditionManager(
+          this.engine,
+          this.facet.state?.facetId
+        );
+      }
+    }
+    if (this.numericFilter) {
+      this.unsubscribeFilter = this.numericFilter.subscribe(() =>
+        this.updateFilterState()
+      );
+      if (this.dependsOn) {
+        this.numericFilterConditionsManager = this.initFacetConditionManager(
+          this.engine,
+          this.numericFilter.state?.facetId
+        );
+      }
+    }
+  }
 
   validateDependsOnProperty() {
     if (this.dependsOn) {
@@ -312,13 +340,6 @@ export default class QuanticNumericFacet extends LightningElement {
         facetId: this.facetId ?? this.field,
       },
     });
-    this.unsubscribe = this.facet.subscribe(() => this.updateState());
-    if (this.dependsOn) {
-      this.numericFacetConditionsManager = this.initFacetConditionManager(
-        this.engine,
-        this.facet.state?.facetId
-      );
-    }
   }
 
   initializeFilter() {
@@ -330,15 +351,6 @@ export default class QuanticNumericFacet extends LightningElement {
           : undefined,
       },
     });
-    this.unsubscribeFilter = this.numericFilter.subscribe(() =>
-      this.updateFilterState()
-    );
-    if (this.dependsOn) {
-      this.numericFilterConditionsManager = this.initFacetConditionManager(
-        this.engine,
-        this.numericFilter.state?.facetId
-      );
-    }
   }
 
   initFacetConditionManager(engine, facetId) {
