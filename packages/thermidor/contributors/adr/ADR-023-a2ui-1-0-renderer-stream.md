@@ -78,6 +78,16 @@ user.
   registry, `session.state` and the stream all see the same messages. So is an `updateDataModel`
   without a `value`: the specification requires `value`, a null one being the deletion, so such a
   message is invalid rather than a deletion, and no renderer is handed it.
+- Only well-formed envelopes enter the session either. A message is dropped, in the same way, when
+  it carries no operation or more than one (the specification requires exactly one; an `actionId`
+  doesn't count), or when its `createSurface`, `updateComponents`, `updateDataModel` or
+  `deleteSurface` names no non-empty string `surfaceId`. A conforming renderer rejects such a
+  message, and may reject the rest of its batch with it (`@a2ui/web_core` does). A single
+  operation Thermidor does not handle is forwarded: what to do with it is the renderer's call.
+- So is an `updateDataModel` whose `path` has an empty token (`/a//b`, or a trailing `/`). RFC 6901
+  reads that token as the key `""`, while `@a2ui/web_core`, for one, skips it and writes a level
+  up, so renderers would disagree on the key; and no contract declares a `""` field, so
+  `session.state` would drop it anyway.
 - Two lifecycle rules stay, each because the specification makes the case an error: a
   `deleteSurface` is inserted before a `createSurface` that re-creates a live surface, and an
   `updateComponents` or `updateDataModel` for a surface that is not live is dropped.
