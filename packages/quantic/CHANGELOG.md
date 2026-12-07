@@ -1,3 +1,16 @@
+## 3.46.0
+
+### Minor Changes
+
+- [#9234](https://github.com/coveo/ui-kit/pull/9234) [`9c897da`](https://github.com/coveo/ui-kit/commit/9c897da12954d0f80eb42a316fcf72f7c25d5a36) - Added consistent names for three properties and deprecated the old ones, which now log a console warning and will be removed in the next major version. In `quantic-result-link`, use `field` instead of `displayedField`. In `quantic-refine-toggle`, use `tooltip` instead of `title`. In `quantic-smart-snippet`, use `maxCollapsedHeight` instead of `maximumSnippetHeight`.
+
+- [#9228](https://github.com/coveo/ui-kit/pull/9228) [`0e47f35`](https://github.com/coveo/ui-kit/commit/0e47f35f251337b2eef8d9684822297713203bbc) - Deprecate the `withToggle` property of `QuanticGeneratedAnswer`, and log a warning in the console once per page when it is set. Version 4 removes it, and the generated answer is always shown. To save space, set `collapsible` instead. `collapsible` has no effect when the component has an `agent-id` and follow-up questions are enabled.
+
+### Patch Changes
+
+- Updated dependencies [[`95498be`](https://github.com/coveo/ui-kit/commit/95498bea75ff6df146f8cc5987c5f9ebbd496129), [`6761240`](https://github.com/coveo/ui-kit/commit/6761240bd3006be22014b73f4528d2635fb67ae7), [`22a9b1a`](https://github.com/coveo/ui-kit/commit/22a9b1a97f1e2a6cc13a38acada4c2ac4a47824d), [`a324016`](https://github.com/coveo/ui-kit/commit/a32401682eaaf334e7e62c4f9ec27be504ba8eeb), [`9f3e6a0`](https://github.com/coveo/ui-kit/commit/9f3e6a0a4be54eaef755285c7cfbac3bc06a5f37), [`639430d`](https://github.com/coveo/ui-kit/commit/639430d13edc08ed3869954f1ace3d41b1a9be9e), [`0943bd8`](https://github.com/coveo/ui-kit/commit/0943bd859a320b4ae2a664275e37c5eb99bce6f5), [`bd38c21`](https://github.com/coveo/ui-kit/commit/bd38c21b9b22f881300cf165d5e6713564320c6c), [`0e47f35`](https://github.com/coveo/ui-kit/commit/0e47f35f251337b2eef8d9684822297713203bbc), [`1a61e27`](https://github.com/coveo/ui-kit/commit/1a61e27fd0bf7d2659a7bab3aab5ef006fc0b489)]:
+  - @coveo/headless@3.61.0
+
 ## 3.45.9
 
 ### Patch Changes

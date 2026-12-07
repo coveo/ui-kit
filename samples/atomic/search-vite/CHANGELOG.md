@@ -1,5 +1,13 @@
 # @coveo/ui-kit-sample-atomic-search-vite
 
+## 3.68.0
+
+### Patch Changes
+
+- Updated dependencies [[`fd37c6e`](https://github.com/coveo/ui-kit/commit/fd37c6ea2e7f1aada7f4e66b013ff7b9df74e330), [`0e47f35`](https://github.com/coveo/ui-kit/commit/0e47f35f251337b2eef8d9684822297713203bbc), [`959e043`](https://github.com/coveo/ui-kit/commit/959e043a5aa5bcf96ef44051cb211941fbdae14e), [`6b8ad02`](https://github.com/coveo/ui-kit/commit/6b8ad0269b2b8b4bd86f5b0f3b66f2c4556f92d6), [`1d4787c`](https://github.com/coveo/ui-kit/commit/1d4787c3410acbaca7103df2182cc7ce829806d7), [`48f8012`](https://github.com/coveo/ui-kit/commit/48f80128d80d061038ac19502976e77a9e2b6b49), [`e3ec82c`](https://github.com/coveo/ui-kit/commit/e3ec82c409165c45be9549d4868a24d934ca56fb), [`3657dc8`](https://github.com/coveo/ui-kit/commit/3657dc864a094a213d2917e544b42983b4de35d1), [`3382439`](https://github.com/coveo/ui-kit/commit/33824398eec1e772da197460b37644558b817998), [`a1e1880`](https://github.com/coveo/ui-kit/commit/a1e188004bbad2d6e2b7ec5191cc1508efdcaa9b), [`e910850`](https://github.com/coveo/ui-kit/commit/e910850c625c33477598ad4829981a054057d43c), [`897ae8c`](https://github.com/coveo/ui-kit/commit/897ae8cd4d4ace166b2ed94fe9a114f5d20b9baa), [`95498be`](https://github.com/coveo/ui-kit/commit/95498bea75ff6df146f8cc5987c5f9ebbd496129), [`6761240`](https://github.com/coveo/ui-kit/commit/6761240bd3006be22014b73f4528d2635fb67ae7), [`22a9b1a`](https://github.com/coveo/ui-kit/commit/22a9b1a97f1e2a6cc13a38acada4c2ac4a47824d), [`a324016`](https://github.com/coveo/ui-kit/commit/a32401682eaaf334e7e62c4f9ec27be504ba8eeb), [`9f3e6a0`](https://github.com/coveo/ui-kit/commit/9f3e6a0a4be54eaef755285c7cfbac3bc06a5f37), [`7c9601a`](https://github.com/coveo/ui-kit/commit/7c9601aaab6657eb5357dcfed17ff829ad14e2b9), [`59f5c2b`](https://github.com/coveo/ui-kit/commit/59f5c2bcafeb348e8b02f67ffa616603ef6a3a06), [`639430d`](https://github.com/coveo/ui-kit/commit/639430d13edc08ed3869954f1ace3d41b1a9be9e), [`0943bd8`](https://github.com/coveo/ui-kit/commit/0943bd859a320b4ae2a664275e37c5eb99bce6f5), [`bd38c21`](https://github.com/coveo/ui-kit/commit/bd38c21b9b22f881300cf165d5e6713564320c6c), [`0e47f35`](https://github.com/coveo/ui-kit/commit/0e47f35f251337b2eef8d9684822297713203bbc), [`1a61e27`](https://github.com/coveo/ui-kit/commit/1a61e27fd0bf7d2659a7bab3aab5ef006fc0b489), [`02424e1`](https://github.com/coveo/ui-kit/commit/02424e1fbc231307943ee74ffa0540eeb70e2301)]:
+  - @coveo/atomic@3.68.0
+  - @coveo/headless@3.61.0
+
 ## 3.67.0
 
 ### Patch Changes

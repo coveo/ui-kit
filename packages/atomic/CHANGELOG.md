@@ -1,3 +1,76 @@
+## 3.68.0
+
+### Minor Changes
+
+- [#9043](https://github.com/coveo/ui-kit/pull/9043) [`fd37c6e`](https://github.com/coveo/ui-kit/commit/fd37c6ea2e7f1aada7f4e66b013ff7b9df74e330) - The CDN `index.esm.js` now also exports `defineCustomElements`, `atomicVersion` and `headlessVersion`, plus the deprecated `applyPolyfills` and `setNonce`. They are the CDN `index.js`'s own exports, so a page gets one loader whichever file it imports. `index.esm.js` no longer waits for Headless before it runs: on the CDN, `bindLogDocumentOpenOnResult` loads Headless when it is called. The npm entries don't change.
+
+- [#9228](https://github.com/coveo/ui-kit/pull/9228) [`0e47f35`](https://github.com/coveo/ui-kit/commit/0e47f35f251337b2eef8d9684822297713203bbc) - Deprecate the `with-toggle` attribute of `atomic-generated-answer` and `atomic-insight-generated-answer`. Version 4 removes it, and the generated answer is always shown. Setting it now logs a warning through the engine logger, once per engine. To save space, set `collapsible` instead.
+
+- [#9144](https://github.com/coveo/ui-kit/pull/9144) [`6b8ad02`](https://github.com/coveo/ui-kit/commit/6b8ad0269b2b8b4bd86f5b0f3b66f2c4556f92d6) - `atomic-icon` now accepts a child `<svg>` element. When there is one, it's displayed instead of the `icon` value, and it's sized and colored like the other icons. Adding, replacing or removing the child `<svg>` after the first render updates the icon. The `icon` property also accepts `data:image/svg+xml` URLs, which are decoded locally instead of fetched, and root-relative URLs that start with `/`, which bundlers emit.
+
+- [#9150](https://github.com/coveo/ui-kit/pull/9150) [`48f8012`](https://github.com/coveo/ui-kit/commit/48f80128d80d061038ac19502976e77a9e2b6b49) - These components accept child `<svg>` elements in new icon slots. An `<svg>` assigned to one of these slots is displayed instead of the matching icon property:
+  
+  - `atomic-pager` and `atomic-commerce-pager`: `previous-button-icon` and `next-button-icon`
+  - `atomic-result-badge`: `icon`
+  - `atomic-ipx-button`: `close-icon` and `open-icon`
+  
+  Passing a stringified SVG to one of these icon properties is deprecated and logs a warning once, which names the slot to use instead. URLs and `assets://` values keep working unchanged.
+
+- [#9151](https://github.com/coveo/ui-kit/pull/9151) [`e3ec82c`](https://github.com/coveo/ui-kit/commit/e3ec82c409165c45be9549d4868a24d934ca56fb) - These components accept an `icon` slot. A child `<svg slot="icon">` is displayed instead of the `icon` property wherever the component draws its icon:
+  
+  - `atomic-rating-facet`
+  - `atomic-rating-range-facet`
+  - `atomic-result-rating`
+  - `atomic-product-rating`
+  - `atomic-notifications`
+  - `atomic-search-box-query-suggestions`
+  - `atomic-search-box-recent-queries`
+  - `atomic-commerce-search-box-query-suggestions`
+  - `atomic-commerce-search-box-recent-queries`
+  - `atomic-insight-result-action`
+  
+  These components copy the `<svg>` into each icon they draw, so page CSS that targets it, `::slotted` and `slotchange` don't reach the copies. Style the icon with its own attributes, such as `fill="currentColor"`, and the `--atomic-rating-icon-*` variables of the rating components.
+  
+  Passing a stringified SVG to the `icon` property of these components is deprecated and logs a warning once, which names the slot to use instead. URLs and `assets://` values keep working unchanged.
+
+- [#9082](https://github.com/coveo/ui-kit/pull/9082) [`3657dc8`](https://github.com/coveo/ui-kit/commit/3657dc864a094a213d2917e544b42983b4de35d1) - Add a public `clickLink()` method to `atomic-result-link` and `atomic-product-link`. It clicks the link the component renders and logs the click, the same way a user would. Pass `{newTab: true}` to open the link in a new tab. Use it instead of querying the `a` element inside these components, whose markup will change in version 4. `atomic-result`, `atomic-recs-result`, `atomic-product` and the instant results components now use it. Selecting an instant result whose template uses an `atomic-ipx-result-link` now opens that link, and clicking an `atomic-result` or `atomic-recs-result` card opens it when the result template's link slot holds an `atomic-ipx-result-link`.
+
+- [#9250](https://github.com/coveo/ui-kit/pull/9250) [`3382439`](https://github.com/coveo/ui-kit/commit/33824398eec1e772da197460b37644558b817998) - The documentation of the `localize-with-country` property of `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` now says that Atomic v4 makes country-aware localization the default and removes the property. Set it now to preview how v4 formats numbers, currencies and dates. While it is set, register custom strings under the regional locale, for example `pt-BR`.
+
+- [#9147](https://github.com/coveo/ui-kit/pull/9147) [`a1e1880`](https://github.com/coveo/ui-kit/commit/a1e188004bbad2d6e2b7ec5191cc1508efdcaa9b) - `atomic-modal`, `atomic-facet-popover` and `atomic-popover` no longer render `atomic-focus-trap`: they trap the focus themselves, with the same behavior. The modal's `role="dialog"`, `aria-modal` and `aria-labelledby` attributes are now on a `div` that takes no space in the layout. When an open modal fails and renders its error, the rest of the page is no longer left `inert` and hidden from assistive technologies. An open facet popover that a search error or a facet without values removes now comes back closed, instead of open and taking the focus.
+
+- [#9209](https://github.com/coveo/ui-kit/pull/9209) [`897ae8c`](https://github.com/coveo/ui-kit/commit/897ae8cd4d4ace166b2ed94fe9a114f5d20b9baa) - Add per-component entry points: importing `@coveo/atomic/components/<tag-name>` (for example `import '@coveo/atomic/components/atomic-facet'`) registers that component and the components it renders, and exports its class. Use it for tags that no Atomic React or Atomic Angular component renders; an app that uses one of those packages must add `@coveo/atomic` to its dependencies at the exact version that package depends on, so that only one copy gets installed. With esbuild, including Angular CLI's default builder, registering components this way rather than importing them from `@coveo/atomic/components` keeps the components you don't use out of the bundle; this doesn't shrink apps that use Atomic React or Atomic Angular, since both import every class from `@coveo/atomic/components`. The existing `@coveo/atomic/components` entry point is unchanged.
+
+- [#9148](https://github.com/coveo/ui-kit/pull/9148) [`7c9601a`](https://github.com/coveo/ui-kit/commit/7c9601aaab6657eb5357dcfed17ff829ad14e2b9) - Deprecate `atomic-focus-trap`. It still works and logs a deprecation warning in the console, once per page. Version 4 removes it: use the native `<dialog>` element opened with `showModal()`, or set the `inert` attribute on the content to hide, instead.
+
+- [#9227](https://github.com/coveo/ui-kit/pull/9227) [`59f5c2b`](https://github.com/coveo/ui-kit/commit/59f5c2bcafeb348e8b02f67ffa616603ef6a3a06) - Deprecate the Stencil-era APIs that Atomic v4 removes. Use instead:
+  
+  - `defineCustomElements(window, options, root)` and its shorter forms: pass only the root to watch (an element, a shadow root, a fragment or the document), or nothing to watch the whole page. A page that already passes one node now watches only that node, not the whole document.
+  - Loading Atomic components from a Stencil element's shadow root when it gets the `hydrated` class: register that shadow root with `defineCustomElements(shadowRoot)` in the element's `componentWillLoad()` or `componentDidLoad()`.
+  - `createStyleElement` and `createScriptElement` on the search bindings: `document.createElement`, then set the `nonce` yourself.
+  - Waiting for a Stencil element's `componentOnReady()` in `initialize()`, `updateComplete` and the `atomic-format-*` components, which warns only for an element that hasn't loaded yet: if the element must be ready before the interface's first request, await its `componentOnReady()` before you send that request, and add an `atomic-format-*` component to a Stencil parent once the parent's `componentOnReady()` resolves.
+  - The `JSX` type export: `Components`.
+  - The `atomic/dateInputApply` event: `atomic-date-input-apply`.
+  
+  The first four log a deprecation warning once instead of on every use.
+
+- [#9216](https://github.com/coveo/ui-kit/pull/9216) [`02424e1`](https://github.com/coveo/ui-kit/commit/02424e1fbc231307943ee74ffa0540eeb70e2301) - Log a warning when an Atomic tag inside a search, commerce, commerce recommendation, insight or recommendation interface is still undefined 5 seconds after the interface starts waiting for its children. Until now, initialization waited silently. The warning names the interface and the tag, and shows how to register the tag through its per-component entry point, `@coveo/atomic/components/<tag-name>`, or, when the CDN script or `defineCustomElements()` registers it, says to check that its code loaded. It goes through the engine's logger, so the engine's log level applies. Each tag is reported once per page, and initialization still finishes as soon as the tag is defined.
+
+### Patch Changes
+
+- [#9145](https://github.com/coveo/ui-kit/pull/9145) [`959e043`](https://github.com/coveo/ui-kit/commit/959e043a5aa5bcf96ef44051cb211941fbdae14e) - `atomic-focus-trap` now traps the focus through an internal controller that Atomic components can share. It behaves as before.
+
+- [#9154](https://github.com/coveo/ui-kit/pull/9154) [`1d4787c`](https://github.com/coveo/ui-kit/commit/1d4787c3410acbaca7103df2182cc7ce829806d7) - Atomic no longer writes its built-in SVG icons into HTML attributes.
+  
+  - When you don't set them, these attributes are now absent from the host: `previous-button-icon` and `next-button-icon` on `atomic-pager` and `atomic-commerce-pager`, `icon` on `atomic-rating-facet`, `atomic-rating-range-facet`, `atomic-result-rating` and `atomic-product-rating`, and `closeicon` and `openicon` on `atomic-ipx-button`. Icon values that you set yourself still reflect to these attributes. Removing one of these attributes now restores the built-in icon, where it used to set the property to `null`.
+  - The `atomic-icon` elements that Atomic renders inside its components no longer have an `icon` attribute, even when they display an icon that you set on the host. A selector such as `atomic-icon[icon]` no longer matches them.
+  - An `atomic-icon` with no icon now renders nothing instead of an error.
+
+- [#9093](https://github.com/coveo/ui-kit/pull/9093) [`e910850`](https://github.com/coveo/ui-kit/commit/e910850c625c33477598ad4829981a054057d43c) - A page that runs two Atomic loaders, such as the `atomic.esm.js` script tag plus a `defineCustomElements` call from the CDN `index.js`, now registers each component once. Before, each CDN entry file carried its own copy of the bundler runtime, so each loader imported its own copy of every component, the second copy failed with "[Atomic] Failed to register" errors, and some components could stay undefined. Now the CDN entry files share one runtime, so each module runs once per page.
+- Updated dependencies [[`95498be`](https://github.com/coveo/ui-kit/commit/95498bea75ff6df146f8cc5987c5f9ebbd496129), [`6761240`](https://github.com/coveo/ui-kit/commit/6761240bd3006be22014b73f4528d2635fb67ae7), [`22a9b1a`](https://github.com/coveo/ui-kit/commit/22a9b1a97f1e2a6cc13a38acada4c2ac4a47824d), [`a324016`](https://github.com/coveo/ui-kit/commit/a32401682eaaf334e7e62c4f9ec27be504ba8eeb), [`9f3e6a0`](https://github.com/coveo/ui-kit/commit/9f3e6a0a4be54eaef755285c7cfbac3bc06a5f37), [`639430d`](https://github.com/coveo/ui-kit/commit/639430d13edc08ed3869954f1ace3d41b1a9be9e), [`0943bd8`](https://github.com/coveo/ui-kit/commit/0943bd859a320b4ae2a664275e37c5eb99bce6f5), [`bd38c21`](https://github.com/coveo/ui-kit/commit/bd38c21b9b22f881300cf165d5e6713564320c6c), [`0e47f35`](https://github.com/coveo/ui-kit/commit/0e47f35f251337b2eef8d9684822297713203bbc), [`1a61e27`](https://github.com/coveo/ui-kit/commit/1a61e27fd0bf7d2659a7bab3aab5ef006fc0b489)]:
+  - @coveo/headless@3.61.0
+  - @coveo/atomic-legacy@0.1.13
+
 ## 3.67.0
 
 ### Minor Changes
