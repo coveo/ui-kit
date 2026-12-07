@@ -23,7 +23,7 @@ export type UrlManagerProps = BaseUrlManagerProps;
 
 interface CoreUrlManagerProps<T extends Parameters> extends BaseUrlManagerProps {
   requestIdSelector: (state: CommerceEngine[typeof stateKey]) => string;
-  isLoadingSelector: (state: CommerceEngine[typeof stateKey]) => boolean;
+  responseIdSelector: (state: CommerceEngine[typeof stateKey]) => string;
   parameterManagerBuilder: (
     engine: CommerceEngine,
     props: ParameterManagerProps<T>
@@ -44,19 +44,19 @@ export function buildCoreUrlManager<T extends Parameters>(
   props: CoreUrlManagerProps<T>
 ): UrlManager {
   let lastRequestId: string;
-  let wasLoading: boolean;
+  let lastResponseId: string;
 
   function updateLastRequestState() {
     lastRequestId = props.requestIdSelector(engine[stateKey]);
-    wasLoading = props.isLoadingSelector(engine[stateKey]);
+    lastResponseId = props.responseIdSelector(engine[stateKey]);
   }
 
   function hasRequestIdChanged() {
     return lastRequestId !== props.requestIdSelector(engine[stateKey]);
   }
 
-  function hasRequestCompleted() {
-    return wasLoading && !props.isLoadingSelector(engine[stateKey]);
+  function hasResponseIdChanged() {
+    return lastResponseId !== props.responseIdSelector(engine[stateKey]);
   }
 
   validateInitialState(engine, initialStateSchema, props.initialState, 'buildUrlManager');
@@ -79,7 +79,7 @@ export function buildCoreUrlManager<T extends Parameters>(
         const newFragment = this.state.fragment;
         if (
           !areFragmentsEquivalent(props.serializer.deserialize, previousFragment, newFragment) &&
-          (hasRequestIdChanged() || hasRequestCompleted())
+          (hasRequestIdChanged() || hasResponseIdChanged())
         ) {
           previousFragment = newFragment;
           listener();

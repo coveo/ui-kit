@@ -236,7 +236,6 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
     restoreActionCreator,
     facetSearchType,
     responseIdSelector,
-    isLoadingSelector,
   } = subControllerProps;
   return {
     ...buildBaseSubControllers(engine, subControllerProps),
@@ -273,7 +272,7 @@ export function buildSearchAndListingsSubControllers<P extends Parameters, S ext
       return buildCoreUrlManager(engine, {
         ...props,
         requestIdSelector,
-        isLoadingSelector,
+        responseIdSelector,
         parameterManagerBuilder: (_engine, props) => this.parameterManager(props),
         serializer,
       });

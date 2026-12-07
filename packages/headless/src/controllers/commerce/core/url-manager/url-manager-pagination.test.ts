@@ -21,6 +21,7 @@ import {buildProductListing} from '../../product-listing/headless-product-listin
 import {buildSearch} from '../../search/headless-search.js';
 
 const TOTAL_PAGES = 3;
+let responseCount = 0;
 
 function buildResponse({
   page = 0,
@@ -28,7 +29,7 @@ function buildResponse({
   sort,
 }: CommerceSearchRequest | CommerceListingRequest): SearchCommerceSuccessResponse {
   return {
-    responseId: `response-${page}`,
+    responseId: `response-${++responseCount}`,
     facets: [],
     sort: {
       appliedSort: sort?.sortCriteria === 'fields' ? sort : {sortCriteria: 'relevance'},
@@ -184,6 +185,57 @@ describe('commerce URL manager and pagination', () => {
         expect(engine[stateKey].commerceSort?.appliedSort).toEqual(priceAscending);
         expect(urlManager.state.fragment).toBe('');
       });
+    });
+
+    describe('when two pages are picked before the first response arrives', () => {
+      it.each([
+        {
+          order: 'in order',
+          resolveOrder: [0, 1],
+          expectedNotifications: ['page=1', 'page=2', 'page=1', 'page=2'],
+        },
+        {
+          order: 'out of order',
+          resolveOrder: [1, 0],
+          expectedNotifications: ['page=1', 'page=2', 'page=1'],
+        },
+      ])(
+        'ends on the page of the last response applied, $order',
+        async ({resolveOrder, expectedNotifications}) => {
+          const request = mockRequests();
+          const controller = build();
+          const urlManager = controller.urlManager({initialState: {fragment: ''}});
+          const pagination = controller.pagination();
+          executeFirstRequest(controller as never);
+          await waitForResponse(controller);
+
+          const pending: Array<() => void> = [];
+          request.mockImplementation(
+            (req) =>
+              new Promise((resolve) => pending.push(() => resolve({success: buildResponse(req)})))
+          );
+          const notifiedFragments: string[] = [];
+          urlManager.subscribe(() => notifiedFragments.push(urlManager.state.fragment));
+          notifiedFragments.length = 0;
+
+          pagination.selectPage(1);
+          pagination.selectPage(2);
+          await vi.waitFor(() => expect(pending).toHaveLength(2));
+          const respondedPages: number[] = [];
+          for (const index of resolveOrder) {
+            pending[index]();
+            respondedPages.push(index + 1);
+            await vi.waitFor(() => expect(pagination.state.page).toBe(index + 1));
+          }
+          await waitForResponse(controller);
+
+          const lastPage = respondedPages.at(-1);
+          expect(pagination.state.page).toBe(lastPage);
+          expect(urlManager.state.fragment).toBe(`page=${lastPage}`);
+          expect(notifiedFragments.at(-1)).toBe(urlManager.state.fragment);
+          expect(notifiedFragments).toEqual(expectedNotifications);
+        }
+      );
     });
 
     it('when a next page is rejected on the last page, notifies the accepted page once the response arrives', async () => {
