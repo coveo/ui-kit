@@ -28,14 +28,6 @@ export interface RegisterCategoryFacetActionCreatorPayload {
   tabs?: {included?: string[]; excluded?: string[]};
 
   /**
-   * @deprecated - This field is unused and should not be relied on.
-   * If you need the currently active tab, use the TabManager instead.
-   *
-   * This property will be removed in version 4.0.
-   */
-  activeTab?: string;
-
-  /**
    * The base path shared by all values for the facet.
    *
    * @defaultValue `[]`
@@ -105,7 +97,6 @@ const categoryFacetPayloadDefinition = {
       excluded: new ArrayValue({each: new StringValue()}),
     },
   }),
-  activeTab: new StringValue({required: false}),
   delimitingCharacter: new StringValue({required: false, emptyAllowed: true}),
   filterFacetCount: new BooleanValue({required: false}),
   injectionDepth: new NumberValue({required: false, min: 0}),

@@ -560,9 +560,10 @@ The Commerce API doesn't support facet value exclusion: it ignores an excluded f
 
 ### Search
 
-| Removed                                      | Replacement                                                                                                                                                               |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `restoreTab` of `loadSearchParameterActions` | `updateActiveTab` of `loadTabSetActions`, which also resets pagination and deselects the facets hidden on the tab, so dispatch it before restoring them <!-- KIT-6383 --> |
+| Removed                                                                                                                                                                                                     | Replacement                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `activeTab` of the `registerFacet`, `registerCategoryFacet`, `registerDateFacet` and `registerNumericFacet` payloads, and on the facets of the Search API requests that a `preprocessRequest` hook receives | None: Headless reads the active tab from the engine state, and the `TabManager` controller exposes it <!-- KIT-6383 -->                                                   |
+| `restoreTab` of `loadSearchParameterActions`                                                                                                                                                                | `updateActiveTab` of `loadTabSetActions`, which also resets pagination and deselects the facets hidden on the tab, so dispatch it before restoring them <!-- KIT-6383 --> |
 
 ### Server-side rendering
 
