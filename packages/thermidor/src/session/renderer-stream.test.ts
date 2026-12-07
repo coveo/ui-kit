@@ -108,6 +108,7 @@ describe('appendToRendererStream', () => {
       {version: '1.0', createSurface: {surfaceId: ''}},
       {...createSurface('s'), updateDataModel: {surfaceId: 's', path: '/isLoading', value: false}},
       {version: 'v1.0', createSurface: {surfaceId: 's'}},
+      {...createSurface('s'), actionId: 'a1'},
       null,
     ]);
 
@@ -118,11 +119,12 @@ describe('appendToRendererStream', () => {
       expect.stringContaining('its createSurface names no surfaceId'),
       expect.stringContaining('it carries 2 operations instead of exactly one'),
       expect.stringContaining('its version is "v1.0", not "1.0"'),
+      expect.stringContaining('its createSurface carries an actionId'),
       expect.stringContaining('it is not an A2-UI message'),
     ]);
   });
 
-  it('forwards a single operation it does not handle, and an actionId beside an operation', () => {
+  it('forwards a single operation it does not handle, and an actionId beside one', () => {
     const messages = [
       {version: '1.0', callRendererFunction: {callId: 'c1', call: 'openUrl'}},
       {version: '1.0', actionId: 'a1', actionResponse: {surfaceId: 's'}},

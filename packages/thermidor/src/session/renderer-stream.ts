@@ -58,9 +58,10 @@ function isA2uiMessage(message: unknown): message is A2uiMessage {
 
 /**
  * Why a message cannot enter the stream, or `undefined` when it can: it must be an A2-UI 1.0
- * envelope carrying exactly one operation, and a surface operation must name its surface. A
- * conforming renderer rejects any other message, and may reject the rest of its batch with it.
- * A single operation the session does not handle is forwarded: it is the renderer's call.
+ * envelope carrying exactly one operation, and a surface operation must name its surface and
+ * carry nothing else beside its `version`, an `actionId` included. A conforming renderer rejects
+ * any other message, and may reject the rest of its batch with it. A single operation the session
+ * does not handle is forwarded: it is the renderer's call.
  */
 function rendererRejection(message: unknown): string | undefined {
   if (!isRecord(message)) {
@@ -76,6 +77,11 @@ function rendererRejection(message: unknown): string | undefined {
   const [operation] = operations;
   if (!(SURFACE_OPERATIONS as readonly string[]).includes(operation)) {
     return undefined;
+  }
+  // The specification allows no other envelope key beside a surface operation, and Agent Gateway
+  // sets `actionId` only beside its `actionResponse`.
+  if ('actionId' in message) {
+    return `its ${operation} carries an actionId, which A2-UI 1.0 does not allow there`;
   }
   const body = message[operation];
   return isRecord(body) && typeof body['surfaceId'] === 'string' && body['surfaceId'] !== ''
