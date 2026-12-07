@@ -9,6 +9,7 @@ import type {Parameters} from '../../../../features/commerce/parameters/paramete
 import {parametersReducer as commerceParameters} from '../../../../features/commerce/parameters/parameters-slice.js';
 import type {CommerceParametersSection} from '../../../../state/state-sections.js';
 import {deepEqualAnyOrder} from '../../../../utils/compare-utils.js';
+import {warnDeprecatedOnce} from '../../../../utils/deprecation.js';
 import {loadReducerError} from '../../../../utils/errors.js';
 import {validateInitialState} from '../../../../utils/validate-payload.js';
 import {buildController, type Controller} from '../../../controller/headless-controller.js';
@@ -22,9 +23,12 @@ export interface ParameterManagerProps<T extends Parameters> {
 
   /**
    * Whether the controller's state should exclude the default parameters returned by the Commerce API, and only include
-   * the parameters that were set explicitly set through dispatched actions.
+   * the parameters that were explicitly set through dispatched actions.
    *
    * Defaults to `false`.
+   *
+   * @deprecated Use `excludeDefaultParameters: true` instead, and read the effective sort and page size from the `Sort`
+   * and `Pagination` sub-controllers. The next major version always excludes default parameters and removes this prop.
    */
   excludeDefaultParameters?: boolean;
 }
@@ -115,6 +119,14 @@ export function buildCoreParameterManager<T extends Parameters>(
 ): ParameterManager<T> {
   if (props.excludeDefaultParameters && !loadParameterManagerReducers(engine)) {
     throw loadReducerError;
+  }
+
+  if (props.excludeDefaultParameters === false) {
+    warnDeprecatedOnce(
+      engine.logger,
+      'The `excludeDefaultParameters` prop of the commerce parameter and URL managers',
+      'Set it to `true`, and read the effective sort and page size from the `Sort` and `Pagination` sub-controllers. Headless v4 always excludes default parameters.'
+    );
   }
 
   const parametersSelector = (state: CommerceEngineState) => state.commerceParameters;

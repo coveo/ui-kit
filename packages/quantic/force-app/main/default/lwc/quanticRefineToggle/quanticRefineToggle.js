@@ -9,7 +9,10 @@ import {
   registerComponentForInit,
   getAllFacetsFromStore,
 } from 'c/quanticHeadlessLoader';
+import {warnDeprecatedPropertyOnce} from 'c/quanticUtils';
 import {LightningElement, api} from 'lwc';
+
+const COMPONENT_NAME = 'c-quantic-refine-toggle';
 
 /** @typedef {import("coveo").SearchEngine} SearchEngine */
 /** @typedef {import("coveo").QuerySummary} QuerySummary */
@@ -32,7 +35,7 @@ import {LightningElement, api} from 'lwc';
  * @category Search
  * @category Insight Panel
  * @example
- * <c-quantic-refine-toggle engine-id={engineId} hide-sort full-screen title="Filters" disable-dynamic-navigation>
+ * <c-quantic-refine-toggle engine-id={engineId} hide-sort full-screen tooltip="Filters" disable-dynamic-navigation>
  *   <div slot="refine-title">Custom Title</div>
  *   <div slot="button-content">
  *     Custom Label
@@ -70,11 +73,19 @@ export default class QuanticRefineToggle extends LightningElement {
    */
   @api fullScreen = false;
   /**
-   * The title of the toggle button.
+   * The tooltip displayed when hovering the toggle button.
    * @api
    * @type {string}
+   * @defaultValue `'Sort & Filters'`
    */
-  @api title = this.labels.sortAndFilters;
+  @api tooltip;
+  /**
+   * The tooltip displayed when hovering the toggle button.
+   * @api
+   * @type {string}
+   * @deprecated Use `tooltip` instead.
+   */
+  @api title;
   /**
    * Indicates whether to disable the dynamic navigation feature according to [the Dynamic Navigation Experience](https://docs.coveo.com/en/3383/leverage-machine-learning/about-dynamic-navigation-experience-dne).
    * @api
@@ -117,6 +128,9 @@ export default class QuanticRefineToggle extends LightningElement {
   };
 
   renderedCallback() {
+    if (this.title !== undefined) {
+      warnDeprecatedPropertyOnce(COMPONENT_NAME, 'title', 'tooltip');
+    }
     initializeWithHeadless(this, this.engineId, this.initialize);
   }
 
@@ -311,7 +325,7 @@ export default class QuanticRefineToggle extends LightningElement {
   get buttonTitle() {
     return this.refineButtonDisabled
       ? this.labels.noFiltersAvailableForThisQuery
-      : this.title;
+      : (this.tooltip ?? this.title ?? this.labels.sortAndFilters);
   }
 
   /**

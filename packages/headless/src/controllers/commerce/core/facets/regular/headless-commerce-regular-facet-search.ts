@@ -8,19 +8,40 @@ import {
 import {commerceSpecificFacetSearchSetReducer as facetSearchSet} from '../../../../../features/commerce/facets/facet-search-set/regular/commerce-specific-facet-search-set-slice.js';
 import type {FacetSearchOptions} from '../../../../../features/facets/facet-search-set/facet-search-request-options.js';
 import type {FacetSearchSection} from '../../../../../state/state-sections.js';
+import {warnDeprecatedOnce} from '../../../../../utils/deprecation.js';
 import {loadReducerError} from '../../../../../utils/errors.js';
 import {
   buildFacetSearch,
   type FacetSearchProps,
 } from '../../../../core/facets/facet-search/specific/headless-facet-search.js';
 import type {CoreFacetSearchState} from '../searchable/headless-commerce-searchable-facet.js';
+import {facetValueExclusionRemovalInstruction} from '../../../../../features/commerce/facets/facet-set/facet-value-exclusion-deprecation.js';
 
 export type RegularFacetSearchState = CoreFacetSearchState<SpecificFacetSearchResult>;
 
 export type RegularFacetSearch = Omit<
   ReturnType<typeof buildFacetSearch>,
-  'updateCaptions' | 'state'
->;
+  'updateCaptions' | 'state' | 'exclude' | 'singleExclude'
+> & {
+  /**
+   * Excludes the provided value.
+   *
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This method has no replacement and will be removed in the next major version.
+   *
+   * @param value - The facet search result to exclude.
+   */
+  exclude(value: SpecificFacetSearchResult): void;
+  /**
+   * Excludes the provided value, and deselects other values.
+   *
+   * @deprecated The Commerce API doesn't support facet value exclusion: it ignores an excluded value, so excluding
+   * has no effect. This method has no replacement and will be removed in the next major version.
+   *
+   * @param value - The facet search result to exclude.
+   */
+  singleExclude(value: SpecificFacetSearchResult): void;
+};
 
 export interface RegularFacetSearchProps extends Omit<
   FacetSearchProps,
@@ -55,8 +76,25 @@ export function buildRegularFacetSearch(
       }),
   });
 
+  const warnExclusionDeprecated = (method: string) =>
+    warnDeprecatedOnce(
+      engine.logger,
+      `The commerce facet search \`${method}\` method`,
+      facetValueExclusionRemovalInstruction
+    );
+
   return {
     ...restOfFacetSearch,
+
+    exclude(value: SpecificFacetSearchResult) {
+      warnExclusionDeprecated('exclude');
+      restOfFacetSearch.exclude(value);
+    },
+
+    singleExclude(value: SpecificFacetSearchResult) {
+      warnExclusionDeprecated('singleExclude');
+      restOfFacetSearch.singleExclude(value);
+    },
   };
 }
 
