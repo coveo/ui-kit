@@ -4036,4 +4036,85 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
       },
     ]);
   });
+
+  async function answerWith(session: ReturnType<typeof createSession>, messages: unknown[]) {
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'more'}});
+    await stream.opened;
+    stream.emit(snapshot('more', messages));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+  }
+
+  it('deletes the key of an updateDataModel without a value from the state', async () => {
+    const session = createSession(config);
+    await seed(session);
+
+    await answerWith(session, [
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2'}},
+    ]);
+
+    expect(session.state).toEqual({[SURFACE_ID]: {state: {breadbox_2: {}}}});
+    expect(session.a2uiMessages.slice(3)).toEqual([
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2'}},
+    ]);
+  });
+
+  it('leaves the state as is when a deletion names no stored key', async () => {
+    const session = createSession(config);
+    await seed(session);
+    const state = session.state;
+
+    await answerWith(session, [
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+    ]);
+
+    expect(session.state[SURFACE_ID]).toEqual({
+      state: {
+        breadbox_2: {},
+        pagination_2: (state[SURFACE_ID] as {state: {pagination_2: unknown}}).state.pagination_2,
+      },
+    });
+  });
+
+  it('folds no message of another version, so the surfaces, state and stream agree', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(config);
+    await seed(session);
+    const surfaces = session.surfaces;
+    const state = session.state;
+
+    await answerWith(session, [
+      {version: 'v0.9', deleteSurface: {surfaceId: SURFACE_ID}},
+      {
+        version: 'v1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2', value: null},
+      },
+    ]);
+
+    expect(session.surfaces.map(({surfaceId}) => surfaceId)).toEqual(
+      surfaces.map(({surfaceId}) => surfaceId)
+    );
+    expect(session.state).toEqual(state);
+    expect(session.a2uiMessages).toHaveLength(3);
+    expect(JSON.stringify(session.turns.at(-1)?.response.activities)).not.toContain('v0.9');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('its version is not "1.0"'));
+    warn.mockRestore();
+  });
 });
