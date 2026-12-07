@@ -182,3 +182,13 @@ Named imports and `require()` calls of the package root need no change on Node.j
 | `coveo.analytics/package.json`                                             | The package manifest                                                                                                                                                              |
 
 The subpaths resolve only through `exports`: the `modules/` and `react-native/` folders that served tools ignoring `exports` are removed, so TypeScript projects need `moduleResolution` set to `node16`, `nodenext` or `bundler`, and React Native apps need Metro to read `exports`: it does by default from React Native 0.79, and earlier versions need `resolver.unstable_enablePackageExports`. The CDN files (`coveoua.js`, `coveoua.browser.js`, `coveoua.debug.js`) don't change. Browser bundlers used the `browser` field to load the `coveoua.browser.js` script for the package root; they now load `dist/library.js`, so `import 'coveo.analytics'` no longer defines `window.coveoua`: import `coveo.analytics/dist/coveoua.browser.js` or load the CDN snippet instead.
+
+### `@coveo/create-atomic-rollup-plugin`
+
+#### `exports` field of `@coveo/create-atomic-rollup-plugin` <!-- KIT-6896 -->
+
+`@coveo/create-atomic-rollup-plugin` now declares an `exports` field, which lists the only path you can import: `@coveo/create-atomic-rollup-plugin`.
+
+| Removed                                                                 | Replacement                                                          |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Deep imports such as `@coveo/create-atomic-rollup-plugin/dist/index.js` | `import {coveoCdnResolve} from '@coveo/create-atomic-rollup-plugin'` |
