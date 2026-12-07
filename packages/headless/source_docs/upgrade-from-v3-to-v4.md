@@ -617,7 +617,10 @@ controller.select(value);
 const generator = buildFilterSuggestionsGenerator(engine);
 generator.filterSuggestions.forEach((controller) => controller.updateQuery(query));
 
+// Search page's search box
 controller.select(value);
+
+// Standalone search box: redirect with these instead
 const parameters = controller.getSearchParameters(value);
 ```
 
