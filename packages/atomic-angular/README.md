@@ -18,7 +18,7 @@ The builder doesn't need an Nx workspace: it reads an `rspack.config` file that 
 
 Angular CLI's default builder (`@angular/build:application`) uses esbuild, which bundles Atomic components that your templates don't use: about 0.7 MB more JavaScript on a small page.
 
-Starting with Atomic v4, an app built with Angular CLI's default builder that imports a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, loads and registers nearly every Atomic component, whether or not your templates use it. If you keep that builder, import only types from `@coveo/atomic`.
+Starting with Atomic v4, an app built with Angular CLI's default builder that imports a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, loads and registers nearly every Atomic component, whether or not your templates use it. Such an app has two choices: move to Nx's Angular Rspack builder, or keep that builder and its larger bundle.
 
 Don't switch to Angular's webpack-based `browser` builder (`@angular-devkit/build-angular:browser`) instead: Angular CLI deprecates it.
 
