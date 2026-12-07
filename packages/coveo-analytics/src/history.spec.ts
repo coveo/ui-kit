@@ -2,7 +2,7 @@ import {vi} from 'vitest';
 import type {Mocked} from 'vitest';
 import * as history from './history';
 import {MAX_NUMBER_OF_HISTORY_ELEMENTS} from './history';
-import {WebStorage} from './storage';
+import type {WebStorage} from './storage';
 
 describe('history', () => {
   let storageMock: Mocked<WebStorage>;

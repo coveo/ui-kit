@@ -1,6 +1,7 @@
 import '@/src/components/insight/atomic-insight-result-template/atomic-insight-result-template.js';
-import {Decorator} from '@storybook/web-components-vite';
-import {html, TemplateResult, render} from 'lit';
+import type {Decorator} from '@storybook/web-components-vite';
+import type {TemplateResult} from 'lit';
+import {html, render} from 'lit';
 
 export const wrapInInsightResultTemplate = (
   includeCodeRoot: boolean = true

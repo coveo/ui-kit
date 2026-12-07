@@ -5,7 +5,7 @@ import type {ContextDefinition} from '../controllers/context/headless-context.ss
 import type {ParameterManagerDefinition} from '../controllers/parameter-manager/headless-core-parameter-manager.ssr.js';
 import type {SSRCommerceEngine} from '../factories/build-factory.js';
 import type {ControllerBuildContext} from './build.js';
-import {type recommendationInternalOptionKey, SolutionType} from './controller-constants.js';
+import type {recommendationInternalOptionKey, SolutionType} from './controller-constants.js';
 import type {
   ListingAndStandaloneController,
   SearchAndListingController,

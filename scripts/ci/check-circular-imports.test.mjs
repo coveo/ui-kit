@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {dirname, join} from 'node:path';
+import {dirname, join, resolve} from 'node:path';
 import {after, describe, it} from 'node:test';
 import {compareWithBaseline, findCycles, formatCycle} from './check-circular-imports.mjs';
 
@@ -91,5 +92,45 @@ describe('compareWithBaseline', () => {
     });
     assert.deepEqual(result.added, []);
     assert.deepEqual(result.addedToBaseline, [other]);
+  });
+});
+
+describe('lint rules', () => {
+  it('forbid the imports that dpdm erases but a verbatimModuleSyntax build keeps', () => {
+    const dir = fixture({
+      'src/b.ts': [
+        "import {type A} from './a.js';",
+        "import {Engine} from './engine.js';",
+        "export {type C} from './c.js';",
+        'export const b = (engine: Engine, a: A) => [engine, a];',
+        '',
+      ].join('\n'),
+    });
+    const repoRoot = resolve(import.meta.dirname, '..', '..');
+    const {stdout} = spawnSync(
+      process.execPath,
+      [
+        join(repoRoot, 'node_modules', 'oxlint', 'bin', 'oxlint'),
+        '-c',
+        join(repoRoot, '.oxlintrc.json'),
+        '-A',
+        'all',
+        '-D',
+        'typescript/no-import-type-side-effects',
+        '-D',
+        'typescript/consistent-type-imports',
+        '-D',
+        'ui-kit/no-export-type-side-effects',
+        join(dir, 'src/b.ts'),
+      ],
+      {encoding: 'utf8'}
+    );
+    for (const rule of [
+      'no-import-type-side-effects',
+      'consistent-type-imports',
+      'no-export-type-side-effects',
+    ]) {
+      assert.match(stdout, new RegExp(`\\(${rule}\\)`), `${rule} didn't report`);
+    }
   });
 });

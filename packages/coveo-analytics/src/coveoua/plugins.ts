@@ -1,4 +1,4 @@
-import {PluginClass, PluginOptions, BasePlugin, Plugin} from '../plugins/BasePlugin';
+import type {PluginClass, PluginOptions, BasePlugin, Plugin} from '../plugins/BasePlugin';
 import {EC} from '../plugins/ec';
 import {Link} from '../plugins/link';
 import {SVC} from '../plugins/svc';

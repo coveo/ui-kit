@@ -21,9 +21,10 @@ import {
   readFileSync,
   rmSync,
   writeFileSync,
+  realpathSync,
 } from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join, relative, resolve} from 'node:path';
+import {join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const BASELINE_FILE = 'circular-imports.baseline.json';
@@ -57,6 +58,17 @@ export function formatCycle(cycle) {
 }
 
 /**
+ * Also excludes everything outside the package, such as a workspace
+ * dependency's `dist/` reached through its `node_modules` symlink.
+ *
+ * @param {string} packagePath
+ */
+function excludeFor(packagePath) {
+  const inside = realpathSync(packagePath) + sep;
+  return `^(?!${RegExp.escape(inside)})|${NOT_PUBLISHED}`;
+}
+
+/**
  * @param {string} packagePath
  * @param {string[]} [sources]
  * @returns {string[]}
@@ -69,7 +81,7 @@ export function findCycles(packagePath, sources = DEFAULT_SOURCES) {
       process.execPath,
       [
         dpdmBin,
-        ...['-T', '--skip-dynamic-imports', 'circular', '--exclude', NOT_PUBLISHED],
+        ...['-T', '--skip-dynamic-imports', 'circular', '--exclude', excludeFor(packagePath)],
         ...['--no-tree', '--no-warning', '--no-circular', '--no-progress', '-o', output],
         ...sources,
       ],

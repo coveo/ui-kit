@@ -1,4 +1,5 @@
-import {getAvailableStorage, WebStorage} from './storage';
+import type {WebStorage} from './storage';
+import {getAvailableStorage} from './storage';
 
 export const STORE_KEY: string = '__coveo.analytics.history';
 export const MAX_NUMBER_OF_HISTORY_ELEMENTS: number = 20;

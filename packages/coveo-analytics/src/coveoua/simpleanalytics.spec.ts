@@ -4,7 +4,7 @@ import coveoua from './simpleanalytics';
 import {createAnalyticsClientMock, visitorIdMock} from '../../tests/analyticsClientMock';
 import {TestPlugin} from '../../tests/pluginMock';
 import {v4 as uuidv4} from 'uuid';
-import {PluginOptions} from '../plugins/BasePlugin';
+import type {PluginOptions} from '../plugins/BasePlugin';
 import {mockFetch, lastCallBody} from '../../tests/fetchMock';
 import {CookieStorage} from '../storage';
 import {libVersion} from '../version';
