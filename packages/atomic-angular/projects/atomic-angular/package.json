@@ -10,7 +10,8 @@
     "directory": "dist"
   },
   "scripts": {
-    "publint": "publint dist --pack=false"
+    "publint": "publint dist --pack=false",
+    "es-check": "node ../../../../scripts/ci/es-check.mjs dist"
   },
   "dependencies": {
     "@coveo/atomic": "workspace:*"

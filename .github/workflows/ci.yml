@@ -412,6 +412,40 @@ jobs:
         with:
           affected-tasks: ${{ needs.affected.outputs.tasks }}
           tasks: publint
+  es-check:
+    name: 'Check output syntax'
+    needs: [affected, build, build-cdn]
+    # build-cdn only warms the Turbo cache for the CDN step, which builds what it misses.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      - run: node ./scripts/ci/validate-es-check-tasks.mjs
+      - name: Check the npm files
+        uses: ./.github/actions/run-affected
+        with:
+          affected-tasks: ${{ needs.affected.outputs.tasks }}
+          tasks: es-check
+      - name: Check the CDN bundles
+        uses: ./.github/actions/run-affected
+        with:
+          affected-tasks: ${{ needs.affected.outputs.tasks }}
+          tasks: es-check
+          packages: |
+            !@samples/*
+            !@coveo/ui-kit-sample-*
+        env:
+          DEPLOYMENT_ENVIRONMENT: CDN
+          CDN_COMMIT_SHA: ${{ github.sha }}
   size-limit:
     name: 'Check package size limits'
     needs: [affected, build]
@@ -913,6 +947,7 @@ jobs:
     needs:
       - 'affected'
       - 'build'
+      - 'es-check'
       - 'lint-check'
       - 'knip'
       - 'unit-test'
@@ -949,6 +984,7 @@ jobs:
     needs:
       - 'affected'
       - 'build'
+      - 'es-check'
       - 'lint-check'
       - 'knip'
       - 'unit-test'

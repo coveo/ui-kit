@@ -2,6 +2,7 @@ import replace from '@rollup/plugin-replace';
 import {nodeResolve} from '@rollup/plugin-node-resolve';
 import typescript from '@rollup/plugin-typescript';
 import terser from '@rollup/plugin-terser';
+import {cdnTargets} from '../../../scripts/build-targets.mjs';
 import packageJSON from '../package.json' with {type: 'json'};
 
 const commonPlugins = (compilerOptions) => [
@@ -39,6 +40,7 @@ const cdn = {
   plugins: [
     nodeResolve({browser: true}),
     ...commonPlugins({
+      target: cdnTargets.relay,
       declaration: false,
       outDir: './lib/cdn',
       declarationDir: undefined,

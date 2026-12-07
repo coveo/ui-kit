@@ -31,7 +31,8 @@
     "access": "public"
   },
   "scripts": {
-    "publint": "publint"
+    "publint": "publint",
+    "es-check": "node ../../scripts/ci/es-check.mjs"
   },
   "devDependencies": {
     "publint": "catalog:"

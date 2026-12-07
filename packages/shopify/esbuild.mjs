@@ -1,8 +1,9 @@
 // ⚠️  CDN OUTPUT: This build outputs to "cdn/". If you change this path,
 // you MUST also update the corresponding "source" field in ui-kit-cd
-// (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
+// (.deployment.config/{commit,dev,prd}.json) and utils/cdn/cdn-packages.mjs.
 import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
+import {cdnTargets, npmTarget} from '../../scripts/build-targets.mjs';
 import {build} from '../../scripts/esbuild/build.mjs';
 import {apacheLicense} from '../../scripts/license/apache.mjs';
 
@@ -65,6 +66,7 @@ function nodeEsm(base, outfile) {
     ...base,
     platform: 'node',
     packages: 'external',
+    target: npmTarget,
     outfile: `dist/${outfile}`,
     format: 'esm',
   });
@@ -83,6 +85,7 @@ function browserEsm(base, outfile) {
   return build({
     ...base,
     platform: 'browser',
+    target: cdnTargets.shopify,
     outfile: `cdn/${outfile}`,
     format: 'esm',
     watch: isDevMode,

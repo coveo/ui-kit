@@ -1,6 +1,6 @@
 // ⚠️  CDN OUTPUT: This build outputs to "dist/". If you change this path,
 // you MUST also update the corresponding "source" field in ui-kit-cd
-// (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
+// (.deployment.config/{commit,dev,prd}.json) and utils/cdn/cdn-packages.mjs.
 import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -10,6 +10,7 @@ import {nodeResolve} from '@rollup/plugin-node-resolve';
 import typescript from '@rollup/plugin-typescript';
 import {defineConfig} from 'rollup';
 import nodePolyfills from 'rollup-plugin-polyfill-node';
+import {cdnTargets, npmTarget} from '../../scripts/build-targets.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -130,7 +131,7 @@ const outputESM = ({useCase}) => ({
 /**@type {import('rollup').InputPluginOption} */
 const plugins = [
   nodePolyfills(),
-  typescript(),
+  typescript({compilerOptions: {target: isCDN ? cdnTargets['atomic-react'] : npmTarget}}),
   nodeResolve(),
   isCDN && externalizeDependenciesPlugin(),
   commonjs(),

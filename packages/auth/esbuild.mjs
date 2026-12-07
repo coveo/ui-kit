@@ -1,3 +1,4 @@
+import {npmTarget} from '../../scripts/build-targets.mjs';
 import {build} from '../../scripts/esbuild/build.mjs';
 import {apacheLicense} from '../../scripts/license/apache.mjs';
 
@@ -7,6 +8,7 @@ import {apacheLicense} from '../../scripts/license/apache.mjs';
 const base = {
   entryPoints: ['src/auth.ts'],
   bundle: true,
+  target: npmTarget,
   banner: {js: apacheLicense()},
   tsconfig: './src/tsconfig.build.json',
   define: {

@@ -34,6 +34,7 @@
   },
   "scripts": {
     "publint": "publint",
+    "es-check": "node ../../scripts/ci/es-check.mjs",
     "dev": "concurrently \"pnpm run build:definitions -- -w\" \"pnpm run build:bundles -- dev\"",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "test": "vitest run",

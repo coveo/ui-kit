@@ -72,6 +72,7 @@
       "inputs": [
         "./src/**/*.ts",
         "./rslib.config.mjs",
+        "$TURBO_ROOT$/scripts/build-targets.mjs",
         "./scripts/lit-css-plugin.mjs",
         "!./src/components/*/index.ts",
         "!./src/components/*/lazy-index.ts",
@@ -92,7 +93,8 @@
         "./dist/assets/**",
         "./dist/lang/**",
         "./dist/themes/**",
-        "./rsbuild.cdn.mjs"
+        "./rsbuild.cdn.mjs",
+        "$TURBO_ROOT$/scripts/build-targets.mjs"
       ]
     },
     "tsc:check": {

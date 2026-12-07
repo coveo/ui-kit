@@ -44,6 +44,7 @@
   },
   "scripts": {
     "publint": "publint",
+    "es-check": "node ../../scripts/ci/es-check.mjs",
     "start": "node ./index.mjs",
     "build": "node ../../utils/ci/rm-rf.mjs template && pnpm run build:ts && node ./scripts/preparePackageJsonTemplate.mjs",
     "build:ts": "tsc -p tsconfig.json",

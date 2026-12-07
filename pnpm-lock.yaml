@@ -309,6 +309,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.2
+      acorn:
+        specifier: 8.19.0
+        version: 8.19.0
       concurrently:
         specifier: 10.0.7
         version: 10.0.7

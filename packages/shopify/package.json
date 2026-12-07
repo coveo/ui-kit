@@ -48,6 +48,7 @@
   },
   "scripts": {
     "publint": "publint",
+    "es-check": "node ../../scripts/ci/es-check.mjs",
     "dev": "pnpm run build:bundles -- dev",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "build:bundles": "node esbuild.mjs",

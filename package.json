@@ -43,6 +43,7 @@
     "@tsconfig/node22": "22.0.7",
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
+    "acorn": "8.19.0",
     "concurrently": "10.0.7",
     "cspell": "10.5.2",
     "esbuild": "catalog:",

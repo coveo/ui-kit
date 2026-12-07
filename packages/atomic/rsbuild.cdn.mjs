@@ -1,11 +1,12 @@
 // ⚠️  CDN OUTPUT: This build outputs to "cdn/". If you change this path,
 // you MUST also update the corresponding "source" field in ui-kit-cd
-// (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
+// (.deployment.config/{commit,dev,prd}.json) and utils/cdn/cdn-packages.mjs.
 import {readFileSync} from 'node:fs';
 import {dirname, join, resolve} from 'node:path';
 import {relative} from 'node:path/posix';
 import {fileURLToPath} from 'node:url';
 import {rsbuild as rsbuildApi} from '@rslib/core';
+import {browserslistByTarget, cdnTargets} from '../../scripts/build-targets.mjs';
 import colors from '../../utils/ci/colors.mjs';
 import {generateExternalPackageMappings} from './scripts/externalPackageMappings.mjs';
 
@@ -39,16 +40,7 @@ const rsbuild = await rsbuildApi.createRsbuild({
     },
     output: {
       target: 'web',
-      // The browsers that rslib's `es2024` syntax maps to (`ESX_TO_BROWSERSLIST.es2024` in @rslib/core@1.0.7,
-      // minus its `node` entry), so that the CDN and npm builds share one declared target instead of the CDN
-      // following Rsbuild's default browserslist. Re-check this list when upgrading @rslib/core.
-      overrideBrowserslist: [
-        'chrome >= 112',
-        'edge >= 112',
-        'firefox >= 116',
-        'safari >= 17',
-        'ios_saf >= 17',
-      ],
+      overrideBrowserslist: browserslistByTarget[cdnTargets.atomic],
       distPath: {root: 'cdn', js: '', css: ''},
       filename: {js: '[name].js'},
       cleanDistPath: true,

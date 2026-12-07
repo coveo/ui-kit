@@ -29,6 +29,7 @@
   "types": "dist/definitions/coveoua/library.d.ts",
   "scripts": {
     "publint": "publint",
+    "es-check": "node ../../scripts/ci/es-check.mjs",
     "build": "rollup -c",
     "start": "rollup -c -w --environment SERVE",
     "test": "vitest run",

@@ -29,6 +29,7 @@
   },
   "scripts": {
     "publint": "publint",
+    "es-check": "node ../../scripts/ci/es-check.mjs",
     "build": "tsc -p tsconfig.json",
     "start": "node ./dist/index.js",
     "test": "vitest run && pnpm test:pack",

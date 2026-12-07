@@ -1,10 +1,11 @@
 // ⚠️  CDN OUTPUT: This build outputs to "cdn/". If you change this path,
 // you MUST also update the corresponding "source" field in ui-kit-cd
-// (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
+// (.deployment.config/{commit,dev,prd}.json) and utils/cdn/cdn-packages.mjs.
 import {readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import esbuild from 'esbuild';
+import {cdnTargets} from '../../../scripts/build-targets.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const buenoJson = JSON.parse(readFileSync(resolve(__dirname, '../../bueno/package.json'), 'utf8'));
@@ -50,7 +51,7 @@ const externalizeDependenciesPlugin = {
 esbuild
   .build({
     format: 'esm',
-    target: 'es2022',
+    target: cdnTargets['atomic-hosted-page'],
     entryPoints: [
       './src/index.ts',
       './src/atomic-hosted-page.esm.ts',

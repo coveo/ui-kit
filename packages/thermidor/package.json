@@ -32,6 +32,7 @@
   },
   "scripts": {
     "publint": "publint",
+    "es-check": "node ../../scripts/ci/es-check.mjs",
     "build": "tsdown",
     "build:typedoc": "typedoc --tsconfig tsconfig.typedoc.json",
     "check:typedoc": "typedoc --tsconfig tsconfig.typedoc.json --treatWarningsAsErrors --emit none",

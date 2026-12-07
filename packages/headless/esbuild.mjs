@@ -1,11 +1,12 @@
 // ⚠️  CDN OUTPUT: This build outputs to "cdn/". If you change this path,
 // you MUST also update the corresponding "source" field in ui-kit-cd
-// (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
+// (.deployment.config/{commit,dev,prd}.json) and utils/cdn/cdn-packages.mjs.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname, resolve} from 'node:path';
 import alias from 'esbuild-plugin-alias';
 import {umdWrapper} from 'esbuild-plugin-umd-wrapper';
+import {cdnTargets} from '../../scripts/build-targets.mjs';
 import {build} from '../../scripts/esbuild/build.mjs';
 import {apacheLicense} from '../../scripts/license/apache.mjs';
 
@@ -79,7 +80,7 @@ const quanticTarget = ['es2020'];
  * @type {import('esbuild').BuildOptions}
  */
 const base = {
-  target: ['es2024'],
+  target: [cdnTargets.headless],
   bundle: true,
   tsconfig: './src/tsconfig.build.json',
   define: {

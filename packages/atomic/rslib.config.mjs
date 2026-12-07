@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {defineConfig} from '@rslib/core';
+import {npmTarget} from '../../scripts/build-targets.mjs';
 import {litCssPlugin} from './scripts/lit-css-plugin.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -12,7 +13,7 @@ const {version: headlessVersion} = JSON.parse(
 
 const shared = {
   bundle: false,
-  syntax: 'es2024',
+  syntax: npmTarget,
   redirect: {
     style: {
       path: true,

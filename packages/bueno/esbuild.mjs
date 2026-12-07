@@ -1,6 +1,7 @@
 // ⚠️  CDN OUTPUT: This build outputs to "cdn/". If you change this path,
 // you MUST also update the corresponding "source" field in ui-kit-cd
-// (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
+// (.deployment.config/{commit,dev,prd}.json) and utils/cdn/cdn-packages.mjs.
+import {cdnTargets, npmTarget} from '../../scripts/build-targets.mjs';
 import {build} from '../../scripts/esbuild/build.mjs';
 import {apacheLicense} from '../../scripts/license/apache.mjs';
 
@@ -23,6 +24,7 @@ function nodeEsm() {
     ...base,
     platform: 'node',
     packages: 'external',
+    target: npmTarget,
     outfile: 'dist/bueno.esm.js',
     format: 'esm',
   });
@@ -32,6 +34,7 @@ function browserEsm() {
   return build({
     ...base,
     platform: 'browser',
+    target: cdnTargets.bueno,
     // ⚠️  Changing this filename affects CDN pointer files in ui-kit-cd.
     outfile: 'cdn/bueno.esm.js',
     format: 'esm',
@@ -46,6 +49,7 @@ function browserGlobal() {
   return build({
     ...base,
     platform: 'browser',
+    target: cdnTargets.bueno,
     outfile: 'cdn/bueno.js',
     format: 'iife',
     globalName: 'Bueno',

@@ -175,7 +175,8 @@
         "!**/*.md",
         "!**/LICENSE*",
         "!**/.vscode/**",
-        "!**/catalog-info*.yaml"
+        "!**/catalog-info*.yaml",
+        "$TURBO_ROOT$/scripts/build-targets.mjs"
       ],
       "outputs": [
         "dist/**",
@@ -198,6 +199,16 @@
     },
     "publint": {
       "dependsOn": ["build"],
+      "outputs": []
+    },
+    "es-check": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/build-targets.mjs",
+        "$TURBO_ROOT$/scripts/ci/es-check.mjs",
+        "$TURBO_ROOT$/utils/cdn/cdn-packages.mjs"
+      ],
       "outputs": []
     },
     "dev": {
