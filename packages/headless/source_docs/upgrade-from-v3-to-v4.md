@@ -598,6 +598,31 @@ The Commerce API doesn't support facet value exclusion: it ignores an excluded f
 | `buildFieldSuggestionsGenerator`, `FieldSuggestionsGenerator`, `GeneratedFieldSuggestionsControllers`, `CategoryFieldSuggestions` and `CategoryFieldSuggestionsState` of the commerce sub-package                                                                                                                                                                                                                                                            | `buildFilterSuggestionsGenerator` and its `filterSuggestions`, `FilterSuggestionsGenerator`, `GeneratedFilterSuggestionsControllers`, `CategoryFilterSuggestions` and `CategoryFilterSuggestionsState` <!-- KIT-6383 --> |
 | `excerptsHighlights` on `Product`                                                                                                                                                                                                                                                                                                                                                                                                                            | `excerptHighlights` <!-- KIT-6383 -->                                                                                                                                                                                    |
 
+#### Commerce field suggestions <!-- KIT-6383 -->
+
+The filter suggestion controllers replace the alpha field suggestion controllers. The generator also returns controllers for regular facets, and `select` clears the selected facet values and sets the query before it runs the search.
+
+**Headless Version 3**
+
+```ts
+const generator = buildFieldSuggestionsGenerator(engine);
+generator.fieldSuggestions.forEach((controller) => controller.updateText(query));
+
+controller.select(value);
+```
+
+**Headless Version 4**
+
+```ts
+const generator = buildFilterSuggestionsGenerator(engine);
+generator.filterSuggestions.forEach((controller) => controller.updateQuery(query));
+
+controller.select(value);
+const parameters = controller.getSearchParameters(value);
+```
+
+Render each controller by its `type`, `'regular'` or `'hierarchical'`, and call `updateQuery` instead of `updateText` and `search`. Call `select` from the search page's search box; from a standalone search box, redirect with the parameters that `getSearchParameters` returns.
+
 ### Search
 
 | Removed                                                                                                                                                                                                     | Replacement                                                                                                                                                               |
