@@ -77,7 +77,7 @@ If you determine that a changeset is required, run `pnpm changeset` and follow t
 
 ## Circular imports
 
-CI fails when a pull request adds a runtime circular import to the source of a published package. Imports the package's build erases don't count, such as `import type`, and neither do dynamic `import()` calls. In a package built with `verbatimModuleSyntax`, such as Headless, `import {type X}` still counts, since it's emitted as `import {}`: use `import type {X}` instead. Run the check locally with `pnpm run circular-imports:check`.
+CI fails when a pull request adds a runtime circular import to the source of a published package (except Quantic). Imports TypeScript erases don't count, such as `import type`, and neither do dynamic `import()` calls. Run the check locally with `pnpm run circular-imports:check`.
 
 The cycles that already existed are listed in each package's `circular-imports.baseline.json`. Baselines only shrink:
 

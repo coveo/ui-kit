@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {dirname, join} from 'node:path';
+import {after, describe, it} from 'node:test';
+import {compareWithBaseline, findCycles, formatCycle} from './check-circular-imports.mjs';
+
+const root = mkdtempSync(join(tmpdir(), 'circular-imports-fixtures-'));
+after(() => rmSync(root, {recursive: true, force: true}));
+
+/**
+ * @param {Record<string, string>} files
+ */
+function fixture(files) {
+  const dir = mkdtempSync(join(root, 'pkg-'));
+  const tsconfig = {compilerOptions: {module: 'nodenext', moduleResolution: 'nodenext'}};
+  writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify(tsconfig));
+  for (const [file, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, file)), {recursive: true});
+    writeFileSync(join(dir, file), content);
+  }
+  return dir;
+}
+
+describe('findCycles', () => {
+  it('reports a runtime cycle with its full chain, from its first file', () => {
+    const dir = fixture({
+      'src/c.ts': "import {a} from './a.js';\nexport const c = () => a;\n",
+      'src/a.ts': "import {b} from './b.js';\nexport const a = () => b;\n",
+      'src/b.ts': "import {c} from './c.js';\nexport const b = () => c;\n",
+    });
+    assert.deepEqual(findCycles(dir), ['src/a.ts -> src/b.ts -> src/c.ts -> src/a.ts']);
+  });
+
+  it('ignores imports TypeScript erases', () => {
+    const dir = fixture({
+      'src/a.ts': "import {b} from './b.js';\nexport type A = number;\nexport const a = b;\n",
+      'src/b.ts': [
+        "import type {A} from './a.js';",
+        "import {type A as A2} from './a.js';",
+        "import {A as A3} from './a.js';",
+        'export const b = 1;',
+        'export type B = A | A2 | A3;',
+        '',
+      ].join('\n'),
+    });
+    assert.deepEqual(findCycles(dir), []);
+  });
+
+  it('ignores dynamic imports and unpublished test files', () => {
+    const dir = fixture({
+      'src/a.ts': "import {b} from './b.js';\nexport const a = () => b;\n",
+      'src/b.ts': "export const b = () => import('./a.js');\n",
+      'src/a.test.ts': "import {a} from './a.js';\nexport const t = a;\n",
+      'src/test/helper.ts': "import {a} from '../a.js';\nexport const h = a;\n",
+    });
+    assert.deepEqual(findCycles(dir), []);
+  });
+});
+
+describe('formatCycle', () => {
+  it('gives a cycle the same identity whichever file it starts from', () => {
+    assert.equal(formatCycle(['b.ts', 'c.ts', 'a.ts']), 'a.ts -> b.ts -> c.ts -> a.ts');
+    assert.equal(formatCycle(['a.ts', 'b.ts', 'c.ts']), 'a.ts -> b.ts -> c.ts -> a.ts');
+  });
+});
+
+describe('compareWithBaseline', () => {
+  const known = 'a -> b -> a';
+  const other = 'c -> d -> c';
+
+  it('passes when the cycles match the baseline', () => {
+    assert.deepEqual(compareWithBaseline({cycles: [known], baseline: [known]}), {
+      added: [],
+      fixed: [],
+      addedToBaseline: [],
+    });
+  });
+
+  it('reports new cycles and fixed baseline entries', () => {
+    const result = compareWithBaseline({cycles: [other], baseline: [known]});
+    assert.deepEqual(result.added, [other]);
+    assert.deepEqual(result.fixed, [known]);
+  });
+
+  it('reports baseline entries missing from the base baseline', () => {
+    const result = compareWithBaseline({
+      cycles: [known, other],
+      baseline: [known, other],
+      baseBaseline: [known],
+    });
+    assert.deepEqual(result.added, []);
+    assert.deepEqual(result.addedToBaseline, [other]);
+  });
+});

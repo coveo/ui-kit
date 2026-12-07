@@ -316,6 +316,8 @@ jobs:
           fetch-tags: false
           filter: blob:none
       - uses: ./.github/actions/setup
+      - name: Test the circular-import check
+        run: node --test scripts/ci/check-circular-imports.test.mjs
       - name: Check for new circular imports
         env:
           BASE_SHA: ${{ needs.affected.outputs.base-sha }}
