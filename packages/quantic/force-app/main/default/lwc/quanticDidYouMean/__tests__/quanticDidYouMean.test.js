@@ -202,12 +202,16 @@ describe('c-quantic-did-you-mean', () => {
 
       describe('when queryCorrectionMode is not set', () => {
         it('should initialize the controller with the legacy mode and warn that the default changes in v4', async () => {
-          createTestComponent({
-            ...defaultOptions,
-            queryCorrectionMode: undefined,
-          });
+          const optionsWithoutMode = {...defaultOptions};
+          delete optionsWithoutMode.queryCorrectionMode;
+          const element = buildCreateTestComponent(
+            QuanticDidYouMean,
+            'c-quantic-did-you-mean',
+            optionsWithoutMode
+          )();
           await flushPromises();
 
+          expect(element.queryCorrectionMode).toBe('legacy');
           expect(functionsMocks.buildDidYouMean).toHaveBeenCalledWith(
             exampleEngine,
             expect.objectContaining({
@@ -221,6 +225,26 @@ describe('c-quantic-did-you-mean', () => {
               '[Deprecated] c-quantic-did-you-mean uses the "legacy" query correction mode by default'
             )
           );
+        });
+      });
+
+      describe('when queryCorrectionMode is set to null', () => {
+        it('should pass null to the controller without warning', async () => {
+          createTestComponent({
+            ...defaultOptions,
+            queryCorrectionMode: null,
+          });
+          await flushPromises();
+
+          expect(functionsMocks.buildDidYouMean).toHaveBeenCalledWith(
+            exampleEngine,
+            expect.objectContaining({
+              options: expect.objectContaining({
+                queryCorrectionMode: null,
+              }),
+            })
+          );
+          expect(consoleWarnSpy).not.toHaveBeenCalled();
         });
       });
 

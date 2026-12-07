@@ -57,7 +57,16 @@ export default class QuanticDidYouMean extends LightningElement {
    * @type {string}
    * @defaultValue 'legacy'
    */
-  @api queryCorrectionMode;
+  @api
+  get queryCorrectionMode() {
+    return this._queryCorrectionMode;
+  }
+  set queryCorrectionMode(value) {
+    this._queryCorrectionMode = value;
+    this._isQueryCorrectionModeSet = true;
+  }
+  _queryCorrectionMode = 'legacy';
+  _isQueryCorrectionModeSet = false;
 
   /** @type {boolean}*/
   @track hasQueryCorrection;
@@ -92,7 +101,7 @@ export default class QuanticDidYouMean extends LightningElement {
   };
 
   connectedCallback() {
-    if (this.queryCorrectionMode === undefined) {
+    if (!this._isQueryCorrectionModeSet) {
       warnDeprecationOnce(
         'c-quantic-did-you-mean.queryCorrectionMode',
         'c-quantic-did-you-mean uses the "legacy" query correction mode by default, which will change to "next" in the next major version. Set query-correction-mode explicitly: "legacy" keeps the current behavior.'
@@ -112,7 +121,7 @@ export default class QuanticDidYouMean extends LightningElement {
     this.headless = getHeadlessBundle(this.engineId);
     this.didYouMean = this.headless.buildDidYouMean(engine, {
       options: {
-        queryCorrectionMode: this.queryCorrectionMode ?? 'legacy',
+        queryCorrectionMode: this.queryCorrectionMode,
         automaticallyCorrectQuery: !this.disableQueryAutoCorrection,
       },
     });
