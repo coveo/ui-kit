@@ -90,9 +90,6 @@ describe('atomic-commerce-products-per-page', () => {
 
     return {
       element,
-      get legend() {
-        return element.shadowRoot!.querySelector('legend');
-      },
       get label() {
         return element.shadowRoot!.querySelector('span[part="label"]');
       },
@@ -100,10 +97,10 @@ describe('atomic-commerce-products-per-page', () => {
         return element.shadowRoot!.querySelector('div[part="buttons"]');
       },
       get buttons() {
-        return element.shadowRoot!.querySelectorAll('input[part*="button"]');
+        return element.shadowRoot!.querySelectorAll('button[part*="button"]');
       },
       get activeButton() {
-        return element.shadowRoot!.querySelector('input[part*="active-button"]');
+        return element.shadowRoot!.querySelector('button[part*="active-button"]');
       },
     };
   };
@@ -192,10 +189,11 @@ describe('atomic-commerce-products-per-page', () => {
     expect(label).toHaveAttribute('part', 'label');
   });
 
-  it('should render the legend with the label', async () => {
-    const {legend} = await renderProductsPerPage();
+  it('should not render radio inputs or a fieldset', async () => {
+    const {element} = await renderProductsPerPage();
 
-    expect(legend).toHaveTextContent('Products per page');
+    expect(element.shadowRoot!.querySelector('input')).toBeNull();
+    expect(element.shadowRoot!.querySelector('fieldset')).toBeNull();
   });
 
   it('should render the button list with the correct part', async () => {
@@ -207,7 +205,7 @@ describe('atomic-commerce-products-per-page', () => {
   it('should render the buttons list with the correct role', async () => {
     const {buttonList} = await renderProductsPerPage();
 
-    expect(buttonList).toHaveAttribute('role', 'radiogroup');
+    expect(buttonList).toHaveAttribute('role', 'group');
   });
 
   it('should render the buttons list with the correct aria-label', async () => {
@@ -225,16 +223,16 @@ describe('atomic-commerce-products-per-page', () => {
     expect(buttons.length).toBe(5);
   });
 
-  it('should render the first button as checked if no initial choice is provided', async () => {
+  it('should render the first button as current if no initial choice is provided', async () => {
     const choicesDisplayed = '10,25,50,100';
     const {buttons} = await renderProductsPerPage({
       props: {choicesDisplayed},
     });
 
-    expect(buttons[0]).toHaveAttribute('checked');
+    expect(buttons[0]).toHaveAttribute('aria-current', 'true');
   });
 
-  it('should render the checked button with the correct part', async () => {
+  it('should render the current button with the correct part', async () => {
     const choicesDisplayed = '10,25,50,100';
     const initialChoice = 50;
     const {activeButton} = await renderProductsPerPage({
@@ -245,7 +243,7 @@ describe('atomic-commerce-products-per-page', () => {
     expect(activeButton).toHaveAttribute('part', 'button active-button');
   });
 
-  it('should render the initial choice as checked', async () => {
+  it('should render the initial choice as current', async () => {
     const choicesDisplayed = '10,25,50,100';
     const initialChoice = 50;
     const {buttons} = await renderProductsPerPage({
@@ -253,7 +251,8 @@ describe('atomic-commerce-products-per-page', () => {
       paginationState: {pageSize: initialChoice},
     });
 
-    expect(buttons[2]).toHaveAttribute('checked');
+    expect(buttons[2]).toHaveAttribute('aria-current', 'true');
+    expect(buttons[0]).toHaveAttribute('aria-current', 'false');
   });
 
   it('should render the buttons with the correct part', async () => {
@@ -265,39 +264,27 @@ describe('atomic-commerce-products-per-page', () => {
     });
   });
 
-  it('should render the proper reflected value for each button', async () => {
+  it('should render each choice as the button text', async () => {
     const choicesDisplayed = '10,25,50,100';
     const {buttons} = await renderProductsPerPage({
       props: {choicesDisplayed},
     });
 
-    expect(buttons[0]).toHaveAttribute('value', '10');
-    expect(buttons[1]).toHaveAttribute('value', '25');
-    expect(buttons[2]).toHaveAttribute('value', '50');
-    expect(buttons[3]).toHaveAttribute('value', '100');
+    expect(buttons[0]).toHaveTextContent('10');
+    expect(buttons[1]).toHaveTextContent('25');
+    expect(buttons[2]).toHaveTextContent('50');
+    expect(buttons[3]).toHaveTextContent('100');
   });
 
-  it('should render the proper reflected aria-label for each button', async () => {
-    const choicesDisplayed = '10,25,50,100';
-    const {buttons} = await renderProductsPerPage({
-      props: {choicesDisplayed},
-    });
-
-    expect(buttons[0]).toHaveAttribute('aria-label', '10');
-    expect(buttons[1]).toHaveAttribute('aria-label', '25');
-    expect(buttons[2]).toHaveAttribute('aria-label', '50');
-    expect(buttons[3]).toHaveAttribute('aria-label', '100');
-  });
-
-  it('should render the buttons with the type "radio"', async () => {
+  it('should render the buttons with the type "button"', async () => {
     const {buttons} = await renderProductsPerPage();
 
     buttons.forEach((button) => {
-      expect(button).toHaveAttribute('type', 'radio');
+      expect(button).toHaveAttribute('type', 'button');
     });
   });
 
-  it('should call setPageSize with the correct value when a button is checked', async () => {
+  it('should call setPageSize with the correct value when a button is clicked', async () => {
     const {element, buttons} = await renderProductsPerPage();
     const paginationSpy = vi.spyOn(element.pagination, 'setPageSize');
 
@@ -305,7 +292,7 @@ describe('atomic-commerce-products-per-page', () => {
     expect(paginationSpy).toHaveBeenCalledWith(25);
   });
 
-  it('should dispatch an atomic/scrollToTop event when a button is checked that is smaller than the currently checked button', async () => {
+  it('should dispatch an atomic/scrollToTop event when a button is clicked that is smaller than the current one', async () => {
     const {element, buttons} = await renderProductsPerPage({
       props: {choicesDisplayed: '10,25,50,100'},
       paginationState: {pageSize: 50},
@@ -317,7 +304,7 @@ describe('atomic-commerce-products-per-page', () => {
     expect(scrollToTopSpy).toHaveBeenCalled();
   });
 
-  it('should call focusOnFirstResultAfterNextSearch when a button is checked that is smaller than the currently checked button', async () => {
+  it('should call focusOnFirstResultAfterNextSearch when a button is clicked that is smaller than the current one', async () => {
     const {buttons} = await renderProductsPerPage({
       props: {choicesDisplayed: '10,25,50,100'},
       paginationState: {pageSize: 50},
@@ -327,7 +314,7 @@ describe('atomic-commerce-products-per-page', () => {
     expect(mockedFocusOnFirstResultAfterNextSearch).toHaveBeenCalled();
   });
 
-  it('should call focusOnNextNewResult when a button is checked that is larger than the currently checked button', async () => {
+  it('should call focusOnNextNewResult when a button is clicked that is larger than the current one', async () => {
     const {buttons} = await renderProductsPerPage({
       props: {choicesDisplayed: '10,25,50,100'},
       paginationState: {pageSize: 10},
@@ -335,5 +322,16 @@ describe('atomic-commerce-products-per-page', () => {
 
     await userEvent.click(buttons[3]);
     expect(mockedFocusOnNextNewResult).toHaveBeenCalled();
+  });
+
+  it('should not call setPageSize when the current choice is clicked', async () => {
+    const {element, buttons} = await renderProductsPerPage({
+      props: {choicesDisplayed: '10,25,50,100'},
+      paginationState: {pageSize: 10},
+    });
+    const paginationSpy = vi.spyOn(element.pagination, 'setPageSize');
+
+    await userEvent.click(buttons[0]);
+    expect(paginationSpy).not.toHaveBeenCalled();
   });
 });

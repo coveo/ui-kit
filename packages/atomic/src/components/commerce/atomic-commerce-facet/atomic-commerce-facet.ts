@@ -34,7 +34,6 @@ import {
 import type {FacetValueProps} from '../../common/facets/facet-value/facet-value';
 import facetValueBoxStyles from '../../common/facets/facet-value-box/facet-value-box.tw.css';
 import facetValueCheckboxStyles from '../../common/facets/facet-value-checkbox/facet-value-checkbox.tw.css';
-import facetValueExcludeStyles from '../../common/facets/facet-value-exclude/facet-value-exclude.tw.css';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface';
 
 /**
@@ -115,7 +114,6 @@ export class AtomicCommerceFacet
     facetValueCheckboxStyles,
     facetSearchStyles,
     facetCommonStyles,
-    facetValueExcludeStyles,
     facetValueBoxStyles,
   ];
 
@@ -229,7 +227,6 @@ export class AtomicCommerceFacet
               ...this.facetValueProps,
               facetState: 'idle',
               facetCount: value.count,
-              onExclude: () => this.facet.facetSearch.exclude(value),
               onSelect: () => this.facet.facetSearch.select(value),
               facetValue: value.rawValue,
             },
@@ -253,7 +250,6 @@ export class AtomicCommerceFacet
           props: {
             ...this.facetValueProps,
             facetCount: value.numberOfResults,
-            onExclude: () => this.facet.toggleExclude(value),
             onSelect: () => this.facet.toggleSelect(value),
             facetValue: value.value,
             facetState: value.state,

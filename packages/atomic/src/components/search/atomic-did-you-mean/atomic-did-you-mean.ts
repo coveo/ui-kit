@@ -91,8 +91,7 @@ export class AtomicDidYouMean extends LitElement implements InitializableCompone
       () => ({
         queryCorrectionMode: this.queryCorrectionMode,
       }),
-      AtomicDidYouMean.propsSchema,
-      false
+      AtomicDidYouMean.propsSchema
     );
   }
 

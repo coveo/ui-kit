@@ -32,19 +32,19 @@ describe('fully-specified-imports', () => {
       expect(specifiers).toEqual(['./side-effect.js', './b.js', './c.js', '@scope/package']);
     });
 
-    it('should collect import() and require() calls with a literal specifier', () => {
+    it('should collect import() calls with a literal specifier', () => {
       const specifiers = moduleSpecifiers(
-        'a.cjs',
-        'const b = require("./b.cjs");\nconst locales = {fr: () => import("dayjs/locale/fr.js"), de: () => import(`dayjs/locale/de.js`)};'
+        'a.js',
+        'const locales = {fr: () => import("dayjs/locale/fr.js"), de: () => import(`dayjs/locale/de.js`)};'
       );
 
-      expect(specifiers).toEqual(['./b.cjs', 'dayjs/locale/fr.js', 'dayjs/locale/de.js']);
+      expect(specifiers).toEqual(['dayjs/locale/fr.js', 'dayjs/locale/de.js']);
     });
 
     it('should ignore calls with a computed specifier', () => {
       const specifiers = moduleSpecifiers(
         'a.js',
-        'export const load = (locale) => import("./locales/" + locale + ".js");\nconst c = require(name);'
+        'export const load = (locale) => import("./locales/" + locale + ".js");'
       );
 
       expect(specifiers).toEqual([]);
@@ -74,7 +74,7 @@ describe('fully-specified-imports', () => {
 
     beforeEach(() => {
       root = mkdtempSync(join(tmpdir(), 'atomic-fully-specified-imports-'));
-      writeFiles({'dist/esm/index.js': '', 'dist/cjs/index.cjs': ''});
+      writeFiles({'dist/esm/index.js': ''});
     });
 
     afterEach(() => {
@@ -106,17 +106,6 @@ describe('fully-specified-imports', () => {
       expect(findUnspecifiedImports(root)).toEqual([
         "dist/esm/date.js: 'dayjs/plugin/utc' should be 'dayjs/plugin/utc.js'",
         "dist/esm/date.js: 'dayjs/locale/fr' should be 'dayjs/locale/fr.js'",
-      ]);
-    });
-
-    it('should report a relative require() of the CommonJS build that leaves out the extension', () => {
-      writeFiles({
-        'dist/cjs/decorators/styles.cjs': 'const styles = require("../utils/global.tw.css");',
-        'dist/cjs/utils/global.tw.css.cjs': 'module.exports = "";',
-      });
-
-      expect(findUnspecifiedImports(root)).toEqual([
-        "dist/cjs/decorators/styles.cjs: '../utils/global.tw.css' should be '../utils/global.tw.css.cjs'",
       ]);
     });
 
@@ -152,19 +141,6 @@ describe('fully-specified-imports', () => {
       expect(findUnspecifiedImports(root)).toEqual([
         "dist/esm/index.js: 'fixture/feature' should be 'fixture/feature.js'",
       ]);
-    });
-
-    it('should only check the relative imports of the CommonJS build', () => {
-      writeFiles({
-        'node_modules/dayjs/package.json': '{"name": "dayjs", "main": "dayjs.min.js"}',
-        'node_modules/dayjs/plugin/utc.js': '',
-        'dist/cjs/index.cjs': [
-          'const utc = require("dayjs/plugin/utc");',
-          'const {property} = require("lit/decorators");',
-        ].join('\n'),
-      });
-
-      expect(findUnspecifiedImports(root)).toEqual([]);
     });
 
     it('should report an import of a file that does not exist', () => {
@@ -219,8 +195,6 @@ describe('fully-specified-imports', () => {
         ].join('\n'),
         'dist/esm/utils/helper.js': 'export const helper = 1;',
         'dist/esm/components/lazy.js': 'export default {};',
-        'dist/cjs/index.cjs': 'const helper = require("./utils/helper.cjs");',
-        'dist/cjs/utils/helper.cjs': 'module.exports = {};',
       });
 
       expect(findUnspecifiedImports(root)).toEqual([]);

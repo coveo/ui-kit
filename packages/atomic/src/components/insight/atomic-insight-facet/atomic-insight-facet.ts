@@ -194,8 +194,7 @@ export class AtomicInsightFacet
         numberOfValues: this.numberOfValues,
         injectionDepth: this.injectionDepth,
       }),
-      AtomicInsightFacet.propsSchema,
-      false
+      AtomicInsightFacet.propsSchema
     );
   }
 

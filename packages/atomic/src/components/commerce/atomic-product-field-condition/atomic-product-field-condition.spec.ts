@@ -151,4 +151,18 @@ describe('atomic-product-field-condition', () => {
       atomicProduct.shadowRoot!.querySelector('atomic-product-field-condition')
     ).not.toBeNull();
   });
+
+  it('should show its error box when moved out of the product after its conditions hid it', async () => {
+    const {element, isContentVisible} = await renderProductFieldCondition({
+      ifDefined: 'ec_brand',
+      productState: {ec_brand: undefined},
+    });
+    expect(isContentVisible()).toBe(false);
+
+    document.body.append(element);
+    await element.updateComplete;
+
+    expect(element.error).toBeDefined();
+    expect(element.querySelector('atomic-component-error')?.checkVisibility()).toBe(true);
+  });
 });

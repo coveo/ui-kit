@@ -3,7 +3,7 @@ import {
   defineProductList,
   defineRecommendations,
   getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/ssr-commerce-next';
+} from '@coveo/headless-ssr/commerce';
 import type {ComponentProps} from 'react';
 import {describe, expectTypeOf, it} from 'vitest';
 import type {Hydration} from '../ssr-common/types.js';

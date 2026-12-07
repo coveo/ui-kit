@@ -212,6 +212,36 @@ describe('atomic-facet', () => {
       expect(getComputedStyle(element).display).toBe('none');
     });
 
+    describe('when a prop of a facet with no value becomes invalid', () => {
+      const setupInvalidFacet = async () => {
+        vi.mocked(buildFacet).mockReturnValue(buildFakeFacet({state: {values: []}}));
+        const result = await setupElement();
+        result.element.numberOfValues = 0;
+        await result.element.updateComplete;
+        return result;
+      };
+
+      it('should show the error box', async () => {
+        const {element} = await setupInvalidFacet();
+
+        expect(element.error?.message).toContain('numberOfValues');
+        expect(element.matches(':state(hidden)')).toBe(false);
+        expect(element.shadowRoot?.querySelector('atomic-component-error')?.checkVisibility()).toBe(
+          true
+        );
+      });
+
+      it('should hide the facet again once the prop is fixed', async () => {
+        const {element} = await setupInvalidFacet();
+
+        element.numberOfValues = 8;
+        await element.updateComplete;
+
+        expect(element.error).toBeUndefined();
+        expect(element.matches(':state(hidden)')).toBe(true);
+      });
+    });
+
     it('should not display facet is disabled', async () => {
       vi.mocked(buildFacet).mockReturnValue(
         buildFakeFacet({

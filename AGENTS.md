@@ -41,6 +41,7 @@
 - [`@coveo/create-ui`](packages/create-ui/): Scaffold a Coveo UI project (Atomic or Headless) from the official samples.
 - [`@coveo/headless`](packages/headless/): A headless library for building search experiences on the Coveo platform
 - [`@coveo/headless-react`](packages/headless-react/): React utilities for SSR (Server Side Rendering) with headless
+- [`@coveo/headless-ssr`](packages/headless-ssr/): Server-side rendering (SSR) for Coveo Headless
 - [`@coveo/quantic`](packages/quantic/): A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform
 - [`@coveo/relay`](packages/relay/): A library for sending analytics events using Coveo's Event protocol.
 - [`@coveo/shopify`](packages/shopify/): Utilities to integrate Shopify with Coveo's commerce engine

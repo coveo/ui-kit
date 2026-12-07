@@ -18,7 +18,7 @@ One rule holds the whole process together: **a change that breaks a customer shi
 Decide the track from what the change does to a customer on the latest v3 release. Take the first case that applies:
 
 1. **no-release:** no published package changes. Spikes, evaluations, Markdown docs, samples, tooling and the upgrade guide itself belong here.
-2. **experimental:** only an experimental sub-package changes, such as the SSR `-next` entry points.
+2. **experimental:** only an experimental package or sub-package changes, such as `@coveo/headless-ssr` until the v4 GA.
 3. **v4:** something a v3 customer relies on breaks. A member is removed, renamed or made private, a signature or a default changes, or a requirement such as the Node.js version or a peer dependency floor rises.
 4. **v3:** everything else. The change adds an API, an opt-in, a warning or a deprecation notice, and nothing breaks.
 
@@ -30,7 +30,7 @@ Newer story titles start with `[Package] v3:` or `[Package] v4:`. Treat that pre
 | ---------------- | ---------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------- | --------------------------------- |
 | **v3**           | KIT-6346 `[Headless] v3: deprecate the legacy commerce facet contract` | `v3`                                                     | `minor` for a new API or notice, `patch` for a fix | Optional "planned removal" row    |
 | **v4**           | KIT-6347 `[Headless] v4: sunset the legacy commerce facet contract`    | `main`                                                   | `major` on every public package whose API breaks   | Required                          |
-| **experimental** | A change to the SSR `-next` entry points                               | `main`                                                   | `minor` or `patch`, never `major`                  | Kept in sync, see below           |
+| **experimental** | A change to `@coveo/headless-ssr`                                      | `main`                                                   | `minor` or `patch`, never `major`                  | Kept in sync, see below           |
 | **no-release**   | KIT-4388 `Should we use Zod over Bueno and deprecate Bueno?`           | `main` when any file changes, `v3` too when 3.x needs it | None                                               | None, except in the guide's story |
 
 Rules that follow from the track:
@@ -39,7 +39,7 @@ Rules that follow from the track:
 - A no-release story adds no changeset. A spike ends with its decision in the Jira issue and, when the decision calls for a change, proposes the v3 and v4 stories that carry it out.
 - A v3 deprecation notice names the v3 replacement and never an experimental entry point.
 - Experimental sub-packages change without aliases or deprecation periods, but every change is still described in a changeset for customers.
-- The experimental SSR sub-packages become the v4 SSR API. When a change there alters what a customer writes, update its upgrade guide entry in the same PR, and remove the entry's `not yet built` marker in the PR that makes both the API and its `-v4` sample match the entry (see references/upgrade-guide-entry.md).
+- `@coveo/headless-ssr` becomes the v4 SSR API at the GA. When a change there alters what a customer writes, update its upgrade guide entry in the same PR, and remove the entry's `not yet built` marker in the PR that makes both the API and its `-v4` sample match the entry (see references/upgrade-guide-entry.md).
 
 Then start the branch from the base branch of the track: `git fetch origin`, then `git switch -c <branch> origin/<base branch>`. A branch from `main` opened against `v3` would carry every change `main` took since the cut (see "Two branches until the v4 GA").
 
@@ -58,7 +58,7 @@ Skip this step on the no-release track. Otherwise, run `pnpm changeset` for ever
 
 1. Names the bump of Step 1 for each library package. Sample packages share a "fixed" group with their library in `.changeset/config.json` and move with it, so leave them out.
 2. Says what changed and what to do instead, in customer words, in two to five sentences. For a `major` bump, end with the anchor of the guide entry: `See the upgrade guide, "<entry title>".`
-3. Never names a customer, and never names an experimental entry point (write "the experimental commerce SSR sub-package").
+3. Never names a customer, and names each package by the path customers use in v4, such as `@coveo/headless-ssr`.
 
 ## Step 4: Write the upgrade guide entry
 
@@ -107,7 +107,6 @@ A no-release story that changes no file, such as most spikes, goes straight to S
 
 ## Do not
 
-- Do not point customers at an experimental entry point in a deprecation notice, a changeset or the guide.
 - Do not remove or rename a member in a PR to `v3`.
 - Do not bump `major` on the v3 or experimental tracks.
 - Do not reorganize folders or files in a v4 story unless the story is about that; a removal PR stays a removal.

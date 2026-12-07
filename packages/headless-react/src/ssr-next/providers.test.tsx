@@ -1,4 +1,4 @@
-import {getSampleSearchEngineConfiguration} from '@coveo/headless/ssr-next';
+import {getSampleSearchEngineConfiguration} from '@coveo/headless-ssr';
 import {render, waitFor} from '@testing-library/react';
 import {Component, type PropsWithChildren} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';

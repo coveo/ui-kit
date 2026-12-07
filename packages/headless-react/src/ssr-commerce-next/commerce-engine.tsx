@@ -7,7 +7,7 @@ import {
   type ControllerDefinitionsMap,
   defineCommerceEngine as defineBaseCommerceEngine,
   SolutionType,
-} from '@coveo/headless/ssr-commerce-next';
+} from '@coveo/headless-ssr/commerce';
 // Workaround to prevent Next.js erroring about importing CSR only hooks
 import React from 'react';
 import {

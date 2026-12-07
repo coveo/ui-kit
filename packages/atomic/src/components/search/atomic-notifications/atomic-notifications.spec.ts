@@ -220,8 +220,7 @@ describe('atomic-notifications', () => {
     expect(element.icon).toBe(icon);
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when headingLevel is invalid (negative)', async () => {
+  it('should set error when headingLevel is invalid (negative)', async () => {
     const {element} = await renderNotifications();
 
     expect(element.error).toBeUndefined();
@@ -231,11 +230,10 @@ describe('atomic-notifications', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/headingLevel/i);
+    expect(element.error?.message).toMatch(/headingLevel/i);
   });
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when headingLevel is invalid (greater than 6)', async () => {
+  it('should set error when headingLevel is invalid (greater than 6)', async () => {
     const {element} = await renderNotifications();
 
     expect(element.error).toBeUndefined();
@@ -245,58 +243,6 @@ describe('atomic-notifications', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/headingLevel/i);
-  });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when headingLevel is invalid (negative)', async () => {
-    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    const {element} = await renderNotifications({props: {headingLevel: 2}});
-
-    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-    (element as any).headingLevel = -1;
-    await element.updateComplete;
-
-    expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed for component atomic-notifications'),
-      element
-    );
-    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('headingLevel'), element);
-
-    consoleWarnSpy.mockRestore();
-  });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it('should log validation warning when headingLevel is invalid (greater than 6)', async () => {
-    const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    const {element} = await renderNotifications({props: {headingLevel: 2}});
-
-    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-    (element as any).headingLevel = 7;
-    await element.updateComplete;
-
-    expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('Prop validation failed for component atomic-notifications'),
-      element
-    );
-    expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining('headingLevel'), element);
-
-    consoleWarnSpy.mockRestore();
-  });
-
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip('should set error when valid headingLevel is updated to an invalid value', async () => {
-    const {element} = await renderNotifications({props: {headingLevel: 3}});
-
-    expect(element.error).toBeUndefined();
-
-    // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-    (element as any).headingLevel = 10;
-    await element.updateComplete;
-
-    expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(/headingLevel/i);
+    expect(element.error?.message).toMatch(/headingLevel/i);
   });
 });

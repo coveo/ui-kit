@@ -633,8 +633,7 @@ describe('atomic-color-facet', () => {
 
   // These tests ensure ValidatePropsController is properly wired up for all validated props.
 
-  // TODO V4: KIT-5197 - Remove skip
-  it.skip.each<{
+  it.each<{
     prop:
       | 'field'
       | 'numberOfValues'
@@ -703,99 +702,6 @@ describe('atomic-color-facet', () => {
     await element.updateComplete;
 
     expect(element.error).toBeDefined();
-    expect(element.error.message).toMatch(new RegExp(prop, 'i'));
+    expect(element.error?.message).toMatch(new RegExp(prop, 'i'));
   });
-
-  // TODO V4: KIT-5197 - Remove this test
-  it.each<{
-    prop:
-      | 'field'
-      | 'numberOfValues'
-      | 'headingLevel'
-      | 'injectionDepth'
-      | 'sortCriteria'
-      | 'resultsMustMatch'
-      | 'displayValuesAs'
-      | 'allowedValues'
-      | 'customSort'
-      | 'tabsExcluded'
-      | 'tabsIncluded';
-    validValue: string | number | string[];
-    invalidValue: string | number | string[];
-  }>([
-    {
-      prop: 'field',
-      validValue: 'author',
-      invalidValue: '',
-    },
-    {
-      prop: 'numberOfValues',
-      validValue: 10,
-      invalidValue: 0,
-    },
-    {
-      prop: 'headingLevel',
-      validValue: 2,
-      invalidValue: 7,
-    },
-    {
-      prop: 'injectionDepth',
-      validValue: 1000,
-      invalidValue: -1,
-    },
-    {
-      prop: 'sortCriteria',
-      validValue: 'alphanumeric',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'resultsMustMatch',
-      validValue: 'atLeastOneValue',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'displayValuesAs',
-      validValue: 'checkbox',
-      invalidValue: 'invalid',
-    },
-    {
-      prop: 'allowedValues',
-      validValue: ['pdf', 'doc'],
-      invalidValue: Array.from({length: 26}, () => 'value'),
-    },
-    {
-      prop: 'customSort',
-      validValue: ['pdf', 'doc'],
-      invalidValue: Array.from({length: 26}, () => 'value'),
-    },
-    {
-      prop: 'tabsExcluded',
-      validValue: ['tab1', 'tab2'],
-      invalidValue: [''],
-    },
-    {
-      prop: 'tabsIncluded',
-      validValue: ['tab1', 'tab2'],
-      invalidValue: [''],
-    },
-  ])(
-    'should log validation warning when #$prop is updated to invalid value',
-    async ({prop, validValue, invalidValue}) => {
-      const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-      const {element} = await setupElement({[prop]: validValue});
-
-      // oxlint-disable-next-line @typescript-eslint/no-explicit-any -- testing invalid values
-      (element as any)[prop] = invalidValue;
-      await element.updateComplete;
-
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        expect.stringContaining('Prop validation failed for component atomic-color-facet'),
-        element
-      );
-      expect(consoleWarnSpy).toHaveBeenCalledWith(expect.stringContaining(prop), element);
-
-      consoleWarnSpy.mockRestore();
-    }
-  );
 });

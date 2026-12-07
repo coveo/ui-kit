@@ -8,7 +8,7 @@ import {
   defineSort,
   defineSummary,
   getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/ssr-commerce-next';
+} from '@coveo/headless-ssr/commerce';
 
 export const engineConfig = {
   configuration: getSampleCommerceEngineConfiguration(),

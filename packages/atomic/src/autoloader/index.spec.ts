@@ -18,6 +18,7 @@ const mockCustomElements = {
 class XTestComponent extends HTMLElement {}
 class XTestComponentInside extends HTMLElement {}
 class XTestComponentInShadowRoot extends HTMLElement {}
+class XTestComponentInLateShadowRoot extends HTMLElement {}
 
 const failingComponentError = new Error('chunk load failed');
 
@@ -32,6 +33,9 @@ vi.mock('@/src/components/lazy-index.js', () => ({
     },
     'x-test-component-in-shadow-root': async () => {
       customElements.define('x-test-component-in-shadow-root', XTestComponentInShadowRoot);
+    },
+    'x-test-component-in-late-shadow-root': async () => {
+      customElements.define('x-test-component-in-late-shadow-root', XTestComponentInLateShadowRoot);
     },
     'x-failing-component': async () => {
       throw failingComponentError;
@@ -133,6 +137,17 @@ describe('autoloader', () => {
       await waitForNextTick();
 
       expect(customElements.get('x-test-component-in-shadow-root')).toBeDefined();
+    });
+
+    it('should not look into a shadow root attached after the scan, even once its host gets the hydrated class', async () => {
+      const host = await setupComponent(() => document.createElement('late-shadow-host'));
+
+      host.attachShadow({mode: 'open'}).innerHTML =
+        '<x-test-component-in-late-shadow-root></x-test-component-in-late-shadow-root>';
+      host.classList.add('hydrated');
+      await waitForNextTick();
+
+      expect(customElements.get('x-test-component-in-late-shadow-root')).toBeUndefined();
     });
 
     it('should upgrade custom elements on root', async () => {

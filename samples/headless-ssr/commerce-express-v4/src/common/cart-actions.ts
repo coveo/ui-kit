@@ -1,10 +1,4 @@
-import type {
-  Cart,
-  CartItem,
-  CartState,
-  Product,
-  ProductList,
-} from '@coveo/headless/ssr-commerce-next';
+import type {Cart, CartItem, CartState, Product, ProductList} from '@coveo/headless-ssr/commerce';
 import * as externalCartApi from '../lib/externalCartApi.js';
 
 /** The Cart controller surface used by the UI (no `state`/`subscribe`). */

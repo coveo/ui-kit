@@ -226,10 +226,6 @@ function extendSearchParams(
       case 'mnf':
         range = buildNumericRanges(toArray(value), 'selected');
         break;
-      case 'nfExcluded':
-      case 'mnfExcluded':
-        range = buildNumericRanges(toArray(value), 'excluded');
-        break;
       default:
         range = toArray(value);
         break;
@@ -261,7 +257,7 @@ function cast<K extends CommerceSearchParametersKey>(
 }
 
 // Links from v3 can still carry these retired facet keys; wiping them keeps them from following every navigation.
-const retiredFacetParametersRegex = /^(df|dfExcluded|lf)-.+$/;
+const retiredFacetParametersRegex = /^(df|dfExcluded|lf|fExcluded|nfExcluded|mnfExcluded)-.+$/;
 
 function isValidSearchParam(key: string) {
   return (
@@ -289,7 +285,7 @@ function isFacetPair(
   return isValidKey && isValidValue;
 }
 
-const validRangeFacetKeys = ['nf', 'nfExcluded', 'mnf', 'mnfExcluded'];
+const validRangeFacetKeys = ['nf', 'mnf'];
 
 function isRangeFacetPair(
   pair: [CommerceSearchParametersKey, unknown]

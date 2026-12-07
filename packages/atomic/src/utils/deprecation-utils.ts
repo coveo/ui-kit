@@ -29,10 +29,11 @@ export interface DeprecatedProperty {
 const warnedApisByLogger = new WeakMap<DeprecationLogger, Set<string>>();
 
 /**
- * Logs a deprecation warning through the engine logger the first time a deprecated API is used with that engine, so
- * that components rendered once per result don't log it once per result.
+ * Logs a deprecation warning the first time a deprecated API is used with a given logger, so that components rendered
+ * once per result don't log it once per result.
  *
- * @param logger - The logger of the engine the component is bound to.
+ * @param logger - A logger, usually the engine's; `console` for a component without an engine, which then warns once
+ * per page.
  * @param api - The name of the deprecated API, including the component tag.
  * @param instruction - What to do instead, as a full sentence.
  */
@@ -97,43 +98,4 @@ export class DeprecatedPropertyWarnings {
       warnDeprecatedOnce(logger, `The \`${attribute}\` property of \`${tagName}\``, instruction);
     }
   }
-}
-
-/**
- * Logs a deprecation warning, once per engine, when a field list property receives a string instead of an array: a
- * comma-separated value, through its attribute or as a property value, or a stringified JSON array set as a property
- * value, which the component splits on commas.
- */
-export function warnOnCommaSeparatedFieldList(
-  host: HTMLElement,
-  logger: DeprecationLogger | undefined,
-  attribute: string,
-  value: unknown
-) {
-  if (!logger) {
-    return;
-  }
-
-  const isStringProperty = typeof value === 'string';
-  const rawValue = (isStringProperty ? value : host.getAttribute(attribute))?.trim();
-  if (!rawValue) {
-    return;
-  }
-
-  if (rawValue.startsWith('[')) {
-    if (isStringProperty) {
-      warnDeprecatedOnce(
-        logger,
-        `A string \`${attribute}\` property value on \`${host.tagName.toLowerCase()}\``,
-        'Set the property to an array of strings instead, for example `["fieldA", "fieldB"]`.'
-      );
-    }
-    return;
-  }
-
-  warnDeprecatedOnce(
-    logger,
-    `A comma-separated \`${attribute}\` value on \`${host.tagName.toLowerCase()}\``,
-    `Pass an array of strings instead, for example \`${attribute}='["fieldA","fieldB"]'\`.`
-  );
 }
