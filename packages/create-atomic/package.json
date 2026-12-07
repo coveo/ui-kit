@@ -38,7 +38,6 @@
     "template/tsconfig.json"
   ],
   "type": "module",
-  "main": "index.js",
   "publishConfig": {
     "access": "public"
   },

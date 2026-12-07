@@ -26,7 +26,6 @@
     "template/src/**/*"
   ],
   "type": "module",
-  "main": "index.js",
   "publishConfig": {
     "access": "public"
   },
