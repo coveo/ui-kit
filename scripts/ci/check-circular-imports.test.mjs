@@ -11,9 +11,11 @@ after(() => rmSync(root, {recursive: true, force: true}));
 
 /**
  * @param {Record<string, string>} files
+ * @param {string} [parent]
  */
-function fixture(files) {
-  const dir = mkdtempSync(join(root, 'pkg-'));
+function fixture(files, parent = root) {
+  mkdirSync(parent, {recursive: true});
+  const dir = mkdtempSync(join(parent, 'pkg-'));
   const tsconfig = {compilerOptions: {module: 'nodenext', moduleResolution: 'nodenext'}};
   writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify(tsconfig));
   for (const [file, content] of Object.entries(files)) {
@@ -46,6 +48,18 @@ describe('findCycles', () => {
       ].join('\n'),
     });
     assert.deepEqual(findCycles(dir), []);
+  });
+
+  it('still checks a package whose checkout path has a `test` folder', () => {
+    const dir = fixture(
+      {
+        'src/a.ts': "import {b} from './b.js';\nexport const a = () => b;\n",
+        'src/b.ts': "import {a} from './a.js';\nexport const b = () => a;\n",
+        'src/test/helper.ts': "import {a} from '../a.js';\nexport const h = a;\n",
+      },
+      join(root, 'test', 'ui-kit')
+    );
+    assert.deepEqual(findCycles(dir), ['src/a.ts -> src/b.ts -> src/a.ts']);
   });
 
   it('ignores dynamic imports and unpublished test files', () => {

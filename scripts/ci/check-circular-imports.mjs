@@ -38,8 +38,9 @@ const SOURCES = {
 };
 // Quantic's Salesforce `c/<name>` imports can't be resolved by dpdm.
 const NOT_CHECKED = new Set(['@coveo/quantic']);
+// Matched against the path relative to the package root, with either separator.
 const NOT_PUBLISHED =
-  'node_modules|/(__tests__|__mocks__|e2e|test)/|\\.(test|spec|test-d|stories|e2e|test-utils)\\.';
+  '(?:.*[\\\\/])?(?:node_modules|__tests__|__mocks__|e2e|test)[\\\\/]|.*\\.(?:test|spec|test-d|stories|e2e|test-utils)\\.';
 
 const repoRoot = resolve(import.meta.dirname, '..', '..');
 const dpdmBin = fileURLToPath(import.meta.resolve('dpdm/lib/bin/dpdm.js'));
@@ -58,14 +59,18 @@ export function formatCycle(cycle) {
 }
 
 /**
- * Also excludes everything outside the package, such as a workspace
- * dependency's `dist/` reached through its `node_modules` symlink.
+ * dpdm tests `--exclude` against absolute paths, so the unpublished-file
+ * patterns are anchored after the package root: a checkout under a folder
+ * such as `/home/test/` doesn't exclude every file. Everything outside the
+ * package is excluded too, such as a workspace dependency's `dist/` reached
+ * through its `node_modules` symlink.
  *
  * @param {string} packagePath
  */
 function excludeFor(packagePath) {
   const inside = realpathSync(packagePath) + sep;
-  return `^(?!${RegExp.escape(inside)})|${NOT_PUBLISHED}`;
+  const root = RegExp.escape(inside);
+  return `^(?!${root})|^${root}(?:${NOT_PUBLISHED})`;
 }
 
 /**
