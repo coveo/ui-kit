@@ -61,8 +61,6 @@ Use TypeScript 6, and keep `"moduleResolution": "bundler"`. TypeScript 7 isn't s
 
 <!-- TODO: KIT-6388 -->
 
-Modified behaviors outside server-side rendering will be listed here.
-
 ### Entry points
 
 #### CommonJS build <!-- KIT-6874 -->
