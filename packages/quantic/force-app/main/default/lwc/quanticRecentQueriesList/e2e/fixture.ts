@@ -33,8 +33,9 @@ export const testSearch =
     ) => {
       await search.mockSearchWithBaseResponse();
       await page.goto(urlHash ? `${pageUrl}#${urlHash}` : pageUrl);
-      configuration.configure(options);
-      await search.waitForSearchResponse();
+      const searchResponse = search.waitForSearchResponse();
+      await configuration.configure(options);
+      await searchResponse;
 
       await use(new RecentQueriesListObject(page));
     },
