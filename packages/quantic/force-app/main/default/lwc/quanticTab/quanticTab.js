@@ -14,7 +14,7 @@ import {LightningElement, api, track} from 'lwc';
  * @category Search
  * @category Insight Panel
  * @example
- * <c-quantic-tab engine-id={engineId} label="Community" expression="@objecttype==&quot;Message&quot;" is-active></c-quantic-tab>
+ * <c-quantic-tab engine-id={engineId} name="community" label="Community" expression="@objecttype==&quot;Message&quot;" is-active></c-quantic-tab>
  */
 export default class QuanticTab extends LightningElement {
   /**
@@ -87,7 +87,7 @@ export default class QuanticTab extends LightningElement {
   hasInitializationError = false;
 
   connectedCallback() {
-    if (!this.name) {
+    if (this.name === undefined || this.name === null) {
       warnDeprecationOnce(
         'c-quantic-tab.name',
         'A c-quantic-tab without the "name" property uses its "label" as its identifier. The "name" property will be required in the next major version. Set "name" on every c-quantic-tab, using the value of its "label" to keep the same identifier.'

@@ -251,15 +251,34 @@ describe('c-quantic-tab', () => {
   });
 
   describe('when the name property is set', () => {
+    let consoleWarnSpy;
+
+    beforeEach(() => {
+      consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      consoleWarnSpy.mockRestore();
+    });
+
     it('should not warn about the name property', async () => {
-      const consoleWarnSpy = jest
-        .spyOn(console, 'warn')
-        .mockImplementation(() => {});
       createTestComponent();
       await flushPromises();
 
       expect(consoleWarnSpy).not.toHaveBeenCalled();
-      consoleWarnSpy.mockRestore();
+    });
+
+    it('should use an empty name as the tab ID without warning', async () => {
+      createTestComponent({...defaultOptions, name: ''});
+      await flushPromises();
+
+      expect(functionsMocks.buildTab).toHaveBeenCalledWith(
+        exampleEngine,
+        expect.objectContaining({
+          options: expect.objectContaining({id: ''}),
+        })
+      );
+      expect(consoleWarnSpy).not.toHaveBeenCalled();
     });
   });
 
