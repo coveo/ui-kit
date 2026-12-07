@@ -7,9 +7,10 @@
  * only shrink. `--prune` removes fixed entries.
  *
  * dpdm transpiles each file first (`-T`), so imports TypeScript erases don't
- * count. `import {type X}` would still be emitted as `import {}` under
- * `verbatimModuleSyntax`; the `typescript/no-import-type-side-effects` lint
- * rule forbids it. Dynamic `import()` calls don't create an evaluation cycle
+ * count. `import {type X}` and `export {type X} from` would still be emitted
+ * as `import {}` and `export {} from` under `verbatimModuleSyntax`; the
+ * `typescript/no-import-type-side-effects` and
+ * `ui-kit/no-export-type-side-effects` lint rules forbid them. Dynamic `import()` calls don't create an evaluation cycle
  * and are ignored.
  */
 import {execFileSync} from 'node:child_process';
@@ -123,6 +124,8 @@ function main() {
     execFileSync('pnpm', ['list', '--recursive', '--json', '--depth=-1'], {
       cwd: repoRoot,
       encoding: 'utf8',
+      // Corepack installs pnpm as `pnpm.cmd` on Windows, which needs a shell.
+      shell: process.platform === 'win32',
     })
   ).filter(
     ({name, path, private: isPrivate}) =>
