@@ -67,9 +67,9 @@ Option C. In every published package:
 - Every subpath listed in `exports`, including what a wildcard such as `"./dist/*"` exposes.
 - Every `bin` command name.
 - Every file under the package's folder on `static.cloud.coveo.com`, and every URL a sample, a README or another package's CDN build loads from there.
-- The file that `main`, `unpkg` or `jsdelivr` points to.
+- In a package that customers import, the file that `main`, `unpkg` or `jsdelivr` points to, since jsDelivr and unpkg serve it by path.
 
-A file that only the npm tarball contains, and that no item above reaches, is not public: Node.js and bundlers refuse to load it through the package name once `exports` exists. Renaming it still gets a row in the upgrade guide when it was the `main` entry, since jsDelivr and unpkg serve npm files by path.
+A file that only the npm tarball contains, and that no item above reaches, is not public: Node.js and bundlers refuse to load it through the package name once `exports` exists. In a command-line package, the `bin` command names are public and the script behind them is not, so it can move without an upgrade guide row, as `@coveo/create-atomic`'s did from `index.mjs` to `index.js`.
 
 ### Packages that follow their platform's format
 
