@@ -4,9 +4,12 @@
  * that isn't in the package's baseline, or when a baseline entry no longer
  * exists, so baselines only shrink.
  *
- * Runtime means what remains after TypeScript erases types: `import type`,
- * type-only specifiers and imports only used as types are ignored, as are
- * dynamic `import()` calls, which don't create a module evaluation cycle.
+ * Runtime means what the package's build emits: each TypeScript file is
+ * transpiled with the package's own `verbatimModuleSyntax` setting, so
+ * `import type`, `export type` and imports only used as types are ignored,
+ * while `import {type X}` still counts under `verbatimModuleSyntax`, which
+ * emits it as `import {}`. Dynamic `import()` calls are ignored too, since they
+ * don't create a module evaluation cycle.
  *
  * Baselines live in `<package>/circular-imports.baseline.json`; a missing
  * file means the package has no known cycle.
@@ -14,11 +17,15 @@
  * Usage:
  *   pnpm run circular-imports:check  check every published package
  *   pnpm run circular-imports:prune  remove fixed cycles from the baselines
+ *
+ * With `--base <ref>`, as in CI, it also fails on a baseline entry that isn't
+ * in that ref's baseline, so a cycle can't be added together with its entry.
  */
 import {execFileSync} from 'node:child_process';
 import {appendFileSync, existsSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
-import {join, relative, resolve, sep} from 'node:path';
+import {dirname, join, relative, resolve, sep} from 'node:path';
 import {parseDependencyTree} from 'dpdm';
+import ts from 'typescript';
 
 const BASELINE_FILE = 'circular-imports.baseline.json';
 const MAX_CYCLES_PER_PACKAGE = 5000;
@@ -26,10 +33,12 @@ const MAX_CYCLES_PER_PACKAGE = 5000;
 const DEFAULT_SOURCES = ['src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'];
 
 /**
- * Packages whose published source isn't under `src/`.
+ * Packages whose published source isn't under `src/`, or whose build doesn't
+ * emit with `tsconfig.json`.
  * `lwc` resolves Salesforce `c/<name>` imports to the component's module.
  */
 const SOURCE_OVERRIDES = {
+  '@coveo/headless': {emitTsconfig: 'tsconfig.build-esm.json'},
   '@coveo/create-atomic': {sources: [...DEFAULT_SOURCES, 'index.mjs']},
   '@coveo/create-atomic-component': {sources: ['index.js']},
   '@coveo/create-atomic-component-project': {sources: ['index.js']},
@@ -43,6 +52,35 @@ const NOT_PUBLISHED =
 
 const repoRoot = resolve(import.meta.dirname, '..', '..');
 const prune = process.argv.includes('--prune');
+const baseArgIndex = process.argv.indexOf('--base');
+const baseRef = baseArgIndex === -1 ? null : process.argv[baseArgIndex + 1];
+if (baseArgIndex !== -1 && !baseRef) {
+  throw new Error('--base needs a git ref.');
+}
+
+/**
+ * @param {string} ref
+ * @param {string} path
+ * @returns {string | null}
+ */
+function readFileAtRef(ref, path) {
+  try {
+    return execFileSync('git', ['show', `${ref}:${path}`], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    return null;
+  }
+}
+
+const compareWithBase =
+  baseRef !== null &&
+  readFileAtRef(baseRef, toPosix(relative(repoRoot, import.meta.filename))) !== null;
+if (baseRef !== null && !compareWithBase) {
+  console.info(`The check doesn't exist on ${baseRef} yet, so baselines aren't compared with it.`);
+}
 
 function listPublishedPackages() {
   const workspacePackages = JSON.parse(
@@ -61,6 +99,13 @@ function listPublishedPackages() {
 }
 
 /**
+ * @param {string} path
+ */
+function toPosix(path) {
+  return path.split(sep).join('/');
+}
+
+/**
  * @param {string} request
  * @param {Set<string>} files
  */
@@ -74,33 +119,102 @@ function resolveLwcImport(request, files) {
 }
 
 /**
+ * @param {string} tsconfigPath
+ * @returns {boolean}
+ */
+function readVerbatimModuleSyntax(tsconfigPath) {
+  if (!existsSync(tsconfigPath)) {
+    return false;
+  }
+  const {config, error} = ts.readConfigFile(tsconfigPath, ts.sys.readFile);
+  if (error) {
+    throw new Error(ts.flattenDiagnosticMessageText(error.messageText, '\n'));
+  }
+  const {options} = ts.parseJsonConfigFileContent(config, ts.sys, dirname(tsconfigPath));
+  return options.verbatimModuleSyntax === true;
+}
+
+/**
+ * Lists the module specifiers a file still imports or re-exports statically
+ * once its build has erased the types.
+ *
+ * @param {string} file
+ * @param {boolean} verbatimModuleSyntax
+ * @returns {Set<string>}
+ */
+function emittedStaticRequests(file, verbatimModuleSyntax) {
+  const code = readFileSync(file, 'utf8');
+  const {outputText} = ts.transpileModule(code, {
+    fileName: file,
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ESNext,
+      jsx: ts.JsxEmit.Preserve,
+      isolatedModules: true,
+      verbatimModuleSyntax,
+    },
+  });
+  const emitted = ts.createSourceFile(file, outputText, ts.ScriptTarget.ESNext);
+  const requests = new Set();
+  for (const statement of emitted.statements) {
+    if (
+      (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
+      statement.moduleSpecifier &&
+      ts.isStringLiteral(statement.moduleSpecifier)
+    ) {
+      requests.add(statement.moduleSpecifier.text);
+    }
+  }
+  return requests;
+}
+
+/**
  * @param {{name: string, path: string}} pkg
  * @returns {Promise<Map<string, string[]>>}
  */
 async function buildRuntimeGraph(pkg) {
   const override = SOURCE_OVERRIDES[pkg.name] ?? {};
+  const tsconfig = join(pkg.path, 'tsconfig.json');
+  const verbatimModuleSyntax = readVerbatimModuleSyntax(
+    join(pkg.path, override.emitTsconfig ?? 'tsconfig.json')
+  );
   const tree = await parseDependencyTree(override.sources ?? DEFAULT_SOURCES, {
     cwd: pkg.path,
     context: pkg.path,
-    transform: true,
+    tsconfig: existsSync(tsconfig) ? tsconfig : undefined,
+    transform: false,
     skipDynamicImports: true,
-    exclude: {test: (id) => NOT_PUBLISHED.test(relative(pkg.path, id))},
+    exclude: {test: (id) => NOT_PUBLISHED.test(toPosix(relative(pkg.path, id)))},
   });
 
-  const files = new Set(
-    Object.keys(tree).filter((id) => tree[id] !== null && !id.startsWith('..'))
-  );
+  const ids = Object.keys(tree).filter((id) => tree[id] !== null && !id.startsWith('..'));
+  const files = new Set(ids.map(toPosix));
   const graph = new Map();
-  for (const file of files) {
+  for (const id of ids) {
+    const runtimeRequests = /\.d\.[cm]?ts$/.test(id)
+      ? new Set()
+      : /\.[cm]?tsx?$/.test(id)
+        ? emittedStaticRequests(join(pkg.path, id), verbatimModuleSyntax)
+        : null;
     const targets = new Set();
-    for (const dependency of tree[file]) {
-      const target =
-        dependency.id ?? (override.lwc ? resolveLwcImport(dependency.request, files) : null);
+    for (const dependency of tree[id]) {
+      if (
+        runtimeRequests &&
+        dependency.kind !== 'CommonJS' &&
+        !runtimeRequests.has(dependency.request)
+      ) {
+        continue;
+      }
+      const target = dependency.id
+        ? toPosix(dependency.id)
+        : override.lwc
+          ? resolveLwcImport(dependency.request, files)
+          : null;
       if (target && files.has(target)) {
         targets.add(target);
       }
     }
-    graph.set(file, [...targets].sort());
+    graph.set(toPosix(id), [...targets].sort());
   }
   return graph;
 }
@@ -236,6 +350,7 @@ function escapeAnnotation(text) {
 const rows = [];
 const newCycles = [];
 const fixedCycles = [];
+const addedEntries = [];
 
 for (const pkg of listPublishedPackages()) {
   const graph = await buildRuntimeGraph(pkg);
@@ -266,6 +381,13 @@ for (const pkg of listPublishedPackages()) {
   });
   for (const cycle of cycles.filter((cycle) => !known.has(cycle))) {
     newCycles.push({packageDir, name: pkg.name, cycle});
+  }
+  if (compareWithBase) {
+    const baseBaseline = readFileAtRef(baseRef, `${toPosix(packageDir)}/${BASELINE_FILE}`);
+    const baseEntries = new Set(baseBaseline ? JSON.parse(baseBaseline).cycles : []);
+    for (const cycle of baseline.filter((cycle) => !baseEntries.has(cycle))) {
+      addedEntries.push({packageDir, name: pkg.name, cycle});
+    }
   }
   if (!prune) {
     for (const cycle of fixed) {
@@ -315,11 +437,28 @@ if (fixedCycles.length) {
   summary.push('', advice, '');
 }
 
+if (addedEntries.length) {
+  console.error(`\n${addedEntries.length} baseline entries aren't in the ${baseRef} baseline:`);
+  summary.push('### Cycles added to a baseline', '');
+  for (const {packageDir, name, cycle} of addedEntries) {
+    console.error(`  ${name}: ${cycle}`);
+    if (process.env.GITHUB_ACTIONS) {
+      console.log(
+        `::error file=${join(packageDir, BASELINE_FILE)},title=Cycle added to baseline::${escapeAnnotation(cycle)}`
+      );
+    }
+    summary.push(`- **${name}**: \`${cycle}\``);
+  }
+  const advice = 'Baselines only shrink: remove these entries and break the cycles instead.';
+  console.error(`\n${advice}`);
+  summary.push('', advice, '');
+}
+
 if (summary.length && process.env.GITHUB_STEP_SUMMARY) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary.join('\n')}\n`);
 }
 
-if (newCycles.length || fixedCycles.length) {
+if (newCycles.length || fixedCycles.length || addedEntries.length) {
   process.exit(1);
 }
 

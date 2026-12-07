@@ -301,6 +301,7 @@ jobs:
           tasks: lint:check:all
   circular-imports:
     name: 'Check for new circular imports'
+    needs: affected
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
@@ -308,12 +309,17 @@ jobs:
         with:
           egress-policy: audit
 
+      # The comparison base must be fetched so the baselines can be compared with its baselines.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 1
+          fetch-depth: ${{ needs.affected.outputs.fetch-depth }}
+          fetch-tags: false
           filter: blob:none
       - uses: ./.github/actions/setup
-      - run: pnpm run circular-imports:check
+      - name: Check for new circular imports
+        env:
+          BASE_SHA: ${{ needs.affected.outputs.base-sha }}
+        run: pnpm run circular-imports:check --base "$BASE_SHA"
   validate-light-dom-styles:
     name: 'Validate Light DOM styles'
     needs: affected
