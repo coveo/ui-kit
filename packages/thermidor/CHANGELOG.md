@@ -1,5 +1,17 @@
 # @coveo/thermidor
 
+## 0.12.0
+
+### Minor Changes
+
+- [#9229](https://github.com/coveo/ui-kit/pull/9229) [`c768d1f`](https://github.com/coveo/ui-kit/commit/c768d1fb15928a4067746c283401b5b7ef2ccc28) - A session from `createPrivateSession` now keeps the gateway's `turnId` on each turn, as `serverTurnId` on the new `PrivateTurn` type. It comes from the `RUN_STARTED` of the request that opened or last retried the turn, and is also the id of the turn's `api.conversational.message` analytics event when the turn records one. A component action that opens no turn doesn't change it. `PrivateSession.serialize()` returns the new `PrivateSerializedSession`, whose turns keep it; the public `SerializedSession` is unchanged and its version stays 6. A session from `createSession` neither keeps nor restores `serverTurnId`.
+
+- [#9195](https://github.com/coveo/ui-kit/pull/9195) [`d27aeee`](https://github.com/coveo/ui-kit/commit/d27aeeeeaec220f8bdd78bc08c903abbb1729173) - Require Node.js 24.11 or later; Node.js 22 is no longer supported.
+
+### Patch Changes
+
+- [#9285](https://github.com/coveo/ui-kit/pull/9285) [`523d07a`](https://github.com/coveo/ui-kit/commit/523d07a27377ba8264797b8585f4ee84c6b19ec8) - An `updateDataModel` operation that carries an `analyticsRef` the app's contract doesn't declare, as with `@coveo/thermidor-schema` versions before 1.0.0-beta.63, is now applied without that field instead of being dropped whole. This tolerance is temporary. Any other undeclared field, a wrong type or a missing required field still drops the operation.
+
 ## 0.11.0
 
 ### Minor Changes
