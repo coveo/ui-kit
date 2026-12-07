@@ -183,6 +183,7 @@ overrides:
   '@angular/core': 'catalog:'
   '@angular/common': 'catalog:'
   undici@^7: ^8.0.0
+  'monaco-editor>dompurify': 'catalog:'
 
 patchedDependencies:
   '@stencil/core@4.20.0': patches/@stencil+core+4.20.0.patch
