@@ -5,6 +5,7 @@ import type {ContractsSchema} from './contracts.js';
 import {createTurn, foldActivity} from './fold.js';
 import {applyInboundOps} from './session-state.js';
 import {
+  DELETED_VALUE,
   deriveNodeIdentityRegistry,
   findComponentContract,
   readUpdateDataModelOps,
@@ -209,10 +210,83 @@ describe('readUpdateDataModelOps', () => {
     const ops = readUpdateDataModelOps([
       {updateDataModel: {surfaceId: SURFACE_ID, path: statePath('pagination_2'), value: 1}},
       {createSurface: {surfaceId: SURFACE_ID}},
-      {updateDataModel: {surfaceId: SURFACE_ID}},
+      {updateDataModel: {path: statePath('pagination_2'), value: 1}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: 1, value: 1}},
     ]);
 
     expect(ops).toEqual([{surfaceId: SURFACE_ID, path: statePath('pagination_2'), value: 1}]);
+  });
+
+  it('reads an op without a path, or at "/", as one at the root pointer ""', () => {
+    const value = {state: {}};
+    const ops = readUpdateDataModelOps([
+      {updateDataModel: {surfaceId: SURFACE_ID, value}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: '/', value}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: '', value}},
+    ]);
+
+    expect(ops).toEqual([
+      {surfaceId: SURFACE_ID, path: '', value},
+      {surfaceId: SURFACE_ID, path: '', value},
+      {surfaceId: SURFACE_ID, path: '', value},
+    ]);
+  });
+});
+
+describe('validateInboundOp on the whole data model', () => {
+  const registry = deriveNodeIdentityRegistry([
+    surfaceActivity([{id: 'root', component: 'CommerceSearch'}, paginationNode]),
+  ]);
+
+  function validateRoot(value: unknown, surfaceId = SURFACE_ID) {
+    return validateInboundOp({surfaceId, path: '', value}, registry, contracts);
+  }
+
+  it('forwards a model whose every node state its contract accepts', () => {
+    const value = {state: {root: {}, pagination_2: validWholePagination}};
+
+    expect(validateRoot(value)).toEqual({kind: 'forward', path: '', value});
+  });
+
+  it('forwards an empty state', () => {
+    expect(validateRoot({state: {}})).toEqual({kind: 'forward', path: '', value: {state: {}}});
+  });
+
+  it('forwards a null value as the deletion of the whole model', () => {
+    expect(validateRoot(null)).toEqual({kind: 'forward', path: '', value: DELETED_VALUE});
+  });
+
+  it('drops the whole op when one node state fails its contract', () => {
+    expect(validateRoot({state: {root: {}, pagination_2: {page: 0}}})).toEqual({
+      kind: 'drop',
+      reason: 'invalid-value',
+    });
+  });
+
+  it('drops the whole op when it names a node the surface does not hold', () => {
+    expect(validateRoot({state: {pagination_2: validWholePagination, ghost: {}}})).toEqual({
+      kind: 'drop',
+      reason: 'unknown-node-identity',
+    });
+  });
+
+  it('drops the whole op when anything sits beside state', () => {
+    expect(validateRoot({state: {pagination_2: validWholePagination}, extra: 1})).toEqual({
+      kind: 'drop',
+      reason: 'invalid-value',
+    });
+  });
+
+  it('drops a model that is not {state: {...}}', () => {
+    for (const value of [undefined, {}, {state: []}, {state: 1}, [], 'model']) {
+      expect(validateRoot(value)).toEqual({kind: 'drop', reason: 'invalid-value'});
+    }
+  });
+
+  it('drops an op on a surface it holds no nodes of, but not on one it holds', () => {
+    expect(validateRoot({state: {}})).toEqual({kind: 'forward', path: '', value: {state: {}}});
+    expect(validateRoot({state: {}}, 'other')).toEqual({kind: 'drop', reason: 'unresolved-path'});
+    expect(validateRoot(null, 'other')).toEqual({kind: 'drop', reason: 'unresolved-path'});
   });
 });
 

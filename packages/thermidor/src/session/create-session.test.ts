@@ -4109,6 +4109,53 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     }
   );
 
+  it('replaces the whole data model of an updateDataModel without a path or at "/"', async () => {
+    const model = {state: {pagination_2: {...pagination, page: 1}}};
+    for (const path of [undefined, '/']) {
+      const session = createSession(config);
+      await seed(session);
+      const replacement = {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path, value: model},
+      };
+
+      await answerWith(session, [replacement]);
+
+      expect(session.state).toEqual({[SURFACE_ID]: model});
+      expect(session.a2uiMessages.at(-1)).toEqual(replacement);
+    }
+  });
+
+  it('empties the data model of an updateDataModel deleting the whole of it', async () => {
+    const session = createSession(config);
+    await seed(session);
+
+    await answerWith(session, [
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, value: null}},
+    ]);
+
+    expect(session.state).toEqual({[SURFACE_ID]: {}});
+  });
+
+  it('drops the whole of a model replacement that is invalid in any part', async () => {
+    const session = createSession(config);
+    await seed(session);
+    const valid = {state: {pagination_2: pagination}};
+
+    await answerWith(session, [
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, value: valid}},
+      {
+        version: '1.0',
+        updateDataModel: {
+          surfaceId: SURFACE_ID,
+          value: {state: {breadbox_2: {facets}, pagination_2: {page: -1}}},
+        },
+      },
+    ]);
+
+    expect(session.state).toEqual({[SURFACE_ID]: valid});
+  });
+
   it('leaves the state as is when a deletion names no stored key', async () => {
     const session = createSession(config);
     await seed(session);

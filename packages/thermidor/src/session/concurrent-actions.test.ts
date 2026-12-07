@@ -674,6 +674,29 @@ describe('concurrent and cached actions (ADR-020)', () => {
     expect(session.a2uiMessages.at(-1)).toEqual(deletion);
   });
 
+  it('replaces the whole data model with a concurrent write without a path', async () => {
+    const session = shellSession();
+    const boots = dispatch(session, 'boots');
+    answer(calls[0], 'boots');
+    await boots;
+    const model = {state: {[PRODUCTS_ID]: {query: 'poles', products: []}}};
+    const replacement = {version: '1.0', updateDataModel: {surfaceId: SHELL_ID, value: model}};
+
+    const sent = dispatch(session, 'poles');
+    calls[1].emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'replacement',
+      activityType: 'a2ui-surface',
+      content: {messages: [replacement]},
+    });
+    calls[1].emit({type: 'RUN_FINISHED'});
+    calls[1].close();
+    await sent;
+
+    expect(session.state[SHELL_ID]).toEqual(model);
+    expect(session.a2uiMessages.at(-1)).toEqual(replacement);
+  });
+
   it('applies no write of another version from a concurrent answer', async () => {
     const session = shellSession();
     const boots = dispatch(session, 'boots');
@@ -741,6 +764,30 @@ describe('concurrent and cached actions (ADR-020)', () => {
 
       expect(shownQuery(session)).toBe('boots');
       expect((session.state[SHELL_ID] as {state: Record<string, unknown>}).state.root).toEqual({});
+    });
+
+    it('is replaced by a later recorded write of the whole data model at "/"', async () => {
+      const session = await shownBoots();
+
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'jackets'}});
+      calls[1].emit({
+        type: 'ACTIVITY_SNAPSHOT',
+        messageId: 'model-update',
+        activityType: 'a2ui-surface',
+        content: {
+          messages: [
+            {
+              version: '1.0',
+              updateDataModel: {surfaceId: SHELL_ID, path: '/', value: {state: {root: {}}}},
+            },
+          ],
+        },
+      });
+      calls[1].emit({type: 'RUN_FINISHED'});
+      calls[1].close();
+      await turn;
+
+      expect(session.state[SHELL_ID]).toEqual({state: {root: {}}});
     });
 
     it('is not serialized, and a restored session has none', async () => {

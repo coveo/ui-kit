@@ -38,6 +38,7 @@ export type NodeIdentityRegistry = Map<string, Map<string, string>>;
  */
 export interface InboundUpdateDataModelOp {
   readonly surfaceId: string;
+  /** The JSON Pointer the op writes at; `""` (the root) replaces the surface's whole data model. */
   readonly path: string;
   readonly value: unknown;
 }
@@ -263,6 +264,9 @@ export function validateInboundOp(
   registry: NodeIdentityRegistry,
   contracts: ContractsSchema
 ): InTransitDecision {
+  if (op.path === ROOT_POINTER) {
+    return validateRootOp(op, registry, contracts);
+  }
   const presentNodeIds = registry.get(op.surfaceId)?.keys() ?? [];
   const resolution = resolveOperation({path: op.path}, presentNodeIds);
   if (!resolution.resolved) {
@@ -308,6 +312,69 @@ export function validateInboundOp(
   return {kind: 'forward', path: op.path, value: result.data};
 }
 
+/** The JSON Pointer of a surface's whole data model. */
+const ROOT_POINTER = '';
+
+/** The one top-level key of a surface's data model: the state of its nodes, by node id. */
+const STATE_KEY = 'state';
+
+/**
+ * Validates an op that replaces a surface's whole data model. A null value deletes the whole
+ * model. Any other value must be `{state: {...}}`, with nothing else at the top level, and the
+ * state of each node under `state` must be the whole state its contract accepts, for a node the
+ * surface holds. Any failure drops the whole op: the model is never partly replaced.
+ */
+function validateRootOp(
+  op: InboundUpdateDataModelOp,
+  registry: NodeIdentityRegistry,
+  contracts: ContractsSchema
+): InTransitDecision {
+  const nodes = registry.get(op.surfaceId);
+  if (!nodes) {
+    return {kind: 'drop', reason: 'unresolved-path'};
+  }
+  if (op.value === null) {
+    return {kind: 'forward', path: ROOT_POINTER, value: DELETED_VALUE};
+  }
+  if (!isRecord(op.value) || Object.keys(op.value).some((key) => key !== STATE_KEY)) {
+    return {kind: 'drop', reason: 'invalid-value'};
+  }
+  const nodeStates = op.value[STATE_KEY];
+  if (!isRecord(nodeStates)) {
+    return {kind: 'drop', reason: 'invalid-value'};
+  }
+
+  const validated: Record<string, unknown> = {};
+  for (const [nodeId, nodeState] of Object.entries(nodeStates)) {
+    const discriminant = nodes.get(nodeId);
+    if (discriminant === undefined) {
+      return {kind: 'drop', reason: 'unknown-node-identity'};
+    }
+    const stateSchema = findComponentContract(discriminant, contracts);
+    if (!stateSchema) {
+      return {kind: 'drop', reason: 'no-state-schema'};
+    }
+    const result = stateSchema.safeParse(nodeState);
+    if (!result.success) {
+      return {kind: 'drop', reason: 'invalid-value'};
+    }
+    validated[nodeId] = result.data;
+  }
+  return {kind: 'forward', path: ROOT_POINTER, value: {[STATE_KEY]: validated}};
+}
+
+/**
+ * Reads the JSON Pointer an `updateDataModel` op writes at, or `undefined` when it has no valid
+ * one. A2-UI 1.0 makes `path` optional and reads a missing `path`, like `"/"`, as the whole data
+ * model, so both read as the root pointer `""` (under RFC 6901 `"/"` would be the key `""`).
+ */
+function readOpPath(path: unknown): string | undefined {
+  if (path === undefined || path === '/') {
+    return ROOT_POINTER;
+  }
+  return typeof path === 'string' ? path : undefined;
+}
+
 /**
  * Splits the JSON Pointer segments of a partial op that lie BENEATH
  * `statePath(nodeId)`. For `path = statePath(id) + "/" + a + "/" + b` this
@@ -326,8 +393,9 @@ function jsonPointerUnescape(segment: string): string {
 
 /**
  * Reads the `updateDataModel` ops carried by a single A2-UI `messages[]` list.
- * Each op message has the shape `{ updateDataModel: { surfaceId, path, value } }`.
- * Messages that are not well-formed `updateDataModel` ops are skipped.
+ * Each op message has the shape `{ updateDataModel: { surfaceId, path?, value } }`; an op
+ * without a `path`, or at `"/"`, writes at the root pointer `""`. Messages that are not
+ * well-formed `updateDataModel` ops are skipped.
  */
 export function readUpdateDataModelOps(messages: readonly unknown[]): InboundUpdateDataModelOp[] {
   const ops: InboundUpdateDataModelOp[] = [];
@@ -340,8 +408,8 @@ export function readUpdateDataModelOps(messages: readonly unknown[]): InboundUpd
       continue;
     }
     const surfaceId = op['surfaceId'];
-    const path = op['path'];
-    if (typeof surfaceId !== 'string' || typeof path !== 'string') {
+    const path = readOpPath(op['path']);
+    if (typeof surfaceId !== 'string' || path === undefined) {
       continue;
     }
     ops.push({surfaceId, path, value: op['value']});

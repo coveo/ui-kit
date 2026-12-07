@@ -304,9 +304,11 @@ function endedSurfaceId(message: unknown): string | undefined {
  * Writes `value` at the RFC 6901 JSON Pointer `path` in a structurally shared
  * copy of `state`, creating intermediate objects as needed and leaving sibling
  * values untouched — the same leaf-write, sibling-preserving semantics the
- * frozen renderer's data model applies. {@link DELETED_VALUE} removes the key
- * instead, as the renderer's v1.0 data model does for a null value, and leaves
- * `state` as is when nothing is there. Never mutates the input `state`.
+ * frozen renderer's data model applies. The root pointer `""` replaces the whole
+ * data model. {@link DELETED_VALUE} removes the key instead, as the renderer's
+ * v1.0 data model does for a null value, and leaves `state` as is when nothing
+ * is there; at the root it empties the whole data model. Never mutates the input
+ * `state`.
  */
 function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState {
   // RFC 6901: every token after the leading "/" is a key, the empty one included.
@@ -317,14 +319,14 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
           .split('/')
           .slice(1)
           .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
-  if (segments.length === 0) {
-    return isRecord(value) ? (value as A2uiState) : state;
-  }
   if (value === DELETED_VALUE) {
     return deleteAtPointer(state, segments);
   }
   if (value === ENSURED_OBJECT) {
     return isRecord(readAtPointer(state, segments)) ? state : setAtPointer(state, path, {});
+  }
+  if (segments.length === 0) {
+    return isRecord(value) ? (value as A2uiState) : state;
   }
 
   const root: Record<string, unknown> = {...state};
@@ -341,6 +343,10 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
 }
 
 function deleteAtPointer(state: A2uiState, segments: readonly string[]): A2uiState {
+  // The root pointer deletes the whole data model; an empty one keeps its identity.
+  if (segments.length === 0) {
+    return Object.keys(state).length === 0 ? state : {};
+  }
   const [head, ...rest] = segments;
   if (!Object.hasOwn(state, head)) {
     return state;

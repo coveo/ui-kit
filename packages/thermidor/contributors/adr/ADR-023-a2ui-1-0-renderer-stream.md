@@ -100,6 +100,14 @@ user.
 - One rule goes. An `updateDataModel` with `value: null` is forwarded, because the specification defines it as
   deleting the key. `session.state` deletes it too: such an op is a deletion that skips value
   validation, on both lanes, as long as its path resolves to a known node and a declared field.
+- An `updateDataModel` without a `path`, or at `"/"`, replaces the surface's whole data model, as
+  the specification defines it; the stream forwards it unchanged, and `session.state` now applies
+  it too, on both lanes, rather than ignoring it. It reads as the root pointer `""`, although under
+  RFC 6901 `"/"` would be the key `""`. A null value empties the data model. Any other value must be
+  `{state: {…}}`, with nothing else at the top level, and the state of each node under `state` must
+  be the whole state its contract accepts, for a node the surface holds; any failure drops the
+  whole op, so the state is never partly replaced. No backend sends one today: Agent Gateway and
+  AgentSmith write at `/state/<node>`.
 - `session.dispatchAction` takes `A2uiRendererAction` (`name`, `surfaceId`, `sourceComponentId`,
   `context?`, `timestamp?`): the `action` object of the specification's renderer-to-agent message
   (`renderer_to_agent.json`), declared structurally. A renderer that reports that object passes it
