@@ -234,6 +234,10 @@ export default class QuanticTimeframeFacet extends LightningElement {
 
   connectedCallback() {
     registerComponentForInit(this, this.engineId);
+    // quanticFacetManager moves facets in the DOM, which disconnects and reconnects them.
+    if (this.engine) {
+      this.subscribeToControllers();
+    }
   }
 
   renderedCallback() {
@@ -449,7 +453,32 @@ export default class QuanticTimeframeFacet extends LightningElement {
       element: this.template.host,
       metadata: {timeframes: this.timeframes},
     });
+    this.subscribeToControllers();
   };
+
+  subscribeToControllers() {
+    this.unsubscribeSearchStatus = this.searchStatus.subscribe(() =>
+      this.updateSearchStatusState()
+    );
+    this.unsubscribeFacet = this.facet.subscribe(() => this.updateFacetState());
+    if (this.dependsOn) {
+      this.dateFacetConditionsManager = this.initFacetConditionManager(
+        this.engine,
+        this.facet.state?.facetId
+      );
+    }
+    if (this.dateFilter) {
+      this.unsubscribeDateFilter = this.dateFilter.subscribe(() =>
+        this.updateDateFilterState()
+      );
+      if (this.dependsOn) {
+        this.dateFilterConditionsManager = this.initFacetConditionManager(
+          this.engine,
+          this.dateFilter.state?.facetId
+        );
+      }
+    }
+  }
 
   validateDependsOnProperty() {
     if (this.dependsOn) {
@@ -476,9 +505,6 @@ export default class QuanticTimeframeFacet extends LightningElement {
    */
   initializeSearchStatusController(engine) {
     this.searchStatus = this.headless.buildSearchStatus(engine);
-    this.unsubscribeSearchStatus = this.searchStatus.subscribe(() =>
-      this.updateSearchStatusState()
-    );
   }
 
   /**
@@ -496,13 +522,6 @@ export default class QuanticTimeframeFacet extends LightningElement {
         facetId: this.facetId ?? this.field,
       },
     });
-    this.unsubscribeFacet = this.facet.subscribe(() => this.updateFacetState());
-    if (this.dependsOn) {
-      this.dateFacetConditionsManager = this.initFacetConditionManager(
-        engine,
-        this.facet.state?.facetId
-      );
-    }
   }
 
   /**
@@ -519,15 +538,6 @@ export default class QuanticTimeframeFacet extends LightningElement {
         injectionDepth: Number(this.injectionDepth),
       },
     });
-    this.unsubscribeDateFilter = this.dateFilter.subscribe(() =>
-      this.updateDateFilterState()
-    );
-    if (this.dependsOn) {
-      this.dateFilterConditionsManager = this.initFacetConditionManager(
-        engine,
-        this.dateFilter.state?.facetId
-      );
-    }
   }
 
   initFacetConditionManager(engine, facetId) {

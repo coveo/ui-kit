@@ -167,6 +167,10 @@ export default class QuanticDateFacet extends LightningElement {
 
   connectedCallback() {
     registerComponentForInit(this, this.engineId);
+    // quanticFacetManager moves facets in the DOM, which disconnects and reconnects them.
+    if (this.engine) {
+      this.subscribeToControllers();
+    }
   }
 
   renderedCallback() {
@@ -181,11 +185,9 @@ export default class QuanticDateFacet extends LightningElement {
    * @param {SearchEngine} engine
    */
   initialize = (engine) => {
+    this.engine = engine;
     this.headless = getHeadlessBundle(this.engineId);
     this.searchStatus = this.headless.buildSearchStatus(engine);
-    this.unsubscribeSearchStatus = this.searchStatus.subscribe(() =>
-      this.updateState()
-    );
 
     this.facet = this.headless.buildDateFacet(engine, {
       options: {
@@ -195,18 +197,25 @@ export default class QuanticDateFacet extends LightningElement {
         facetId: this.facetId ?? this.field,
       },
     });
-    this.unsubscribe = this.facet.subscribe(() => this.updateState());
     registerToStore(this.engineId, Store.facetTypes.DATEFACETS, {
       label: this.label,
       facetId: this.facet.state.facetId,
       format: this.formattingFunction,
       element: this.template.host,
     });
-    if (this.dependsOn) {
-      this.validateDependsOnProperty();
-      this.initFacetConditionManager(engine);
-    }
+    this.validateDependsOnProperty();
+    this.subscribeToControllers();
   };
+
+  subscribeToControllers() {
+    this.unsubscribeSearchStatus = this.searchStatus.subscribe(() =>
+      this.updateState()
+    );
+    this.unsubscribe = this.facet.subscribe(() => this.updateState());
+    if (this.dependsOn) {
+      this.initFacetConditionManager(this.engine);
+    }
+  }
 
   disconnectedCallback() {
     this.unsubscribe?.();

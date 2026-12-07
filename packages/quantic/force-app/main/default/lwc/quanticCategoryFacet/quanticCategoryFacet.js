@@ -239,6 +239,10 @@ export default class QuanticCategoryFacet extends LightningElement {
   connectedCallback() {
     registerComponentForInit(this, this.engineId);
     this.remoteGetValueCaption = (item) => this.translateValue(item.value);
+    // quanticFacetManager moves facets in the DOM, which disconnects and reconnects them.
+    if (this.engine) {
+      this.subscribeToControllers();
+    }
   }
 
   renderedCallback() {
@@ -260,11 +264,9 @@ export default class QuanticCategoryFacet extends LightningElement {
    * @param {SearchEngine} engine
    */
   initialize = (engine) => {
+    this.engine = engine;
     this.headless = getHeadlessBundle(this.engineId);
     this.searchStatus = this.headless.buildSearchStatus(engine);
-    this.unsubscribeSearchStatus = this.searchStatus.subscribe(() =>
-      this.updateState()
-    );
     this.customCaptions = this.loadCustomCaptions();
 
     if (
@@ -294,11 +296,8 @@ export default class QuanticCategoryFacet extends LightningElement {
         sortCriteria: this.sortCriteria,
       },
     });
-    if (this.dependsOn) {
-      this.validateDependsOnProperty();
-      this.initFacetConditionManager(engine);
-    }
-    this.unsubscribe = this.facet.subscribe(() => this.updateState());
+    this.validateDependsOnProperty();
+    this.subscribeToControllers();
     registerToStore(this.engineId, Store.facetTypes.CATEGORYFACETS, {
       label: this.label,
       facetId: this.facet.state.facetId,
@@ -311,6 +310,16 @@ export default class QuanticCategoryFacet extends LightningElement {
       },
     });
   };
+
+  subscribeToControllers() {
+    this.unsubscribeSearchStatus = this.searchStatus.subscribe(() =>
+      this.updateState()
+    );
+    if (this.dependsOn) {
+      this.initFacetConditionManager(this.engine);
+    }
+    this.unsubscribe = this.facet.subscribe(() => this.updateState());
+  }
 
   updateState() {
     this.state = this.facet?.state;
