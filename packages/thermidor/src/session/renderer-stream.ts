@@ -96,6 +96,23 @@ function rendererRejection(message: unknown): string | undefined {
     : `its ${operation} names no surfaceId`;
 }
 
+/**
+ * The messages that may enter the session (see {@link rendererRejection}), in order; the same
+ * array when every message may. The session applies it to a surface snapshot before folding it,
+ * so its activities, surfaces, state and renderer stream all see the same messages, and a message
+ * a renderer would reject reaches none of them.
+ */
+export function inRendererProtocol(messages: readonly unknown[]): readonly unknown[] {
+  const kept = messages.filter((message) => {
+    const rejection = rendererRejection(message);
+    if (rejection !== undefined) {
+      devWarn(`A2-UI message dropped: ${rejection}.`);
+    }
+    return rejection === undefined;
+  });
+  return kept.length === messages.length ? messages : kept;
+}
+
 function operationSurfaceId(message: A2uiMessage, operation: string): string | null {
   const body = message[operation];
   return isRecord(body) && typeof body['surfaceId'] === 'string' ? body['surfaceId'] : null;

@@ -20,7 +20,11 @@ import {actionCacheKey, createActionCache, type ActionOrigin} from './action-cac
 import type {CachePolicy} from './announced-actions.js';
 import type {ContractsSchema} from './contracts.js';
 import {SURFACE_ACTIVITY_KIND} from './fold.js';
-import {EMPTY_RENDERER_STREAM, appendToRendererStream} from './renderer-stream.js';
+import {
+  EMPTY_RENDERER_STREAM,
+  appendToRendererStream,
+  inRendererProtocol,
+} from './renderer-stream.js';
 import {sessionActivities} from './session-surfaces.js';
 import {
   EMPTY_UNRECORDED_STATE,
@@ -246,7 +250,11 @@ export function createConcurrentActions({
   }
 
   function accept(messages: readonly unknown[]) {
-    return acceptUnrecordedWrites(messages, sessionActivities(store.getState()), config.contracts);
+    return acceptUnrecordedWrites(
+      inRendererProtocol(messages),
+      sessionActivities(store.getState()),
+      config.contracts
+    );
   }
 
   // A cache hit, or an answer applied again, reuses its messages, so each apply delivers copies:
