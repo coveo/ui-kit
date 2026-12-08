@@ -45,4 +45,16 @@ describe('devWarn', () => {
     vi.unstubAllGlobals();
     expect(warnSpy).not.toHaveBeenCalled();
   });
+
+  it('neither throws nor warns when reading `process.env` throws', () => {
+    vi.stubGlobal('process', {
+      get env(): never {
+        throw new Error('Requires env access');
+      },
+    });
+
+    expect(() => devWarn('something was dropped')).not.toThrow();
+    vi.unstubAllGlobals();
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
 });
