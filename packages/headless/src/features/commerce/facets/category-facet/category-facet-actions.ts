@@ -11,6 +11,7 @@ import type {
   UpdateCategoryFacetNumberOfValuesActionCreatorPayload,
 } from '../../../facets/category-facet-set/category-facet-set-actions.js';
 import {validateCategoryFacetValue} from '../../../facets/category-facet-set/category-facet-validate-payload.js';
+import type {CategoryFacetValue} from '../facet-set/interfaces/response.js';
 
 export type UpdateCategoryFacetNumberOfValuesPayload =
   UpdateCategoryFacetNumberOfValuesActionCreatorPayload;
@@ -26,8 +27,13 @@ export const updateCategoryFacetNumberOfValues = createAction(
 
 export type ToggleSelectCategoryFacetValuePayload = Omit<
   ToggleSelectCategoryFacetValueActionCreatorPayload,
-  'retrieveCount'
->;
+  'retrieveCount' | 'selection'
+> & {
+  /**
+   * The target category facet value.
+   */
+  selection: CategoryFacetValue;
+};
 
 export const toggleSelectCategoryFacetValue = createAction(
   'commerce/facets/categoryFacet/toggleSelectValue',

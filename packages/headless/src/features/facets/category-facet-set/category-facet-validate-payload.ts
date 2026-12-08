@@ -1,5 +1,6 @@
 import {ArrayValue, BooleanValue, NumberValue, StringValue, Value} from '@coveo/bueno';
 import {requiredNonEmptyString, validatePayloadAndThrow} from '../../../utils/validate-payload.js';
+import type {CategoryFacetValue as CommerceCategoryFacetValue} from '../../commerce/facets/facet-set/interfaces/response.js';
 import type {FacetValueState} from '../facet-api/value.js';
 import type {CategoryFacetValue} from './interfaces/response.js';
 
@@ -19,7 +20,7 @@ interface ValidateCategoryFacetValueOptions {
 }
 
 export function validateCategoryFacetValue(
-  payload: CategoryFacetValue,
+  payload: CategoryFacetValue | CommerceCategoryFacetValue,
   options: ValidateCategoryFacetValueOptions = {}
 ) {
   payload.children.forEach((child) => {
