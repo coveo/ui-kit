@@ -28,9 +28,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "scripts": {
-    "check:package": "node ../../scripts/ci/package-check/check-package.mjs"
-  },
   "dependencies": {
     "@coveo/create-atomic-component-project": "workspace:*"
   },

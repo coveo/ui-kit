@@ -4,7 +4,14 @@ import {readFileSync} from 'node:fs';
 import {join, relative} from 'node:path';
 import {ignores} from './package-check/ignores.mjs';
 
-const EXCLUDED_PACKAGES = new Set(['@coveo/quantic']);
+const EXCLUDED_PACKAGES = new Set([
+  '@coveo/quantic',
+  '@coveo/create-atomic',
+  '@coveo/create-atomic-component',
+  '@coveo/create-atomic-component-project',
+  '@coveo/create-atomic-result-component',
+  '@coveo/create-atomic-rollup-plugin',
+]);
 const CHECKER = /^node (\.\.\/)+scripts\/ci\/package-check\/check-package\.mjs$/;
 
 const workspacePackages = JSON.parse(

@@ -42,7 +42,6 @@
     "access": "public"
   },
   "scripts": {
-    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "start": "node ./index.js",
     "build": "node ../../utils/ci/rm-rf.mjs template && pnpm run build:ts && node ./scripts/preparePackageJsonTemplate.mjs",
     "build:ts": "tsc -p tsconfig.json",

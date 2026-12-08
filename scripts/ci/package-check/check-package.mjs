@@ -2,7 +2,7 @@
 /**
  * Packs the package in the current directory the way `pnpm publish` would, then fails on every
  * publint message (suggestions included) and every Are The Types Wrong problem in every resolution
- * mode, unless `ignores.mjs` records a reason for it.
+ * mode, unless `ignores.mjs` records a reason for it. Samples, which are app templates, only run publint.
  */
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
@@ -42,7 +42,11 @@ const findings = publintFindings(messages, {
   formatPath: formatMessagePath,
 });
 
-if (pkg.exports === undefined) {
+if (packageJson.name.startsWith('@coveo/ui-kit-sample-')) {
+  console.info(
+    'attw: skipped, samples are app templates that @coveo/create-ui copies, not libraries.'
+  );
+} else if (pkg.exports === undefined) {
   console.info('attw: skipped, the package has no `exports` field, so there is nothing to import.');
 } else {
   findings.push(...attwFindings(await checkPackage(createPackageFromTarballData(tarball))));

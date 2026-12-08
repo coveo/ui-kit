@@ -56,12 +56,4 @@ export const ignores = {
       reason: 'Temporary: same cause as the FalseCJS ignore above.',
     },
   ],
-  '@coveo/create-atomic-component-project': [
-    {
-      tool: 'attw',
-      rule: 'UntypedResolution',
-      reason:
-        'Its only importers are the JavaScript CLIs @coveo/create-atomic-component and @coveo/create-atomic-result-component; it has no TypeScript consumers.',
-    },
-  ],
 };

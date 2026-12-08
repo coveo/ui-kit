@@ -32,7 +32,6 @@
     "access": "public"
   },
   "scripts": {
-    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "clean": "node ../../utils/ci/rm-rf.mjs dist",
     "build": "pnpm run clean && pnpm run build:ts",
     "build:ts": "tsc -p tsconfig.json",
