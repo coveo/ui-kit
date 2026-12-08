@@ -152,14 +152,27 @@ const affectedSamples = affectedTaskNames.filter((fullName) =>
 );
 
 // Knip checks the packages with a build that changed (a test-only change doesn't change the build) or whose build changed.
+// A published package without a build script ships its sources as they are, so any change to it counts.
 const isBuildTask = (taskId) => taskId.split('#')[1].startsWith('build');
 const packagesWithBuild = new Set(packagesFromTasks(affectedTaskNames.filter(isBuildTask)));
+const publishedPackagesWithoutBuild = new Set(
+  allPackages
+    .filter(({path}) => {
+      const manifest = JSON.parse(readFileSync(join(path, 'package.json'), 'utf8'));
+      const scripts = Object.keys(manifest.scripts ?? {});
+      return manifest.private !== true && !scripts.some((script) => script.startsWith('build'));
+    })
+    .map(({name}) => name)
+);
 const knipWorkspaces = packagesFromTasks([
   ...changedTasks
     .filter(({reason}) => reason.__typename !== 'TaskDependencyTaskChanged')
     .map(({fullName}) => fullName),
   ...expandAffectedTasks(tasksGraph, changedTaskIds, changedTaskIds).filter(isBuildTask),
-]).filter((packageName) => packagesWithBuild.has(packageName));
+]).filter(
+  (packageName) =>
+    packagesWithBuild.has(packageName) || publishedPackagesWithoutBuild.has(packageName)
+);
 
 writeOutput('tasks', affectedTaskNames);
 writeOutput('knip-workspaces', knipWorkspaces);
