@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {clearAppProxyCache, fetchAppProxyConfig} from './app-proxy';
+import {clearAppProxyCache, fetchAppProxyConfig} from './app-proxy.js';
 
 describe('fetchAppProxyConfig', () => {
   const mockFetch = vi.fn();

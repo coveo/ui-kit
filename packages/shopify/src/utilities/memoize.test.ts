@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {memoize} from './memoize';
+import {memoize} from './memoize.js';
 
 describe('memoize', () => {
   let mockFn: ReturnType<typeof vi.fn>;

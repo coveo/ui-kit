@@ -1,7 +1,7 @@
 [
   {
     "name": "@coveo/shopify - main",
-    "path": "dist/headless.esm.js",
+    "path": "dist/headless.js",
     "ignore": ["@coveo/headless"],
     "limit": "3.5 kB"
   }
