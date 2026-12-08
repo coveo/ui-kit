@@ -1,7 +1,7 @@
 {
   "name": "@coveo/thermidor",
   "version": "0.13.0",
-  "description": "Experimental package for a unified, framework-agnostic headless engine for search and conversational experiences",
+  "description": "Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

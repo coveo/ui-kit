@@ -3,7 +3,7 @@ kind: Component
 metadata:
   name: thermidor
   title: '@coveo/thermidor'
-  description: Experimental package for a unified, framework-agnostic headless engine for search and conversational experiences
+  description: Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces
   links:
     - url: https://www.npmjs.com/package/@coveo/thermidor
       title: npm package
