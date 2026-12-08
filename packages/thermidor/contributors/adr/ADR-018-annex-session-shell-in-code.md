@@ -1,4 +1,6 @@
 ---
+status: Accepted
+date: 2026-10-23
 related:
   - ./ADR-018-session-scoped-surfaces-and-initialize.md
 ---
