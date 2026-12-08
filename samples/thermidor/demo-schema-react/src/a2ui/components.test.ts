@@ -62,8 +62,8 @@ describe('dynamic props schemas resolve {path} bindings', () => {
     // { path } Data_Binding object so the renderer resolves it against the data model.
     expect(
       ProductCarouselPropsSchema.safeParse({
-        heading: {path: '/state/carousel/heading'},
-        products: {path: '/state/carousel/products'},
+        heading: {'@path': '/state/carousel/heading'},
+        products: {'@path': '/state/carousel/products'},
       }).success
     ).toBe(true);
   });
@@ -178,18 +178,25 @@ describe('component state contracts', () => {
       BreadboxSchema.shape.state.safeParse({
         facets: [
           {
-            facetId: 'regular-facet-1',
+            facetId: 'regular_facet_1',
             field: 'ec_brand',
             displayName: 'Brand',
             type: 'regular',
             values: [{value: 'Aqua Marina', state: 'selected'}],
           },
         ],
+        values: [
+          {
+            field: 'ec_brand',
+            displayName: 'Brand',
+            filter: {facetId: 'regular_facet_1', type: 'regular', value: 'Aqua Marina'},
+          },
+        ],
       }).success
     ).toBe(true);
     expect(
       BreadboxSchema.shape.state.safeParse({
-        facets: [{facetId: 'regular-facet-1', type: 'regular', values: []}],
+        facets: [{facetId: 'regular_facet_1', type: 'regular', values: []}],
       }).success
     ).toBe(false);
   });

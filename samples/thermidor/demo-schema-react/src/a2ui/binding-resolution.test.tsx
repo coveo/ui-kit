@@ -32,15 +32,15 @@ describe('Regression — the binder resolves { path } bindings through the real 
         {
           id: ACTIONS_ID,
           component: 'NextActionsBar',
-          suggestedActions: {path: `/state/${ACTIONS_ID}/suggestedActions`},
+          suggestedActions: {'@path': `/state/${ACTIONS_ID}/suggestedActions`},
         },
         {
           id: SUMMARY_ID,
           component: 'QuerySummary',
-          query: {path: `/state/${SUMMARY_ID}/query`},
-          firstIndex: {path: `/state/${SUMMARY_ID}/firstIndex`},
-          lastIndex: {path: `/state/${SUMMARY_ID}/lastIndex`},
-          totalEntries: {path: `/state/${SUMMARY_ID}/totalEntries`},
+          query: {'@path': `/state/${SUMMARY_ID}/query`},
+          firstIndex: {'@path': `/state/${SUMMARY_ID}/firstIndex`},
+          lastIndex: {'@path': `/state/${SUMMARY_ID}/lastIndex`},
+          totalEntries: {'@path': `/state/${SUMMARY_ID}/totalEntries`},
         },
       ],
       dataModel: [

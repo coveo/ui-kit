@@ -1,7 +1,7 @@
 import {useMemo, useState, type JSXElementConstructor, type PropsWithChildren} from 'react';
 import {vi} from 'vitest';
 import {render, act, type RenderResult} from '@testing-library/react';
-import type {A2uiClientMessage, A2uiV09Message} from '@coveo/thermidor';
+import type {A2uiClientMessage, A2uiMessage} from '@coveo/thermidor';
 import {
   createThermidorCatalog,
   THERMIDOR_CATALOG_ID,
@@ -10,6 +10,7 @@ import {
 import {createFakeSessionRequests} from '../test/fake-session-requests.js';
 import {SessionRequestProvider} from './session-request.js';
 import {A2UISurface, ThermidorA2UIStream} from './surfaces.js';
+import {producerProps, producerRows, producerWrites} from '../test/producer-props.js';
 
 /**
  * Shared end-to-end mount for a component definition, through the real thermidor catalog and the
@@ -57,11 +58,11 @@ export interface MountSurfaceResult extends RenderResult {
   pushComponents: (nodes: Array<Record<string, unknown>>) => void;
 }
 
-function updateDataModel(path: string, value: unknown): A2uiV09Message {
+function updateDataModel(path: string, value: unknown): A2uiMessage {
   return {
-    version: 'v0.9',
+    version: '1.0',
     updateDataModel: {surfaceId: SURFACE_ID, path, value},
-  } as unknown as A2uiV09Message;
+  } as unknown as A2uiMessage;
 }
 
 function Surface({
@@ -71,8 +72,8 @@ function Surface({
   componentOf,
   catalogOptions,
 }: {
-  initialMessages: readonly A2uiV09Message[];
-  pushRef: {current: ((messages: readonly A2uiV09Message[]) => void) | null};
+  initialMessages: readonly A2uiMessage[];
+  pushRef: {current: ((messages: readonly A2uiMessage[]) => void) | null};
   dispatch: (message: A2uiClientMessage) => Promise<void> | void;
   componentOf: (sourceComponentId: string) => string;
   catalogOptions?: ThermidorCatalogOptions;
@@ -108,20 +109,41 @@ export function mountSurface(config: MountSurfaceConfig): MountSurfaceResult {
     return config.dispatchGate?.();
   });
 
-  const rootNode = {...config.component, id: ROOT_ID};
-  const childNodes = config.children ?? [];
-  const nodes: Array<Record<string, unknown>> = [rootNode, ...childNodes];
+  // The props Agent Gateway writes for each component's action contract, under the fixture's own.
+  // A component that lists its items as rows also gets its row lists and its row node.
+  const rowNodes: Array<Record<string, unknown>> = [];
+  const withProducerProps = (node: Record<string, unknown>) => {
+    const component = String(node['component']);
+    const id = String(node['id']);
+    const rows = producerRows(component, id);
+    rowNodes.push(...rows.nodes);
+    return {...producerProps(component, id), ...rows.props, ...node};
+  };
+  const rootNode = withProducerProps({...config.component, id: ROOT_ID});
+  const childNodes = (config.children ?? []).map(withProducerProps);
+  const nodes: Array<Record<string, unknown>> = [rootNode, ...childNodes, ...rowNodes];
   const componentOf = (sourceComponentId: string) =>
     String(nodes.find((node) => node.id === sourceComponentId)?.['component']);
-  const pushRef: {current: ((messages: readonly A2uiV09Message[]) => void) | null} = {
+  const pushRef: {current: ((messages: readonly A2uiMessage[]) => void) | null} = {
     current: null,
   };
 
   const messages = [
-    {version: 'v0.9', createSurface: {surfaceId: SURFACE_ID, catalogId: THERMIDOR_CATALOG_ID}},
-    {version: 'v0.9', updateComponents: {surfaceId: SURFACE_ID, components: nodes}},
-  ] as unknown as A2uiV09Message[];
-  messages.push(...(config.dataModel ?? []).map(({path, value}) => updateDataModel(path, value)));
+    {version: '1.0', createSurface: {surfaceId: SURFACE_ID, catalogId: THERMIDOR_CATALOG_ID}},
+    {version: '1.0', updateComponents: {surfaceId: SURFACE_ID, components: nodes}},
+  ] as unknown as A2uiMessage[];
+  // A write to a component's slice gets the writes the producer makes beside it (a list's cards).
+  const ownerOf = (path: string) =>
+    nodes.find((node) => path.startsWith(`/state/${String(node.id)}/`))?.['component'] as
+      | string
+      | undefined;
+  messages.push(
+    ...(config.dataModel ?? []).flatMap(({path, value}) =>
+      producerWrites(ownerOf(path), path, value).map((write) =>
+        updateDataModel(write.path, write.value)
+      )
+    )
+  );
 
   const result = render(
     <Surface
@@ -140,14 +162,20 @@ export function mountSurface(config: MountSurfaceConfig): MountSurfaceResult {
     lastAction: () => actions.at(-1),
     pushDataModel: (updates) => {
       act(() => {
-        pushRef.current?.(updates.map(({path, value}) => updateDataModel(path, value)));
+        pushRef.current?.(
+          updates.flatMap(({path, value}) =>
+            producerWrites(ownerOf(path), path, value).map((write) =>
+              updateDataModel(write.path, write.value)
+            )
+          )
+        );
       });
     },
     pushComponents: (components) => {
       act(() => {
         pushRef.current?.([
-          {version: 'v0.9', updateComponents: {surfaceId: SURFACE_ID, components}},
-        ] as unknown as A2uiV09Message[]);
+          {version: '1.0', updateComponents: {surfaceId: SURFACE_ID, components}},
+        ] as unknown as A2uiMessage[]);
       });
     },
   };

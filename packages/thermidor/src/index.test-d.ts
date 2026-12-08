@@ -16,7 +16,7 @@ import {z} from 'zod/v4';
 import {createSession} from '@/src/index.js';
 import type {
   A2uiState,
-  A2uiV09Message,
+  A2uiMessage,
   ActionError,
   DiscoveredSurface,
   ComponentContractSchema,
@@ -73,7 +73,7 @@ test('takes optional session keys and exposes them on Session', () => {
 // ── POSITIVE: the session exposes its surfaces, renderer stream and state ──
 test('exposes session-scoped surfaces, renderer stream and state on Session', () => {
   expectTypeOf<Session['surfaces']>().toEqualTypeOf<readonly DiscoveredSurface[]>();
-  expectTypeOf<Session['a2uiMessages']>().toEqualTypeOf<readonly A2uiV09Message[]>();
+  expectTypeOf<Session['a2uiMessages']>().toEqualTypeOf<readonly A2uiMessage[]>();
   expectTypeOf<Session['state']>().toEqualTypeOf<A2uiState>();
   expectTypeOf<TurnResponse>().not.toHaveProperty('a2uiMessages');
   expectTypeOf<TurnResponse>().not.toHaveProperty('state');
@@ -117,7 +117,7 @@ test('exposes a snapshot of the session state for framework stores', () => {
   expectTypeOf<SessionSnapshot['turns']>().toEqualTypeOf<readonly Turn[]>();
   expectTypeOf<SessionSnapshot['surfaces']>().toEqualTypeOf<readonly DiscoveredSurface[]>();
   expectTypeOf<SessionSnapshot['state']>().toEqualTypeOf<A2uiState>();
-  expectTypeOf<SessionSnapshot['a2uiMessages']>().toEqualTypeOf<readonly A2uiV09Message[]>();
+  expectTypeOf<SessionSnapshot['a2uiMessages']>().toEqualTypeOf<readonly A2uiMessage[]>();
   expectTypeOf<SessionSnapshot['request']>().toEqualTypeOf<SessionRequest | undefined>();
   expectTypeOf<SessionSnapshot['actionError']>().toEqualTypeOf<ActionError | undefined>();
   expectTypeOf<Turn['input']['action']>().toEqualTypeOf<TurnAction | undefined>();

@@ -1,3 +1,17 @@
+import type {ReactNode} from 'react';
+
+/** What the dropdown hands an item that draws itself: its option's state and handlers. */
+export interface SuggestionRowPresentation {
+  icon: SuggestionIconType;
+  isActive: boolean;
+  onSelect: () => void;
+  onHover?: () => void;
+  id: string;
+  onRemove?: () => void;
+  removeLabel?: string;
+  describedBy?: string;
+}
+
 export interface SuggestionItem {
   id: string;
   label: string;
@@ -6,6 +20,8 @@ export interface SuggestionItem {
   /** Bolds what follows it in `label`, when `label` starts with it. */
   completes?: string;
   subtitle?: string;
+  /** Draws the option itself, such as an A2-UI row component, instead of the default row. */
+  render?: (presentation: SuggestionRowPresentation) => ReactNode;
 }
 
 export type SuggestionIconType = 'search' | 'sparkle' | 'settings' | 'history';

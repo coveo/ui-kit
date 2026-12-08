@@ -472,7 +472,7 @@ describe('SessionProvider saving', () => {
             userAction: {
               name: 'fetchSuggestions',
               surfaceId: SHELL_SURFACE_ID,
-              sourceComponentId: 'query-suggestions',
+              sourceComponentId: 'query_suggestions',
               timestamp: new Date().toISOString(),
               context: {query: 'su'},
             },

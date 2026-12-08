@@ -23,7 +23,7 @@ function mountNextActionsBar() {
   return mountSurface({
     component: {
       component: 'NextActionsBar',
-      suggestedActions: {path: '/state/root/suggestedActions'},
+      suggestedActions: {'@path': '/state/root/suggestedActions'},
     },
     dataModel: [{path: '/state/root/suggestedActions', value: ACTIONS}],
   });
@@ -67,7 +67,7 @@ describe('NextActionsBar', () => {
     await waitFor(() =>
       expect(lastAction()).toMatchObject({
         name: 'selectSearchOption',
-        sourceComponentId: 'root',
+        sourceComponentId: 'root_action_row',
         context: {optionId: OPTION_ID, text: 'Salomon trail shoes'},
       })
     );

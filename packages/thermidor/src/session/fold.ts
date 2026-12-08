@@ -473,7 +473,7 @@ const LOADING_FLAG = 'isLoading';
  * Derives the ordered list of surfaces borne by a turn's activities. Every
  * entry carries a non-empty `surfaceId` and a non-empty `rootComponentType`;
  * turns with no surface-bearing activities yield an empty list. A `createSurface`
- * without a `catalogId` is ignored, as the v0.9 projection drops it.
+ * without a `catalogId` is ignored, as the renderer refuses it.
  *
  * Messages are applied in stream order, following the A2-UI surface lifecycle:
  * `deleteSurface` removes a surface, and `isLoading` tracks the surface's
@@ -574,7 +574,7 @@ function readSurface(message: unknown): DiscoveredSurface | null {
     return null;
   }
 
-  // The v0.9 projection drops a surface without a catalog, so the renderer never draws it; a
+  // The renderer refuses a surface without a catalog, so it never draws it; a
   // consumer must not draw a placeholder for it either.
   const catalogId = createSurface['catalogId'];
   if (typeof catalogId !== 'string' || catalogId.length === 0) {
@@ -662,7 +662,7 @@ function warnSurfaceSpecErrors(
 
 /**
  * Reads the loading flag an inline `createSurface.dataModel` seeds. The flag may be keyed plainly
- * (`isLoading`) or as its JSON Pointer (`/isLoading`); as in the v0.9 projection, the last of the
+ * (`isLoading`) or as its JSON Pointer (`/isLoading`); as for the renderer, the last of the
  * two wins.
  */
 function readInlineLoadingFlag(dataModel: Record<string, unknown>): boolean {

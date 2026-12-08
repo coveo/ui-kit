@@ -7,6 +7,7 @@ import {SessionProvider, useSession, type DemoSession} from '../context/session.
 import {createThermidorCatalog} from '../a2ui/components.js';
 import {SessionRequestProvider} from '../a2ui/session-request.js';
 import {ThermidorA2UIStream} from '../a2ui/surfaces.js';
+import {producerProps, producerRows} from './producer-props.js';
 
 /** A request the session sent to the converse endpoint. */
 interface ConverseRequest {
@@ -72,23 +73,17 @@ export function shellRun(
   return run(
     [
       {
-        version: 'v1.0',
+        version: '1.0',
         createSurface: {
           surfaceId,
           catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
           components: [
-            {id: 'root', component: 'SessionShell', children: ['search-box']},
-            {id: 'search-box', component: 'SearchBox', suggestionsChild: 'query-suggestions'},
-            {
-              id: 'query-suggestions',
-              component: 'QuerySuggestions',
-              query: {path: '/state/query-suggestions/query'},
-              recentQueries: {path: '/state/query-suggestions/recentQueries'},
-              completions: {path: '/state/query-suggestions/completions'},
-            },
+            {id: 'root', component: 'SessionShell', children: ['search_box']},
+            {id: 'search_box', component: 'SearchBox', suggestionsChild: 'query_suggestions'},
+            ...querySuggestionsNodes(),
           ],
           dataModel: {
-            state: {'query-suggestions': {query: '', recentQueries: [], completions: []}},
+            state: {query_suggestions: {answeredQuery: '', recentQueries: [], completions: []}},
           },
         },
       },
@@ -97,12 +92,32 @@ export function shellRun(
   );
 }
 
+/**
+ * The shell's `QuerySuggestions` node as the producer writes it: its state bindings, its Actions,
+ * and its `RecentQuery` and `QueryCompletion` row nodes.
+ */
+function querySuggestionsNodes(): Array<Record<string, unknown>> {
+  const rows = producerRows('QuerySuggestions', 'query_suggestions');
+  return [
+    {
+      id: 'query_suggestions',
+      component: 'QuerySuggestions',
+      answeredQuery: {'@path': '/state/query_suggestions/answeredQuery'},
+      recentQueries: {'@path': '/state/query_suggestions/recentQueries'},
+      completions: {'@path': '/state/query_suggestions/completions'},
+      ...producerProps('QuerySuggestions', 'query_suggestions'),
+      ...rows.props,
+    },
+    ...rows.nodes,
+  ];
+}
+
 /** The `metadata` of a producer announcing `fetchSuggestions` on `surfaceId` as concurrent. */
 function concurrentSuggestions(surfaceId = SHELL_SURFACE_ID): Record<string, unknown> {
   return {concurrentActions: {[surfaceId]: {fetchSuggestions: {}}}};
 }
 
-export const INSTANT_PRODUCTS_ID = 'instant-products';
+export const INSTANT_PRODUCTS_ID = 'instant_products';
 
 /**
  * The session shell with `InstantProducts` beside `QuerySuggestions`, announcing
@@ -115,35 +130,29 @@ function instantProductsShellRun(
   return run(
     [
       {
-        version: 'v1.0',
+        version: '1.0',
         createSurface: {
           surfaceId,
           catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
           components: [
-            {id: 'root', component: 'SessionShell', children: ['search-box']},
+            {id: 'root', component: 'SessionShell', children: ['search_box']},
             {
-              id: 'search-box',
+              id: 'search_box',
               component: 'SearchBox',
-              suggestionsChild: 'query-suggestions',
+              suggestionsChild: 'query_suggestions',
               instantProductsChild: INSTANT_PRODUCTS_ID,
             },
-            {
-              id: 'query-suggestions',
-              component: 'QuerySuggestions',
-              query: {path: '/state/query-suggestions/query'},
-              recentQueries: {path: '/state/query-suggestions/recentQueries'},
-              completions: {path: '/state/query-suggestions/completions'},
-            },
+            ...querySuggestionsNodes(),
             {
               id: INSTANT_PRODUCTS_ID,
               component: 'InstantProducts',
-              query: {path: `/state/${INSTANT_PRODUCTS_ID}/query`},
-              products: {path: `/state/${INSTANT_PRODUCTS_ID}/products`},
+              query: {'@path': `/state/${INSTANT_PRODUCTS_ID}/query`},
+              products: {'@path': `/state/${INSTANT_PRODUCTS_ID}/products`},
             },
           ],
           dataModel: {
             state: {
-              'query-suggestions': {query: '', recentQueries: [], completions: []},
+              query_suggestions: {answeredQuery: '', recentQueries: [], completions: []},
               [INSTANT_PRODUCTS_ID]: {query: '', products: []},
             },
           },
@@ -182,7 +191,7 @@ export function instantProductsRunOf(
 ): object[] {
   return run([
     {
-      version: 'v1.0',
+      version: '1.0',
       updateDataModel: {
         surfaceId,
         path: `/state/${INSTANT_PRODUCTS_ID}`,
@@ -204,11 +213,15 @@ export function suggestionsRun(
 ): object[] {
   return run([
     {
-      version: 'v1.0',
+      version: '1.0',
       updateDataModel: {
         surfaceId,
-        path: '/state/query-suggestions',
-        value: {query, recentQueries, completions: expressions.map((expression) => ({expression}))},
+        path: '/state/query_suggestions',
+        value: {
+          answeredQuery: query,
+          recentQueries: recentQueries.map((recentQuery) => ({query: recentQuery})),
+          completions: expressions.map((expression) => ({expression})),
+        },
       },
     },
   ]);

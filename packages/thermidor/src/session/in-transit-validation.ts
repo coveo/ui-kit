@@ -97,6 +97,64 @@ export function deriveNodeIdentityRegistry(activities: readonly Activity[]): Nod
   return registry;
 }
 
+/**
+ * The template row nodes of each live surface: the nodes a template ChildList (`{componentId,
+ * path}`) names. One row node draws every item of its list, so the node id alone does not tell
+ * two of its actions apart; their context, read from each item, does.
+ */
+export function deriveTemplateRowIds(activities: readonly Activity[]): Map<string, Set<string>> {
+  const rows = new Map<string, Set<string>>();
+  for (const activity of activities) {
+    if (activity.kind !== SURFACE_ACTIVITY_KIND) {
+      continue;
+    }
+    const messages = activity.payload['messages'];
+    if (!Array.isArray(messages)) {
+      continue;
+    }
+    for (const message of messages) {
+      if (!isRecord(message)) {
+        continue;
+      }
+      const deleteSurface = message['deleteSurface'];
+      if (isRecord(deleteSurface) && typeof deleteSurface['surfaceId'] === 'string') {
+        rows.delete(deleteSurface['surfaceId']);
+        continue;
+      }
+      const createSurface = message['createSurface'];
+      const envelope = createSurface ?? message['updateComponents'];
+      if (!isRecord(envelope)) {
+        continue;
+      }
+      const surfaceId = envelope['surfaceId'];
+      const components = envelope['components'];
+      if (typeof surfaceId !== 'string' || !Array.isArray(components)) {
+        continue;
+      }
+      let ids = rows.get(surfaceId);
+      if (!ids || isRecord(createSurface)) {
+        ids = new Set();
+        rows.set(surfaceId, ids);
+      }
+      for (const node of components) {
+        if (!isRecord(node)) {
+          continue;
+        }
+        for (const value of Object.values(node)) {
+          if (
+            isRecord(value) &&
+            typeof value['componentId'] === 'string' &&
+            typeof value['path'] === 'string'
+          ) {
+            ids.add(value['componentId']);
+          }
+        }
+      }
+    }
+  }
+  return rows;
+}
+
 function registerMessage(registry: NodeIdentityRegistry, message: unknown): void {
   if (!isRecord(message)) {
     return;

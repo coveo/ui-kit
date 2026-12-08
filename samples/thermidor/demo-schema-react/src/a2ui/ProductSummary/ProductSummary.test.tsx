@@ -12,8 +12,8 @@ import {mountSurface} from '../mount-surface.harness.js';
 afterEach(() => cleanup());
 
 const BINDINGS = {
-  categoryLabel: {path: '/state/root/categoryLabel'},
-  product: {path: '/state/root/product'},
+  categoryLabel: {'@path': '/state/root/categoryLabel'},
+  product: {'@path': '/state/root/product'},
 };
 
 describe('ProductSummary', () => {

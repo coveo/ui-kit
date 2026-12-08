@@ -67,7 +67,7 @@ describe('QuerySuggestions', () => {
       expect.objectContaining({
         name: 'fetchSuggestions',
         surfaceId: SHELL_SURFACE_ID,
-        sourceComponentId: 'query-suggestions',
+        sourceComponentId: 'query_suggestions',
         context: {query: 'surf'},
       }),
     ]);
@@ -319,10 +319,10 @@ function recentQueriesProducer(
         return sseResponse(
           run([
             {
-              version: 'v1.0',
+              version: '1.0',
               updateDataModel: {
                 surfaceId: action.surfaceId,
-                path: '/state/query-suggestions/recentQueries',
+                path: '/state/query_suggestions/recentQueries',
                 value: [],
               },
             },
@@ -343,14 +343,14 @@ function partialSuggestionsRun(
   recentQueries: string[]
 ): object[] {
   const fields = {
-    query,
-    recentQueries,
+    answeredQuery: query,
+    recentQueries: recentQueries.map((recentQuery) => ({query: recentQuery})),
     completions: expressions.map((expression) => ({expression})),
   };
   return run(
     Object.entries(fields).map(([field, value]) => ({
-      version: 'v1.0',
-      updateDataModel: {surfaceId, path: `/state/query-suggestions/${field}`, value},
+      version: '1.0',
+      updateDataModel: {surfaceId, path: `/state/query_suggestions/${field}`, value},
     }))
   );
 }
@@ -457,7 +457,10 @@ describe('QuerySuggestions recent queries', () => {
     expect(announced()).toBe('tents removed from recent searches.');
     await waitFor(() => expect(queriesSent()).toEqual(['', '']));
     expect(actions('removeRecentQuery')).toEqual([
-      expect.objectContaining({sourceComponentId: 'query-suggestions', context: {query: 'tents'}}),
+      expect.objectContaining({
+        sourceComponentId: 'query_suggestions_recent_row',
+        context: {query: 'tents'},
+      }),
     ]);
     expect(options()).toEqual(['hiking boots', 'backpack']);
 
@@ -497,10 +500,10 @@ describe('QuerySuggestions recent queries', () => {
         const events = run(
           [
             {
-              version: 'v1.0',
+              version: '1.0',
               updateDataModel: {
                 surfaceId: SHELL_SURFACE_ID,
-                path: '/state/query-suggestions/query',
+                path: '/state/query_suggestions/query',
                 value: '',
               },
             },

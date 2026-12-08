@@ -151,7 +151,7 @@ describe('AppShell', () => {
     render(<AppShell />);
     act(() => {
       capturedOnAction?.({
-        version: 'v0.9',
+        version: '1.0',
         userAction: {
           name: 'toggleSelect',
           surfaceId: SEARCH_SURFACE_ID,
@@ -162,7 +162,7 @@ describe('AppShell', () => {
     });
 
     expect(mockDispatchAction).toHaveBeenCalledWith({
-      version: 'v0.9',
+      version: '1.0',
       userAction: {
         name: 'toggleSelect',
         surfaceId: SEARCH_SURFACE_ID,
@@ -175,7 +175,7 @@ describe('AppShell', () => {
   describe('surface lock', () => {
     function rendererAction(name: string, context: Record<string, unknown> = {}) {
       return {
-        version: 'v0.9',
+        version: '1.0',
         userAction: {
           name,
           surfaceId: SEARCH_SURFACE_ID,
@@ -233,7 +233,7 @@ describe('AppShell', () => {
       }
     );
 
-    it('drops a second gesture sent before the lock renders', async () => {
+    it('sends a second gesture sent before the lock renders once the first has ended', async () => {
       mockTurns = [searchTurn('turn-1')];
       const settle = deferredDispatch();
 
@@ -248,10 +248,11 @@ describe('AppShell', () => {
       await act(async () => {
         settle();
       });
-      expect(mockDispatchAction).toHaveBeenCalledTimes(1);
+      expect(mockDispatchAction).toHaveBeenCalledTimes(2);
+      expect(JSON.stringify(mockDispatchAction.mock.calls.at(-1))).toContain('Adidas');
     });
 
-    it('drops a gesture sent while a facet search is in flight', async () => {
+    it('sends a gesture sent while a facet search is in flight once the search has ended', async () => {
       mockTurns = [searchTurn('turn-1')];
       const settle = deferredDispatch();
 
@@ -266,10 +267,11 @@ describe('AppShell', () => {
         settle();
       });
 
-      expect(mockDispatchAction).toHaveBeenCalledTimes(1);
+      expect(mockDispatchAction).toHaveBeenCalledTimes(2);
+      expect(JSON.stringify(mockDispatchAction.mock.calls.at(-1))).toContain('toggleSelect');
     });
 
-    it('drops a follow-up while a facet search is in flight', async () => {
+    it('sends a follow-up while a facet search is in flight once the search has ended', async () => {
       mockTurns = [searchTurn('turn-1')];
       const settle = deferredDispatch();
 
@@ -284,7 +286,8 @@ describe('AppShell', () => {
       await act(async () => {
         settle();
       });
-      expect(mockDispatchAction).toHaveBeenCalledTimes(1);
+      expect(mockDispatchAction).toHaveBeenCalledTimes(2);
+      expect(JSON.stringify(mockDispatchAction.mock.calls.at(-1))).toContain('selectAction');
     });
 
     it('withholds a prompt while a request is in flight', async () => {

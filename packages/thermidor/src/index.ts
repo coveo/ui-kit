@@ -114,7 +114,7 @@ export type {
   TurnStatus,
   TurnAgent,
   A2uiState,
-  A2uiV09Message,
+  A2uiMessage,
   Activity,
   AgentMessage,
   ToolCall,

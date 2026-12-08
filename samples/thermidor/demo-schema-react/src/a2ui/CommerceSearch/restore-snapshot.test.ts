@@ -40,8 +40,8 @@ describe('buildRestoreSnapshot', () => {
         brand: {
           field: 'ec_brand',
           values: [
-            {value: 'Billabong', state: 'selected', numberOfResults: 4},
-            {value: 'Hurley', state: 'idle', numberOfResults: 3},
+            {value: 'Billabong', selection: 'selected', numberOfResults: 4},
+            {value: 'Hurley', selection: 'idle', numberOfResults: 3},
           ],
         },
       },
@@ -60,8 +60,8 @@ describe('buildRestoreSnapshot', () => {
         price: {
           field: 'ec_price',
           values: [
-            {start: 0, end: 100, state: 'selected', numberOfResults: 10},
-            {start: 100, end: 200, state: 'idle', numberOfResults: 5},
+            {start: 0, end: 100, selection: 'selected', numberOfResults: 10},
+            {start: 100, end: 200, selection: 'idle', numberOfResults: 5},
           ],
           customRange: {start: 250, end: 400, numberOfResults: 2},
         },
@@ -107,7 +107,10 @@ describe('buildRestoreSnapshot', () => {
     const result = snapshot(
       {
         pagination: PAGINATION,
-        brand: {field: 'ec_brand', values: [{value: 'Hurley', state: 'idle', numberOfResults: 3}]},
+        brand: {
+          field: 'ec_brand',
+          values: [{value: 'Hurley', selection: 'idle', numberOfResults: 3}],
+        },
         price: {field: 'ec_price', values: [], customRange: null},
         category: {field: 'ec_category', values: {ancestry: [], children: [], selected: null}},
       },

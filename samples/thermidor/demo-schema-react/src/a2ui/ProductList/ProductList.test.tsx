@@ -1,4 +1,4 @@
-import {cleanup, fireEvent, screen} from '@testing-library/react';
+import {cleanup, fireEvent, screen, waitFor} from '@testing-library/react';
 import type {PropsWithChildren} from 'react';
 import {afterEach, describe, expect, it} from 'vitest';
 import {renderProductCardCartActions} from '../../cart/AddToCartControl/product-card-cart-actions.js';
@@ -42,8 +42,8 @@ function mountGrid(products: unknown[], store: FakeCartStore) {
       </CartProvider>
     );
   }
-  mountSurface({
-    component: {component: 'ProductList', products: {path: '/state/root/products'}},
+  return mountSurface({
+    component: {component: 'ProductList', products: {'@path': '/state/root/products'}},
     dataModel: [{path: '/state/root/products', value: products}],
     wrapper: Wrapper,
   });
@@ -80,5 +80,32 @@ describe('ProductList', () => {
     const card = (await screen.findByText('Leash')).closest('article')!;
     expect(screen.queryByRole('button')).toBeNull();
     expect(card.children).toHaveLength(2);
+  });
+
+  it("records a click on a card's product, with the price it shows and its position", async () => {
+    const {lastAction} = mountGrid([LEASH, BOARD], createFakeCartStore());
+
+    fireEvent.click(await screen.findByRole('link', {name: 'Surfboard'}));
+
+    await waitFor(() =>
+      expect(lastAction()).toMatchObject({
+        name: 'productClick',
+        sourceComponentId: 'root_card_row',
+        context: {productId: 'board', name: 'Surfboard', price: 350, position: 1},
+      })
+    );
+  });
+
+  it('records the cart change a card made for its product', async () => {
+    const {lastAction} = mountGrid([BOARD], createFakeCartStore());
+
+    fireEvent.click(await screen.findByRole('button', {name: 'Add to cart, Surfboard'}));
+
+    await waitFor(() =>
+      expect(lastAction()).toMatchObject({
+        name: 'updateCart',
+        context: {productId: 'board', name: 'Surfboard', price: 350, quantity: 1, operation: 'add'},
+      })
+    );
   });
 });

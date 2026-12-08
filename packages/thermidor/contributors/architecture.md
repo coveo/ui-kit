@@ -65,7 +65,7 @@ src/
 │   ├── types.ts                   # Turn / TurnInput / TurnResponse domain model (ADR-010 model annex)
 │   ├── store.ts                   # Plain observable store + subscribe/notify
 │   ├── fold.ts                    # Pure fold + surface derivation (ADR-015 interim)
-│   ├── a2ui-v09-projection.ts     # A2-UI v1.0 → v0.9 renderer projection (ADR-015 addendum)
+│   ├── renderer-stream.ts         # The session's A2-UI 1.0 renderer stream and its surface lifecycle
 │   ├── turn-opening.ts            # Reads the turn-opening actions the producer announces (ADR-019)
 │   ├── announced-actions.ts       # Reads the concurrent and cached actions the producer announces (ADR-020)
 │   ├── concurrent-actions.ts      # The concurrent lane: latest dispatch per node, aborts, joined misses, unrecorded answers
@@ -147,7 +147,7 @@ Surfaces live in the session, not in the turn that created them ([ADR-018](./adr
 
 - **Surfaces.** `src/session/session-surfaces.ts` (`deriveSessionSurfaces`) derives `session.surfaces` from the activity log, and narrows each turn's `response.surfaces` to the live surfaces it created. A surface a later run creates again under its live id stays with the turn that first created it, and one the initialization created belongs to no turn. A loading placeholder stays listed only while the run that last created it is `streaming` or the request in flight streams into it, and an action that streams into an earlier run keeps out the placeholders that run had already left behind when it started (`abandonedPlaceholderIds`), so the view is recomputed when the turns, the initialization or the request change.
 - **State.** In the same store change that folds a surface snapshot, `src/session/session-state.ts` (`applyInboundOps`) validates the snapshot's `updateDataModel` ops against the session's node-identity registry and applies the conforming ones to the session's `state`. `session.state` exposes the entries of the live surfaces.
-- **Renderer stream.** In that same change, the snapshot's messages are converted to v0.9 and appended to the session's renderer stream (`appendToRendererStream`), which only grows: a `deleteSurface` precedes a `createSurface` that replaces a live surface, and an operation on a surface that is not live is left out, since a renderer refuses both.
+- **Renderer stream.** In that same change, the snapshot's `"1.0"` messages are appended, as they arrived, to the session's renderer stream (`appendToRendererStream`), which only grows and is never repaired: the gateway follows the surface lifecycle.
 - **Dispatch.** An action resolves its source component in the session's registry, so any live surface accepts actions. Its run only folds its surface snapshots into the active turn, or into the initialization before the first turn, never its lifecycle events or text, and its failure sets `actionError` (`ActionError`, which identifies the action) without changing any run (ADR-018, as amended).
 
 ## The Turn / TurnResponse domain model
@@ -211,25 +211,16 @@ The surfaces are a typed projection of `activities`, so no consumer walks raw ac
 
 Derivation follows the A2-UI surface lifecycle in stream order: `deleteSurface` removes a surface from the list, and a re-created surface moves to the end. Each `DiscoveredSurface` also carries `isLoading`, read from the surface's effective data model (`createSurface.dataModel`, then any `updateDataModel` at `/`, with no path, or at `/isLoading`), so a consumer can draw a loading placeholder for its `rootComponentType` until the agent deletes the surface or clears the flag.
 
-### The v0.9 renderer projection
+### The renderer stream
 
-Agent Gateway emits A2-UI v1.0, and every available renderer consumes v0.9. While the gateway switches from the v1.0 candidate (`version: "v1.0"`, `{ path }` bindings) to the final v1.0 (`version: "1.0"`, `{ "@path" }` bindings), the projection reads both and produces the same v0.9 output for each. `src/session/a2ui-v09-projection.ts` converts each surface snapshot's messages (`convertA2uiMessages`), and `appendToRendererStream` adds them to the session's renderer stream:
-
-- it splits each v1.0 `createSurface` into v0.9 `createSurface` + `updateComponents`, and drops a `createSurface` without a `catalogId`;
-- it forwards flat nodes as they are, ids included, except that in a `"1.0"` message a final binding `{ "@path": x }` becomes the v0.9 binding `{ path: x }` at any depth. In a candidate `"v1.0"` message, `@path` is not a binding marker and is left alone. A binding is an object whose only key is `@path`, holding a string; other `path` keys, such as a ChildList template's, are left alone;
-- it emits one `updateDataModel` per key of the inline `dataModel`, at that key's root JSON Pointer (`isLoading` → `/isLoading`; a key already written as a pointer, such as `/state/<nodeId>`, is kept);
-- it passes `updateDataModel`, `updateComponents` (with its bindings converted) and `deleteSurface` through, and turns an `updateDataModel` with `value: null` into a v0.9 deletion, which omits `value`;
-- the stream follows the surface lifecycle across every run of the session: a `deleteSurface` is inserted before a `createSurface` that re-creates a live surface, since a renderer refuses to create a surface that exists, and an operation on a surface that is not live is dropped.
-
-It is the single place that rewrites a message envelope, recorded as a charter exception with a retirement condition in the [ADR-015 addendum](./adr/ADR-015-surface-and-route-derivation.md).
+Agent Gateway emits A2-UI 1.0, and the renderer (`@a2ui/react`) consumes it as is, so messages are never converted. `src/session/renderer-stream.ts` keeps each surface snapshot's `"1.0"` messages (`toRendererMessages`) and appends them to the session's renderer stream (`appendToRendererStream`). A renderer keeps one `MessageProcessor` for the whole session and refuses a stream that breaks the surface lifecycle, so Agent Gateway keeps it across runs: it sends a `deleteSurface` before every `createSurface` (a no-op for a surface the renderer does not hold), deletes the shell a resume supersedes, and never updates a surface it has not created. The stream appends messages as they arrived and only tracks the surfaces live at its end (`liveSurfaceIds`). The session's own deletions, of the surfaces it drops on a restore, are `"1.0"` `deleteSurface` messages too (`deleteSurfaceMessage`).
 
 ## Recorded interim debt and out-of-scope items
 
 These are intentionally **not yet implemented**:
 
 - **Interim surface derivation** from raw activities (ADR-015 interim) — see above.
-- **The v0.9 renderer projection** (ADR-015 addendum) — removed in a breaking change once a v1.0-capable renderer exists.
-- **Renderer stream bypasses validation** — `session.a2uiMessages` is projected from raw activities, so inbound ops that in-transit validation drops from `session.state` still reach the renderer, and so does the component state seeded by `createSurface.dataModel`, which is never validated. A fix must cover both: filtering only the projected `updateDataModel` ops still lets the seed through without validation.
+- **Renderer stream bypasses validation** — `session.a2uiMessages` is built from raw activities, so inbound ops that in-transit validation drops from `session.state` still reach the renderer, and so does the component state seeded by `createSurface.dataModel`, which is never validated. A fix must cover both: filtering only the projected `updateDataModel` ops still lets the seed through without validation.
 - **Enforced action-payload typing at the renderer boundary** — per-component action typing is applied by convention rather than at the `dispatchAction` boundary ([ADR-016](./adr/ADR-016-inline-state-consumption-remove-remote-controller.md)).
 - **Temporary `analyticsRef` tolerance** (`src/session/analytics-ref-compat.ts`) — an `analyticsRef` the injected contract doesn't declare is left out of an inbound op's value instead of failing it, so an app on a schema older than 1.0.0-beta.63 still gets its state updates. Removed once every known app is on a schema that declares `analyticsRef` (KIT-6910).
 - **The package rename** — deferred as low-stakes; the package remains `@coveo/thermidor`.

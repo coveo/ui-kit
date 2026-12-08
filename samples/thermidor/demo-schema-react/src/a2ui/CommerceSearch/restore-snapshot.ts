@@ -20,7 +20,7 @@ function facetRestore(type: string, state: unknown): FacetRestore | undefined {
   switch (type) {
     case 'RegularFacet': {
       const {field, values} = state as RegularFacetState;
-      const selected = values.filter((value) => value.state === 'selected');
+      const selected = values.filter((value) => value.selection === 'selected');
       return selected.length > 0
         ? {facetId: field, values: selected.map((value) => value.value)}
         : undefined;
@@ -28,7 +28,7 @@ function facetRestore(type: string, state: unknown): FacetRestore | undefined {
     case 'NumericFacet': {
       const {field, values, customRange} = state as NumericFacetState;
       const ranges = [
-        ...values.filter((value) => value.state === 'selected'),
+        ...values.filter((value) => value.selection === 'selected'),
         ...(customRange ? [customRange] : []),
       ];
       return ranges.length > 0

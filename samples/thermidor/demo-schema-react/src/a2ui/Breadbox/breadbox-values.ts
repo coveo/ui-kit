@@ -1,12 +1,10 @@
 import {formatFieldNumber} from '../../context/format-configured-price.js';
-import type {BreadboxDeselectPayload, BreadboxFacet} from '@coveo/thermidor-schema/zod3';
+import type {BreadboxDeselectPayload} from '@coveo/thermidor-schema/zod3';
 
-export interface BreadboxValue {
-  key: string;
+export interface BreadboxValueLabel {
   label: string;
   /** The untruncated value, for the tooltip and the accessible name. */
   fullLabel: string;
-  payload: BreadboxDeselectPayload;
 }
 
 const PATH_LIMIT = 3;
@@ -26,44 +24,23 @@ export function limitPath(path: string[]): string {
   return [path[0], ELLIPSIS, ...path.slice(-(PATH_LIMIT - 1))].join(PATH_SEPARATOR);
 }
 
-export function breadboxValues(facet: BreadboxFacet): BreadboxValue[] {
-  const {facetId} = facet;
-  switch (facet.type) {
+/** The label of one breadbox chip, from the filter its `deselect` removes. */
+export function breadboxValueLabel(
+  field: string,
+  filter: BreadboxDeselectPayload
+): BreadboxValueLabel {
+  switch (filter.type) {
     case 'regular':
-      return facet.values.map(({value}) => ({
-        key: value,
-        label: value,
-        fullLabel: value,
-        payload: {facetId, type: 'regular', value},
-      }));
-    case 'numericalRange':
-      return facet.values.map(({start, end}) => {
-        const label = `${formatFieldNumber(facet.field, start)} – ${formatFieldNumber(facet.field, end)}`;
-        return {
-          key: `${start}..${end}`,
-          label,
-          fullLabel: label,
-          payload: {facetId, type: 'numericalRange', start, end},
-        };
-      });
-    case 'dateRange':
-      return facet.values.map(({start, end}) => {
-        const label = `${formatDate(start)} – ${formatDate(end)}`;
-        return {
-          key: `${start}..${end}`,
-          label,
-          fullLabel: label,
-          payload: {facetId, type: 'dateRange', start, end},
-        };
-      });
+      return {label: filter.value, fullLabel: filter.value};
+    case 'numericalRange': {
+      const label = `${formatFieldNumber(field, filter.start)} – ${formatFieldNumber(field, filter.end)}`;
+      return {label, fullLabel: label};
+    }
+    case 'dateRange': {
+      const label = `${formatDate(filter.start)} – ${formatDate(filter.end)}`;
+      return {label, fullLabel: label};
+    }
     case 'hierarchical':
-      return [
-        {
-          key: facet.path.join('/'),
-          label: limitPath(facet.path),
-          fullLabel: facet.path.join(PATH_SEPARATOR),
-          payload: {facetId, type: 'hierarchical', path: facet.path},
-        },
-      ];
+      return {label: limitPath(filter.path), fullLabel: filter.path.join(PATH_SEPARATOR)};
   }
 }

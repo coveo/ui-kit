@@ -65,6 +65,10 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
   // A restore's answer replaces the entry it restored instead of pushing a new one, so the entries
   // ahead of it stay reachable with forward.
   const restoreAnswer = useRef<RestoreAnswer | undefined>(undefined);
+  // The search an ignored answer settled on. A gesture can change the state more than once (the
+  // renderer's own write of the page, then the producer's answer), so every change that settles on
+  // the ignored search is ignored, not only the first.
+  const ignoredSnapshot = useRef<string | undefined>(undefined);
   const [pendingRestore, setPendingRestore] = useState<RestoreStatePayload>();
   const actionError = useActionError(surfaceId);
   const actionInFlight = useSurfaceActionInFlight(surfaceId);
@@ -91,6 +95,11 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     if (!snapshot) {
       return;
     }
+    const serialized = JSON.stringify(snapshot);
+    if (serialized === ignoredSnapshot.current) {
+      return;
+    }
+    ignoredSnapshot.current = undefined;
     const current = entryOf(window.history.state);
     if (
       current?.surfaceId === surfaceId &&
@@ -105,6 +114,7 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     const answer = restoreAnswer.current;
     restoreAnswer.current = undefined;
     if (answer === 'ignore') {
+      ignoredSnapshot.current = serialized;
       return;
     }
     const entry = {[HISTORY_KEY]: {surfaceId, snapshot}};

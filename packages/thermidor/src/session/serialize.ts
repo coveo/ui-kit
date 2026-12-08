@@ -36,9 +36,9 @@
 import {
   EMPTY_RENDERER_STREAM,
   appendToRendererStream,
-  convertA2uiMessages,
+  toRendererMessages,
   type RendererStream,
-} from './a2ui-v09-projection.js';
+} from './renderer-stream.js';
 import {deriveSurfaces, runOutcome, SURFACE_ACTIVITY_KIND} from './fold.js';
 import {sessionActivities, type SessionRuns} from './session-surfaces.js';
 import type {SessionStoreState} from './store.js';
@@ -349,7 +349,7 @@ function deriveRendererStream(runs: SessionRuns): RendererStream {
   for (const activity of sessionActivities(runs)) {
     const messages = activity.kind === SURFACE_ACTIVITY_KIND ? activity.payload['messages'] : null;
     if (Array.isArray(messages)) {
-      stream = appendToRendererStream(stream, convertA2uiMessages(messages));
+      stream = appendToRendererStream(stream, toRendererMessages(messages));
     }
   }
   return stream;

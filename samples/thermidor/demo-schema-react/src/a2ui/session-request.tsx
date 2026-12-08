@@ -49,13 +49,15 @@ export const SessionRequestProvider = SessionRequestContext.Provider;
 /** Facet searches, typing in the search box and recent-query edits keep the surface usable. */
 const NON_BLOCKING_ACTIONS: ComponentActionNames<typeof ComponentContractsSchema> = {
   CategoryFacet: ['clearSearch', 'search', 'showMoreSearchResults'],
-  QuerySuggestions: ['fetchSuggestions', 'clearRecentQueries', 'removeRecentQuery'],
+  QuerySuggestions: ['fetchSuggestions', 'clearRecentQueries'],
+  RecentQuery: ['removeRecentQuery'],
   RegularFacet: ['clearSearch', 'search', 'showMoreSearchResults'],
 };
 
 /** A failed suggestion or recent-query edit only leaves the search box as it was. */
 const SILENT_FAILURES: ComponentActionNames<typeof ComponentContractsSchema> = {
-  QuerySuggestions: ['fetchSuggestions', 'clearRecentQueries', 'removeRecentQuery'],
+  QuerySuggestions: ['fetchSuggestions', 'clearRecentQueries'],
+  RecentQuery: ['removeRecentQuery'],
 };
 
 function lists(

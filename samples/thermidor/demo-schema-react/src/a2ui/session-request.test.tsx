@@ -46,7 +46,7 @@ const SUGGESTION: SessionRequest = {
   component: 'QuerySuggestions',
   name: 'fetchSuggestions',
   surfaceId: 'shell',
-  sourceComponentId: 'query-suggestions',
+  sourceComponentId: 'query_suggestions',
 };
 
 function withSession(session: SessionRequestSource) {
@@ -63,7 +63,9 @@ describe('isBlocking', () => {
   });
 
   it('keeps the surfaces usable while recent queries are removed or cleared', () => {
-    expect(isBlocking({...SUGGESTION, name: 'removeRecentQuery'})).toBe(false);
+    expect(isBlocking({...SUGGESTION, component: 'RecentQuery', name: 'removeRecentQuery'})).toBe(
+      false
+    );
     expect(isBlocking({...SUGGESTION, name: 'clearRecentQueries'})).toBe(false);
   });
 });
@@ -71,7 +73,7 @@ describe('isBlocking', () => {
 describe('isConcurrentInFlight and hasFailed', () => {
   const suggestions = {
     surfaceId: 'shell',
-    sourceComponentId: 'query-suggestions',
+    sourceComponentId: 'query_suggestions',
     name: 'fetchSuggestions',
   };
   const listed = {component: 'QuerySuggestions', ...suggestions};
@@ -133,7 +135,7 @@ const failedSuggestion: ActionError = {
   component: 'QuerySuggestions',
   name: 'fetchSuggestions',
   surfaceId: 'shell',
-  sourceComponentId: 'query-suggestions',
+  sourceComponentId: 'query_suggestions',
 };
 
 describe('useActionError', () => {
@@ -164,7 +166,7 @@ describe('useComponentActionError', () => {
   });
 
   it('does not report a failed suggestion', () => {
-    expect(actionErrorAt('shell', 'query-suggestions', failedSuggestion)).toBeUndefined();
+    expect(actionErrorAt('shell', 'query_suggestions', failedSuggestion)).toBeUndefined();
   });
 });
 
@@ -348,7 +350,7 @@ describe('submitQuery', () => {
 describe('useDispatchOutcome', () => {
   const suggestions = {
     surfaceId: 'shell',
-    sourceComponentId: 'query-suggestions',
+    sourceComponentId: 'query_suggestions',
     name: 'fetchSuggestions',
   };
 

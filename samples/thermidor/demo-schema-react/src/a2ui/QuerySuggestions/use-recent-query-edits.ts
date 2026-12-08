@@ -1,10 +1,10 @@
 import {useCallback, useRef, useState} from 'react';
-import type {ClearRecentQueriesPayload, RemoveRecentQueryPayload} from '@coveo/thermidor-schema';
 import {useLatestWhenFree} from '../session-request.js';
 
+/** An edit and the Action that sends it: the row's own `removeRecentQuery`, or `clearRecentQueries`. */
 type RecentQueryEdit =
-  | {name: 'clearRecentQueries'; payload: ClearRecentQueriesPayload}
-  | {name: 'removeRecentQuery'; payload: RemoveRecentQueryPayload};
+  | {name: 'clearRecentQueries'; send: () => unknown}
+  | {name: 'removeRecentQuery'; query: string; send?: () => unknown};
 
 interface PendingEdit {
   edit: RecentQueryEdit;
@@ -17,8 +17,8 @@ export interface RecentQueryEdits {
   answered: number;
   /** `queries` without those an edit hides. */
   hide: (queries: readonly string[]) => string[];
-  remove: (query: string) => void;
-  clear: () => void;
+  remove: (query: string, send?: () => unknown) => void;
+  clear: (send: () => unknown) => void;
   /** Shows again what the edits answered by `answered` hid, once suggestions fetched then settle. */
   refreshed: (answered: number) => void;
   /** What the last edit did, for screen readers. */
@@ -26,28 +26,32 @@ export interface RecentQueryEdits {
 }
 
 /**
- * Removes recent queries, or clears them, through `dispatch`, one edit at a time once the session is
- * free. An edit hides its queries at once, until suggestions fetched after its answer settle.
+ * Removes recent queries, or clears them, through each edit's Action. A removal calls its row's
+ * Action at once, since the row's context resolves against the item the row draws now, and the
+ * session holds it until it is free; a clear waits for the session to be free. An edit hides its
+ * queries at once, until suggestions fetched after its answer settle.
  */
-export function useRecentQueryEdits(
-  dispatch: (edit: RecentQueryEdit) => Promise<void> | void
-): RecentQueryEdits {
+export function useRecentQueryEdits(): RecentQueryEdits {
   const [edits, setEdits] = useState<PendingEdit[]>([]);
   const [answered, setAnswered] = useState(0);
   const [announcements, setAnnouncements] = useState({text: '', count: 0});
   const answeredRef = useRef(0);
 
+  const sendEdit = useCallback((pending: PendingEdit) => {
+    void Promise.resolve(pending.edit.send?.()).then(() => {
+      const answeredAs = ++answeredRef.current;
+      setEdits((current) =>
+        current.map((edit) => (edit === pending ? {...pending, answeredAs} : edit))
+      );
+      setAnswered(answeredAs);
+    });
+  }, []);
+
   useLatestWhenFree(
-    edits.find(({answeredAs}) => answeredAs === undefined),
-    (pending) => {
-      void Promise.resolve(dispatch(pending.edit)).then(() => {
-        const answeredAs = ++answeredRef.current;
-        setEdits((current) =>
-          current.map((edit) => (edit === pending ? {...pending, answeredAs} : edit))
-        );
-        setAnswered(answeredAs);
-      });
-    }
+    edits.find(
+      ({edit, answeredAs}) => edit.name === 'clearRecentQueries' && answeredAs === undefined
+    ),
+    sendEdit
   );
 
   const hide = (queries: readonly string[]) => {
@@ -56,7 +60,7 @@ export function useRecentQueryEdits(
     }
     const removed = new Set(
       edits.flatMap(({edit}) =>
-        edit.name === 'removeRecentQuery' ? [edit.payload.query.toLowerCase()] : []
+        edit.name === 'removeRecentQuery' ? [edit.query.toLowerCase()] : []
       )
     );
     return queries.filter((query) => !removed.has(query.toLowerCase()));
@@ -67,17 +71,22 @@ export function useRecentQueryEdits(
   }, []);
 
   const remove = useCallback(
-    (query: string) => {
-      setEdits((current) => [...current, {edit: {name: 'removeRecentQuery', payload: {query}}}]);
+    (query: string, send?: () => unknown) => {
+      const pending: PendingEdit = {edit: {name: 'removeRecentQuery', query, send}};
+      setEdits((current) => [...current, pending]);
+      sendEdit(pending);
       announce(`${query} removed from recent searches.`);
+    },
+    [announce, sendEdit]
+  );
+
+  const clear = useCallback(
+    (send: () => unknown) => {
+      setEdits((current) => [...current, {edit: {name: 'clearRecentQueries', send}}]);
+      announce('Recent searches cleared.');
     },
     [announce]
   );
-
-  const clear = useCallback(() => {
-    setEdits((current) => [...current, {edit: {name: 'clearRecentQueries', payload: {}}}]);
-    announce('Recent searches cleared.');
-  }, [announce]);
 
   const refreshed = useCallback((fetchedAfter: number) => {
     setEdits((current) =>

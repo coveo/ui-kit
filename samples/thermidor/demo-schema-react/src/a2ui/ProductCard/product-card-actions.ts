@@ -7,6 +7,11 @@ export interface ProductCardProduct {
   price: number | undefined;
   imageUrl?: string;
   clickUri?: string;
+  /**
+   * Reports a change the card's actions made to the cart, so the card can send the producer's
+   * `updateCart` Action for its product. Absent where the card has none.
+   */
+  onCartChange?: (operation: 'add' | 'remove', quantity: number) => void;
 }
 
 /**

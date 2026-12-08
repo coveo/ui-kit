@@ -44,20 +44,20 @@ describe('RegularFacet', () => {
     canShowMoreValues: true,
     canShowLessValues: false,
     values: [
-      {value: 'Billabong', numberOfResults: 4, state: 'idle'},
-      {value: 'Quiksilver', numberOfResults: 2, state: 'selected'},
+      {value: 'Billabong', numberOfResults: 4, selection: 'idle'},
+      {value: 'Quiksilver', numberOfResults: 2, selection: 'selected'},
     ],
     facetSearch: {query: '', canShowMoreResults: false, results: []},
   };
 
   const BINDINGS = {
-    field: {path: '/state/root/field'},
-    displayName: {path: '/state/root/displayName'},
-    hasActiveValues: {path: '/state/root/hasActiveValues'},
-    canShowMoreValues: {path: '/state/root/canShowMoreValues'},
-    canShowLessValues: {path: '/state/root/canShowLessValues'},
-    values: {path: '/state/root/values'},
-    facetSearch: {path: '/state/root/facetSearch'},
+    field: {'@path': '/state/root/field'},
+    displayName: {'@path': '/state/root/displayName'},
+    hasActiveValues: {'@path': '/state/root/hasActiveValues'},
+    canShowMoreValues: {'@path': '/state/root/canShowMoreValues'},
+    canShowLessValues: {'@path': '/state/root/canShowLessValues'},
+    values: {'@path': '/state/root/values'},
+    facetSearch: {'@path': '/state/root/facetSearch'},
   };
 
   function mountFacet(state: RegularFacetProps, dispatchGate?: () => Promise<void> | void) {
@@ -115,8 +115,8 @@ describe('RegularFacet', () => {
       {
         path: '/state/root/values',
         value: [
-          {value: 'Billabong', numberOfResults: 4, state: 'idle'},
-          {value: 'Quiksilver', numberOfResults: 2, state: 'selected'},
+          {value: 'Billabong', numberOfResults: 4, selection: 'idle'},
+          {value: 'Quiksilver', numberOfResults: 2, selection: 'selected'},
         ],
       },
     ]);
@@ -155,9 +155,9 @@ describe('RegularFacet', () => {
     mountFacet({
       ...stateWithValues,
       values: [
-        {value: 'Cressi', numberOfResults: 1, state: 'selected'},
-        {value: 'Billabong', numberOfResults: 4, state: 'idle'},
-        {value: 'Quiksilver', numberOfResults: 2, state: 'idle'},
+        {value: 'Cressi', numberOfResults: 1, selection: 'selected'},
+        {value: 'Billabong', numberOfResults: 4, selection: 'idle'},
+        {value: 'Quiksilver', numberOfResults: 2, selection: 'idle'},
       ],
     });
 
@@ -167,7 +167,8 @@ describe('RegularFacet', () => {
     expect(checkboxes[0].checked).toBe(true);
   });
 
-  it('keeps the input responsive and dispatches one search once typing pauses', async () => {
+  // Typing during a request collapses into one follow-up search in the session, not here.
+  it('shows what is typed from its input binding and searches with the latest text', async () => {
     const {actions} = mountFacet(stateWithValues);
 
     await waitFor(() => expect(screen.getByTestId('facet-search-input-ec_brand')).toBeDefined());
@@ -175,10 +176,10 @@ describe('RegularFacet', () => {
     fireEvent.change(input, {target: {value: 'ri'}});
     fireEvent.change(input, {target: {value: 'rip'}});
 
-    expect(input.value).toBe('rip');
+    await waitFor(() => expect(input.value).toBe('rip'));
     await waitFor(() => {
       const searches = actions.filter((a) => a.name === 'search');
-      expect(searches.map((a) => a.context)).toEqual([{query: 'rip'}]);
+      expect(searches.at(-1)?.context).toEqual({query: 'rip'});
     });
   });
 
@@ -223,7 +224,7 @@ describe('RegularFacet', () => {
   it('checks a facet-search result at once, until the backend answers', async () => {
     let answer!: () => void;
     const pending = new Promise<void>((resolve) => (answer = resolve));
-    mountFacet(
+    const {pushDataModel} = mountFacet(
       {
         ...stateWithValues,
         facetSearch: {
@@ -246,6 +247,18 @@ describe('RegularFacet', () => {
       )
     );
 
+    // The producer re-sends the slice of the facet a row's action came from, which overwrites the
+    // selection the row wrote into the result: here it did not select the result.
+    pushDataModel([
+      {
+        path: '/state/root/facetSearch',
+        value: {
+          query: 'rip',
+          canShowMoreResults: false,
+          results: [{value: 'Rip Curl', numberOfResults: 3}],
+        },
+      },
+    ]);
     await act(async () => {
       answer();
       await Promise.resolve();
@@ -369,8 +382,8 @@ describe('NumericFacet', () => {
     canShowLessValues: false,
     customRange: null,
     values: [
-      {start: 0, end: 100, numberOfResults: 5, state: 'idle'},
-      {start: 100, end: 200, numberOfResults: 2, state: 'idle'},
+      {start: 0, end: 100, numberOfResults: 5, selection: 'idle'},
+      {start: 100, end: 200, numberOfResults: 2, selection: 'idle'},
     ],
   };
 
@@ -378,7 +391,9 @@ describe('NumericFacet', () => {
     return mountSurface({
       component: {
         component: 'NumericFacet',
-        ...Object.fromEntries(Object.keys(state).map((key) => [key, {path: `/state/root/${key}`}])),
+        ...Object.fromEntries(
+          Object.keys(state).map((key) => [key, {'@path': `/state/root/${key}`}])
+        ),
       },
       dispatchGate,
       dataModel: (Object.keys(state) as Array<keyof NumericFacetProps>).map((key) => ({
@@ -400,7 +415,7 @@ describe('NumericFacet', () => {
       ...stateWithRanges,
       values: [
         ...stateWithRanges.values!,
-        {start: 200, end: 300, numberOfResults: 0, state: 'idle'},
+        {start: 200, end: 300, numberOfResults: 0, selection: 'idle'},
       ],
     });
 
@@ -414,7 +429,7 @@ describe('NumericFacet', () => {
       hasActiveValues: true,
       values: [
         ...stateWithRanges.values!,
-        {start: 200, end: 300, numberOfResults: 0, state: 'selected'},
+        {start: 200, end: 300, numberOfResults: 0, selection: 'selected'},
       ],
     });
 
@@ -457,9 +472,12 @@ describe('NumericFacet', () => {
     answer();
   });
 
-  it('keeps the clicked range selected until the backend has answered the click', async () => {
+  it("shows the clicked range selected at once, until the producer's answer redraws the facet", async () => {
     const answers: Array<() => void> = [];
-    mountFacet(stateWithRanges, () => new Promise<void>((resolve) => answers.push(resolve)));
+    const {pushDataModel} = mountFacet(
+      stateWithRanges,
+      () => new Promise<void>((resolve) => answers.push(resolve))
+    );
     const pressed = () =>
       screen.getByText('$100 - $200').closest('button')!.getAttribute('aria-pressed');
 
@@ -472,8 +490,25 @@ describe('NumericFacet', () => {
       answers[0]!();
       await Promise.resolve();
     });
+    // The producer answers with the facet's slice, here the range left unselected.
+    pushDataModel([{path: '/state/root/values', value: stateWithRanges.values}]);
 
     await waitFor(() => expect(pressed()).toBe('false'));
+  });
+
+  it("sends a range's toggle from its own row, with its own bounds", async () => {
+    const {lastAction} = mountFacet(stateWithRanges);
+
+    await waitFor(() => expect(screen.getByText('$100 - $200')).toBeDefined());
+    fireEvent.click(screen.getByText('$100 - $200'));
+
+    await waitFor(() =>
+      expect(lastAction()).toMatchObject({
+        name: 'toggleSingleSelect',
+        sourceComponentId: 'root_range_row',
+        context: {start: 100, end: 200},
+      })
+    );
   });
 
   it('dispatches applyCustomRange with the entered numeric start/end on submit', async () => {
@@ -516,8 +551,8 @@ describe('NumericFacet', () => {
       {
         ...stateWithRanges,
         values: [
-          {start: 0, end: 100, numberOfResults: 5, state: 'idle'},
-          {start: 100, end: 200, numberOfResults: 4, state: 'idle'},
+          {start: 0, end: 100, numberOfResults: 5, selection: 'idle'},
+          {start: 100, end: 200, numberOfResults: 4, selection: 'idle'},
         ],
       },
       holdOpen()
@@ -566,8 +601,8 @@ describe('NumericFacet', () => {
       ...stateWithRanges,
       hasActiveValues: true,
       values: [
-        {start: 0, end: 100, numberOfResults: 5, state: 'selected'},
-        {start: 100, end: 200, numberOfResults: 2, state: 'idle'},
+        {start: 0, end: 100, numberOfResults: 5, selection: 'selected'},
+        {start: 100, end: 200, numberOfResults: 2, selection: 'idle'},
       ],
     });
 
@@ -645,7 +680,9 @@ describe('CategoryFacet', () => {
     return mountSurface({
       component: {
         component: 'CategoryFacet',
-        ...Object.fromEntries(Object.keys(state).map((key) => [key, {path: `/state/root/${key}`}])),
+        ...Object.fromEntries(
+          Object.keys(state).map((key) => [key, {'@path': `/state/root/${key}`}])
+        ),
       },
       dispatchGate,
       dataModel: (Object.keys(state) as Array<keyof CategoryFacetProps>).map((key) => ({
@@ -663,44 +700,45 @@ describe('CategoryFacet', () => {
     await waitFor(() =>
       expect(lastAction()).toMatchObject({
         name: 'selectPath',
+        sourceComponentId: 'root_category_row',
         context: {path: ['Sporting Goods', 'Water Sports']},
       })
     );
   });
 
-  it('optimistically promotes the clicked child to the selected node before the backend reconciles', async () => {
-    // The intent only stands while its dispatch is outstanding.
+  it('marks the clicked child pending, without predicting the tree, until the backend answers', async () => {
     let answer!: () => void;
     const pending = new Promise<void>((resolve) => (answer = resolve));
-    mountFacet(stateWithChildren, () => pending);
-
-    await waitFor(() => expect(screen.getByText('Water Sports')).toBeDefined());
-    fireEvent.click(screen.getByText('Water Sports'));
-    await waitFor(() =>
-      expect(screen.getByTestId('facet-category-selected-ec_category').textContent).toContain(
-        'Water Sports'
-      )
-    );
-    answer();
-  });
-
-  it('keeps the clicked child selected until the backend has answered the click', async () => {
-    const answers: Array<() => void> = [];
-    mountFacet(stateWithChildren, () => new Promise<void>((resolve) => answers.push(resolve)));
+    const {pushDataModel} = mountFacet(stateWithChildren, () => pending);
+    const child = () => screen.getByText('Water Sports').closest('button')!;
     const selected = () =>
-      screen.getByTestId('facet-category-selected-ec_category').textContent ?? '';
+      screen.queryByTestId('facet-category-selected-ec_category')?.textContent ?? '';
 
     await waitFor(() => expect(screen.getByText('Water Sports')).toBeDefined());
     fireEvent.click(screen.getByText('Water Sports'));
-    await waitFor(() => expect(answers).toHaveLength(1));
-    await waitFor(() => expect(selected()).toContain('Water Sports'));
 
+    await waitFor(() => expect(child().getAttribute('aria-busy')).toBe('true'));
+    expect(selected()).not.toContain('Water Sports');
+
+    // The producer's answer draws the new tree: here, the clicked child as the selected node.
+    const answered = stateWithChildren.values!;
+    const waterSports = answered.children!.find((node) => node.value === 'Water Sports')!;
+    pushDataModel([
+      {
+        path: '/state/root/values',
+        value: {
+          ancestry: [...(answered.ancestry ?? []), waterSports],
+          selected: waterSports,
+          children: [],
+        },
+      },
+    ]);
     await act(async () => {
-      answers[0]!();
+      answer();
       await Promise.resolve();
     });
 
-    await waitFor(() => expect(selected()).not.toContain('Water Sports'));
+    await waitFor(() => expect(selected()).toContain('Water Sports'));
   });
 
   it('dispatches clearSelectedPath when the "All Categories" back link is clicked', async () => {

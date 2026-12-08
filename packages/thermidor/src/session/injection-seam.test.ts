@@ -121,8 +121,22 @@ describe('injected-contract decoupling seam', () => {
     if (!badPayload.valid) {
       expect(badPayload.reason).toContain('page');
     }
+    expect('undeclared' in badPayload).toBe(false);
 
     expect(validateActionPayload('Widget', 'unknownAction', {}, contracts).valid).toBe(false);
     expect(validateActionPayload('Missing', 'setPage', {page: 1}, contracts).valid).toBe(false);
+  });
+
+  it('marks an action the contracts do not declare as undeclared', () => {
+    expect(validateActionPayload('Widget', 'unknownAction', {}, contracts)).toEqual({
+      valid: false,
+      undeclared: true,
+      reason: 'unknown action "unknownAction" for component "Widget"',
+    });
+    expect(validateActionPayload('Missing', 'setPage', {page: 1}, contracts)).toEqual({
+      valid: false,
+      undeclared: true,
+      reason: 'no action contract for component "Missing"',
+    });
   });
 });
