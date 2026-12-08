@@ -1,5 +1,5 @@
 import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
-import {dirname, join, relative, resolve} from 'node:path';
+import {dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {build} from 'vite';
@@ -23,7 +23,8 @@ function displayModuleId(id) {
   if (id.startsWith('\0')) {
     return `(bundler runtime) ${id.slice(1)}`;
   }
-  const path = relative(repoRoot, id.replace(/\?.*$/, ''));
+  // Scenario patterns use `/`, which `relative` replaces with a backslash on Windows.
+  const path = relative(repoRoot, id.replace(/\?.*$/, '')).split(sep).join('/');
   return path.replace(/^(?:\.\.\/)*node_modules\/\.pnpm\/[^/]+\/node_modules\//, 'node_modules/');
 }
 
@@ -101,7 +102,7 @@ async function bundle(scenario) {
       cssFiles.add(cssFile);
     }
     for (const [id, info] of Object.entries(chunk.modules)) {
-      if (id.startsWith(entriesDir)) {
+      if (resolve(id).startsWith(entriesDir)) {
         continue;
       }
       // Vite moves stylesheets out of the JavaScript chunk into the CSS files it lists in
