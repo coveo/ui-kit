@@ -48,7 +48,7 @@ Import from the entry point that matches your engine:
 ## Documentation
 
 - [Headless documentation](https://docs.coveo.com/en/headless/latest/)
-- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/docs/upgrade-from-v3-to-v4.md)
+- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/packages/headless/source_docs/upgrade-from-v3-to-v4.md)
 - [Samples](https://github.com/coveo/ui-kit/tree/main/samples/headless)
 
 ## Contributing

@@ -41,7 +41,7 @@ A short table of the package's entry points.
 ## Documentation
 
 - [<Product> documentation](https://docs.coveo.com/en/<product>/latest/)
-- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/docs/upgrade-from-v3-to-v4.md)
+- [Upgrade from v3 to v4](<the package's upgrade guide, or https://github.com/coveo/ui-kit/blob/main/docs/upgrade-from-v3-to-v4.md for packages without one>)
 - [Samples](https://github.com/coveo/ui-kit/tree/main/samples)
 
 ## Contributing
