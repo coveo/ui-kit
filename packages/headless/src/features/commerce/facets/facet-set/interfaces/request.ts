@@ -44,13 +44,18 @@ export type RegularFacetRequest = BaseCommerceFacetRequest<FacetValueRequest, 'r
 
 type BaseCommerceFacetRequest<Value, Type extends FacetType> = Pick<
   FacetRequest,
-  'facetId' | 'field' | 'isFieldExpanded'
+  'facetId' | 'field'
 > & {
   displayName?: string;
   type: Type;
   values: Value[];
   initialNumberOfValues?: number;
   numberOfValues?: number;
+  /**
+   * @deprecated The Commerce API only copies this property back to the response, and removes it in June 2027, with no
+   * replacement. This property will be removed in the next major version.
+   */
+  isFieldExpanded: boolean;
 };
 
 export type AnyFacetValueRequest =
