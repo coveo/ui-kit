@@ -32,8 +32,8 @@ export function augmentCommerceControllerDefinitions<
 ): AugmentedControllerDefinition<TControllerDefinitions> {
   return {
     ...controllerDefinitions,
-    parameterManager: defineParameterManager(),
     context: defineContext(),
+    parameterManager: defineParameterManager(),
     cart: defineCart(),
   } as AugmentedControllerDefinition<TControllerDefinitions>;
 }

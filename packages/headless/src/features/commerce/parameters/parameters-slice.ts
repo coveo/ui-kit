@@ -7,7 +7,7 @@ import {
 import type {ToggleSelectFacetValueActionCreatorPayload} from '../../facets/facet-set/facet-set-actions.js';
 import type {DateRangeRequest} from '../../facets/range-facets/date-facet-set/interfaces/request.js';
 import type {NumericRangeRequest} from '../../facets/range-facets/numeric-facet-set/interfaces/request.js';
-import {setView} from '../context/context-actions.js';
+import {setContext, setView} from '../context/context-actions.js';
 import {
   type ToggleSelectCategoryFacetValuePayload,
   toggleSelectCategoryFacetValue,
@@ -29,7 +29,9 @@ import {
   toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   type UpdateManualNumericFacetRangePayload,
+  type UpdateNumericFacetValuesPayload,
   updateManualNumericFacetRange,
+  updateNumericFacetValues,
 } from '../facets/numeric-facet/numeric-facet-actions.js';
 import {
   toggleExcludeFacetValue,
@@ -47,6 +49,7 @@ import {
 } from '../pagination/pagination-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {type UpdateQueryPayload, updateQuery} from '../query/query-actions.js';
+import {selectQuerySuggestion} from '../query-suggest/query-suggest-actions.js';
 import {restoreSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {type ApplySortPayload, applySort} from '../sort/sort-actions.js';
 import {
@@ -67,6 +70,10 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
     .addCase(applySort, (state, action) => handleApplySort(state, action.payload))
 
     .addCase(updateQuery, (state, action) => handleUpdateQuery(state, action.payload))
+
+    .addCase(selectQuerySuggestion, (state, action) =>
+      handleUpdateQuery(state, {query: action.payload.expression})
+    )
 
     .addCase(clearAllCoreFacets, (state) => handleClearAllCoreFacets(state))
 
@@ -112,6 +119,10 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
       handleUpdateManualNumericFacetRange(state, action.payload)
     )
 
+    .addCase(updateNumericFacetValues, (state, action) =>
+      handleUpdateNumericFacetValues(state, action.payload)
+    )
+
     .addCase(toggleSelectDateFacetValue, (state, action) =>
       handleToggleSelectDateFacetValue(state, action.payload)
     )
@@ -119,6 +130,8 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
     .addCase(toggleExcludeDateFacetValue, (state, action) =>
       handleToggleExcludeDateFacetValue(state, action.payload)
     )
+
+    .addCase(setContext, (state) => handleSetContext(state))
 
     .addCase(setView, getCommerceParametersInitialState)
 
@@ -206,6 +219,18 @@ const handleClearAllCoreFacets = (state: CommerceParametersState) => {
   state.dfExcluded = undefined;
   state.mnf = undefined;
   state.mnfExcluded = undefined;
+  state.nf = undefined;
+  state.nfExcluded = undefined;
+  state.f = undefined;
+  state.fExcluded = undefined;
+};
+
+const handleSetContext = (state: CommerceParametersState) => {
+  state.page = undefined;
+  state.sortCriteria = undefined;
+  state.cf = undefined;
+  state.df = undefined;
+  state.dfExcluded = undefined;
   state.nf = undefined;
   state.nfExcluded = undefined;
   state.f = undefined;
@@ -456,6 +481,25 @@ const handleUpdateManualNumericFacetRange = (
   }
 };
 
+const handleUpdateNumericFacetValues = (
+  state: CommerceParametersState,
+  payload: UpdateNumericFacetValuesPayload
+) => {
+  const {facetId, values} = payload;
+  setRangeValues(
+    state,
+    'nf',
+    facetId,
+    values.filter((value) => value.state === 'selected')
+  );
+  setRangeValues(
+    state,
+    'nfExcluded',
+    facetId,
+    values.filter((value) => value.state === 'excluded')
+  );
+};
+
 const handleToggleSelectDateFacetValue = (
   state: CommerceParametersState,
   payload: ToggleSelectDateFacetValuePayload
@@ -551,4 +595,18 @@ const unsetRangeValue = <T extends NumericRangeRequest | DateRangeRequest>(
       state[stateKey] = undefined;
     }
   }
+};
+
+const setRangeValues = (
+  state: CommerceParametersState,
+  stateKey: keyof Pick<CommerceParametersState, 'nf' | 'nfExcluded'>,
+  facetId: string,
+  values: NumericRangeRequest[]
+) => {
+  const record = {...state[stateKey]};
+  delete record[facetId];
+  if (values.length > 0) {
+    record[facetId] = values;
+  }
+  state[stateKey] = Object.keys(record).length > 0 ? record : undefined;
 };

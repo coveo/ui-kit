@@ -5,7 +5,7 @@ import {
   excludeFacetSearchResult,
   selectFacetSearchResult,
 } from '../../facets/facet-search-set/specific/specific-facet-search-actions.js';
-import {setView} from '../context/context-actions.js';
+import {setContext, setView} from '../context/context-actions.js';
 import {toggleSelectCategoryFacetValue} from '../facets/category-facet/category-facet-actions.js';
 import {
   clearAllCoreFacets,
@@ -20,6 +20,7 @@ import {
   toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
+  updateNumericFacetValues,
 } from '../facets/numeric-facet/numeric-facet-actions.js';
 import {
   toggleExcludeFacetValue,
@@ -31,6 +32,7 @@ import {
   restoreProductListingParameters,
 } from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {updateQuery} from '../query/query-actions.js';
+import {selectQuerySuggestion} from '../query-suggest/query-suggest-actions.js';
 import type {CommerceSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {SortBy, SortDirection} from '../sort/sort.js';
 import {applySort} from '../sort/sort-actions.js';
@@ -224,6 +226,17 @@ describe('commerceParameters slice', () => {
       expect(finalState).toEqual({...initialState, sortCriteria: newSort});
     });
   });
+  it('when #selectQuerySuggestion is dispatched, sets state.q to payload.expression and state.page to undefined', () => {
+    const state = {...initialState, q: 'shoes', page: 2};
+
+    const finalState = parametersReducer(
+      state,
+      selectQuerySuggestion({id: 'search-box', expression: 'boots'})
+    );
+
+    expect(finalState).toEqual({q: 'boots'});
+  });
+
   describe('when #updateQuery is dispatched', () => {
     it('sets state.page to undefined', () => {
       const state = {
@@ -1904,6 +1917,61 @@ describe('commerceParameters slice', () => {
     });
   });
 
+  describe('when #updateNumericFacetValues is dispatched', () => {
+    const range = (start: number, end: number, state: FacetValueState) => ({
+      start,
+      end,
+      endInclusive: false,
+      state,
+    });
+
+    it('replaces nf[payload.facetId] and nfExcluded[payload.facetId] with the selected and excluded payload values', () => {
+      const state: CommerceParametersState = {
+        page: 2,
+        nf: {facetId: [range(0, 5, 'selected')], otherFacetId: [range(0, 5, 'selected')]},
+        nfExcluded: {facetId: [range(6, 10, 'excluded')]},
+        mnf: {facetId: [range(0, 100, 'selected')]},
+      };
+
+      const finalState = parametersReducer(
+        state,
+        updateNumericFacetValues({
+          facetId: 'facetId',
+          values: [
+            range(0, 10, 'idle'),
+            range(10, 20, 'selected'),
+            range(20, 30, 'excluded'),
+            range(30, 40, 'selected'),
+          ],
+        })
+      );
+
+      expect(finalState).toEqual({
+        page: 2,
+        nf: {
+          facetId: [range(10, 20, 'selected'), range(30, 40, 'selected')],
+          otherFacetId: [range(0, 5, 'selected')],
+        },
+        nfExcluded: {facetId: [range(20, 30, 'excluded')]},
+        mnf: {facetId: [range(0, 100, 'selected')]},
+      });
+    });
+
+    it('when the payload has no selected or excluded values, removes the facet and prunes empty records', () => {
+      const state: CommerceParametersState = {
+        nf: {facetId: [range(0, 5, 'selected')]},
+        nfExcluded: {facetId: [range(6, 10, 'excluded')]},
+      };
+
+      const finalState = parametersReducer(
+        state,
+        updateNumericFacetValues({facetId: 'facetId', values: [range(0, 10, 'idle')]})
+      );
+
+      expect(finalState).toEqual(initialState);
+    });
+  });
+
   it('when #setView is dispatched, resets state', () => {
     const state: CommerceParametersState = {
       cf: {facetId1: ['value1']},
@@ -1943,6 +2011,46 @@ describe('commerceParameters slice', () => {
     const finalState = parametersReducer(state, setView({url: 'https://example.com'}));
 
     expect(finalState).toEqual(initialState);
+  });
+
+  it('when #setContext is dispatched, clears the page, sort, and facet parameters and keeps q, perPage, mnf, and mnfExcluded', () => {
+    const range = {start: 0, end: 100, endInclusive: true, state: 'selected' as const};
+    const state: CommerceParametersState = {
+      cf: {facetId1: ['value1']},
+      df: {
+        facetId1: [{start: '2025-01-01', end: '2026-12-31', endInclusive: true, state: 'selected'}],
+      },
+      dfExcluded: {
+        facetId2: [{start: '2025-01-01', end: '2026-12-31', endInclusive: true, state: 'excluded'}],
+      },
+      mnf: {facetId1: [range]},
+      mnfExcluded: {facetId2: [range]},
+      nf: {facetId1: [range]},
+      nfExcluded: {facetId2: [range]},
+      f: {facetId1: ['value1']},
+      fExcluded: {facetId2: ['value2']},
+      page: 1,
+      perPage: 10,
+      q: 'query',
+      sortCriteria: {by: SortBy.Relevance},
+    };
+
+    const finalState = parametersReducer(
+      state,
+      setContext({
+        language: 'en',
+        country: 'CA',
+        currency: 'EUR',
+        view: {url: 'https://example.com'},
+      })
+    );
+
+    expect(finalState).toEqual({
+      perPage: 10,
+      q: 'query',
+      mnf: {facetId1: [range]},
+      mnfExcluded: {facetId2: [range]},
+    });
   });
 
   it('when #restoreProductListingParameters is dispatched, sets state to payload', () => {
