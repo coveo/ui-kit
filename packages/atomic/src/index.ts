@@ -29,6 +29,7 @@ export {
 } from './components/common/suggestions/suggestions-utils';
 export type {RecsBindings} from './components/recommendations/atomic-recs-interface/atomic-recs-interface';
 export type {Bindings} from './components/search/atomic-search-interface/atomic-search-interface';
+export {atomicVersion, defineCustomElements, headlessVersion} from './loader.js';
 export {
   fetchBindings as initializeBindings,
   MissingInterfaceParentError,

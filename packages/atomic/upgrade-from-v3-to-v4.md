@@ -392,9 +392,7 @@ import {initializeBindings} from '@coveo/atomic'; // dist/esm/index.js
 
 Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
-#### `defineCustomElements` and esbuild <!-- KIT-6719 -->
-
-<!-- decided 2026-11-23, not yet built -->
+#### `defineCustomElements` and esbuild <!-- KIT-6719, KIT-6865 -->
 
 `@coveo/atomic` now also exports `defineCustomElements`, so that one entry point holds the whole API. `@coveo/atomic/loader` still exports it.
 
@@ -415,7 +413,7 @@ import {defineCustomElements, initializeBindings} from '@coveo/atomic';
 
 Build your app with a bundler that drops the unused imports:
 
-- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. If you keep Angular CLI's default builder (`@angular/build:application`), import only types from `@coveo/atomic`. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
+- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. Angular CLI's default builder (`@angular/build:application`) avoids the cost only when your app imports nothing but types from `@coveo/atomic`. An app that needs a value, such as `initializeBindings` in a custom component, has two choices: move to Nx's builder, or keep Angular CLI's builder and its larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
 
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
