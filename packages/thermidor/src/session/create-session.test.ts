@@ -4109,6 +4109,151 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     }
   );
 
+  it("starts the state from a createSurface's inline dataModel, leaving out what fails", async () => {
+    const stream = queueStream();
+    const session = createSession(config);
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'water sports'}});
+    await stream.opened;
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+        dataModel: {state: {breadbox_2: {facets}, pagination_2: {page: -1}}},
+      },
+    };
+    stream.emit(snapshot('search', [createSurface]));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.state).toEqual({[SURFACE_ID]: {state: {breadbox_2: {facets}}}});
+    expect(session.a2uiMessages).toEqual([createSurface]);
+  });
+
+  it('replaces the whole data model of an updateDataModel without a path or at "/"', async () => {
+    const model = {state: {pagination_2: {...pagination, page: 1}}};
+    for (const path of [undefined, '/']) {
+      const session = createSession(config);
+      await seed(session);
+      const replacement = {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path, value: model},
+      };
+
+      await answerWith(session, [replacement]);
+
+      expect(session.state).toEqual({[SURFACE_ID]: model});
+      expect(session.a2uiMessages.at(-1)).toEqual(replacement);
+    }
+  });
+
+  it('applies a model replacement that also clears the loading flag', async () => {
+    const stream = queueStream();
+    const session = createSession(config);
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+        dataModel: {isLoading: true},
+      },
+    };
+    const replacement = {
+      version: '1.0',
+      updateDataModel: {
+        surfaceId: SURFACE_ID,
+        path: '/',
+        value: {isLoading: false, state: {pagination_2: pagination}},
+      },
+    };
+    stream.emit(snapshot('s0', [createSurface]));
+    stream.emit(snapshot('s1', [replacement]));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.state).toEqual({[SURFACE_ID]: {state: {pagination_2: pagination}}});
+    expect(session.surfaces).toEqual([
+      expect.objectContaining({surfaceId: SURFACE_ID, isLoading: false}),
+    ]);
+  });
+
+  it('applies a model replacement whether a later updateComponents shares its snapshot or not', async () => {
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+      },
+    };
+    const replacement = {
+      version: '1.0',
+      updateDataModel: {surfaceId: SURFACE_ID, value: {state: {pagination_2: pagination}}},
+    };
+    // Re-types pagination_2 as a Breadbox, whose contract rejects a pagination state.
+    const retype = {
+      version: '1.0',
+      updateComponents: {
+        surfaceId: SURFACE_ID,
+        components: [{id: 'pagination_2', component: 'Breadbox'}],
+      },
+    };
+
+    async function stateAfter(...snapshots: unknown[][]) {
+      const stream = queueStream();
+      const session = createSession(config);
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await stream.opened;
+      snapshots.forEach((messages, index) => stream.emit(snapshot(`s${index}`, messages)));
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await turn;
+      return session.state;
+    }
+
+    const batched = await stateAfter([createSurface, replacement, retype]);
+    const split = await stateAfter([createSurface], [replacement], [retype]);
+
+    expect(batched).toEqual({[SURFACE_ID]: {state: {pagination_2: pagination}}});
+    expect(batched).toEqual(split);
+  });
+
+  it('empties the data model of an updateDataModel deleting the whole of it', async () => {
+    const session = createSession(config);
+    await seed(session);
+
+    await answerWith(session, [
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, value: null}},
+    ]);
+
+    expect(session.state).toEqual({[SURFACE_ID]: {}});
+  });
+
+  it('drops the whole of a model replacement that is invalid in any part', async () => {
+    const session = createSession(config);
+    await seed(session);
+    const valid = {state: {pagination_2: pagination}};
+
+    await answerWith(session, [
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, value: valid}},
+      {
+        version: '1.0',
+        updateDataModel: {
+          surfaceId: SURFACE_ID,
+          value: {state: {breadbox_2: {facets}, pagination_2: {page: -1}}},
+        },
+      },
+    ]);
+
+    expect(session.state).toEqual({[SURFACE_ID]: valid});
+  });
+
   it('leaves the state as is when a deletion names no stored key', async () => {
     const session = createSession(config);
     await seed(session);

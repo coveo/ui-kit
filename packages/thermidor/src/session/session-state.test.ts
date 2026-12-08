@@ -69,6 +69,56 @@ describe('applyInboundOps', () => {
       );
     }
   });
+
+  function rootUpdate(value: unknown, path?: string) {
+    return {version: '1.0', updateDataModel: {surfaceId: 'shell', path, value}};
+  }
+
+  it('replaces the whole data model of an op without a path or at "/"', () => {
+    const model = {state: {root: {}}};
+    for (const path of [undefined, '/']) {
+      expect(
+        applyInboundOps(state, activities, {messages: [rootUpdate(model, path)]}, contracts)
+      ).toEqual({shell: model});
+    }
+  });
+
+  it('empties the data model when the whole of it is deleted', () => {
+    for (const path of [undefined, '/']) {
+      expect(
+        applyInboundOps(state, activities, {messages: [rootUpdate(null, path)]}, contracts)
+      ).toEqual({shell: {}});
+    }
+  });
+
+  it('writes under a deleted data model, as the renderer creates the missing parents', () => {
+    expect(
+      applyInboundOps(
+        state,
+        activities,
+        {messages: [rootUpdate(null), update('/state/products/query', 'poles')]},
+        contracts
+      )
+    ).toEqual({shell: {state: {products: {query: 'poles'}}}});
+  });
+
+  it('drops the whole of a replacement after a valid one when any part of it is invalid', () => {
+    const valid = {state: {root: {}}};
+    for (const model of [
+      {state: {products: boots, root: 'not root'}},
+      {state: {products: boots, ghost: {}}},
+      {state: [boots]},
+    ]) {
+      expect(
+        applyInboundOps(
+          state,
+          activities,
+          {messages: [rootUpdate(valid), rootUpdate(model)]},
+          contracts
+        )
+      ).toEqual({shell: valid});
+    }
+  });
 });
 
 describe('deleting what is not there', () => {
@@ -89,6 +139,154 @@ describe('deleting what is not there', () => {
     });
 
     expect(overlayUnrecordedState(state, deletions)).toBe(state);
+  });
+});
+
+describe('applyInboundOps on a createSurface with an inline data model', () => {
+  function createShell(dataModel: unknown) {
+    return {
+      version: '1.0',
+      createSurface: {
+        surfaceId: 'shell',
+        catalogId: 'commerce',
+        components: [
+          {id: 'root', component: 'CommerceSearch'},
+          {id: 'products', component: 'InstantProducts'},
+        ],
+        dataModel,
+      },
+    };
+  }
+
+  it('starts the state from the node states its contracts accept', () => {
+    expect(
+      applyInboundOps(
+        {},
+        activities,
+        {messages: [createShell({state: {root: {}, products: boots}})]},
+        contracts
+      )
+    ).toEqual({shell: {state: {root: {}, products: boots}}});
+  });
+
+  it('leaves out a node state that fails, an unknown node and anything beside state', () => {
+    expect(
+      applyInboundOps(
+        {},
+        activities,
+        {
+          messages: [
+            createShell({state: {root: {}, products: 'not products', ghost: {}}, extra: 1}),
+          ],
+        },
+        contracts
+      )
+    ).toEqual({shell: {state: {root: {}}}});
+  });
+
+  it('starts a re-created surface afresh from its new data model', () => {
+    const state = {shell: {state: {root: {}, products: boots}}};
+
+    expect(
+      applyInboundOps(
+        state,
+        activities,
+        {messages: [createShell({state: {products: {query: 'poles', products: []}}})]},
+        contracts
+      )
+    ).toEqual({shell: {state: {products: {query: 'poles', products: []}}}});
+  });
+
+  it('keeps no inline node state for a surface re-created without components', () => {
+    const recreated = {
+      version: '1.0',
+      createSurface: {surfaceId: 'shell', dataModel: {state: {products: boots}}},
+    };
+
+    expect(applyInboundOps({}, [...activities], {messages: [recreated]}, contracts)).toEqual({
+      shell: {state: {}},
+    });
+  });
+
+  it('applies later writes on top of the inline data model', () => {
+    expect(
+      applyInboundOps(
+        {},
+        activities,
+        {
+          messages: [
+            createShell({state: {root: {}, products: boots}}),
+            update('/state/products/query', 'poles'),
+          ],
+        },
+        contracts
+      )
+    ).toEqual({shell: {state: {root: {}, products: {...boots, query: 'poles'}}}});
+  });
+});
+
+describe('applyInboundOps on writes and a later updateComponents of one snapshot', () => {
+  const create = {
+    version: '1.0',
+    createSurface: {
+      surfaceId: 'shell',
+      components: [{id: 'products', component: 'InstantProducts'}],
+      dataModel: {state: {products: boots}},
+    },
+  };
+  // Makes `products` a CommerceSearch, whose contract rejects the inline InstantProducts state.
+  const retype = {
+    version: '1.0',
+    updateComponents: {
+      surfaceId: 'shell',
+      components: [{id: 'products', component: 'CommerceSearch'}],
+    },
+  };
+  const surfaceActivity = (messages: unknown[]): Activity[] => [
+    {id: 'shell-activity', kind: 'a2ui-surface', replace: true, payload: {messages}},
+  ];
+
+  it('validates each write against the components before it, batched or split', () => {
+    const bare = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: 'shell',
+        components: [{id: 'products', component: 'InstantProducts'}],
+      },
+    };
+    const replace = {
+      version: '1.0',
+      updateDataModel: {surfaceId: 'shell', value: {state: {products: boots}}},
+    };
+    const node = update('/state/products', boots);
+    for (const write of [replace, node]) {
+      const batched = applyInboundOps({}, [], {messages: [bare, write, retype]}, contracts);
+      let split = applyInboundOps({}, [], {messages: [bare]}, contracts);
+      split = applyInboundOps(split, surfaceActivity([bare]), {messages: [write]}, contracts);
+      split = applyInboundOps(
+        split,
+        surfaceActivity([bare, write]),
+        {messages: [retype]},
+        contracts
+      );
+
+      expect(batched).toEqual({shell: {state: {products: boots}}});
+      expect(batched).toEqual(split);
+    }
+  });
+
+  it('validates the inline data model against its own createSurface, batched or split', () => {
+    const batched = applyInboundOps({}, [], {messages: [create, retype]}, contracts);
+    const first = applyInboundOps({}, [], {messages: [create]}, contracts);
+    const split = applyInboundOps(
+      first,
+      surfaceActivity([create, retype]),
+      {messages: [retype]},
+      contracts
+    );
+
+    expect(batched).toEqual({shell: {state: {products: boots}}});
+    expect(batched).toEqual(split);
   });
 });
 
@@ -136,6 +334,29 @@ describe('applyUnrecordedWrites', () => {
     ]);
     expect(after.get('shell')?.get('/state/products')).toBe(boots);
     expect(before).toEqual(layer({shell: {'/state/products/query': 'old', '/state/root': {}}}));
+  });
+
+  it('replaces the whole layer of a surface with a write of its whole data model', () => {
+    const before = layer({shell: {'/state/products': boots, '/state/root': {}}});
+    const model = {state: {root: {}}};
+    const writes = [{surfaceId: 'shell', path: '', value: model}];
+
+    expect(applyUnrecordedWrites(before, writes)).toEqual(layer({shell: {'': model}}));
+  });
+
+  it('deletes the whole data model, and re-creates it under a later write', () => {
+    const recorded = {shell: {state: {root: {}, products: boots}}};
+    const deleted = applyUnrecordedWrites(EMPTY_UNRECORDED_STATE, [
+      {surfaceId: 'shell', path: '', value: DELETED_VALUE},
+    ]);
+    const written = applyUnrecordedWrites(deleted, [
+      {surfaceId: 'shell', path: '/state/products/query', value: 'poles'},
+    ]);
+
+    expect(overlayUnrecordedState(recorded, deleted)).toEqual({shell: {}});
+    expect(overlayUnrecordedState(recorded, written)).toEqual({
+      shell: {state: {products: {query: 'poles'}}},
+    });
   });
 
   it('returns the same layer when there is nothing to write', () => {
@@ -215,6 +436,42 @@ describe('releaseUnrecordedState', () => {
     );
   });
 
+  it('drops the whole layer of a surface when a recorded write replaces its data model', () => {
+    expect(release([{version: '1.0', updateDataModel: {surfaceId: 'shell', value: null}}])).toEqual(
+      new Map()
+    );
+  });
+
+  it('writes a recorded write into an unrecorded data model, keeping its other nodes', () => {
+    const model = {state: {root: {}, products: boots}};
+    const released = releaseUnrecordedState(
+      layer({shell: {'': model}}),
+      activities,
+      {messages: [update('/state/products/query', 'jackets')]},
+      contracts
+    );
+
+    expect(released).toEqual(
+      layer({shell: {'': {state: {root: {}, products: {...boots, query: 'jackets'}}}}})
+    );
+    expect(overlayUnrecordedState({shell: {state: {products: boots}}}, released)).toEqual({
+      shell: {state: {root: {}, products: {...boots, query: 'jackets'}}},
+    });
+  });
+
+  it('keeps an unrecorded deletion of the data model when a recorded write deletes under it', () => {
+    const released = releaseUnrecordedState(
+      layer({shell: {'': DELETED_VALUE}}),
+      activities,
+      {messages: [update('/state/products', null)]},
+      contracts
+    );
+
+    expect(overlayUnrecordedState({shell: {state: {root: {}, products: boots}}}, released)).toEqual(
+      {shell: {}}
+    );
+  });
+
   it('drops the surfaces a recorded activity creates or deletes', () => {
     expect(release([{version: '1.0', deleteSurface: {surfaceId: 'shell'}}])).toEqual(new Map());
   });
@@ -285,6 +542,28 @@ describe('the parents a concurrent write creates', () => {
 
     expect(overlayUnrecordedState(recorded, written)).toEqual({
       shell: {state: {root: {}, products: {...boots, query: 'poles'}}},
+    });
+  });
+});
+
+describe('acceptUnrecordedWrites on the whole data model', () => {
+  // ADR-020: an unrecorded answer only updates the data model of known nodes. A whole-model write
+  // would also replace surface-level keys, such as the loading flag, that the layer does not hold.
+  it('leaves out every write of the whole data model, valid or not, and keeps the node writes', () => {
+    const nodeWrite = update('/state/products/query', 'poles');
+    const wholeModel = [
+      {state: {root: {}, products: boots}},
+      {isLoading: false, state: {root: {}}},
+      {state: {root: {}, ghost: {}}},
+      null,
+    ].flatMap((value) => [
+      {version: '1.0', updateDataModel: {surfaceId: 'shell', value}},
+      {version: '1.0', updateDataModel: {surfaceId: 'shell', path: '/', value}},
+    ]);
+
+    expect(acceptUnrecordedWrites([...wholeModel, nodeWrite], activities, contracts)).toEqual({
+      messages: [nodeWrite],
+      writes: [{surfaceId: 'shell', path: '/state/products/query', value: 'poles'}],
     });
   });
 });

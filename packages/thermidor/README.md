@@ -217,7 +217,7 @@ Each `DiscoveredSurface` carries `surfaceId`, `rootComponentType`, and `isLoadin
 
 ## Validation and displayed values
 
-- **Client-side validation is retained, transparently.** The injected `contracts` schema stays the sole validation source, but the consumer never runs Zod and writes no adapter glue. Inbound `updateDataModel` ops are validated before they are applied to `session.state`, against the components of every live surface; outbound action payloads are validated in the private dispatch path before the POST. Both boundaries live inside the core. `session.a2uiMessages` is derived from the raw stream, so the renderer still receives an op that validation drops from `session.state`, and the component state seeded by `createSurface.dataModel`, which is never validated.
+- **Client-side validation is retained, transparently.** The injected `contracts` schema stays the sole validation source, but the consumer never runs Zod and writes no adapter glue. Inbound `updateDataModel` ops, whole-model replacements included, and the initial data model of a `createSurface` are validated before they are applied to `session.state`, against the components of every live surface; outbound action payloads are validated in the private dispatch path before the POST. Both boundaries live inside the core. `session.a2uiMessages` is derived from the raw stream, so the renderer still receives an op that validation drops from `session.state`, and the node states of a `createSurface.dataModel` that validation leaves out of it.
 - **Displayed-value formatting is agent-produced.** The renderer shows the state it receives through its `{ "@path" }` bindings; Thermidor does not reformat displayed values.
 
 ## Injected schema, endpoint, and context
@@ -237,7 +237,7 @@ A session restored with a token resumes through `initialize`; see `SessionConfig
 The following are intentionally **not yet implemented** and are recorded as debt or deferred work:
 
 - **Interim surface derivation** — `surfaces` is a typed projection derived from `activities`, annotated as interim; the core interprets no `rootComponentType`; consumers read it. It is retired once the server sends typed routing.
-- **Renderer stream bypasses validation** — inbound ops that in-transit validation drops from `session.state` still reach the renderer through `session.a2uiMessages`, and so does the component state seeded by `createSurface.dataModel`, which is never validated. A fix must cover both paths.
+- **Renderer stream bypasses validation** — inbound ops that in-transit validation drops from `session.state` still reach the renderer through `session.a2uiMessages`, and so do the node states of a `createSurface.dataModel` that validation leaves out of `session.state`. A fix must cover both paths.
 - **Enforced action-payload typing at the renderer boundary** — the renderer hands `dispatchAction` a loosely typed action message, so per-component action typing is applied by convention (the consumer opts into the generated `XxxAction` types) rather than enforced at the boundary. Recoverable later if the package owns binding resolution.
 - **Package rename** — deferred as low-stakes; the package remains `@coveo/thermidor`.
 

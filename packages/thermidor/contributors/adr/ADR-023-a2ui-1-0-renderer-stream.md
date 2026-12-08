@@ -100,6 +100,30 @@ user.
 - One rule goes. An `updateDataModel` with `value: null` is forwarded, because the specification defines it as
   deleting the key. `session.state` deletes it too: such an op is a deletion that skips value
   validation, on both lanes, as long as its path resolves to a known node and a declared field.
+- An `updateDataModel` without a `path`, or at `"/"`, replaces the surface's whole data model, as
+  the specification defines it; the stream forwards it unchanged, and `session.state` now applies
+  it too, rather than ignoring it. A concurrent answer's whole-model write is still dropped, from
+  the state and the stream alike: ADR-020 lets such an answer update only the data model of known
+  nodes, and a whole-model write would also replace surface-level keys, such as the `isLoading`
+  flag, that `session.surfaces` reads from the recorded runs alone. It reads as the root pointer `""`, although under
+  RFC 6901 `"/"` would be the key `""`. A null value empties the data model. Any other value must be an
+  object, of which `session.state` keeps only `state`: the renderer reads what sits beside it, such
+  as the `isLoading` flag, which the session reads from the activities, and a value without `state`
+  leaves no node state. The state of each node under `state` must be the whole state its contract
+  accepts, for a node the surface holds; any failure drops the whole op, so the state is never
+  partly replaced. No backend sends one today: Agent Gateway and
+  AgentSmith write at `/state/<node>`.
+- A `createSurface`'s inline `dataModel`, the surface's initial data model, now starts the
+  surface's `session.state`, as it starts the renderer's: the state used to ignore it, though Agent
+  Gateway sends the initial component state there. It reads as a whole-model write right after the
+  `createSurface`, except that each node's state under `state` is validated on its own and left out
+  alone when it fails, as a separate `updateDataModel` for that node would be; anything beside
+  `state` is left out. A re-created surface starts afresh from its new `dataModel`, or empty.
+- Within a snapshot, `session.state` validates each write against the components declared before
+  it, as the renderer applies them in order, not against those the whole snapshot leaves: a later
+  `updateComponents` that re-types a node no longer decides whether an earlier write is kept, and
+  a write for a node that only a later message declares is dropped. Batching messages into one
+  snapshot or splitting them across several gives the same state.
 - `session.dispatchAction` takes `A2uiRendererAction` (`name`, `surfaceId`, `sourceComponentId`,
   `context?`, `timestamp?`): the `action` object of the specification's renderer-to-agent message
   (`renderer_to_agent.json`), declared structurally. A renderer that reports that object passes it
