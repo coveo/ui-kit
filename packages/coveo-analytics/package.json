@@ -10,23 +10,44 @@
     "directory": "packages/coveo-analytics"
   },
   "files": [
-    "modules/",
     "dist/**/*.d.ts",
-    "dist/**/*.d.mts",
     "dist/**/*.js",
-    "dist/**/*.mjs",
     "dist/**/*.cjs",
     "dist/**/*.js.map",
-    "dist/**/*.mjs.map",
-    "dist/**/*.cjs.map",
+    "dist/definitions/package.json",
     "src/**/*.ts",
-    "react-native/",
     "LICENSE"
   ],
-  "main": "dist/library.cjs",
-  "module": "dist/browser.mjs",
-  "browser": "dist/coveoua.browser.js",
+  "type": "module",
+  "main": "dist/library.js",
   "types": "dist/definitions/coveoua/library.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/definitions/coveoua/library.d.ts",
+      "default": "./dist/library.js"
+    },
+    "./modules": {
+      "types": "./dist/definitions/coveoua/library.d.ts",
+      "default": "./dist/library.js"
+    },
+    "./react-native": {
+      "types": "./dist/definitions/react-native/index.d.ts",
+      "default": "./dist/react-native.js"
+    },
+    "./dist/browser.js": {
+      "types": "./dist/definitions/coveoua/headless.d.ts",
+      "default": "./dist/browser.js"
+    },
+    "./dist/esm/*.js": {
+      "types": "./dist/esm/*.d.ts",
+      "default": "./dist/esm/*.js"
+    },
+    "./dist/coveoua.js": "./dist/coveoua.cjs",
+    "./dist/coveoua.debug.js": "./dist/coveoua.debug.cjs",
+    "./dist/coveoua.browser.js": "./dist/coveoua.browser.js",
+    "./dist/definitions/*": "./dist/definitions/*",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "publint": "publint",
     "build": "rollup -c",
