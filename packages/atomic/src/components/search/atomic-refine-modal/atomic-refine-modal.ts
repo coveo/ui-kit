@@ -30,6 +30,7 @@ import {
 } from '@/src/components/common/refine-modal/filters';
 import {renderRefineModal} from '@/src/components/common/refine-modal/modal';
 import {renderRefineModalSortSection} from '@/src/components/common/refine-modal/sort';
+import {renderSortOption} from '@/src/components/common/sort/option';
 import {booleanConverter} from '@/src/converters/boolean-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
@@ -321,11 +322,14 @@ export class AtomicRefineModal extends LitElement implements InitializableCompon
     ) {
       return nothing;
     }
-    return html`
-      <option value=${expression} ?selected=${this.sort.isSortedBy(criteria)}>
-        ${this.bindings.i18n.t(label)}
-      </option>
-    `;
+    return renderSortOption({
+      props: {
+        i18n: this.bindings.i18n,
+        label,
+        selected: this.sort.isSortedBy(criteria),
+        value: expression,
+      },
+    });
   }
 
   private renderSort() {
