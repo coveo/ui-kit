@@ -28,14 +28,6 @@ export interface RegisterFacetActionCreatorPayload {
   tabs?: {included?: string[]; excluded?: string[]};
 
   /**
-   * @deprecated - This field is unused and should not be relied on.
-   * If you need the currently active tab, use the TabManager instead.
-   *
-   * This property will be removed in version 4.0.
-   */
-  activeTab?: string;
-
-  /**
    * Whether to exclude the parents of folded results when estimating the result count for each facet value.
    *
    * Note: Resulting count is only an estimation, in some cases this value could be incorrect.
@@ -121,7 +113,6 @@ const facetRegistrationOptionsDefinition = {
       excluded: new ArrayValue({each: new StringValue()}),
     },
   }),
-  activeTab: new StringValue({required: false}),
   filterFacetCount: new BooleanValue({required: false}),
   injectionDepth: new NumberValue({required: false, min: 0}),
   numberOfValues: new NumberValue({required: false, min: 1}),

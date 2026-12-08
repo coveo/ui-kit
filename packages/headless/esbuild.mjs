@@ -33,12 +33,11 @@ const buenoBase = commitSha ? `/bueno/commits/${commitSha}` : `/bueno/${buenoVer
 const buenoCdnPath = `${buenoBase}/bueno.esm.js`;
 
 /**
- * Used by the browser builds. Every deep import into
- * coveo.analytics must be listed here, see {@link resolveSubpath}.
+ * Used by the browser builds: bundle `coveo.analytics/headless`, the smaller build Headless has
+ * always used, in place of the package root.
  */
 const coveoAnalyticsAliases = {
-  'coveo.analytics': resolveEsm('coveo.analytics'),
-  'coveo.analytics/dist/esm/history.mjs': resolveSubpath('coveo.analytics/dist/esm/history.mjs'),
+  'coveo.analytics': resolveSubpath('coveo.analytics/headless'),
 };
 
 function getUmdGlobalName(useCase) {
@@ -216,15 +215,6 @@ const quanticUmd = Object.entries(quanticUseCaseEntries).map((entry) => {
     outDir
   );
 });
-
-/**
- * @param {string} moduleName
- */
-function resolveEsm(moduleName) {
-  const packageJsonPath = require.resolve(`${moduleName}/package.json`);
-  const packageJson = require(packageJsonPath);
-  return resolve(dirname(packageJsonPath), packageJson.module || packageJson.main);
-}
 
 /**
  * Absolute path for a package subpath, so that the browser builds bundle the exact file that

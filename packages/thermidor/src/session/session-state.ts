@@ -5,6 +5,7 @@
 
 import type {ContractsSchema} from './contracts.js';
 import {
+  DELETED_VALUE,
   deriveNodeIdentityRegistry,
   readUpdateDataModelOps,
   validateInboundOp,
@@ -47,10 +48,11 @@ export function applyInboundOps(
     const surfaceState = isRecord(next[write.surfaceId])
       ? (next[write.surfaceId] as A2uiState)
       : {};
-    next = {
-      ...next,
-      [write.surfaceId]: setAtPointer(surfaceState, write.path, write.value),
-    };
+    const written = setAtPointer(surfaceState, write.path, write.value);
+    // A write that changes nothing (deleting what is not there) keeps the state's identity.
+    if (written !== surfaceState) {
+      next = {...next, [write.surfaceId]: written};
+    }
   }
   return next;
 }
@@ -96,6 +98,13 @@ function* inboundWrites(
 export type UnrecordedState = ReadonlyMap<string, ReadonlyMap<string, unknown>>;
 
 export const EMPTY_UNRECORDED_STATE: UnrecordedState = new Map();
+
+/**
+ * A layer value for a parent object a write created: it keeps an object that is there, and
+ * creates an empty one otherwise. The renderer creates the missing parents of a write and keeps
+ * them when the write is later replaced or deleted, so the layer keeps them too.
+ */
+const ENSURED_OBJECT: unique symbol = Symbol('thermidor.ensuredObject');
 
 /** An unrecorded answer's `updateDataModel` messages that pass validation, and their writes. */
 export interface UnrecordedWrites {
@@ -149,9 +158,27 @@ export function applyUnrecordedWrites(
   }
   const next = new Map(layer);
   for (const {surfaceId, path, value} of writes) {
-    const surfaceWrites = new Map(
-      [...(next.get(surfaceId) ?? [])].filter(([written]) => !isAtOrUnder(written, path))
-    );
+    const surfaceWrites = new Map<string, unknown>();
+    for (const [written, writtenValue] of next.get(surfaceId) ?? []) {
+      if (isAtOrUnder(written, path)) {
+        continue;
+      }
+      // A write under a value that is no object (a deleted one included) replaces it with an
+      // object, as the renderer does with the missing parents of a write.
+      const replaced =
+        value !== DELETED_VALUE &&
+        isAtOrUnder(path, written) &&
+        writtenValue !== ENSURED_OBJECT &&
+        !isRecord(writtenValue);
+      surfaceWrites.set(written, replaced ? {} : writtenValue);
+    }
+    if (value !== DELETED_VALUE) {
+      for (const parent of parentPaths(path)) {
+        if (!surfaceWrites.has(parent)) {
+          surfaceWrites.set(parent, ENSURED_OBJECT);
+        }
+      }
+    }
     surfaceWrites.set(path, value);
     next.set(surfaceId, surfaceWrites);
   }
@@ -206,8 +233,13 @@ function rebaseUnrecordedWrites(
   for (const [written, writtenValue] of writes) {
     if (isAtOrUnder(written, path)) {
       changed = true;
-    } else if (isAtOrUnder(path, written)) {
+    } else if (isAtOrUnder(path, written) && writtenValue !== ENSURED_OBJECT) {
       changed = true;
+      // Deleting under a deleted value leaves it deleted: the renderer has nothing there to delete.
+      if (writtenValue === DELETED_VALUE && value === DELETED_VALUE) {
+        kept.set(written, writtenValue);
+        continue;
+      }
       const parent = isRecord(writtenValue) ? (writtenValue as A2uiState) : {};
       kept.set(written, setAtPointer(parent, path.slice(written.length), value));
     } else {
@@ -223,13 +255,34 @@ export function overlayUnrecordedState(state: A2uiState, layer: UnrecordedState)
   }
   let next = state;
   for (const [surfaceId, writes] of layer) {
-    let surfaceState = isRecord(next[surfaceId]) ? (next[surfaceId] as A2uiState) : {};
+    const original = isRecord(next[surfaceId]) ? (next[surfaceId] as A2uiState) : {};
+    let surfaceState = original;
     for (const [path, value] of writes) {
       surfaceState = setAtPointer(surfaceState, path, value);
     }
-    next = {...next, [surfaceId]: surfaceState};
+    // Writes that change nothing (deleting what is not there) keep the state's identity.
+    if (surfaceState !== original) {
+      next = {...next, [surfaceId]: surfaceState};
+    }
   }
   return next;
+}
+
+/** The JSON Pointers of the objects above `path`, outermost first (`/a/b/c` → `/a`, `/a/b`). */
+function parentPaths(path: string): string[] {
+  const tokens = path.split('/').slice(1, -1);
+  return tokens.map((_, index) => `/${tokens.slice(0, index + 1).join('/')}`);
+}
+
+function readAtPointer(state: A2uiState, segments: readonly string[]): unknown {
+  let cursor: unknown = state;
+  for (const segment of segments) {
+    if (!isRecord(cursor) || !Object.hasOwn(cursor, segment)) {
+      return undefined;
+    }
+    cursor = (cursor as Record<string, unknown>)[segment];
+  }
+  return cursor;
 }
 
 function isAtOrUnder(path: string, ancestor: string): boolean {
@@ -251,15 +304,27 @@ function endedSurfaceId(message: unknown): string | undefined {
  * Writes `value` at the RFC 6901 JSON Pointer `path` in a structurally shared
  * copy of `state`, creating intermediate objects as needed and leaving sibling
  * values untouched — the same leaf-write, sibling-preserving semantics the
- * frozen renderer's data model applies. Never mutates the input `state`.
+ * frozen renderer's data model applies. {@link DELETED_VALUE} removes the key
+ * instead, as the renderer's v1.0 data model does for a null value, and leaves
+ * `state` as is when nothing is there. Never mutates the input `state`.
  */
 function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState {
-  const segments = path
-    .split('/')
-    .filter((segment) => segment.length > 0)
-    .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
+  // RFC 6901: every token after the leading "/" is a key, the empty one included.
+  const segments =
+    path === ''
+      ? []
+      : path
+          .split('/')
+          .slice(1)
+          .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
   if (segments.length === 0) {
     return isRecord(value) ? (value as A2uiState) : state;
+  }
+  if (value === DELETED_VALUE) {
+    return deleteAtPointer(state, segments);
+  }
+  if (value === ENSURED_OBJECT) {
+    return isRecord(readAtPointer(state, segments)) ? state : setAtPointer(state, path, {});
   }
 
   const root: Record<string, unknown> = {...state};
@@ -273,4 +338,21 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
   }
   cursor[segments[segments.length - 1]] = value;
   return root;
+}
+
+function deleteAtPointer(state: A2uiState, segments: readonly string[]): A2uiState {
+  const [head, ...rest] = segments;
+  if (!Object.hasOwn(state, head)) {
+    return state;
+  }
+  if (rest.length === 0) {
+    const {[head]: _deleted, ...kept} = state;
+    return kept;
+  }
+  const child = state[head];
+  if (!isRecord(child)) {
+    return state;
+  }
+  const updated = deleteAtPointer(child as A2uiState, rest);
+  return updated === child ? state : {...state, [head]: updated};
 }

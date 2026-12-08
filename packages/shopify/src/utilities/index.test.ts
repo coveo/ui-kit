@@ -6,7 +6,7 @@ import {
   fetchAppProxyConfig,
   init,
   publishCustomShopifyEvent,
-} from './index';
+} from './index.js';
 
 it('should export the correct types', () => {
   void ({} as CoveoShopifyCustomEvent);

@@ -392,9 +392,7 @@ import {initializeBindings} from '@coveo/atomic'; // dist/esm/index.js
 
 Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
-#### `defineCustomElements` and esbuild <!-- KIT-6719 -->
-
-<!-- decided 2026-11-23, not yet built -->
+#### `defineCustomElements` and esbuild <!-- KIT-6719, KIT-6865 -->
 
 `@coveo/atomic` now also exports `defineCustomElements`, so that one entry point holds the whole API. `@coveo/atomic/loader` still exports it.
 
@@ -415,8 +413,66 @@ import {defineCustomElements, initializeBindings} from '@coveo/atomic';
 
 Build your app with a bundler that drops the unused imports:
 
-- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. If you keep Angular CLI's default builder (`@angular/build:application`), import only types from `@coveo/atomic`. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
+- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. Angular CLI's default builder (`@angular/build:application`) avoids the cost only when your app imports nothing but types from `@coveo/atomic`. An app that needs a value, such as `initializeBindings` in a custom component, has two choices: move to Nx's builder, or keep Angular CLI's builder and its larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
+
+#### `defineCustomElements` arguments <!-- KIT-6386 -->
+
+`defineCustomElements` takes the root to watch as its only argument, and no longer accepts the Stencil loader arguments `(window, options, root)`. With an argument that isn't a node, such as `window`, it registers nothing and its promise rejects with a `TypeError` that names the v4 call.
+
+**Atomic Version 3**
+
+```ts
+import {defineCustomElements} from '@coveo/atomic/loader';
+
+defineCustomElements(window);
+```
+
+**Atomic Version 4**
+
+```ts
+import {defineCustomElements} from '@coveo/atomic/loader';
+
+defineCustomElements();
+```
+
+Call it without arguments or with `document` to watch the whole page, or pass the element, shadow root or document fragment to watch.
+
+#### Atomic components in a Stencil element's shadow root <!-- KIT-6386 -->
+
+The autoloader no longer finds the Atomic components that a Stencil element renders in its shadow root through the element's `hydrated` class. Register each such shadow root once, after it exists.
+
+**Atomic Version 3**
+
+```tsx
+@Component({tag: 'my-pager', shadow: true})
+export class MyPager {
+  render() {
+    return <atomic-text value="next"></atomic-text>;
+  }
+}
+```
+
+**Atomic Version 4**
+
+```tsx
+import {defineCustomElements} from '@coveo/atomic/loader';
+
+@Component({tag: 'my-pager', shadow: true})
+export class MyPager {
+  @Element() private host!: HTMLElement;
+
+  componentDidLoad() {
+    defineCustomElements(this.host.shadowRoot!);
+  }
+
+  render() {
+    return <atomic-text value="next"></atomic-text>;
+  }
+}
+```
+
+From the page instead, register it once the element has loaded: `await element.componentOnReady(); defineCustomElements(element.shadowRoot!);`. Importing the components that the element renders from `@coveo/atomic/components` registers them without any root.
 
 ### Search box suggestions
 
@@ -527,10 +583,11 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Facets
 
-| Removed                                             | Replacement                                                                                                                                                                         |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-popover` <!-- KIT-4958 -->                  | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts                                                                                               |
-| `atomic-commerce-timeframe-facet` <!-- KIT-6654 --> | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
+| Removed                                                                     | Replacement                                                                                                                                                                         |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-popover` <!-- KIT-4958 -->                                          | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts                                                                                               |
+| `atomic-commerce-timeframe-facet` <!-- KIT-6654 -->                         | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
+| The `atomic/dateInputApply` event of the timeframe facets <!-- KIT-6386 --> | The `atomic-date-input-apply` event, which has the same detail                                                                                                                      |
 
 ### Search box suggestions
 
@@ -541,10 +598,27 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Custom components
 
-| Removed          | Replacement                                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `resultContext`  | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
-| `productContext` | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+| Removed                                                                                                                                                   | Replacement                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resultContext` <!-- KIT-6866 -->                                                                                                                         | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise                                                                                                                                                                                                 |
+| `productContext` <!-- KIT-6866 -->                                                                                                                        | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise                                                                                                                                                                                                |
+| `createStyleElement` and `createScriptElement` in the bindings of `atomic-search-interface` <!-- KIT-6386 -->                                             | `document.createElement`, then set the `nonce` yourself                                                                                                                                                                                                                                              |
+| Waiting for the `componentOnReady()` of Stencil elements in `initialize()`, in `updateComplete` and in the `atomic-format-*` components <!-- KIT-6386 --> | None: Atomic's own components are all Lit. If one of your Stencil components must be ready before the interface's first request, await its `componentOnReady()` before you send that request. Add an `atomic-format-*` component to a Stencil parent once the parent's `componentOnReady()` resolves |
+| The `@stencil/core` dependency of `@coveo/atomic` <!-- KIT-6386 -->                                                                                       | None: Atomic and its types no longer use it. If your project builds Stencil components, add `@stencil/core` to its own dependencies                                                                                                                                                                  |
+
+### Loader
+
+| Removed                                                                                                                                 | Replacement                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` <!-- KIT-6386 --> | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page, as "`defineCustomElements` arguments" shows  |
+| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class <!-- KIT-6386 -->               | `defineCustomElements(shadowRoot)`, called with that element's shadow root in its `componentWillLoad()` or `componentDidLoad()` |
+| `applyPolyfills` and `setNonce`, from `@coveo/atomic/loader` and the CDN `index.js` and `index.esm.js` <!-- KIT-6866 -->                | None: neither does anything in v3, where `applyPolyfills` throws and `setNonce` only logs a warning. Delete the calls           |
+
+### Types
+
+| Removed                                 | Replacement                                         |
+| --------------------------------------- | --------------------------------------------------- |
+| The `JSX` type export <!-- KIT-6386 --> | `Components`, the same namespace under its own name |
 
 ### Other components
 
