@@ -1,7 +1,7 @@
-import {HistoryStore as CoveoAnalyticsHistoryStore} from 'coveo.analytics/dist/esm/history.js';
-import type {WebStorage} from 'coveo.analytics/dist/esm/storage.js';
+import {HistoryStore as CoveoAnalyticsHistoryStore} from 'coveo.analytics/history';
+import type {WebStorage} from 'coveo.analytics/storage';
 
-export type {HistoryElement} from 'coveo.analytics/dist/esm/history.js';
+export type {HistoryElement} from 'coveo.analytics/history';
 
 /**
  * Headless shares a single history store across the engine, whereas coveo.analytics exposes a

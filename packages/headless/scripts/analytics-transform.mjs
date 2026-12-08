@@ -1,10 +1,10 @@
 import {isImportDeclaration, isStringLiteral, visitEachChild, visitNode} from 'typescript';
 
 /**
- * The browser build of coveo.analytics, which Headless has always used. The package no longer
- * has a `module` field to point at it, so the path is explicit.
+ * The smaller build of coveo.analytics that Headless has always bundled, which the package
+ * exports as `coveo.analytics/headless`.
  */
-const resolvedAnalyticsPath = 'coveo.analytics/dist/browser.js';
+const resolvedAnalyticsPath = 'coveo.analytics/headless';
 
 /**
  * Custom transformer to replace coveo.analytics imports with the resolved ESM path.
