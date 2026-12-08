@@ -26,7 +26,6 @@ import {
   deselectAllValuesInCoreFacet,
   updateAutoSelectionForAllCoreFacets,
   updateCoreFacetFreezeCurrentValues,
-  updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../core-facet/core-facet-actions.js';
 import {
@@ -213,16 +212,6 @@ export const commerceFacetSetReducer = createReducer(
         }
 
         facetRequest.numberOfValues = numberOfValues;
-      })
-      .addCase(updateCoreFacetIsFieldExpanded, (state, action) => {
-        const {facetId, isFieldExpanded} = action.payload;
-        const facetRequest = state[facetId]?.request;
-
-        if (!facetRequest) {
-          return;
-        }
-
-        facetRequest.isFieldExpanded = isFieldExpanded;
       })
       .addCase(updateAutoSelectionForAllCoreFacets, (state, action) =>
         Object.values(state).forEach((slice) => {

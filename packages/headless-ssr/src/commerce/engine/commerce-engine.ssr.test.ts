@@ -412,6 +412,7 @@ describe('Commerce Engine SSR', () => {
           query: 'shoes',
           ...expectedRequestParameters,
         });
+        expect(commerceRequests[0].body).not.toHaveProperty(['facets', 0, 'isFieldExpanded']);
       });
 
       it('should send the facets, sort and page of the URL in the listing request', async () => {
@@ -426,6 +427,7 @@ describe('Commerce Engine SSR', () => {
         expect(commerceRequests).toHaveLength(1);
         expect(commerceRequests[0].url).toContain('/listing');
         expect(commerceRequests[0].body).toMatchObject(expectedRequestParameters);
+        expect(commerceRequests[0].body).not.toHaveProperty(['facets', 0, 'isFieldExpanded']);
       });
     });
 
