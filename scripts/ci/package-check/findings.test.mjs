@@ -45,8 +45,8 @@ describe('attwFindings', () => {
     assert.deepEqual(
       findings.map(({rule, entrypoint, mode}) => ({rule, entrypoint, mode})),
       [
-        {rule: 'cjs-resolves-to-esm', entrypoint: '.', mode: 'node16-cjs'},
-        {rule: 'no-resolution', entrypoint: './sub', mode: 'node10'},
+        {rule: 'CJSResolvesToESM', entrypoint: '.', mode: 'node16-cjs'},
+        {rule: 'NoResolution', entrypoint: './sub', mode: 'node10'},
       ]
     );
   });
@@ -56,16 +56,16 @@ describe('attwFindings', () => {
 
     assert.deepEqual(
       findings.map(({rule, entrypoint, mode}) => ({rule, entrypoint, mode})),
-      [{rule: 'false-cjs', entrypoint: '*', mode: '*'}]
+      [{rule: 'FalseCJS', entrypoint: '*', mode: '*'}]
     );
   });
 
-  it('reports a package with no types as a single no-types finding', () => {
+  it('reports a package with no types as a single NoTypes finding', () => {
     const findings = attwFindings({packageName: 'pkg', packageVersion: '1.0.0', types: false});
 
     assert.deepEqual(
       findings.map(({rule}) => rule),
-      ['no-types']
+      ['NoTypes']
     );
   });
 });
@@ -92,7 +92,7 @@ describe('publintFindings', () => {
 describe('applyIgnores', () => {
   const finding = (overrides) => ({
     tool: 'attw',
-    rule: 'false-cjs',
+    rule: 'FalseCJS',
     entrypoint: '.',
     mode: 'node16-esm',
     ...overrides,
@@ -105,7 +105,7 @@ describe('applyIgnores', () => {
   });
 
   it('ignores a finding only when every field the ignore sets matches', () => {
-    const scoped = [{tool: 'attw', rule: 'false-cjs', mode: 'node16-cjs', reason: 'r'}];
+    const scoped = [{tool: 'attw', rule: 'FalseCJS', mode: 'node16-cjs', reason: 'r'}];
 
     const {failures, ignored} = applyIgnores([finding(), finding({mode: 'node16-cjs'})], {
       shared: [],
@@ -117,7 +117,7 @@ describe('applyIgnores', () => {
   });
 
   it('does not let an ignore for one tool cover the other', () => {
-    const scoped = [{tool: 'publint', rule: 'false-cjs', reason: 'r'}];
+    const scoped = [{tool: 'publint', rule: 'FalseCJS', reason: 'r'}];
 
     const {failures} = applyIgnores([finding()], {shared: [], scoped});
 
@@ -125,7 +125,7 @@ describe('applyIgnores', () => {
   });
 
   it('reports a package-scoped ignore that matches nothing as unused', () => {
-    const stale = {tool: 'attw', rule: 'no-resolution', reason: 'r'};
+    const stale = {tool: 'attw', rule: 'NoResolution', reason: 'r'};
 
     const {unused} = applyIgnores([], {shared: [], scoped: [stale]});
 
@@ -150,8 +150,8 @@ describe('validateIgnores', () => {
   it('rejects an ignore without a reason or one that names no rule, mode, entry point or path', () => {
     const errors = validateIgnores({
       pkg: [
-        {tool: 'attw', rule: 'false-cjs'},
-        {tool: 'attw', rule: 'false-cjs', reason: '  '},
+        {tool: 'attw', rule: 'FalseCJS'},
+        {tool: 'attw', rule: 'FalseCJS', reason: '  '},
         {tool: 'publint', reason: 'r'},
       ],
     });

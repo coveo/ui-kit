@@ -1,24 +1,10 @@
 import {filterProblems, problemKindInfo} from '@arethetypeswrong/core/problems';
 import {allResolutionKinds} from '@arethetypeswrong/core/utils';
 
-export const ATTW_RULES = {
-  NoResolution: 'no-resolution',
-  UntypedResolution: 'untyped-resolution',
-  FalseCJS: 'false-cjs',
-  FalseESM: 'false-esm',
-  CJSResolvesToESM: 'cjs-resolves-to-esm',
-  FallbackCondition: 'fallback-condition',
-  CJSOnlyExportsDefault: 'cjs-only-exports-default',
-  NamedExports: 'named-exports',
-  FalseExportDefault: 'false-export-default',
-  MissingExportEquals: 'missing-export-equals',
-  UnexpectedModuleSyntax: 'unexpected-module-syntax',
-  InternalResolutionError: 'internal-resolution-error',
-};
-
 /**
- * Flattens an Are The Types Wrong result into one finding per rule, entry point and resolution mode,
- * the same cells the attw CLI prints in its table.
+ * Flattens an Are The Types Wrong result into one finding per problem kind, entry point and
+ * resolution mode, the same cells the attw CLI prints in its table. Rules are the problem kinds that
+ * `@arethetypeswrong/core` reports, such as `FalseCJS`.
  * @param {import('@arethetypeswrong/core').CheckResult} result
  */
 export function attwFindings(result) {
@@ -26,7 +12,7 @@ export function attwFindings(result) {
     return [
       {
         tool: 'attw',
-        rule: 'no-types',
+        rule: 'NoTypes',
         entrypoint: '*',
         mode: '*',
         message: 'The package has an `exports` field but ships no type declarations.',
@@ -55,7 +41,7 @@ function toAttwFinding(problem, entrypoint, mode) {
   const info = problemKindInfo[problem.kind];
   return {
     tool: 'attw',
-    rule: ATTW_RULES[problem.kind] ?? problem.kind,
+    rule: problem.kind,
     entrypoint,
     mode,
     message: info ? `${info.description} ${info.docsUrl}` : problem.kind,
