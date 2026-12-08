@@ -40,14 +40,6 @@ export interface RegisterDateFacetActionCreatorPayload {
   tabs?: {included?: string[]; excluded?: string[]};
 
   /**
-   * @deprecated - This field is unused and should not be relied on.
-   * If you need the currently active tab, use the TabManager instead.
-   *
-   * This property will be removed in version 4.0.
-   */
-  activeTab?: string;
-
-  /**
    * Whether the index should automatically create range values.
    *
    * Tip: If you set this parameter to true, ensure that the ['Use cache for numeric queries' option](https://docs.coveo.com/en/1833#use-cache-for-numeric-queries) is enabled for this facet's field in your index in order to speed up automatic range evaluation.
@@ -128,7 +120,6 @@ const dateFacetRegistrationOptionsDefinition = {
       excluded: new ArrayValue({each: new StringValue()}),
     },
   }),
-  activeTab: new StringValue({required: false}),
   currentValues: new ArrayValue({
     required: false,
     each: new RecordValue({values: dateRangeRequestDefinition}),
