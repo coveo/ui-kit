@@ -12,8 +12,8 @@ If an internal seam (like the session store or the request builder) or a raw tra
 
 `@coveo/thermidor` is a public beta, published from `main` as `0.x`.
 
-- Add a changeset (`pnpm changeset`) to every PR that changes the package's source code, as for any public package. Documentation-only changes, such as this file, need none.
-- While the package is `0.x`, a breaking change is a `minor` bump. Its changeset summary starts with `**Breaking:**` and says what consumers do instead.
+- Add a changeset (`pnpm changeset`) to every PR that changes the package's source code under `src/`, as for any public package ([`CONTRIBUTING.md`](../../../CONTRIBUTING.md#changeset)). That includes a TSDoc-only change: it changes the generated reference (the `docs` PR template asks for a changeset when one does). A change outside the published code, such as this file or the ADRs, needs none.
+- While the package is `0.x`, a breaking change is a `minor` bump. Its changeset summary starts with `**Breaking:**` and says what consumers do instead, and the PR title takes `!` after the scope, as in `feat(thermidor)!: …` ([`CONTRIBUTING.md`](../../../CONTRIBUTING.md#pr-title)).
 - Ask before introducing a potentially breaking change, as anywhere in the repository (root `AGENTS.md`).
 - A change to the persisted shape bumps `SERIALIZED_SESSION_VERSION` in `src/session/serialize.ts`. It is a breaking change: a restore rejects every other version (see [Serialization and restoration](./architecture.md#serialization-and-restoration)).
 
