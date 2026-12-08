@@ -1,10 +1,7 @@
 import typescript from '@rollup/plugin-typescript';
 import terser from '@rollup/plugin-terser';
 import serve from 'rollup-plugin-serve';
-import commonjs from '@rollup/plugin-commonjs';
 import {nodeResolve} from '@rollup/plugin-node-resolve';
-import alias from '@rollup/plugin-alias';
-import json from '@rollup/plugin-json';
 import replace from '@rollup/plugin-replace';
 import copy from 'rollup-plugin-copy';
 import {existsSync, readFileSync, writeFileSync} from 'fs';
@@ -17,16 +14,6 @@ import * as url from 'url';
  */
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
-
-const browserFetch = () =>
-  alias({
-    entries: [
-      {
-        find: 'cross-fetch',
-        replacement: resolve(__dirname, './bundle/browser-fetch.ts'),
-      },
-    ],
-  });
 
 /**
  * `@rollup/plugin-typescript` forwards TypeScript's own source maps to Rollup rather
@@ -72,28 +59,18 @@ const versionReplaceInDeclaration = () => ({
 });
 
 /**
- * Rollup inlines the `react-native-get-random-values` polyfill into the bundle, but the emitted
- * declaration keeps the bare side-effect import, which consumers cannot resolve unless they install
- * the package themselves. Strip it so the polyfill can stay a `devDependency` instead of dragging
- * the whole React Native toolchain into every consumer install.
+ * The package is `"type": "module"`, but `tsc` emits the declarations with extensionless relative
+ * imports, which TypeScript only resolves under `node16`/`nodenext` when it reads them as
+ * CommonJS. Scope `dist/definitions` back to CommonJS so the published types keep resolving the
+ * way they did before the package switched to ES modules.
  */
-const stripPolyfillImportFromDeclaration = () => ({
-  name: 'strip-polyfill-import-from-declaration',
+const definitionsModuleType = () => ({
+  name: 'definitions-module-type',
   writeBundle() {
-    const declaration = resolve(__dirname, './dist/definitions/react-native/index.d.ts');
-    if (!existsSync(declaration)) {
-      return;
-    }
-    const stripped = readFileSync(declaration, 'utf8').replace(
-      /^import ['"]react-native-get-random-values['"];\r?\n?/gm,
-      ''
+    writeFileSync(
+      resolve(__dirname, './dist/definitions/package.json'),
+      `${JSON.stringify({type: 'commonjs'}, null, 2)}\n`
     );
-    if (stripped.includes('react-native-get-random-values')) {
-      this.error(
-        'Failed to strip the react-native-get-random-values import from react-native/index.d.ts. Publishing it would break consumers who typecheck our declarations without the package installed.'
-      );
-    }
-    writeFileSync(declaration, stripped);
   },
 });
 
@@ -109,6 +86,9 @@ const aliasFile = ({sourceFileName, aliasFileName}) => {
 };
 
 /**
+ * The UMD files keep their `.js` names, which the CDN, the snippet and the Quantic static
+ * resources rely on. Under `"type": "module"` a bundler or Node would read them as ES modules
+ * and skip their CommonJS branch, so the `exports` map points their paths to `.cjs` copies.
  * @satisfies {RollupOptions}
  */
 const coveouaConfig = {
@@ -119,7 +99,10 @@ const coveouaConfig = {
       format: 'umd',
       name: 'coveoua',
       sourcemap: true,
-      plugins: [terser({format: {comments: false}})],
+      plugins: [
+        terser({format: {comments: false}}),
+        aliasFile({sourceFileName: './dist/coveoua.js', aliasFileName: './dist/coveoua.cjs'}),
+      ],
     },
     {
       file: './dist/coveoua.browser.js',
@@ -133,10 +116,15 @@ const coveouaConfig = {
       format: 'umd',
       name: 'coveoua',
       sourcemap: true,
+      plugins: [
+        aliasFile({
+          sourceFileName: './dist/coveoua.debug.js',
+          aliasFileName: './dist/coveoua.debug.cjs',
+        }),
+      ],
     },
   ],
   plugins: [
-    browserFetch(),
     nodeResolve({preferBuiltins: true, browser: true}),
     versionReplace(),
     tsPlugin(),
@@ -158,29 +146,11 @@ const coveouaConfig = {
  */
 const nodeModulesConfig = {
   input: './src/coveoua/library.ts',
-  output: [
-    {
-      file: `./dist/library.cjs`,
-      format: 'cjs',
-      plugins: [
-        aliasFile({
-          sourceFileName: './dist/library.cjs',
-          aliasFileName: './dist/library.js',
-        }),
-      ],
-    },
-    {
-      file: `./dist/library.mjs`,
-      format: 'es',
-    },
-  ],
-  plugins: [
-    nodeResolve({mainFields: ['main'], preferBuiltins: true}),
-    versionReplace(),
-    commonjs(),
-    tsPlugin(),
-    json(),
-  ],
+  output: {
+    file: `./dist/library.js`,
+    format: 'es',
+  },
+  plugins: [nodeResolve({preferBuiltins: true}), versionReplace(), tsPlugin()],
 };
 
 /**
@@ -189,29 +159,24 @@ const nodeModulesConfig = {
 const browserModulesConfig = {
   input: './src/coveoua/headless.ts',
   output: {
-    file: `./dist/browser.mjs`,
+    file: `./dist/browser.js`,
     format: 'es',
   },
   plugins: [
-    browserFetch(),
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
     typescript({
       tsconfig: './tsconfig.json',
       target: 'es6',
     }),
-    aliasFile({
-      sourceFileName: './dist/browser.mjs',
-      aliasFileName: './dist/library.es.js',
-    }),
   ],
 };
 
 /**
- * TypeScript resolves the types of a `.mjs` file exclusively through a sibling `.d.mts`, so the
- * existing `dist/definitions/*.d.ts` declarations cannot type the per-module ESM output on their
- * own. Emit a `.d.mts` per module that re-exports those declarations, keeping the published types
- * generated from source rather than hand-maintained.
+ * TypeScript types `dist/esm/<module>.js` through a sibling `dist/esm/<module>.d.ts`, which
+ * `tsc` doesn't emit there: it writes every declaration to `dist/definitions`. Emit a `.d.ts` per
+ * module that re-exports those declarations, keeping the published types generated from source
+ * rather than hand-maintained.
  *
  * @param {string[]} moduleNames
  */
@@ -230,7 +195,7 @@ const declarationShims = (moduleNames) => ({
       if (!defaultExport && /\bexport default\b/.test(content)) {
         this.warn(
           `'${moduleName}.d.ts' has a default export the regex didn't capture. ` +
-            `The generated .d.mts will be missing it.`
+            `The generated .d.ts will be missing it.`
         );
       }
       const lines = [`export * from '../definitions/${moduleName}.js';`];
@@ -241,7 +206,7 @@ const declarationShims = (moduleNames) => ({
           `export {${defaultExport[1]} as default} from '../definitions/${moduleName}.js';`
         );
       }
-      writeFileSync(resolve(__dirname, `./dist/esm/${moduleName}.d.mts`), `${lines.join('\n')}\n`);
+      writeFileSync(resolve(__dirname, `./dist/esm/${moduleName}.d.ts`), `${lines.join('\n')}\n`);
     }
   },
 });
@@ -270,8 +235,7 @@ const unbundledModules = {
 
 /**
  * Unbundled, per-module ESM output so a consumer can import a single module instead of a whole
- * bundle. `preserveModules` keeps one output file per source module. Emitted as `.mjs` because
- * the package has no `"type": "module"`, so a `.js` file would be interpreted as CJS.
+ * bundle. `preserveModules` keeps one output file per source module.
  * @satisfies {RollupOptions}
  */
 const unbundledModulesConfig = {
@@ -281,8 +245,8 @@ const unbundledModulesConfig = {
     format: 'es',
     preserveModules: true,
     preserveModulesRoot: 'src',
-    entryFileNames: '[name].mjs',
-    chunkFileNames: '[name].mjs',
+    entryFileNames: '[name].js',
+    chunkFileNames: '[name].js',
   },
   plugins: [
     nodeResolve({preferBuiltins: true}),
@@ -305,23 +269,21 @@ const unbundledModulesConfig = {
  * @satisfies {RollupOptions}
  */
 const reactNativeConfig = {
-  external: ['react-native', 'cross-fetch'],
+  external: ['react-native'],
   input: './src/react-native/index.ts',
   output: {
-    file: './dist/react-native.es.js',
+    file: './dist/react-native.js',
     format: 'es',
   },
   plugins: [
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
-    commonjs(),
-    json(),
     typescript({
       tsconfig: './tsconfig.json',
       target: 'es6',
     }),
     versionReplaceInDeclaration(),
-    stripPolyfillImportFromDeclaration(),
+    definitionsModuleType(),
   ],
 };
 

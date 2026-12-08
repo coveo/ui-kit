@@ -37,8 +37,8 @@ const buenoCdnPath = `${buenoBase}/bueno.esm.js`;
  * coveo.analytics must be listed here, see {@link resolveSubpath}.
  */
 const coveoAnalyticsAliases = {
-  'coveo.analytics': resolveEsm('coveo.analytics'),
-  'coveo.analytics/dist/esm/history.mjs': resolveSubpath('coveo.analytics/dist/esm/history.mjs'),
+  'coveo.analytics': resolveSubpath('coveo.analytics/dist/browser.js'),
+  'coveo.analytics/dist/esm/history.js': resolveSubpath('coveo.analytics/dist/esm/history.js'),
 };
 
 function getUmdGlobalName(useCase) {
@@ -216,15 +216,6 @@ const quanticUmd = Object.entries(quanticUseCaseEntries).map((entry) => {
     outDir
   );
 });
-
-/**
- * @param {string} moduleName
- */
-function resolveEsm(moduleName) {
-  const packageJsonPath = require.resolve(`${moduleName}/package.json`);
-  const packageJson = require(packageJsonPath);
-  return resolve(dirname(packageJsonPath), packageJson.module || packageJson.main);
-}
 
 /**
  * Absolute path for a package subpath, so that the browser builds bundle the exact file that

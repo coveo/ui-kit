@@ -692,7 +692,24 @@ describe('atomic-commerce-interface', () => {
           });
         });
 
-        describe('when the first search has been executed', () => {
+        describe('when the first search has been executed and no request is loading', () => {
+          beforeEach(async () => {
+            await callTestedInitMethod(element);
+
+            element.summary.state.firstRequestExecuted = true;
+            element.summary.state.isLoading = false;
+            element.urlManager!.state.fragment = 'test-fragment';
+          });
+
+          it('should replace the history state with the #-prefixed new fragment', async () => {
+            urlManagerSubscribeSpy.mock.calls[0][0]();
+
+            expect(replaceStateSpy).toHaveBeenCalledWith(null, document.title, '#test-fragment');
+            expect(pushStateSpy).not.toHaveBeenCalled();
+          });
+        });
+
+        describe('when the first search has been executed and a request is loading', () => {
           let urlManagerSubscribeCallback: () => void;
           let loggerSpy: MockInstance;
 
@@ -700,6 +717,7 @@ describe('atomic-commerce-interface', () => {
             await callTestedInitMethod(element);
 
             element.summary.state.firstRequestExecuted = true;
+            element.summary.state.isLoading = true;
             element.urlManager!.state.fragment = 'test-fragment';
             urlManagerSubscribeCallback = urlManagerSubscribeSpy.mock.calls[0][0];
 

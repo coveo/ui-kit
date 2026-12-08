@@ -16,6 +16,7 @@
  * same sequence twice yields deeply-equal turns.
  */
 
+import {parseWithoutUndeclaredAnalyticsRefs} from './analytics-ref-compat.js';
 import type {ContractsSchema, ObjectSchema, ParsableSchema} from './contracts.js';
 import {SURFACE_ACTIVITY_KIND} from './fold.js';
 import {resolveOperation} from './resolve-operation.js';
@@ -279,7 +280,10 @@ export function validateInboundOp(
 
   const result = schema.safeParse(op.value);
   if (!result.success) {
-    return {kind: 'drop', reason: 'invalid-value'};
+    const tolerated = parseWithoutUndeclaredAnalyticsRefs(schema, op.value, result.error.issues);
+    return tolerated
+      ? {kind: 'forward', path: op.path, value: tolerated.data}
+      : {kind: 'drop', reason: 'invalid-value'};
   }
   return {kind: 'forward', path: op.path, value: result.data};
 }

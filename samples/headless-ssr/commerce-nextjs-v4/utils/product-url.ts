@@ -1,4 +1,4 @@
-import type {Product} from '@coveo/headless-react/ssr-commerce-next';
+import type {Product} from '@coveo/headless-ssr/react/commerce';
 import {effectivePrice} from '@/utils/effective-price';
 
 // The only image host that `next.config.mjs` allows for `next/image`.

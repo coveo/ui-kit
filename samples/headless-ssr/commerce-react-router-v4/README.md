@@ -2,7 +2,7 @@
 
 The v4 twin of [`commerce-react-router`](../commerce-react-router/): the same storefront pages, built on the server-side rendering (SSR) API of Headless v4 and React Router (framework mode). Products are fetched and rendered on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
 
-> **Preview**: Headless v4 publishes this API under `@coveo/headless-react/ssr-commerce`. Until then, it ships as the experimental `@coveo/headless-react/ssr-commerce-next` entry point, and it may change before the v4 release.
+> **Preview**: Headless v4 publishes this API in the `@coveo/headless-ssr` package, which is not on npm before the v4 release. The API may change until then.
 
 ## What it shows
 
@@ -26,7 +26,7 @@ The `external-services/` folder simulates the storefront's own systems: the cart
 ## Technology stack
 
 - **React Router** (framework mode) + **React** + **TypeScript**
-- **@coveo/headless-react**: Coveo's SSR commerce utilities
+- **@coveo/headless-ssr**: Coveo's SSR commerce utilities
 - **Playwright** + **@coveo/platform-mock-api** + **@mswjs/http-middleware**: deterministic end-to-end tests
 
 ## Prerequisites
@@ -61,7 +61,7 @@ This sample doubles as a minimal reproducible example for troubleshooting.
 To reproduce an issue against a specific Coveo UI Kit version, install it after scaffolding:
 
 ```bash
-pnpm add @coveo/headless-react@<version>
+pnpm add @coveo/headless-ssr@<version>
 ```
 
 ## How the tests stay deterministic

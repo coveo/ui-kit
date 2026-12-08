@@ -67,11 +67,11 @@
     "marked": "catalog:"
   },
   "devDependencies": {
-    "@babel/cli": "8.1.0",
+    "@babel/cli": "8.1.4",
     "@babel/plugin-transform-async-to-generator": "8.0.1",
     "@coveo/platform-mock-api": "workspace:*",
     "@coveo/relay-event-types": "catalog:",
-    "@octokit/graphql": "9.0.5",
+    "@octokit/graphql": "9.0.6",
     "@octokit/graphql-schema": "15.26.1",
     "@playwright/test": "catalog:",
     "@salesforce/eslint-config-lwc": "4.1.2",
@@ -80,7 +80,7 @@
     "@typescript-eslint/parser": "8.74.0",
     "dotenv": "catalog:",
     "eslint": "9.39",
-    "eslint-config-prettier": "10.1.8",
+    "eslint-config-prettier": "10.1.9",
     "exponential-backoff": "catalog:",
     "jest": "catalog:",
     "jest-junit": "17.0.0",

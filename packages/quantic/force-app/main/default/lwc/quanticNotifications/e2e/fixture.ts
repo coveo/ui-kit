@@ -49,7 +49,7 @@ export const testInsight =
     notifications: async ({page, search, configuration, insightSetup}, use) => {
       await search.mockSearchWithBaseResponse();
       await page.goto(pageUrl);
-      configuration.configure({useCase: useCaseEnum.insight});
+      await configuration.configure({useCase: useCaseEnum.insight});
       await insightSetup.waitForInsightInterfaceInitialization();
       await Promise.all([
         search.waitForSearchResponse(),

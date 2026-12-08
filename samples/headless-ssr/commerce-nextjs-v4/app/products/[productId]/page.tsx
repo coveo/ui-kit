@@ -1,4 +1,4 @@
-import type {ContextOptions} from '@coveo/headless-react/ssr-commerce-next';
+import type {ContextOptions} from '@coveo/headless-ssr/react/commerce';
 import * as externalCartAPI from '@/actions/external-cart-api';
 import ProductBadges from '@/components/product-badges';
 import ProductDetail from '@/components/product-detail';
