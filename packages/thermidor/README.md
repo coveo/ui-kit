@@ -87,6 +87,8 @@ By default, the session sends every request to `https://<organizationId>.org.cov
 | `sessionId`, `sessionToken` | No       | The keys of a session to continue. See [Opening the session](#opening-the-session).                                                                                                                    |
 | `sessionToRestore`          | No       | A session returned by `serialize()`, to restore. Can't be combined with `sessionId`. See [Serialization](#serialization).                                                                              |
 
+The access token, `agentConfigurationId` and `trackingId` come from your Coveo organization. See the Coveo documentation for how to get them.
+
 The context providers are synchronous. The session calls them before every request and never stores or serializes what they return.
 
 ## The session
