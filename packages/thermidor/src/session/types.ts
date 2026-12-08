@@ -30,9 +30,12 @@ export type TurnErrorReason = 'cancelled' | 'failed';
  * {@link Session.state} holds it.
  *
  * @remarks
- * - `state[surfaceId]` holds `{state: {[nodeId]: nodeState}}`: the state of each node that its
- *   component's contract accepts. The rest of the surface's data model, such as its `isLoading`
- *   flag, reaches the renderer through {@link Session.a2uiMessages} only.
+ * - `state[surfaceId]` holds `{state?: {[nodeId]: nodeState}}`. Deleting the surface's whole
+ *   data model leaves `{}`.
+ * - A whole node state is one its component's contract accepts, but a field-level write or
+ *   deletion is validated against that field alone, so a node state can be partial.
+ * - The rest of the surface's data model, such as its `isLoading` flag, reaches the renderer
+ *   through {@link Session.a2uiMessages} only.
  * - Each `createSurface` starts the surface's state afresh from its inline `dataModel`, and each
  *   `updateDataModel` operation then applies, whichever turn carried it. An operation that fails
  *   validation is dropped, and the earlier value stays.
