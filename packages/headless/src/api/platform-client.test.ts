@@ -382,7 +382,7 @@ describe('PlatformClient call', () => {
       vi.useFakeTimers();
       const response429 = new Response(JSON.stringify({}), {status: 429});
       let settled = false;
-      const shouldRetry = retryFn!(response429, 1).finally(() => {
+      const shouldRetry = Promise.resolve(retryFn!(response429, 1)).finally(() => {
         settled = true;
       });
 
