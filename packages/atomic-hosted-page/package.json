@@ -17,7 +17,9 @@
     "./dist/index.js",
     "./dist/atomic-hosted-page.js",
     "./dist/autoloader/*.js",
-    "./dist/components/*/*.js"
+    "./dist/components/*/*.js",
+    "./src/autoloader/*.ts",
+    "./src/components/*/*.ts"
   ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
