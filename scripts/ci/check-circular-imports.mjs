@@ -15,8 +15,10 @@
  * keeps but `-T` erases: `typescript/no-import-type-side-effects`
  * (`import {type X}`), `ui-kit/no-export-type-side-effects`
  * (`export {type X} from`) and `typescript/consistent-type-imports` (a plain
- * import only used as a type). Dynamic `import()` calls don't create an
- * evaluation cycle and are ignored.
+ * import only used as a type). In the other direction, `-T` keeps a plain
+ * re-export of a type that a whole-program `tsc` build erases, so every
+ * checked package enables `isolatedModules`, which rejects that form.
+ * Dynamic `import()` calls don't create an evaluation cycle and are ignored.
  */
 import {execFileSync} from 'node:child_process';
 import {
@@ -34,13 +36,8 @@ import {fileURLToPath} from 'node:url';
 
 const BASELINE_FILE = 'circular-imports.baseline.json';
 const DEFAULT_SOURCES = ['src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'];
-const SOURCES = {
-  '@coveo/create-atomic': [...DEFAULT_SOURCES, 'index.mjs'],
-  '@coveo/create-atomic-component': ['index.js'],
-  '@coveo/create-atomic-component-project': ['index.js'],
-  '@coveo/create-atomic-result-component': ['index.js'],
-  '@coveo/create-atomic-rollup-plugin': ['index.ts'],
-};
+// Published from a build output, with no `src/` and no source entry in package.json.
+const EXTRA_SOURCES = {'@coveo/create-atomic-rollup-plugin': ['index.ts']};
 // Quantic's Salesforce `c/<name>` imports can't be resolved by dpdm.
 const NOT_CHECKED = new Set(['@coveo/quantic']);
 // Matched against the path relative to the package root, with either separator.
@@ -114,6 +111,26 @@ export function shortestCycle(graph, group, start) {
     }
   }
   return start;
+}
+
+/**
+ * `src/` plus the source files that package.json publishes as `bin` or
+ * `main`, such as a CLI entry point at the package root.
+ *
+ * @param {string} packagePath
+ * @param {string} name
+ */
+export function sourcesFor(packagePath, name) {
+  const {bin, main} = JSON.parse(readFileSync(join(packagePath, 'package.json'), 'utf8'));
+  const entries = [...(typeof bin === 'string' ? [bin] : Object.values(bin ?? {})), main]
+    .filter(Boolean)
+    .map((entry) => entry.replace(/^\.\//, ''))
+    .filter((entry) => !entry.startsWith('dist/') && existsSync(join(packagePath, entry)));
+  return [
+    ...(existsSync(join(packagePath, 'src')) ? DEFAULT_SOURCES : []),
+    ...new Set(entries),
+    ...(EXTRA_SOURCES[name] ?? []),
+  ];
 }
 
 /**
@@ -202,19 +219,11 @@ function readAtRef(ref, path) {
   return git(['show', `${ref}:${path}`]);
 }
 
-function main() {
-  const prune = process.argv.includes('--prune');
-  const baseIndex = process.argv.indexOf('--base');
-  const baseRef = baseIndex === -1 ? null : process.argv[baseIndex + 1];
-  const scriptPath = relative(repoRoot, import.meta.filename).replaceAll('\\', '/');
-  const compareWithBase = baseRef !== null && readAtRef(baseRef, scriptPath) !== null;
-  if (baseRef !== null && !compareWithBase) {
-    console.info(
-      `The check doesn't exist on ${baseRef} yet, so baselines aren't compared with it.`
-    );
-  }
-
-  const packages = JSON.parse(
+/**
+ * @returns {{name: string, path: string}[]} the published packages the check covers
+ */
+export function listCheckedPackages() {
+  return JSON.parse(
     execFileSync('pnpm', ['list', '--recursive', '--json', '--depth=-1'], {
       cwd: repoRoot,
       encoding: 'utf8',
@@ -227,6 +236,21 @@ function main() {
       !NOT_CHECKED.has(name) &&
       relative(repoRoot, path).replaceAll('\\', '/').startsWith('packages/')
   );
+}
+
+function main() {
+  const prune = process.argv.includes('--prune');
+  const baseIndex = process.argv.indexOf('--base');
+  const baseRef = baseIndex === -1 ? null : process.argv[baseIndex + 1];
+  const scriptPath = relative(repoRoot, import.meta.filename).replaceAll('\\', '/');
+  const compareWithBase = baseRef !== null && readAtRef(baseRef, scriptPath) !== null;
+  if (baseRef !== null && !compareWithBase) {
+    console.info(
+      `The check doesn't exist on ${baseRef} yet, so baselines aren't compared with it.`
+    );
+  }
+
+  const packages = listCheckedPackages();
 
   const rows = [];
   const errors = [];
@@ -236,7 +260,7 @@ function main() {
     const baseline = existsSync(baselinePath)
       ? JSON.parse(readFileSync(baselinePath, 'utf8')).cycles
       : [];
-    const graph = buildGraph(path, SOURCES[name]);
+    const graph = buildGraph(path, sourcesFor(path, name));
     const groups = findLoopGroups(graph);
     const baseFile = compareWithBase ? readAtRef(baseRef, `${dir}/${BASELINE_FILE}`) : null;
     const {added, outdated, pruned, addedToBaseline} = compareWithBaseline({

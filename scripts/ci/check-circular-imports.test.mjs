@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {after, describe, it} from 'node:test';
+import ts from 'typescript';
 import {
   buildGraph,
   compareWithBaseline,
   findLoopGroups,
+  listCheckedPackages,
   shortestCycle,
+  sourcesFor,
 } from './check-circular-imports.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'circular-imports-fixtures-'));
@@ -210,5 +213,33 @@ describe('lint rules', () => {
     ]) {
       assert.match(stdout, new RegExp(`\\(${rule}\\)`), `${rule} didn't report`);
     }
+  });
+});
+
+describe('sourcesFor', () => {
+  it('adds the source files package.json publishes as bin or main', () => {
+    const dir = fixture({
+      'package.json': JSON.stringify({bin: './cli.js', main: 'dist/index.js'}),
+      'cli.js': "import './lib/run.js';\n",
+      'lib/run.js': "import '../cli.js';\n",
+    });
+    assert.deepEqual(sourcesFor(dir, 'fixture'), ['cli.js']);
+    assert.deepEqual(findLoopGroups(buildGraph(dir, sourcesFor(dir, 'fixture'))), [
+      ['cli.js', 'lib/run.js'],
+    ]);
+  });
+});
+
+describe('checked packages', () => {
+  it('enable isolatedModules, so tsc rejects a type re-export that -T would keep', () => {
+    const missing = listCheckedPackages()
+      .map(({path}) => join(path, 'tsconfig.json'))
+      .filter((tsconfig) => existsSync(tsconfig))
+      .filter((tsconfig) => {
+        const {config} = ts.readConfigFile(tsconfig, ts.sys.readFile);
+        const {options} = ts.parseJsonConfigFileContent(config, ts.sys, dirname(tsconfig));
+        return !options.isolatedModules && !options.verbatimModuleSyntax;
+      });
+    assert.deepEqual(missing, []);
   });
 });
