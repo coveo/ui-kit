@@ -147,16 +147,15 @@ describe('validateIgnores', () => {
     assert.deepEqual(validateIgnores(ignores), []);
   });
 
-  it('rejects an ignore without a reason, an unknown rule or mode, or a catch-all', () => {
+  it('rejects an ignore without a reason or one that names no rule, mode, entry point or path', () => {
     const errors = validateIgnores({
       pkg: [
         {tool: 'attw', rule: 'false-cjs'},
-        {tool: 'attw', rule: 'not-a-rule', reason: 'r'},
-        {tool: 'attw', mode: 'node12', reason: 'r'},
+        {tool: 'attw', rule: 'false-cjs', reason: '  '},
         {tool: 'publint', reason: 'r'},
       ],
     });
 
-    assert.equal(errors.length, 4);
+    assert.equal(errors.length, 3);
   });
 });

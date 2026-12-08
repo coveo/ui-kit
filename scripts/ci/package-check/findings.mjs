@@ -129,6 +129,8 @@ export function ignoresFor(ignoresByPackage, packageName) {
 }
 
 /**
+ * An ignore with a typo matches nothing, which the unused-ignore check already reports, so this
+ * only checks what that can't: every ignore says why, and none matches every finding of its tool.
  * @param {Record<string, Ignore[]>} ignoresByPackage
  * @returns {string[]} one line per invalid ignore
  */
@@ -137,24 +139,8 @@ export function validateIgnores(ignoresByPackage) {
   for (const [packageName, ignores] of Object.entries(ignoresByPackage)) {
     for (const ignore of ignores) {
       const label = `${packageName}: ${JSON.stringify(ignore)}`;
-      if (ignore.tool !== 'attw' && ignore.tool !== 'publint') {
-        errors.push(`${label} has no valid "tool" ("attw" or "publint").`);
-      }
       if (typeof ignore.reason !== 'string' || ignore.reason.trim() === '') {
         errors.push(`${label} has no "reason".`);
-      }
-      if (
-        ignore.tool === 'attw' &&
-        ignore.rule &&
-        !Object.values(ATTW_RULES).includes(ignore.rule) &&
-        ignore.rule !== 'no-types'
-      ) {
-        errors.push(`${label} names an unknown attw rule.`);
-      }
-      if (ignore.mode && !allResolutionKinds.includes(ignore.mode)) {
-        errors.push(
-          `${label} names an unknown resolution mode (${allResolutionKinds.join(', ')}).`
-        );
       }
       if (!ignore.rule && !ignore.entrypoint && !ignore.mode && !ignore.path) {
         errors.push(
