@@ -219,8 +219,17 @@ function loadCommerceFacetReducers(
 }
 
 const canShowLessValues = (request: AnyFacetRequest | undefined) => {
+  if (!request) {
+    return false;
+  }
+
+  // The Commerce API never reads a numeric facet's `numberOfValues`:
+  // there is no shorter list to go back to.
+  if (request.type === 'numericalRange') {
+    return false;
+  }
+
   return (
-    !!request &&
     request.values.length > (request.initialNumberOfValues ?? 1) &&
     request.values.some((v) => v.state === 'idle')
   );
