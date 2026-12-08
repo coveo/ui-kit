@@ -2,11 +2,7 @@
 
 Local playground for developing Atomic components against a real search interface, with hot reload for Atomic and Headless changes.
 
-> This is a **private** internal package — not published to npm.
-
-## Why
-
-The playground replaces the legacy `packages/atomic/dev` harness. It serves Atomic and Headless from **source** rather than `dist`, so Vite owns the entire dependency graph. An edit in any component triggers a page reload in ~150 ms, a Headless reducer edit in ~140 ms, and a theme CSS edit hot-updates in ~20 ms — no intermediate build step runs and `dist` is never written.
+> Private package: not published to npm.
 
 ## Usage
 
@@ -17,6 +13,10 @@ pnpm turbo run @coveo/atomic-playground#dev
 Then open <http://127.0.0.1:3400/>.
 
 The port can be overridden with the `PLAYGROUND_PORT` environment variable.
+
+## Why
+
+The playground replaces the legacy `packages/atomic/dev` harness. It serves Atomic and Headless from **source** rather than `dist`, so Vite owns the entire dependency graph. An edit in any component triggers a page reload in ~150 ms, a Headless reducer edit in ~140 ms, and a theme CSS edit hot-updates in ~20 ms — no intermediate build step runs and `dist` is never written.
 
 ## How it works
 
@@ -44,3 +44,7 @@ The `dev` task only depends on the minimal set of copy/codegen scripts:
 - `@coveo/atomic#build:assets` (icon SVG files → `dist/assets`)
 
 `build:lit`, `build:cdn`, `build:storybook`, `build:cem` and `tsc:check` are all skipped.
+
+## Contributing
+
+See the [contributing guide](../../CONTRIBUTING.md).

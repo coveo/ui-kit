@@ -25,7 +25,9 @@ See [.devcontainer/README.md](.devcontainer/README.md) for details on the devcon
 - [Bueno](packages/bueno): A simple schema validator.
 - [Auth](packages/auth): Functions to help authenticate with the Coveo platform.
 - [Relay](packages/relay): A library for sending analytics events using Coveo's Event Protocol.
-- [Headless React Samples](packages/samples/headless-react): Various code samples using Headless inside a React application.
+- [Samples](samples): Working examples of Atomic, Headless and Headless SSR in several frameworks.
+
+See [AGENTS.md](AGENTS.md#packages) for the full list of packages.
 
 ## Documentation
 

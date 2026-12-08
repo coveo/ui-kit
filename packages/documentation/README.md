@@ -1,10 +1,18 @@
 # @coveo/documentation
 
-This is a typedoc plugin. It ensures that the documentation generated adheres to our styling guidelines.
+A TypeDoc plugin that applies Coveo's documentation styling and navigation conventions.
 
-It is used by
+> Private package: not published to npm.
 
-- `@coveo/headless`
+## Usage
+
+Add the plugin to a package's `typedoc.json`:
+
+```json
+{"plugin": ["@coveo/documentation"]}
+```
+
+`@coveo/headless` and `@coveo/headless-react` use it.
 
 ## Navigation
 
@@ -33,3 +41,7 @@ const searchEngine = buildSearchEngine({
 ```
 
 These callouts can contain `<a>` tags for links, but all other HTML will be stripped out
+
+## Contributing
+
+See the [contributing guide](../../CONTRIBUTING.md).

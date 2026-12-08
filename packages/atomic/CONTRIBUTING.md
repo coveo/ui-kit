@@ -17,6 +17,7 @@ The @coveo/atomic package is built on [Lit](https://lit.dev/), a modern web comp
       - [Using the Playwright VSCode Extension (Recommended)](#using-the-playwright-vscode-extension-recommended)
       - [Running Playwright Tests via CLI](#running-playwright-tests-via-cli)
   - [Project Structure](#project-structure)
+  - [Development](#development)
     - [Component Directory Structure for Lit Components](#component-directory-structure-for-lit-components)
 
 ## Creating a Component
@@ -332,3 +333,88 @@ src/components/insight/smart-snippets/atomic-insight-smart-snippet-suggestions/
 2. The custom element will never be registered with the browser
 3. The parent interface (e.g., `atomic-insight-interface`) will hang indefinitely during initialization, waiting for the component to be defined
 4. Search results will not load and no console errors will appear (making this very hard to debug)
+
+## Development
+
+Once you have cloned the repo, follow the instructions in the top-level [README.md](../../README.md) to install dependencies and link packages.
+
+### Running package scripts
+
+While there are package specific scripts for this package, its best to rely on running command with `turbo` from the root of the monorepo.
+
+For example, to run the package in the development you would run
+
+```sh
+# ✅ Preferred method
+pnpm turbo run dev --filter=@coveo/atomic
+```
+
+from the root of the monorepo, as opposed to
+
+```sh
+# ❌ Deprecated method
+cd package/atomic
+pnpm run dev
+```
+
+While running scripts from the package folder does work, using the `turbo` scripts is generally a smoother experience.
+
+All the subsequent examples assume you are operating from the monorepo root.
+
+### Available scripts
+
+Atomic uses Storybook for component development, documentation, and testing. To start Storybook in development mode:
+
+```sh
+pnpm turbo run dev --filter=@coveo/atomic
+```
+
+Storybook will be available at `http://localhost:4400`.
+
+> [!NOTE]
+> It is important you build `@coveo/atomic` at least once before running the Storybook server.
+> This ensures all components can be properly rendered by Storybook, otherwise you not see components rendered.
+
+To build the library for production, run:
+
+```sh
+pnpm turbo run build --filter=@coveo/atomic
+```
+
+To run the unit tests for the components, run:
+
+```sh
+pnpm turbo run test --filter=@coveo/atomic
+```
+
+### Storybook MCP (Model Context Protocol)
+
+This Storybook instance is configured with the MCP addon, which enables AI agents to programmatically interact with component stories. When Storybook is running, the MCP server is accessible at `http://localhost:4400/mcp`.
+
+### Generate Component Command
+
+To generate a new component, use the following command:
+
+```sh
+pnpm turbo generate-component --filter=@coveo/atomic -- --name=<component-name> --output=<path-to-output-directory>
+```
+
+The `output` argument is optional. If not provided, it will default to `src/components/commerce`.
+
+For example, to generate a component named `atomic-ball`, run:
+
+```sh
+pnpm turbo generate-component --filter=@coveo/atomic -- --name=ball
+```
+
+This will create the necessary component files under the default path `src/components/commerce/atomic-ball`.
+
+If you'd like to specify a different path, you can use the `--output` flag. For example, to generate the component under `src/components/search`, run:
+
+```sh
+pnpm turbo generate-component --filter=@coveo/atomic -- --name=ball --output=src/components/search
+```
+
+You can also use `--name=atomic-ball` if you'd like, but the script will automatically add the "atomic" prefix if necessary.
+
+This will create the component in the specified directory (`src/components/search/atomic-ball` in this case), or use the default `src/components/commerce/atomic-ball` if no `output` is provided.

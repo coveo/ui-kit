@@ -1,22 +1,41 @@
 # @coveo/relay
 
-Relay is a compact library for emitting Event Protocol analytics events. It simplifies tracking relevant user interactions. This analytics data powers reports and helps train Coveo Machine Learning models.
+A compact library for emitting Event Protocol analytics events to Coveo. This data powers reports and trains Coveo Machine Learning models.
+
+[![npm version](https://img.shields.io/npm/v/@coveo/relay)](https://www.npmjs.com/package/@coveo/relay)
+
+## Install
+
+```sh
+npm install @coveo/relay
+```
+
+`@coveo/relay` ships ES modules only and requires Node.js 24 or later.
 
 ## Usage
 
-First, create an instance of Relay in your project. This instance can then be used to emit an event or perform other actions.
+```ts
+import {createRelay} from '@coveo/relay';
 
-```js
-import { createRelay } from "@coveo/relay";
+const relay = createRelay({
+  url: '<EVENT_API_URL>',
+  token: '<ACCESS_TOKEN>',
+  trackingId: '<TRACKING_ID>',
+});
 
-const config = {...};
-const relay = createRelay(config);
-
-const payload = {...};
 relay.emit('itemView', payload);
 ```
 
-## Official documentation
+## Documentation
 
-- [Learn more about Relay](https://docs.coveo.com/en/relay/latest/)
-- [List of Event API schemas and reference types](https://docs.coveo.com/en/n9da0377/build-a-search-ui/event-api-reference)
+- [Relay documentation](https://docs.coveo.com/en/relay/latest/)
+- [Event Protocol reference](https://docs.coveo.com/en/n9da0377/)
+- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/docs/upgrade-from-v3-to-v4.md)
+
+## Contributing
+
+See the [contributing guide](https://github.com/coveo/ui-kit/blob/main/CONTRIBUTING.md).
+
+## License
+
+Apache-2.0
