@@ -10,7 +10,7 @@ import {
   compareWithBaseline,
   findLoopGroups,
   listCheckedPackages,
-  shortestCycle,
+  newCycleChain,
   sourcesFor,
 } from './check-circular-imports.mjs';
 
@@ -48,10 +48,7 @@ describe('findLoopGroups', () => {
     const graph = buildGraph(dir);
     const group = ['src/a.ts', 'src/b.ts', 'src/c.ts'];
     assert.deepEqual(findLoopGroups(graph), [group]);
-    assert.equal(
-      shortestCycle(graph, group, 'src/a.ts'),
-      'src/a.ts -> src/b.ts -> src/c.ts -> src/a.ts'
-    );
+    assert.equal(newCycleChain(graph, group, []), 'src/a.ts -> src/b.ts -> src/c.ts -> src/a.ts');
   });
 
   it('catches a cycle that a depth-first walk would hide behind another one', () => {
@@ -66,8 +63,28 @@ describe('findLoopGroups', () => {
     const {added} = compareWithBaseline({groups: [group], baseline: [['src/a.ts', 'src/b.ts']]});
     assert.deepEqual(added, [group]);
     assert.equal(
-      shortestCycle(graph, group, 'src/c.ts'),
-      'src/c.ts -> src/b.ts -> src/a.ts -> src/c.ts'
+      newCycleChain(graph, group, [['src/a.ts', 'src/b.ts']]),
+      'src/a.ts -> src/c.ts -> src/b.ts -> src/a.ts'
+    );
+  });
+
+  it('reports the new import when it merges two baselined groups', () => {
+    const dir = fixture({
+      'src/a.ts': "import './b.js';\nexport const a = 1;\n",
+      'src/b.ts': "import './a.js';\nimport './c.js';\nexport const b = 1;\n",
+      'src/c.ts': "import './d.js';\nexport const c = 1;\n",
+      'src/d.ts': "import './c.js';\nimport './a.js';\nexport const d = 1;\n",
+    });
+    const graph = buildGraph(dir);
+    const [group] = findLoopGroups(graph);
+    const baseline = [
+      ['src/a.ts', 'src/b.ts'],
+      ['src/c.ts', 'src/d.ts'],
+    ];
+    assert.deepEqual(compareWithBaseline({groups: [group], baseline}).added, [group]);
+    assert.equal(
+      newCycleChain(graph, group, baseline),
+      'src/b.ts -> src/c.ts -> src/d.ts -> src/a.ts -> src/b.ts'
     );
   });
 

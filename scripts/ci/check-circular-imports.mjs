@@ -85,32 +85,55 @@ export function findLoopGroups(graph) {
 }
 
 /**
- * The shortest import chain from `start` back to itself inside `group`.
- *
  * @param {Map<string, string[]>} graph
  * @param {string[]} group
- * @param {string} start
+ * @param {string} from
+ * @param {string} to
+ * @returns {string[]} the shortest import path from `from` to `to` inside `group`
  */
-export function shortestCycle(graph, group, start) {
-  const previous = new Map();
-  const queue = [start];
+function shortestPath(graph, group, from, to) {
+  const previous = new Map([[from, null]]);
+  const queue = [from];
   while (queue.length) {
     const file = queue.shift();
-    for (const target of graph.get(file)) {
-      if (target === start) {
-        const chain = [start];
-        for (let at = file; at !== start; at = previous.get(at)) {
-          chain.splice(1, 0, at);
-        }
-        return [...chain, start].join(' -> ');
+    if (file === to) {
+      const path = [];
+      for (let at = file; at !== null; at = previous.get(at)) {
+        path.unshift(at);
       }
+      return path;
+    }
+    for (const target of graph.get(file)) {
       if (group.includes(target) && !previous.has(target)) {
         previous.set(target, file);
         queue.push(target);
       }
     }
   }
-  return start;
+  return [from, to];
+}
+
+/**
+ * The shortest import chain of a cycle that goes through an import no
+ * baseline entry accounts for, an import between two files that no entry
+ * holds together, so the report points at the new import, even when it
+ * merges two baselined groups.
+ *
+ * @param {Map<string, string[]>} graph
+ * @param {string[]} group
+ * @param {string[][]} baseline
+ */
+export function newCycleChain(graph, group, baseline) {
+  const edges = group.flatMap((from) =>
+    graph
+      .get(from)
+      .filter((to) => group.includes(to))
+      .map((to) => [from, to])
+  );
+  const [from, to] =
+    edges.find(([a, b]) => !baseline.some((entry) => entry.includes(a) && entry.includes(b))) ??
+    edges[0];
+  return [from, ...shortestPath(graph, group, to, from)].join(' -> ');
 }
 
 /**
@@ -283,8 +306,7 @@ function main() {
     });
     errors.push(
       ...added.map((group) => {
-        const start = group.find((file) => !baseline.some((entry) => entry.includes(file)));
-        const cycle = shortestCycle(graph, group, start ?? group[0]);
+        const cycle = newCycleChain(graph, group, baseline);
         return {dir, file: cycle.split(' -> ')[0], cycle, title: 'New circular import'};
       }),
       ...(prune ? [] : outdated).map((entry) => ({
