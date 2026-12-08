@@ -9,7 +9,6 @@
 '@coveo/headless-ssr': minor
 '@coveo/relay': minor
 '@coveo/shopify': minor
-'@coveo/thermidor': minor
 'coveo.analytics': minor
 ---
 
