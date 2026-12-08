@@ -36,7 +36,7 @@ await hostedUI.initialize({
 });
 ```
 
-`hosted-type` is `code` (the default) for a custom code page, `builder` for a page made with the search page builder, or `trial` for a trial page. `initialize()` also takes an optional `platformUrl`, which defaults to `https://platform.cloud.coveo.com`.
+`hosted-type` is `code` (the default) for a custom code page, `builder` for a page made with the search page builder, or `trial` for a trial page. `initialize()` also takes an optional `environment` (`prod`, the default, or `hipaa`, `stg` or `dev`), the environment of the Coveo organization.
 
 ## Documentation
 
