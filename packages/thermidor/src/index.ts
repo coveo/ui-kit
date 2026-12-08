@@ -1,14 +1,17 @@
 /**
- * `@coveo/thermidor` is an experimental, framework-agnostic client for the Coveo unified converse
- * endpoint. The endpoint streams conversational messages, tool calls and schema-defined A2-UI
- * components; the client sends the consumer's input and turns what streams back into an
- * observable {@link Session}: its turns, its initialization and its A2-UI surfaces and state.
+ * `@coveo/thermidor` is a framework-agnostic client for the Coveo converse endpoint. The endpoint
+ * streams conversational messages, tool calls and schema-defined A2-UI components; the client
+ * sends the consumer's input and turns what streams back into an observable {@link Session}: its
+ * turns, its initialization and its A2-UI surfaces and state.
+ *
+ * The package is in public beta. Its version is `0.x`, and a minor release can ship breaking
+ * changes.
  *
  * Start with {@link createSession}, which returns the {@link Session} handle. Read the session
  * through {@link Session.subscribe} and {@link Session.getSnapshot}, and send prompts and
  * component actions through {@link Session.dispatchAction}, which is also the renderer's
- * action handler. The session validates action payloads against the injected contracts
- * itself, so the consumer never runs Zod and writes no adapter code.
+ * action handler. The session validates action payloads against the component contracts it was
+ * given, so the consumer never runs Zod and writes no adapter code.
  *
  * @example
  * Create a session, render its state and submit a prompt. The component contracts come from an
@@ -65,8 +68,8 @@
  * with every request.
  *
  * @groupDescription Contracts
- * The structural types the injected component contracts must match, such as a Zod discriminated
- * union from an A2-UI contract package.
+ * The structural types the component contracts passed as {@link SessionConfig.contracts} must
+ * match, such as a Zod discriminated union from an A2-UI contract package.
  *
  * @groupDescription Serialization
  * The versioned shape {@link Session.serialize} returns and {@link SessionConfig.sessionToRestore}
