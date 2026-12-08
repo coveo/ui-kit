@@ -1,5 +1,5 @@
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
-import {dirname, join, relative, resolve} from 'node:path';
+import {dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -53,8 +53,26 @@ function findPackageDirs() {
   return dirs;
 }
 
+function removeRanges(text, open, close) {
+  let result = '';
+  let index = 0;
+  while (index < text.length) {
+    const start = text.indexOf(open, index);
+    if (start === -1) {
+      return result + text.slice(index);
+    }
+    result += text.slice(index, start);
+    const end = text.indexOf(close, start + open.length);
+    if (end === -1) {
+      return result;
+    }
+    index = end + close.length;
+  }
+  return result;
+}
+
 function stripCodeAndComments(markdown) {
-  return markdown.replace(/<!--[\s\S]*?-->/g, '').replace(/^(```|~~~)[\s\S]*?^\1/gm, '');
+  return removeRanges(markdown, '<!--', '-->').replace(/^(```|~~~)[\s\S]*?^\1/gm, '');
 }
 
 function checkSections(headings, kind, errors) {
@@ -81,9 +99,16 @@ function checkSections(headings, kind, errors) {
   });
 }
 
+function findLinkTargets(body) {
+  const inlineLinks = [...body.matchAll(/\]\((<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\)/g)];
+  const referenceDefinitions = [...body.matchAll(/^ {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm)];
+  return [...inlineLinks, ...referenceDefinitions].map(([, target]) =>
+    target.startsWith('<') ? target.slice(1, -1) : target
+  );
+}
+
 function checkLinks(body, readmePath, kind, errors) {
-  const linkPattern = /\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
-  for (const [, target] of body.matchAll(linkPattern)) {
+  for (const target of findLinkTargets(body)) {
     if (/^(https?:|mailto:|#)/.test(target)) {
       continue;
     }
@@ -139,7 +164,7 @@ function checkReadme(packageDir) {
 
 let failures = 0;
 for (const packageDir of findPackageDirs()) {
-  const name = relative(rootDir, packageDir);
+  const name = relative(rootDir, packageDir).split(sep).join('/');
   if (pendingPackages.has(name)) {
     continue;
   }

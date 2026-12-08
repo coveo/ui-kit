@@ -107,15 +107,7 @@
       "outputs": []
     },
     "//#lint:check:readmes": {
-      "inputs": [
-        "scripts/ci/check-readmes.mjs",
-        "README.template.md",
-        "README.internal.template.md",
-        "packages/*/README.md",
-        "packages/*/package.json",
-        "packages/atomic-angular/projects/atomic-angular/README.md",
-        "packages/atomic-angular/projects/atomic-angular/package.json"
-      ],
+      "cache": false,
       "outputs": []
     },
     "//#lint:check:all": {
