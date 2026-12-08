@@ -240,6 +240,13 @@ jobs:
         run: |
           jq -r '.[] | "--workspace " + .' <<< "${KNIP_WORKSPACES}" \
             | xargs pnpm exec knip --exclude catalog
+      # Fails when published code imports a package missing from its dependencies or peerDependencies.
+      - name: Check the runtime imports of the selected Knip workspaces
+        env:
+          KNIP_WORKSPACES: ${{ needs.affected.outputs.knip-workspaces }}
+        run: |
+          jq -r '.[] | "--workspace " + .' <<< "${KNIP_WORKSPACES}" \
+            | xargs pnpm exec knip --config knip.production.js --production --strict --include unlisted
 
   cdn-checks:
     name: 'CDN Checks'

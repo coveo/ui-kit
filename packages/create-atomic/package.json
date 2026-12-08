@@ -44,8 +44,7 @@
   "scripts": {
     "start": "node ./index.js",
     "build": "node ../../utils/ci/rm-rf.mjs template && pnpm run build:ts && node ./scripts/preparePackageJsonTemplate.mjs",
-    "build:ts": "tsc -p tsconfig.json",
-    "lint": "prettier --check . && eslint ."
+    "build:ts": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@coveo/platform-client": "69.8.0",

@@ -53,8 +53,7 @@
   },
   "dependencies": {
     "@coveo/headless": "workspace:*",
-    "@coveo/relay": "workspace:*",
-    "uuid": "catalog:"
+    "@coveo/relay": "workspace:*"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",

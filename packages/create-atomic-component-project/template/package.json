@@ -16,13 +16,13 @@
   },
   "devDependencies": {
     "@rollup/plugin-url": "catalog:",
-    "@coveo/headless": "workspace:*",
     "@types/jest": "catalog:",
     "jest": "catalog:",
     "jest-cli": "catalog:",
     "puppeteer": "catalog:",
     "rollup-plugin-string": "catalog:",
-    "@coveo/create-atomic-rollup-plugin": "workspace:*"
+    "@coveo/create-atomic-rollup-plugin": "workspace:*",
+    "@stencil/core": "catalog:"
   },
   "license": "Apache-2.0",
   "workspaces": [
