@@ -37,10 +37,10 @@ describe('#buildFacetSearchRequest', () => {
     navigatorContext = buildMockNavigatorContextProvider()();
   });
 
-  it('returned object has a #facetId property whose value is the passed facet ID argument', () => {
+  it('returned object has no #facetId property', () => {
     const request = buildFacetSearchRequest(facetId, state, false, navigatorContext);
 
-    expect(request.facetId).toBe(facetId);
+    expect(request).not.toHaveProperty('facetId');
   });
 
   describe('returned object #field property', () => {
@@ -96,7 +96,6 @@ describe('#buildFacetSearchRequest', () => {
     it('returned request includes all properties returned by #buildFilterableCommerceAPIRequest', () => {
       expect(request).toEqual({
         ...buildFilterableCommerceAPIRequestMock.mock.results[0].value,
-        facetId,
         field: facetId,
         facetQuery: `*${query}*`,
         query,
@@ -125,7 +124,6 @@ describe('#buildFacetSearchRequest', () => {
 
       expect(request).toEqual({
         ...expectedBaseRequest,
-        facetId,
         field: facetId,
         facetQuery: '*',
         query,

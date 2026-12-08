@@ -1,6 +1,5 @@
 import type {
   FacetFieldParam,
-  FacetIdParam,
   FacetQueryParam,
   IgnorePathsParam,
   NumberOfValuesParam,
@@ -8,7 +7,6 @@ import type {
 import type {CommerceSearchRequest} from '../search/request.js';
 
 export type CommerceFacetSearchRequest = CommerceSearchRequest &
-  FacetIdParam &
   FacetFieldParam &
   FacetQueryParam &
   NumberOfValuesParam;
