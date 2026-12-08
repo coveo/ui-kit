@@ -4,7 +4,7 @@ import serve from 'rollup-plugin-serve';
 import {nodeResolve} from '@rollup/plugin-node-resolve';
 import replace from '@rollup/plugin-replace';
 import copy from 'rollup-plugin-copy';
-import {existsSync, readdirSync, readFileSync, writeFileSync} from 'fs';
+import {existsSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'fs';
 import {dirname, join, parse, resolve} from 'path';
 import packageJson from './package.json' with {type: 'json'};
 import * as url from 'url';
@@ -61,12 +61,15 @@ const versionReplaceInDeclaration = () => ({
 /**
  * The package is `"type": "module"`, so TypeScript reads `dist/definitions` as ES modules, which
  * need full relative specifiers under `node16`/`nodenext`. `tsc` emits them extensionless, because
- * the sources use them that way, so append `.js` or `/index.js` to every relative specifier.
+ * the sources use them that way, so append `.js` or `/index.js` to every relative specifier. Also
+ * delete the `{"type": "commonjs"}` stub that earlier builds wrote there, since `build` doesn't
+ * clean `dist` and the stub would make TypeScript read these declarations as CommonJS again.
  */
 const declarationImportExtensions = () => ({
   name: 'declaration-import-extensions',
   writeBundle() {
     const definitions = resolve(__dirname, './dist/definitions');
+    rmSync(join(definitions, 'package.json'), {force: true});
     const relativeSpecifier = /(\bfrom\s*|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]*)\2/g;
     for (const file of readdirSync(definitions, {recursive: true})) {
       if (!file.endsWith('.d.ts')) {
