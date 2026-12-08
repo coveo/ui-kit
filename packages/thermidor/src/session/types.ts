@@ -213,8 +213,9 @@ export interface Activity {
    * When the snapshot replaced an activity with the same `id` in this turn, or the initialization,
    * and both payloads carry a `messages` array, earlier `updateDataModel` writes at a surface and
    * path this snapshot doesn't write are kept before its messages, unless this snapshot creates or
-   * deletes that surface. A write at the same path on another surviving surface is kept; a whole-model write
-   * without a path has no slice and isn't carried forward. The earlier latest `updateComponents`
+   * deletes that surface. A write at the same path on another surviving surface is kept. A
+   * whole-model write, whose path is missing, `""` or `"/"`, counts as one path, so an earlier one
+   * is kept unless this snapshot sends one for that surface. The earlier latest `updateComponents`
    * is also kept when this one sends none, except for a surface this snapshot creates or deletes.
    * Otherwise it is this snapshot's content unchanged.
    */
