@@ -186,9 +186,9 @@ export interface AgentMessage {
  */
 export interface Activity {
   /**
-   * The AG-UI `messageId` of the snapshot. A later snapshot of the same run with the same id
-   * supersedes this activity in place when its `replace` is `true`. An empty string when the event
-   * had none, which no later snapshot matches.
+   * The AG-UI `messageId` of the snapshot. A later snapshot of the same turn, or the
+   * initialization, with the same id supersedes this activity in place, unless its `replace` is
+   * `false`. An empty string when the event had none, which no later snapshot matches.
    */
   id: string;
   /**
@@ -197,9 +197,9 @@ export interface Activity {
    */
   kind: string;
   /**
-   * Whether the snapshot supersedes the earlier activity of the same run with the same `id`. It is
-   * `true` only when the event sets `replace: true`; otherwise, or when no such activity exists or
-   * `id` is empty, the snapshot is added as a new activity.
+   * Whether the snapshot supersedes the earlier activity of the same turn, or the initialization,
+   * with the same `id`. AG-UI defaults it to `true` when the event omits it. When no such activity
+   * exists, or `id` is empty, the snapshot is added as a new activity.
    */
   replace: boolean;
   /**
@@ -207,10 +207,10 @@ export interface Activity {
    * messages that create, update or delete surfaces.
    *
    * @remarks
-   * When the snapshot replaced an activity with the same `id` in this run and both payloads carry
-   * a `messages` array, earlier `updateDataModel` writes at a surface and path this snapshot
-   * doesn't write are kept before its messages, unless this snapshot creates or deletes that
-   * surface. A write at the same path on another surviving surface is kept; a whole-model write
+   * When the snapshot replaced an activity with the same `id` in this turn, or the initialization,
+   * and both payloads carry a `messages` array, earlier `updateDataModel` writes at a surface and
+   * path this snapshot doesn't write are kept before its messages, unless this snapshot creates or
+   * deletes that surface. A write at the same path on another surviving surface is kept; a whole-model write
    * without a path has no slice and isn't carried forward. The earlier latest `updateComponents`
    * is also kept when this one sends none, except for a surface this snapshot creates or deletes.
    * Otherwise it is this snapshot's content unchanged.
