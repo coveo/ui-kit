@@ -1,5 +1,27 @@
 # @coveo/thermidor
 
+## 0.13.0
+
+### Minor Changes
+
+- [#9017](https://github.com/coveo/ui-kit/pull/9017) [`9032129`](https://github.com/coveo/ui-kit/commit/90321294274a08e86f7131a38b4a433149b5e2c0) - Carry the A2-UI v1.0 messages of Agent Gateway to the renderer unchanged, for any A2-UI 1.0 renderer: a published library, such as `@a2ui/react`, or one you build.
+  
+  - `session.a2uiMessages` holds the messages as Agent Gateway sent them: a `createSurface` keeps its inline `components` and `dataModel`, and an `updateDataModel` with `value: null` deletes its key, in `session.state` too. Only messages whose envelope `version` is `"1.0"` enter the session: any other is dropped before it reaches `session.surfaces`, `session.state` or the stream. So is a message that carries no operation or more than one, a surface operation without a `surfaceId`, an `updateDataModel` without the `value` A2-UI 1.0 requires, and an `updateDataModel` whose `path` has an empty token (`/a//b`, or a trailing `/`).
+  - The stream still follows the surface lifecycle across runs, so one renderer can process it: a `deleteSurface` precedes a `createSurface` that replaces a live surface, and an `updateComponents` or `updateDataModel` for a surface that is not live is left out, as is a `deleteSurface` for a surface the stream never created.
+  - `session.dispatchAction` takes the `action` object of the A2-UI 1.0 renderer-to-agent message, `{name, surfaceId, sourceComponentId, context, timestamp}`, so any 1.0 renderer's action handler can pass it on. With `@a2ui/web_core`, for example, it is the handler as is: `new MessageProcessor(catalogs, session.dispatchAction)`.
+  - A `createSurface` without a `catalogId` now creates a surface in `session.surfaces`, since A2-UI v1.0 makes the default catalog optional.
+  
+  **Breaking:** `session.a2uiMessages` and `SessionSnapshot.a2uiMessages` are A2-UI v1.0 messages (`A2uiMessage`) instead of v0.9 ones (`A2uiV09Message`, removed). `session.dispatchAction` takes an `A2uiRendererAction` instead of an `A2uiClientMessage` (removed), whose `userAction` it no longer unwraps. Sessions serialized by earlier versions can no longer be restored: `createSession` throws an error named `UnsupportedSerializedSessionVersionError` for them, so catch it and start a new session.
+
+- [#9284](https://github.com/coveo/ui-kit/pull/9284) [`f478be5`](https://github.com/coveo/ui-kit/commit/f478be5e0e5bbb7a87021424b4d6dc9ff3d7c038) - Apply to `session.state` the whole data models that a renderer applies:
+  
+  - An A2-UI 1.0 `updateDataModel` that replaces a surface's whole data model, one without a `path` or at `"/"`. A null value empties the data model. Of any other value, `session.state` keeps only `state`, the state of each node under it valid against its contract, or the whole update is dropped; what sits beside `state`, such as `isLoading`, is left to the renderer and to `session.surfaces`. `session.state` used to ignore such an update, while the renderer stream forwarded it.
+  - A `createSurface`'s inline `dataModel`, the surface's initial data model, as Agent Gateway sends it. Each node's state under `state` that its contract accepts starts the surface's state; one that fails is left out on its own. `session.state` used to ignore it, so a surface's initial component state appeared there only once an `updateDataModel` wrote it.
+  
+  Within one surface snapshot, each write is now validated against the components declared before it, so the same messages give the same `session.state` whether they arrive in one snapshot or several. A write for a node that only a later message of the snapshot declares is dropped, as it was when sent in a separate snapshot.
+  
+  Both tolerate an `analyticsRef` the contract doesn't declare, as a single-path `updateDataModel` already does: it is left out of the node's state instead of failing it.
+
 ## 0.12.0
 
 ### Minor Changes
