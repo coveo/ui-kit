@@ -16,10 +16,7 @@ import {buildStringTemplateFromProduct} from '../product-template-component-util
 import '../atomic-product-text/atomic-product-text';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller';
 import {LightDomMixin} from '@/src/mixins/light-dom';
-import {
-  type LightDOMWithSlots,
-  SlotsForNoShadowDOMMixin,
-} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
+import {SlotsForNoShadowDOMMixin} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
 import styles from './atomic-product-link.tw.css';
 
 /**
@@ -30,7 +27,6 @@ import styles from './atomic-product-link.tw.css';
  */
 @customElement('atomic-product-link')
 @bindings()
-// oxlint-disable-next-line typescript/no-unsafe-declaration-merging
 export class AtomicProductLink
   extends LightDomMixin(SlotsForNoShadowDOMMixin(LitElement))
   implements InitializableComponent<CommerceBindings>
@@ -142,8 +138,6 @@ export class AtomicProductLink
     })}`;
   }
 }
-
-export interface AtomicProductLink extends LightDOMWithSlots {}
 
 declare global {
   interface HTMLElementTagNameMap {
