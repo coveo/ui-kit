@@ -2,7 +2,7 @@
 
 This document explains how the `@coveo/thermidor` library is structured, why each part exists, and how they connect. It is written for the package's maintainers; Coveo context (org IDs, access tokens, the unified converse endpoint) is assumed.
 
-The decisions of record are the ADRs in [`adr/`](./adr), from the charter, [ADR-009](./adr/ADR-009-architecture-decision-charter-v2.md), to [ADR-023](./adr/ADR-023-a2ui-1-0-renderer-stream.md) (there is no ADR-017), plus [ADR-005](./adr/ADR-005-build-process.md) on the build. This guide describes the code as it is.
+The decisions of record are the ADRs in [`adr/`](./adr): the charter, [ADR-009](./adr/ADR-009-architecture-decision-charter-v2.md), and the ADRs that follow it, plus [ADR-005](./adr/ADR-005-build-process.md) on the build. This guide describes the code as it is.
 
 ## The core idea
 
