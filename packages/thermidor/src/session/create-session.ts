@@ -215,9 +215,9 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * - The surfaces its earlier turns created are {@link DiscoveredSurface.readOnly | read-only};
    *   those of the last turn that created one stay live, and so does the last turn's retry.
    * - When it has a token, its `initialize` resumes the session: the restored shell stays until
-   *   the first surface snapshot of the endpoint's answer replaces it. A failed turn opened from
+   *   the first activity snapshot of the endpoint's answer replaces it. A failed turn opened from
    *   the restored shell can't be retried once that shell is replaced.
-   * - Without a token, the session sends no `initialize`.
+   * - Without a token, the session doesn't send `initialize` by itself.
    * - If the endpoint answers with another session instead, the restored turns are dropped, and
    *   `a2uiMessages` deletes their surfaces.
    * - It can't be combined with `sessionId`.
@@ -290,7 +290,7 @@ export interface SessionSnapshot {
 // The handle exposes only the session client API, not an engine, interface, or state-library
 // object.
 /**
- * The client-side handle for one continuous interaction with the unified converse endpoint,
+ * The client-side handle for one continuous interaction with the Coveo converse endpoint,
  * returned by {@link createSession}.
  *
  * @group Session
@@ -345,10 +345,12 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * - It follows the surface lifecycle across runs, so one renderer can process it: the session
    *   adds a `deleteSurface` before a `createSurface` that replaces a live surface, and leaves out
    *   an `updateComponents` or `updateDataModel` for a surface that isn't live, and a
-   *   `deleteSurface` for a surface the stream never created.
+   *   `deleteSurface` for a surface the stream never created. A resume that replaces the restored
+   *   shell adds a `deleteSurface` for each of its surfaces.
    * - A message a 1.0 renderer would reject is left out: one whose `version` isn't `"1.0"`, one
-   *   that carries more or fewer than one operation, or a surface operation without a `surfaceId`.
-   *   So is an `updateDataModel` without a `value`, or whose `path` has an empty segment.
+   *   that carries more or fewer than one operation, or a surface operation without a `surfaceId`
+   *   or with an `actionId`. So is an `updateDataModel` without a `value`, or whose `path` has an
+   *   empty segment.
    * - The answer to a concurrent action adds only its `updateDataModel` messages that
    *   {@link Session.state} accepts.
    */
@@ -484,9 +486,10 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *   sets {@link Session.actionError}.
    * - An action the endpoint announces as concurrent is sent at once, whatever request is in
    *   flight, and never sets {@link Session.request}; see {@link Session.isConcurrent}. Only the
-   *   latest dispatch from a node is applied, and one whose answer the endpoint allows to be reused
-   *   is answered from the session's cache, without a request. Its answer isn't recorded, and its
-   *   failure sets no {@link Session.actionError}.
+   *   latest dispatch of an action from a node is applied. When the endpoint allows the action's
+   *   answer to be reused and the session holds a matching answer younger than the allowed
+   *   lifetime, the dispatch is answered from that cache, without a request. Its answer isn't
+   *   recorded, and its failure sets no {@link Session.actionError}.
    * - Once a concurrent dispatch's Promise resolves, read what became of its node's action from
    *   the session, for the node's latest dispatch rather than this one:
    *   {@link Session.concurrentFailures} lists it when that dispatch failed,
@@ -521,7 +524,8 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *   the action as concurrent, and the session has a token.
    * - When it returns `false`, a dispatch of the action is withheld while a request is in flight,
    *   so wait for {@link Session.request} to become `undefined` before sending it. An action
-   *   announced as concurrent is withheld until the session has a token.
+   *   announced as concurrent is dropped, with a warning in development, while the session has no
+   *   token.
    * - Read it again through {@link Session.subscribe}, as a later announcement may change it.
    * - Does not rely on `this`, so it can be passed by reference.
    *
@@ -676,7 +680,7 @@ export type SessionRuntimeConfig<TContracts extends ContractsSchema = ContractsS
 const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
 
 /**
- * Creates a session for one conversation with the unified converse endpoint.
+ * Creates a session for one conversation with the Coveo converse endpoint.
  *
  * @remarks
  * - The session sends an `initialize` action a microtask after this returns, so a listener
