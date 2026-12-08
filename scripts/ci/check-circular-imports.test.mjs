@@ -4,7 +4,12 @@ import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join, resolve} from 'node:path';
 import {after, describe, it} from 'node:test';
-import {compareWithBaseline, findCycles, formatCycle} from './check-circular-imports.mjs';
+import {
+  buildGraph,
+  compareWithBaseline,
+  findLoopGroups,
+  shortestCycle,
+} from './check-circular-imports.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'circular-imports-fixtures-'));
 after(() => rmSync(root, {recursive: true, force: true}));
@@ -25,14 +30,42 @@ function fixture(files, parent = root) {
   return dir;
 }
 
-describe('findCycles', () => {
-  it('reports a runtime cycle with its full chain, from its first file', () => {
+/**
+ * @param {string} dir
+ */
+const loopGroups = (dir) => findLoopGroups(buildGraph(dir));
+
+describe('findLoopGroups', () => {
+  it('groups the files of a runtime cycle and reports its full chain', () => {
     const dir = fixture({
       'src/c.ts': "import {a} from './a.js';\nexport const c = () => a;\n",
       'src/a.ts': "import {b} from './b.js';\nexport const a = () => b;\n",
       'src/b.ts': "import {c} from './c.js';\nexport const b = () => c;\n",
     });
-    assert.deepEqual(findCycles(dir), ['src/a.ts -> src/b.ts -> src/c.ts -> src/a.ts']);
+    const graph = buildGraph(dir);
+    const group = ['src/a.ts', 'src/b.ts', 'src/c.ts'];
+    assert.deepEqual(findLoopGroups(graph), [group]);
+    assert.equal(
+      shortestCycle(graph, group, 'src/a.ts'),
+      'src/a.ts -> src/b.ts -> src/c.ts -> src/a.ts'
+    );
+  });
+
+  it('catches a cycle that a depth-first walk would hide behind another one', () => {
+    const dir = fixture({
+      'src/a.ts': "import './b.js';\nimport './c.js';\nexport const a = 1;\n",
+      'src/b.ts': "import './a.js';\nexport const b = 1;\n",
+      'src/c.ts': "import './b.js';\nexport const c = 1;\n",
+    });
+    const graph = buildGraph(dir);
+    const [group] = findLoopGroups(graph);
+    assert.deepEqual(group, ['src/a.ts', 'src/b.ts', 'src/c.ts']);
+    const {added} = compareWithBaseline({groups: [group], baseline: [['src/a.ts', 'src/b.ts']]});
+    assert.deepEqual(added, [group]);
+    assert.equal(
+      shortestCycle(graph, group, 'src/c.ts'),
+      'src/c.ts -> src/b.ts -> src/a.ts -> src/c.ts'
+    );
   });
 
   it('ignores imports TypeScript erases', () => {
@@ -47,7 +80,7 @@ describe('findCycles', () => {
         '',
       ].join('\n'),
     });
-    assert.deepEqual(findCycles(dir), []);
+    assert.deepEqual(loopGroups(dir), []);
   });
 
   it('still checks a package whose checkout path has a `test` folder', () => {
@@ -59,7 +92,7 @@ describe('findCycles', () => {
       },
       join(root, 'test', 'ui-kit')
     );
-    assert.deepEqual(findCycles(dir), ['src/a.ts -> src/b.ts -> src/a.ts']);
+    assert.deepEqual(loopGroups(dir), [['src/a.ts', 'src/b.ts']]);
   });
 
   it('ignores dynamic imports', () => {
@@ -67,7 +100,7 @@ describe('findCycles', () => {
       'src/a.ts': "import {b} from './b.js';\nexport const a = () => b;\n",
       'src/b.ts': "export const b = () => import('./a.js');\n",
     });
-    assert.deepEqual(findCycles(dir), []);
+    assert.deepEqual(loopGroups(dir), []);
   });
 
   it('ignores cycles between unpublished files', () => {
@@ -88,7 +121,7 @@ describe('findCycles', () => {
       files[x] = `import {y} from '${name(y)}';\nexport const x = () => y;\n`;
       files[y] = `import {x} from '${name(x)}';\nexport const y = () => x;\n`;
     }
-    assert.deepEqual(findCycles(fixture(files)), []);
+    assert.deepEqual(loopGroups(fixture(files)), []);
   });
 
   it('would report those cycles in published files', () => {
@@ -96,43 +129,47 @@ describe('findCycles', () => {
       'src/x.ts': "import {y} from './y.js';\nexport const x = () => y;\n",
       'src/y.ts': "import {x} from './x.js';\nexport const y = () => x;\n",
     });
-    assert.deepEqual(findCycles(dir), ['src/x.ts -> src/y.ts -> src/x.ts']);
-  });
-});
-
-describe('formatCycle', () => {
-  it('gives a cycle the same identity whichever file it starts from', () => {
-    assert.equal(formatCycle(['b.ts', 'c.ts', 'a.ts']), 'a.ts -> b.ts -> c.ts -> a.ts');
-    assert.equal(formatCycle(['a.ts', 'b.ts', 'c.ts']), 'a.ts -> b.ts -> c.ts -> a.ts');
+    assert.deepEqual(loopGroups(dir), [['src/x.ts', 'src/y.ts']]);
   });
 });
 
 describe('compareWithBaseline', () => {
-  const known = 'a -> b -> a';
-  const other = 'c -> d -> c';
+  const ab = ['a', 'b'];
+  const abc = ['a', 'b', 'c'];
+  const de = ['d', 'e'];
 
-  it('passes when the cycles match the baseline', () => {
-    assert.deepEqual(compareWithBaseline({cycles: [known], baseline: [known]}), {
+  it('passes when the loop groups match the baseline', () => {
+    assert.deepEqual(compareWithBaseline({groups: [abc], baseline: [abc]}), {
       added: [],
-      fixed: [],
+      outdated: [],
+      pruned: [abc],
       addedToBaseline: [],
     });
   });
 
-  it('reports new cycles and fixed baseline entries', () => {
-    const result = compareWithBaseline({cycles: [other], baseline: [known]});
-    assert.deepEqual(result.added, [other]);
-    assert.deepEqual(result.fixed, [known]);
+  it('reports a new group and a group that gains a file', () => {
+    assert.deepEqual(compareWithBaseline({groups: [abc, de], baseline: [ab]}).added, [abc, de]);
   });
 
-  it('reports baseline entries missing from the base baseline', () => {
+  it('lets a group shrink, and prunes the baseline down to it', () => {
+    const result = compareWithBaseline({groups: [ab], baseline: [abc]});
+    assert.deepEqual(result.added, []);
+    assert.deepEqual(result.outdated, [abc]);
+    assert.deepEqual(result.pruned, [ab]);
+  });
+
+  it('reports baseline entries outside the base baseline', () => {
     const result = compareWithBaseline({
-      cycles: [known, other],
-      baseline: [known, other],
-      baseBaseline: [known],
+      groups: [abc, de],
+      baseline: [abc, de],
+      baseBaseline: [abc],
     });
     assert.deepEqual(result.added, []);
-    assert.deepEqual(result.addedToBaseline, [other]);
+    assert.deepEqual(result.addedToBaseline, [de]);
+    assert.deepEqual(
+      compareWithBaseline({groups: [ab], baseline: [ab], baseBaseline: [abc]}).addedToBaseline,
+      []
+    );
   });
 });
 

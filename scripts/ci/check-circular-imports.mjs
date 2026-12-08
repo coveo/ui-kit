@@ -2,16 +2,21 @@
 /**
  * Fails when the source of a published package has a runtime circular import
  * that isn't in the package's `circular-imports.baseline.json`, or when a
- * baseline entry no longer exists. With `--base <ref>`, as in CI, it also
- * fails on a baseline entry missing from that ref's baseline, so baselines
- * only shrink. `--prune` removes fixed entries.
+ * baseline entry no longer matches. With `--base <ref>`, as in CI, it also
+ * fails on a baseline entry that isn't within that ref's baseline, so
+ * baselines only shrink. `--prune` rewrites the baseline after a fix.
+ *
+ * A baseline entry is a group of files that import each other in a loop (a
+ * strongly connected component of the import graph), so a new import that
+ * creates another cycle through those files only passes if it adds no file.
  *
  * dpdm transpiles each file first (`-T`), so imports TypeScript erases don't
- * count. `import {type X}` and `export {type X} from` would still be emitted
- * as `import {}` and `export {} from` under `verbatimModuleSyntax`; the
- * `typescript/no-import-type-side-effects` and
- * `ui-kit/no-export-type-side-effects` lint rules forbid them. Dynamic `import()` calls don't create an evaluation cycle
- * and are ignored.
+ * count. Three lint rules forbid the forms a `verbatimModuleSyntax` build
+ * keeps but `-T` erases: `typescript/no-import-type-side-effects`
+ * (`import {type X}`), `ui-kit/no-export-type-side-effects`
+ * (`export {type X} from`) and `typescript/consistent-type-imports` (a plain
+ * import only used as a type). Dynamic `import()` calls don't create an
+ * evaluation cycle and are ignored.
  */
 import {execFileSync} from 'node:child_process';
 import {
@@ -46,16 +51,69 @@ const repoRoot = resolve(import.meta.dirname, '..', '..');
 const dpdmBin = fileURLToPath(import.meta.resolve('dpdm/lib/bin/dpdm.js'));
 
 /**
- * Starts each cycle at its alphabetically first file, so a cycle keeps the
- * same identity whichever file dpdm reached it from.
- *
- * @param {string[]} cycle
+ * @param {Map<string, string[]>} graph
+ * @returns {string[][]} each group of files that import each other in a loop, sorted
  */
-export function formatCycle(cycle) {
-  const files = cycle.map((file) => file.replaceAll('\\', '/'));
-  const start = files.indexOf([...files].sort()[0]);
-  const rotated = [...files.slice(start), ...files.slice(0, start)];
-  return [...rotated, rotated[0]].join(' -> ');
+export function findLoopGroups(graph) {
+  let next = 0;
+  const index = new Map();
+  const low = new Map();
+  const stack = [];
+  const groups = [];
+  const visit = (file) => {
+    index.set(file, next);
+    low.set(file, next++);
+    stack.push(file);
+    for (const target of graph.get(file)) {
+      if (!index.has(target)) {
+        visit(target);
+        low.set(file, Math.min(low.get(file), low.get(target)));
+      } else if (stack.includes(target)) {
+        low.set(file, Math.min(low.get(file), index.get(target)));
+      }
+    }
+    if (low.get(file) === index.get(file)) {
+      const group = stack.splice(stack.indexOf(file));
+      if (group.length > 1 || graph.get(file).includes(file)) {
+        groups.push(group.sort());
+      }
+    }
+  };
+  for (const file of graph.keys()) {
+    if (!index.has(file)) {
+      visit(file);
+    }
+  }
+  return groups.sort((a, b) => a.join().localeCompare(b.join()));
+}
+
+/**
+ * The shortest import chain from `start` back to itself inside `group`.
+ *
+ * @param {Map<string, string[]>} graph
+ * @param {string[]} group
+ * @param {string} start
+ */
+export function shortestCycle(graph, group, start) {
+  const previous = new Map();
+  const queue = [start];
+  while (queue.length) {
+    const file = queue.shift();
+    for (const target of graph.get(file)) {
+      if (target === start) {
+        const chain = [start];
+        for (let at = file; at !== start; at = previous.get(at)) {
+          chain.splice(1, 0, at);
+        }
+        return [...chain, start].join(' -> ');
+      }
+      if (group.includes(target) && !previous.has(target)) {
+        previous.set(target, file);
+        queue.push(target);
+      }
+    }
+  }
+  return start;
 }
 
 /**
@@ -76,9 +134,9 @@ function excludeFor(packagePath) {
 /**
  * @param {string} packagePath
  * @param {string[]} [sources]
- * @returns {string[]}
+ * @returns {Map<string, string[]>} each published file and the files it imports statically
  */
-export function findCycles(packagePath, sources = DEFAULT_SOURCES) {
+export function buildGraph(packagePath, sources = DEFAULT_SOURCES) {
   const outDir = mkdtempSync(join(tmpdir(), 'circular-imports-'));
   const output = join(outDir, 'dpdm.json');
   try {
@@ -86,27 +144,46 @@ export function findCycles(packagePath, sources = DEFAULT_SOURCES) {
       process.execPath,
       [
         dpdmBin,
-        ...['-T', '--skip-dynamic-imports', 'circular', '--exclude', excludeFor(packagePath)],
+        ...['-T', '--exclude', excludeFor(packagePath)],
         ...['--no-tree', '--no-warning', '--no-circular', '--no-progress', '-o', output],
         ...sources,
       ],
       {cwd: packagePath, stdio: ['ignore', 'ignore', 'pipe']}
     );
-    const {circulars} = JSON.parse(readFileSync(output, 'utf8'));
-    return [...new Set(circulars.map(formatCycle))].sort();
+    const {tree} = JSON.parse(readFileSync(output, 'utf8'));
+    const posix = (file) => file.replaceAll('\\', '/');
+    const graph = new Map();
+    for (const [file, dependencies] of Object.entries(tree)) {
+      if (dependencies) {
+        const targets = dependencies
+          .filter(({id, kind}) => id && tree[id] && kind !== 'DynamicImport')
+          .map(({id}) => posix(id));
+        graph.set(posix(file), [...new Set(targets)].sort());
+      }
+    }
+    return graph;
   } finally {
     rmSync(outDir, {recursive: true, force: true});
   }
 }
 
+const key = (group) => group.join(', ');
+const within = (group, entries) =>
+  entries.some((entry) => group.every((file) => entry.includes(file)));
+
 /**
- * @param {{cycles: string[], baseline: string[], baseBaseline?: string[] | null}} input
+ * A group passes when it's within a baseline entry, so fixing part of a
+ * baselined loop passes, while a loop that gains a file doesn't.
+ *
+ * @param {{groups: string[][], baseline: string[][], baseBaseline?: string[][] | null}} input
  */
-export function compareWithBaseline({cycles, baseline, baseBaseline}) {
+export function compareWithBaseline({groups, baseline, baseBaseline}) {
+  const current = new Set(groups.map(key));
   return {
-    added: cycles.filter((cycle) => !baseline.includes(cycle)),
-    fixed: baseline.filter((cycle) => !cycles.includes(cycle)),
-    addedToBaseline: baseBaseline ? baseline.filter((cycle) => !baseBaseline.includes(cycle)) : [],
+    added: groups.filter((group) => !within(group, baseline)),
+    outdated: baseline.filter((entry) => !current.has(key(entry))),
+    pruned: groups.filter((group) => within(group, baseline)),
+    addedToBaseline: baseBaseline ? baseline.filter((entry) => !within(entry, baseBaseline)) : [],
   };
 }
 
@@ -159,40 +236,44 @@ function main() {
     const baseline = existsSync(baselinePath)
       ? JSON.parse(readFileSync(baselinePath, 'utf8')).cycles
       : [];
-    const cycles = findCycles(path, SOURCES[name]);
+    const graph = buildGraph(path, SOURCES[name]);
+    const groups = findLoopGroups(graph);
     const baseFile = compareWithBase ? readAtRef(baseRef, `${dir}/${BASELINE_FILE}`) : null;
-    const {added, fixed, addedToBaseline} = compareWithBaseline({
-      cycles,
+    const {added, outdated, pruned, addedToBaseline} = compareWithBaseline({
+      groups,
       baseline,
       baseBaseline: compareWithBase ? (baseFile ? JSON.parse(baseFile).cycles : []) : null,
     });
-    if (prune && fixed.length) {
-      const kept = baseline.filter((cycle) => !fixed.includes(cycle));
-      if (kept.length) {
-        writeFileSync(baselinePath, `${JSON.stringify({cycles: kept}, null, 2)}\n`);
+    if (prune && outdated.length) {
+      if (pruned.length) {
+        writeFileSync(baselinePath, `${JSON.stringify({cycles: pruned}, null, 2)}\n`);
       } else {
         rmSync(baselinePath);
       }
     }
-    rows.push({package: name, cycles: cycles.length, baseline: baseline.length});
+    rows.push({
+      package: name,
+      'loop groups': groups.length,
+      files: groups.flat().length,
+      baseline: baseline.length,
+    });
     errors.push(
-      ...added.map((cycle) => ({
-        dir,
-        file: cycle.split(' -> ')[0],
-        cycle,
-        title: 'New circular import',
-      })),
-      ...(prune ? [] : fixed).map((cycle) => ({
-        dir,
-        file: BASELINE_FILE,
-        cycle,
-        title: 'Fixed cycle still in the baseline: run pnpm run circular-imports:prune',
-      })),
-      ...addedToBaseline.map((cycle) => ({
+      ...added.map((group) => {
+        const start = group.find((file) => !baseline.some((entry) => entry.includes(file)));
+        const cycle = shortestCycle(graph, group, start ?? group[0]);
+        return {dir, file: cycle.split(' -> ')[0], cycle, title: 'New circular import'};
+      }),
+      ...(prune ? [] : outdated).map((entry) => ({
         dir,
         file: BASELINE_FILE,
-        cycle,
-        title: `Cycle added to the baseline, which only shrinks (not in ${baseRef})`,
+        cycle: key(entry),
+        title: 'Outdated baseline entry: run pnpm run circular-imports:prune',
+      })),
+      ...addedToBaseline.map((entry) => ({
+        dir,
+        file: BASELINE_FILE,
+        cycle: key(entry),
+        title: `Baseline entry not within the ${baseRef} baseline, which only shrinks`,
       }))
     );
   }

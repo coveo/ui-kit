@@ -79,10 +79,11 @@ If you determine that a changeset is required, run `pnpm changeset` and follow t
 
 CI fails when a pull request adds a runtime circular import to the source of a published package (except Quantic). Imports TypeScript erases don't count, such as `import type`, and neither do dynamic `import()` calls. Run the check locally with `pnpm run circular-imports:check`.
 
-The cycles that already existed are listed in each package's `circular-imports.baseline.json`. Baselines only shrink:
+The cycles that already existed are listed in each package's `circular-imports.baseline.json`, as groups of files that import each other in a loop. Baselines only shrink:
 
-- When you add a cycle, break it, for example by moving the code both modules need to a module of its own. Never add it to the baseline.
-- When you fix a cycle, run `pnpm run circular-imports:prune` and commit the updated baseline. The check fails until you do.
+- When you add a cycle, break it, for example by moving the code both modules need to a module of its own. Never add it to the baseline. A new import between files of the same group passes; one that pulls another file into a group fails.
+- When you fix a cycle, or remove a file from a group, run `pnpm run circular-imports:prune` and commit the updated baseline. The check fails until you do.
+- When you rename or move a file of a group, or revert a fix, the group no longer matches the baseline, and CI won't accept the baseline entry. Break the cycle in the same pull request.
 
 ## Contribution Workflow
 
