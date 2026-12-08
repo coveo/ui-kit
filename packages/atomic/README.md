@@ -22,6 +22,8 @@ npm install @coveo/atomic @coveo/headless
 ```
 
 ```ts
+// Types the Atomic elements, such as the one `querySelector` returns below.
+import type {} from '@coveo/atomic/components';
 import {defineCustomElements} from '@coveo/atomic/loader';
 import '@coveo/atomic/themes/coveo.css';
 import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
@@ -31,7 +33,7 @@ defineCustomElements();
 const engine = buildSearchEngine({
   configuration: getSampleSearchEngineConfiguration(),
 });
-const searchInterface = document.querySelector('atomic-search-interface');
+const searchInterface = document.querySelector('atomic-search-interface')!;
 await customElements.whenDefined('atomic-search-interface');
 await searchInterface.initializeWithSearchEngine(engine);
 searchInterface.executeFirstSearch();

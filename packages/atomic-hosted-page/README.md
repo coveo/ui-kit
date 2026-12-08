@@ -28,7 +28,7 @@ npm install @coveo/atomic-hosted-page
 ```ts
 import '@coveo/atomic-hosted-page';
 
-const hostedUI = document.querySelector('atomic-hosted-ui');
+const hostedUI = document.querySelector('atomic-hosted-ui')!;
 await hostedUI.initialize({
   pageId: '<HOSTED_PAGE_ID>',
   organizationId: '<ORGANIZATION_ID>',

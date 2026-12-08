@@ -37,6 +37,7 @@ import {AfterViewInit, Component} from '@angular/core';
 
 @Component({
   selector: 'app-root',
+  standalone: false,
   template: '<atomic-search-interface></atomic-search-interface>',
 })
 export class AppComponent implements AfterViewInit {
