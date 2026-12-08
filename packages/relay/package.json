@@ -24,6 +24,7 @@
     "lib/docs/*"
   ],
   "type": "module",
+  "sideEffects": false,
   "types": "./lib/npm/relay.d.ts",
   "exports": {
     "types": "./lib/npm/relay.d.ts",

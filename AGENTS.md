@@ -60,6 +60,7 @@
 - [`@coveo/pkg-new-template`](packages/pkg-new-template/): Preview app used by pkg.pr.new to let reviewers try out Atomic and Headless builds from a pull request
 - [`@coveo/platform-mock-api`](packages/platform-mock-api/): Coveo Platform API mock layer for testing (search, commerce, insight, recommendations)
 - [`@coveo/relay-playground`](packages/relay-playground/): Next.js playground app for manually testing and exploring the @coveo/relay analytics library
+- [`@coveo/tree-shaking`](packages/tree-shaking/): Bundles a minimal import of each published package's entry points with Vite and fails when the output keeps modules that should have been dropped
 
 ## Technology
 

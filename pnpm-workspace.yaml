@@ -17,6 +17,7 @@ packages:
   - packages/platform-mock-api
   - packages/atomic-cdn-smoke
   - packages/atomic-theming-e2e
+  - packages/tree-shaking
   - packages/atomic-playground
   - packages/shopify
   - packages/relay

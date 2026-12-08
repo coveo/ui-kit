@@ -21,6 +21,7 @@
     "dist/"
   ],
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/auth.js",
   "types": "./dist/definitions/auth.d.ts",
   "exports": {

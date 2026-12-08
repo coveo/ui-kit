@@ -1,0 +1,26 @@
+{
+  "name": "@coveo/tree-shaking",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bundles a minimal import of each published package's entry points with Vite and fails when the output keeps modules that should have been dropped",
+  "type": "module",
+  "scripts": {
+    "test": "node ./src/check.mjs"
+  },
+  "devDependencies": {
+    "@coveo/atomic": "workspace:*",
+    "@coveo/atomic-angular": "workspace:*",
+    "@coveo/atomic-hosted-page": "workspace:*",
+    "@coveo/atomic-react": "workspace:*",
+    "@coveo/auth": "workspace:*",
+    "@coveo/bueno": "workspace:*",
+    "@coveo/headless": "workspace:*",
+    "@coveo/headless-react": "workspace:*",
+    "@coveo/headless-ssr": "workspace:*",
+    "@coveo/relay": "workspace:*",
+    "@coveo/shopify": "workspace:*",
+    "@coveo/thermidor": "workspace:*",
+    "coveo.analytics": "workspace:*",
+    "vite": "catalog:"
+  }
+}

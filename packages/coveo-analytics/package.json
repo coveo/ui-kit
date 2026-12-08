@@ -19,6 +19,10 @@
     "LICENSE"
   ],
   "type": "module",
+  "sideEffects": [
+    "./dist/coveoua*.js",
+    "./dist/coveoua*.cjs"
+  ],
   "main": "dist/library.js",
   "types": "dist/definitions/coveoua/library.d.ts",
   "exports": {

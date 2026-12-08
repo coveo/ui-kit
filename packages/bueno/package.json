@@ -12,6 +12,7 @@
     "dist/"
   ],
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/bueno.js",
   "types": "./dist/definitions/index.d.ts",
   "exports": {

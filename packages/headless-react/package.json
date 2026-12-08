@@ -19,6 +19,7 @@
     "dist"
   ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./ssr": {
       "types": "./dist/ssr/index.d.ts",
