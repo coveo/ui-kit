@@ -33,7 +33,7 @@
     "access": "public"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "dev": "concurrently \"pnpm run build:definitions -- -w\" \"pnpm run build:bundles -- dev\"",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "test": "vitest run",
@@ -47,7 +47,6 @@
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

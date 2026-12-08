@@ -39,7 +39,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "build": "tsc --project ./tsconfig.build.json",
     "clean": "node ../../utils/ci/rm-rf.mjs dist",
     "test": "vitest run",
@@ -60,7 +60,6 @@
     "@types/react-dom": "catalog:",
     "jsdom": "catalog:",
     "pino": "10.4.0",
-    "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "size-limit": "catalog:",

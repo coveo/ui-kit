@@ -1,7 +1,7 @@
 {
   "extends": ["//"],
   "tasks": {
-    "publint": {
+    "check:package": {
       "outputs": ["publish/**"]
     }
   }

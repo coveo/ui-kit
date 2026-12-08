@@ -49,7 +49,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "build": "rollup -c",
     "start": "rollup -c -w --environment SERVE",
     "test": "vitest run",
@@ -70,7 +70,6 @@
     "@types/node": "catalog:",
     "fetch-mock": "12.6.0",
     "jsdom": "catalog:",
-    "publint": "catalog:",
     "rollup": "catalog:",
     "rollup-plugin-copy": "3.5.0",
     "rollup-plugin-serve": "3.0.0",

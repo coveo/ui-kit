@@ -34,10 +34,7 @@
     "access": "public"
   },
   "scripts": {
-    "publint": "publint"
-  },
-  "devDependencies": {
-    "publint": "catalog:"
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs"
   },
   "engines": {
     "node": "^24.11.0"

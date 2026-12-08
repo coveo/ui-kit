@@ -42,7 +42,7 @@
     "./custom-elements-manifest": "./custom-elements.json"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "clean": "node ../../utils/ci/rm-rf.mjs dist/* dist-storybook/* dist-storybook-e2e/* www/* docs/* playwright-report/*",
     "build:storybook": "storybook build -o dist-storybook",
     "build:storybook:e2e": "STORYBOOK_INVOKED_BY=playwright storybook build -o dist-storybook-e2e --quiet",
@@ -123,7 +123,6 @@
     "postcss": "catalog:",
     "postcss-load-config": "6.0.1",
     "prettier": "catalog:",
-    "publint": "catalog:",
     "puppeteer": "catalog:",
     "react": "catalog:",
     "remark-gfm": "4.0.1",

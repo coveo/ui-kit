@@ -42,6 +42,7 @@ packages:
 
 catalog:
   '@ag-ui/client': 0.0.59
+  '@arethetypeswrong/core': 0.18.5
   chromatic: 18.15.5
   '@msw/playwright': 0.6.7
   '@mswjs/http-middleware': ^0.10.3

@@ -40,7 +40,7 @@
     }
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "dev": "pnpm run build:bundles -- dev",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "build:bundles": "node esbuild.mjs",
@@ -57,7 +57,6 @@
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",
     "@types/node": "catalog:",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "vitest": "catalog:"
   },
