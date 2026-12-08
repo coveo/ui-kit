@@ -81,6 +81,9 @@ export const executeCommerceFieldSuggest = createAsyncThunk<
   >
 >('commerce/facetSearch/facetFieldSuggest', getExecuteFacetSearchThunkPayloadCreator(true));
 
+const hasCategoryFacetSearch = (s: StateNeededForAnyFacetSearch, facetId: string) =>
+  'categoryFacetSearchSet' in s && s.categoryFacetSearchSet[facetId] !== undefined;
+
 const isRegularFacetSearchState = (
   s: StateNeededForAnyFacetSearch,
   facetId: string
@@ -88,7 +91,7 @@ const isRegularFacetSearchState = (
   return (
     'facetSearchSet' in s &&
     s.facetSearchSet[facetId] !== undefined &&
-    s.commerceFacetSet[facetId] !== undefined
+    (s.commerceFacetSet[facetId] !== undefined || !hasCategoryFacetSearch(s, facetId))
   );
 };
 
