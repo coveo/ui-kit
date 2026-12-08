@@ -37,15 +37,22 @@ await searchInterface.initializeWithSearchEngine(engine);
 searchInterface.executeFirstSearch();
 ```
 
+Atomic loads its languages and icons at runtime, so serve them from your app's public directory, keeping the `lang` and `assets` folder names:
+
+```sh
+cp -r node_modules/@coveo/atomic/dist/lang public/lang
+cp -r node_modules/@coveo/atomic/dist/assets public/assets
+```
+
 ## Entry points
 
-| Entry point              | Exports                                                |
-| ------------------------ | ------------------------------------------------------ |
-| `@coveo/atomic`          | Types and utilities, such as `initializeBindings`      |
-| `@coveo/atomic/loader`   | Component types, `defineCustomElements` and `setNonce` |
-| `@coveo/atomic/themes/*` | The sample Coveo themes                                |
-| `@coveo/atomic/assets/*` | The SVG icons                                          |
-| `@coveo/atomic/lang/*`   | The localization files                                 |
+| Entry point              | Exports                                           |
+| ------------------------ | ------------------------------------------------- |
+| `@coveo/atomic`          | Types and utilities, such as `initializeBindings` |
+| `@coveo/atomic/loader`   | `defineCustomElements` and the version constants  |
+| `@coveo/atomic/themes/*` | The sample Coveo themes                           |
+| `@coveo/atomic/assets/*` | The SVG icons                                     |
+| `@coveo/atomic/lang/*`   | The localization files                            |
 
 ## Bundlers
 

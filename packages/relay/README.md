@@ -23,7 +23,14 @@ const relay = createRelay({
   trackingId: '<TRACKING_ID>',
 });
 
-relay.emit('itemView', payload);
+relay.emit('itemView', {
+  itemMetadata: {
+    uniqueFieldName: 'permanentid',
+    uniqueFieldValue: '<ITEM_ID>',
+    title: 'Item title',
+    url: 'https://example.com/item',
+  },
+});
 ```
 
 ## Documentation
