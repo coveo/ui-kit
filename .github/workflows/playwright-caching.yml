@@ -10,7 +10,7 @@ permissions:
 jobs:
   mirror-playwright-image:
     runs-on: ubuntu-latest
-    container: gcr.io/go-containerregistry/crane@sha256:9f0aac085eddac0efccf4e75ad52602aa625b61def1117b727c58c2875633d1b
+    container: gcr.io/go-containerregistry/crane@sha256:73527aa7a2a87503a7a3b7139f826ee6daf15a87c3344ea05228a38fbaa0883f
 
     permissions:
       contents: read
