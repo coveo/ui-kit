@@ -87,7 +87,7 @@
     "dompurify": "catalog:",
     "escape-html": "1.0.3",
     "i18next": "catalog:",
-    "i18next-http-backend": "4.1.1",
+    "i18next-http-backend": "4.1.2",
     "lit": "catalog:",
     "marked": "catalog:"
   },
