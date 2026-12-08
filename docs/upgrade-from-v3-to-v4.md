@@ -244,6 +244,8 @@ Named imports and `require()` calls of the package root need no change on Node.j
 
 The subpaths resolve only through `exports`: the `modules/` and `react-native/` folders that served tools ignoring `exports` are removed, so TypeScript projects need `moduleResolution` set to `node16`, `nodenext` or `bundler`, and React Native apps need Metro to read `exports`: it does by default from React Native 0.79, and earlier versions need `resolver.unstable_enablePackageExports`. The CDN files (`coveoua.js`, `coveoua.browser.js`, `coveoua.debug.js`) don't change. Browser bundlers used the `browser` field to load the `coveoua.browser.js` script for the package root; they now load `dist/library.js`, so `import 'coveo.analytics'` no longer defines `window.coveoua`: import `coveo.analytics/dist/coveoua.browser.js` or load the CDN snippet instead.
 
+The type declarations are ES modules too, like the code they describe: they import each other with `.js` extensions, and TypeScript with `node16` or `nodenext` reads them as ES modules. <!-- KIT-6128 --> With `"module": "node16"` or `"node18"`, or `"nodenext"` before TypeScript 5.8, a static import of `coveo.analytics` in a CommonJS file fails type-checking with TS1479: use `"nodenext"` (TypeScript 5.8 or later), `"node20"` (TypeScript 5.9 or later) or a dynamic `import()`. `"module": "commonjs"` and `"bundler"` resolution need no change.
+
 ### `@coveo/shopify`
 
 #### npm file names of `@coveo/shopify` <!-- KIT-6896 -->

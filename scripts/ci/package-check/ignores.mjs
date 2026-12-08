@@ -84,16 +84,5 @@ export const ignores = {
       reason:
         'Browser script that sets the `coveoua` global when imported for its side effect; it has no exports to type.',
     },
-    {
-      tool: 'attw',
-      rule: 'FalseCJS',
-      reason:
-        'Temporary: `dist/definitions/package.json` marks the declarations as CommonJS because they use extensionless relative imports. Remove once the declarations are emitted as ES modules.',
-    },
-    {
-      tool: 'publint',
-      rule: 'EXPORTS_TYPES_INVALID_FORMAT',
-      reason: 'Temporary: same cause as the FalseCJS ignore above.',
-    },
   ],
 };
