@@ -43,6 +43,13 @@ export interface InboundUpdateDataModelOp {
 }
 
 /**
+ * The value of a forwarded op that deletes the key at its path: an A2-UI 1.0 `updateDataModel`
+ * whose `value` is null. Writers remove the key instead of storing a value. In memory
+ * only: it never reaches serialized state.
+ */
+export const DELETED_VALUE: unique symbol = Symbol('thermidor.deletedValue');
+
+/**
  * The decision produced by {@link validateInboundOp}: either FORWARD the op
  * (the value conforms to the contract and may flow into the renderer's data
  * model) or DROP it (rejected, non-conforming, or no `*State` schema), leaving
@@ -221,6 +228,10 @@ function stateFieldSchema(
     if (!isObjectSchema(unwrapped)) {
       return undefined;
     }
+    // Own keys only: `constructor` or `__proto__` is no declared field.
+    if (!Object.hasOwn(unwrapped.shape, segment)) {
+      return undefined;
+    }
     const next = unwrapped.shape[segment];
     if (!next) {
       return undefined;
@@ -278,6 +289,15 @@ export function validateInboundOp(
     return {kind: 'drop', reason: 'invalid-value'};
   }
 
+  // A2-UI 1.0 requires `value`: an op without one is invalid, not a deletion.
+  if (op.value === undefined) {
+    return {kind: 'drop', reason: 'invalid-value'};
+  }
+  // A2-UI 1.0 deletes the key at `path` when `value` is null: nothing to validate.
+  if (op.value === null) {
+    return {kind: 'forward', path: op.path, value: DELETED_VALUE};
+  }
+
   const result = schema.safeParse(op.value);
   if (!result.success) {
     const tolerated = parseWithoutUndeclaredAnalyticsRefs(schema, op.value, result.error.issues);
@@ -296,10 +316,8 @@ export function validateInboundOp(
 function subPathSegments(path: string, nodeId: string): string[] {
   const root = statePath(nodeId);
   const remainder = path.slice(root.length); // begins with "/"
-  return remainder
-    .split('/')
-    .filter((segment) => segment.length > 0)
-    .map(jsonPointerUnescape);
+  // RFC 6901: an empty token is the key "", not a separator to skip.
+  return remainder.split('/').slice(1).map(jsonPointerUnescape);
 }
 
 function jsonPointerUnescape(segment: string): string {

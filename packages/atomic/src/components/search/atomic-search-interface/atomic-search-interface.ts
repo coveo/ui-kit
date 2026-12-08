@@ -21,7 +21,7 @@ import {type CSSResultGroup, css, html, LitElement} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {bindingsContext} from '@/src/components/common/context/bindings-context';
-import type {CommonBindings, NonceBindings} from '@/src/components/common/interface/bindings';
+import type {CommonBindings} from '@/src/components/common/interface/bindings';
 import {
   type BaseAtomicInterface,
   InterfaceController,
@@ -53,9 +53,7 @@ import {createSearchStore, type SearchStore} from './store';
 
 type InitializationOptions = SearchEngineConfiguration;
 
-export type Bindings = CommonBindings<SearchEngine, SearchStore, AtomicSearchInterface> &
-  //TODO: KIT-4893 - Remove once atomic-quickview-modal migration is complete.
-  NonceBindings;
+export type Bindings = CommonBindings<SearchEngine, SearchStore, AtomicSearchInterface>;
 
 const FirstSearchExecutedFlag = 'firstSearchExecuted';
 
@@ -448,15 +446,6 @@ export class AtomicSearchInterface
       i18n: this.i18n,
       store: this.store,
       interfaceElement: this,
-      createStyleElement: () => {
-        const styleTag = document.createElement('style');
-        return styleTag;
-      },
-      // TODO - KIT-4893: Remove once atomic-quickview-modal migration is complete.
-      createScriptElement: () => {
-        const scriptTag = document.createElement('script');
-        return scriptTag;
-      },
     };
   }
 

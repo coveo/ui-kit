@@ -71,7 +71,7 @@ export default {
       ignoreDependencies: ['reselect', 'node-fetch'],
     },
     'packages/atomic-hosted-page': {
-      entry: ['src/atomic-hosted-page.esm.ts', 'dev/vite.config.ts'],
+      entry: ['src/atomic-hosted-page.ts', 'dev/vite.config.ts'],
     },
     'packages/atomic-theming-e2e': {
       entry: ['tests/**/*.spec.ts', 'fixtures/*.js'],

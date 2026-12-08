@@ -1,12 +1,12 @@
 import {buildCommerceEngine, type CommerceEngineOptions} from '@coveo/headless/commerce';
-import {COVEO_SHOPIFY_CONFIG_KEY} from '../constants';
-import type {CoveoShopifyOptions} from '../types';
-import {publishCustomShopifyEvent} from '../utilities/shopify';
+import {COVEO_SHOPIFY_CONFIG_KEY} from '../constants.js';
+import type {CoveoShopifyOptions} from '../types.js';
+import {publishCustomShopifyEvent} from '../utilities/shopify.js';
 
 export * from '@coveo/headless/commerce';
-export * from '../constants';
-export type * from '../types';
-export * from '../utilities';
+export * from '../constants.js';
+export type * from '../types.js';
+export * from '../utilities/index.js';
 
 export interface BuildShopifyCommerceEngineOptions {
   commerceEngineOptions: CommerceEngineOptions;

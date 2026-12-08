@@ -2,7 +2,7 @@ min_version = "2026.7.0"
 
 [tools]
 awscli = "2.43.0"
-node = "24.22.3"
+node = "24.23.0"
 pnpm = "11.29.0"
 
 [tasks.install]

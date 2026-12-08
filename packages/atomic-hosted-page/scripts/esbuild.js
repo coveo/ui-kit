@@ -1,12 +1,13 @@
 // ⚠️  CDN OUTPUT: This build outputs to "cdn/". If you change this path,
 // you MUST also update the corresponding "source" field in ui-kit-cd
 // (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
-import {readFileSync} from 'node:fs';
+import {readFileSync, renameSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import esbuild from 'esbuild';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const cdnDir = resolve(__dirname, '../cdn');
 const buenoJson = JSON.parse(readFileSync(resolve(__dirname, '../../bueno/package.json'), 'utf8'));
 const headlessJson = JSON.parse(
   readFileSync(resolve(__dirname, '../../headless/package.json'), 'utf8')
@@ -53,7 +54,7 @@ esbuild
     target: 'es2022',
     entryPoints: [
       './src/index.ts',
-      './src/atomic-hosted-page.esm.ts',
+      {in: './src/atomic-hosted-page.ts', out: 'atomic-hosted-page.esm'},
       './src/components/atomic-hosted-ui/atomic-hosted-ui.ts',
     ],
     outdir: './cdn',
@@ -62,7 +63,14 @@ esbuild
     splitting: true,
     plugins: [externalizeDependenciesPlugin],
   })
-  .then(() => console.log('Build successful!'))
+  .then(() => {
+    // The CDN URL keeps the v3 name; tsc names the declaration after the source file.
+    renameSync(
+      resolve(cdnDir, 'atomic-hosted-page.d.ts'),
+      resolve(cdnDir, 'atomic-hosted-page.esm.d.ts')
+    );
+    console.log('Build successful!');
+  })
   .catch((err) => {
     console.error('Build failed:', err);
     process.exit(1);

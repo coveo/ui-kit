@@ -61,7 +61,7 @@ catalog:
   '@angular/router': 22.3.0
   '@coveo/atomic-component-health-check': 2.2.20
   '@coveo/relay-event-types': 23.1.0
-  '@coveo/thermidor-schema': 1.0.0-beta.60
+  '@coveo/thermidor-schema': 1.0.0-beta.61
   '@playwright/mcp': 0.0.86
   '@playwright/test': 1.65.1
   '@react-router/dev': 8.5.3
@@ -82,7 +82,7 @@ catalog:
   '@tailwindcss/vite': 4.3.5
   '@testing-library/react': 16.3.3
   '@types/jest': 30.0.0
-  '@types/node': 24.19.2
+  '@types/node': 24.19.4
   '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
   '@vitejs/plugin-react': 6.3.0

@@ -63,29 +63,6 @@ describe('format-common', () => {
       dispatchSpy.mockRestore();
     });
 
-    it('should wait for Stencil element componentOnReady before dispatching', async () => {
-      const mockStencilParent = document.createElement('div') as Element & {
-        componentOnReady: () => Promise<void>;
-      };
-      let componentOnReadyCalled = false;
-      mockStencilParent.componentOnReady = vi.fn(() => {
-        componentOnReadyCalled = true;
-        return Promise.resolve();
-      });
-
-      const childElement = document.createElement('div');
-      mockStencilParent.appendChild(childElement);
-
-      const dispatchSpy = vi.spyOn(childElement, 'dispatchEvent').mockReturnValue(false);
-
-      await dispatchNumberFormatEvent(formatter, childElement);
-
-      expect(componentOnReadyCalled).toBe(true);
-      expect(mockStencilParent.componentOnReady).toHaveBeenCalled();
-      expect(dispatchSpy).toHaveBeenCalled();
-      dispatchSpy.mockRestore();
-    });
-
     it('should dispatch immediately for regular DOM elements', async () => {
       const regularParent = document.createElement('div');
       const childElement = document.createElement('div');
