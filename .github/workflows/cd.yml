@@ -131,7 +131,7 @@ jobs:
 
       - uses: ./.github/actions/setup
       - name: Update Chromatic baseline
-        uses: chromaui/action@25d2d37fcbe164dfbf5479a432fbd73d03bae733 # v18.15.2
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
         with:
           autoAcceptChanges: true
           branchName: ${{ github.ref_name }}
