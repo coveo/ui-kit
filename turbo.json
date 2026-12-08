@@ -106,8 +106,25 @@
       ],
       "outputs": []
     },
+    "//#lint:check:readmes": {
+      "inputs": [
+        "scripts/ci/check-readmes.mjs",
+        "README.template.md",
+        "README.internal.template.md",
+        "packages/*/README.md",
+        "packages/*/package.json",
+        "packages/atomic-angular/projects/atomic-angular/README.md",
+        "packages/atomic-angular/projects/atomic-angular/package.json"
+      ],
+      "outputs": []
+    },
     "//#lint:check:all": {
-      "dependsOn": ["//#lint:check:oxlint", "//#lint:check:oxfmt", "//#lint:check:cspell"],
+      "dependsOn": [
+        "//#lint:check:oxlint",
+        "//#lint:check:oxfmt",
+        "//#lint:check:cspell",
+        "//#lint:check:readmes"
+      ],
       "outputs": []
     },
     "//#lint:fix:oxlint": {
@@ -161,7 +178,12 @@
       ]
     },
     "//#lint:fix:all": {
-      "dependsOn": ["//#lint:fix:oxlint", "//#lint:fix:oxfmt", "//#lint:check:cspell"],
+      "dependsOn": [
+        "//#lint:fix:oxlint",
+        "//#lint:fix:oxfmt",
+        "//#lint:check:cspell",
+        "//#lint:check:readmes"
+      ],
       "outputs": []
     },
     "build": {

@@ -17,6 +17,7 @@
     "lint:check:oxlint": "oxlint --deny-warnings .",
     "lint:check:oxfmt": "oxfmt --check .",
     "lint:check:cspell": "cspell '**/*.md' --no-progress --show-suggestions --show-context",
+    "lint:check:readmes": "node ./scripts/ci/check-readmes.mjs",
     "lint:check": "turbo run lint:check:all",
     "lint:fix:oxlint": "oxlint --deny-warnings --fix .",
     "lint:fix:oxfmt": "oxfmt .",
