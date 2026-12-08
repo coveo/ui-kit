@@ -185,7 +185,7 @@ Coveo.analytics.js tracks interactions from the same browser client, through a c
 
 By default, coveoua will use both local storage and cookie storage to persist its clientId. If your environment does not support local persistence, it's possible to write your own storage abstraction.
 
-## Using coveo.analytics.js with React Native
+## Using React Native
 
 Since React Native does not run inside a browser, it cannot use cookies or the local/session storage that modern browsers provide. You must provide your own Storage implementation. Thankfully, there exist multiple packages to store data:
 
@@ -193,40 +193,63 @@ Since React Native does not run inside a browser, it cannot use cookies or the l
 - [React native AsyncStorage](https://reactnative.dev/docs/asyncstorage) (deprecated)
 - [Expo Secure Store](https://docs.expo.dev/versions/latest/sdk/securestore/)
 
+React Native's Hermes engine doesn't provide `crypto.getRandomValues`, which coveo.analytics needs to create a visitor ID. Install a polyfill and import it once, before importing `coveo.analytics/react-native`, for example in your app's entry file:
+
+- [react-native-get-random-values](https://github.com/LinusU/react-native-get-random-values):
+
+  ```js
+  import 'react-native-get-random-values';
+  ```
+
+- Or, in an Expo app, [expo-crypto](https://docs.expo.dev/versions/latest/sdk/crypto/):
+
+  ```js
+  import {getRandomValues} from 'expo-crypto';
+
+  globalThis.crypto ??= {};
+  globalThis.crypto.getRandomValues ??= getRandomValues;
+  ```
+
+Without one, creating a visitor ID throws an error that names these two options.
+
 A sample React native storage class implementation could look as follows
 
-```js
-import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-native';
+```ts
+import {
+  CoveoAnalyticsClient,
+  ReactNativeRuntime,
+  type ReactNativeStorage,
+} from 'coveo.analytics/react-native';
 // Use any React native storage library or implement your own.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Sample storage class
-class ReactNativeStorage implements WebStorage {
-    async getItem(key: string) {
-        return AsyncStorage.getItem(key);
-    }
-    async setItem(key: string, data: string) {
-        return AsyncStorage.setItem(key, data);
-    }
-    async removeItem(key: string) {
-        AsyncStorage.removeItem(key);
-    }
+class AsyncStorageAdapter implements ReactNativeStorage {
+  async getItem(key: string) {
+    return AsyncStorage.getItem(key);
+  }
+  async setItem(key: string, data: string) {
+    return AsyncStorage.setItem(key, data);
+  }
+  async removeItem(key: string) {
+    return AsyncStorage.removeItem(key);
+  }
 }
 
 // Create an API client with a specific runtime
 const client = new CoveoAnalyticsClient({
+  token: 'YOUR_API_KEY',
+  runtimeEnvironment: new ReactNativeRuntime({
     token: 'YOUR_API_KEY',
-    runtimeEnvironment: new ReactNativeRuntime({
-        token: 'YOUR_API_KEY',
-        storage: new ReactNativeStorage(),
-    }),
+    storage: new AsyncStorageAdapter(),
+  }),
 });
 
 // Send your event
 client.sendCustomEvent({
-    eventType: 'dog',
-    eventValue: 'Hello! Yes! This is Dog!',
-    language: 'en',
+  eventType: 'dog',
+  eventValue: 'Hello! Yes! This is Dog!',
+  language: 'en',
 });
 ```
 

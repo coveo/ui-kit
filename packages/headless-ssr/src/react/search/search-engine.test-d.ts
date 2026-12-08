@@ -3,11 +3,11 @@ import {
   getSampleSearchEngineConfiguration,
   type InferStaticState,
   type SearchEngine,
-} from '@coveo/headless-ssr';
+} from '../../index.js';
 import type {ComponentProps} from 'react';
 import {describe, expectTypeOf, it} from 'vitest';
-import type {Hydration} from '../ssr-common/types.js';
-import {buildProviderWithDefinition} from './index.js';
+import type {Hydration} from '../common/types.js';
+import {buildProviderWithDefinition} from '../index.js';
 import {defineSearchEngine} from './search-engine.js';
 
 // Everything below is inferred from the controllers of the definition, with no annotation on the

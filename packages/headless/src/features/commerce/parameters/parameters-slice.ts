@@ -31,8 +31,11 @@ import {
   selectPage,
   setPageSize,
 } from '../pagination/pagination-actions.js';
+import {fetchProductListing} from '../product-listing/product-listing-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {type UpdateQueryPayload, updateQuery} from '../query/query-actions.js';
+import {selectQuerySuggestion} from '../query-suggest/query-suggest-actions.js';
+import {executeSearch} from '../search/search-actions.js';
 import {restoreSearchParameters} from '../search-parameters/search-parameters-actions.js';
 import {type ApplySortPayload, applySort} from '../sort/sort-actions.js';
 import {
@@ -53,6 +56,10 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
     .addCase(applySort, (state, action) => handleApplySort(state, action.payload))
 
     .addCase(updateQuery, (state, action) => handleUpdateQuery(state, action.payload))
+
+    .addCase(selectQuerySuggestion, (state, action) =>
+      handleUpdateQuery(state, {query: action.payload.expression})
+    )
 
     .addCase(clearAllCoreFacets, (state) => handleClearAllCoreFacets(state))
 
@@ -96,8 +103,20 @@ export const parametersReducer = createReducer(getCommerceParametersInitialState
     .addCase(restoreSearchParameters, (state, action) => {
       state = action.payload;
       return state;
-    });
+    })
+
+    .addCase(executeSearch.fulfilled, (state, action) =>
+      handleResponsePage(state, action.payload.response.pagination.page)
+    )
+
+    .addCase(fetchProductListing.fulfilled, (state, action) =>
+      handleResponsePage(state, action.payload.response.pagination.page)
+    );
 });
+
+const handleResponsePage = (state: CommerceParametersState, page: number) => {
+  state.page = page > 0 ? page : undefined;
+};
 
 const handleNextPage = (state: CommerceParametersState, payload?: NextPagePayload) => {
   if (payload?.slotId !== undefined) {
@@ -264,7 +283,7 @@ const handleToggleSelectNumericFacetValue = (
 ) => {
   state.page = undefined;
 
-  unsetRangeValue(state, 'mnf', state.mnf, payload.facetId, payload.selection);
+  deleteFacetRanges(state, 'mnf', payload.facetId);
 
   if (payload.selection.state === 'selected') {
     unsetRangeValue(state, 'nf', state.nf, payload.facetId, payload.selection);
@@ -272,7 +291,10 @@ const handleToggleSelectNumericFacetValue = (
   }
 
   state.nf ??= {};
-  state.nf[payload.facetId] = [...(state.nf[payload.facetId] ?? []), payload.selection];
+  state.nf[payload.facetId] = [
+    ...(state.nf[payload.facetId] ?? []),
+    toSelectedRange(payload.selection),
+  ];
 };
 
 const handleUpdateManualNumericFacetRange = (
@@ -281,17 +303,23 @@ const handleUpdateManualNumericFacetRange = (
 ) => {
   state.page = undefined;
 
-  unsetRangeValue(state, 'nf', state.nf, payload.facetId, payload);
+  deleteFacetRanges(state, 'nf', payload.facetId);
 
   if (payload.state !== 'selected') {
     unsetRangeValue(state, 'mnf', state.mnf, payload.facetId, payload);
     return;
   }
 
-  const {facetId: _facetId, ...restOfPayload} = payload;
   state.mnf ??= {};
-  state.mnf[payload.facetId] = [restOfPayload];
+  state.mnf[payload.facetId] = [toSelectedRange(payload)];
 };
+
+const toSelectedRange = ({start, end, endInclusive}: NumericRangeRequest): NumericRangeRequest => ({
+  start,
+  end,
+  endInclusive,
+  state: 'selected',
+});
 
 const unsetRegularValue = (state: CommerceParametersState, facetId: string, selection: string) => {
   if (state.f !== undefined && state.f[facetId] !== undefined) {
@@ -302,6 +330,22 @@ const unsetRegularValue = (state: CommerceParametersState, facetId: string, sele
     if (Object.keys(state.f).length === 0) {
       state.f = undefined;
     }
+  }
+};
+
+const deleteFacetRanges = (
+  state: CommerceParametersState,
+  stateKey: keyof Pick<CommerceParametersState, 'nf' | 'mnf'>,
+  facetId: string
+) => {
+  const ranges = state[stateKey];
+  if (ranges === undefined || ranges[facetId] === undefined) {
+    return;
+  }
+
+  delete ranges[facetId];
+  if (Object.keys(ranges).length === 0) {
+    state[stateKey] = undefined;
   }
 };
 

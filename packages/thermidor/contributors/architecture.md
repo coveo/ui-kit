@@ -231,6 +231,7 @@ These are intentionally **not yet implemented**:
 - **The v0.9 renderer projection** (ADR-015 addendum) — removed in a breaking change once a v1.0-capable renderer exists.
 - **Renderer stream bypasses validation** — `session.a2uiMessages` is projected from raw activities, so inbound ops that in-transit validation drops from `session.state` still reach the renderer, and so does the component state seeded by `createSurface.dataModel`, which is never validated. A fix must cover both: filtering only the projected `updateDataModel` ops still lets the seed through without validation.
 - **Enforced action-payload typing at the renderer boundary** — per-component action typing is applied by convention rather than at the `dispatchAction` boundary ([ADR-016](./adr/ADR-016-inline-state-consumption-remove-remote-controller.md)).
+- **Temporary `analyticsRef` tolerance** (`src/session/analytics-ref-compat.ts`) — an `analyticsRef` the injected contract doesn't declare is left out of an inbound op's value instead of failing it, so an app on a schema older than 1.0.0-beta.63 still gets its state updates. Removed once every known app is on a schema that declares `analyticsRef` (KIT-6910).
 - **The package rename** — deferred as low-stakes; the package remains `@coveo/thermidor`.
 
 ## How a turn flows end-to-end

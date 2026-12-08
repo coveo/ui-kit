@@ -2,7 +2,7 @@ import {
   getSampleSearchEngineConfiguration,
   type SearchEngine,
   type SearchEngineDefinitionOptions,
-} from '@coveo/headless-ssr';
+} from '../../index.js';
 import {render, renderHook} from '@testing-library/react';
 import type {PropsWithChildren} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';

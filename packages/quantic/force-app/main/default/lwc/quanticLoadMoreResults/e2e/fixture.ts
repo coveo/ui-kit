@@ -65,7 +65,7 @@ export const testInsight =
         await search.mockEmptySearchResponse();
       }
       await page.goto(pageUrl);
-      configuration.configure({useCase: useCaseEnum.insight});
+      await configuration.configure({useCase: useCaseEnum.insight});
       await insightSetup.waitForInsightInterfaceInitialization();
       await Promise.all([
         search.waitForSearchResponse(),

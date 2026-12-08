@@ -5,7 +5,7 @@ import {
   getSampleCommerceEngineConfiguration,
   type InferHydratedState,
   type InferStaticState,
-} from '@coveo/headless-ssr/commerce';
+} from '../../commerce.index.js';
 import type {ComponentProps} from 'react';
 import {describe, expectTypeOf, it} from 'vitest';
 import {defineCommerceEngine} from './commerce-engine.js';

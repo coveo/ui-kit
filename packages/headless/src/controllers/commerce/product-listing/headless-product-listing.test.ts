@@ -7,7 +7,6 @@ import {
   totalProductsPrincipalSelector,
 } from '../../../features/commerce/pagination/pagination-selectors.js';
 import {parametersDefinition} from '../../../features/commerce/parameters/parameters-schema.js';
-import {activeParametersSelector} from '../../../features/commerce/parameters/parameters-selectors.js';
 import {productListingSerializer} from '../../../features/commerce/parameters/parameters-serializer.js';
 import * as ProductListingActions from '../../../features/commerce/product-listing/product-listing-actions.js';
 import {
@@ -56,7 +55,6 @@ describe('headless product-listing', () => {
       requestIdSelector,
       serializer: productListingSerializer,
       parametersDefinition,
-      activeParametersSelector,
       restoreActionCreator: restoreProductListingParameters,
       isLoadingSelector,
       errorSelector,

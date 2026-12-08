@@ -1,10 +1,10 @@
 import {
   type AugmentedControllerDefinition,
-  augmentSearchControllerDefinitions,
   defineSearchEngine as defineBaseSearchEngine,
   type SearchEngine,
   type SearchEngineDefinitionOptions,
-} from '@coveo/headless-ssr';
+} from '../../index.js';
+import {augmentSearchControllerDefinitions} from '../../search/engine/search-engine.ssr.js';
 // Workaround to prevent Next.js erroring about importing CSR only hooks
 import React from 'react';
 import {
@@ -13,8 +13,8 @@ import {
   buildHydrationHook,
   buildStateProvider,
   type EngineContext,
-} from '../ssr-common/hooks.js';
-import type {EngineContextState, Hydration} from '../ssr-common/types.js';
+} from '../common/hooks.js';
+import type {EngineContextState, Hydration} from '../common/types.js';
 import {singleton} from '../utils.js';
 import type {
   InferControllerHooksMapFromDefinition,
