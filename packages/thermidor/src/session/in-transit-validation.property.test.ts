@@ -4,7 +4,11 @@ import {z} from 'zod/v4';
 import type {ContractsSchema} from './contracts.js';
 import {createTurn, foldActivity} from './fold.js';
 import {applyInboundOps} from './session-state.js';
-import {deriveNodeIdentityRegistry, validateInboundOp} from './in-transit-validation.js';
+import {
+  DELETED_VALUE,
+  deriveNodeIdentityRegistry,
+  validateInboundOp,
+} from './in-transit-validation.js';
 import {statePath} from './state-path.js';
 import type {A2uiState, Activity} from './types.js';
 import type {NormalizedStreamEvent} from '@/src/internal/api/protocol/stream-types.js';
@@ -176,7 +180,10 @@ describe("Feature: a2ui-inline-state-data-model, Property 14: Partial-update val
           );
           const conforms = fieldSchema(field).safeParse(value).success;
 
-          if (conforms) {
+          // A2-UI 1.0 defines a null value as deleting the key, whatever the field's schema.
+          if (value === null) {
+            expect(decision).toEqual({kind: 'forward', path, value: DELETED_VALUE});
+          } else if (conforms) {
             expect(decision).toEqual({kind: 'forward', path, value});
           } else {
             expect(decision).toEqual({kind: 'drop', reason: 'invalid-value'});

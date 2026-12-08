@@ -4036,4 +4036,184 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
       },
     ]);
   });
+
+  async function answerWith(session: ReturnType<typeof createSession>, messages: unknown[]) {
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'more'}});
+    await stream.opened;
+    stream.emit(snapshot('more', messages));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+  }
+
+  it('deletes the key of an updateDataModel with a null value from the state', async () => {
+    const session = createSession(config);
+    await seed(session);
+    const {pagination_2: pagination} = (
+      session.state[SURFACE_ID] as {state: Record<string, unknown>}
+    ).state;
+
+    await answerWith(session, [
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+    ]);
+
+    expect(session.state).toEqual({
+      [SURFACE_ID]: {state: {breadbox_2: {}, pagination_2: pagination}},
+    });
+    expect(session.a2uiMessages.slice(3)).toEqual([
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+    ]);
+  });
+
+  it('drops an updateDataModel without a value, which A2-UI 1.0 requires', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(config);
+    await seed(session);
+    const state = session.state;
+    const messageCount = session.a2uiMessages.length;
+
+    await answerWith(session, [
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2'}},
+    ]);
+
+    expect(session.state).toEqual(state);
+    expect(session.a2uiMessages).toHaveLength(messageCount);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('has no value'));
+    warn.mockRestore();
+  });
+
+  it.each(['/state/pagination_2//page', '/state/pagination_2/'])(
+    'drops an updateDataModel whose path %s has an empty token',
+    async (path) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const session = createSession(config);
+      await seed(session);
+      const state = session.state;
+      const messageCount = session.a2uiMessages.length;
+
+      await answerWith(session, [
+        {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path, value: null}},
+      ]);
+
+      expect(session.state).toEqual(state);
+      expect(session.a2uiMessages).toHaveLength(messageCount);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('has an empty token'));
+      warn.mockRestore();
+    }
+  );
+
+  it('leaves the state as is when a deletion names no stored key', async () => {
+    const session = createSession(config);
+    await seed(session);
+    const state = session.state;
+
+    await answerWith(session, [
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+    ]);
+
+    expect(session.state[SURFACE_ID]).toEqual({
+      state: {
+        breadbox_2: {},
+        pagination_2: (state[SURFACE_ID] as {state: {pagination_2: unknown}}).state.pagination_2,
+      },
+    });
+  });
+
+  it('keeps the surfaces of a snapshot when a later one with its id has only rejected messages', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(baseConfig);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    stream.emit(PAGINATION_SURFACE);
+    stream.emit({
+      ...PAGINATION_SURFACE,
+      content: {
+        messages: [{version: 'v1.0', deleteSurface: {surfaceId: 'commerce-search-surface'}}],
+      },
+    });
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([
+      'commerce-search-surface',
+    ]);
+    expect(session.a2uiMessages).toEqual(PAGINATION_SURFACE.content.messages);
+    warn.mockRestore();
+  });
+
+  it('still records what a snapshot with only rejected messages announces', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(baseConfig);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    stream.emit({
+      type: 'RUN_STARTED',
+      threadId: 'gateway-session',
+      runId: 'gateway-run',
+      conversationSessionId: 'gateway-session',
+      conversationToken: 'gateway-token',
+    });
+    stream.emit(PAGINATION_SURFACE);
+    stream.emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'announcement',
+      activityType: 'a2ui-surface',
+      content: {
+        messages: [{version: 'v1.0', deleteSurface: {surfaceId: 'commerce-search-surface'}}],
+      },
+      metadata: {concurrentActions: {'commerce-search-surface': {selectPage: {}}}},
+    });
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.isConcurrent({surfaceId: 'commerce-search-surface', name: 'selectPage'})).toBe(
+      true
+    );
+    warn.mockRestore();
+  });
+
+  it('folds no message of another version, so the surfaces, state and stream agree', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(config);
+    await seed(session);
+    const surfaces = session.surfaces;
+    const state = session.state;
+
+    await answerWith(session, [
+      {version: 'v0.9', deleteSurface: {surfaceId: SURFACE_ID}},
+      {
+        version: 'v1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2', value: null},
+      },
+    ]);
+
+    expect(session.surfaces.map(({surfaceId}) => surfaceId)).toEqual(
+      surfaces.map(({surfaceId}) => surfaceId)
+    );
+    expect(session.state).toEqual(state);
+    expect(session.a2uiMessages).toHaveLength(3);
+    expect(JSON.stringify(session.turns.at(-1)?.response.activities)).not.toContain('v0.9');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('not "1.0"'));
+    warn.mockRestore();
+  });
 });

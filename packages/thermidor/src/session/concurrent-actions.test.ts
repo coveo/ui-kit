@@ -646,6 +646,57 @@ describe('concurrent and cached actions (ADR-020)', () => {
     expect(warned('known nodes')).toBe(false);
   });
 
+  it('deletes the key of a write with a null value, in the state and the renderer stream', async () => {
+    const session = shellSession();
+    const boots = dispatch(session, 'boots');
+    answer(calls[0], 'boots');
+    await boots;
+    const deletion = {
+      version: '1.0',
+      updateDataModel: {surfaceId: SHELL_ID, path: `/state/${PRODUCTS_ID}/query`, value: null},
+    };
+
+    const sent = dispatch(session, 'poles');
+    calls[1].emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'deletion',
+      activityType: 'a2ui-surface',
+      content: {messages: [deletion]},
+    });
+    calls[1].emit({type: 'RUN_FINISHED'});
+    calls[1].close();
+    await sent;
+
+    expect(shownQuery(session)).toBeUndefined();
+    expect(
+      (session.state[SHELL_ID] as {state: Record<string, unknown>}).state[PRODUCTS_ID]
+    ).toEqual({products: ['boots 1', 'boots 2']});
+    expect(session.a2uiMessages.at(-1)).toEqual(deletion);
+  });
+
+  it('applies no write of another version from a concurrent answer', async () => {
+    const session = shellSession();
+    const boots = dispatch(session, 'boots');
+    answer(calls[0], 'boots');
+    await boots;
+    const messageCount = session.a2uiMessages.length;
+
+    const sent = dispatch(session, 'poles');
+    calls[1].emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'candidate',
+      activityType: 'a2ui-surface',
+      content: {messages: [{...productsWrite('poles'), version: 'v1.0'}]},
+    });
+    calls[1].emit({type: 'RUN_FINISHED'});
+    calls[1].close();
+    await sent;
+
+    expect(shownQuery(session)).toBe('boots');
+    expect(session.a2uiMessages).toHaveLength(messageCount);
+    expect(warned('its version is "v1.0", not "1.0"')).toBe(true);
+  });
+
   describe('the unrecorded layer', () => {
     async function shownBoots() {
       const session = shellSession();

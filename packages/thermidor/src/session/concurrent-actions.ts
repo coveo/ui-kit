@@ -20,7 +20,11 @@ import {actionCacheKey, createActionCache, type ActionOrigin} from './action-cac
 import type {CachePolicy} from './announced-actions.js';
 import type {ContractsSchema} from './contracts.js';
 import {SURFACE_ACTIVITY_KIND} from './fold.js';
-import {EMPTY_RENDERER_STREAM, appendToRendererStream} from './renderer-stream.js';
+import {
+  EMPTY_RENDERER_STREAM,
+  appendToRendererStream,
+  inRendererProtocol,
+} from './renderer-stream.js';
 import {sessionActivities} from './session-surfaces.js';
 import {
   EMPTY_UNRECORDED_STATE,
@@ -252,8 +256,10 @@ export function createConcurrentActions({
   // A cache hit, or an answer applied again, reuses its messages, so each apply delivers copies:
   // a renderer can then tell a write from a render by identity.
   function applying(messages: readonly unknown[]): Update | undefined {
-    const accepted = accept(structuredClone(messages));
-    if (accepted.messages.length < messages.length) {
+    // `inRendererProtocol` warns about what it drops; the warning below is only for the rest.
+    const inProtocol = inRendererProtocol(structuredClone(messages));
+    const accepted = accept(inProtocol);
+    if (accepted.messages.length < inProtocol.length) {
       devWarn(
         'dispatchAction: a concurrent answer may only update the data model of known nodes; the rest is dropped.'
       );
@@ -408,7 +414,7 @@ export function createConcurrentActions({
           key,
           lanes.sendCachedMiss(key, (joined) =>
             stream(action, navigatorRead.navigatorContext, dispatch, key, {joined}).then(
-              (messages) => cache.set(key, accept(messages).messages)
+              (messages) => cache.set(key, accept(inRendererProtocol(messages)).messages)
             )
           )
         )

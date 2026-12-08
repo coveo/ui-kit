@@ -96,6 +96,50 @@ function rendererRejection(message: unknown): string | undefined {
     : `its ${operation} names no surfaceId`;
 }
 
+/**
+ * Why the session does not accept a message, or `undefined` when it does: a message a renderer
+ * would reject ({@link rendererRejection}), or an `updateDataModel` without a `value`, or whose
+ * `path` has an empty token (`/a//b`, or a trailing `/`). A2-UI 1.0 requires `value`, and defines
+ * a null one as deleting the key, so a missing one is invalid rather than a deletion. RFC 6901
+ * reads an empty token as the `""` key, which no contract declares, while a renderer may skip the
+ * token and write elsewhere, so the session and the renderer would disagree on what changed.
+ */
+function sessionRejection(message: unknown): string | undefined {
+  const rejection = rendererRejection(message);
+  if (rejection !== undefined || !isRecord(message)) {
+    return rejection;
+  }
+  const body = message['updateDataModel'];
+  if (!isRecord(body)) {
+    return undefined;
+  }
+  if (body['value'] === undefined) {
+    return 'its updateDataModel has no value, which A2-UI 1.0 requires (null deletes the key)';
+  }
+  const path = body['path'];
+  if (typeof path === 'string' && path !== '/' && path.split('/').slice(1).includes('')) {
+    return `its updateDataModel path ${JSON.stringify(path)} has an empty token`;
+  }
+  return undefined;
+}
+
+/**
+ * The messages the session accepts (see {@link sessionRejection}), in order; the same array when
+ * it accepts every message. The session applies it to a surface snapshot before folding it, so
+ * its activities, surfaces, state and renderer stream all see the same messages, and a message it
+ * does not accept reaches none of them.
+ */
+export function inRendererProtocol(messages: readonly unknown[]): readonly unknown[] {
+  const kept = messages.filter((message) => {
+    const rejection = sessionRejection(message);
+    if (rejection !== undefined) {
+      devWarn(`A2-UI message dropped: ${rejection}.`);
+    }
+    return rejection === undefined;
+  });
+  return kept.length === messages.length ? messages : kept;
+}
+
 function operationSurfaceId(message: A2uiMessage, operation: string): string | null {
   const body = message[operation];
   return isRecord(body) && typeof body['surfaceId'] === 'string' ? body['surfaceId'] : null;

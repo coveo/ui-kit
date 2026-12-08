@@ -281,6 +281,16 @@ describe('validateInboundOp', () => {
     expect(decision).toEqual({kind: 'drop', reason: 'invalid-value'});
   });
 
+  it('drops an op without a value, which A2-UI 1.0 requires, rather than deleting the key', () => {
+    const decision = validateInboundOp(
+      {surfaceId: SURFACE_ID, path: statePath('pagination_2') + '/page', value: undefined},
+      registry,
+      contracts
+    );
+
+    expect(decision).toEqual({kind: 'drop', reason: 'invalid-value'});
+  });
+
   it('drops a partial op targeting an undeclared field', () => {
     const decision = validateInboundOp(
       {surfaceId: SURFACE_ID, path: statePath('pagination_2') + '/nonexistent', value: 1},
@@ -290,6 +300,19 @@ describe('validateInboundOp', () => {
 
     expect(decision).toEqual({kind: 'drop', reason: 'invalid-value'});
   });
+
+  it.each(['constructor', '__proto__', 'toString'])(
+    'drops a partial op targeting the inherited key %s',
+    (key) => {
+      const decision = validateInboundOp(
+        {surfaceId: SURFACE_ID, path: `${statePath('pagination_2')}/${key}`, value: null},
+        registry,
+        contracts
+      );
+
+      expect(decision).toEqual({kind: 'drop', reason: 'invalid-value'});
+    }
+  );
 
   it('drops an op with an unresolved path (outside /state)', () => {
     const decision = validateInboundOp(

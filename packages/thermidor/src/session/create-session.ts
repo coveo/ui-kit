@@ -52,6 +52,7 @@ import {
   EMPTY_RENDERER_STREAM,
   RENDERER_PROTOCOL_VERSION,
   appendToRendererStream,
+  inRendererProtocol,
   type RendererStream,
 } from './renderer-stream.js';
 import {callWithRetry, type RetryOptions} from './request-retry.js';
@@ -1000,6 +1001,37 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     });
   }
 
+  /**
+   * A surface snapshot with only the messages of the renderer's protocol version (ADR-023), so a
+   * message of another version is not folded into the run either: the run's activities, the
+   * surfaces and nodes derived from them, the state and the renderer stream then agree. Any other
+   * event, or a snapshot whose messages all match, is returned as is.
+   */
+  function withRendererProtocolMessages(
+    event: NormalizedStreamEvent
+  ): NormalizedStreamEvent | undefined {
+    const snapshot = event as unknown as {activityType?: string; content?: unknown};
+    if (event.type !== 'ACTIVITY_SNAPSHOT' || snapshot.activityType !== SURFACE_ACTIVITY_KIND) {
+      return event;
+    }
+    const content = snapshot.content as Record<string, unknown> | undefined;
+    const messages = content?.['messages'];
+    if (!Array.isArray(messages)) {
+      return event;
+    }
+    const kept = inRendererProtocol(messages);
+    if (kept === messages) {
+      return event;
+    }
+    // With every message rejected and no metadata, such as announced actions, to record, the
+    // snapshot changes nothing; folding it would only erase an earlier snapshot with its id.
+    const metadata = (event as {metadata?: unknown}).metadata;
+    if (kept.length === 0 && (!metadata || Object.keys(metadata).length === 0)) {
+      return undefined;
+    }
+    return {...event, content: {...content, messages: kept}} as NormalizedStreamEvent;
+  }
+
   /** Folds `event` into the run `target` records, or returns `current` when that run is gone. */
   function foldIntoRun(
     current: SessionStoreState<Turn>,
@@ -1024,7 +1056,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    * Folds `event` into its run and, for a surface snapshot, applies its validated ops to the
    * session's state and appends its messages to the renderer stream, in one change.
    */
-  function foldEvent(target: RunTarget, event: NormalizedStreamEvent): void {
+  function foldEvent(target: RunTarget, received: NormalizedStreamEvent): void {
+    const event = withRendererProtocolMessages(received);
+    if (!event) {
+      return;
+    }
     store.setState((stored) => {
       const current =
         target.kind === 'initialization' && event.type === 'ACTIVITY_SNAPSHOT'
