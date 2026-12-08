@@ -15,10 +15,7 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {LightDomMixin} from '@/src/mixins/light-dom';
-import {
-  type LightDOMWithSlots,
-  SlotsForNoShadowDOMMixin,
-} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
+import {SlotsForNoShadowDOMMixin} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
 import {buildCustomEvent} from '@/src/utils/event-utils';
 import {buildStringTemplateFromResult} from '@/src/utils/result-utils';
 import '@/src/components/search/atomic-result-text/atomic-result-text';
@@ -34,7 +31,6 @@ import styles from './atomic-ipx-result-link.tw.css';
  */
 @customElement('atomic-ipx-result-link')
 @bindings()
-// oxlint-disable-next-line typescript/no-unsafe-declaration-merging
 export class AtomicIpxResultLink
   extends LightDomMixin(SlotsForNoShadowDOMMixin(LitElement))
   implements InitializableComponent<RecsBindings>
@@ -146,8 +142,6 @@ export class AtomicIpxResultLink
     })}`;
   }
 }
-
-export interface AtomicIpxResultLink extends LightDOMWithSlots {}
 
 declare global {
   interface HTMLElementTagNameMap {
