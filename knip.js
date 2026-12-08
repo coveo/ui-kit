@@ -69,11 +69,11 @@ export default {
       ignoreDependencies: ['size-limit'],
     },
     'packages/headless': {
-      entry: ['src/*index.ts', 'ponyfills/*.js'],
+      entry: ['src/*index.ts!', 'ponyfills/*.js!'],
       ignoreDependencies: ['node-fetch'],
     },
     'packages/atomic-hosted-page': {
-      entry: ['src/atomic-hosted-page.ts', 'dev/vite.config.ts'],
+      entry: ['src/atomic-hosted-page.ts!', 'dev/vite.config.ts'],
     },
     'packages/atomic-theming-e2e': {
       entry: ['tests/**/*.spec.ts', 'fixtures/*.js'],
@@ -93,13 +93,13 @@ export default {
       ],
     },
     'packages/atomic-angular/projects/atomic-angular': {
-      entry: ['src/public-api.ts'],
+      entry: ['src/public-api.ts!'],
       ignore: [
         'src/utils.ts', // Only used by generated files, so it 'seems' to have unused exports, but it's actually used.
       ],
     },
     'packages/atomic-react': {
-      entry: ['src/*index.ts'],
+      entry: ['src/*index.ts!'],
     },
     'packages/headless-ssr': {
       // Type tests run through Vitest's typecheck, which Knip's Vitest plugin does not follow.
@@ -113,7 +113,7 @@ export default {
     'packages/coveo-analytics': {
       // The package publishes `src/**/*.ts` and supports deep imports, so every
       // source module is part of its public surface, not just the bundle entries.
-      entry: ['src/**/*.ts'],
+      entry: ['src/**/*.ts!', '!src/**/*.spec.ts!'],
       // These modules intentionally expose two public bindings for the same
       // value: a named export plus a `default`, or a short plugin alias such as
       // `EC = ECPlugin`. Both spellings are part of the published API and are
@@ -198,8 +198,8 @@ export default {
         '@/*': ['./*'],
       },
       entry: [
-        'src/loader.ts',
-        'src/cdn.ts',
+        'src/loader.ts!',
+        'src/cdn.ts!',
         'src/**/*.e2e.ts',
         'dev/**/*.{ts,js,mjs}',
         'scripts/**/*.{mjs,js,ts}',
@@ -218,7 +218,7 @@ export default {
         // Published as `@coveo/atomic/themes/*` and copied to dist by
         // scripts/build-themes.mjs, so they are entry points rather than
         // stylesheets imported from source.
-        'src/themes/*.css',
+        'src/themes/*.css!',
       ],
       ignore: [
         // Static file loaded via HTML <script> tag in manager-head.html
@@ -230,7 +230,7 @@ export default {
     },
     'packages/create-atomic': {
       // index.mjs hands `dist/plopfile.js`, compiled from this file, to Plop at runtime.
-      entry: ['src/plopfile.ts'],
+      entry: ['src/plopfile.ts!'],
     },
     // This package is the project that @coveo/create-atomic scaffolds: its build copies the files
     // and package.json into create-atomic's template folder, so they run in the generated project.
