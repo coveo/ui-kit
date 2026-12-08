@@ -9,7 +9,7 @@
 Run from `packages/thermidor`:
 
 - `pnpm run test`: Vitest unit and property tests, the `*.test-d.ts` typechecks, then the TypeDoc checks of both entry points (`check:typedoc` and `check:typedoc:private`)
-- `pnpm run build && pnpm run test:dts`: builds `dist/`, then validates the public `.d.ts` with api-extractor and updates the reports in `api-report/`
+- `pnpm run build && pnpm run test:dts`: builds `dist/`, then validates the `.d.ts` of both entry points with api-extractor and updates their reports in `api-report/`
 - `pnpm run build:typedoc`: writes the API reference to `docs/`
 
 ## Boundaries
