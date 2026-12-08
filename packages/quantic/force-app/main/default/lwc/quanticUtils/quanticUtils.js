@@ -151,6 +151,17 @@ export class LinkUtils {
 }
 
 /**
+ * The result fields QuanticResultLink reads to open a result's Salesforce record.
+ */
+export const SALESFORCE_RECORD_FIELDS = [
+  'sfid',
+  'sfkbid',
+  'sfkavid',
+  'sfparentid',
+  'documenttype',
+];
+
+/**
  * Utility class for internationalization and localization.
  */
 export class I18nUtils {

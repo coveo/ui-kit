@@ -271,16 +271,63 @@ describe('c-quantic-result-list', () => {
       prepareHeadlessState();
     });
 
-    it('should correctly send the fields to include to the headless controller', async () => {
-      const fieldsToInclude = 'foo,bar,baz';
-      createTestComponent({fieldsToInclude});
+    it('should add the fields needed to open Salesforce records to the custom fields', async () => {
+      createTestComponent({fieldsToInclude: 'sfcasenumber'});
       await flushPromises();
 
       expect(functionsMocks.buildResultList).toHaveBeenCalledWith(
         exampleEngine,
         {
           options: {
-            fieldsToInclude: fieldsToInclude.split(','),
+            fieldsToInclude: [
+              'sfcasenumber',
+              'sfid',
+              'sfkbid',
+              'sfkavid',
+              'sfparentid',
+              'documenttype',
+            ],
+          },
+        }
+      );
+    });
+
+    it('should keep the custom fields first and not repeat a record field', async () => {
+      createTestComponent({fieldsToInclude: 'foo,sfid,foo'});
+      await flushPromises();
+
+      expect(functionsMocks.buildResultList).toHaveBeenCalledWith(
+        exampleEngine,
+        {
+          options: {
+            fieldsToInclude: [
+              'foo',
+              'sfid',
+              'sfkbid',
+              'sfkavid',
+              'sfparentid',
+              'documenttype',
+            ],
+          },
+        }
+      );
+    });
+
+    it('should send only the fields needed to open Salesforce records when #fieldsToInclude is undefined', async () => {
+      createTestComponent({fieldsToInclude: undefined});
+      await flushPromises();
+
+      expect(functionsMocks.buildResultList).toHaveBeenCalledWith(
+        exampleEngine,
+        {
+          options: {
+            fieldsToInclude: [
+              'sfid',
+              'sfkbid',
+              'sfkavid',
+              'sfparentid',
+              'documenttype',
+            ],
           },
         }
       );

@@ -122,7 +122,7 @@ export default class QuanticResultLabel extends LightningElement {
   }
 
   get isKnowledgeArticle() {
-    return !!this.result.raw.sfknowledgearticleid;
+    return !!(this.result.raw.sfkbid && this.result.raw.sfkavid);
   }
 
   get objectTypeIcon() {

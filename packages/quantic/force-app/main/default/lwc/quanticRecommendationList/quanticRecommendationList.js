@@ -8,7 +8,11 @@ import {
   initializeWithHeadless,
   getHeadlessBundle,
 } from 'c/quanticHeadlessLoader';
-import {I18nUtils, AriaLiveRegion} from 'c/quanticUtils';
+import {
+  I18nUtils,
+  AriaLiveRegion,
+  SALESFORCE_RECORD_FIELDS,
+} from 'c/quanticUtils';
 import {LightningElement, api, track} from 'lwc';
 // @ts-ignore
 import carouselLayout from './templates/carousel.html';
@@ -65,6 +69,7 @@ export default class QuanticRecommendationList extends LightningElement {
   @api numberOfRecommendations = 10;
   /**
    * A list of fields to include in the query results, separated by commas.
+   * The fields needed to open Salesforce records, `sfid`, `sfkbid`, `sfkavid`, `sfparentid` and `documenttype`, are always included.
    * @api
    * @type {string}
    * @defaultValue `'date,author,source,language,filetype,parents,sfknowledgearticleid,sfid,sfkbid,sfkavid'`
@@ -265,10 +270,11 @@ export default class QuanticRecommendationList extends LightningElement {
   }
 
   get fields() {
-    return this.fieldsToInclude
+    const customFields = (this.fieldsToInclude ?? '')
       .split(',')
       .map((field) => field.trim())
       .filter((field) => field.length > 0);
+    return [...new Set([...customFields, ...SALESFORCE_RECORD_FIELDS])];
   }
 
   /**

@@ -239,8 +239,16 @@ describe('c-quantic-recommendation-list', () => {
       });
     });
 
-    it('should register the fields to include', async () => {
-      const expectedFormattedFieldsToInclude = ['field1', 'field2'];
+    it('should register the fields to include along with the fields needed to open Salesforce records', async () => {
+      const expectedFormattedFieldsToInclude = [
+        'field1',
+        'field2',
+        'sfid',
+        'sfkbid',
+        'sfkavid',
+        'sfparentid',
+        'documenttype',
+      ];
       createTestComponent();
       await flushPromises();
 
@@ -251,6 +259,21 @@ describe('c-quantic-recommendation-list', () => {
       expect(functionMocks.dispatch).toHaveBeenCalledTimes(1);
       expect(functionMocks.dispatch).toHaveBeenCalledWith(
         functionMocks.registerFieldsToInclude(expectedFormattedFieldsToInclude)
+      );
+    });
+
+    it('should register only the fields needed to open Salesforce records when #fieldsToInclude is undefined', async () => {
+      createTestComponent({fieldsToInclude: undefined});
+      await flushPromises();
+
+      expect(functionMocks.dispatch).toHaveBeenCalledWith(
+        functionMocks.registerFieldsToInclude([
+          'sfid',
+          'sfkbid',
+          'sfkavid',
+          'sfparentid',
+          'documenttype',
+        ])
       );
     });
 

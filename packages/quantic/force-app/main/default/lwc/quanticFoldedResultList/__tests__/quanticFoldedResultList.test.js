@@ -15,6 +15,7 @@ jest.mock(
 
 jest.mock('c/quanticHeadlessLoader');
 jest.mock('c/quanticUtils', () => ({
+  ...jest.requireActual('c/quanticUtils'),
   AriaLiveRegion: jest.fn(() => ({
     dispatchMessage: jest.fn(),
   })),
@@ -275,6 +276,49 @@ describe('c-quantic-folded-result-list', () => {
           })
         );
       });
+    });
+  });
+
+  describe('the #fieldsToInclude property', () => {
+    it('should add the fields needed to open Salesforce records to the custom fields', async () => {
+      createTestComponent({fieldsToInclude: 'sfcasenumber'});
+      await flushPromises();
+
+      expect(functionsMocks.buildFoldedResultList).toHaveBeenCalledWith(
+        exampleEngine,
+        expect.objectContaining({
+          options: expect.objectContaining({
+            fieldsToInclude: [
+              'sfcasenumber',
+              'sfid',
+              'sfkbid',
+              'sfkavid',
+              'sfparentid',
+              'documenttype',
+            ],
+          }),
+        })
+      );
+    });
+
+    it('should send only the fields needed to open Salesforce records when #fieldsToInclude is undefined', async () => {
+      createTestComponent({fieldsToInclude: undefined});
+      await flushPromises();
+
+      expect(functionsMocks.buildFoldedResultList).toHaveBeenCalledWith(
+        exampleEngine,
+        expect.objectContaining({
+          options: expect.objectContaining({
+            fieldsToInclude: [
+              'sfid',
+              'sfkbid',
+              'sfkavid',
+              'sfparentid',
+              'documenttype',
+            ],
+          }),
+        })
+      );
     });
   });
 

@@ -4,7 +4,7 @@ import {
   initializeWithHeadless,
   getHeadlessBundle,
 } from 'c/quanticHeadlessLoader';
-import {AriaLiveRegion} from 'c/quanticUtils';
+import {AriaLiveRegion, SALESFORCE_RECORD_FIELDS} from 'c/quanticUtils';
 import {LightningElement, api} from 'lwc';
 
 /** @typedef {import("coveo").FoldedResultList} FoldedResultList */
@@ -30,6 +30,7 @@ export default class QuanticFoldedResultList extends LightningElement {
   @api engineId;
   /**
    * A list of fields to include in the query results, separated by commas.
+   * The fields needed to open Salesforce records, `sfid`, `sfkbid`, `sfkavid`, `sfparentid` and `documenttype`, are always included.
    * @api
    * @type {string}
    * @defaultValue `'date,author,source,language,filetype,documenttype,parents,sfknowledgearticleid,sfid,sfkbid,sfkavid,sfparentid'`
@@ -163,10 +164,11 @@ export default class QuanticFoldedResultList extends LightningElement {
   }
 
   get fields() {
-    return this.fieldsToInclude
+    const customFields = (this.fieldsToInclude ?? '')
       .split(',')
       .map((field) => field.trim())
       .filter((field) => field.length > 0);
+    return [...new Set([...customFields, ...SALESFORCE_RECORD_FIELDS])];
   }
 
   get collections() {
