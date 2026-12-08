@@ -17,7 +17,7 @@ npm i @coveo/thermidor @coveo/thermidor-schema@beta zod
 
 ## Getting started
 
-Create a session, feed its renderer stream to your A2-UI renderer, and submit a prompt:
+Create a session and feed its renderer stream to your A2-UI renderer. The session opens itself, and the endpoint answers with the session's shell, such as its search box. Then submit the shopper's prompts as they come:
 
 ```typescript
 import {createSession} from '@coveo/thermidor';
@@ -48,10 +48,14 @@ session.subscribe(() => {
   rendered = a2uiMessages.length;
 });
 
-await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'show me running shoes'}});
+function submitPrompt(prompt: string) {
+  void session.dispatchAction({name: 'submitPrompt', payload: {prompt}});
+}
 ```
 
-`renderMessages` stands for your A2-UI 1.0 renderer. `session.dispatchAction` is also its action handler. With `@a2ui/web_core`'s `MessageProcessor`, which `@a2ui/react` renders from, it needs no adapter:
+Call `submitPrompt` from your own UI, such as a search box's submit handler. A prompt dispatched in the same task as `createSession` would open the session in place of `initialize`, and the shell wouldn't arrive.
+
+`renderMessages` stands for your A2-UI 1.0 renderer. `session.dispatchAction` is also its action handler. With `@a2ui/web_core`'s `MessageProcessor`, which `@a2ui/react` renders from, it needs no adapter. `catalogs` are your renderer's component catalogs, which map each A2-UI component to the code that draws it:
 
 ```typescript
 const processor = new MessageProcessor(catalogs, session.dispatchAction, {version: '1.0'});
@@ -119,8 +123,8 @@ The concrete `contracts` type passed to `createSession` carries through to the `
 The session opens itself: `createSession` sends an `initialize` action a microtask after it returns, so a listener subscribed in the same task sees it start. The endpoint answers with the session's shell, such as its search box, as an ordinary surface.
 
 - While `initialize` is in flight, `session.request` is `{kind: 'initialize'}`. Its run is recorded as `session.initialization` (`activities`, `status`, `error`, `reason`, `errorCode`), never as a turn.
-- `createSession` throws unless the contracts declare `SessionShell`'s `initialize` action with a payload that accepts `{}`. `retryInitialization()` throws in the same case.
-- When the request fails with a network error or a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds.
+- Unless `initialize` is `false`, `createSession` throws when the contracts don't declare `SessionShell`'s `initialize` action with a payload that accepts `{}`. `retryInitialization()` throws in that case too.
+- When the `initialize` the session sends itself fails with a network error or a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds. One sent by `retryInitialization()` isn't retried.
 - Once it has failed, `initialization.status` is `'error'`. The first prompt still opens the session, and `retryInitialization()` sends `initialize` again.
 - `cancel()` stops it like any request.
 - A prompt or non-concurrent action dispatched in the same task as `createSession` opens the session instead of `initialize`.
@@ -158,7 +162,7 @@ An action announced as both turn-opening and concurrent is sent as concurrent.
 
 The session sends one request at a time, `initialize`, prompts, actions and retries alike, except for concurrent actions. The endpoint refuses a second request for a session while it answers one. A dispatch made while a request is in flight is withheld: nothing is sent or queued, and its promise resolves at once with a warning in development. Dispatch it again once the session is free.
 
-- `session.request` is the request in flight: `{kind: 'initialize'}`, `{kind: 'prompt', turnId}` or `{kind: 'action', component, name, surfaceId, sourceComponentId, turnId?}`, or `undefined` when idle. Read it, or watch it through `subscribe`, to disable the controls that would be withheld, or to keep the shopper's latest intent and dispatch it once `request` is `undefined`. `ComponentActionNames` types the action names of a component, so you can key such lists by component and action name.
+- `session.request` is the request in flight: `{kind: 'initialize'}`, `{kind: 'prompt', turnId}` or `{kind: 'action', component, name, surfaceId, sourceComponentId, turnId?}`, or `undefined` when idle. Read it, or watch it through `subscribe`, to disable the controls that would be withheld, or to keep the shopper's latest intent and dispatch it once `request` is `undefined`. `ComponentActionNames` gives, for your contracts, the list of action names of each component, keyed by component, so you can type such lists.
 - After `cancel()`, `session.request` stays set until the request has unwound, a few microtasks later, so a dispatch made right away is withheld. Wait for `request` to become `undefined`. A cancelled action sets no `actionError`.
 - A cancelled request may keep the session busy on the endpoint until its run ends. The next request then waits in [conflict retries](#concurrency-conflicts).
 - A search box that dispatches `fetchSuggestions` as an ordinary action should debounce it, keep only the latest query while the session is busy, and dispatch it once `request` is `undefined`. To submit while a suggestion request is in flight, call `cancel()`, wait for `request` to become `undefined`, then dispatch `submitPrompt`. When `session.isConcurrent({surfaceId, name: 'fetchSuggestions'})` is `true`, dispatch each query at once instead.
@@ -200,7 +204,7 @@ A withheld dispatch resolves at once, so its optimistic value disappears as soon
 
 ### Concurrency conflicts
 
-When the endpoint is still busy with another request for the session, it rejects the new one with a `409` whose `errorCode` is `AGENT:ACTION_IN_FLIGHT`. The session sends the request again, reading the context providers again, after a backoff that starts at 250 ms and doubles up to 4 seconds, with jitter, while less than 30 seconds have passed since the first attempt. `session.request` stays set meanwhile, and `cancel()` stops the retries. Concurrent actions are never retried, and other rejections, such as a `429` or a `503`, aren't retried either, except for `initialize`.
+When the endpoint is still busy with another request for the session, it rejects the new one with a `409` whose `errorCode` is `AGENT:ACTION_IN_FLIGHT`. The session sends the request again, reading the context providers again, after a backoff that starts at 250 ms and doubles up to 4 seconds, with jitter, while less than 30 seconds have passed since the first attempt. `session.request` stays set meanwhile, and `cancel()` stops the retries. Concurrent actions are never retried, and other rejections, such as a `429` or a `503`, aren't retried either, except for the `initialize` the session sends itself (see [Opening the session](#opening-the-session)).
 
 If it gives up, a prompt's turn becomes `'error'`, an action that opens a turn fails its turn and sets `actionError`, and any other action sets `actionError`.
 
@@ -285,6 +289,7 @@ The session reads the contracts through public Zod API only, so it works with Zo
 
 `session.serialize()` returns a versioned `SerializedSession`. Pass it back as `sessionToRestore` to continue the conversation.
 
+- It holds the session's `sessionId` and `sessionToken`, which let anyone who has them continue the conversation, so store it as you would a credential.
 - It holds the initialization, the turns and the recorded `state`. It leaves out `request`, `actionError`, the concurrent action lists, the answers to concurrent actions and their cache, so a restored session starts idle. The surfaces and the renderer stream are derived again from the stored runs.
 - A turn or initialization serialized while streaming is restored as `'error'`, with `error: 'Stream was interrupted'` and `reason: 'failed'`. An action that opens no turn and is in flight keeps the part of its answer that had arrived, with nothing to mark it unfinished, so serialize while `session.request` is `undefined`.
 - `createSession` throws when `sessionToRestore` has a `version` that this release doesn't support. A new release can change the version, so start a new session when restoring fails.

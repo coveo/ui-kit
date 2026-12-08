@@ -9,6 +9,6 @@ metadata:
       title: npm package
 spec:
   type: library
-  lifecycle: experimental
+  lifecycle: production
   owner: group:default/dxui
   system: ui-kit
