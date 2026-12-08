@@ -521,6 +521,24 @@ Create the `content` of each suggestion as an `Element`, for example with `docum
 
 Remove the `localize-with-country` attribute, or the `localizeWithCountry` property in React and Angular. Numbers, currencies and dates now follow the country of the context: with `de` and `CH`, a price renders as `CHF 1'000.10` rather than `1.000,10 CHF`. When Atomic has translations for the regional locale (`es-ES`, `pt-BR`, `zh-CN` or `zh-TW`), the interface uses them instead of those of the language, so register your custom strings under the regional code.
 
+#### Default parameters in commerce URLs <!-- KIT-6893 -->
+
+`atomic-commerce-interface` no longer writes the Commerce API's default page size and sort to the URL. In v3, the URL carried `perPage` after the first response, and `sortCriteria` when the default sort wasn't relevance.
+
+**Atomic Version 3**
+
+```text
+https://example.com/listing#perPage=24
+```
+
+**Atomic Version 4**
+
+```text
+https://example.com/listing
+```
+
+Links that carry `perPage` or `sortCriteria` still restore them, and an explicit pick of the relevance sort now appears as `sortCriteria=relevance`. Going back to a URL without `perPage` or `sortCriteria` restores the products-per-page initial choice and the initial sort. If your code reads `perPage` or `sortCriteria` from the URL, read the sort and page size from Headless instead.
+
 ## Removals
 
 ### Interface components

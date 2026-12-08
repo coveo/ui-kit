@@ -19,18 +19,11 @@ import type {
 
 export type {BaseUrlManagerProps, UrlManager, UrlManagerInitialState, UrlManagerState};
 
-export interface UrlManagerProps extends BaseUrlManagerProps {
-  /**
-   * Whether the controller's state should exclude the default parameters returned by the Commerce API, and only include
-   * the parameters that were set explicitly set through dispatched actions.
-   *
-   * Defaults to `false`.
-   */
-  excludeDefaultParameters?: boolean;
-}
+export type UrlManagerProps = BaseUrlManagerProps;
 
-interface CoreUrlManagerProps<T extends Parameters> extends UrlManagerProps {
+interface CoreUrlManagerProps<T extends Parameters> extends BaseUrlManagerProps {
   requestIdSelector: (state: CommerceEngine[typeof stateKey]) => string;
+  responseIdSelector: (state: CommerceEngine[typeof stateKey]) => string;
   parameterManagerBuilder: (
     engine: CommerceEngine,
     props: ParameterManagerProps<T>
@@ -51,26 +44,31 @@ export function buildCoreUrlManager<T extends Parameters>(
   props: CoreUrlManagerProps<T>
 ): UrlManager {
   let lastRequestId: string;
+  let lastResponseId: string;
 
-  function updateLastRequestId() {
+  function updateLastRequestState() {
     lastRequestId = props.requestIdSelector(engine[stateKey]);
+    lastResponseId = props.responseIdSelector(engine[stateKey]);
   }
 
   function hasRequestIdChanged() {
     return lastRequestId !== props.requestIdSelector(engine[stateKey]);
   }
 
+  function hasResponseIdChanged() {
+    return lastResponseId !== props.responseIdSelector(engine[stateKey]);
+  }
+
   validateInitialState(engine, initialStateSchema, props.initialState, 'buildUrlManager');
 
   const controller = buildController(engine);
   let previousFragment = props.initialState.fragment;
-  updateLastRequestId();
+  updateLastRequestState();
 
   const parameterManager = props.parameterManagerBuilder(engine, {
     initialState: {
       parameters: props.serializer.deserialize(previousFragment),
     },
-    excludeDefaultParameters: props.excludeDefaultParameters ?? false,
   });
 
   return {
@@ -81,12 +79,12 @@ export function buildCoreUrlManager<T extends Parameters>(
         const newFragment = this.state.fragment;
         if (
           !areFragmentsEquivalent(props.serializer.deserialize, previousFragment, newFragment) &&
-          hasRequestIdChanged()
+          (hasRequestIdChanged() || hasResponseIdChanged())
         ) {
           previousFragment = newFragment;
           listener();
         }
-        updateLastRequestId();
+        updateLastRequestState();
       };
       strictListener();
       return engine.subscribe(strictListener);

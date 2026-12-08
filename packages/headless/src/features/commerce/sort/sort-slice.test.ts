@@ -7,6 +7,7 @@ import {
   setContext,
   setView,
 } from '../context/context-actions.js';
+import {restoreDefaultParameters} from '../parameters/parameters-actions.js';
 import {fetchProductListing} from '../product-listing/product-listing-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {executeSearch} from '../search/search-actions.js';
@@ -109,6 +110,22 @@ describe('product-listing-sort-slice', () => {
       const finalState = sortReducer(state, action(parameters));
 
       expect(finalState.appliedSort).toEqual(getCommerceSortInitialState().appliedSort);
+    });
+  });
+
+  describe('#restoreDefaultParameters', () => {
+    it('restores the applied sort', () => {
+      const finalState = sortReducer(state, restoreDefaultParameters({sortCriteria: sort}));
+
+      expect(finalState.appliedSort).toEqual(sort);
+    });
+
+    it('keeps the applied sort when the defaults leave it out', () => {
+      state.appliedSort = sort;
+
+      const finalState = sortReducer(state, restoreDefaultParameters({}));
+
+      expect(finalState.appliedSort).toEqual(sort);
     });
   });
 

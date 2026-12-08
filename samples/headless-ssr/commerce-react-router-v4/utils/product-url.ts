@@ -1,4 +1,4 @@
-import type {Product} from '@coveo/headless-react/ssr-commerce-next';
+import type {Product} from '@coveo/headless-ssr/react/commerce';
 
 /**
  * Returns the URL of the product page. It carries the name and the price of the product, which the

@@ -1,7 +1,4 @@
-import {
-  buildNavigatorContext,
-  CLIENT_ID_COOKIE_NAME,
-} from '@coveo/headless-react/ssr-commerce-next';
+import {buildNavigatorContext, CLIENT_ID_COOKIE_NAME} from '@coveo/headless-ssr/react/commerce';
 import {hasAnalyticsConsent} from './analytics-consent.server';
 import {readCookie, serializeCookie} from './cookies.server';
 

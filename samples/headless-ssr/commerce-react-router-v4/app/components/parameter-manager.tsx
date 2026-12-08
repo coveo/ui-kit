@@ -1,4 +1,4 @@
-import {buildParameterSerializer} from '@coveo/headless-react/ssr-commerce-next';
+import {buildParameterSerializer} from '@coveo/headless-ssr/react/commerce';
 import {useEffect, useRef} from 'react';
 import {useNavigate, useSearchParams} from 'react-router';
 import {usePersistQuery} from '@/app/hooks/use-recent-queries';

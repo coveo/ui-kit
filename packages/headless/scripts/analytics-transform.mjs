@@ -1,21 +1,16 @@
-import {createRequire} from 'node:module';
-import {join} from 'node:path/posix';
 import {isImportDeclaration, isStringLiteral, visitEachChild, visitNode} from 'typescript';
 
-const require = createRequire(import.meta.url);
-
-function resolveEsm(moduleName) {
-  const packageJsonPath = require.resolve(`${moduleName}/package.json`);
-  const packageJson = require(packageJsonPath);
-  return join(moduleName, packageJson.module || packageJson.main);
-}
+/**
+ * The browser build of coveo.analytics, which Headless has always used. The package no longer
+ * has a `module` field to point at it, so the path is explicit.
+ */
+const resolvedAnalyticsPath = 'coveo.analytics/dist/browser.js';
 
 /**
  * Custom transformer to replace coveo.analytics imports with the resolved ESM path.
  */
 export default function analyticsTransformer(context) {
   const {factory} = context;
-  const resolvedAnalyticsPath = resolveEsm('coveo.analytics');
 
   function visit(node) {
     // Check if this node is an import declaration for 'coveo.analytics'

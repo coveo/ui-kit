@@ -1,5 +1,5 @@
 import {createAction} from '@reduxjs/toolkit';
-import {requiredNonEmptyString, validatePayload} from '../../utils/validate-payload.js';
+import {validatePayload} from '../../utils/validate-payload.js';
 import type {DateRangeRequest} from '../facets/range-facets/date-facet-set/interfaces/request.js';
 import type {NumericRangeRequest} from '../facets/range-facets/numeric-facet-set/interfaces/request.js';
 import {searchParametersDefinition} from './search-parameter-schema.js';
@@ -93,20 +93,7 @@ export interface SearchParameters {
   af?: Record<string, string[]>;
 }
 
-/**
- * The unique identifier of a tab.
- */
-type TabId = string;
-
 export const restoreSearchParameters = createAction(
   'searchParameters/restore',
   (payload: SearchParameters) => validatePayload(payload, searchParametersDefinition)
-);
-
-/**
- * Restores a tab from the search parameters.
- * @deprecated This action will be removed in V4. Use `loadTabSetActions(engine).updateActiveTab` instead. It also resets pagination and deselects the facets hidden on that tab, so dispatch it before restoring them.
- */
-export const restoreTab = createAction('searchParameters/restoreTab', (payload: TabId) =>
-  validatePayload(payload, requiredNonEmptyString)
 );

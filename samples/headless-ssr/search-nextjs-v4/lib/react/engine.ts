@@ -1,4 +1,4 @@
-import {defineSearchEngine} from '@coveo/headless-react/ssr-next';
+import {defineSearchEngine} from '@coveo/headless-ssr/react';
 import {config} from '../search-engine-config';
 
 export const {

@@ -164,15 +164,6 @@ export type {
   UrlManagerState,
 } from './controllers/commerce/core/url-manager/headless-core-url-manager.js';
 export type {
-  CategoryFieldSuggestions,
-  CategoryFieldSuggestionsState,
-} from './controllers/commerce/field-suggestions/headless-category-field-suggestions.js';
-export type {
-  FieldSuggestionsGenerator,
-  GeneratedFieldSuggestionsControllers,
-} from './controllers/commerce/field-suggestions/headless-field-suggestions-generator.js';
-export {buildFieldSuggestionsGenerator} from './controllers/commerce/field-suggestions/headless-field-suggestions-generator.js';
-export type {
   CategoryFilterSuggestions,
   CategoryFilterSuggestionsState,
 } from './controllers/commerce/filter-suggestions/headless-category-filter-suggestions.js';
