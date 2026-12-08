@@ -26,21 +26,21 @@
       "types": "./dist/definitions/coveoua/library.d.ts",
       "default": "./dist/library.js"
     },
-    "./modules": {
-      "types": "./dist/definitions/coveoua/library.d.ts",
-      "default": "./dist/library.js"
-    },
     "./react-native": {
       "types": "./dist/definitions/react-native/index.d.ts",
       "default": "./dist/react-native.js"
     },
-    "./dist/browser.js": {
+    "./headless": {
       "types": "./dist/definitions/coveoua/headless.d.ts",
       "default": "./dist/browser.js"
     },
-    "./dist/esm/*.js": {
-      "types": "./dist/esm/*.d.ts",
-      "default": "./dist/esm/*.js"
+    "./history": {
+      "types": "./dist/esm/history.d.ts",
+      "default": "./dist/esm/history.js"
+    },
+    "./storage": {
+      "types": "./dist/esm/storage.d.ts",
+      "default": "./dist/esm/storage.js"
     },
     "./dist/coveoua.js": "./dist/coveoua.cjs",
     "./dist/coveoua.debug.js": "./dist/coveoua.debug.cjs",

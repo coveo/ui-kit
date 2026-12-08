@@ -134,7 +134,9 @@ is the order in which the operations arrived.
 
 An application finds the shell in `session.surfaces` by its root component type, `SessionShell`, as
 ADR-015's interim projection already allows, and renders it with
-`<A2UIRenderer surfaceId={shell.surfaceId} />`.
+`<A2UIRenderer surfaceId={shell.surfaceId} />`. Since
+[ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), it renders the shell's surface with whichever
+A2-UI 1.0 renderer it uses.
 
 ### Query suggestions in the renderer
 
