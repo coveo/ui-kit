@@ -103,6 +103,12 @@ describe('checkLinks', () => {
     assert.deepEqual(check(['./CONTRIBUTING.md?plain=1', './docs/guide.md#usage', '#install']), []);
   });
 
+  it('resolves percent-encoded paths, and keeps a literal percent sign as is', () => {
+    writeFileSync(join(dir, '100% guide.md'), '');
+    assert.deepEqual(check(['./100%25%20guide.md', './100% guide.md']), []);
+    assert.deepEqual(check(['./50%.md']), ['broken relative link "./50%.md"']);
+  });
+
   it('reports a missing relative target, whatever its query or fragment', () => {
     assert.deepEqual(check(['./missing.md?plain=1#top']), [
       'broken relative link "./missing.md?plain=1#top"',

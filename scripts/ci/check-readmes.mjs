@@ -120,6 +120,14 @@ export function checkSections(headings, kind, errors) {
   });
 }
 
+function decodePath(path) {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
 function isExternal(target) {
   return /^[a-z][a-z\d+.-]*:/i.test(target) || target.startsWith('//');
 }
@@ -136,7 +144,7 @@ export function checkLinks(links, readmePath, kind, errors) {
       continue;
     }
     const path = target.split(/[?#]/)[0];
-    if (path && !existsSync(resolve(dirname(readmePath), decodeURIComponent(path)))) {
+    if (path && !existsSync(resolve(dirname(readmePath), decodePath(path)))) {
       errors.push(`broken relative link "${target}"`);
     }
   }
