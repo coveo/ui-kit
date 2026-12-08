@@ -34,7 +34,7 @@ export const toggleSelectCategoryFacetValue = createAction(
   (payload: ToggleSelectCategoryFacetValuePayload) => {
     try {
       validatePayloadAndThrow(payload.facetId, requiredNonEmptyString);
-      validateCategoryFacetValue(payload.selection);
+      validateCategoryFacetValue(payload.selection, {allowNullMoreValuesAvailable: true});
       return {payload, error: null};
     } catch (error) {
       return {payload, error: serializeSchemaValidationError(error as Error)};
