@@ -95,6 +95,11 @@
       matchPackageNames: ['@msw/playwright'],
       allowedVersions: '<0.7.0',
     },
+    {
+      description: "Hold Zod on 3: A2UI, which renders Thermidor's stream, supports only Zod 3, so Thermidor's peer range and the catalog stay on 3. Remove this rule when A2UI supports Zod 4",
+      matchPackageNames: ['zod'],
+      allowedVersions: '<4',
+    },
   ],
   customManagers: [
     {

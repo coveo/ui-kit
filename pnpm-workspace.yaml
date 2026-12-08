@@ -130,7 +130,8 @@ catalog:
   vite: 8.4.0
   vitest: 4.1.12
   yaml: 2.9.1
-  zod: 4.6.7
+  # A2UI, which renders Thermidor's stream, supports only Zod 3. renovate.json5 holds Zod on 3.
+  zod: 3.25.76
   zone.js: 0.15.1
 
 catalogs:
@@ -139,10 +140,12 @@ catalogs:
     '@angular/core': '^22'
     '@types/react': '^19'
     '@types/react-dom': '^19'
+    pino-pretty: '^6.0.0 || ^10.0.0 || ^11.0.0 || ^13.0.0'
     react: '^19'
     react-dom: '^19'
     rxjs: '^6.5.3 || ^7.4.0'
     typescript: '^6'
+    zod: '^3.25.76'
 
 minimumReleaseAge: 10080
 

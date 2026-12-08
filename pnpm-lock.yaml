@@ -256,8 +256,8 @@ catalogs:
       specifier: 2.9.1
       version: 2.9.1
     zod:
-      specifier: 4.6.7
-      version: 4.6.7
+      specifier: 3.25.76
+      version: 3.25.76
     zone.js:
       specifier: 0.15.1
       version: 0.15.1
@@ -268,6 +268,9 @@ catalogs:
     '@types/react-dom':
       specifier: ^19
       version: 19.3.0
+    pino-pretty:
+      specifier: ^6.0.0 || ^10.0.0 || ^11.0.0 || ^13.0.0
+      version: 13.2.0
     rxjs:
       specifier: ^6.5.3 || ^7.4.0
       version: 7.8.2
@@ -354,6 +357,9 @@ importers:
       semver:
         specifier: 7.8.6
         version: 7.8.6
+      syncpack:
+        specifier: 15.3.5
+        version: 15.3.5
       turbo:
         specifier: 2.11.13
         version: 2.11.13
@@ -1141,7 +1147,7 @@ importers:
         specifier: 10.4.0
         version: 10.4.0
       pino-pretty:
-        specifier: ^6.0.0 || ^10.0.0 || ^11.0.0 || ^13.0.0
+        specifier: catalog:peer-compatibility
         version: 13.2.0
       redux-thunk:
         specifier: 3.1.0
@@ -1293,7 +1299,7 @@ importers:
     devDependencies:
       '@coveo/thermidor-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.63(zod@4.6.7)
+        version: 1.0.0-beta.63(zod@3.25.76)
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
@@ -1305,7 +1311,7 @@ importers:
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/browser-playwright@4.1.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.4)(typescript@6.0.3))(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
       zod:
         specifier: 'catalog:'
-        version: 4.6.7
+        version: 3.25.76
 
   packages/pkg-new-template:
     dependencies:
@@ -1569,7 +1575,7 @@ importers:
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/browser-playwright@4.1.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.4)(typescript@6.0.3))(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
       zod:
         specifier: 'catalog:'
-        version: 4.6.7
+        version: 3.25.76
 
   packages/tree-shaking:
     devDependencies:
@@ -2567,7 +2573,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       zod:
-        specifier: 3.25.76
+        specifier: 'catalog:'
         version: 3.25.76
     devDependencies:
       '@testing-library/react':
@@ -2622,7 +2628,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       zod:
-        specifier: 3.25.76
+        specifier: 'catalog:'
         version: 3.25.76
     devDependencies:
       '@playwright/test':
@@ -15548,6 +15554,51 @@ packages:
     resolution: {integrity: sha512-eNRKgb3z66Yp3D2CixVujOUvXLFUTij/zVnV8KRyvFdQwpz7I5DS8UfRkTeLzb64u+dkzDSdelE24izu+zSSUg==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
+  syncpack-darwin-arm64@15.3.5:
+    resolution: {integrity: sha512-DPF1covP/GBQqbTTCp9j6dfSlFAY7jeMkKY7OcAmPZpV4jVZ3Xw8RQ8NvXwcpTvps1knhjhHJSVz6kJ0UTZxfA==}
+    cpu: [arm64]
+    os: [darwin]
+
+  syncpack-darwin-x64@15.3.5:
+    resolution: {integrity: sha512-E+maPN0f/LY53TYiWqHhc+66Ak2nI8o2+sl/GhgAZ/s2twnbnXWWt7Jl8jcRgEdtaES5YNmiYbQxDKGCXelaUg==}
+    cpu: [x64]
+    os: [darwin]
+
+  syncpack-linux-arm64-musl@15.3.5:
+    resolution: {integrity: sha512-9pWxQHM3+Ox1WK8qOvMIh8BQvUtBporblYVKYYCLtupPRixC8f6qWz/ik2knFxbEhy+pzOzQ6FSv2zRBOcQN1Q==}
+    cpu: [arm64]
+    os: [linux]
+
+  syncpack-linux-arm64@15.3.5:
+    resolution: {integrity: sha512-gYvZDWqf+2vecoHsRjMeXnkb7NAHN73Hboe4tGeFZ/5TZYjuF8Y9bnJN9/kGMhESjIsd9hk9YvvujpJqxAKmjw==}
+    cpu: [arm64]
+    os: [linux]
+
+  syncpack-linux-x64-musl@15.3.5:
+    resolution: {integrity: sha512-UoBluRFF+NJBoL2v4ZmYE+OtWqZ3OpQcxe7UcKW7ay6ukivKffl3vlxrsbZ7Je9OOf2fGzwlRw7C+YQh3DeYjQ==}
+    cpu: [x64]
+    os: [linux]
+
+  syncpack-linux-x64@15.3.5:
+    resolution: {integrity: sha512-Jp4kvrC4s6Ed1pWcl88ao4EWOHHjfeBXdzIwUwt0r46Nfc+tm5E9AoQSoMQU4AmupfxqzBhOr9LFMIOdnOyhBA==}
+    cpu: [x64]
+    os: [linux]
+
+  syncpack-windows-arm64@15.3.5:
+    resolution: {integrity: sha512-DlKhisbvCIqF5SU9BHYN6t0/d9HJD1FxlETN5q0xwuiwofW5OEISQUcnIPTvjQZ5GIw9zLPDIVDKr4ayAKrz9A==}
+    cpu: [arm64]
+    os: [win32]
+
+  syncpack-windows-x64@15.3.5:
+    resolution: {integrity: sha512-QZwLi25Gw43a3Lr1Vz2cw668m5FJ6ypF0wls8eVLTO5enpe+FLu/u58TsPLl3PLyCD1agTFez3u+ivsY26FFlQ==}
+    cpu: [x64]
+    os: [win32]
+
+  syncpack@15.3.5:
+    resolution: {integrity: sha512-QddHSxdzsryXGn+gy6uDatqlt7T0Hf+tvEayPFfj4bjm/LDt/r0vLibZYD5ooAGOaBMz1KvqwUmBVqqXdxwIFQ==}
+    engines: {node: '>=14.17.0'}
+    hasBin: true
+
   tabbable@6.5.2:
     resolution: {integrity: sha512-XgdnB1nGU6KU4VgMnZPaZCx7M1hBrLyEiZYau2G2gq9UT0d7d4FUBlNX7vvPlm/B1vk1PjrzJBx9Lbv4fsqS9g==}
 
@@ -18542,10 +18593,6 @@ snapshots:
   '@coveo/thermidor-schema@1.0.0-beta.63(zod@3.25.76)':
     dependencies:
       zod: 3.25.76
-
-  '@coveo/thermidor-schema@1.0.0-beta.63(zod@4.6.7)':
-    dependencies:
-      zod: 4.6.7
 
   '@cspell/cspell-bundled-dicts@10.6.0':
     dependencies:
@@ -31449,6 +31496,41 @@ snapshots:
   synckit@0.11.13:
     dependencies:
       '@pkgr/core': 0.3.6
+
+  syncpack-darwin-arm64@15.3.5:
+    optional: true
+
+  syncpack-darwin-x64@15.3.5:
+    optional: true
+
+  syncpack-linux-arm64-musl@15.3.5:
+    optional: true
+
+  syncpack-linux-arm64@15.3.5:
+    optional: true
+
+  syncpack-linux-x64-musl@15.3.5:
+    optional: true
+
+  syncpack-linux-x64@15.3.5:
+    optional: true
+
+  syncpack-windows-arm64@15.3.5:
+    optional: true
+
+  syncpack-windows-x64@15.3.5:
+    optional: true
+
+  syncpack@15.3.5:
+    optionalDependencies:
+      syncpack-darwin-arm64: 15.3.5
+      syncpack-darwin-x64: 15.3.5
+      syncpack-linux-arm64: 15.3.5
+      syncpack-linux-arm64-musl: 15.3.5
+      syncpack-linux-x64: 15.3.5
+      syncpack-linux-x64-musl: 15.3.5
+      syncpack-windows-arm64: 15.3.5
+      syncpack-windows-x64: 15.3.5
 
   tabbable@6.5.2: {}
 
