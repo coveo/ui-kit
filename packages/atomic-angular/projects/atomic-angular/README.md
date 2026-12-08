@@ -20,6 +20,7 @@ Import `AtomicAngularModule` in the module that uses Atomic components:
 import {NgModule} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 import {AtomicAngularModule} from '@coveo/atomic-angular';
+import {AppComponent} from './app.component';
 
 @NgModule({
   declarations: [AppComponent],
@@ -29,15 +30,25 @@ import {AtomicAngularModule} from '@coveo/atomic-angular';
 export class AppModule {}
 ```
 
-Then add `<atomic-search-interface>` to a template and initialize it once the view exists, for example in `ngAfterViewInit`:
+Then add `<atomic-search-interface>` to the component's template and initialize it once the view exists:
 
 ```ts
-const searchInterface = document.querySelector('atomic-search-interface');
-await searchInterface?.initialize({
-  accessToken: '<ACCESS_TOKEN>',
-  organizationId: '<ORGANIZATION_ID>',
-});
-searchInterface?.executeFirstSearch();
+import {AfterViewInit, Component} from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  template: '<atomic-search-interface></atomic-search-interface>',
+})
+export class AppComponent implements AfterViewInit {
+  async ngAfterViewInit() {
+    const searchInterface = document.querySelector('atomic-search-interface');
+    await searchInterface?.initialize({
+      accessToken: '<ACCESS_TOKEN>',
+      organizationId: '<ORGANIZATION_ID>',
+    });
+    searchInterface?.executeFirstSearch();
+  }
+}
 ```
 
 Atomic Angular loads its languages and icons at runtime. Copy them into your app, keeping the `assets` and `lang` folder names, and list them, with the default theme, in `angular.json`:

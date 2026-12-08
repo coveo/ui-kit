@@ -16,9 +16,11 @@ npm install @coveo/headless-ssr @coveo/headless
 
 ```ts
 import {
+  buildNavigatorContext,
   defineSearchBox,
   defineSearchEngine,
   getSampleSearchEngineConfiguration,
+  type InferStaticState,
 } from '@coveo/headless-ssr';
 
 export const {searchEngineDefinition} = defineSearchEngine({
@@ -26,15 +28,26 @@ export const {searchEngineDefinition} = defineSearchEngine({
   controllers: {searchBox: defineSearchBox()},
 });
 
-// On the server, once per request
-const staticState = await searchEngineDefinition.fetchStaticState({
-  navigatorContext,
-  searchParams: {q: 'running shoes'},
-});
+// On the server, once per request. `request` is the incoming request (a WHATWG `Request` here).
+export async function fetchSearchPageState(request: Request) {
+  return searchEngineDefinition.fetchStaticState({
+    navigatorContext: buildNavigatorContext({
+      headers: request.headers,
+      location: request.url,
+    }),
+    searchParams: {q: 'running shoes'},
+  });
+}
 
-// In the browser, from the serialized static state
-const {engine, controllers} = await searchEngineDefinition.hydrateStaticState(staticState);
+// In the browser, from the static state the server serialized into the page
+export async function hydrateSearchPage(
+  staticState: InferStaticState<typeof searchEngineDefinition>
+) {
+  return searchEngineDefinition.hydrateStaticState(staticState);
+}
 ```
+
+Pass the visitor's client ID (the `coveo_visitorId` cookie) to `buildNavigatorContext` as `clientId` to send analytics; without one, the request and the hydrated page send none.
 
 ## Entry points
 

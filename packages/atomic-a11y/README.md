@@ -9,6 +9,7 @@ Accessibility auditing and reporting for Coveo Atomic components. It captures ax
 ```ts
 // vitest.config.ts — capture axe results during Storybook tests
 import {VitestA11yReporter} from '@coveo/atomic-a11y';
+import {defineConfig} from 'vitest/config';
 
 export default defineConfig({
   test: {
