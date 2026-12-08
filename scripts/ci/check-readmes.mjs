@@ -1,9 +1,11 @@
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {Lexer} from 'marked';
 
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const maxLines = 120;
+const privateNote = 'Private package: not published to npm.';
 
 const publicSections = ['Install', 'Usage', 'Documentation', 'Contributing', 'License'];
 const privateSections = ['Usage', 'Contributing'];
@@ -53,31 +55,50 @@ function findPackageDirs() {
   return dirs;
 }
 
-function removeRanges(text, open, close) {
-  let result = '';
-  let index = 0;
-  while (index < text.length) {
-    const start = text.indexOf(open, index);
-    if (start === -1) {
-      return result + text.slice(index);
+function walkTokens(tokens, visit) {
+  for (const token of tokens) {
+    visit(token);
+    if (token.tokens) {
+      walkTokens(token.tokens, visit);
     }
-    result += text.slice(index, start);
-    const end = text.indexOf(close, start + open.length);
-    if (end === -1) {
-      return result;
+    if (token.items) {
+      walkTokens(token.items, visit);
     }
-    index = end + close.length;
+    if (token.type === 'table') {
+      for (const cell of [...token.header, ...token.rows.flat()]) {
+        walkTokens(cell.tokens, visit);
+      }
+    }
   }
-  return result;
 }
 
-function stripCodeAndComments(markdown) {
-  return removeRanges(markdown, '<!--', '-->').replace(/^(```|~~~)[\s\S]*?^\1/gm, '');
+export function parseReadme(markdown) {
+  const tokens = Lexer.lex(markdown);
+  const titles = [];
+  const headings = [];
+  const links = [];
+  let hasPrivateNote = false;
+  walkTokens(tokens, (token) => {
+    if (token.type === 'heading' && token.depth === 1) {
+      titles.push(token.text.trim());
+    } else if (token.type === 'heading' && token.depth === 2) {
+      headings.push(token.text.trim());
+    } else if (token.type === 'link' || token.type === 'image') {
+      links.push(token.href);
+    } else if (token.type === 'blockquote' && token.text.trim() === privateNote) {
+      hasPrivateNote = true;
+    }
+  });
+  for (const {href} of Object.values(tokens.links)) {
+    links.push(href);
+  }
+  return {titles, headings, links: [...new Set(links)], hasPrivateNote};
 }
 
-function checkSections(headings, kind, errors) {
+export function checkSections(headings, kind, errors) {
   const required = kind === 'public' ? publicSections : privateSections;
   const anchor = optionalSectionsAfter[kind];
+  const next = required[required.indexOf(anchor) + 1];
   const known = headings.filter((heading) => required.includes(heading));
   if (known.join('|') !== required.join('|')) {
     errors.push(
@@ -86,30 +107,26 @@ function checkSections(headings, kind, errors) {
     return;
   }
   const firstOptionalAllowed = headings.indexOf(anchor) + 1;
-  const lastOptionalAllowed = headings.indexOf(required[required.indexOf(anchor) + 1]);
+  const lastOptionalAllowed = headings.indexOf(next);
   headings.forEach((heading, index) => {
     if (
       !required.includes(heading) &&
       (index < firstOptionalAllowed || index >= lastOptionalAllowed)
     ) {
       errors.push(
-        `optional section "## ${heading}" must sit between "## ${anchor}" and "## ${required[required.indexOf(anchor) + 1]}"`
+        `optional section "## ${heading}" must sit between "## ${anchor}" and "## ${next}"`
       );
     }
   });
 }
 
-function findLinkTargets(body) {
-  const inlineLinks = [...body.matchAll(/\]\((<[^>]*>|[^)\s]+)(?:\s+"[^"]*")?\)/g)];
-  const referenceDefinitions = [...body.matchAll(/^ {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm)];
-  return [...inlineLinks, ...referenceDefinitions].map(([, target]) =>
-    target.startsWith('<') ? target.slice(1, -1) : target
-  );
+function isExternal(target) {
+  return /^[a-z][a-z\d+.-]*:/i.test(target) || target.startsWith('//');
 }
 
-function checkLinks(body, readmePath, kind, errors) {
-  for (const target of findLinkTargets(body)) {
-    if (/^(https?:|mailto:|#)/.test(target)) {
+export function checkLinks(links, readmePath, kind, errors) {
+  for (const target of links) {
+    if (target.startsWith('#') || isExternal(target)) {
       continue;
     }
     if (kind === 'public') {
@@ -118,67 +135,67 @@ function checkLinks(body, readmePath, kind, errors) {
       );
       continue;
     }
-    const [path] = target.split('#');
-    if (!existsSync(resolve(dirname(readmePath), decodeURI(path)))) {
+    const path = target.split(/[?#]/)[0];
+    if (path && !existsSync(resolve(dirname(readmePath), decodeURIComponent(path)))) {
       errors.push(`broken relative link "${target}"`);
     }
   }
 }
 
-function checkReadme(packageDir) {
-  const packageJson = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
-  const kind = packageJson.private ? 'private' : 'public';
-  const readmePath = join(packageDir, 'README.md');
+export function checkReadmeContent(content, {name, kind, readmePath}) {
   const errors = [];
-
-  if (!existsSync(readmePath)) {
-    return {errors: ['README.md is missing'], kind};
-  }
-
-  const content = readFileSync(readmePath, 'utf8');
-  const body = stripCodeAndComments(content);
   const lines = content.trimEnd().split('\n');
-
   if (content.startsWith('---')) {
     errors.push('remove the front matter');
   }
   if (lines.length > maxLines) {
     errors.push(`has ${lines.length} lines, the limit is ${maxLines}`);
   }
-
-  const titles = [...body.matchAll(/^# (.+)$/gm)].map((match) => match[1].trim());
-  if (titles.length !== 1 || titles[0] !== packageJson.name) {
-    errors.push(`needs exactly one "# ${packageJson.name}" title`);
+  const {titles, headings, links, hasPrivateNote} = parseReadme(content);
+  if (titles.length !== 1 || titles[0] !== name) {
+    errors.push(`needs exactly one "# ${name}" title`);
   }
-
-  const headings = [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1].trim());
   checkSections(headings, kind, errors);
-
-  if (kind === 'private' && !body.includes('> Private package: not published to npm.')) {
-    errors.push('needs the "> Private package: not published to npm." note');
+  if (kind === 'private' && !hasPrivateNote) {
+    errors.push(`needs the "> ${privateNote}" note`);
   }
-
-  checkLinks(body, readmePath, kind, errors);
-  return {errors, kind};
+  checkLinks(links, readmePath, kind, errors);
+  return errors;
 }
 
-let failures = 0;
-for (const packageDir of findPackageDirs()) {
-  const name = relative(rootDir, packageDir).split(sep).join('/');
-  if (pendingPackages.has(name)) {
-    continue;
+function checkReadme(packageDir) {
+  const packageJson = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
+  const kind = packageJson.private ? 'private' : 'public';
+  const readmePath = join(packageDir, 'README.md');
+  if (!existsSync(readmePath)) {
+    return {errors: ['README.md is missing'], kind};
   }
-  const {errors, kind} = checkReadme(packageDir);
-  for (const error of errors) {
-    failures++;
-    console.error(`${name}/README.md (${kind}): ${error}`);
-  }
+  const content = readFileSync(readmePath, 'utf8');
+  return {errors: checkReadmeContent(content, {name: packageJson.name, kind, readmePath}), kind};
 }
 
-if (failures > 0) {
-  console.error(
-    `\n${failures} README problem(s). Follow README.template.md (published packages) or README.internal.template.md (private packages).`
-  );
-  process.exit(1);
+function main() {
+  let failures = 0;
+  for (const packageDir of findPackageDirs()) {
+    const name = relative(rootDir, packageDir).split(sep).join('/');
+    if (pendingPackages.has(name)) {
+      continue;
+    }
+    const {errors, kind} = checkReadme(packageDir);
+    for (const error of errors) {
+      failures++;
+      console.error(`${name}/README.md (${kind}): ${error}`);
+    }
+  }
+  if (failures > 0) {
+    console.error(
+      `\n${failures} README problem(s). Follow README.template.md (published packages) or README.internal.template.md (private packages).`
+    );
+    process.exit(1);
+  }
+  console.log('All package READMEs follow the template.');
 }
-console.log('All package READMEs follow the template.');
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main();
+}
