@@ -120,6 +120,25 @@ urlManager.subscribe(() => {
 });
 ```
 
+#### `moreValuesAvailable` on commerce category facet values <!-- KIT-6922 -->
+
+`CategoryFacetValue.moreValuesAvailable` is typed `boolean | null`, because the simplified facet responses of the Commerce API, planned for summer 2027, set it only on the selected value and return `null` on every other value of a category facet.
+
+**Headless Version 3**
+
+```ts
+const {activeValue} = categoryFacet.state;
+const showMoreButton: boolean = activeValue ? activeValue.moreValuesAvailable : false;
+```
+
+**Headless Version 4**
+
+```ts
+const showMoreButton = categoryFacet.state.canShowMoreValues;
+```
+
+`canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
+
 ### Server-side rendering
 
 Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.
