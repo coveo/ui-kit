@@ -1,7 +1,7 @@
-import {WebStorage} from '../storage';
+import type {WebStorage} from '../storage';
 import {AnalyticsFetchClient} from '../client/analyticsFetchClient';
-import {IRuntimeEnvironment} from '../client/runtimeEnvironment';
-import {PreprocessAnalyticsRequest} from '../client/analyticsRequestClient';
+import type {IRuntimeEnvironment} from '../client/runtimeEnvironment';
+import type {PreprocessAnalyticsRequest} from '../client/analyticsRequestClient';
 import {generateVisitorId} from './react-native-utils';
 import {buildBaseUrl} from '../client/analytics';
 

@@ -4,7 +4,8 @@ import {html} from 'lit';
 import {beforeAll, describe, expect, it} from 'vitest';
 import {fixture} from '@/vitest-utils/testing-helpers/fixture';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
-import {AtomicAgentStreamOfThought, resolveSteps} from './atomic-agent-stream-of-thought';
+import type {AtomicAgentStreamOfThought} from './atomic-agent-stream-of-thought';
+import {resolveSteps} from './atomic-agent-stream-of-thought';
 import './atomic-agent-stream-of-thought';
 
 const STEP_NAMES = {

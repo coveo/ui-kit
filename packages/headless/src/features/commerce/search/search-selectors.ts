@@ -12,11 +12,7 @@ import type {
   CommerceQuerySection,
   CommerceSearchSection,
 } from '../../../state/state-sections.js';
-import {getQ} from '../../parameter-manager/parameter-manager-selectors.js';
 import {totalEntriesPrincipalSelector} from '../pagination/pagination-selectors.js';
-import {activeParametersSelector as coreActiveParametersSelector} from '../parameters/parameters-selectors.js';
-import {getCommerceQueryInitialState} from '../query/query-state.js';
-import type {CommerceSearchParameters} from '../search-parameters/search-parameters-actions.js';
 
 /**
  * Duplicate selector since the state is no longer accessible externally
@@ -71,15 +67,6 @@ export const queryExecutedFromResponseSelector = (
   }
 
   return querySelector(state);
-};
-
-export const activeParametersSelector = (
-  state: CommerceEngine[typeof stateKey]
-): CommerceSearchParameters => {
-  return {
-    ...getQ(state?.commerceQuery, (s) => s.query, getCommerceQueryInitialState().query),
-    ...coreActiveParametersSelector(state),
-  };
 };
 
 export function enrichedSummarySelector(state: CommerceEngineState) {

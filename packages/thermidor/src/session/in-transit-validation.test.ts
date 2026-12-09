@@ -5,10 +5,12 @@ import type {ContractsSchema} from './contracts.js';
 import {createTurn, foldActivity} from './fold.js';
 import {applyInboundOps} from './session-state.js';
 import {
+  DELETED_VALUE,
   deriveNodeIdentityRegistry,
   findComponentContract,
   readUpdateDataModelOps,
   validateInboundOp,
+  validateInlineDataModel,
 } from './in-transit-validation.js';
 import {statePath} from './state-path.js';
 import type {A2uiState, Activity} from './types.js';
@@ -93,15 +95,15 @@ const surfaceActivity = (components: unknown[]): Activity => ({
   replace: false,
   payload: {
     messages: [
-      {version: 'v1.0', createSurface: {surfaceId: SURFACE_ID, rootId: 'root', components}},
+      {version: '1.0', createSurface: {surfaceId: SURFACE_ID, rootId: 'root', components}},
     ],
   },
 });
 
 const paginationNode = {
-  id: 'pagination-2',
+  id: 'pagination_2',
   component: 'Pagination',
-  page: {path: statePath('pagination-2') + '/page'},
+  page: {'@path': statePath('pagination_2') + '/page'},
 };
 
 const validWholePagination = {page: 0, pageSize: 12, totalEntries: 43, totalPages: 4};
@@ -110,7 +112,7 @@ describe('deriveNodeIdentityRegistry', () => {
   it('records id -> component discriminant per surface from createSurface', () => {
     const registry = deriveNodeIdentityRegistry([surfaceActivity([paginationNode])]);
 
-    expect(registry.get(SURFACE_ID)?.get('pagination-2')).toBe('Pagination');
+    expect(registry.get(SURFACE_ID)?.get('pagination_2')).toBe('Pagination');
   });
 
   it('records identity from updateComponents messages too', () => {
@@ -123,7 +125,7 @@ describe('deriveNodeIdentityRegistry', () => {
           {
             updateComponents: {
               surfaceId: SURFACE_ID,
-              components: [{id: 'sort-1', component: 'Sort'}],
+              components: [{id: 'sort_1', component: 'Sort'}],
             },
           },
         ],
@@ -132,15 +134,15 @@ describe('deriveNodeIdentityRegistry', () => {
 
     const registry = deriveNodeIdentityRegistry([activity]);
 
-    expect(registry.get(SURFACE_ID)?.get('sort-1')).toBe('Sort');
+    expect(registry.get(SURFACE_ID)?.get('sort_1')).toBe('Sort');
   });
 
   it('reads the NEW top-level id/component identity, not props.componentType', () => {
-    const legacyNode = {id: 'pagination-2', props: {componentType: 'commerce-pagination'}};
+    const legacyNode = {id: 'pagination_2', props: {componentType: 'commerce-pagination'}};
 
     const registry = deriveNodeIdentityRegistry([surfaceActivity([legacyNode])]);
 
-    expect(registry.get(SURFACE_ID)?.has('pagination-2')).toBe(false);
+    expect(registry.get(SURFACE_ID)?.has('pagination_2')).toBe(false);
   });
 
   it('removes a surface on deleteSurface so its identities no longer resolve', () => {
@@ -159,12 +161,12 @@ describe('deriveNodeIdentityRegistry', () => {
   it('replaces (not merges) a surface identities on a createSurface recreate', () => {
     // Recreate the same surfaceId with a DIFFERENT node set: the stale node from
     // the first createSurface must not survive.
-    const recreate = surfaceActivity([{id: 'sort-1', component: 'Sort'}]);
+    const recreate = surfaceActivity([{id: 'sort_1', component: 'Sort'}]);
 
     const registry = deriveNodeIdentityRegistry([surfaceActivity([paginationNode]), recreate]);
 
-    expect(registry.get(SURFACE_ID)?.has('pagination-2')).toBe(false);
-    expect(registry.get(SURFACE_ID)?.get('sort-1')).toBe('Sort');
+    expect(registry.get(SURFACE_ID)?.has('pagination_2')).toBe(false);
+    expect(registry.get(SURFACE_ID)?.get('sort_1')).toBe('Sort');
   });
 
   it('merges incremental identities on updateComponents (keeps prior nodes)', () => {
@@ -177,7 +179,7 @@ describe('deriveNodeIdentityRegistry', () => {
           {
             updateComponents: {
               surfaceId: SURFACE_ID,
-              components: [{id: 'sort-1', component: 'Sort'}],
+              components: [{id: 'sort_1', component: 'Sort'}],
             },
           },
         ],
@@ -186,8 +188,24 @@ describe('deriveNodeIdentityRegistry', () => {
 
     const registry = deriveNodeIdentityRegistry([surfaceActivity([paginationNode]), update]);
 
-    expect(registry.get(SURFACE_ID)?.get('pagination-2')).toBe('Pagination');
-    expect(registry.get(SURFACE_ID)?.get('sort-1')).toBe('Sort');
+    expect(registry.get(SURFACE_ID)?.get('pagination_2')).toBe('Pagination');
+    expect(registry.get(SURFACE_ID)?.get('sort_1')).toBe('Sort');
+  });
+});
+
+describe('deriveNodeIdentityRegistry on a createSurface without components', () => {
+  it('ends the identities of the surface it re-creates', () => {
+    const registry = deriveNodeIdentityRegistry([
+      surfaceActivity([paginationNode]),
+      {
+        id: 'recreate',
+        kind: 'a2ui-surface',
+        replace: true,
+        payload: {messages: [{version: '1.0', createSurface: {surfaceId: SURFACE_ID}}]},
+      },
+    ]);
+
+    expect(registry.get(SURFACE_ID)).toEqual(new Map());
   });
 });
 
@@ -207,12 +225,154 @@ describe('findComponentContract', () => {
 describe('readUpdateDataModelOps', () => {
   it('extracts well-formed updateDataModel ops and skips others', () => {
     const ops = readUpdateDataModelOps([
-      {updateDataModel: {surfaceId: SURFACE_ID, path: statePath('pagination-2'), value: 1}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: statePath('pagination_2'), value: 1}},
       {createSurface: {surfaceId: SURFACE_ID}},
-      {updateDataModel: {surfaceId: SURFACE_ID}},
+      {updateDataModel: {path: statePath('pagination_2'), value: 1}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: 1, value: 1}},
     ]);
 
-    expect(ops).toEqual([{surfaceId: SURFACE_ID, path: statePath('pagination-2'), value: 1}]);
+    expect(ops).toEqual([{surfaceId: SURFACE_ID, path: statePath('pagination_2'), value: 1}]);
+  });
+
+  it('reads an op without a path, or at "/", as one at the root pointer ""', () => {
+    const value = {state: {}};
+    const ops = readUpdateDataModelOps([
+      {updateDataModel: {surfaceId: SURFACE_ID, value}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: '/', value}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: '', value}},
+    ]);
+
+    expect(ops).toEqual([
+      {surfaceId: SURFACE_ID, path: '', value},
+      {surfaceId: SURFACE_ID, path: '', value},
+      {surfaceId: SURFACE_ID, path: '', value},
+    ]);
+  });
+});
+
+describe('validateInlineDataModel', () => {
+  const registry = deriveNodeIdentityRegistry([
+    surfaceActivity([{id: 'root', component: 'CommerceSearch'}, paginationNode]),
+  ]);
+
+  it('keeps the state of each node its contract accepts', () => {
+    const dataModel = {state: {root: {}, pagination_2: validWholePagination}};
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual(dataModel);
+  });
+
+  it('leaves out, on its own, a node state that fails, an unknown node and anything beside state', () => {
+    const dataModel = {
+      state: {root: {}, pagination_2: {page: -1}, ghost: {}},
+      extra: 1,
+    };
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual({
+      state: {root: {}},
+    });
+  });
+
+  it('keeps a node named __proto__ as an own key', () => {
+    const protoRegistry = deriveNodeIdentityRegistry([
+      surfaceActivity([{id: '__proto__', component: 'CommerceSearch'}]),
+    ]);
+    const dataModel = JSON.parse('{"state": {"__proto__": {}}}');
+
+    const kept = validateInlineDataModel(SURFACE_ID, dataModel, protoRegistry, contracts);
+
+    expect(Object.keys(kept?.state ?? {})).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(kept?.state)).toBe(Object.prototype);
+  });
+
+  it('keeps nothing of a data model without a state object, or on an unknown surface', () => {
+    for (const dataModel of [{}, {state: 1}, [], 'model', null]) {
+      expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toBeUndefined();
+    }
+    expect(validateInlineDataModel('other', {state: {}}, registry, contracts)).toBeUndefined();
+  });
+});
+
+describe('validateInboundOp on the whole data model', () => {
+  const registry = deriveNodeIdentityRegistry([
+    surfaceActivity([{id: 'root', component: 'CommerceSearch'}, paginationNode]),
+  ]);
+
+  function validateRoot(value: unknown, surfaceId = SURFACE_ID) {
+    return validateInboundOp({surfaceId, path: '', value}, registry, contracts);
+  }
+
+  it('forwards a model whose every node state its contract accepts', () => {
+    const value = {state: {root: {}, pagination_2: validWholePagination}};
+
+    expect(validateRoot(value)).toEqual({kind: 'forward', path: '', value});
+  });
+
+  it('forwards an empty state', () => {
+    expect(validateRoot({state: {}})).toEqual({kind: 'forward', path: '', value: {state: {}}});
+  });
+
+  it('forwards a null value as the deletion of the whole model', () => {
+    expect(validateRoot(null)).toEqual({kind: 'forward', path: '', value: DELETED_VALUE});
+  });
+
+  it('drops the whole op when one node state fails its contract', () => {
+    expect(validateRoot({state: {root: {}, pagination_2: {page: 0}}})).toEqual({
+      kind: 'drop',
+      reason: 'invalid-value',
+    });
+  });
+
+  it('drops the whole op when it names a node the surface does not hold', () => {
+    expect(validateRoot({state: {pagination_2: validWholePagination, ghost: {}}})).toEqual({
+      kind: 'drop',
+      reason: 'unknown-node-identity',
+    });
+  });
+
+  it('keeps only state when the loading flag or anything else sits beside it', () => {
+    const state = {pagination_2: validWholePagination};
+
+    expect(validateRoot({isLoading: false, state, extra: 1})).toEqual({
+      kind: 'forward',
+      path: '',
+      value: {state},
+    });
+  });
+
+  it('reads a model without state as one whose nodes hold no state', () => {
+    for (const value of [{}, {isLoading: false}]) {
+      expect(validateRoot(value)).toEqual({kind: 'forward', path: '', value: {state: {}}});
+    }
+  });
+
+  it('keeps a node named __proto__ as an own key', () => {
+    const protoRegistry = deriveNodeIdentityRegistry([
+      surfaceActivity([{id: '__proto__', component: 'CommerceSearch'}]),
+    ]);
+    const value = JSON.parse('{"state": {"__proto__": {}}}');
+
+    const decision = validateInboundOp(
+      {surfaceId: SURFACE_ID, path: '', value},
+      protoRegistry,
+      contracts
+    );
+
+    expect(decision.kind).toBe('forward');
+    const state = (decision as {value: {state: object}}).value.state;
+    expect(Object.keys(state)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(state)).toBe(Object.prototype);
+  });
+
+  it('drops a model that is not an object, or whose state is not one', () => {
+    for (const value of [undefined, {state: []}, {state: 1}, {state: null}, [], 'model']) {
+      expect(validateRoot(value)).toEqual({kind: 'drop', reason: 'invalid-value'});
+    }
+  });
+
+  it('drops an op on a surface it holds no nodes of, but not on one it holds', () => {
+    expect(validateRoot({state: {}})).toEqual({kind: 'forward', path: '', value: {state: {}}});
+    expect(validateRoot({state: {}}, 'other')).toEqual({kind: 'drop', reason: 'unresolved-path'});
+    expect(validateRoot(null, 'other')).toEqual({kind: 'drop', reason: 'unresolved-path'});
   });
 });
 
@@ -221,21 +381,21 @@ describe('validateInboundOp', () => {
 
   it('forwards a conforming whole-component op', () => {
     const decision = validateInboundOp(
-      {surfaceId: SURFACE_ID, path: statePath('pagination-2'), value: validWholePagination},
+      {surfaceId: SURFACE_ID, path: statePath('pagination_2'), value: validWholePagination},
       registry,
       contracts
     );
 
     expect(decision).toEqual({
       kind: 'forward',
-      path: statePath('pagination-2'),
+      path: statePath('pagination_2'),
       value: validWholePagination,
     });
   });
 
   it('drops a whole-component op missing a required field', () => {
     const decision = validateInboundOp(
-      {surfaceId: SURFACE_ID, path: statePath('pagination-2'), value: {page: 0}},
+      {surfaceId: SURFACE_ID, path: statePath('pagination_2'), value: {page: 0}},
       registry,
       contracts
     );
@@ -247,7 +407,7 @@ describe('validateInboundOp', () => {
     const decision = validateInboundOp(
       {
         surfaceId: SURFACE_ID,
-        path: statePath('pagination-2'),
+        path: statePath('pagination_2'),
         value: {...validWholePagination, surprise: true},
       },
       registry,
@@ -259,21 +419,31 @@ describe('validateInboundOp', () => {
 
   it('forwards a conforming partial op against the sub-schema', () => {
     const decision = validateInboundOp(
-      {surfaceId: SURFACE_ID, path: statePath('pagination-2') + '/page', value: 3},
+      {surfaceId: SURFACE_ID, path: statePath('pagination_2') + '/page', value: 3},
       registry,
       contracts
     );
 
     expect(decision).toEqual({
       kind: 'forward',
-      path: statePath('pagination-2') + '/page',
+      path: statePath('pagination_2') + '/page',
       value: 3,
     });
   });
 
   it('drops a partial op whose value violates the sub-schema', () => {
     const decision = validateInboundOp(
-      {surfaceId: SURFACE_ID, path: statePath('pagination-2') + '/page', value: 'nope'},
+      {surfaceId: SURFACE_ID, path: statePath('pagination_2') + '/page', value: 'nope'},
+      registry,
+      contracts
+    );
+
+    expect(decision).toEqual({kind: 'drop', reason: 'invalid-value'});
+  });
+
+  it('drops an op without a value, which A2-UI 1.0 requires, rather than deleting the key', () => {
+    const decision = validateInboundOp(
+      {surfaceId: SURFACE_ID, path: statePath('pagination_2') + '/page', value: undefined},
       registry,
       contracts
     );
@@ -283,7 +453,7 @@ describe('validateInboundOp', () => {
 
   it('drops a partial op targeting an undeclared field', () => {
     const decision = validateInboundOp(
-      {surfaceId: SURFACE_ID, path: statePath('pagination-2') + '/nonexistent', value: 1},
+      {surfaceId: SURFACE_ID, path: statePath('pagination_2') + '/nonexistent', value: 1},
       registry,
       contracts
     );
@@ -291,9 +461,22 @@ describe('validateInboundOp', () => {
     expect(decision).toEqual({kind: 'drop', reason: 'invalid-value'});
   });
 
+  it.each(['constructor', '__proto__', 'toString'])(
+    'drops a partial op targeting the inherited key %s',
+    (key) => {
+      const decision = validateInboundOp(
+        {surfaceId: SURFACE_ID, path: `${statePath('pagination_2')}/${key}`, value: null},
+        registry,
+        contracts
+      );
+
+      expect(decision).toEqual({kind: 'drop', reason: 'invalid-value'});
+    }
+  );
+
   it('drops an op with an unresolved path (outside /state)', () => {
     const decision = validateInboundOp(
-      {surfaceId: SURFACE_ID, path: '/elsewhere/pagination-2', value: validWholePagination},
+      {surfaceId: SURFACE_ID, path: '/elsewhere/pagination_2', value: validWholePagination},
       registry,
       contracts
     );
@@ -315,11 +498,11 @@ describe('validateInboundOp', () => {
     // LayoutStack is a container with an empty *State object; a non-empty value
     // fails the strict object, so the op is dropped (prior UI retained).
     const containerRegistry = deriveNodeIdentityRegistry([
-      surfaceActivity([{id: 'layout-1', component: 'LayoutStack'}]),
+      surfaceActivity([{id: 'layout_1', component: 'LayoutStack'}]),
     ]);
 
     const decision = validateInboundOp(
-      {surfaceId: SURFACE_ID, path: statePath('layout-1'), value: {foo: 'bar'}},
+      {surfaceId: SURFACE_ID, path: statePath('layout_1'), value: {foo: 'bar'}},
       containerRegistry,
       contracts
     );
@@ -342,7 +525,7 @@ describe('session state integration', () => {
     });
 
   const createSurfaceMessage = {
-    version: 'v1.0',
+    version: '1.0',
     createSurface: {surfaceId: SURFACE_ID, rootId: 'root', components: [paginationNode]},
   };
 
@@ -353,14 +536,14 @@ describe('session state integration', () => {
         {
           updateDataModel: {
             surfaceId: SURFACE_ID,
-            path: statePath('pagination-2'),
+            path: statePath('pagination_2'),
             value: validWholePagination,
           },
         },
       ]),
     ]);
 
-    expect(state).toEqual({'ui-1': {state: {'pagination-2': validWholePagination}}});
+    expect(state).toEqual({'ui-1': {state: {pagination_2: validWholePagination}}});
   });
 
   it('leaves response.state unchanged when an invalid op is dropped', () => {
@@ -370,7 +553,7 @@ describe('session state integration', () => {
         {
           updateDataModel: {
             surfaceId: SURFACE_ID,
-            path: statePath('pagination-2'),
+            path: statePath('pagination_2'),
             value: {page: 0},
           },
         },
@@ -387,7 +570,7 @@ describe('session state integration', () => {
         {
           updateDataModel: {
             surfaceId: SURFACE_ID,
-            path: statePath('pagination-2'),
+            path: statePath('pagination_2'),
             value: validWholePagination,
           },
         },
@@ -396,7 +579,7 @@ describe('session state integration', () => {
         {
           updateDataModel: {
             surfaceId: SURFACE_ID,
-            path: statePath('pagination-2') + '/page',
+            path: statePath('pagination_2') + '/page',
             value: 2,
           },
         },
@@ -404,7 +587,7 @@ describe('session state integration', () => {
     ]);
 
     expect(state).toEqual({
-      'ui-1': {state: {'pagination-2': {...validWholePagination, page: 2}}},
+      'ui-1': {state: {pagination_2: {...validWholePagination, page: 2}}},
     });
   });
 
@@ -415,7 +598,7 @@ describe('session state integration', () => {
         {
           updateDataModel: {
             surfaceId: SURFACE_ID,
-            path: statePath('pagination-2'),
+            path: statePath('pagination_2'),
             value: validWholePagination,
           },
         },
@@ -424,22 +607,22 @@ describe('session state integration', () => {
         {
           updateDataModel: {
             surfaceId: SURFACE_ID,
-            path: statePath('pagination-2') + '/page',
+            path: statePath('pagination_2') + '/page',
             value: 'bad',
           },
         },
       ]),
     ]);
 
-    expect(state).toEqual({'ui-1': {state: {'pagination-2': validWholePagination}}});
+    expect(state).toEqual({'ui-1': {state: {pagination_2: validWholePagination}}});
   });
 
   it('keeps two surfaces that share a node id from colliding in response.state', () => {
-    // Both surfaces carry a node with the SAME id (`pagination-2`). Under a flat
-    // projection they would overwrite each other at `/state/pagination-2`; the
+    // Both surfaces carry a node with the SAME id (`pagination_2`). Under a flat
+    // projection they would overwrite each other at `/state/pagination_2`; the
     // per-surface data model keeps them under distinct `state[surfaceId]` keys.
     const otherSurfaceMessage = {
-      version: 'v1.0',
+      version: '1.0',
       createSurface: {
         surfaceId: 'ui-2',
         rootId: 'root',
@@ -456,7 +639,7 @@ describe('session state integration', () => {
           {
             updateDataModel: {
               surfaceId: SURFACE_ID,
-              path: statePath('pagination-2'),
+              path: statePath('pagination_2'),
               value: firstValue,
             },
           },
@@ -468,7 +651,7 @@ describe('session state integration', () => {
           {
             updateDataModel: {
               surfaceId: 'ui-2',
-              path: statePath('pagination-2'),
+              path: statePath('pagination_2'),
               value: secondValue,
             },
           },
@@ -478,8 +661,8 @@ describe('session state integration', () => {
     ]);
 
     expect(state).toEqual({
-      'ui-1': {state: {'pagination-2': firstValue}},
-      'ui-2': {state: {'pagination-2': secondValue}},
+      'ui-1': {state: {pagination_2: firstValue}},
+      'ui-2': {state: {pagination_2: secondValue}},
     });
   });
 });

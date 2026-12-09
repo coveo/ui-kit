@@ -2,7 +2,7 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildSort, type Sort, type SortProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {type Sort, type SortInitialState, type SortProps, type SortState} from '@coveo/headless';
+export type {Sort, SortInitialState, SortProps, SortState} from '@coveo/headless';
 
 export interface SortDefinition extends ControllerDefinition<SearchEngine, Sort> {}
 

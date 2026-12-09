@@ -2,11 +2,11 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildInstantResults, type InstantResultProps, type InstantResults} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type InstantResultOptions,
-  type InstantResultProps,
-  type InstantResults,
-  type InstantResultsState,
+export type {
+  InstantResultOptions,
+  InstantResultProps,
+  InstantResults,
+  InstantResultsState,
 } from '@coveo/headless';
 
 export interface InstantResultsDefinition extends ControllerDefinition<

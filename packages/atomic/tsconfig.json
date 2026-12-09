@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "isolatedModules": true,
     "allowSyntheticDefaultImports": true,
     "declaration": false,
     "experimentalDecorators": true,

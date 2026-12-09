@@ -1,9 +1,6 @@
-import {
-  buildCommerceEngine,
-  CommerceEngineConfiguration,
-  getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/commerce';
-import {Decorator, StoryContext} from '@storybook/web-components-vite';
+import type {CommerceEngineConfiguration} from '@coveo/headless/commerce';
+import {buildCommerceEngine, getSampleCommerceEngineConfiguration} from '@coveo/headless/commerce';
+import type {Decorator, StoryContext} from '@storybook/web-components-vite';
 import {html} from 'lit';
 import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';

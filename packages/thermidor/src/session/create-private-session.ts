@@ -12,12 +12,12 @@ import type {Turn} from './types.js';
 /**
  * **For internal Coveo use only.** Not supported for customers; may change without notice.
  *
- * A {@link Turn} of a {@link PrivateSession}, with the id the gateway gave it.
+ * A {@link Turn} of a {@link PrivateSession}, with the id the endpoint gave it.
  */
 export interface PrivateTurn extends Turn {
   /**
    * The `turnId` from the `RUN_STARTED` of the request that opened or last retried the turn.
-   * Absent until that event arrives, or when the gateway sent none.
+   * Absent until that event arrives, or when the endpoint sent none.
    */
   serverTurnId?: string;
 }
@@ -86,13 +86,13 @@ export interface PrivateSessionSnapshot extends Omit<SessionSnapshot, 'turns'> {
  * **For internal Coveo use only.** Not supported for customers; may change without notice.
  *
  * The session {@link createPrivateSession} returns: a `Session` whose turns are
- * {@link PrivateTurn}s, which carry the gateway's id for each turn.
+ * {@link PrivateTurn}s, which carry the endpoint's id for each turn.
  */
 export interface PrivateSession<TContracts extends ContractsSchema = ContractsSchema> extends Omit<
   Session<TContracts>,
   'turns' | 'getSnapshot' | 'serialize'
 > {
-  /** The session's turns, as `Session.turns`, with the gateway's id for each turn. */
+  /** The session's turns, as `Session.turns`, with the endpoint's id for each turn. */
   readonly turns: readonly PrivateTurn[];
   /**
    * Returns the session's {@link PrivateSessionSnapshot}, as `Session.getSnapshot`.

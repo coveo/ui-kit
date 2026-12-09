@@ -1,4 +1,6 @@
 ---
+status: Accepted
+date: 2026-10-23
 related:
   - ./ADR-018-session-scoped-surfaces-and-initialize.md
 ---
@@ -54,6 +56,12 @@ const messages = useSyncExternalStore(subscribe, () => session.a2uiMessages);
 
 <ThermidorA2UIStream messages={messages} onAction={session.dispatchAction} />;
 ```
+
+Since [ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), the stream carries A2-UI v1.0 messages for
+any A2-UI 1.0 renderer, fed each new message of `session.a2uiMessages` once, with
+`session.dispatchAction` as its action handler. A renderer may take that handler elsewhere than as
+a prop: `@a2ui/web_core`'s processor, for example, takes it in its constructor,
+`new MessageProcessor(catalogs, session.dispatchAction)`.
 
 A turn still says which surfaces it created, so the transcript knows where to draw them:
 
@@ -158,7 +166,7 @@ prompt's `409` is absorbed by the conflict retry.
   initialization: {activities: [/* createSurface of the shell */], status: 'complete'},
   turns: [/* as in version 1, without `response.state` */],
   state: {
-    'ui-7f3c': {state: {'query-suggestions': {query: 'hik', completions: [/* ... */]}}},
+    'ui-7f3c': {state: {query_suggestions: {query: 'hik', completions: [/* ... */]}}},
     'ui-91ab': {/* a search surface's state */},
   },
 }

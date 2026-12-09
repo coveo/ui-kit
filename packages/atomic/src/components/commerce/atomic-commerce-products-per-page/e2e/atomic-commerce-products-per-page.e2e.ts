@@ -45,4 +45,18 @@ test.describe('atomic-commerce-products-per-page', () => {
     await productsPerPage.choice(50).press('Enter');
     await expect(productsPerPage.choice(50)).toHaveAttribute('aria-current', 'true');
   });
+
+  test('should restore the initial choice and leave it out of the URL when going back', async ({
+    productsPerPage,
+    page,
+  }) => {
+    await expect(page).not.toHaveURL(/perPage=/);
+    await productsPerPage.choice(25).click();
+    await expect(page).toHaveURL(/#perPage=25$/);
+
+    await page.goBack();
+
+    await expect(productsPerPage.choice(10)).toHaveAttribute('aria-current', 'true');
+    await expect(page).not.toHaveURL(/perPage=/);
+  });
 });

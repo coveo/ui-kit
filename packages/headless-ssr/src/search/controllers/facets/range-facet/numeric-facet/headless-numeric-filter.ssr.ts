@@ -2,13 +2,13 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildNumericFilter, type NumericFilter, type NumericFilterProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../../../types/controller-definition.js';
 
-export {
-  type NumericFilter,
-  type NumericFilterInitialState,
-  type NumericFilterOptions,
-  type NumericFilterProps,
-  type NumericFilterRange,
-  type NumericFilterState,
+export type {
+  NumericFilter,
+  NumericFilterInitialState,
+  NumericFilterOptions,
+  NumericFilterProps,
+  NumericFilterRange,
+  NumericFilterState,
 } from '@coveo/headless';
 
 export interface NumericFilterDefinition extends ControllerDefinition<

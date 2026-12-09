@@ -1,5 +1,6 @@
 import {validate as uuidvalidate, v4 as uuidv4} from 'uuid';
-import {Plugin, PluginOptions, PluginClass} from './BasePlugin';
+import type {PluginOptions, PluginClass} from './BasePlugin';
+import {Plugin} from './BasePlugin';
 
 export class CoveoLinkParam {
   public static readonly cvo_cid: string = 'cvo_cid'; // name of the url parameter

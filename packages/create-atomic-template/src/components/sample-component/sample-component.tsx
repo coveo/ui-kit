@@ -8,7 +8,7 @@ import {
   buildPager,
   type Unsubscribe,
 } from '@coveo/headless';
-import {waitForAtomic} from '../../utils/atomic';
+import {defineCustomElementsIn, waitForAtomic} from '../../utils/atomic';
 
 /**
  * Sample custom Atomic component, initializing itself against a parent search interface in order to retrieve the bindings.
@@ -79,6 +79,12 @@ export class SampleComponent {
       console.error(error);
       this.error = error as Error;
     }
+  }
+
+  // Atomic doesn't look into the shadow root of a Stencil element on its own,
+  // so register this one once it exists, for the Atomic components rendered in it.
+  public componentDidLoad() {
+    defineCustomElementsIn(this.host.shadowRoot!);
   }
 
   // The `disconnectedCallback` lifecycle method should be used to unsubcribe controllers and

@@ -4,7 +4,7 @@ import type {Controller} from '@coveo/headless-src/controllers/controller/headle
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import type {EngineDefinition, EngineStaticState} from '../../common/types/engine.js';
 import {defineBreadcrumbManager} from '../controllers/breadcrumb-manager/headless-core-breadcrumb-manager.ssr.js';
-import {defineDidYouMean} from '../controllers/did-you-mean/headless-did-you-mean.ssr.js';
+import type {defineDidYouMean} from '../controllers/did-you-mean/headless-did-you-mean.ssr.js';
 import {defineProductEnrichment} from '../controllers/product-enrichment/headless-product-enrichment.ssr.js';
 import {defineProductList} from '../controllers/product-list/headless-product-list.ssr.js';
 import {defineRecommendations} from '../controllers/recommendations/headless-recommendations.ssr.js';

@@ -20,8 +20,14 @@
   ],
   "type": "module",
   "exports": {
-    "./ssr": "./dist/ssr/index.js",
-    "./ssr-commerce": "./dist/ssr-commerce/index.js"
+    "./ssr": {
+      "types": "./dist/ssr/index.d.ts",
+      "default": "./dist/ssr/index.js"
+    },
+    "./ssr-commerce": {
+      "types": "./dist/ssr-commerce/index.d.ts",
+      "default": "./dist/ssr-commerce/index.js"
+    }
   },
   "scripts": {
     "publint": "publint",
