@@ -28,7 +28,7 @@
     "access": "public"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "build": "tsc -p tsconfig.json",
     "start": "node ./dist/index.js",
     "test": "vitest run && pnpm test:pack",
@@ -45,7 +45,6 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@types/pacote": "11.1.8",
-    "publint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

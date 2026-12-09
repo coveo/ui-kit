@@ -430,11 +430,12 @@ jobs:
           fetch-depth: 1
           filter: blob:none
       - uses: ./.github/actions/setup
-      - run: pnpm exec node ./scripts/ci/validate-publint-tasks.mjs
+      - run: pnpm exec node ./scripts/ci/validate-package-check-tasks.mjs
+      - run: node --test 'scripts/ci/package-check/*.test.mjs'
       - uses: ./.github/actions/run-affected
         with:
           affected-tasks: ${{ needs.affected.outputs.tasks }}
-          tasks: publint
+          tasks: check:package
   size-limit:
     name: 'Check package size limits'
     needs: [affected, build]
