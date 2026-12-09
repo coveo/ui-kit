@@ -33,6 +33,32 @@ Run the build, the tests and any server-side code that uses these packages on No
 
 ## Modified behaviors
 
+### Quantic query correction default <!-- SFINT-5828 -->
+
+`c-quantic-did-you-mean` now uses the `next` query correction system by default instead of `legacy`, in search pages and in Insight Panels. `next` uses machine learning, sends one request instead of two, and needs a Query Suggestion model in your Coveo organization.
+
+**Quantic Version 3**
+
+```html
+<!-- uses legacy -->
+<c-quantic-did-you-mean engine-id="{engineId}"></c-quantic-did-you-mean>
+```
+
+**Quantic Version 4**
+
+```html
+<c-quantic-did-you-mean
+  engine-id="{engineId}"
+  query-correction-mode="legacy"
+></c-quantic-did-you-mean>
+```
+
+If your organization has no Query Suggestion model, set `query-correction-mode="legacy"` to keep corrections working.
+
+### Reinstalling Quantic from npm <!-- SFINT-7083 -->
+
+The npm install copies Quantic into the `quantic` folder of your Salesforce project but never deletes files from it. Components removed in v4 can stay behind and import labels that no longer exist, so the next deploy fails. Delete the `quantic` folder before you install Quantic v4.
+
 ### CommonJS build of `@coveo/relay` <!-- KIT-6875 -->
 
 `@coveo/relay` ships only ES modules: the CommonJS file (`lib/npm/relay.cjs`) and the `require` condition of its `exports` are removed, and the ES module file is renamed from `lib/npm/relay.mjs` to `lib/npm/relay.js`. The v3 CommonJS file required the ES-module-only `uuid` package, so it only loaded through a bundler or Node.js's `require()` of ES modules.
@@ -87,6 +113,16 @@ import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-na
 Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-crypto` to `globalThis.crypto.getRandomValues`. Without a polyfill, creating a visitor ID throws an error that names both options. See the README, "Using React Native".
 
 ## Removals
+
+### Quantic APIs and labels <!-- SFINT-7083 -->
+
+| Removed                                                                                                                                                                                                                                                                                                                                                                                          | Replacement                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `result` on `c-quantic-result-action`                                                                                                                                                                                                                                                                                                                                                            | None. The property did nothing; remove `result={result}`.                                                                                         |
+| The `label` fallback for `name` on `c-quantic-tab`                                                                                                                                                                                                                                                                                                                                               | Set `name` on every `c-quantic-tab`; a tab without it displays an error. To keep the same `originLevel2`, use the value of its `label`.           |
+| `RecentQueryUtils.formatRecentQuery` from `c/quanticUtils`                                                                                                                                                                                                                                                                                                                                       | `getHeadlessBundle(engineId).HighlightUtils.highlightString()` from `c/quanticHeadlessLoader`                                                     |
+| The internal `c-quantic-radio-buttons-group` component                                                                                                                                                                                                                                                                                                                                           | `lightning-radio-group` with `type="button"` for text options, or a `lightning-button-group` of `lightning-button-icon-stateful` for icon options |
+| The `quantic_Previous`, `quantic_Next`, `quantic_Irrelevant`, `quantic_Inaccurate`, `quantic_OutOfDate`, `quantic_Harmful`, `quantic_Feedback`, `quantic_WhyGeneratedAnswerWasNotHelpful`, `quantic_ThisAnswerWasHelpful`, `quantic_ThisAnswerWasNotHelpful`, `quantic_ShowingResultsOf_zero`, `quantic_ShowingResultsOfWithQuery_zero` custom labels, and their French and Spanish translations | None. Define your own custom label if one of your components imports them.                                                                        |
 
 ### `@coveo/bueno`
 
