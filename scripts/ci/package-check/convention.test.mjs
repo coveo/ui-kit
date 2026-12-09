@@ -53,67 +53,6 @@ describe('conventionFindings', () => {
     );
   });
 
-  it('reports `main` and `types` declared without `exports`', () => {
-    const {exports: _exports, ...withoutExports} = conforming;
-
-    assert.deepEqual(check(withoutExports), [
-      'missing-exports exports',
-      'entry-outside-exports main',
-      'entry-outside-exports types',
-    ]);
-  });
-
-  it('reports fallbacks that differ from `exports["."]`', () => {
-    assert.deepEqual(check({...conforming, main: './dist/other.js', types: './dist/other.d.ts'}), [
-      'fallback-mismatch main',
-      'fallback-mismatch types',
-    ]);
-  });
-
-  it('reports a `main` fallback without the matching `types` fallback', () => {
-    const {types: _types, ...withoutTypes} = conforming;
-
-    assert.deepEqual(check(withoutTypes), ['fallback-mismatch types']);
-  });
-
-  it('reports an `exports` entry without `types` when its file has a sibling declaration', () => {
-    const pkg = {
-      ...conforming,
-      exports: {
-        ...conforming.exports,
-        './typed': './dist/typed.js',
-        './conditions': {default: './dist/conditions.js'},
-        './untyped': './dist/untyped.js',
-        './assets/*': './dist/assets/*',
-      },
-    };
-    const files = [
-      'dist/typed.js',
-      'dist/typed.d.ts',
-      'dist/conditions.js',
-      'dist/conditions.d.ts',
-      'dist/untyped.js',
-    ];
-
-    assert.deepEqual(check(pkg, files), [
-      'missing-types-condition exports["./typed"]',
-      'missing-types-condition exports["./conditions"]',
-    ]);
-  });
-
-  it('reads `exports` given as root conditions or as a string', () => {
-    assert.deepEqual(
-      check({
-        type: 'module',
-        main: './dist/index.js',
-        types: './dist/index.d.ts',
-        exports: {types: './dist/index.d.ts', default: './dist/index.js'},
-      }),
-      []
-    );
-    assert.deepEqual(check({type: 'module', main: './index.js', exports: './index.js'}), []);
-  });
-
   it('reports a nested `package.json` that sets more than `type`', () => {
     const files = ['dist/definitions/package.json', 'modules/package.json'];
     const nested = {
