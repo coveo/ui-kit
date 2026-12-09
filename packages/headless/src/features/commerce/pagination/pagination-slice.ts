@@ -5,14 +5,8 @@ import {
   clearAllCoreFacets,
   deselectAllValuesInCoreFacet,
 } from '../facets/core-facet/core-facet-actions.js';
-import {
-  toggleExcludeNumericFacetValue,
-  toggleSelectNumericFacetValue,
-} from '../facets/numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectNumericFacetValue} from '../facets/numeric-facet/numeric-facet-actions.js';
+import {toggleSelectFacetValue} from '../facets/regular-facet/regular-facet-actions.js';
 import type {Parameters} from '../parameters/parameters-actions.js';
 import {fetchProductListing} from '../product-listing/product-listing-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
@@ -99,9 +93,7 @@ export const paginationReducer = createReducer(getCommercePaginationInitialState
     .addCase(clearAllCoreFacets, handlePaginationReset)
     .addCase(deselectAllValuesInCoreFacet, handlePaginationReset)
     .addCase(toggleSelectFacetValue, handlePaginationReset)
-    .addCase(toggleExcludeFacetValue, handlePaginationReset)
     .addCase(toggleSelectNumericFacetValue, handlePaginationReset)
-    .addCase(toggleExcludeNumericFacetValue, handlePaginationReset)
     .addCase(toggleSelectCategoryFacetValue, handlePaginationReset)
     .addCase(applySort, handlePaginationReset)
     .addCase(setContext, handlePaginationReset)

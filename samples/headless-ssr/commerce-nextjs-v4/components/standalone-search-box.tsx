@@ -64,6 +64,8 @@ export default function StandaloneSearchBox() {
           }
           aria-autocomplete="list"
           placeholder="Search"
+          // Wait for hydration: typing before `methods` exists would be dropped.
+          disabled={!methods}
           value={state.value}
           onChange={onInputChange}
           onFocus={nav.open}

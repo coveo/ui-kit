@@ -1,10 +1,7 @@
 import typescript from '@rollup/plugin-typescript';
 import terser from '@rollup/plugin-terser';
 import serve from 'rollup-plugin-serve';
-import commonjs from '@rollup/plugin-commonjs';
 import {nodeResolve} from '@rollup/plugin-node-resolve';
-import alias from '@rollup/plugin-alias';
-import json from '@rollup/plugin-json';
 import replace from '@rollup/plugin-replace';
 import copy from 'rollup-plugin-copy';
 import {existsSync, readFileSync, writeFileSync} from 'fs';
@@ -17,16 +14,6 @@ import * as url from 'url';
  */
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
-
-const browserFetch = () =>
-  alias({
-    entries: [
-      {
-        find: 'cross-fetch',
-        replacement: resolve(__dirname, './bundle/browser-fetch.ts'),
-      },
-    ],
-  });
 
 /**
  * `@rollup/plugin-typescript` forwards TypeScript's own source maps to Rollup rather
@@ -72,32 +59,6 @@ const versionReplaceInDeclaration = () => ({
 });
 
 /**
- * Rollup inlines the `react-native-get-random-values` polyfill into the bundle, but the emitted
- * declaration keeps the bare side-effect import, which consumers cannot resolve unless they install
- * the package themselves. Strip it so the polyfill can stay a `devDependency` instead of dragging
- * the whole React Native toolchain into every consumer install.
- */
-const stripPolyfillImportFromDeclaration = () => ({
-  name: 'strip-polyfill-import-from-declaration',
-  writeBundle() {
-    const declaration = resolve(__dirname, './dist/definitions/react-native/index.d.ts');
-    if (!existsSync(declaration)) {
-      return;
-    }
-    const stripped = readFileSync(declaration, 'utf8').replace(
-      /^import ['"]react-native-get-random-values['"];\r?\n?/gm,
-      ''
-    );
-    if (stripped.includes('react-native-get-random-values')) {
-      this.error(
-        'Failed to strip the react-native-get-random-values import from react-native/index.d.ts. Publishing it would break consumers who typecheck our declarations without the package installed.'
-      );
-    }
-    writeFileSync(declaration, stripped);
-  },
-});
-
-/**
  * @param {{sourceFileName: string, aliasFileName: string}} options
  */
 const aliasFile = ({sourceFileName, aliasFileName}) => {
@@ -136,7 +97,6 @@ const coveouaConfig = {
     },
   ],
   plugins: [
-    browserFetch(),
     nodeResolve({preferBuiltins: true, browser: true}),
     versionReplace(),
     tsPlugin(),
@@ -174,13 +134,7 @@ const nodeModulesConfig = {
       format: 'es',
     },
   ],
-  plugins: [
-    nodeResolve({mainFields: ['main'], preferBuiltins: true}),
-    versionReplace(),
-    commonjs(),
-    tsPlugin(),
-    json(),
-  ],
+  plugins: [nodeResolve({preferBuiltins: true}), versionReplace(), tsPlugin()],
 };
 
 /**
@@ -193,7 +147,6 @@ const browserModulesConfig = {
     format: 'es',
   },
   plugins: [
-    browserFetch(),
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
     typescript({
@@ -305,7 +258,7 @@ const unbundledModulesConfig = {
  * @satisfies {RollupOptions}
  */
 const reactNativeConfig = {
-  external: ['react-native', 'cross-fetch'],
+  external: ['react-native'],
   input: './src/react-native/index.ts',
   output: {
     file: './dist/react-native.es.js',
@@ -314,14 +267,11 @@ const reactNativeConfig = {
   plugins: [
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
-    commonjs(),
-    json(),
     typescript({
       tsconfig: './tsconfig.json',
       target: 'es6',
     }),
     versionReplaceInDeclaration(),
-    stripPolyfillImportFromDeclaration(),
   ],
 };
 

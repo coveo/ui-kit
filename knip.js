@@ -116,9 +116,7 @@ export default {
     'packages/coveo-analytics': {
       // The package publishes `src/**/*.ts` and supports deep imports, so every
       // source module is part of its public surface, not just the bundle entries.
-      // `bundle/browser-fetch.ts` is reachable only through the Rollup alias that
-      // swaps out `cross-fetch` for browser builds.
-      entry: ['src/**/*.ts', 'bundle/browser-fetch.ts'],
+      entry: ['src/**/*.ts'],
       // These modules intentionally expose two public bindings for the same
       // value: a named export plus a `default`, or a short plugin alias such as
       // `EC = ECPlugin`. Both spellings are part of the published API and are

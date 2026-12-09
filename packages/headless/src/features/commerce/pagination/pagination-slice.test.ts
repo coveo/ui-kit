@@ -7,14 +7,8 @@ import {
   clearAllCoreFacets,
   deselectAllValuesInCoreFacet,
 } from '../facets/core-facet/core-facet-actions.js';
-import {
-  toggleExcludeNumericFacetValue,
-  toggleSelectNumericFacetValue,
-} from '../facets/numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectNumericFacetValue} from '../facets/numeric-facet/numeric-facet-actions.js';
+import {toggleSelectFacetValue} from '../facets/regular-facet/regular-facet-actions.js';
 import {fetchProductListing} from '../product-listing/product-listing-actions.js';
 import {restoreProductListingParameters} from '../product-listing-parameters/product-listing-parameters-actions.js';
 import {fetchRecommendations} from '../recommendations/recommendations-actions.js';
@@ -285,16 +279,8 @@ describe('pagination slice', () => {
       action: toggleSelectFacetValue,
     },
     {
-      actionName: '#toggleExcludeFacetValue',
-      action: toggleExcludeFacetValue,
-    },
-    {
       actionName: '#toggleSelectNumericFacetValue',
       action: toggleSelectNumericFacetValue,
-    },
-    {
-      actionName: '#toggleExcludeNumericFacetValue',
-      action: toggleExcludeNumericFacetValue,
     },
     {
       actionName: '#toggleSelectCategoryFacetValue',

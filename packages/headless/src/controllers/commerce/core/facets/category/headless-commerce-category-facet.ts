@@ -26,10 +26,7 @@ import {
   type CategoryFacetSearchState,
 } from './headless-commerce-category-facet-search.js';
 
-export type CategoryFacetOptions = Omit<
-  CoreCommerceFacetOptions,
-  'toggleExcludeActionCreator' | 'toggleSelectActionCreator'
-> &
+export type CategoryFacetOptions = Omit<CoreCommerceFacetOptions, 'toggleSelectActionCreator'> &
   SearchableFacetOptions;
 
 /**
@@ -57,7 +54,7 @@ export type CategoryFacetState = Omit<CoreCommerceFacetState<CategoryFacetValue>
  */
 export type CategoryFacet = Omit<
   CoreCommerceFacet<CategoryFacetValueRequest, CategoryFacetValue>,
-  'isValueExcluded' | 'toggleExclude' | 'toggleSingleExclude' | 'toggleSingleSelect'
+  'toggleSingleSelect'
 > & {
   facetSearch: Omit<CategoryFacetSearch, 'state'>;
   state: CategoryFacetState;

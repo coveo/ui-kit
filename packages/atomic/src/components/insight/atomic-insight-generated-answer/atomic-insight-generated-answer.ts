@@ -23,8 +23,7 @@ import {
 import {renderFeedbackAndCopyButtons} from '@/src/components/common/generated-answer/render-feedback-and-copy-buttons';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {InsightBindings} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface';
-import {createLegacyArrayStringConverter} from '@/src/converters/legacy-array-string-converter';
-import {warnOnCommaSeparatedFieldList} from '@/src/utils/deprecation-utils';
+import {arrayConverter} from '@/src/converters/array-converter';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -89,9 +88,6 @@ export class AtomicInsightGeneratedAnswer
     }),
   });
 
-  // TODO V4 (KIT-5306): Remove converter and use arrayConverter directly.
-  private static readonly fieldsToIncludeInCitationsConverter = createLegacyArrayStringConverter();
-
   private readonly DEFAULT_COLLAPSED_HEIGHT = 16;
   private readonly REQUIRED_FIELDS_TO_INCLUDE_IN_CITATIONS = ['filetype'];
 
@@ -136,11 +132,11 @@ export class AtomicInsightGeneratedAnswer
    * ```
    */
   @property({
-    type: String,
+    type: Array,
     attribute: 'fields-to-include-in-citations',
-    converter: AtomicInsightGeneratedAnswer.fieldsToIncludeInCitationsConverter,
+    converter: arrayConverter,
   })
-  fieldsToIncludeInCitations?: string[] | string;
+  fieldsToIncludeInCitations?: string[];
 
   /**
    * Whether to disable citation anchoring.
@@ -226,12 +222,6 @@ export class AtomicInsightGeneratedAnswer
   }
 
   protected willUpdate(changedProperties: PropertyValueMap<this>) {
-    warnOnCommaSeparatedFieldList(
-      this,
-      this.bindings?.engine?.logger,
-      'fields-to-include-in-citations',
-      this.fieldsToIncludeInCitations
-    );
     if (changedProperties.has('generatedAnswerState' as keyof this)) {
       const oldState = changedProperties.get('generatedAnswerState' as keyof this) as
         | InsightGeneratedAnswerState
@@ -367,17 +357,9 @@ export class AtomicInsightGeneratedAnswer
   }
 
   private getCitationFields() {
-    // Defensive: handle both string and array for backward compatibility
-    // TODO V4 (KIT-5306): remove string handling
-    let fields: string[] = [];
-    if (Array.isArray(this.fieldsToIncludeInCitations)) {
-      fields = this.fieldsToIncludeInCitations;
-    } else if (typeof this.fieldsToIncludeInCitations === 'string') {
-      fields = this.fieldsToIncludeInCitations
-        .split(',')
-        .map((f) => f.trim())
-        .filter((f) => f.length > 0);
-    }
+    const fields = Array.isArray(this.fieldsToIncludeInCitations)
+      ? this.fieldsToIncludeInCitations
+      : [];
     return fields.concat(this.REQUIRED_FIELDS_TO_INCLUDE_IN_CITATIONS);
   }
 

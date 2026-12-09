@@ -19,11 +19,30 @@ export default defineConfig({
   resolve: {alias},
   test: {
     globals: true,
-    include: ['src/**/*.test.ts'],
-    typecheck: {
-      enabled: true,
-      include: ['src/**/*.test-d.ts'],
-      tsconfig: './tsconfig.typecheck.json',
-    },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'core',
+          include: ['src/**/*.test.ts'],
+          exclude: ['src/react/**'],
+          typecheck: {
+            enabled: true,
+            include: ['src/**/*.test-d.ts'],
+            tsconfig: './tsconfig.typecheck.json',
+          },
+        },
+      },
+      {
+        extends: true,
+        define: {global: 'window'},
+        test: {
+          name: 'react',
+          environment: 'jsdom',
+          include: ['src/react/**/*.test.ts', 'src/react/**/*.test.tsx'],
+          setupFiles: ['./src/react/__tests__/setup.ts'],
+        },
+      },
+    ],
   },
 });

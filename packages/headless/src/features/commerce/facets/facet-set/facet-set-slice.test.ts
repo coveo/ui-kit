@@ -19,7 +19,7 @@ import {
 import {buildSearchResponse} from '../../../../test/mock-commerce-search.js';
 import {buildMockFacetSearchResult} from '../../../../test/mock-facet-search-result.js';
 import {buildFetchProductListingResponse} from '../../../../test/mock-product-listing.js';
-import {type FacetValueState, facetValueStates} from '../../../facets/facet-api/value.js';
+import type {FacetValueState} from '../../../facets/facet-api/value.js';
 import {selectCategoryFacetSearchResult} from '../../../facets/facet-search-set/category/category-facet-search-actions.js';
 import {
   excludeFacetSearchResult,
@@ -52,14 +52,10 @@ import {
 } from '../core-facet/core-facet-actions.js';
 import {getFacetIdWithCommerceFieldSuggestionNamespace} from '../facet-search-set/commerce-facet-search-actions.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateNumericFacetValues,
 } from '../numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../regular-facet/regular-facet-actions.js';
+import {toggleSelectFacetValue} from '../regular-facet/regular-facet-actions.js';
 import {commerceFacetSetReducer, convertCategoryFacetValueToRequest} from './facet-set-slice.js';
 import {type CommerceFacetSetState, getCommerceFacetSetInitialState} from './facet-set-state.js';
 import type {FacetType} from './interfaces/common.js';
@@ -667,277 +663,209 @@ describe('commerceFacetSetReducer', () => {
   });
 
   describe('for regular facets', () => {
-    describe.each([
-      {
-        title: 'dispatching #toggleSelectFacetValue with a registered facet id',
-        facetValueState: 'selected' as FacetValueState,
-        toggleAction: toggleSelectFacetValue,
-      },
-      {
-        title: 'dispatching #toggleExcludeFacetValue with a registered facet id',
-        facetValueState: 'excluded' as FacetValueState,
-        toggleAction: toggleExcludeFacetValue,
-      },
-    ])(
-      '$title',
-      ({
-        facetValueState,
-        toggleAction,
-      }: {
-        facetValueState: FacetValueState;
-        toggleAction: Function;
-      }) => {
-        const facetId = '1';
-        const oppositeFacetValueState = facetValueStates.find(
-          (valueState) => ![facetValueState, 'idle'].includes(valueState)
-        );
-        describe('when the facet value exists', () => {
-          it(`sets the state of an idle value to ${facetValueState}`, () => {
-            const facetValue = buildMockCommerceRegularFacetValue({
-              value: 'TED',
-            });
-            const facetValueRequest = convertFacetValueToRequest(facetValue);
+    describe('dispatching #toggleSelectFacetValue with a registered facet id', () => {
+      const facetValueState: FacetValueState = 'selected';
+      const toggleAction = toggleSelectFacetValue;
+      const facetId = '1';
+      describe('when the facet value exists', () => {
+        it(`sets the state of an idle value to ${facetValueState}`, () => {
+          const facetValue = buildMockCommerceRegularFacetValue({
+            value: 'TED',
+          });
+          const facetValueRequest = convertFacetValueToRequest(facetValue);
 
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                values: [facetValueRequest],
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
-              (req) => req.value === facetValue.value
-            );
-            expect(targetValue?.state).toBe(facetValueState);
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              values: [facetValueRequest],
+            }),
           });
 
-          it(`sets the state of an ${oppositeFacetValueState} value to ${facetValueState}`, () => {
-            const facetValue = buildMockCommerceRegularFacetValue({
-              value: 'TED',
-              state: oppositeFacetValueState,
-            });
-            const facetValueRequest = convertFacetValueToRequest(facetValue);
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
 
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                values: [facetValueRequest],
-              }),
-            });
+          const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
+            (req) => req.value === facetValue.value
+          );
+          expect(targetValue?.state).toBe(facetValueState);
+        });
 
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
+        it(`sets the state of a ${facetValueState} value to idle`, () => {
+          const facetValue = buildMockCommerceRegularFacetValue({
+            value: 'TED',
+            state: facetValueState,
+          });
+          const facetValueRequest = convertFacetValueToRequest(facetValue);
 
-            const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
-              (req) => req.value === facetValue.value
-            );
-            expect(targetValue?.state).toBe(facetValueState);
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              values: [facetValueRequest],
+            }),
           });
 
-          it(`sets the state of a ${facetValueState} value to idle`, () => {
-            const facetValue = buildMockCommerceRegularFacetValue({
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
+
+          const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
+            (req) => req.value === facetValue.value
+          );
+          expect(targetValue?.state).toBe('idle');
+        });
+
+        it('sets #preventAutoSelect to true', () => {
+          const facetValue = buildMockCommerceRegularFacetValue({
+            value: 'TED',
+          });
+          const facetValueRequest = convertFacetValueToRequest(facetValue);
+
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              values: [facetValueRequest],
+            }),
+          });
+
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
+
+          expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
+        });
+
+        it('sets #freezeCurrentValues to true', () => {
+          const facetValue = buildMockCommerceRegularFacetValue({
+            value: 'TED',
+          });
+          const facetValueRequest = convertFacetValueToRequest(facetValue);
+
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              values: [facetValueRequest],
+            }),
+          });
+
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
+
+          expect(finalState[facetId]?.request.freezeCurrentValues).toBe(true);
+        });
+      });
+
+      describe('when the facet value does not exist', () => {
+        describe('when there are idle values', () => {
+          it('inserts the new value before the first idle value and removes the last value', () => {
+            const newFacetValue = buildMockCommerceRegularFacetValue({
               value: 'TED',
               state: facetValueState,
             });
-            const facetValueRequest = convertFacetValueToRequest(facetValue);
 
             state[facetId] = buildMockCommerceFacetSlice({
               request: buildMockCommerceFacetRequest({
-                values: [facetValueRequest],
+                numberOfValues: 4,
+                values: [
+                  buildMockCommerceRegularFacetValue({
+                    value: 'active1',
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceRegularFacetValue({
+                    value: 'active2',
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceRegularFacetValue({
+                    value: 'idle1',
+                    state: 'idle',
+                  }),
+                  buildMockCommerceRegularFacetValue({
+                    value: 'idle2',
+                    state: 'idle',
+                  }),
+                ],
               }),
             });
 
             const action = toggleAction({
               facetId,
-              selection: facetValue,
+              selection: newFacetValue,
             });
-            const finalState = commerceFacetSetReducer(state, action);
 
-            const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
-              (req) => req.value === facetValue.value
+            const finalState = commerceFacetSetReducer(state, action);
+            expect(
+              (finalState[facetId]?.request.values as FacetValueRequest[]).indexOf(newFacetValue)
+            ).toBe(2);
+            expect(finalState[facetId]?.request.values.length).toBe(4);
+            expect((finalState[facetId]?.request.values as FacetValueRequest[]).at(-1)?.value).toBe(
+              'idle1'
             );
-            expect(targetValue?.state).toBe('idle');
           });
 
           it('sets #preventAutoSelect to true', () => {
-            const facetValue = buildMockCommerceRegularFacetValue({
-              value: 'TED',
-            });
-            const facetValueRequest = convertFacetValueToRequest(facetValue);
-
             state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                values: [facetValueRequest],
-              }),
+              request: buildMockCommerceFacetRequest({values: []}),
             });
 
             const action = toggleAction({
               facetId,
-              selection: facetValue,
+              selection: buildMockCommerceRegularFacetValue({value: 'TED'}),
             });
             const finalState = commerceFacetSetReducer(state, action);
 
             expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
           });
-
-          it('sets #freezeCurrentValues to true', () => {
-            const facetValue = buildMockCommerceRegularFacetValue({
+        });
+        describe('when there are no idle values', () => {
+          it('inserts the new value at the end', () => {
+            const newFacetValue = buildMockCommerceRegularFacetValue({
               value: 'TED',
+              state: facetValueState,
             });
-            const facetValueRequest = convertFacetValueToRequest(facetValue);
 
             state[facetId] = buildMockCommerceFacetSlice({
               request: buildMockCommerceFacetRequest({
-                values: [facetValueRequest],
+                numberOfValues: 4,
+                values: [
+                  buildMockCommerceRegularFacetValue({
+                    value: 'active1',
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceRegularFacetValue({
+                    value: 'active2',
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceRegularFacetValue({
+                    value: 'active3',
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceRegularFacetValue({
+                    value: 'active4',
+                    state: facetValueState,
+                  }),
+                ],
               }),
             });
 
             const action = toggleAction({
               facetId,
-              selection: facetValue,
+              selection: newFacetValue,
             });
-            const finalState = commerceFacetSetReducer(state, action);
 
-            expect(finalState[facetId]?.request.freezeCurrentValues).toBe(true);
+            const finalState = commerceFacetSetReducer(state, action);
+            expect(
+              (finalState[facetId]?.request.values as FacetValueRequest[]).indexOf(newFacetValue)
+            ).toBe(4);
+            expect(finalState[facetId]?.request.values.length).toBe(5);
           });
         });
-
-        describe.each([
-          {
-            facetValueState: 'selected' as FacetValueState,
-            toggleAction: toggleSelectFacetValue,
-          },
-          {
-            facetValueState: 'excluded' as FacetValueState,
-            toggleAction: toggleExcludeFacetValue,
-          },
-        ])(
-          'when the facet value does not exist',
-          ({
-            facetValueState,
-            toggleAction,
-          }: {
-            facetValueState: FacetValueState;
-            toggleAction: Function;
-          }) => {
-            describe('when there are idle values', () => {
-              it('inserts the new value before the first idle value and removes the last value', () => {
-                const newFacetValue = buildMockCommerceRegularFacetValue({
-                  value: 'TED',
-                  state: facetValueState,
-                });
-
-                state[facetId] = buildMockCommerceFacetSlice({
-                  request: buildMockCommerceFacetRequest({
-                    numberOfValues: 4,
-                    values: [
-                      buildMockCommerceRegularFacetValue({
-                        value: 'active1',
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceRegularFacetValue({
-                        value: 'active2',
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceRegularFacetValue({
-                        value: 'idle1',
-                        state: 'idle',
-                      }),
-                      buildMockCommerceRegularFacetValue({
-                        value: 'idle2',
-                        state: 'idle',
-                      }),
-                    ],
-                  }),
-                });
-
-                const action = toggleAction({
-                  facetId,
-                  selection: newFacetValue,
-                });
-
-                const finalState = commerceFacetSetReducer(state, action);
-                expect(
-                  (finalState[facetId]?.request.values as FacetValueRequest[]).indexOf(
-                    newFacetValue
-                  )
-                ).toBe(2);
-                expect(finalState[facetId]?.request.values.length).toBe(4);
-                expect(
-                  (finalState[facetId]?.request.values as FacetValueRequest[]).at(-1)?.value
-                ).toBe('idle1');
-              });
-
-              it('sets #preventAutoSelect to true', () => {
-                state[facetId] = buildMockCommerceFacetSlice({
-                  request: buildMockCommerceFacetRequest({values: []}),
-                });
-
-                const action = toggleAction({
-                  facetId,
-                  selection: buildMockCommerceRegularFacetValue({value: 'TED'}),
-                });
-                const finalState = commerceFacetSetReducer(state, action);
-
-                expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
-              });
-            });
-            describe('when there are no idle values', () => {
-              it('inserts the new value at the end', () => {
-                const newFacetValue = buildMockCommerceRegularFacetValue({
-                  value: 'TED',
-                  state: facetValueState,
-                });
-
-                state[facetId] = buildMockCommerceFacetSlice({
-                  request: buildMockCommerceFacetRequest({
-                    numberOfValues: 4,
-                    values: [
-                      buildMockCommerceRegularFacetValue({
-                        value: 'active1',
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceRegularFacetValue({
-                        value: 'active2',
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceRegularFacetValue({
-                        value: 'active3',
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceRegularFacetValue({
-                        value: 'active4',
-                        state: facetValueState,
-                      }),
-                    ],
-                  }),
-                });
-
-                const action = toggleAction({
-                  facetId,
-                  selection: newFacetValue,
-                });
-
-                const finalState = commerceFacetSetReducer(state, action);
-                expect(
-                  (finalState[facetId]?.request.values as FacetValueRequest[]).indexOf(
-                    newFacetValue
-                  )
-                ).toBe(4);
-                expect(finalState[facetId]?.request.values.length).toBe(5);
-              });
-            });
-          }
-        );
-      }
-    );
+      });
+    });
     it('dispatching #toggleSelectFacetValue with an invalid id does not throw', () => {
       const facetValue = buildMockCommerceRegularFacetValue({value: 'TED'});
       const action = toggleSelectFacetValue({
@@ -964,388 +892,289 @@ describe('commerceFacetSetReducer', () => {
 
       expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
     });
-
-    it('dispatching #toggleExcludeFacetValue with an invalid id does not throw', () => {
-      const facetValue = buildMockCommerceRegularFacetValue({value: 'TED'});
-      const action = toggleExcludeFacetValue({
-        facetId: '1',
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleExcludeFacetValue with an invalid facet type does not throw', () => {
-      const facetValue = buildMockCommerceRegularFacetValue({value: 'TED'});
-      const facet = buildMockCommerceFacetRequest({
-        type: 'numericalRange',
-        values: [facetValue],
-      });
-      state[facet.facetId] = buildMockCommerceFacetSlice({
-        request: facet,
-      });
-      const action = toggleExcludeFacetValue({
-        facetId: facet.facetId,
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
   });
 
   describe('for numericalRange facets', () => {
-    describe.each([
-      {
-        title: 'dispatching #toggleSelectNumericFacetValue with a registered facet id',
-        facetValueState: 'selected' as FacetValueState,
-        toggleAction: toggleSelectNumericFacetValue,
-      },
-      {
-        title: 'dispatching #toggleExcludeNumericFacetValue with a registered facet id',
-        facetValueState: 'excluded' as FacetValueState,
-        toggleAction: toggleExcludeNumericFacetValue,
-      },
-    ])(
-      '$title',
-      ({
-        facetValueState,
-        toggleAction,
-      }: {
-        facetValueState: FacetValueState;
-        toggleAction: ActionCreator;
-      }) => {
-        const facetId = '1';
-        const oppositeFacetValueState = facetValueStates.find(
-          (valueState) => ![facetValueState, 'idle'].includes(valueState)
-        );
-        describe('when the facet value exists', () => {
-          it(`sets the state of an idle value to ${facetValueState}`, () => {
-            const facetValue = buildMockCommerceNumericFacetValue({
-              start: 0,
-              end: 5,
-              endInclusive: true,
-            });
-            const facetValueRequests = convertToNumericRangeRequests([facetValue]);
+    describe('dispatching #toggleSelectNumericFacetValue with a registered facet id', () => {
+      const facetValueState: FacetValueState = 'selected';
+      const toggleAction = toggleSelectNumericFacetValue;
+      const facetId = '1';
+      describe('when the facet value exists', () => {
+        it(`sets the state of an idle value to ${facetValueState}`, () => {
+          const facetValue = buildMockCommerceNumericFacetValue({
+            start: 0,
+            end: 5,
+            endInclusive: true,
+          });
+          const facetValueRequests = convertToNumericRangeRequests([facetValue]);
 
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'numericalRange',
-                values: facetValueRequests,
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            const targetValue = findExactRangeValue(
-              finalState[facetId]?.request.values as NumericRangeRequest[],
-              facetValue
-            );
-            expect(targetValue?.state).toBe(facetValueState);
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              type: 'numericalRange',
+              values: facetValueRequests,
+            }),
           });
 
-          it(`sets the state of an ${oppositeFacetValueState} value to ${facetValueState}`, () => {
-            const facetValue = buildMockCommerceNumericFacetValue({
-              start: 0,
-              end: 5,
-              endInclusive: true,
-              state: oppositeFacetValueState,
-            });
-            const facetValueRequests = convertToNumericRangeRequests([facetValue]);
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
 
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'numericalRange',
-                values: facetValueRequests,
-              }),
-            });
+          const targetValue = findExactRangeValue(
+            finalState[facetId]?.request.values as NumericRangeRequest[],
+            facetValue
+          );
+          expect(targetValue?.state).toBe(facetValueState);
+        });
 
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
+        it(`sets the state of a ${facetValueState} value to idle`, () => {
+          const facetValue = buildMockCommerceNumericFacetValue({
+            start: 0,
+            end: 5,
+            endInclusive: true,
+            state: facetValueState,
+          });
+          const facetValueRequests = convertToNumericRangeRequests([facetValue]);
 
-            const targetValue = findExactRangeValue(
-              finalState[facetId]?.request.values as NumericRangeRequest[],
-              facetValue
-            );
-            expect(targetValue?.state).toBe(facetValueState);
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              type: 'numericalRange',
+              values: facetValueRequests,
+            }),
           });
 
-          it(`sets the state of a ${facetValueState} value to idle`, () => {
-            const facetValue = buildMockCommerceNumericFacetValue({
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
+
+          const targetValue = findExactRangeValue(
+            finalState[facetId]?.request.values as NumericRangeRequest[],
+            facetValue
+          );
+          expect(targetValue?.state).toBe('idle');
+        });
+
+        it('sets #preventAutoSelect to true', () => {
+          const facetValue = buildMockCommerceNumericFacetValue({
+            start: 0,
+            end: 5,
+            endInclusive: true,
+          });
+          const facetValueRequests = convertToNumericRangeRequests([facetValue]);
+
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              type: 'numericalRange',
+              values: facetValueRequests,
+            }),
+          });
+
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
+
+          expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
+        });
+
+        it('sets #numberOfValues to the #initialNumberOfValues', () => {
+          const initialNumberOfValues = 10;
+          const facetValue = buildMockCommerceNumericFacetValue({
+            start: 0,
+            end: 5,
+            endInclusive: true,
+          });
+          const facetValueRequests = convertToNumericRangeRequests([facetValue]);
+
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              type: 'numericalRange',
+              values: facetValueRequests,
+              numberOfValues: 1,
+              initialNumberOfValues,
+            }),
+          });
+
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
+
+          expect(finalState[facetId]?.request.numberOfValues).toBe(10);
+        });
+
+        it('clears the facet values if value is continuous range and new value state is "idle"', () => {
+          const facetValue = buildMockCommerceNumericFacetValue({
+            start: 0,
+            end: 5,
+            endInclusive: true,
+            state: facetValueState,
+          });
+          const facetValueRequests = convertToNumericRangeRequests([facetValue]);
+
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              type: 'numericalRange',
+              values: facetValueRequests,
+              domain: {
+                min: 0,
+                max: 5,
+                increment: 0,
+              },
+              interval: 'continuous',
+            }),
+          });
+
+          const action = toggleAction({
+            facetId,
+            selection: facetValue,
+          });
+          const finalState = commerceFacetSetReducer(state, action);
+
+          expect(finalState[facetId]?.request.values).toEqual([]);
+        });
+      });
+
+      describe('when the facet value does not exist', () => {
+        describe('when there are idle values', () => {
+          it('inserts the new value before the first idle value and removes the last value', () => {
+            const newFacetValue = buildMockCommerceNumericFacetValue({
               start: 0,
               end: 5,
               endInclusive: true,
               state: facetValueState,
             });
-            const facetValueRequests = convertToNumericRangeRequests([facetValue]);
 
             state[facetId] = buildMockCommerceFacetSlice({
               request: buildMockCommerceFacetRequest({
+                numberOfValues: 4,
                 type: 'numericalRange',
-                values: facetValueRequests,
+                values: [
+                  buildMockCommerceNumericFacetValue({
+                    start: 6,
+                    end: 10,
+                    endInclusive: true,
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceNumericFacetValue({
+                    start: 11,
+                    end: 15,
+                    endInclusive: true,
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceNumericFacetValue({
+                    start: 16,
+                    end: 20,
+                    endInclusive: true,
+                    state: 'idle',
+                  }),
+                  buildMockCommerceNumericFacetValue({
+                    start: 21,
+                    end: 25,
+                    endInclusive: true,
+                    state: 'idle',
+                  }),
+                ],
               }),
             });
 
             const action = toggleAction({
               facetId,
-              selection: facetValue,
+              selection: newFacetValue,
             });
+
             const finalState = commerceFacetSetReducer(state, action);
-
-            const targetValue = findExactRangeValue(
-              finalState[facetId]?.request.values as NumericRangeRequest[],
-              facetValue
-            );
-            expect(targetValue?.state).toBe('idle');
+            expect(
+              (finalState[facetId]?.request.values as NumericRangeRequest[]).indexOf(newFacetValue)
+            ).toBe(2);
+            expect(finalState[facetId]?.request.values.length).toBe(4);
+            expect(
+              (finalState[facetId]?.request.values as NumericRangeRequest[]).at(-1)?.start
+            ).toBe(16);
           });
-
-          it('sets #preventAutoSelect to true', () => {
-            const facetValue = buildMockCommerceNumericFacetValue({
-              start: 0,
-              end: 5,
-              endInclusive: true,
-            });
-            const facetValueRequests = convertToNumericRangeRequests([facetValue]);
-
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'numericalRange',
-                values: facetValueRequests,
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
-          });
-
-          it('sets #numberOfValues to the #initialNumberOfValues', () => {
-            const initialNumberOfValues = 10;
-            const facetValue = buildMockCommerceNumericFacetValue({
-              start: 0,
-              end: 5,
-              endInclusive: true,
-            });
-            const facetValueRequests = convertToNumericRangeRequests([facetValue]);
-
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type: 'numericalRange',
-                values: facetValueRequests,
-                numberOfValues: 1,
-                initialNumberOfValues,
-              }),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: facetValue,
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            expect(finalState[facetId]?.request.numberOfValues).toBe(10);
-          });
-
-          it('clears the facet values if value is continuous range and new value state is "idle"', () => {
-            const facetValue = buildMockCommerceNumericFacetValue({
+        });
+        describe('when there are no idle values', () => {
+          it('inserts the new value at the end', () => {
+            const newFacetValue = buildMockCommerceNumericFacetValue({
               start: 0,
               end: 5,
               endInclusive: true,
               state: facetValueState,
             });
-            const facetValueRequests = convertToNumericRangeRequests([facetValue]);
 
             state[facetId] = buildMockCommerceFacetSlice({
               request: buildMockCommerceFacetRequest({
+                numberOfValues: 4,
                 type: 'numericalRange',
-                values: facetValueRequests,
-                domain: {
-                  min: 0,
-                  max: 5,
-                  increment: 0,
-                },
-                interval: 'continuous',
+                values: [
+                  buildMockCommerceNumericFacetValue({
+                    start: 6,
+                    end: 10,
+                    endInclusive: true,
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceNumericFacetValue({
+                    start: 11,
+                    end: 15,
+                    endInclusive: true,
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceNumericFacetValue({
+                    start: 16,
+                    end: 20,
+                    endInclusive: true,
+                    state: facetValueState,
+                  }),
+                  buildMockCommerceNumericFacetValue({
+                    start: 21,
+                    end: 25,
+                    endInclusive: true,
+                    state: facetValueState,
+                  }),
+                ],
               }),
             });
 
             const action = toggleAction({
               facetId,
-              selection: facetValue,
+              selection: newFacetValue,
             });
-            const finalState = commerceFacetSetReducer(state, action);
 
-            expect(finalState[facetId]?.request.values).toEqual([]);
+            const finalState = commerceFacetSetReducer(state, action);
+            expect(
+              (finalState[facetId]?.request.values as NumericRangeRequest[]).indexOf(newFacetValue)
+            ).toBe(4);
+            expect(finalState[facetId]?.request.values.length).toBe(5);
           });
         });
 
-        describe.each([
-          {
-            facetValueState: 'selected' as FacetValueState,
-            toggleAction: toggleSelectNumericFacetValue,
-          },
-          {
-            facetValueState: 'excluded' as FacetValueState,
-            toggleAction: toggleExcludeNumericFacetValue,
-          },
-        ])(
-          'when the facet value does not exist',
-          ({
-            facetValueState,
-            toggleAction,
-          }: {
-            facetValueState: FacetValueState;
-            toggleAction: Function;
-          }) => {
-            describe('when there are idle values', () => {
-              it('inserts the new value before the first idle value and removes the last value', () => {
-                const newFacetValue = buildMockCommerceNumericFacetValue({
-                  start: 0,
-                  end: 5,
-                  endInclusive: true,
-                  state: facetValueState,
-                });
+        it('sets #preventAutoSelect to true', () => {
+          state[facetId] = buildMockCommerceFacetSlice({
+            request: buildMockCommerceFacetRequest({
+              type: 'numericalRange',
+              values: [],
+            }),
+          });
 
-                state[facetId] = buildMockCommerceFacetSlice({
-                  request: buildMockCommerceFacetRequest({
-                    numberOfValues: 4,
-                    type: 'numericalRange',
-                    values: [
-                      buildMockCommerceNumericFacetValue({
-                        start: 6,
-                        end: 10,
-                        endInclusive: true,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceNumericFacetValue({
-                        start: 11,
-                        end: 15,
-                        endInclusive: true,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceNumericFacetValue({
-                        start: 16,
-                        end: 20,
-                        endInclusive: true,
-                        state: 'idle',
-                      }),
-                      buildMockCommerceNumericFacetValue({
-                        start: 21,
-                        end: 25,
-                        endInclusive: true,
-                        state: 'idle',
-                      }),
-                    ],
-                  }),
-                });
+          const action = toggleAction({
+            facetId,
+            selection: buildMockCommerceNumericFacetValue({
+              start: 0,
+              end: 5,
+              endInclusive: true,
+            }),
+          });
+          const finalState = commerceFacetSetReducer(state, action);
 
-                const action = toggleAction({
-                  facetId,
-                  selection: newFacetValue,
-                });
-
-                const finalState = commerceFacetSetReducer(state, action);
-                expect(
-                  (finalState[facetId]?.request.values as NumericRangeRequest[]).indexOf(
-                    newFacetValue
-                  )
-                ).toBe(2);
-                expect(finalState[facetId]?.request.values.length).toBe(4);
-                expect(
-                  (finalState[facetId]?.request.values as NumericRangeRequest[]).at(-1)?.start
-                ).toBe(16);
-              });
-            });
-            describe('when there are no idle values', () => {
-              it('inserts the new value at the end', () => {
-                const newFacetValue = buildMockCommerceNumericFacetValue({
-                  start: 0,
-                  end: 5,
-                  endInclusive: true,
-                  state: facetValueState,
-                });
-
-                state[facetId] = buildMockCommerceFacetSlice({
-                  request: buildMockCommerceFacetRequest({
-                    numberOfValues: 4,
-                    type: 'numericalRange',
-                    values: [
-                      buildMockCommerceNumericFacetValue({
-                        start: 6,
-                        end: 10,
-                        endInclusive: true,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceNumericFacetValue({
-                        start: 11,
-                        end: 15,
-                        endInclusive: true,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceNumericFacetValue({
-                        start: 16,
-                        end: 20,
-                        endInclusive: true,
-                        state: facetValueState,
-                      }),
-                      buildMockCommerceNumericFacetValue({
-                        start: 21,
-                        end: 25,
-                        endInclusive: true,
-                        state: facetValueState,
-                      }),
-                    ],
-                  }),
-                });
-
-                const action = toggleAction({
-                  facetId,
-                  selection: newFacetValue,
-                });
-
-                const finalState = commerceFacetSetReducer(state, action);
-                expect(
-                  (finalState[facetId]?.request.values as NumericRangeRequest[]).indexOf(
-                    newFacetValue
-                  )
-                ).toBe(4);
-                expect(finalState[facetId]?.request.values.length).toBe(5);
-              });
-            });
-
-            it('sets #preventAutoSelect to true', () => {
-              state[facetId] = buildMockCommerceFacetSlice({
-                request: buildMockCommerceFacetRequest({
-                  type: 'numericalRange',
-                  values: [],
-                }),
-              });
-
-              const action = toggleAction({
-                facetId,
-                selection: buildMockCommerceNumericFacetValue({
-                  start: 0,
-                  end: 5,
-                  endInclusive: true,
-                }),
-              });
-              const finalState = commerceFacetSetReducer(state, action);
-
-              expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
-            });
-          }
-        );
-      }
-    );
+          expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
+        });
+      });
+    });
     it('dispatching #toggleSelectNumericFacetValue with an invalid id does not throw', () => {
       const facetValue = buildMockCommerceNumericFacetValue();
       const action = toggleSelectNumericFacetValue({
@@ -1366,33 +1195,6 @@ describe('commerceFacetSetReducer', () => {
         request: facet,
       });
       const action = toggleSelectNumericFacetValue({
-        facetId: facet.facetId,
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleExcludeNumericFacetValue with an invalid id does not throw', () => {
-      const facetValue = buildMockCommerceNumericFacetValue();
-      const action = toggleExcludeNumericFacetValue({
-        facetId: '1',
-        selection: facetValue,
-      });
-
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('dispatching #toggleExcludeNumericFacetValue with an invalid facet type does not throw', () => {
-      const facetValue = buildMockCommerceNumericFacetValue();
-      const facet = buildMockCommerceFacetRequest({
-        type: 'regular',
-        values: [facetValue],
-      });
-      state[facet.facetId] = buildMockCommerceFacetSlice({
-        request: facet,
-      });
-      const action = toggleExcludeNumericFacetValue({
         facetId: facet.facetId,
         selection: facetValue,
       });
@@ -1605,142 +1407,146 @@ describe('commerceFacetSetReducer', () => {
     });
   });
 
-  describe.each([
-    {
-      actionToDispatch: selectFacetSearchResult,
-      expectedState: 'selected' as FacetValueState,
-    },
-    {
-      actionToDispatch: excludeFacetSearchResult,
-      expectedState: 'excluded' as FacetValueState,
-    },
-  ])(
-    'on $actionToDispatch',
-    ({
-      actionToDispatch,
-      expectedState,
-    }: {
-      actionToDispatch: ActionCreator;
-      expectedState: FacetValueState;
-    }) => {
-      it('when facet request is not found in state, does not throw', () => {
-        const action = actionToDispatch({
-          facetId: 'invalid!',
-          value: buildMockFacetSearchResult(),
-        });
-
-        expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
+  describe('on #selectFacetSearchResult', () => {
+    const actionToDispatch = selectFacetSearchResult;
+    const expectedState: FacetValueState = 'selected';
+    it('when facet request is not found in state, does not throw', () => {
+      const action = actionToDispatch({
+        facetId: 'invalid!',
+        value: buildMockFacetSearchResult(),
       });
 
-      it('when facet is found is state, sets #preventAutoSelect to true', () => {
-        const facetId = 'regular_facet_id';
-        state[facetId] = buildMockCommerceFacetSlice({
-          request: buildMockCommerceFacetRequest({
-            type: 'regular',
-            values: [],
-          }),
-        });
+      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
+    });
 
-        const action = actionToDispatch({
-          facetId,
-          value: buildMockFacetSearchResult(),
-        });
-        const finalState = commerceFacetSetReducer(state, action);
-
-        expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
+    it('when facet is found is state, sets #preventAutoSelect to true', () => {
+      const facetId = 'regular_facet_id';
+      state[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({
+          type: 'regular',
+          values: [],
+        }),
       });
 
-      it('when facet is found is state, sets #freezeCurrentValues to true', () => {
-        const facetId = 'regular_facet_id';
-        state[facetId] = buildMockCommerceFacetSlice({
-          request: buildMockCommerceFacetRequest({
-            type: 'regular',
-            values: [],
-          }),
-        });
+      const action = actionToDispatch({
+        facetId,
+        value: buildMockFacetSearchResult(),
+      });
+      const finalState = commerceFacetSetReducer(state, action);
 
-        const action = actionToDispatch({
-          facetId,
-          value: buildMockFacetSearchResult(),
-        });
-        const finalState = commerceFacetSetReducer(state, action);
+      expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
+    });
 
-        expect(finalState[facetId]?.request.freezeCurrentValues).toBe(true);
+    it('when facet is found is state, sets #freezeCurrentValues to true', () => {
+      const facetId = 'regular_facet_id';
+      state[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({
+          type: 'regular',
+          values: [],
+        }),
       });
 
-      it('when facet request type is invalid (i.e., is not "regular"), does not throw', () => {
-        const facetId = 'date_range_facet_id';
-        state[facetId] = buildMockCommerceFacetSlice({
-          request: buildMockCommerceFacetRequest({
-            type: 'hierarchical',
-            values: [],
-          }),
-        });
-        const action = actionToDispatch({
-          facetId,
-          value: buildMockFacetSearchResult(),
-        });
+      const action = actionToDispatch({
+        facetId,
+        value: buildMockFacetSearchResult(),
+      });
+      const finalState = commerceFacetSetReducer(state, action);
 
-        expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
+      expect(finalState[facetId]?.request.freezeCurrentValues).toBe(true);
+    });
+
+    it('when facet request type is invalid (i.e., is not "regular"), does not throw', () => {
+      const facetId = 'date_range_facet_id';
+      state[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({
+          type: 'hierarchical',
+          values: [],
+        }),
+      });
+      const action = actionToDispatch({
+        facetId,
+        value: buildMockFacetSearchResult(),
       });
 
-      it('when facet search result exists in request, updates its state to "$expectedState"', () => {
-        const facetId = 'regular_facet_id';
-        const facetValue = buildMockCommerceRegularFacetValue({value: 'TED'});
-        const facetValueRequest = convertFacetValueToRequest(facetValue);
+      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
+    });
 
-        state[facetId] = buildMockCommerceFacetSlice({
-          request: buildMockCommerceFacetRequest({
-            type: 'regular',
-            values: [facetValueRequest],
-          }),
-        });
+    it('when facet search result exists in request, updates its state to "$expectedState"', () => {
+      const facetId = 'regular_facet_id';
+      const facetValue = buildMockCommerceRegularFacetValue({value: 'TED'});
+      const facetValueRequest = convertFacetValueToRequest(facetValue);
 
-        const facetSearchResult = buildMockFacetSearchResult({
-          rawValue: facetValue.value,
-        });
-
-        const action = actionToDispatch({
-          facetId,
-          value: facetSearchResult,
-        });
-        const finalState = commerceFacetSetReducer(state, action);
-
-        const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
-          (req) => req.value === facetValue.value
-        );
-        expect(targetValue?.state).toBe(expectedState);
+      state[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({
+          type: 'regular',
+          values: [facetValueRequest],
+        }),
       });
 
-      it('when facet search result does not exist in facet request, creates it and sets its state to "$expectedState"', () => {
-        const facetId = 'regular_facet_id';
-
-        state[facetId] = buildMockCommerceFacetSlice({
-          request: buildMockCommerceFacetRequest({
-            type: 'regular',
-            values: [],
-          }),
-        });
-
-        const rawValue = 'TED';
-
-        const facetSearchResult = buildMockFacetSearchResult({
-          rawValue,
-        });
-
-        const action = actionToDispatch({
-          facetId,
-          value: facetSearchResult,
-        });
-        const finalState = commerceFacetSetReducer(state, action);
-
-        const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
-          (req) => req.value === rawValue
-        );
-        expect(targetValue?.state).toBe(expectedState);
+      const facetSearchResult = buildMockFacetSearchResult({
+        rawValue: facetValue.value,
       });
-    }
-  );
+
+      const action = actionToDispatch({
+        facetId,
+        value: facetSearchResult,
+      });
+      const finalState = commerceFacetSetReducer(state, action);
+
+      const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
+        (req) => req.value === facetValue.value
+      );
+      expect(targetValue?.state).toBe(expectedState);
+    });
+
+    it('when facet search result does not exist in facet request, creates it and sets its state to "$expectedState"', () => {
+      const facetId = 'regular_facet_id';
+
+      state[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({
+          type: 'regular',
+          values: [],
+        }),
+      });
+
+      const rawValue = 'TED';
+
+      const facetSearchResult = buildMockFacetSearchResult({
+        rawValue,
+      });
+
+      const action = actionToDispatch({
+        facetId,
+        value: facetSearchResult,
+      });
+      const finalState = commerceFacetSetReducer(state, action);
+
+      const targetValue = (finalState[facetId]?.request.values as FacetValueRequest[]).find(
+        (req) => req.value === rawValue
+      );
+      expect(targetValue?.state).toBe(expectedState);
+    });
+  });
+
+  it('ignores #excludeFacetSearchResult', () => {
+    const facetId = 'regular_facet_id';
+    state[facetId] = buildMockCommerceFacetSlice({
+      request: buildMockCommerceFacetRequest({
+        type: 'regular',
+        values: [convertFacetValueToRequest(buildMockCommerceRegularFacetValue({value: 'TED'}))],
+      }),
+    });
+
+    const finalState = commerceFacetSetReducer(
+      state,
+      excludeFacetSearchResult({
+        facetId,
+        value: buildMockFacetSearchResult({rawValue: 'TED'}),
+      })
+    );
+
+    expect(finalState).toEqual(state);
+  });
 
   describe('#selectCategoryFacetSearchResult', () => {
     it('when facet request is not found in state, does not throw', () => {
@@ -2060,7 +1866,7 @@ describe('commerceFacetSetReducer', () => {
             type: 'numericalRange',
             values: [
               buildMockCommerceNumericFacetValue({state: 'selected'}),
-              buildMockCommerceNumericFacetValue({state: 'excluded'}),
+              buildMockCommerceNumericFacetValue({state: 'selected', start: 10, end: 20}),
             ],
           }),
         });
@@ -2079,7 +1885,7 @@ describe('commerceFacetSetReducer', () => {
             type: 'numericalRange',
             values: [
               buildMockCommerceNumericFacetValue({state: 'selected'}),
-              buildMockCommerceNumericFacetValue({state: 'excluded'}),
+              buildMockCommerceNumericFacetValue({state: 'selected', start: 10, end: 20}),
             ],
             numberOfValues: 5,
             initialNumberOfValues: 10,
@@ -2099,7 +1905,7 @@ describe('commerceFacetSetReducer', () => {
           type: 'regular',
           values: [
             buildMockCommerceRegularFacetValue({state: 'selected'}),
-            buildMockCommerceRegularFacetValue({state: 'excluded'}),
+            buildMockCommerceRegularFacetValue({state: 'selected', value: 'another value'}),
           ],
         }),
       });
@@ -2120,7 +1926,7 @@ describe('commerceFacetSetReducer', () => {
           facetId,
           values: [
             buildMockCommerceRegularFacetValue({state: 'selected'}),
-            buildMockCommerceRegularFacetValue({state: 'excluded'}),
+            buildMockCommerceRegularFacetValue({state: 'selected', value: 'another value'}),
             buildMockCommerceRegularFacetValue({state: 'idle'}),
           ],
         }),
@@ -2158,7 +1964,7 @@ describe('commerceFacetSetReducer', () => {
             facetId,
             values: [
               buildMockCommerceRegularFacetValue({state: 'selected'}),
-              buildMockCommerceRegularFacetValue({state: 'excluded'}),
+              buildMockCommerceRegularFacetValue({state: 'selected', value: 'another value'}),
               buildMockCommerceRegularFacetValue({state: 'idle'}),
             ],
           }),

@@ -1,9 +1,9 @@
 # Headless Commerce SSR with Next.js (v4)
 
 > **Version 4 twin of [`commerce-nextjs`](../commerce-nextjs/)**
-> This sample is `commerce-nextjs` on the commerce server-side rendering (SSR) API of Headless v4, which `@coveo/headless-react` ships as an experimental preview until v4. It stays private until v4 removes the legacy SSR API; it then replaces `commerce-nextjs` and becomes the `headless-ssr-commerce-nextjs` scaffold template of `npm create @coveo/ui`.
+> This sample is `commerce-nextjs` on the commerce server-side rendering (SSR) API of Headless v4, which ships in the `@coveo/headless-ssr` package with v4. It stays private until v4 removes the legacy SSR API; it then replaces `commerce-nextjs` and becomes the `headless-ssr-commerce-nextjs` scaffold template of `npm create @coveo/ui`.
 
-A commerce experience built with the v4 commerce SSR API of `@coveo/headless-react` and the Next.js App Router. Product data is fetched and rendered on the server, then hydrated on the client for interactivity. It runs against the public `searchuisamples` organization with no configuration required.
+A commerce experience built with the v4 commerce SSR API of `@coveo/headless-ssr` and the Next.js App Router. Product data is fetched and rendered on the server, then hydrated on the client for interactivity. It runs against the public `searchuisamples` organization with no configuration required.
 
 ## What it shows
 
@@ -27,7 +27,7 @@ The pages and components are those of `commerce-nextjs`; the integration with He
 ## Technology stack
 
 - **Next.js** (App Router) + **React** + **TypeScript**
-- **@coveo/headless-react/ssr-commerce-next**: the v4 commerce SSR API, as a preview
+- **@coveo/headless-ssr/react/commerce**: the v4 commerce SSR API, as a preview
 - **Playwright** + **@coveo/platform-mock-api** + **@mswjs/http-middleware**: deterministic end-to-end tests
 
 ## Prerequisites
@@ -37,7 +37,7 @@ The pages and components are those of `commerce-nextjs`; the integration with He
 
 ## Getting started
 
-The sample runs on the `@coveo/headless-react` build of this repository. From the repository root, install and build what it needs:
+The sample runs on the `@coveo/headless-ssr` build of this repository. From the repository root, install and build what it needs:
 
 ```bash
 pnpm install
@@ -68,10 +68,10 @@ This sample doubles as a minimal reproducible example for troubleshooting.
 
 ## Reproducing against a specific version
 
-The sample uses the workspace build of `@coveo/headless-react`. To reproduce an issue against a published version, replace `workspace:*` with that version in `package.json`, or run:
+The sample uses the workspace build of `@coveo/headless-ssr`. To reproduce an issue against a published version, replace `workspace:*` with that version in `package.json`, or run:
 
 ```bash
-pnpm add @coveo/headless-react@<version>
+pnpm add @coveo/headless-ssr@<version>
 ```
 
 ## How the tests stay deterministic

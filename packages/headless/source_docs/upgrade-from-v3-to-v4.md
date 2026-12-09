@@ -31,7 +31,7 @@ Run the Node.js processes that load Headless, such as your server-side rendering
 
 ### ECMAScript 2024 output <!-- KIT-6735 -->
 
-Headless v4 is compiled to ECMAScript 2024. The CDN bundles and CommonJS build move from ES2020, so they now contain syntax such as class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The npm ES modules move from ES2022, so their code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless uses neither.
+Headless v4 is compiled to ECMAScript 2024. The CDN bundles move from ES2020, so they now contain syntax such as class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs. The npm ES modules move from ES2022, so their code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless uses neither.
 
 **Headless Version 3**
 
@@ -39,7 +39,7 @@ CDN bundles and CommonJS build: ES2020. npm ES modules: ES2022.
 
 **Headless Version 4**
 
-ES2024 everywhere, except the internal bundle built for Quantic, which stays ES2020.
+ES2024 everywhere, except the internal bundle built for Quantic, which stays ES2020. The CommonJS build is removed (see "CommonJS build").
 
 If your project parses or re-bundles Headless, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
@@ -62,6 +62,26 @@ Use TypeScript 6, and keep `"moduleResolution": "bundler"`. TypeScript 7 isn't s
 <!-- TODO: KIT-6388 -->
 
 Modified behaviors outside server-side rendering will be listed here.
+
+### Entry points
+
+#### CommonJS build <!-- KIT-6874 -->
+
+Headless ships only ES modules: the CommonJS build (`dist/cjs`), the `require` conditions of its `exports` and the `module` field are removed, and `main` points to the ES module build. Node.js 24 loads ES modules through `require()`, so every entry point keeps the same exports, and an app that both imports and requires Headless no longer gets two copies of the engine.
+
+**Headless Version 3**
+
+```js
+const {buildSearchEngine} = require('@coveo/headless'); // dist/cjs/headless.cjs
+```
+
+**Headless Version 4**
+
+```js
+import {buildSearchEngine} from '@coveo/headless'; // dist/esm/index.js
+```
+
+Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
 ### Server-side rendering
 
@@ -525,15 +545,18 @@ The Commerce API removes date range facets in June 2027, with no replacement, so
 
 In June 2027, the Commerce API also stops returning the `isAutoSelected` and `isSuggested` facet value properties, and `moreValuesAvailable` on regular and numeric facet values. It already ignores the request properties that two core facet action creators set. Version 4 removes these members as well. It also stops reading `retrieveCount` on hierarchical facets and counts the child values of a selected category with `numberOfValues`, so version 4 no longer sends `retrieveCount`.
 
-| Removed                                                                                                                                                                                                                                                                                                                                                                                            | Replacement                                                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `loadLocationFacetActions`, `LocationFacetActionCreators`, `ToggleSelectLocationFacetValuePayload`, `LocationFacet`, `LocationFacetState`, `LocationFacetValue` and `LocationFacetValueRequest`                                                                                                                                                                                                    | None: commerce location facets were a retired experimental feature, and these members have no effect since v3 <!-- decided 2026-11-17, not yet built --> |
-| `DateFacet`, `DateFacetState`, `DateFacetValue`, `DateFilterRange`, `DateRangeRequest` and `buildDateRange` of the commerce sub-package, `loadDateFacetActions`, `DateFacetActionCreators`, `ToggleSelectDateFacetValuePayload`, `ToggleExcludeDateFacetValuePayload`, `UpdateDateFacetValuesPayload`, the `'dateRange'` member of `FacetType`, and the `df` and `dfExcluded` keys of `Parameters` | None: the Commerce API removes date range facets in June 2027 <!-- KIT-6839 -->                                                                          |
-| `isAutoSelected` and `isSuggested` on commerce facet values                                                                                                                                                                                                                                                                                                                                        | None: the Commerce API stops returning them in June 2027 <!-- KIT-6840 -->                                                                               |
-| `moreValuesAvailable` on regular and numeric commerce facet values                                                                                                                                                                                                                                                                                                                                 | The facet's `moreValuesAvailable`, exposed as `canShowMoreValues` in the facet state <!-- KIT-6840 -->                                                   |
-| `updateCoreFacetIsFieldExpanded` of `loadCoreFacetActions`, and `UpdateCoreFacetIsFieldExpandedPayload`                                                                                                                                                                                                                                                                                            | `showMoreValues` and `showLessValues` on the facet controller <!-- KIT-6840 -->                                                                          |
-| `updateAutoSelectionForAllCoreFacets` of `loadCoreFacetActions`, and `UpdateAutoSelectionForAllCoreFacetsPayload`                                                                                                                                                                                                                                                                                  | None: the Commerce API has never used `preventAutoSelect` <!-- KIT-6840 -->                                                                              |
-| `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                           | `numberOfValues`, which carries the same count under a selected category <!-- KIT-4347 -->                                                               |
+The Commerce API doesn't support facet value exclusion: it ignores an excluded facet value and returns it as `idle`, so exclusion has no effect, and version 4 removes the commerce exclusion members. The regular and numeric facet actions reject an `'excluded'` state, and the `fExcluded`, `nfExcluded` and `mnfExcluded` URL parameters are ignored and removed from the URL, like the `df` and `lf` parameters.
+
+| Removed                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Replacement                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| `loadLocationFacetActions`, `LocationFacetActionCreators`, `ToggleSelectLocationFacetValuePayload`, `LocationFacet`, `LocationFacetState`, `LocationFacetValue` and `LocationFacetValueRequest`                                                                                                                                                                                                                                                              | None: commerce location facets were a retired experimental feature, and these members have no effect since v3 <!-- KIT-6890 --> |
+| `DateFacet`, `DateFacetState`, `DateFacetValue`, `DateFilterRange`, `DateRangeRequest` and `buildDateRange` of the commerce sub-package, `loadDateFacetActions`, `DateFacetActionCreators`, `ToggleSelectDateFacetValuePayload`, `ToggleExcludeDateFacetValuePayload`, `UpdateDateFacetValuesPayload`, the `'dateRange'` member of `FacetType`, and the `df` and `dfExcluded` keys of `Parameters`                                                           | None: the Commerce API removes date range facets in June 2027 <!-- KIT-6839 -->                                                 |
+| `isAutoSelected` and `isSuggested` on commerce facet values                                                                                                                                                                                                                                                                                                                                                                                                  | None: the Commerce API stops returning them in June 2027 <!-- KIT-6840 -->                                                      |
+| `moreValuesAvailable` on regular and numeric commerce facet values                                                                                                                                                                                                                                                                                                                                                                                           | The facet's `moreValuesAvailable`, exposed as `canShowMoreValues` in the facet state <!-- KIT-6840 -->                          |
+| `updateCoreFacetIsFieldExpanded` of `loadCoreFacetActions`, and `UpdateCoreFacetIsFieldExpandedPayload`                                                                                                                                                                                                                                                                                                                                                      | `showMoreValues` and `showLessValues` on the facet controller <!-- KIT-6840 -->                                                 |
+| `updateAutoSelectionForAllCoreFacets` of `loadCoreFacetActions`, and `UpdateAutoSelectionForAllCoreFacetsPayload`                                                                                                                                                                                                                                                                                                                                            | None: the Commerce API has never used `preventAutoSelect` <!-- KIT-6840 -->                                                     |
+| `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                     | `numberOfValues`, which carries the same count under a selected category <!-- KIT-4347 -->                                      |
+| `toggleExclude`, `toggleSingleExclude` and `isValueExcluded` on commerce regular and numeric facets, `exclude` and `singleExclude` on the commerce regular facet's `facetSearch`, `toggleExcludeFacetValue` of `loadRegularFacetActions`, `ToggleExcludeFacetValuePayload`, `toggleExcludeNumericFacetValue` of `loadNumericFacetActions`, `ToggleExcludeNumericFacetValuePayload`, and the `fExcluded`, `nfExcluded` and `mnfExcluded` keys of `Parameters` | None: the Commerce API has never supported facet value exclusion <!-- KIT-6895 -->                                              |
 
 ### Server-side rendering
 

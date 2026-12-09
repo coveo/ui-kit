@@ -83,6 +83,15 @@ describe('#renderFacetValue', () => {
       });
     });
 
+    describe('when enableExclusion is true and onExclude is undefined', () => {
+      it('calls #renderFacetValueCheckbox without the tri-state props', async () => {
+        await setupElement({enableExclusion: true, onExclude: undefined});
+        const [{props}] = renderFacetValueCheckboxSpy.mock.lastCall!;
+        expect(props).not.toHaveProperty('onExclude');
+        expect(props).not.toHaveProperty('state');
+      });
+    });
+
     describe('when facetState is selected', () => {
       it('calls #renderFacetValueCheckbox with isSelected to true', async () => {
         await setupElement({facetState: 'selected'});

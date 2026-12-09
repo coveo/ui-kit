@@ -1,4 +1,4 @@
-import type {ProductList, SpotlightContent} from '@coveo/headless-react/ssr-commerce-next';
+import type {ProductList, SpotlightContent} from '@coveo/headless-ssr/react/commerce';
 
 interface SpotlightContentCardProps {
   methods: Omit<ProductList, 'state' | 'subscribe'> | undefined;

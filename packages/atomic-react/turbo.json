@@ -7,7 +7,7 @@
     },
     "build:bundles": {
       "dependsOn": ["gen:lit"],
-      "outputs": ["./dist/esm/**", "./dist/cjs/**"]
+      "outputs": ["./dist/esm/**"]
     },
     "build:types": {
       "dependsOn": ["gen:lit"],

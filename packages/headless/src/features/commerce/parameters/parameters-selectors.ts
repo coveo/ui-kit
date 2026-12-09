@@ -1,6 +1,5 @@
 import type {CommerceEngine} from '../../../app/commerce-engine/commerce-engine.js';
 import type {stateKey} from '../../../app/state-key.js';
-import type {FacetValueState} from '../../../ssr.index.js';
 import type {CommerceFacetSetSection} from '../../../state/state-sections.js';
 import {findActiveValueAncestry} from '../../facets/category-facet-set/category-facet-utils.js';
 import {getFacets, getSortCriteria} from '../../parameter-manager/parameter-manager-selectors.js';
@@ -41,12 +40,6 @@ export function activeParametersSelector(
     ...getFacets(state.commerceFacetSet, facetIsOfType(state, 'regular'), getSelectedValues, 'f'),
     ...getFacets(
       state.commerceFacetSet,
-      facetIsOfType(state, 'regular'),
-      getExcludedValues,
-      'fExcluded'
-    ),
-    ...getFacets(
-      state.commerceFacetSet,
       facetIsOfType(state, 'hierarchical'),
       getSelectedCategoryValues,
       'cf'
@@ -57,14 +50,7 @@ export function activeParametersSelector(
       getSelectedRangeValues,
       'nf'
     ),
-    ...getFacets(
-      state.commerceFacetSet,
-      facetIsOfType(state, 'numericalRange'),
-      getExcludedRangeValues,
-      'nfExcluded'
-    ),
-    ...getManualNumericFacet('selected', state.manualNumericFacetSet),
-    ...getManualNumericFacet('excluded', state.manualNumericFacetSet),
+    ...getManualNumericFacet(state.manualNumericFacetSet),
   };
 }
 
@@ -102,22 +88,12 @@ function getSelectedValues(request: AnyFacetRequest) {
     .map((fv) => fv.value);
 }
 
-function getExcludedValues(request: AnyFacetRequest) {
-  return (request as RegularFacetRequest).values
-    .filter((fv) => fv.state === 'excluded')
-    .map((fv) => fv.value);
-}
-
 function getSelectedRangeValues(request: AnyFacetRequest) {
   return (request as NumericFacetRequest).values.filter((fv) => fv.state === 'selected');
 }
 
-function getExcludedRangeValues(request: AnyFacetRequest) {
-  return (request as NumericFacetRequest).values.filter((fv) => fv.state === 'excluded');
-}
-
-function getManualNumericFacet(state: FacetValueState, section?: ManualNumericFacetSetState) {
-  if (!section || state === 'idle') {
+function getManualNumericFacet(section?: ManualNumericFacetSetState) {
+  if (!section) {
     return {};
   }
 
@@ -125,7 +101,7 @@ function getManualNumericFacet(state: FacetValueState, section?: ManualNumericFa
     .map(([facetId, manualFacetRange]) => {
       if (
         manualFacetRange.manualRange === undefined ||
-        manualFacetRange.manualRange.state !== state
+        manualFacetRange.manualRange.state !== 'selected'
       ) {
         return;
       }
@@ -135,7 +111,7 @@ function getManualNumericFacet(state: FacetValueState, section?: ManualNumericFa
     // oxlint-disable-next-line oxc/no-accumulating-spread -- <>
     .reduce((acc, obj) => ({...acc, ...obj}), {});
 
-  return state === 'selected' ? {mnf: manualNumericFacets} : {mnfExcluded: manualNumericFacets};
+  return {mnf: manualNumericFacets};
 }
 
 function getSelectedCategoryValues(request: AnyFacetRequest): string[] {

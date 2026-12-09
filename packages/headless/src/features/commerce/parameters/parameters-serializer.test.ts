@@ -24,8 +24,7 @@ describe('searchSerializer', () => {
   });
 
   it('should serialize and deserialize all search parameters', () => {
-    const parameters: Omit<CommerceSearchParameters, 'mnfExcluded' | 'nfExcluded'> =
-      getParameters();
+    const parameters: CommerceSearchParameters = getParameters();
 
     const serialized = serialize(parameters);
     const deserialized = deserialize(serialized);
@@ -38,8 +37,7 @@ describe('productListingSerializer', () => {
   const {serialize, deserialize} = productListingSerializer;
 
   it('should serialize and deserialize all product listing parameters', () => {
-    const parameters: Omit<CommerceSearchParameters, 'mnfExcluded' | 'nfExcluded' | 'q'> =
-      getParameters(false);
+    const parameters: Omit<CommerceSearchParameters, 'q'> = getParameters(false);
 
     const serialized = serialize(parameters);
     const deserialized = deserialize(serialized);
@@ -65,12 +63,6 @@ describe.each([
       const result = serialize({f: {one: ['a'], two: ['b', 'c']}});
 
       expect(result).toBe('f-one=a&f-two=b,c');
-    });
-
-    it('should serialize fExcluded-* records', () => {
-      const result = serialize({fExcluded: {one: ['a'], two: ['b', 'c']}});
-
-      expect(result).toBe('fExcluded-one=a&fExcluded-two=b,c');
     });
 
     it('should serialize mnf-* records', () => {
@@ -173,9 +165,9 @@ describe.each([
       expect(result).toStrictEqual({cf: {one: ['a'], two: ['b', 'c']}});
     });
 
-    it('should ignore df-* and dfExcluded-* parameters', () => {
+    it('should ignore the retired df-*, dfExcluded-* and lf-* parameters', () => {
       const result = deserialize(
-        'f-one=a&df-two=2012/01/01@05:00:00..2013/01/01@05:00:00&dfExcluded-three=2014/01/01@05:00:00..2015/01/01@05:00:00'
+        'f-one=a&df-two=2012/01/01@05:00:00..2013/01/01@05:00:00&dfExcluded-three=2014/01/01@05:00:00..2015/01/01@05:00:00&lf-four=nearby'
       );
 
       expect(result).toStrictEqual({f: {one: ['a']}});
@@ -187,10 +179,10 @@ describe.each([
       expect(result).toStrictEqual({f: {one: ['a'], two: ['b', 'c']}});
     });
 
-    it('should deserialize fExcluded-* parameters', () => {
-      const result = deserialize('fExcluded-one=a&fExcluded-two=b,c');
+    it('should ignore fExcluded-*, nfExcluded-* and mnfExcluded-* parameters', () => {
+      const result = deserialize('f-a=1&fExcluded-b=2&nfExcluded-c=0..10&mnfExcluded-d=0..10');
 
-      expect(result).toStrictEqual({fExcluded: {one: ['a'], two: ['b', 'c']}});
+      expect(result).toStrictEqual({f: {a: ['1']}});
     });
 
     it('should deserialize mnf-* parameters', () => {
@@ -273,11 +265,6 @@ const getParameters = (includeQ = true) => {
   return {
     ...(includeQ && {q: valueWithSpecialCharacters}),
     f: {one: [valueWithSpecialCharacters, 'b'], two: ['c']},
-    fExcluded: {
-      one: ['c'],
-      two: ['d', 'e'],
-      three: [valueWithSpecialCharacters],
-    },
     cf: {six: [valueWithSpecialCharacters, 'b'], seven: ['c']},
     nf: {
       eight: [

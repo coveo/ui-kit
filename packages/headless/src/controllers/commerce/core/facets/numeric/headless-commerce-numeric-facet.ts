@@ -4,7 +4,6 @@ import type {NumericFacetResponse} from '../../../../../features/commerce/facets
 import {manualNumericFacetSelector} from '../../../../../features/commerce/facets/numeric-facet/manual-numeric-facet-selectors.js';
 import {manualNumericFacetReducer as manualNumericFacetSet} from '../../../../../features/commerce/facets/numeric-facet/manual-numeric-facet-slice.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
 } from '../../../../../features/commerce/facets/numeric-facet/numeric-facet-actions.js';
@@ -22,10 +21,7 @@ import {
 
 export type {NumericFacetValue};
 
-export type NumericFacetOptions = Omit<
-  CoreCommerceFacetOptions,
-  'toggleSelectActionCreator' | 'toggleExcludeActionCreator'
->;
+export type NumericFacetOptions = Omit<CoreCommerceFacetOptions, 'toggleSelectActionCreator'>;
 
 /**
  * The state of the `NumericFacet` sub-controller.
@@ -97,7 +93,6 @@ export function buildCommerceNumericFacet(
     options: {
       ...options,
       toggleSelectActionCreator: toggleSelectNumericFacetValue,
-      toggleExcludeActionCreator: toggleExcludeNumericFacetValue,
     },
   });
 

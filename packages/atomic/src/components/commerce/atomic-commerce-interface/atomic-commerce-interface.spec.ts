@@ -83,7 +83,6 @@ describe('atomic-commerce-interface', () => {
       iconAssetsPath?: string;
       language?: string; // TODO - (v4) KIT-4365: Remove.
       languageAssetsPath?: string;
-      localizeWithCountry?: boolean;
       logLevel?: LogLevel;
       mobileBreakpoint?: string;
       scrollContainer?: string;
@@ -96,7 +95,6 @@ describe('atomic-commerce-interface', () => {
         icon-assets-path=${ifDefined(props.iconAssetsPath)}
         language=${ifDefined(props.language)}
         language-assets-path=${ifDefined(props.languageAssetsPath)}
-        ?localize-with-country=${props.localizeWithCountry}
         log-level=${ifDefined(props.logLevel)}
         scroll-container=${ifDefined(props.scrollContainer)}
         type=${ifDefined(props.type)}
@@ -321,16 +319,16 @@ describe('atomic-commerce-interface', () => {
       await callTestedInitMethod(element);
 
       expect(fakeContext.setLanguage).toHaveBeenCalledExactlyOnceWith('fr');
-      expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr');
+      expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-US');
     });
 
     // TODO - (v4) KIT-4365: Eliminate the describe wrapper; we'll always set the language from the context state in v4.
     describe('when the language prop is not specified', () => {
-      it('should set the language from the context state', async () => {
+      it('should set the language and the country from the context state', async () => {
         const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
         const element = await setupElement();
         const fakeContext = buildFakeContext({
-          state: {language: 'es'},
+          state: {language: 'fr', country: 'CA'},
         });
         vi.mocked(buildContext).mockReturnValue(fakeContext);
 
@@ -338,19 +336,19 @@ describe('atomic-commerce-interface', () => {
 
         await callTestedInitMethod(element);
 
-        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('es');
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-CA');
       });
 
-      it('should set the language and the country from the context state when #localizeWithCountry is true', async () => {
+      it('should set the language alone when the context has no country', async () => {
         const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
-        const element = await setupElement({localizeWithCountry: true});
+        const element = await setupElement();
         vi.mocked(buildContext).mockReturnValue(
-          buildFakeContext({state: {language: 'fr', country: 'CA'}})
+          buildFakeContext({state: {language: 'es', country: ''}})
         );
 
         await callTestedInitMethod(element);
 
-        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-CA');
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('es');
       });
 
       // TODO - (v4) KIT-4365: Remove this test in v4
@@ -1072,33 +1070,25 @@ describe('atomic-commerce-interface', () => {
       it('should call InterfaceController.onLanguageChange when the language property is provided', async () => {
         element.updateLocale({language: 'fr'});
 
-        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr');
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-US');
       });
 
-      it('should not call InterfaceController.onLanguageChange when the language property is not provided', async () => {
-        element.updateLocale({country: 'FR', currency: 'EUR'});
+      it('should call InterfaceController.onLanguageChange with the language and the country', () => {
+        element.updateLocale({language: 'fr', country: 'CA'});
+
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-CA');
+      });
+
+      it('should call InterfaceController.onLanguageChange with the context language when only the country is provided', () => {
+        element.updateLocale({country: 'CA'});
+
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('en-CA');
+      });
+
+      it('should not call InterfaceController.onLanguageChange when only the currency is provided', () => {
+        element.updateLocale({currency: 'EUR'});
 
         expect(onLanguageChangeSpy).not.toHaveBeenCalled();
-      });
-
-      describe('when #localizeWithCountry is true', () => {
-        beforeEach(async () => {
-          element.localizeWithCountry = true;
-          await element.updateComplete;
-          onLanguageChangeSpy.mockClear();
-        });
-
-        it('should call InterfaceController.onLanguageChange with the language and the country', () => {
-          element.updateLocale({language: 'fr', country: 'CA'});
-
-          expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-CA');
-        });
-
-        it('should call InterfaceController.onLanguageChange with the context language when only the country is provided', () => {
-          element.updateLocale({country: 'CA'});
-
-          expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('en-CA');
-        });
       });
 
       it('should dispatch a setContext action with the new language when it is defined and different from the language value in the context', async () => {
@@ -1265,32 +1255,8 @@ describe('atomic-commerce-interface', () => {
         element.language = 'fr';
         await element.updateComplete;
 
-        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr');
+        expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('fr-US');
       });
-    });
-  });
-
-  describe('when the localize-with-country attribute changes', () => {
-    it('should do nothing when the context is not defined', async () => {
-      const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
-      const element = await setupElement();
-
-      element.localizeWithCountry = true;
-      await element.updateComplete;
-
-      expect(onLanguageChangeSpy).not.toHaveBeenCalled();
-    });
-
-    it('should call InterfaceController.onLanguageChange with the context language and country', async () => {
-      const onLanguageChangeSpy = vi.spyOn(InterfaceController.prototype, 'onLanguageChange');
-      const element = await setupElement();
-      await element.initializeWithEngine(buildFakeCommerceEngine());
-      onLanguageChangeSpy.mockClear();
-
-      element.localizeWithCountry = true;
-      await element.updateComplete;
-
-      expect(onLanguageChangeSpy).toHaveBeenCalledExactlyOnceWith('en-US');
     });
   });
 

@@ -50,9 +50,7 @@ A sub-package groups together exports (i.e. engine, controllers, action loaders,
      // ...
      "./case-assist": {
         "types": "./dist/definitions/case-assist.index.d.ts",
-        "import": "./dist/case-assist/headless.esm.js",
-        "require": "./dist/case-assist/headless.cjs",
-        "default": "./dist/case-assist/headless.esm.js"
+        "default": "./dist/esm/case-assist.index.js"
      },
      // ...
    }

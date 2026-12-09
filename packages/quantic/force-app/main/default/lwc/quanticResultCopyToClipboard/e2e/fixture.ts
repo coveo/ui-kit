@@ -36,7 +36,7 @@ export const testInsight =
     ) => {
       await search.mockSearchWithBaseResponse();
       await page.goto(pageUrl);
-      configuration.configure(options);
+      await configuration.configure(options);
       await insightSetup.waitForInsightInterfaceInitialization();
       await Promise.all([
         search.waitForSearchResponse(),

@@ -1,7 +1,7 @@
 import {describe, it, expect, vi, beforeEach, type Mock} from 'vitest';
-import {buildSamlClient, type SamlClient, type SamlClientOptions} from './saml-client';
-import * as SamlFlow from './saml-flow';
-import * as SamlState from './saml-state';
+import {buildSamlClient, type SamlClient, type SamlClientOptions} from './saml-client.js';
+import * as SamlFlow from './saml-flow.js';
+import * as SamlState from './saml-state.js';
 
 describe('buildSamlClient', () => {
   let options: SamlClientOptions;

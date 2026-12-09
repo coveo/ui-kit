@@ -1,5 +1,5 @@
-import {buildSamlFlow} from './saml-flow';
-import {buildSamlState} from './saml-state';
+import {buildSamlFlow} from './saml-flow.js';
+import {buildSamlState} from './saml-state.js';
 
 export interface SamlClientOptions {
   /**
