@@ -165,7 +165,11 @@ const publishedPackagesWithoutBuild = new Set(
     .map(({name}) => name)
 );
 // A change to a Knip config can change any workspace's result, so it checks them all.
-const knipConfigFiles = new Set(['knip.js', 'knip.production.js']);
+const knipConfigFiles = new Set([
+  'knip.js',
+  'knip.production.js',
+  'knip.production.preprocessor.js',
+]);
 const knipConfigChanged = execFileSync(
   'git',
   ['diff', '--name-only', TURBO_SCM_BASE, TURBO_SCM_HEAD],
