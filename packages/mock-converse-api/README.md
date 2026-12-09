@@ -1,10 +1,8 @@
-# @coveo/mock-converse-api
+# Mock Converse API
 
-A thin HTTP server wrapper around `@coveo/platform-mock-api` Converse handlers, exposed via [`@mswjs/http-middleware`](https://github.com/mswjs/http-middleware), for local development and testing.
+Thin HTTP server wrapper around `@coveo/platform-mock-api` Converse handlers, exposed via [`@mswjs/http-middleware`](https://github.com/mswjs/http-middleware).
 
-> Private package: not published to npm.
-
-## Usage
+## Quick start
 
 ```bash
 pnpm --filter @coveo/mock-converse-api build
@@ -16,8 +14,6 @@ By default, the server listens on port `3456`.
 ```bash
 PORT=4000 pnpm --filter @coveo/mock-converse-api start
 ```
-
-Run the tests with `pnpm --filter @coveo/mock-converse-api test`.
 
 ## Routes
 
@@ -80,6 +76,8 @@ The mock accepts a request whatever its `capture` and `clientId`.
 - Non-`POST` methods on Converse routes return `405`.
 - Other routes return `404`.
 
-## Contributing
+## Running tests
 
-See the [contributing guide](../../CONTRIBUTING.md).
+```bash
+pnpm --filter @coveo/mock-converse-api test
+```

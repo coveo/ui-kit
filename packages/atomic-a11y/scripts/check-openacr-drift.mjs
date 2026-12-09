@@ -58,7 +58,7 @@ into it first: that may be all it needs. Otherwise, run:
 
 Then commit the updated openacr.yaml.
 
-Details: https://github.com/coveo/ui-kit/blob/main/packages/atomic-a11y/docs/updating-openacr.md
+Details: https://github.com/coveo/ui-kit/blob/main/packages/atomic-a11y/README.md#updating-openacryaml
 `);
   process.exit(1);
 }
@@ -80,6 +80,6 @@ it is behind, so the report matches its @coveo/atomic version. Then run:
 
 Then review the changes and commit the updated openacr.yaml.
 
-Details: https://github.com/coveo/ui-kit/blob/main/packages/atomic-a11y/docs/updating-openacr.md
+Details: https://github.com/coveo/ui-kit/blob/main/packages/atomic-a11y/README.md#updating-openacryaml
 `);
 process.exit(1);
