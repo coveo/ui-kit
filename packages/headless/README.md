@@ -35,15 +35,15 @@ searchBox.submit();
 
 Import from the entry point that matches your engine:
 
-| Engine                          | Entry point                      |
-| ------------------------------- | -------------------------------- |
-| Search                          | `@coveo/headless`                |
-| Search, server-side rendering   | `@coveo/headless/ssr`            |
-| Commerce                        | `@coveo/headless/commerce`       |
-| Commerce, server-side rendering | `@coveo/headless/ssr-commerce`   |
-| Case Assist                     | `@coveo/headless/case-assist`    |
-| Insight                         | `@coveo/headless/insight`        |
-| Recommendation                  | `@coveo/headless/recommendation` |
+| Engine         | Entry point                      |
+| -------------- | -------------------------------- |
+| Search         | `@coveo/headless`                |
+| Commerce       | `@coveo/headless/commerce`       |
+| Case Assist    | `@coveo/headless/case-assist`    |
+| Insight        | `@coveo/headless/insight`        |
+| Recommendation | `@coveo/headless/recommendation` |
+
+For server-side rendering, use [`@coveo/headless-ssr`](https://github.com/coveo/ui-kit/blob/main/packages/headless-ssr/README.md).
 
 ## Documentation
 
