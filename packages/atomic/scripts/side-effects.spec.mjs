@@ -67,6 +67,12 @@ describe('side-effects', () => {
       ]);
     });
 
+    it('should detect compound assignments to globals', () => {
+      const code = ['window.count += 1;', 'globalThis.registry ??= [];'].join('\n');
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['window write', 'globalThis write']);
+    });
+
     it('should ignore code that only runs when a function or method is called', () => {
       const code = [
         "export function register() { customElements.define('atomic-x', AtomicX); }",

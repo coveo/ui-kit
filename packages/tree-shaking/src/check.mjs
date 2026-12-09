@@ -51,16 +51,33 @@ function isExternal(external = []) {
  */
 async function bundle(scenario) {
   if (scenario.builtFile) {
-    const code = readFileSync(scenario.builtFile, 'utf8');
+    // The page fetches the file and every chunk it imports statically before running it.
+    const files = [scenario.builtFile];
+    for (const file of files) {
+      const code = readFileSync(file, 'utf8');
+      for (const [, specifier] of code.matchAll(
+        /(?:\bfrom|\bimport)\s*["'](\.{1,2}\/[^"']+)["']/g
+      )) {
+        const imported = resolve(dirname(file), specifier);
+        if (!files.includes(imported)) {
+          files.push(imported);
+        }
+      }
+    }
+    const contents = files.map((file) => readFileSync(file, 'utf8'));
     return {
-      code,
-      bytes: Buffer.byteLength(code),
-      gzip: gzipSync(code).length,
-      keptModules: /** @type {[string, number][]} */ ([
-        [displayModuleId(scenario.builtFile), code.length],
-      ]),
+      code: contents.join(''),
+      bytes: contents.reduce((total, code) => total + Buffer.byteLength(code), 0),
+      gzip: contents.reduce((total, code) => total + gzipSync(code).length, 0),
+      keptModules: files
+        .map(
+          (file, index) =>
+            /** @type {[string, number]} */ ([displayModuleId(file), contents[index].length])
+        )
+        .sort(([, a], [, b]) => b - a),
     };
   }
+
   const entryFile = join(entriesDir, `${scenario.name.replace(/[^a-z0-9]+/gi, '-')}.js`);
   writeFileSync(entryFile, `${scenario.code}\n`);
 

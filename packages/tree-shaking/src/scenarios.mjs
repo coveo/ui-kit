@@ -199,7 +199,7 @@ export const scenarios = [
   {
     name: '@coveo/atomic-hosted-page - CDN, atomic-hosted-page.esm.js',
     builtFile: resolve(packagesDir, 'atomic-hosted-page/cdn/atomic-hosted-page.esm.js'),
-    limitKB: 1.5,
+    limitKB: 10.3,
     // The autoloader, which the CDN build bundles from the package's own sources.
     mustContain: [/MutationObserver/],
   },

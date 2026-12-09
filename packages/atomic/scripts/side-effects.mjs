@@ -106,7 +106,8 @@ function effectsOf(node) {
     }
     if (
       ts.isBinaryExpression(child) &&
-      child.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+      child.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+      child.operatorToken.kind <= ts.SyntaxKind.LastAssignment &&
       GLOBALS.has(rootIdentifier(child.left) ?? '') &&
       !ts.isIdentifier(child.left)
     ) {
