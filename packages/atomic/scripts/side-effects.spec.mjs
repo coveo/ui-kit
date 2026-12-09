@@ -1,0 +1,112 @@
+import {dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {describe, expect, it} from 'vitest';
+import {
+  findUndeclaredSideEffects,
+  findUnusedSideEffectsPatterns,
+  moduleSideEffects,
+  sideEffectsPatternToRegExp,
+} from './side-effects.mjs';
+
+const packageRoot = dirname(dirname(fileURLToPath(import.meta.url)));
+
+describe('side-effects', () => {
+  it('should list every module with a side effect in the sideEffects field of package.json', () => {
+    expect(
+      findUndeclaredSideEffects(packageRoot),
+      'These modules have a side effect when they load, but no pattern in the `sideEffects` field of package.json matches their built path, so bundlers drop them whenever nothing uses their exports. Add a pattern that matches each path'
+    ).toEqual([]);
+  }, 30_000);
+
+  it('should only keep sideEffects patterns that match a module with a side effect', () => {
+    expect(
+      findUnusedSideEffectsPatterns(packageRoot),
+      'These patterns in the `sideEffects` field of package.json match no module with a side effect. Remove them, or fix the path if the module moved'
+    ).toEqual([]);
+  }, 30_000);
+
+  describe('#moduleSideEffects', () => {
+    it('should detect a class decorated with @customElement', () => {
+      const code = "@customElement('atomic-x')\nexport class AtomicX extends LitElement {}";
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['@customElement']);
+    });
+
+    it('should detect customElements.define', () => {
+      const code = "customElements.define('atomic-x', AtomicX);";
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['customElements.define']);
+    });
+
+    it('should detect dayjs.extend', () => {
+      const code = "import dayjs from 'dayjs';\ndayjs.extend(utc);";
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['dayjs.extend']);
+    });
+
+    it('should detect a context root attached in a top-level block', () => {
+      const code =
+        "if (typeof window !== 'undefined') {\n  const root = new ContextRoot();\n  root.attach(document.body);\n}";
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['attach']);
+    });
+
+    it('should detect writes to the properties of window, globalThis, self and document', () => {
+      const code = [
+        'window.CoveoAtomic = {};',
+        'globalThis.x = 1;',
+        "self['y'] = 2;",
+        "document.title = 'z';",
+      ].join('\n');
+
+      expect(moduleSideEffects('a.ts', code)).toEqual([
+        'window write',
+        'globalThis write',
+        'self write',
+        'document write',
+      ]);
+    });
+
+    it('should ignore code that only runs when a function or method is called', () => {
+      const code = [
+        "export function register() { customElements.define('atomic-x', AtomicX); }",
+        'export const load = () => { window.x = 1; };',
+        'export class Y { connectedCallback() { dayjs.extend(utc); } }',
+      ].join('\n');
+
+      expect(moduleSideEffects('a.ts', code)).toEqual([]);
+    });
+
+    it('should ignore declarations and reads of globals', () => {
+      const code = [
+        "import {html} from 'lit';",
+        'export const bindings = createContext(Symbol("bindings"));',
+        'const width = window.innerWidth;',
+      ].join('\n');
+
+      expect(moduleSideEffects('a.ts', code)).toEqual([]);
+    });
+  });
+
+  describe('#sideEffectsPatternToRegExp', () => {
+    it('should match a single folder level for *', () => {
+      const regExp = sideEffectsPatternToRegExp('./dist/esm/components/*/atomic-*/atomic-*.js');
+
+      expect(regExp.test('dist/esm/components/search/atomic-facet/atomic-facet.js')).toBe(true);
+      expect(regExp.test('dist/esm/components/common/facets/atomic-x/atomic-x.js')).toBe(false);
+      expect(regExp.test('dist/esm/components/common/context/bindings-context.js')).toBe(false);
+    });
+
+    it('should match any number of folders for **', () => {
+      const regExp = sideEffectsPatternToRegExp('./dist/**/*.css');
+
+      expect(regExp.test('dist/themes/coveo.css')).toBe(true);
+      expect(regExp.test('dist/a/b/c.css')).toBe(true);
+      expect(regExp.test('dist/themes/coveo.js')).toBe(false);
+    });
+
+    it('should match the dots of a path literally', () => {
+      expect(sideEffectsPatternToRegExp('./dist/esm/cdn.js').test('dist/esm/cdnxjs')).toBe(false);
+    });
+  });
+});

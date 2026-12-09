@@ -6,12 +6,16 @@ const packagesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 /**
  * @typedef Scenario
  * @property {string} name Formatted as `<package> - <entry point and import>`.
- * @property {string} code The entry a customer would write: a minimal import of one entry point.
+ * @property {string} [code] The entry a customer would write: a minimal import of one entry point.
+ * @property {string} [builtFile] A file that pages load by URL, such as a CDN bundle, to check as
+ * built instead of bundling `code`.
  * @property {number} limitKB The largest gzipped size of the initial load, in kB.
  * @property {RegExp[]} [mustNotInclude] Modules that tree-shaking must drop, matched against
  * paths relative to the repository root (`node_modules/<package>/…` for dependencies).
  * @property {RegExp[]} [mustInclude] Modules whose side effects the bundle must keep, such as
  * a custom element registration or a stylesheet.
+ * @property {RegExp[]} [mustContain] Code the bundle must contain, for a module that keeps its
+ * path but can lose its content, such as a CDN bundle built from the package's own sources.
  * @property {string[]} [external] Packages left out of the bundle: peer dependencies, and
  * `@coveo/headless` wherever the scenario measures another package.
  * @property {Record<string, string>} [alias]
@@ -23,6 +27,24 @@ const HEADLESS_PENDING =
 
 const atomicComponent = (/** @type {string} */ tag) =>
   new RegExp(`^packages/atomic/dist/esm/components/[a-z]+/${tag}/${tag}\\.js$`);
+
+/**
+ * Imports one built module of Atomic for its side effects only, so that the bundle keeps it
+ * through the `sideEffects` field of `package.json` and nothing else: no export is used.
+ *
+ * @param {string} builtPath The module's path in the package, such as `dist/esm/utils/date-utils.js`.
+ * @param {string} effect What the module does when it loads.
+ * @param {number} limitKB
+ * @returns {Scenario}
+ */
+const atomicSideEffectModule = (builtPath, effect, limitKB) => ({
+  name: `@coveo/atomic - ${builtPath}, bare import (${effect})`,
+  code: "import 'atomic-side-effect-module';",
+  alias: {'atomic-side-effect-module': resolve(packagesDir, 'atomic', builtPath)},
+  external: ['@coveo/headless'],
+  limitKB,
+  mustInclude: [new RegExp(`^packages/atomic/${builtPath.replace(/[.]/g, '\\.')}$`)],
+});
 
 /** @type {Scenario[]} */
 export const scenarios = [
@@ -45,17 +67,19 @@ export const scenarios = [
     code: "export {AtomicFacet} from '@coveo/atomic/components';",
     external: ['@coveo/headless'],
     limitKB: 50,
-    mustInclude: [
-      atomicComponent('atomic-facet'),
-      atomicComponent('atomic-icon'),
-      /^packages\/atomic\/dist\/esm\/components\/common\/context\/bindings-context\.js$/,
-    ],
+    mustInclude: [atomicComponent('atomic-facet'), atomicComponent('atomic-icon')],
     mustNotInclude: [
       /^packages\/atomic\/dist\/esm\/components\/(commerce|insight|ipx|recommendations)\//,
       atomicComponent('atomic-search-box'),
       atomicComponent('atomic-result-list'),
     ],
   },
+  atomicSideEffectModule(
+    'dist/esm/components/common/context/bindings-context.js',
+    'attaches the context root to the page',
+    0.6
+  ),
+  atomicSideEffectModule('dist/esm/utils/date-utils.js', 'extends Day.js', 5.4),
   {
     name: '@coveo/atomic - themes/coveo.css',
     code: "import '@coveo/atomic/themes/coveo.css';",
@@ -139,6 +163,13 @@ export const scenarios = [
       /^packages\/atomic-hosted-page\/dist\/autoloader\/index\.js$/,
       /^packages\/atomic-hosted-page\/dist\/components\/atomic-hosted-ui\/atomic-hosted-ui\.js$/,
     ],
+  },
+  {
+    name: '@coveo/atomic-hosted-page - CDN, atomic-hosted-page.esm.js',
+    builtFile: resolve(packagesDir, 'atomic-hosted-page/cdn/atomic-hosted-page.esm.js'),
+    limitKB: 1.5,
+    // The autoloader, which the CDN build bundles from the package's own sources.
+    mustContain: [/MutationObserver/],
   },
   {
     name: '@coveo/auth - main, buildSamlClient',

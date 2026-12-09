@@ -1,4 +1,4 @@
-import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
@@ -50,6 +50,17 @@ function isExternal(external = []) {
  * @param {import('./scenarios.mjs').Scenario} scenario
  */
 async function bundle(scenario) {
+  if (scenario.builtFile) {
+    const code = readFileSync(scenario.builtFile, 'utf8');
+    return {
+      code,
+      bytes: Buffer.byteLength(code),
+      gzip: gzipSync(code).length,
+      keptModules: /** @type {[string, number][]} */ ([
+        [displayModuleId(scenario.builtFile), code.length],
+      ]),
+    };
+  }
   const entryFile = join(entriesDir, `${scenario.name.replace(/[^a-z0-9]+/gi, '-')}.js`);
   writeFileSync(entryFile, `${scenario.code}\n`);
 
@@ -119,6 +130,7 @@ async function bundle(scenario) {
     }
   }
   return {
+    code,
     bytes: Buffer.byteLength(code),
     gzip: gzipSync(code).length,
     keptModules: [...keptModules].sort(([, a], [, b]) => b - a),
@@ -145,6 +157,11 @@ function findProblems(scenario, result) {
         ...kept.slice(0, 10).map(([id]) => `    ${id}`),
         ...(kept.length > 10 ? [`    … and ${kept.length - 10} more`] : [])
       );
+    }
+  }
+  for (const pattern of scenario.mustContain ?? []) {
+    if (!pattern.test(result.code)) {
+      problems.push(`the bundle has no code matching ${pattern}`);
     }
   }
   for (const pattern of scenario.mustInclude ?? []) {
