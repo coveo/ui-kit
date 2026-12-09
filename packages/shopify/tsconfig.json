@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "isolatedModules": true,
     "rootDir": "src",
     "outDir": "dist",
     "declaration": true,

@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "isolatedModules": true,
     "module": "ESNext",
     "moduleResolution": "Node",
     "target": "es5",

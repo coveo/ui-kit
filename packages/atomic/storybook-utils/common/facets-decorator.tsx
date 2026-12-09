@@ -1,6 +1,6 @@
 import '@/src/components/search/atomic-facet/atomic-facet.js';
 import '@/src/components/search/atomic-breadbox/atomic-breadbox.js';
-import {Decorator} from '@storybook/web-components-vite';
+import type {Decorator} from '@storybook/web-components-vite';
 import {html, nothing} from 'lit';
 
 export const facetDecorator: Decorator = (story, context) => html`

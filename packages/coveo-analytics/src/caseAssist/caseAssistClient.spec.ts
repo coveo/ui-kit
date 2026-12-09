@@ -1,19 +1,15 @@
 import {vi} from 'vitest';
 import type {Mock} from 'vitest';
-import {CaseAssistClient, CaseAssistClientProvider} from './caseAssistClient';
-import {
-  CaseAssistActions,
-  CaseAssistEvents,
-  CaseCancelledReasons,
-  DocumentSuggestion,
-  FieldSuggestion,
-} from './caseAssistActions';
+import type {CaseAssistClientProvider} from './caseAssistClient';
+import {CaseAssistClient} from './caseAssistClient';
+import type {DocumentSuggestion, FieldSuggestion} from './caseAssistActions';
+import {CaseAssistActions, CaseAssistEvents, CaseCancelledReasons} from './caseAssistActions';
 import {mockFetch, lastCallBody} from '../../tests/fetchMock';
-import {TicketProperties} from '../plugins/svc';
+import type {TicketProperties} from '../plugins/svc';
 const {fetchMock, fetchMockBeforeEach} = mockFetch();
 import doNotTrack from '../donottrack';
 import {Cookie} from '../cookieutils';
-import {PartialDocumentInformation} from '../searchPage/searchPageEvents';
+import type {PartialDocumentInformation} from '../searchPage/searchPageEvents';
 vi.mock('../donottrack', () => {
   const doNotTrack = vi.fn();
   return {

@@ -1,9 +1,10 @@
-import {
+import type {
   AnalyticsRequestClient,
   IAnalyticsClientOptions,
   PreprocessAnalyticsRequest,
 } from './analyticsRequestClient';
-import {EventType, IRequestPayload} from '../events';
+import type {IRequestPayload} from '../events';
+import {EventType} from '../events';
 
 export class AnalyticsBeaconClient implements AnalyticsRequestClient {
   constructor(private opts: IAnalyticsClientOptions) {}

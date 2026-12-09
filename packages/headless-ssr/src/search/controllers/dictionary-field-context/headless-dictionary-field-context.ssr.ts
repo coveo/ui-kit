@@ -2,10 +2,10 @@ import type {CoreEngine} from '@coveo/headless';
 import {buildDictionaryFieldContext, type DictionaryFieldContext} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type DictionaryFieldContextPayload,
-  type DictionaryFieldContext,
-  type DictionaryFieldContextState,
+export type {
+  DictionaryFieldContextPayload,
+  DictionaryFieldContext,
+  DictionaryFieldContextState,
 } from '@coveo/headless';
 
 export interface DictionaryFieldContextDefinition extends ControllerDefinition<

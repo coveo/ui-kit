@@ -14,11 +14,11 @@ import {loadStaticFilterSetActions} from '@coveo/headless';
 import {loadTabSetActions} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type SearchParameterManager,
-  type SearchParameterManagerInitialState,
-  type SearchParameterManagerState,
-  type SearchParameters,
+export type {
+  SearchParameterManager,
+  SearchParameterManagerInitialState,
+  SearchParameterManagerState,
+  SearchParameters,
 } from '@coveo/headless';
 
 export interface SearchParameterManagerDefinition extends ControllerDefinition<

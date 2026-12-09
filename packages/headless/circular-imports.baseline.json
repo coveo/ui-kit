@@ -1,0 +1,22 @@
+{
+  "cycles": [
+    [
+      "src/api/knowledge/stream-answer-api.ts",
+      "src/features/generated-answer/generated-answer-actions.ts"
+    ],
+    [
+      "src/controllers/commerce/context/cart/headless-cart-selectors.ts",
+      "src/controllers/commerce/context/cart/headless-cart.ts",
+      "src/features/commerce/context/cart/cart-slice.ts"
+    ],
+    [
+      "src/features/commerce/facets/facet-search-set/category/commerce-category-facet-search-request-builder.ts",
+      "src/features/commerce/facets/facet-search-set/commerce-facet-search-actions.ts",
+      "src/features/commerce/facets/facet-search-set/regular/commerce-regular-facet-search-request-builder.ts"
+    ],
+    [
+      "src/features/insight-search/insight-search-actions.ts",
+      "src/features/insight-search/legacy/insight-search-actions.ts"
+    ]
+  ]
+}

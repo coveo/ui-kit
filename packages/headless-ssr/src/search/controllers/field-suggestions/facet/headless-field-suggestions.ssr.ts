@@ -6,12 +6,12 @@ import {
 } from '@coveo/headless';
 import type {ControllerDefinition} from '../../../types/controller-definition.js';
 
-export {
-  type FieldSuggestionsValue,
-  type FieldSuggestionsState,
-  type FieldSuggestions,
-  type FieldSuggestionsOptions,
-  type FieldSuggestionsProps,
+export type {
+  FieldSuggestionsValue,
+  FieldSuggestionsState,
+  FieldSuggestions,
+  FieldSuggestionsOptions,
+  FieldSuggestionsProps,
 } from '@coveo/headless';
 
 export interface FieldSuggestionsDefinition extends ControllerDefinition<

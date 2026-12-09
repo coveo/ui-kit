@@ -2,13 +2,13 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildContext, type Context} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type Context,
-  type ContextInitialState,
-  type ContextPayload,
-  type ContextProps,
-  type ContextState,
-  type ContextValue,
+export type {
+  Context,
+  ContextInitialState,
+  ContextPayload,
+  ContextProps,
+  ContextState,
+  ContextValue,
 } from '@coveo/headless';
 
 export interface ContextDefinition extends ControllerDefinition<SearchEngine, Context> {}

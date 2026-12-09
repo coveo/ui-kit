@@ -1,0 +1,8 @@
+{
+  "cycles": [
+    [
+      "src/components/search/result-template-components/quickview-word-highlight/iframe-parser.ts",
+      "src/components/search/result-template-components/quickview-word-highlight/quickview-word-highlight.ts"
+    ]
+  ]
+}
