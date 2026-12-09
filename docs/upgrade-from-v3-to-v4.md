@@ -154,6 +154,20 @@ The ES module that defines the custom elements moves from `dist/atomic-hosted-pa
 | `@coveo/atomic-hosted-page/dist/atomic-hosted-page.esm.js`, and the same file through a jsDelivr or unpkg URL to the npm package | `defineCustomElements()` from `@coveo/atomic-hosted-page/loader`, or `@coveo/atomic-hosted-page/dist/atomic-hosted-page.js` |
 | The `module`, `es2015` and `es2017` fields of its `package.json`                                                                 | None: bundlers read the `exports` field                                                                                     |
 
+### `@coveo/quantic`
+
+#### Quantic property renames <!-- SFINT-7078 -->
+
+| Removed                                                                                    | Replacement                                   |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| `displayed-field` (`displayedField`) on `c-quantic-result-link`                            | `field`                                       |
+| `title` on `c-quantic-refine-toggle`                                                       | `tooltip`                                     |
+| `maximum-snippet-height` (`maximumSnippetHeight`) on `c-quantic-smart-snippet`             | `max-collapsed-height` (`maxCollapsedHeight`) |
+| The `c/searchBoxStyle` CSS module                                                          | `c/quanticSearchBoxStyles`                    |
+| The `quantic__citationhover` event fired by the internal `c-quantic-generated-answer-body` | `quantic__generatedanswercitationhover`       |
+
+A `title` left on `c-quantic-refine-toggle` doesn't raise an error. It becomes the host element's global HTML `title` attribute, so the browser shows it as a tooltip over the whole component, filter modal included, while the toggle button falls back to the default "Sort & Filters" tooltip. Remove it, or rename it to `tooltip`.
+
 ### `@coveo/atomic-legacy`
 
 | Removed                                              | Replacement                                                                                                                                                                                                                             |
