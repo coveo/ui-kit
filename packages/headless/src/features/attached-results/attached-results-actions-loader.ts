@@ -1,12 +1,12 @@
 import type {PayloadAction} from '@reduxjs/toolkit';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
+import {withDeprecationWarning} from '../../utils/deprecation.js';
 import {
   attachResult,
   detachResult,
   type SetAttachedResultsActionCreatorPayload,
   setAttachedResults,
 } from './attached-results-actions.js';
-import {withDeprecationWarning} from '../../utils/deprecation.js';
 import {attachedResultsReducer as attachedResults} from './attached-results-slice.js';
 import type {AttachedResult} from './attached-results-state.js';
 
