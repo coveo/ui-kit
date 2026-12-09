@@ -591,9 +591,9 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Generated answer
 
-| Removed                                                                                                | Replacement                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `with-toggle` and the `toggle` part on `atomic-generated-answer` and `atomic-insight-generated-answer` | None: the answer is always shown. To save space, set `collapsible`, which has no effect on `atomic-generated-answer` when follow-up questions are enabled <!-- SFINT-7087 --> |
+| Removed                                                                                                | Replacement                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `with-toggle` and the `toggle` part on `atomic-generated-answer` and `atomic-insight-generated-answer` | None: the answer is always shown, and the visibility saved in the local storage under `coveo-generated-answer-data` is no longer read, so end users who had hidden the answer now see it. To save space, set `collapsible`, which has no effect on `atomic-generated-answer` when follow-up questions are enabled <!-- SFINT-7087 --> |
 
 ### Search box suggestions
 
