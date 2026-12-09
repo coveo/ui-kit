@@ -24,7 +24,6 @@ Here is an example of a fictitious search page, which defines some premade templ
 
 ```tsx
 import {
-  Result,
   AtomicResultSectionVisual,
   AtomicResultImage,
   AtomicResultSectionTitle,
@@ -38,9 +37,8 @@ import {
   AtomicResultSectionEmphasized,
   AtomicSearchInterface,
   AtomicResultList,
-  buildSearchEngine,
-  getSampleSearchEngineConfiguration,
 } from '@coveo/atomic-react';
+import {type Result, buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
 import {useMemo} from 'react';
 
 const MyResultTemplateForYouTubeVideos: React.FC<{result: Result}> = ({result}) => {

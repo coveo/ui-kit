@@ -89,40 +89,41 @@ A configured commerce engine instance.
 
 ### Example
 
-```typescript
+```html
 <script type="module">
-import {buildShopifyCommerceEngine, fetchAppProxyConfig} from 'https://static.cloud.coveo.com/shopify/v1/headless/commerce.esm.js';
+  import {buildShopifyCommerceEngine, fetchAppProxyConfig} from 'https://static.cloud.coveo.com/shopify/v1/headless/commerce.esm.js';
 
-const config = await fetchAppProxyConfig({marketId: 'market_123432'});
-const engine = buildShopifyCommerceEngine({
-  commerceEngineOptions: {
-    configuration : {
-      accessToken: config.accessToken,
-      organizationId: config.organizationId,
-      environment: config.environment,
-      analytics: {
-        enabled: true,
-        trackingId: config.trackingId,
-      },
-      context: {
-        country: {{ localization.country.iso_code | json }},
-        currency: {{  localization.country.currency.iso_code | json }},
-        view: {
-          url: {{ canonical_url | json }},
+  const config = await fetchAppProxyConfig({marketId: 'market_123432'});
+  const engine = buildShopifyCommerceEngine({
+    commerceEngineOptions: {
+      configuration : {
+        accessToken: config.accessToken,
+        organizationId: config.organizationId,
+        environment: config.environment,
+        analytics: {
+          enabled: true,
+          trackingId: config.trackingId,
         },
-        language: {{ request.locale.iso_code | json }},
-        cart: {{ cart.items | json }}.map(function (item) {
-          return {
-            productId: `gid://shopify/ProductVariant/${item.variant_id}`,
-            name: item.title,
-            price: item.final_price,
-            quantity: item.quantity,
-          };
-        }),
-      }
-  },
-});
-console.log(engine);
+        context: {
+          country: {{ localization.country.iso_code | json }},
+          currency: {{  localization.country.currency.iso_code | json }},
+          view: {
+            url: {{ canonical_url | json }},
+          },
+          language: {{ request.locale.iso_code | json }},
+          cart: {{ cart.items | json }}.map(function (item) {
+            return {
+              productId: `gid://shopify/ProductVariant/${item.variant_id}`,
+              name: item.title,
+              price: item.final_price,
+              quantity: item.quantity,
+            };
+          }),
+        },
+      },
+    },
+  });
+  console.log(engine);
 </script>
 ```
 

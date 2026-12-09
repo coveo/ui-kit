@@ -22,9 +22,9 @@ In order to ensure the tracking code is available on your webpage, the following
     O = o.getElementsByTagName(v)[0];
     O.parentNode.insertBefore(u, O);
   })(window, document, 'script', 'https://static.cloud.coveo.com/coveo.analytics.js/2/coveoua.js');
-</script>
 
-coveoua('init', #COVEO_API_KEY); // Replace #COVEO_API_KEY with your api key
+  coveoua('init', '<COVEO_API_KEY>');
+</script>
 ```
 
 Since calls to the coveo analytics service need to be authenticated, the library needs to be initialized with a Coveo api key which has push access to the [Analytics Data Domain](https://docs.coveo.com/en/1707/cloud-v2-administrators/privilege-reference#analytics-data-domain). You can create an API key from the [administration console](https://platform.cloud.coveo.com/admin/#/organization/api-access/) selecting the **Push** option box for the **Analytics Data** domain (see [Adding and Managing API Keys](https://docs.coveo.com/en/1718/cloud-v2-administrators/adding-and-managing-api-keys)).
@@ -86,7 +86,16 @@ When you are not using any specific Coveo web component, you need to send these 
 For example, in order to send a click event after a user has interacted with a Coveo provided result, first initialize the library with an api key and then send a click event with the appropriate payload. Refer to the [click event documentation](https://docs.coveo.com/en/2064/build-a-search-ui/log-click-events) for up to date information on event payloads.
 
 ```js
-coveoua('send', 'click', {...});
+coveoua('send', 'click', {
+  actionCause: 'documentOpen',
+  searchQueryUid: '<SEARCH_UID>',
+  documentPosition: 1,
+  documentTitle: 'Item title',
+  documentUrl: 'https://example.com/item',
+  documentUri: 'https://example.com/item',
+  documentUriHash: '<URI_HASH>',
+  sourceName: '<SOURCE_NAME>',
+});
 ```
 
 You should be able to observe the click event being transmitted to the Coveo backend at `https://analytics.cloud.coveo.com/rest/ua/click` in the Developer tool's **Network** tab of your browser of choice.
