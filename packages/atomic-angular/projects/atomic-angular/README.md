@@ -7,10 +7,10 @@ Angular components that wrap the [Atomic](https://docs.coveo.com/en/atomic/lates
 ## Install
 
 ```sh
-npm install @coveo/atomic-angular @coveo/headless
+npm install @coveo/atomic-angular @coveo/atomic @coveo/headless
 ```
 
-`@coveo/atomic-angular` ships ES modules only and requires Node.js 24.11 or a later 24.x release. For the supported Angular versions, see the package's `peerDependencies`.
+`@coveo/atomic-angular` ships ES modules only and requires Node.js 24.11 or a later 24.x release. For the supported Angular versions, see the package's `peerDependencies`. Install `@coveo/atomic` at the version `@coveo/atomic-angular` depends on: its theme is listed in `angular.json` below.
 
 ## Usage
 
@@ -38,7 +38,12 @@ import {AfterViewInit, Component} from '@angular/core';
 @Component({
   selector: 'app-root',
   standalone: false,
-  template: '<atomic-search-interface></atomic-search-interface>',
+  template: `
+    <atomic-search-interface>
+      <atomic-search-box></atomic-search-box>
+      <atomic-result-list></atomic-result-list>
+    </atomic-search-interface>
+  `,
 })
 export class AppComponent implements AfterViewInit {
   async ngAfterViewInit() {

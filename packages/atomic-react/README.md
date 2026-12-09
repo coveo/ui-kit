@@ -7,10 +7,10 @@ React components that wrap the [Atomic](https://docs.coveo.com/en/atomic/latest/
 ## Install
 
 ```sh
-npm install @coveo/atomic-react @coveo/headless
+npm install @coveo/atomic-react @coveo/atomic @coveo/headless
 ```
 
-`@coveo/atomic-react` ships ES modules only and requires Node.js 24.11 or a later 24.x release. React and React DOM are peer dependencies.
+`@coveo/atomic-react` ships ES modules only and requires Node.js 24.11 or a later 24.x release. React and React DOM are peer dependencies. Install `@coveo/atomic` and `@coveo/headless` at the versions `@coveo/atomic-react` depends on: you import the theme from Atomic and the engine from Headless.
 
 ## Usage
 
@@ -21,6 +21,7 @@ import {
   AtomicSearchBox,
   AtomicSearchInterface,
 } from '@coveo/atomic-react';
+import '@coveo/atomic/themes/coveo.css';
 import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
 
 const engine = buildSearchEngine({

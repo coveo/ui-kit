@@ -7,7 +7,7 @@ Functions to help authenticate with the Coveo platform.
 ## Install
 
 ```sh
-npm install @coveo/auth
+npm install @coveo/auth @coveo/headless
 ```
 
 `@coveo/auth` ships ES modules only and requires Node.js 24.11 or a later 24.x release.
