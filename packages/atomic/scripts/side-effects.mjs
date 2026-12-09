@@ -76,6 +76,16 @@ function effectsOf(node) {
     if (ts.isFunctionLike(child)) {
       return;
     }
+    if (ts.isCallExpression(child)) {
+      let callee = child.expression;
+      while (ts.isParenthesizedExpression(callee)) {
+        callee = callee.expression;
+      }
+      // An immediately invoked function runs its body when the module loads.
+      if ((ts.isArrowFunction(callee) || ts.isFunctionExpression(callee)) && callee.body) {
+        visit(callee.body);
+      }
+    }
     if (ts.isClassLike(child)) {
       for (const part of classDefinitionParts(child)) {
         visit(part);

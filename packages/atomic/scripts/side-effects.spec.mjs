@@ -113,6 +113,15 @@ describe('side-effects', () => {
       expect(moduleSideEffects('a.ts', code)).toEqual(['document write']);
     });
 
+    it('should detect effects in an immediately invoked function', () => {
+      const code = [
+        '(() => { window.a = 1; })();',
+        'const b = (function () { dayjs.extend(utc); return 1; })();',
+      ].join('\n');
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['window write', 'dayjs.extend']);
+    });
+
     it('should ignore class members that only run on instances or calls', () => {
       const code = [
         'export class X {',
