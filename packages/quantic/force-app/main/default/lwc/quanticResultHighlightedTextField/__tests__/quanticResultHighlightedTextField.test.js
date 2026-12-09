@@ -11,7 +11,14 @@ const expectedConsoleErrorMessage = `The ${componentName} requires a result and 
 const exampleField = 'examplefield';
 const exampleFieldValue = 'example highlight';
 const highlightedValue = 'highlight';
-const exampleHighlightedFieldValue = `example <b>${highlightedValue}</b>`;
+const exampleHighlights = [
+  {
+    offset: exampleFieldValue.indexOf(highlightedValue),
+    length: highlightedValue.length,
+  },
+];
+const exampleOpeningDelimiter = '<b class="highlighted-field__highlight">';
+const exampleClosingDelimiter = '</b>';
 
 const exampleLabel = 'example label';
 const exampleResult = {
@@ -32,6 +39,8 @@ const defaultOptions = {
 
 let isInitialized = false;
 
+const mockHighlightString = jest.fn();
+
 // @ts-ignore
 mockHeadlessLoader.initializeWithHeadless = (element, engineId, initialize) => {
   if (element instanceof QuanticResultHighlightedTextField) {
@@ -49,7 +58,7 @@ mockHeadlessLoader.getHeadlessBundle = () => {
       getResultProperty: (result, field) => result[`${field}`],
     },
     HighlightUtils: {
-      highlightString: () => exampleHighlightedFieldValue,
+      highlightString: mockHighlightString,
     },
   };
 };
@@ -83,6 +92,7 @@ describe('c-quantic-result-highlighted-text-field', () => {
   }
 
   beforeEach(() => {
+    mockHighlightString.mockImplementation(({content}) => content);
     console.error = jest.fn();
     // @ts-ignore
     global.Bueno = {
@@ -146,12 +156,33 @@ describe('c-quantic-result-highlighted-text-field', () => {
 
   describe('displaying highlights', () => {
     describe('when field highlights are found in the result', () => {
-      it('should render the result field value with proper highlights', async () => {
+      it('should pass the field value and a copy of its highlights to highlightString', async () => {
+        createTestComponent({
+          ...defaultOptions,
+          result: {
+            ...defaultOptions.result,
+            [`${exampleField}Highlights`]: exampleHighlights,
+          },
+        });
+        await flushPromises();
+
+        expect(mockHighlightString).toHaveBeenCalledWith({
+          content: exampleFieldValue,
+          openingDelimiter: exampleOpeningDelimiter,
+          closingDelimiter: exampleClosingDelimiter,
+          highlights: exampleHighlights,
+        });
+      });
+
+      it('should render the markup returned by highlightString', async () => {
+        mockHighlightString.mockReturnValue(
+          `example ${exampleOpeningDelimiter}${highlightedValue}${exampleClosingDelimiter}`
+        );
         const element = createTestComponent({
           ...defaultOptions,
           result: {
             ...defaultOptions.result,
-            [`${exampleField}Highlights`]: exampleFieldValue,
+            [`${exampleField}Highlights`]: exampleHighlights,
           },
         });
         await flushPromises();
@@ -164,25 +195,43 @@ describe('c-quantic-result-highlighted-text-field', () => {
         );
 
         expect(fieldValueElement.textContent).toBe(exampleFieldValue);
-        expect(highlightedSection).not.toBeNull();
         expect(highlightedSection.textContent).toBe(highlightedValue);
       });
     });
 
     describe('when field highlights are not found in the result', () => {
-      it('should render the result field value without highlights', async () => {
-        const element = createTestComponent();
+      it('should pass the field value to highlightString with no highlights so it gets escaped', async () => {
+        const valueWithAngleBrackets = 'Save fails with <null> response';
+        createTestComponent({
+          ...defaultOptions,
+          result: {[exampleField]: valueWithAngleBrackets},
+        });
+        await flushPromises();
+
+        expect(mockHighlightString).toHaveBeenCalledWith({
+          content: valueWithAngleBrackets,
+          openingDelimiter: exampleOpeningDelimiter,
+          closingDelimiter: exampleClosingDelimiter,
+          highlights: [],
+        });
+      });
+    });
+
+    describe('when the field value is not a string', () => {
+      it('should display the value as text without calling highlightString', async () => {
+        const numericField = 'size';
+        const element = createTestComponent({
+          result: {[numericField]: 1024},
+          field: numericField,
+        });
         await flushPromises();
 
         const fieldValueElement = element.shadowRoot.querySelector(
           selectors.valueSelector
         );
-        const highlightedSection = fieldValueElement.querySelector(
-          selectors.highlightedSection
-        );
 
-        expect(fieldValueElement.textContent).toBe(exampleFieldValue);
-        expect(highlightedSection).toBeNull();
+        expect(fieldValueElement.textContent).toBe('1024');
+        expect(mockHighlightString).not.toHaveBeenCalled();
       });
     });
   });
