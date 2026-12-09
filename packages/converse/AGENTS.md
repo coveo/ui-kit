@@ -18,7 +18,7 @@ Run from `packages/converse`:
 
 - Open PRs against `main`: Converse is outside v4, and the `working-on-ui-kit-v4` skill doesn't apply (see [Where does my PR go?](../../CONTRIBUTING.md#where-does-my-pr-go)).
 - Add a changeset when modifying source code. While the package is `0.x`, a breaking change ships as a `minor` bump, never `major`.
-- Ensure that any architectural change you suggest or make satisfies the charter, [ADR-009](contributors/adr/ADR-009-architecture-decision-charter-v2.md).
+- Ensure that any architectural change you suggest or make satisfies the charter, [ADR-009](contributors/adr/0009-architecture-decision-charter-v2.md).
 - Put a new Converse ADR in `contributors/adr/`, never in `docs/adr/` (ADR 0002's rule for a package whose `docs/` is generated): `docs/` holds the TypeDoc output, and every `build:typedoc` empties it (restore the tracked template with `git checkout -- docs/adr`).
 - Document with TSDoc every symbol exported from `src/index.ts` or `src/private.ts`, including those declared under `src/internal/` (such as `NavigatorContext` and `CommerceContext`), and their members. `pnpm run test` fails on an undocumented one.
 - Give each export of `src/index.ts` a `@group` tag naming one of the groups in `typedoc.json`; `src/public-groups.test.ts` checks it.

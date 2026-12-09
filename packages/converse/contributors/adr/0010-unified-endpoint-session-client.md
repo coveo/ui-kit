@@ -2,12 +2,12 @@
 status: Accepted
 date: 2026-12-08
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-010-annex-model.md
-  - ./ADR-010-annex-structure.md
-  - ./ADR-011-session-serialization.md
-  - ./ADR-012-client-owned-context.md
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0010-annex-model.md
+  - ./0010-annex-structure.md
+  - ./0011-session-serialization.md
+  - ./0012-client-owned-context.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
 ---
 
 # Collapse thermidor to a lean unified-endpoint session client
@@ -15,20 +15,20 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 > This is the **core** decision of the unified-endpoint session-client family,
-> governed by the charter [ADR-009](./ADR-009-architecture-decision-charter-v2.md).
+> governed by the charter [ADR-009](./0009-architecture-decision-charter-v2.md).
 > Four concerns that follow from it are recorded in focused sibling ADRs so each
 > can be reviewed and revisited independently:
 >
-> - [ADR-011](./ADR-011-session-serialization.md) — serialization & restoration
-> - [ADR-012](./ADR-012-client-owned-context.md) — client-owned context
+> - [ADR-011](./0011-session-serialization.md) — serialization & restoration
+> - [ADR-012](./0012-client-owned-context.md) — client-owned context
 > - ADR-013 — remote controller vending
-> - [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md) — endpoint &
+> - [ADR-014](./0014-consumer-supplied-endpoint-and-schema.md) — endpoint &
 >   injected schema
 >
 > The full public model (types), the per-field naming rationale, and the per-MUST
-> charter mapping live in the [model annex](./ADR-010-annex-model.md) to keep this
+> charter mapping live in the [model annex](./0010-annex-model.md) to keep this
 > record focused on the decision and trade-offs. An illustrative current → target
-> package structure is in the [structure annex](./ADR-010-annex-structure.md).
+> package structure is in the [structure annex](./0010-annex-structure.md).
 
 ## Context and Problem Statement
 
@@ -70,12 +70,12 @@ This ADR records the decision to collapse thermidor to the leanest client that
 satisfies the charter for this single-endpoint reality, and defines the public
 model that replaces the Engine → Interface → Controller → Action taxonomy. The
 charter itself was rewritten in light of this collapse — see
-[ADR-009](./ADR-009-architecture-decision-charter-v2.md), which supersedes ADR-000
+[ADR-009](./0009-architecture-decision-charter-v2.md), which supersedes ADR-000
 and governs this decision.
 
 ## Decision Drivers
 
-> This ADR is governed by **[ADR-009](./ADR-009-architecture-decision-charter-v2.md)**,
+> This ADR is governed by **[ADR-009](./0009-architecture-decision-charter-v2.md)**,
 > the current charter, which supersedes ADR-000. The drivers below reflect ADR-009,
 > not the obsolete ADR-000 requirements (multi-interface, tree-shaking, migration
 > simplicity, contribution readiness).
@@ -87,11 +87,11 @@ and governs this decision.
   leakage — now satisfied largely by construction, but still a hard requirement.
 - **Best-in-class consumer DX (charter MUST).** Intellisense for component types,
   action names, payloads, and typed state, derived from the consumer-supplied
-  schema. A primary driver of this design (verified — see [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md)).
+  schema. A primary driver of this design (verified — see [ADR-014](./0014-consumer-supplied-endpoint-and-schema.md)).
 - **Consumer-owned inputs (charter MUST).** Endpoint URL, contracts schema, and
   context are supplied by the consumer; one package serves public, internal, and
-  proxied deployments without forking (see [ADR-012](./ADR-012-client-owned-context.md)
-  and [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md)).
+  proxied deployments without forking (see [ADR-012](./0012-client-owned-context.md)
+  and [ADR-014](./0014-consumer-supplied-endpoint-and-schema.md)).
 - **Conditional SSR (charter SHOULD, open — but not a regression).** SSR is viable
   for deterministic routes and inappropriate for agentic routes; how the client
   determines the route early enough is unresolved (deferred to a dedicated ADR).
@@ -165,7 +165,7 @@ optional `agent` facet present only when the router invoked an agent).
 
 The full typed model, the per-field naming rationale (why `Session`/`Turn`/
 `response`, why `agent` is optional and routing-neutral), and the per-MUST charter
-mapping are in the [model annex](./ADR-010-annex-model.md).
+mapping are in the [model annex](./0010-annex-model.md).
 
 ### Rationale (summary)
 
@@ -174,7 +174,7 @@ of its outcomes (a "conversation"), which keeps it accurate for the common
 commerce-routed case where no agent runs. Dropping the engine/interface/Redux
 layers makes non-leakage structural rather than enforced, and the pure-factory
 shape keeps deterministic-route SSR feasible. Full per-item rationale and the
-charter mapping are in the [model annex](./ADR-010-annex-model.md).
+charter mapping are in the [model annex](./0010-annex-model.md).
 
 Option A was rejected because its abstractions are justified only by a
 multi-interface future that no longer exists; keeping Redux retains the exact
@@ -188,7 +188,7 @@ already exist without proportional benefit.
   structural rather than enforced; the model matches the endpoint's actual
   behavior; protocol and schema-validation code is preserved. A single
   schema-agnostic package serves public, internal (private-registry), and proxy
-  consumers (see [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md)).
+  consumers (see [ADR-014](./0014-consumer-supplied-endpoint-and-schema.md)).
 - **Negative:** Bets on the permanence of the single-endpoint model; a future
   return of client-owned controllers would require re-introducing a layer.
   Introduces domain vocabulary (`Session`, `Turn`, routing-neutral `response`)
@@ -206,7 +206,7 @@ already exist without proportional benefit.
   portions of **ADR-005 (public-facing abstractions)** and **ADR-008 (unified sort
   controller)** are partially superseded by this record. The charter itself
   changed: **ADR-000 is `Deprecated`, superseded by
-  [ADR-009](./ADR-009-architecture-decision-charter-v2.md)** (this ADR is governed
+  [ADR-009](./0009-architecture-decision-charter-v2.md)** (this ADR is governed
   by ADR-009). **ADR-001 (anti-corruption)** remains in force (and is now largely
   satisfied by construction).
 - **Removed machinery:** Engine (RTK store, slice adoption), Interface +
@@ -216,15 +216,15 @@ already exist without proportional benefit.
   reducer logic (currently in the unified event dispatcher), schema-validated
   remote controllers reading `response.state` (see ADR-013 and ADR-014),
   serialize/restore (see ADR-011).
-- **Downstream decisions:** serialization ([ADR-011](./ADR-011-session-serialization.md)),
-  client-owned context ([ADR-012](./ADR-012-client-owned-context.md)), remote
+- **Downstream decisions:** serialization ([ADR-011](./0011-session-serialization.md)),
+  client-owned context ([ADR-012](./0012-client-owned-context.md)), remote
   controller vending (ADR-013), and
-  consumer-supplied endpoint & schema ([ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md)).
+  consumer-supplied endpoint & schema ([ADR-014](./0014-consumer-supplied-endpoint-and-schema.md)).
 - **Open follow-ups:**
   - Surface & route derivation: today the duplicated `deriveCommerceSurfaceId` /
     sample `findSurface` helpers reverse-engineer surface identity and route type by
     re-parsing raw `activities`. This is a protocol-gap workaround, not a permanent
-    client responsibility — see [ADR-015](./ADR-015-surface-and-route-derivation.md)
+    client responsibility — see [ADR-015](./0015-surface-and-route-derivation.md)
     (interim: derive once in the fold and expose a typed `response.surfaces`; target:
     server-surfaced typed routing, coupled to the SSR route-determination ADR).
   - Rewrite `README.md` and `docs/architecture.md` to describe the session-client

@@ -2,12 +2,12 @@
 status: Accepted
 date: 2026-11-30
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
-  - ./ADR-018-session-scoped-surfaces-and-initialize.md
-  - ./ADR-019-turn-opening-actions.md
-  - ./ADR-020-cached-and-concurrent-actions.md
-  - ./ADR-021-delivered-log-actions.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
+  - ./0018-session-scoped-surfaces-and-initialize.md
+  - ./0019-turn-opening-actions.md
+  - ./0020-cached-and-concurrent-actions.md
+  - ./0021-delivered-log-actions.md
   - thermidor-schema/ADR-021 (session shell)
   - https://coveord.atlassian.net/wiki/spaces/RD/pages/7176880290/Thermidor+Analytics
   - https://coveord.atlassian.net/browse/KIT-6813
@@ -18,8 +18,8 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 This ADR lets the app's own pages send actions the way `initialize` is sent
-([converse-sdk/ADR-018](./ADR-018-session-scoped-surfaces-and-initialize.md)), with the delivery of
-[converse-sdk/ADR-021](./ADR-021-delivered-log-actions.md).
+([converse-sdk/ADR-018](./0018-session-scoped-surfaces-and-initialize.md)), with the delivery of
+[converse-sdk/ADR-021](./0021-delivered-log-actions.md).
 
 ## Context and Problem Statement
 

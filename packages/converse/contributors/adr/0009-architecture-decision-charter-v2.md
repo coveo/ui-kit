@@ -2,11 +2,11 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-011-session-serialization.md
-  - ./ADR-012-client-owned-context.md
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
-  - ./ADR-015-surface-and-route-derivation.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0011-session-serialization.md
+  - ./0012-client-owned-context.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
+  - ./0015-surface-and-route-derivation.md
 ---
 
 # Architecture Decision Charter (v2) — unified-endpoint session client
@@ -188,18 +188,18 @@ A proposal is ready to implement when:
 
 The unified-endpoint session-client family, all governed by this charter:
 
-- [ADR-010](./ADR-010-unified-endpoint-session-client.md) — Collapse to a lean
+- [ADR-010](./0010-unified-endpoint-session-client.md) — Collapse to a lean
   unified-endpoint session client (core: vision, options, trade-offs; the typed
-  model and rationale are in its [model annex](./ADR-010-annex-model.md), and an
+  model and rationale are in its [model annex](./0010-annex-model.md), and an
   illustrative current → target package structure in its
-  [structure annex](./ADR-010-annex-structure.md)).
-- [ADR-011](./ADR-011-session-serialization.md) — Session serialization &
+  [structure annex](./0010-annex-structure.md)).
+- [ADR-011](./0011-session-serialization.md) — Session serialization &
   restoration.
-- [ADR-012](./ADR-012-client-owned-context.md) — Client-owned context via
+- [ADR-012](./0012-client-owned-context.md) — Client-owned context via
   providers.
 - ADR-013 — Remote controller vended
   from the session.
-- [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md) — Consumer-supplied
+- [ADR-014](./0014-consumer-supplied-endpoint-and-schema.md) — Consumer-supplied
   endpoint & injected schema (+ typing annex).
-- [ADR-015](./ADR-015-surface-and-route-derivation.md) — Surface & route derivation
+- [ADR-015](./0015-surface-and-route-derivation.md) — Surface & route derivation
   (interim client-side; target server-surfaced).

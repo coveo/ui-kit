@@ -2,11 +2,11 @@
 status: Accepted
 date: 2026-09-23
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-011-session-serialization.md
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
-  - ./ADR-015-surface-and-route-derivation.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0011-session-serialization.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
+  - ./0015-surface-and-route-derivation.md
 ---
 
 # Inline component-state consumption; remove the remote controller
@@ -14,8 +14,8 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 > Part of the unified-endpoint session-client family (core:
-> [ADR-010](./ADR-010-unified-endpoint-session-client.md)), governed by the charter
-> [ADR-009](./ADR-009-architecture-decision-charter-v2.md). This ADR **supersedes**
+> [ADR-010](./0010-unified-endpoint-session-client.md)), governed by the charter
+> [ADR-009](./0009-architecture-decision-charter-v2.md). This ADR **supersedes**
 > ADR-013 (remote controller vending).
 
 ## Context and Problem Statement

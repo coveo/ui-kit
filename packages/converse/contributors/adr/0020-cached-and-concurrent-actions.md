@@ -2,11 +2,11 @@
 status: Accepted
 date: 2026-12-08
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-011-session-serialization.md
-  - ./ADR-018-session-scoped-surfaces-and-initialize.md
-  - ./ADR-019-turn-opening-actions.md
-  - ./ADR-020-annex-instant-products-in-code.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0011-session-serialization.md
+  - ./0018-session-scoped-surfaces-and-initialize.md
+  - ./0019-turn-opening-actions.md
+  - ./0020-annex-instant-products-in-code.md
   - thermidor-schema ADR-022 (instant products)
   - https://coveord.atlassian.net/browse/KIT-6466
 ---
@@ -15,10 +15,10 @@ related:
 
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
-This ADR amends [ADR-018](./ADR-018-session-scoped-surfaces-and-initialize.md) (one request at a
+This ADR amends [ADR-018](./0018-session-scoped-surfaces-and-initialize.md) (one request at a
 time, and no request lane of the session's own) for the actions a producer announces, using the
-announcement mechanism of [ADR-019](./ADR-019-turn-opening-actions.md).
-[The annex](./ADR-020-annex-instant-products-in-code.md) shows the session's side and a renderer's
+announcement mechanism of [ADR-019](./0019-turn-opening-actions.md).
+[The annex](./0020-annex-instant-products-in-code.md) shows the session's side and a renderer's
 side in code.
 
 ## Context and Problem Statement
@@ -123,7 +123,7 @@ The cache is a policy of a concurrent action, so a cached answer never races the
 request. A concurrent action without one is sent beside the turn and never reused, as fits an
 action whose answer depends on more than its payload, such as a facet search that reads the
 surface's current filters. An action that must reach the producer every time, such as a click
-log, is announced as log-only instead ([ADR-021](./ADR-021-delivered-log-actions.md)).
+log, is announced as log-only instead ([ADR-021](./0021-delivered-log-actions.md)).
 
 ### The concurrent lane
 

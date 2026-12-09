@@ -2,14 +2,14 @@
 status: Accepted
 date: 2026-12-08
 related:
-  - ./ADR-020-cached-and-concurrent-actions.md
+  - ./0020-cached-and-concurrent-actions.md
 ---
 
 # ADR-020 annex: instant products in code
 
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
-This annex shows the effect of [ADR-020](./ADR-020-cached-and-concurrent-actions.md), first inside
+This annex shows the effect of [ADR-020](./0020-cached-and-concurrent-actions.md), first inside
 the session, then for an application implementing instant products, with demo-schema-react as the
 example. The snippets are trimmed for reading and show the intended API, not a final
 implementation. Where they and the ADR disagree, the ADR decides.

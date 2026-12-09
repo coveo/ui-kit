@@ -2,15 +2,15 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-009-architecture-decision-charter-v2.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0009-architecture-decision-charter-v2.md
 ---
 
 # ADR-010 — Annex: public model, naming rationale, charter mapping
 
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
-Supporting detail for [ADR-010](./ADR-010-unified-endpoint-session-client.md).
+Supporting detail for [ADR-010](./0010-unified-endpoint-session-client.md).
 This annex holds the type/API detail and the per-item rationale that would
 otherwise push the decision record to RFC depth. The decision and trade-offs live
 in ADR-010; consult this annex for the shape and the "why" behind each choice.
@@ -103,7 +103,7 @@ interface TurnResponse {
   as `{}`. Only the existence of a `response` at all is conditional (before the
   first event / after a clear).
 
-## Charter mapping ([ADR-009](./ADR-009-architecture-decision-charter-v2.md))
+## Charter mapping ([ADR-009](./0009-architecture-decision-charter-v2.md))
 
 - **Faithful transmission and rendering (MUST):** The session transmits input and
   exposes the server's streamed result; use-case support is inherited from the
@@ -114,7 +114,7 @@ interface TurnResponse {
   anti-corruption boundary becomes near-trivial to hold.
 - **Best-in-class consumer DX (MUST):** Met and verified — full intellisense for
   component types, action names, payloads, and state from the injected schema (see
-  [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md)).
+  [ADR-014](./0014-consumer-supplied-endpoint-and-schema.md)).
 - **Consumer-owned inputs (MUST):** Endpoint URL, contracts schema, and context are
   supplied by the consumer; one package serves all deployments (ADR-012, ADR-014).
 - **Conditional SSR (SHOULD, open):** `createSession` is a plain factory (no

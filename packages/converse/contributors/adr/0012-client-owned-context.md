@@ -2,10 +2,10 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
-  - ./ADR-011-session-serialization.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
+  - ./0011-session-serialization.md
 ---
 
 # Client-owned context via providers
@@ -13,8 +13,8 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 > Part of the unified-endpoint session-client family (core:
-> [ADR-010](./ADR-010-unified-endpoint-session-client.md)), governed by the charter
-> [ADR-009](./ADR-009-architecture-decision-charter-v2.md).
+> [ADR-010](./0010-unified-endpoint-session-client.md)), governed by the charter
+> [ADR-009](./0009-architecture-decision-charter-v2.md).
 
 ## Context and Problem Statement
 
@@ -73,7 +73,7 @@ async or one-off-override need arises, add an optional per-call
 **Not serialized:** context is never part of the serialized session. It reflects
 the app's _current_ world; a restored session must read today's context from the
 app's store, not a stale snapshot. Using functions as providers excludes context
-from the blob by construction (see [ADR-011](./ADR-011-session-serialization.md)).
+from the blob by construction (see [ADR-011](./0011-session-serialization.md)).
 
 ## Consequences
 

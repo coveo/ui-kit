@@ -2,10 +2,10 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-011-session-serialization.md
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0011-session-serialization.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
 ---
 
 # ADR-010 — Annex: package structure (current → target)
@@ -13,7 +13,7 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 Supporting, **illustrative** detail for
-[ADR-010](./ADR-010-unified-endpoint-session-client.md). It maps the _current_
+[ADR-010](./0010-unified-endpoint-session-client.md). It maps the _current_
 `packages/thermidor/src` tree to what survives, transforms, or is removed under the
 collapse, to make the "dramatically smaller surface" claim checkable and to scope
 the implementation follow-up.

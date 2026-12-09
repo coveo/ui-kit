@@ -2,9 +2,9 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-012-client-owned-context.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0012-client-owned-context.md
 ---
 
 # Session serialization & restoration
@@ -12,8 +12,8 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 > Part of the unified-endpoint session-client family (core:
-> [ADR-010](./ADR-010-unified-endpoint-session-client.md)), governed by the charter
-> [ADR-009](./ADR-009-architecture-decision-charter-v2.md).
+> [ADR-010](./0010-unified-endpoint-session-client.md)), governed by the charter
+> [ADR-009](./0009-architecture-decision-charter-v2.md).
 
 ## Context and Problem Statement
 
@@ -78,7 +78,7 @@ partial `response` had streamed in.
 
 **Context is not serialized.** Client-owned context (cart, navigator data) is
 never part of the serialized session; a restored session reads today's context
-from the app's store. See [ADR-012](./ADR-012-client-owned-context.md).
+from the app's store. See [ADR-012](./0012-client-owned-context.md).
 
 ## Consequences
 
