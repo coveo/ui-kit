@@ -87,12 +87,7 @@ The cycles that already existed are listed in each package's `circular-imports.b
 
 ## Package READMEs
 
-Every package README follows one of two templates:
-
-- Published packages: [README.template.md](./README.template.md). This README is what npm shows, so it stays short: what the package is, how to install it, one usage example, and links to [docs.coveo.com](https://docs.coveo.com/), the upgrade guide and the samples. Use absolute links, because npm doesn't resolve relative ones.
-- Private packages: [README.internal.template.md](./README.internal.template.md).
-
-Start a new package's README from its template. Keep reference documentation on docs.coveo.com and build, test or release notes in the package's `CONTRIBUTING.md`. CI runs `pnpm run lint:check:readmes` to check the sections, the title and the links.
+The README of a published package is what npm shows, so it stays short: what the package is, how to install it, one usage example, and links to [docs.coveo.com](https://docs.coveo.com/), the upgrade guide and the samples. Start a new package's README from [README.template.md](./README.template.md), and keep its sections in the same order. Use absolute links, because npm doesn't resolve relative ones. Keep reference documentation on docs.coveo.com, and build, test or release notes in the package's `CONTRIBUTING.md`.
 
 ## Contribution Workflow
 

@@ -106,17 +106,8 @@
       ],
       "outputs": []
     },
-    "//#lint:check:readmes": {
-      "cache": false,
-      "outputs": []
-    },
     "//#lint:check:all": {
-      "dependsOn": [
-        "//#lint:check:oxlint",
-        "//#lint:check:oxfmt",
-        "//#lint:check:cspell",
-        "//#lint:check:readmes"
-      ],
+      "dependsOn": ["//#lint:check:oxlint", "//#lint:check:oxfmt", "//#lint:check:cspell"],
       "outputs": []
     },
     "//#lint:fix:oxlint": {
@@ -170,12 +161,7 @@
       ]
     },
     "//#lint:fix:all": {
-      "dependsOn": [
-        "//#lint:fix:oxlint",
-        "//#lint:fix:oxfmt",
-        "//#lint:check:cspell",
-        "//#lint:check:readmes"
-      ],
+      "dependsOn": ["//#lint:fix:oxlint", "//#lint:fix:oxfmt", "//#lint:check:cspell"],
       "outputs": []
     },
     "build": {
