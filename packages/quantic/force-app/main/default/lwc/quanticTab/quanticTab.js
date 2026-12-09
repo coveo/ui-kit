@@ -13,7 +13,7 @@ import {LightningElement, api, track} from 'lwc';
  * @category Search
  * @category Insight Panel
  * @example
- * <c-quantic-tab engine-id={engineId} label="Community" expression="@objecttype==&quot;Message&quot;" is-active></c-quantic-tab>
+ * <c-quantic-tab engine-id={engineId} name="community" label="Community" expression="@objecttype==&quot;Message&quot;" is-active></c-quantic-tab>
  */
 export default class QuanticTab extends LightningElement {
   /**
@@ -24,6 +24,7 @@ export default class QuanticTab extends LightningElement {
   @api engineId;
   /**
    * A unique identifier for the tab. The value will be used as the originLevel2 when the tab is active.
+   * Required: a tab without a `name` displays an error.
    * @api
    * @type {string}
    */
@@ -85,10 +86,20 @@ export default class QuanticTab extends LightningElement {
   hasInitializationError = false;
 
   connectedCallback() {
+    if (!this.name) {
+      console.error(
+        `The ${this.template.host.localName} component requires the "name" property to be set.`
+      );
+      this.setInitializationError();
+      return;
+    }
     registerComponentForInit(this, this.engineId);
   }
 
   renderedCallback() {
+    if (this.hasInitializationError) {
+      return;
+    }
     initializeWithHeadless(this, this.engineId, this.initialize);
     this.dispatchEvent(
       new CustomEvent('quantic__tabrendered', {bubbles: true})
@@ -103,7 +114,7 @@ export default class QuanticTab extends LightningElement {
     this.tab = this.headless.buildTab(engine, {
       options: {
         expression: this.expression,
-        id: this.name ?? this.label,
+        id: this.name,
         clearFiltersOnTabChange: this.clearFiltersOnTabChange,
       },
       initialState: {
@@ -129,7 +140,7 @@ export default class QuanticTab extends LightningElement {
   }
 
   @api select() {
-    this.tab.select();
+    this.tab?.select();
   }
 
   get tabClass() {

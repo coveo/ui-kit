@@ -21,8 +21,8 @@ All labels are grouped into a single `labels` instance property:
 ```javascript
 labels = {
   generatedAnswerForYou,
-  thisAnswerWasNotHelpful,
-  thisAnswerWasHelpful,
+  answerGenerated,
+  couldNotGenerateAnAnswer,
 };
 ```
 

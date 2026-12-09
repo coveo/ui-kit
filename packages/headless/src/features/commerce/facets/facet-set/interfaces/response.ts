@@ -22,7 +22,10 @@ export interface CategoryFacetValue extends BaseFacetValue, SharedFacetValueProp
   path: string[];
   isLeafValue: boolean;
   children: CategoryFacetValue[];
-  moreValuesAvailable: boolean;
+  /**
+   * Whether more child values are available. Only the selected value sets it: the other values can be `null`.
+   */
+  moreValuesAvailable: boolean | null;
 }
 
 export type NumericFacetResponse = BaseFacetResponse<NumericFacetValue, 'numericalRange'> &

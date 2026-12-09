@@ -197,6 +197,6 @@ Facet components also declare a `static attributes` array listing all `@api` pro
 
 Two shared LWC modules provide reusable functionality. Explore their source for full API details.
 
-**`c/quanticUtils`** — Exports: `AriaLiveRegion`, `I18nUtils`, `Debouncer`, `Deferred`, `ResultUtils`, `LinkUtils`, `Store`, `getAbsoluteHeight`, `copyToClipboard`, `getItemFromLocalStorage`, `setItemInLocalStorage`. Also re-exports sub-modules: `recentQueriesUtils`, `markdownUtils`, `facetDependenciesUtils`, `citationAnchoringUtils`, `timeAndDateUtils`.
+**`c/quanticUtils`** — Exports: `AriaLiveRegion`, `I18nUtils`, `Debouncer`, `Deferred`, `ResultUtils`, `LinkUtils`, `Store`, `getAbsoluteHeight`, `copyToClipboard`, `getItemFromLocalStorage`, `setItemInLocalStorage`. Also re-exports sub-modules: `markdownUtils`, `facetDependenciesUtils`, `citationAnchoringUtils`, `timeAndDateUtils`.
 
 **`c/quanticHeadlessLoader`** — Exports: `registerComponentForInit`, `initializeWithHeadless`, `getHeadlessBundle`, `registerToStore`, `getBueno`.

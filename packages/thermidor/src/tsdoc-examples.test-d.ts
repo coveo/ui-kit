@@ -26,7 +26,7 @@ declare function useSyncExternalStore<T>(
   getSnapshot: () => T
 ): T;
 
-test('@packageDocumentation example', async () => {
+test('@packageDocumentation example', () => {
   function render(
     _turns: readonly Turn[],
     _a2uiMessages: readonly A2uiMessage[],
@@ -42,7 +42,7 @@ test('@packageDocumentation example', async () => {
     navigatorContextProvider: () => ({
       clientId: 'my-client-id',
       location: window.location.href,
-      referrer: document.referrer,
+      referrer: document.referrer || null,
       userAgent: navigator.userAgent,
       language: 'en',
       country: 'US',
@@ -55,7 +55,10 @@ test('@packageDocumentation example', async () => {
     render(turns, a2uiMessages, request);
   });
 
-  await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'show me running shoes'}});
+  function submitPrompt(prompt: string) {
+    void session.dispatchAction({name: 'submitPrompt', payload: {prompt}});
+  }
+  expectTypeOf(submitPrompt).toEqualTypeOf<(prompt: string) => void>();
 });
 
 test('createSession examples', () => {
