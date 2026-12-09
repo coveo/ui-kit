@@ -603,6 +603,17 @@ describe('createMockConverseServer', () => {
           )
       ) as Record<string, Record<string, unknown>>;
 
+    const surfacesWith = (events: SseEvent[], component: string) =>
+      surfaceMessages(events)
+        .map(
+          (message) =>
+            message.createSurface as
+              | {surfaceId: string; components: {component: string}[]}
+              | undefined
+        )
+        .filter((create) => create?.components.some((node) => node.component === component))
+        .map((create) => create!.surfaceId);
+
     it('announces productClick and documentClick as log-only on the surfaces that show items (ADR-021)', async () => {
       await startServer();
       const keys = sessionKeys(await initialize());
@@ -616,16 +627,16 @@ describe('createMockConverseServer', () => {
           })
         ).body
       );
+      const comparison = parseEvents(
+        (
+          await postSchema({
+            message: 'i like cold-water surfing. compare wetsuits for it',
+            ...keys,
+          })
+        ).body
+      );
 
-      const productListSurfaceIds = surfaceMessages(search)
-        .map(
-          (message) =>
-            message.createSurface as
-              | {surfaceId: string; components: {component: string}[]}
-              | undefined
-        )
-        .filter((create) => create?.components.some((node) => node.component === 'ProductList'))
-        .map((create) => create!.surfaceId);
+      const productListSurfaceIds = surfacesWith(search, 'ProductList');
       expect(productListSurfaceIds.length).toBeGreaterThan(0);
       expect(concurrentAnnouncements(search)).toEqual(
         Object.fromEntries(
@@ -636,13 +647,22 @@ describe('createMockConverseServer', () => {
         productClick: {logOnly: true},
         documentClick: {logOnly: true},
       });
+      const comparisonSurfaceIds = surfacesWith(comparison, 'ComparisonTable');
+      expect(comparisonSurfaceIds.length).toBeGreaterThan(0);
+      expect(concurrentAnnouncements(comparison)).toEqual(
+        Object.fromEntries(
+          comparisonSurfaceIds.map((surfaceId) => [surfaceId, {documentClick: {logOnly: true}}])
+        )
+      );
     }, 30_000);
 
     const decodeAnalyticsRef = (ref: string) => {
       const [version, content] = ref.split('.');
+      const json = Buffer.from(content, 'base64url').toString();
       return {
         version: Buffer.from(version, 'base64url').toString(),
-        content: JSON.parse(Buffer.from(content, 'base64url').toString()),
+        json,
+        content: JSON.parse(json),
       };
     };
 
@@ -701,6 +721,51 @@ describe('createMockConverseServer', () => {
       );
       expect(documents[0].turnId).not.toBe(first.turnId);
       expect(researched.find(({document}) => !document)).toMatchObject({position: 1});
+    }, 30_000);
+
+    it("writes agent-smith's content, with sorted keys and a related document's permanentid", async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+
+      const research = parseEvents(
+        (
+          await postSchema({
+            message: 'tell me more about the thermoflex winter wetsuit',
+            ...keys,
+          })
+        ).body
+      );
+      const comparison = parseEvents(
+        (
+          await postSchema({
+            message: 'i like cold-water surfing. compare wetsuits for it',
+            ...keys,
+          })
+        ).body
+      );
+
+      const product = itemsWithAnalyticsRef(research).find(
+        (item) => typeof item.permanentid === 'string'
+      )!;
+      expect(decodeAnalyticsRef(product.analyticsRef as string).json).toMatch(
+        /^\{"position":1,"turnId":"[^"]+"\}$/
+      );
+
+      // Only the related documents of a comparison carry one, not its product columns.
+      const compared = itemsWithAnalyticsRef(comparison);
+      expect(compared.length).toBeGreaterThan(1);
+      const decoded = compared.map((item) => ({
+        item,
+        ...decodeAnalyticsRef(item.analyticsRef as string),
+      }));
+      for (const {item, json, content} of decoded) {
+        expect(typeof item.title).toBe('string');
+        expect(json).toMatch(/^\{"permanentid":"[^"]+","position":\d+,"turnId":"[^"]+"\}$/);
+        expect(content.permanentid).toBe(item.clickUri);
+      }
+      expect(decoded.map(({content}) => content.position)).toEqual(
+        decoded.map((_, index) => index + 1)
+      );
     }, 30_000);
 
     it('answers a log-only action with an empty run, beside a turn in flight', async () => {

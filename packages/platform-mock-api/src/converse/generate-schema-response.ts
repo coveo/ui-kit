@@ -172,6 +172,7 @@ const LOG_ONLY_ACTIONS_BY_COMPONENT: Readonly<Record<string, readonly string[]>>
   ProductCarousel: ['productClick'],
   ProductSummary: ['productClick'],
   ProductResearchCard: ['productClick', 'documentClick'],
+  ComparisonTable: ['documentClick'],
 };
 
 const LOG_ONLY_ACTIONS = new Set(Object.values(LOG_ONLY_ACTIONS_BY_COMPONENT).flat());
@@ -242,9 +243,11 @@ function withActionAnnouncements(events: ConverseEvent[]): ConverseEvent[] {
 
 // The producer writes an `analyticsRef` on each item it returns (Thermidor Analytics RFC, step 1):
 // `base64url('v1').base64url(content)`, where the content holds what the client can't provide, the
-// turn that showed the item and its position, counted from 1 across the answer. Products and their
-// children carry one, and so do a ProductResearchCard's related documents; a child shares its
-// parent's position. Clients send it back unchanged and never read it.
+// turn that showed the item and its position, counted from 1 across the answer, and, for a related
+// document, its permanentid. The content is compact JSON with sorted keys, as agent-smith's encoder
+// writes it. Products and their children carry one, and so do the related documents of a
+// ProductResearchCard or a ComparisonTable; a child shares its parent's position. Clients send it
+// back unchanged and never read it.
 
 // The turn each session's latest prompt opened, by session id: an action's answer belongs to it.
 const turnIdsBySession = new Map<string, string>();
@@ -258,7 +261,10 @@ function base64url(text: string): string {
 }
 
 function analyticsRef(content: Record<string, unknown>): string {
-  return `${base64url('v1')}.${base64url(JSON.stringify(content))}`;
+  const sorted = Object.fromEntries(
+    Object.entries(content).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+  );
+  return `${base64url('v1')}.${base64url(JSON.stringify(sorted))}`;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -288,6 +294,17 @@ function withAnalyticsRefs(events: ConverseEvent[], turnId: string): ConverseEve
     };
   }
 
+  // A related document has no permanentid field, so its ref carries it. The mock knows none for its
+  // documents: their clickUri stands in for it.
+  function relatedDocument(value: unknown): unknown {
+    if (!isRecord(value)) {
+      return value;
+    }
+    const permanentid =
+      typeof value['clickUri'] === 'string' ? value['clickUri'] : String(value['title']);
+    return {...value, analyticsRef: analyticsRef({turnId, position: ++documents, permanentid})};
+  }
+
   function walk(value: unknown): unknown {
     if (Array.isArray(value)) {
       return value.map(walk);
@@ -298,17 +315,13 @@ function withAnalyticsRefs(events: ConverseEvent[], turnId: string): ConverseEve
     if (isProduct(value)) {
       return product(value, ++products);
     }
-    const entries = Object.entries(value).map(([key, entry]) => [key, walk(entry)] as const);
-    const walked = Object.fromEntries(entries);
-    // A ProductResearchCard's state: its related documents are logged on their own.
-    if (isRecord(value['product']) && Array.isArray(value['relatedDocuments'])) {
-      walked['relatedDocuments'] = (value['relatedDocuments'] as unknown[]).map((document) =>
-        isRecord(document)
-          ? {...document, analyticsRef: analyticsRef({turnId, position: ++documents})}
-          : document
-      );
-    }
-    return walked;
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) =>
+        key === 'relatedDocuments' && Array.isArray(entry)
+          ? [key, entry.map(relatedDocument)]
+          : [key, walk(entry)]
+      )
+    );
   }
 
   return events.map((event) => {
@@ -345,6 +358,8 @@ function turnIdOf(session: SessionKeys): string {
   return turnId;
 }
 
+let logOnlySequence = 0;
+
 /** Agent Gateway's answer to a log-only action: an empty run, which writes nothing. */
 function buildLogOnlyResponse(session: SessionKeys) {
   return buildStreamingResponse(
@@ -360,8 +375,6 @@ function buildLogOnlyResponse(session: SessionKeys) {
     {delayBetweenMessages: 0}
   );
 }
-
-let logOnlySequence = 0;
 
 function isLogOnlyAction(action: SchemaAction): boolean {
   return LOG_ONLY_ACTIONS.has(action.name);
@@ -657,6 +670,5 @@ export {
   isConcurrentAction,
   isInitialize,
   isLogOnlyAction,
-  withAnalyticsRefs,
 };
 export type {SchemaAction, SessionKeys};

@@ -40,7 +40,7 @@ surface, and the next action is answered as usual.
 
 As Agent Gateway does under Thermidor ADR-021, the mock announces `productClick` as log-only on
 each surface with a `ProductList`, `ProductCarousel`, `ProductSummary` or `ProductResearchCard`,
-and `documentClick` on each surface with a `ProductResearchCard`:
+and `documentClick` on each surface with a `ProductResearchCard` or a `ComparisonTable`:
 
 ```json
 "metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}}}}
@@ -55,11 +55,14 @@ the `analyticsRef` a client sends:
 [log-only] productClick on <surfaceId>/<sourceComponentId> {"capture":true,"clientId":"…","payload":{…}}
 ```
 
-Each product, product child and `ProductResearchCard` related document carries an `analyticsRef`,
-as the Thermidor Analytics RFC describes for step 1: `base64url('v1').base64url(content)`, where
-the content is `{"turnId": "…", "position": 1}`. The turn is minted for each prompt, and an action's
-answer uses its session's latest one. Positions count from 1 across the answer, products and
-documents apart; a child shares its parent's position.
+Each product, product child and related document of a `ProductResearchCard` or a `ComparisonTable`
+carries an `analyticsRef`, as the Thermidor Analytics RFC describes for step 1:
+`base64url('v1').base64url(content)`, where the content is compact JSON with sorted keys, as
+agent-smith's encoder writes it: `{"position":1,"turnId":"…"}` for a product, and
+`{"permanentid":"…","position":1,"turnId":"…"}` for a related document, whose `clickUri` stands in
+for its permanentid. The turn is minted for each prompt, and an action's answer uses its session's
+latest one. Positions count from 1 across the answer, products and documents apart; a child shares
+its parent's position.
 
 The mock accepts a request whatever its `capture` and `clientId`.
 
