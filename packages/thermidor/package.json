@@ -32,7 +32,7 @@
     "access": "public"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "build": "tsdown",
     "build:typedoc": "typedoc --tsconfig tsconfig.typedoc.json",
     "check:typedoc": "typedoc --tsconfig tsconfig.typedoc.json --treatWarningsAsErrors --emit none",
@@ -52,7 +52,6 @@
     "@microsoft/api-extractor": "7.60.2",
     "@size-limit/preset-small-lib": "catalog:",
     "fast-check": "4.11.0",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "tsdown": "0.23.7",
     "typedoc": "catalog:",

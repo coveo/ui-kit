@@ -57,7 +57,7 @@ Option C. In every published package:
 2. **ES modules are `.js`.** A package that ships one module format names its npm files without a format suffix such as `.esm.js` or `.es.js`: `dist/bueno.js`, not `dist/bueno.esm.js`.
 3. **No new `.mjs` files.** In a `"type": "module"` package `.mjs` is redundant.
 4. **`.cjs` only for a file that is meant to be CommonJS or UMD**, such as the `coveo.analytics` browser script that sets a global.
-5. **Entry points are declared through `exports`, each with a `types` condition** when the entry point has types. Put `types` first in each entry and `default` last. `main` and the top-level `types` may stay as fallbacks for tools that ignore `exports`, and point to the same files as `exports["."]`. An `exports` key is a public name and may differ from the file it maps to: `coveo.analytics` keeps the key `./dist/coveoua.js` for its UMD script `dist/coveoua.cjs`. A package that customers only run as a command, such as `@coveo/create-atomic`, declares `bin` and no `exports` or `main`, since nothing imports it. A command-line package that another package imports, such as `@coveo/create-atomic-component-project`, declares `exports` like any other.
+5. **Entry points are declared through `exports`, each with a `types` condition** when the entry point has types. Put `types` first in each entry and `default` last. `main` and the top-level `types` may stay as fallbacks for tools that ignore `exports`, and point to the same files as `exports["."]`. An `exports` key is a public name and may differ from the file it maps to: `coveo.analytics` keeps the key `./dist/coveoua.js` for its UMD script `dist/coveoua.cjs`. A package that customers only run as a command, such as `@coveo/create-ui`, declares `bin` and no `exports` or `main`, since nothing imports it. A command-line package that another package imports declares `exports` like any other.
 6. **No `module` field, no top-level `browser` field and no other bundler-specific entry field** (such as `es2015`) once `exports` exists. Bundlers read `exports`.
 7. **No stub `package.json` folders for subpaths**, such as `modules/package.json`. A subpath is an `exports` key. A nested `package.json` that only sets `type` for a folder, such as the one `coveo.analytics` keeps in `dist/definitions` so that TypeScript reads its declarations as CommonJS, is not a stub.
 8. **CDN file names and paths are public and stay unchanged** unless a v4 decision says otherwise. They are separate from npm file names: a build may write `dist/bueno.js` for npm and `cdn/bueno.esm.js` for the CDN from the same entry point.
@@ -69,7 +69,7 @@ Option C. In every published package:
 - Every file under the package's folder on `static.cloud.coveo.com`, and every URL a sample, a README or another package's CDN build loads from there.
 - In a package that customers import, the file that `main`, `unpkg` or `jsdelivr` points to, since jsDelivr and unpkg serve it by path.
 
-A file that only the npm tarball contains, and that no item above reaches, is not public: Node.js and bundlers refuse to load it through the package name once `exports` exists. In a command-line package, the `bin` command names are public and the script behind them is not, so it can move without an upgrade guide row, as `@coveo/create-atomic`'s did from `index.mjs` to `index.js`.
+A file that only the npm tarball contains, and that no item above reaches, is not public: Node.js and bundlers refuse to load it through the package name once `exports` exists. In a command-line package, the `bin` command names are public and the script behind them is not, so it can move without an upgrade guide row.
 
 ### Packages that follow their platform's format
 
@@ -80,7 +80,7 @@ Two packages are built by their platform's tools, which set their layout, so the
 | `@coveo/quantic`        | A Salesforce DX project of Lightning Web Components, deployed to an org rather than imported from `node_modules`: no `type` and no `exports`       |
 | `@coveo/atomic-angular` | The Angular Package Format, which ng-packagr writes and the Angular CLI expects: `.mjs` bundles and a `module` field, as in Angular's own packages |
 
-Every other published package follows every rule. A package that cannot changes this ADR in the same pull request, with the reason, and gets an upgrade guide entry when customers can see the difference.
+The Stencil scaffolders (`@coveo/create-atomic`, `@coveo/create-atomic-component`, `@coveo/create-atomic-component-project`, `@coveo/create-atomic-result-component` and `@coveo/create-atomic-rollup-plugin`) are deprecated in favor of `@coveo/create-ui` and have no v4 version: they are on the `.changeset/config.json` ignore list, so nothing releases them from `main`, and they ship only from the `v3` branch. This ADR and the v4 package checks don't apply to them. Every other published package follows every rule. A package that cannot changes this ADR in the same pull request, with the reason, and gets an upgrade guide entry when customers can see the difference.
 
 ### Rationale
 
@@ -100,6 +100,6 @@ CDN names are kept apart because their consumers differ. An npm rename behind `e
 ## Implementation and Follow-up
 
 - The `working-on-ui-kit-v4` skill states the rule and links this ADR.
-- KIT-6896 applied it to Bueno, Shopify, Atomic Hosted Page, Headless React, Create Atomic Rollup Plugin and the `create-*` CLIs. The ES-module-only pull requests applied it to Auth (#9251), Atomic React (#9254), Headless (#9255) and Relay (#9256). For `coveo.analytics`, #9252 makes the package ES-module-only, with an `exports` field, and removes its `modules/` and `react-native/` folder stubs; #9268 then replaces its `dist/` subpaths with named ones: `coveo.analytics/headless`, `/history` and `/storage`.
+- KIT-6896 applied it to Bueno, Shopify, Atomic Hosted Page, Headless React and `@coveo/create-ui`. It also changed the Stencil scaffolders on `main`, which nothing releases from there. The ES-module-only pull requests applied it to Auth (#9251), Atomic React (#9254), Headless (#9255) and Relay (#9256). For `coveo.analytics`, #9252 makes the package ES-module-only, with an `exports` field, and removes its `modules/` and `react-native/` folder stubs; #9268 then replaces its `dist/` subpaths with named ones: `coveo.analytics/headless`, `/history` and `/storage`.
 - KIT-6128 adds publint and Are The Types Wrong to CI and extends them to enforce this convention on every published package. Until then, it is a review-time check.
 - Revisit this ADR if a package must ship two module formats again, or when a v4 decision renames CDN files.

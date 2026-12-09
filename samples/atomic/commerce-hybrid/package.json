@@ -2,6 +2,7 @@
   "name": "@coveo/ui-kit-sample-atomic-commerce-hybrid",
   "version": "3.64.0",
   "private": true,
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/coveo/ui-kit.git",
@@ -14,7 +15,7 @@
     "linkDirectory": false
   },
   "scripts": {
-    "publint": "pnpm run prepack && publint publish --pack=false",
+    "check:package": "node ../../../scripts/ci/package-check/check-package.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
@@ -30,7 +31,6 @@
     "@msw/playwright": "catalog:",
     "@playwright/test": "catalog:",
     "msw": "catalog:",
-    "publint": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

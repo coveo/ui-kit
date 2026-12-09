@@ -21,6 +21,8 @@ export function stripMonorepoFields(pkg: PackageJson, projectName: string): Pack
   // Published samples carry the monorepo's repository (for npm provenance); a
   // scaffolded standalone project must not inherit coveo/ui-kit as its repo.
   delete next.repository;
+  // The project is the user's own: it must not inherit the license under which Coveo publishes the sample.
+  delete next.license;
   next.version = '0.1.0';
   return next;
 }
