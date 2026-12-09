@@ -164,7 +164,16 @@ const publishedPackagesWithoutBuild = new Set(
     })
     .map(({name}) => name)
 );
-const knipWorkspaces = packagesFromTasks([
+// A change to a Knip config can change any workspace's result, so it checks them all.
+const knipConfigFiles = new Set(['knip.js', 'knip.production.js']);
+const knipConfigChanged = execFileSync(
+  'git',
+  ['diff', '--name-only', TURBO_SCM_BASE, TURBO_SCM_HEAD],
+  {encoding: 'utf8'}
+)
+  .split('\n')
+  .some((filePath) => knipConfigFiles.has(filePath));
+const affectedKnipWorkspaces = packagesFromTasks([
   ...changedTasks
     .filter(({reason}) => reason.__typename !== 'TaskDependencyTaskChanged')
     .map(({fullName}) => fullName),
@@ -173,6 +182,9 @@ const knipWorkspaces = packagesFromTasks([
   (packageName) =>
     packagesWithBuild.has(packageName) || publishedPackagesWithoutBuild.has(packageName)
 );
+const knipWorkspaces = knipConfigChanged
+  ? allPackages.map(({name}) => name).filter((name) => !name.startsWith('//'))
+  : affectedKnipWorkspaces;
 
 writeOutput('tasks', affectedTaskNames);
 writeOutput('knip-workspaces', knipWorkspaces);

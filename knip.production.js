@@ -1,8 +1,9 @@
 // Production check, run as `knip -c knip.production.js --production --strict --include unlisted`.
 // It fails when the code a published package ships imports a package that the package does not
 // list in `dependencies` or `peerDependencies`, such as a runtime import declared only as a
-// devDependency. Private workspaces ship nothing and samples are applications that customers copy
-// with their devDependencies, so their files are left out.
+// devDependency. Private workspaces ship nothing, or are scaffolded into a project that installs
+// their devDependencies, and samples are applications that customers copy with their
+// devDependencies, so their files are left out.
 import {existsSync, globSync, readFileSync} from 'node:fs';
 import config from './knip.js';
 
@@ -31,8 +32,9 @@ const productionOnly = {
     ignoreDependencies: ['tailwindcss'],
   },
   'packages/headless-ssr': {
-    // Only the `react` entry point imports React, which is an optional peer for that reason.
-    ignoreDependencies: ['react'],
+    // Only the `react` entry point imports React, which is an optional peer for that reason. A
+    // React import anywhere else still fails.
+    ignoreIssues: {'src/react/**': ['unlisted']},
   },
 };
 
@@ -52,6 +54,7 @@ const workspaces = Object.fromEntries(
           ...(base.ignoreDependencies ?? []),
           ...(extra.ignoreDependencies ?? []),
         ],
+        ignoreIssues: {...base.ignoreIssues, ...extra.ignoreIssues},
       },
     ];
   })

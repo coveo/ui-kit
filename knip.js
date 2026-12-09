@@ -15,9 +15,7 @@ const asImportStatements = (targets) => targets.map((target) => `import '${targe
 
 const containsImportAtRule = (text) => /@(?:import|config|plugin|reference)/.test(text);
 
-// Run `pnpm knip` locally when editing either compiler: the Knip CI job only
-// runs when a package is rebuilt, so a change to this file alone isn't
-// exercised by affected-based CI.
+// A change to this file makes the Knip CI job check every workspace.
 const cssCompiler = (text) =>
   containsImportAtRule(text) ? asImportStatements(cssImportsIn(text)) : '';
 
@@ -39,7 +37,15 @@ export default {
   // Quantic is linted with its own ESLint and Prettier toolchain, and its Lightning Web Components
   // layout (platform modules such as `lwc`, `c/*` and `@salesforce/*`) is out of Knip's reach.
   // Excluding it takes both this line and the `packages/quantic/**` ignore below.
-  ignoreWorkspaces: ['packages/quantic'],
+  // The Stencil project templates of the create-atomic* scaffolders stay on v3 and are excluded
+  // from package checks, so Knip leaves them out too.
+  ignoreWorkspaces: [
+    'packages/quantic',
+    'packages/create-atomic-template',
+    'packages/create-atomic-component-project/template',
+    'packages/create-atomic-component/template/src/components/sample-component',
+    'packages/create-atomic-result-component/template/src/components/sample-result-component',
+  ],
   ignoreDependencies: ['semver'],
   ignore: [
     '.agents/skills/**',
@@ -231,37 +237,6 @@ export default {
     'packages/create-atomic': {
       // index.mjs hands `dist/plopfile.js`, compiled from this file, to Plop at runtime.
       entry: ['src/plopfile.ts!'],
-    },
-    // This package is the project that @coveo/create-atomic scaffolds: its build copies the files
-    // and package.json into create-atomic's template folder, so they run in the generated project.
-    'packages/create-atomic-template': {
-      // Stencil builds src/index.ts as the page's global initialization script.
-      entry: ['deployment.esbuild.mjs', 'scripts/*.js', 'src/index.ts'],
-      // The `lint` script runs in the generated project, where gts provides ESLint.
-      ignoreBinaries: ['eslint'],
-    },
-    // The scaffolding templates below are copied into a user's project, where the `!`-prefixed
-    // scripts are enabled. Their test and bundling tools run through `stencil test` and the
-    // Stencil config, which Knip does not load.
-    'packages/create-atomic-component-project/template': {
-      ignoreDependencies: ['@rollup/plugin-url', 'jest', 'jest-cli', 'puppeteer'],
-    },
-    'packages/create-atomic-component/template/src/components/sample-component': {
-      ignoreDependencies: [
-        '@coveo/atomic-component-health-check',
-        '@rollup/plugin-url',
-        'jest',
-        'jest-cli',
-        'puppeteer',
-      ],
-    },
-    'packages/create-atomic-result-component/template/src/components/sample-result-component': {
-      ignoreDependencies: [
-        '@coveo/atomic-component-health-check',
-        '@rollup/plugin-url',
-        'jest',
-        'jest-cli',
-      ],
     },
     'packages/thermidor': {
       entry: ['src/**/*.test-d.ts'],

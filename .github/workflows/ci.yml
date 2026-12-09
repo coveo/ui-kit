@@ -240,6 +240,7 @@ jobs:
           jq -r '.[] | "--filter=..." + .' <<< "${KNIP_WORKSPACES}" \
             | xargs pnpm exec turbo run build --no-update-notifier
       - name: Run selected Knip workspaces
+        id: knip
         env:
           KNIP_WORKSPACES: ${{ needs.affected.outputs.knip-workspaces }}
         run: |
@@ -247,6 +248,8 @@ jobs:
             | xargs pnpm exec knip --exclude catalog
       # Fails when published code imports a package missing from its dependencies or peerDependencies.
       - name: Check the runtime imports of the selected Knip workspaces
+        # Runs even when the previous step finds issues, so both sets of findings show at once.
+        if: ${{ !cancelled() && steps.knip.conclusion != 'skipped' }}
         env:
           KNIP_WORKSPACES: ${{ needs.affected.outputs.knip-workspaces }}
         run: |
