@@ -2,11 +2,11 @@
   {
     "name": "@coveo/thermidor - main",
     "path": "dist/index.js",
-    "limit": "15.5 kB"
+    "limit": "15 kB"
   },
   {
     "name": "@coveo/thermidor - private",
     "path": "dist/private.js",
-    "limit": "15.5 kB"
+    "limit": "15 kB"
   }
 ]

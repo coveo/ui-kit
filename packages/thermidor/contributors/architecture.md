@@ -91,7 +91,6 @@ src/
 │   ├── contracts.ts               # Structural type of the injected contracts schema (ADR-014)
 │   ├── in-transit-validation.ts   # Node-identity registry; validates inbound updateDataModel ops against *State schemas
 │   ├── resolve-operation.ts       # Maps an op path to a component's whole state or a field beneath it
-│   ├── analytics-ref-compat.ts    # Temporary tolerance of an undeclared analyticsRef (see interim debt)
 │   ├── action-payload-validation.ts # Validates outbound action payloads before the POST
 │   ├── state-path.ts              # /state/<id> JSON Pointer helpers
 │   └── serialize.ts               # Versioned serialize / restore (ADR-011)
@@ -265,7 +264,6 @@ These are intentionally **not yet implemented**:
 - **Renderer stream bypasses validation** — `session.a2uiMessages` is built from raw activities, so inbound ops that in-transit validation drops from `session.state` still reach the renderer, and so do the node states of a `createSurface.dataModel` that validation leaves out of `session.state`. A fix must cover both: filtering only the streamed `updateDataModel` ops still lets those seeded states through.
 - **Enforced action-payload typing at the renderer boundary** — the renderer hands `dispatchAction` a loosely typed action, so per-component action typing is applied by convention (the consumer opts into the contract package's action types) rather than enforced at the boundary ([ADR-016](./adr/ADR-016-inline-state-consumption-remove-remote-controller.md)). Recoverable later if the package owns binding resolution.
 - **Log-only and page actions** — [ADR-021](./adr/ADR-021-delivered-log-actions.md) (log-only actions, sent with `keepalive` and never aborted) and [ADR-022](./adr/ADR-022-session-shell-page-actions.md) (`SessionShell` page actions with no surface) are accepted but not implemented. Until they are, `dispatchAction` exempts `productClick` by name from the read-only rule of restored surfaces.
-- **Temporary `analyticsRef` tolerance** (`src/session/analytics-ref-compat.ts`) — an `analyticsRef` the injected contract doesn't declare is left out of an inbound op's value, or of a node state in a `createSurface`'s inline `dataModel`, instead of failing it, so an app on a schema older than 1.0.0-beta.63 still gets its state updates. Removed once every known app is on a schema that declares `analyticsRef` (KIT-6910).
 - **The package rename** — deferred as low-stakes; the package remains `@coveo/thermidor`.
 
 ## How a turn flows end-to-end

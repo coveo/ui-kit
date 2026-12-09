@@ -272,6 +272,16 @@ describe('validateInlineDataModel', () => {
     });
   });
 
+  it('leaves out a node state with an undeclared field', () => {
+    const dataModel = {
+      state: {root: {}, pagination_2: {...validWholePagination, surprise: true}},
+    };
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual({
+      state: {root: {}},
+    });
+  });
+
   it('keeps a node named __proto__ as an own key', () => {
     const protoRegistry = deriveNodeIdentityRegistry([
       surfaceActivity([{id: '__proto__', component: 'CommerceSearch'}]),
@@ -320,6 +330,12 @@ describe('validateInboundOp on the whole data model', () => {
       kind: 'drop',
       reason: 'invalid-value',
     });
+  });
+
+  it('drops the whole op when one node state has an undeclared field', () => {
+    const value = {state: {root: {}, pagination_2: {...validWholePagination, surprise: true}}};
+
+    expect(validateRoot(value)).toEqual({kind: 'drop', reason: 'invalid-value'});
   });
 
   it('drops the whole op when it names a node the surface does not hold', () => {

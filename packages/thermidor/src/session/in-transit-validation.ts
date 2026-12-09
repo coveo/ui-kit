@@ -16,7 +16,6 @@
  * same sequence twice yields deeply-equal turns.
  */
 
-import {parseWithoutUndeclaredAnalyticsRefs} from './analytics-ref-compat.js';
 import type {ContractsSchema, ObjectSchema, ParsableSchema} from './contracts.js';
 import {SURFACE_ACTIVITY_KIND} from './fold.js';
 import {resolveOperation} from './resolve-operation.js';
@@ -316,10 +315,7 @@ export function validateInboundOp(
 
   const result = schema.safeParse(op.value);
   if (!result.success) {
-    const tolerated = parseWithoutUndeclaredAnalyticsRefs(schema, op.value, result.error.issues);
-    return tolerated
-      ? {kind: 'forward', path: op.path, value: tolerated.data}
-      : {kind: 'drop', reason: 'invalid-value'};
+    return {kind: 'drop', reason: 'invalid-value'};
   }
   return {kind: 'forward', path: op.path, value: result.data};
 }
@@ -425,15 +421,9 @@ function validateNodeState(
     return {valid: false, reason: 'no-state-schema'};
   }
   const result = stateSchema.safeParse(nodeState);
-  if (result.success) {
-    return {valid: true, data: result.data};
-  }
-  const tolerated = parseWithoutUndeclaredAnalyticsRefs(
-    stateSchema,
-    nodeState,
-    result.error.issues
-  );
-  return tolerated ? {valid: true, data: tolerated.data} : {valid: false, reason: 'invalid-value'};
+  return result.success
+    ? {valid: true, data: result.data}
+    : {valid: false, reason: 'invalid-value'};
 }
 
 /**
