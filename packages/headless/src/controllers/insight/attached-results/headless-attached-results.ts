@@ -38,6 +38,8 @@ export interface AttachedResultsState {
   results: AttachedResult[];
   /**
    * Whether the attached results are currently being loaded.
+   *
+   * @deprecated No replacement: Headless doesn't use this property. Track the loading of your attached results in your own code instead.
    */
   loading: boolean;
 }

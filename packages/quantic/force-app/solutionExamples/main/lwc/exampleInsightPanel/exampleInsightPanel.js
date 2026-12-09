@@ -140,7 +140,6 @@ export default class ExampleInsightPanel extends LightningElement {
               results: buildAttachedResultsPayloadHeadless(
                 this._attachedResults
               ),
-              loading: false,
             })
           );
         }
