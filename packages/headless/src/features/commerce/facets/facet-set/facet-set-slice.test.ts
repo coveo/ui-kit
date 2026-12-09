@@ -47,7 +47,6 @@ import {
   deselectAllValuesInCoreFacet,
   updateAutoSelectionForAllCoreFacets,
   updateCoreFacetFreezeCurrentValues,
-  updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../core-facet/core-facet-actions.js';
 import {getFacetIdWithCommerceFieldSuggestionNamespace} from '../facet-search-set/commerce-facet-search-actions.js';
@@ -1747,40 +1746,6 @@ describe('commerceFacetSetReducer', () => {
     });
   });
 
-  describe('#updateCoreFacetIsFieldExpanded', () => {
-    describe.each([
-      {type: 'regular' as FacetType},
-      {type: 'numericalRange' as FacetType},
-      {type: 'hierarchical' as FacetType},
-    ])('for $type facets', ({type}) => {
-      it('dispatching with a registered facet id updates the value', () => {
-        const facetId = '1';
-        const isFieldExpanded = true;
-        state[facetId] = buildMockCommerceFacetSlice({
-          request: buildMockCommerceFacetRequest({
-            type,
-            isFieldExpanded: !isFieldExpanded,
-          }),
-        });
-
-        const action = updateCoreFacetIsFieldExpanded({
-          facetId,
-          isFieldExpanded,
-        });
-        const finalState = commerceFacetSetReducer(state, action);
-
-        expect(finalState[facetId]?.request.isFieldExpanded).toBe(isFieldExpanded);
-      });
-    });
-    it('dispatching with an unregistered id does not throw', () => {
-      const action = updateCoreFacetIsFieldExpanded({
-        facetId: '1',
-        isFieldExpanded: true,
-      });
-      expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-  });
-
   it('#updateGlobalFacetAutoSelection updates autoSelection for all facets', () => {
     const facetId = '1';
     const anotherFacetId = '2';
@@ -2219,6 +2184,24 @@ describe('commerceFacetSetReducer', () => {
       const request = finalState.category_facet.request;
       expect(request.numberOfValues).toBe(8);
       expect(request).not.toHaveProperty('retrieveCount');
+    });
+
+    it('sets no isFieldExpanded on the facet requests', () => {
+      const finalState = commerceFacetSetReducer(
+        state,
+        action({
+          f: {regular_facet: ['a']},
+          nf: {numeric_facet: [{start: 1, end: 10, endInclusive: false}]},
+          mnf: {manual_numeric_facet: [{start: 11, end: 20, endInclusive: true}]},
+          cf: {category_facet: ['Home']},
+        })
+      );
+
+      const requests = Object.values(finalState).map(({request}) => request);
+      expect(requests).toHaveLength(4);
+      for (const request of requests) {
+        expect(request).not.toHaveProperty('isFieldExpanded');
+      }
     });
   });
 });

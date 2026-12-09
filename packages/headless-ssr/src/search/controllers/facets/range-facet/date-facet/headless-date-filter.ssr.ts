@@ -2,13 +2,13 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildDateFilter, type DateFilter, type DateFilterProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../../../types/controller-definition.js';
 
-export {
-  type DateFilter,
-  type DateFilterInitialState,
-  type DateFilterOptions,
-  type DateFilterProps,
-  type DateFilterRange,
-  type DateFilterState,
+export type {
+  DateFilter,
+  DateFilterInitialState,
+  DateFilterOptions,
+  DateFilterProps,
+  DateFilterRange,
+  DateFilterState,
 } from '@coveo/headless';
 
 export interface DateFilterDefinition extends ControllerDefinition<SearchEngine, DateFilter> {}

@@ -1,5 +1,6 @@
-import {AnalyticsClientSendEventHook} from '../client/analytics';
-import {ViewEventRequest, EventType} from '../events';
+import type {AnalyticsClientSendEventHook} from '../client/analytics';
+import type {ViewEventRequest} from '../events';
+import {EventType} from '../events';
 import {HistoryStore, STORE_KEY} from '../history';
 
 export const enhanceViewEvent: AnalyticsClientSendEventHook = async (eventType, payload) => {

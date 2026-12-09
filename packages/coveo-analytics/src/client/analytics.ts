@@ -1,10 +1,9 @@
-import {
+import type {
   AnyEventResponse,
   ClickEventRequest,
   ClickEventResponse,
   CustomEventRequest,
   CustomEventResponse,
-  EventType,
   HealthResponse,
   SearchEventRequest,
   SearchEventResponse,
@@ -18,7 +17,8 @@ import {
   PreparedViewEventRequest,
   PreparedSearchEventRequest,
 } from '../events';
-import {
+import {EventType} from '../events';
+import type {
   IAnalyticsClientOptions,
   PreprocessAnalyticsRequest,
   VisitorIdProvider,
@@ -34,12 +34,8 @@ import {
   isMeasurementProtocolKey,
   convertCustomMeasurementProtocolKeys,
 } from './measurementProtocolMapper';
-import {
-  IRuntimeEnvironment,
-  BrowserRuntime,
-  NodeJSRuntime,
-  NoopRuntime,
-} from './runtimeEnvironment';
+import type {IRuntimeEnvironment} from './runtimeEnvironment';
+import {BrowserRuntime, NodeJSRuntime, NoopRuntime} from './runtimeEnvironment';
 import HistoryStore from '../history';
 import {isApiKey} from './token';
 import {

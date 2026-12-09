@@ -1,6 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "jsPlugins": ["./scripts/oxlint/ui-kit-plugin.mjs"],
   "categories": {
     "correctness": "error"
   },
@@ -10,7 +11,17 @@
     "no-unused-vars": "off",
     "no-unsafe-optional-chaining": "off",
     "unicorn/no-useless-spread": "off",
-    "unicorn/no-useless-fallback-in-spread": "off"
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/consistent-type-imports": [
+      "error",
+      {
+        "prefer": "type-imports",
+        "fixStyle": "separate-type-imports",
+        "disallowTypeAnnotations": false
+      }
+    ],
+    "ui-kit/no-export-type-side-effects": "error"
   },
   "ignorePatterns": [
     "**/.kiro/**",

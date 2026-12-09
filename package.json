@@ -32,7 +32,9 @@
     "generate": "turbo run generate:all",
     "generate:catalog-info": "node scripts/generate/catalog-info.mjs",
     "generate:agents-md-packages": "node scripts/generate/agents-md-packages.mjs",
-    "generate:turbo-lint-inputs": "node scripts/generate/turbo-lint-inputs.mjs"
+    "generate:turbo-lint-inputs": "node scripts/generate/turbo-lint-inputs.mjs",
+    "circular-imports:check": "node scripts/ci/check-circular-imports.mjs",
+    "circular-imports:prune": "node scripts/ci/check-circular-imports.mjs --prune"
   },
   "devDependencies": {
     "@actions/github": "9.1.1",
@@ -45,6 +47,7 @@
     "@types/node": "catalog:",
     "concurrently": "10.0.7",
     "cspell": "10.6.0",
+    "dpdm": "4.3.0",
     "esbuild": "catalog:",
     "husky": "9.1.7",
     "knip": "6.49.0",
