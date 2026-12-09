@@ -106,8 +106,11 @@ async function bundle(scenario) {
   const keptModules = new Map();
   const cssFiles = new Set();
   let code = '';
+  // Browsers download and decompress each file separately, so each one is gzipped on its own.
+  let gzip = 0;
   for (const chunk of initialChunks) {
     code += chunk.code;
+    gzip += gzipSync(chunk.code).length;
     const importedCss = chunk.viteMetadata?.importedCss ?? new Set();
     for (const cssFile of importedCss) {
       cssFiles.add(cssFile);
@@ -127,12 +130,13 @@ async function bundle(scenario) {
   for (const asset of result.output) {
     if (asset.type === 'asset' && cssFiles.has(asset.fileName)) {
       code += asset.source.toString();
+      gzip += gzipSync(asset.source).length;
     }
   }
   return {
     code,
     bytes: Buffer.byteLength(code),
-    gzip: gzipSync(code).length,
+    gzip,
     keptModules: [...keptModules].sort(([, a], [, b]) => b - a),
   };
 }
