@@ -137,7 +137,7 @@ const showMoreButton: boolean = activeValue ? activeValue.moreValuesAvailable : 
 const showMoreButton = categoryFacet.state.canShowMoreValues;
 ```
 
-Read `canShowMoreValues` from the category facet state to know whether the selected value has more children, and handle `null` wherever you read `moreValuesAvailable` on a value.
+`canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
 
 ### Server-side rendering
 
