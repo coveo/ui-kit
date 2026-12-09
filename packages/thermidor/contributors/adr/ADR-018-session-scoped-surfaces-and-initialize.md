@@ -241,11 +241,12 @@ shell and its search box stayed disabled. The Agent Gateway now resumes a sessio
   activities, but the earlier turns' surfaces are snapshots of an earlier page. A surface whose
   latest `createSurface` came from a restored turn before the last one that created a surface is
   listed with `readOnly: true`, and `dispatchAction` and `retry` refuse its actions without a
-  request, except the ones its producer announces as log-only ([ADR-021](./ADR-021-delivered-log-actions.md)). The
-  surfaces of the last restored turn that created any stay live, whatever kind of turn it is and
-  however it ended, because the gateway keeps the session's latest search state and a text-only
-  answer replaces nothing, so the shopper keeps paginating or faceting from the last results. The restored initialization's surfaces stay live too: without a resume, they
-  are still the session's shell.
+  request, except the ones its producer announces as log-only
+  ([ADR-021](./ADR-021-delivered-log-actions.md)). The surfaces of the last restored turn that
+  created any stay live, whatever kind of turn it is and however it ended, because the gateway
+  keeps the session's latest search state and a text-only answer replaces nothing, so the shopper
+  keeps paginating or faceting from the last results. The restored initialization's surfaces stay
+  live too: without a resume, they are still the session's shell.
 - **Fallback.** When the resuming `initialize` answers with another `conversationSessionId`, the
   session adopts the new keys and drops the restored turns and shell, their state and
   `actionError`, in one change that subscribers see, and `a2uiMessages` gets a `deleteSurface` for

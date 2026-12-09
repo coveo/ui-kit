@@ -120,6 +120,8 @@ const baseConfig: SessionConfig = {
 
 const encoder = new TextEncoder();
 
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 interface Call {
   request: {
     message: string | null;
@@ -130,6 +132,7 @@ interface Call {
   options?: {signal?: AbortSignal; keepalive?: boolean};
   emit(event: Record<string, unknown>): void;
   close(): void;
+  error(reason: unknown): void;
 }
 
 let calls: Call[];
@@ -153,6 +156,7 @@ function answerEveryCallWithAStream(): void {
           // Already cancelled.
         }
       },
+      error: (reason) => controller.error(reason),
     });
     return {success: true, data: {stream}};
   });
@@ -324,6 +328,33 @@ describe('log-only actions (ADR-021)', () => {
     expect(callMock).toHaveBeenCalledTimes(2);
     expect(session.actionError).toBeUndefined();
     expect(session.concurrentFailures).toEqual([]);
+  });
+
+  it('reports nothing when the stream errors after RUN_FINISHED', async () => {
+    const session = createSession({...baseConfig, sessionToRestore: restoredShell()});
+
+    const clicked = click(session);
+    calls[0].emit({type: 'RUN_STARTED'});
+    calls[0].emit({type: 'RUN_FINISHED'});
+    // Erroring a stream drops what it has not delivered yet.
+    await flush();
+    calls[0].error(new Error('Connection reset'));
+    await clicked;
+
+    expect(warned('failed')).toBe(false);
+  });
+
+  it("keeps the gateway's message when the stream errors after RUN_ERROR", async () => {
+    const session = createSession({...baseConfig, sessionToRestore: restoredShell()});
+
+    const clicked = click(session);
+    calls[0].emit({type: 'RUN_ERROR', message: 'Too many log actions'});
+    await flush();
+    calls[0].error(new Error('Connection reset'));
+    await clicked;
+
+    expect(warned(`${CLICK} failed: Too many log actions`)).toBe(true);
+    expect(warned('Connection reset')).toBe(false);
   });
 
   it('is withheld before the session has its token, or when its payload is invalid', async () => {

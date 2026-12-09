@@ -27,8 +27,8 @@ export interface NavigatorContext {
    *   actions dispatched from a turn already shown.
    * - When absent, the session sends `true` when `clientId` is not blank, and `false` otherwise,
    *   as Headless does.
-   * - When the value sent is `false`, the request carries no `clientId`, `userAgent` or `referrer`.
-   *   It still carries `location`, which the endpoint requires.
+   * - When the value sent is `false`, the request carries no `clientId`, and a `null` `userAgent`
+   *   and `referrer`. It still carries `location`, which the endpoint requires.
    */
   capture?: boolean;
 

@@ -496,10 +496,15 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *   {@link Session.concurrentRequests} when it still awaits its answer, and neither when its
    *   answer was applied. So a dispatch a later one superseded reads that one's outcome, a failure
    *   included.
+   * - An action the endpoint announces as log-only, such as a product click, is a concurrent action
+   *   with rules of its own: every dispatch is sent, with `keepalive` so that it outlives the page,
+   *   and none is aborted. Its Promise resolves once its answer ends, but nothing from that answer
+   *   is applied, neither {@link Session.concurrentRequests} nor {@link Session.concurrentFailures}
+   *   lists it, and its failure is only a warning in development.
    * - A message that can't be sent is dropped with a warning in development, and nothing is sent:
    *   for example one with no `sourceComponentId`, from a node that matches no component, from a
-   *   {@link DiscoveredSurface.readOnly | read-only} surface (except an action announced as log-only) or with an
-   *   invalid payload, or a concurrent action before the session has a token.
+   *   {@link DiscoveredSurface.readOnly | read-only} surface (except an action announced as
+   *   log-only) or with an invalid payload, or a concurrent action before the session has a token.
    *
    * @param message - A {@link SubmitPromptAction}, or the {@link A2uiRendererAction} the renderer
    * passes to its action handler.
@@ -1200,7 +1205,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     const {sessionId, sessionToken} = store.getState();
 
     const capture = readCapture(navigatorContext);
-    // Without consent, the request carries no identifier of the shopper (as Headless does).
+    // Without consent, the app's navigator context may still hold the shopper's identifiers.
     const view = {
       url: navigatorContext.location ?? null,
       referrer: capture ? (navigatorContext.referrer ?? null) : null,

@@ -403,6 +403,11 @@ export function createConcurrentActions({
           finished = true;
         }
       },
+    }).catch((error: unknown) => {
+      // Once the run reported its outcome, a later transport error does not replace it.
+      if (!finished && runError === undefined) {
+        throw error;
+      }
     });
     if (runError !== undefined) {
       throw new Error(runError);

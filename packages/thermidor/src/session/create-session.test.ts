@@ -2957,6 +2957,51 @@ describe('createSession lifecycle', () => {
         expect(callMock).not.toHaveBeenCalled();
       });
 
+      it('sends to a replaced shell the actions announced as log-only (ADR-021)', async () => {
+        const initialized = await initializedSession();
+        await completePrompt(initialized, 'first');
+        const shellUpdate = queueStream();
+        const updated = initialized.dispatchAction(shellSelectPage(2));
+        await shellUpdate.opened;
+        shellUpdate.emit({
+          type: 'ACTIVITY_SNAPSHOT',
+          messageId: 'shell-components',
+          activityType: 'a2ui-surface',
+          metadata: {concurrentActions: {[SHELL_ID]: {selectPage: {logOnly: true}}}},
+          content: {
+            messages: [
+              {
+                version: '1.0',
+                updateComponents: {
+                  surfaceId: SHELL_ID,
+                  components: [{id: SHELL_PAGINATION_ID, component: 'Pagination'}],
+                },
+              },
+            ],
+          },
+        });
+        shellUpdate.emit({type: 'RUN_FINISHED'});
+        shellUpdate.close();
+        await updated;
+
+        const keys = {conversationSessionId: 'gateway-session', conversationToken: 'gateway-token'};
+        const {session} = await resumed(initialized.serialize(), keys);
+        callMock.mockReset();
+        const stream = queueStream();
+        const sent = session.dispatchAction(shellSelectPage(3));
+        await stream.opened;
+        stream.emit({type: 'RUN_STARTED'});
+        stream.emit({type: 'RUN_FINISHED'});
+        stream.close();
+        await sent;
+
+        expect(callMock).toHaveBeenCalledTimes(1);
+        expect(callMock.mock.calls[0][0]).toMatchObject({
+          action: {name: 'selectPage', surfaceId: SHELL_ID},
+        });
+        expect(callMock.mock.calls[0][2]).toEqual({keepalive: true});
+      });
+
       it('restores a turn whose surface activity holds a null message', async () => {
         const initialized = await initializedSession();
         await completePrompt(initialized, 'first');
