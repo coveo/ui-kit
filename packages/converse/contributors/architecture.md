@@ -1,12 +1,12 @@
 # Architecture Guide
 
-This document explains how the `@coveo/thermidor` library is structured, why each part exists, and how they connect. It is written for the package's maintainers; Coveo context (org IDs, access tokens, the unified converse endpoint) is assumed.
+This document explains how the `@coveo/converse` library is structured, why each part exists, and how they connect. It is written for the package's maintainers; Coveo context (org IDs, access tokens, the unified converse endpoint) is assumed.
 
 The decisions of record are the ADRs in [`adr/`](./adr): the charter, [ADR-009](./adr/ADR-009-architecture-decision-charter-v2.md), and the ADRs that follow it, plus [ADR-005](./adr/ADR-005-build-process.md) on the build. This guide describes the code as it is.
 
 ## The core idea
 
-`@coveo/thermidor` is a lean client for a single, stateful, intent-routing **unified converse endpoint**. The server streams its response over AG-UI SSE — conversational messages and tool calls, alongside schema-defined A2-UI 1.0 components — and the consumer's renderer draws what the server sends. Thermidor transmits consumer input, folds the streamed result into an observable list of `Turn`s, and validates component state and actions against a consumer-injected contract — nothing more. Component state travels inline through the A2-UI data model (`/state/<id>` `updateDataModel` operations); renderers read it through `{ "@path" }` bindings, and every action goes through the single `session.dispatchAction` entry point ([ADR-016](./adr/ADR-016-inline-state-consumption-remove-remote-controller.md)).
+`@coveo/converse` is a lean client for a single, stateful, intent-routing **unified converse endpoint**. The server streams its response over AG-UI SSE — conversational messages and tool calls, alongside schema-defined A2-UI 1.0 components — and the consumer's renderer draws what the server sends. The Converse SDK transmits consumer input, folds the streamed result into an observable list of `Turn`s, and validates component state and actions against a consumer-injected contract — nothing more. Component state travels inline through the A2-UI data model (`/state/<id>` `updateDataModel` operations); renderers read it through `{ "@path" }` bindings, and every action goes through the single `session.dispatchAction` entry point ([ADR-016](./adr/ADR-016-inline-state-consumption-remove-remote-controller.md)).
 
 Everything the previous revision described (an `Engine` class, a library-agnostic `interface/` layer, Redux Toolkit slices, per-endpoint facades) has been **removed wholesale** ([ADR-010](./adr/ADR-010-unified-endpoint-session-client.md)). The current package has no engine, no interface layer, no Redux/RTK, and no facades.
 
@@ -27,7 +27,7 @@ The package entry (`src/index.ts`) exports one value, `createSession`, and types
 
 It exports no state-library concept (store, slice, selector, thunk or reducer) and no transport DTO (AG-UI events, the converse request body). [Public API governance](./public-api-governance.md) describes the checks that keep it that way.
 
-A second entry point, `@coveo/thermidor/private` (`src/private.ts`), is **for internal Coveo use only**: not supported for customers, and it may change without notice. It exports `createPrivateSession`, `PrivateSessionConfig`, `PrivateSession`, `PrivateSessionSnapshot`, `PrivateTurn`, `PrivateSerializedSession` and `PrivateSerializedTurn`, and re-exports the root entry. A `PrivateSession`'s turns are `PrivateTurn`s, which add `serverTurnId`: the `turnId` the gateway sends on the `RUN_STARTED` of the request that opened or last retried the turn, which is also the id of its `api.conversational.message` analytics event when the turn records one. The runtime holds turns as the internal `StoredTurn`, the same shape, and keeps the id only when `createPrivateSession` asks it to (`keepServerTurnIds`), so a public session neither folds nor restores it. The run of an action that opens no turn folds only its `ACTIVITY_SNAPSHOT`s into the active turn and skips its `RUN_STARTED`, so it can't replace the id. `PrivateSession.serialize()` returns a `PrivateSerializedSession`, whose turns carry `serverTurnId` (internally `StoredSerializedTurn`); the public `SerializedTurn` has no such field. The blob is the same `SerializedSession` version, so `createSession` restores one and drops the ids. The root entry never exports them, and `SessionConfig` keeps its required ids; `src/index.test-d.ts` checks both.
+A second entry point, `@coveo/converse/private` (`src/private.ts`), is **for internal Coveo use only**: not supported for customers, and it may change without notice. It exports `createPrivateSession`, `PrivateSessionConfig`, `PrivateSession`, `PrivateSessionSnapshot`, `PrivateTurn`, `PrivateSerializedSession` and `PrivateSerializedTurn`, and re-exports the root entry. A `PrivateSession`'s turns are `PrivateTurn`s, which add `serverTurnId`: the `turnId` the gateway sends on the `RUN_STARTED` of the request that opened or last retried the turn, which is also the id of its `api.conversational.message` analytics event when the turn records one. The runtime holds turns as the internal `StoredTurn`, the same shape, and keeps the id only when `createPrivateSession` asks it to (`keepServerTurnIds`), so a public session neither folds nor restores it. The run of an action that opens no turn folds only its `ACTIVITY_SNAPSHOT`s into the active turn and skips its `RUN_STARTED`, so it can't replace the id. `PrivateSession.serialize()` returns a `PrivateSerializedSession`, whose turns carry `serverTurnId` (internally `StoredSerializedTurn`); the public `SerializedTurn` has no such field. The blob is the same `SerializedSession` version, so `createSession` restores one and drops the ids. The root entry never exports them, and `SessionConfig` keeps its required ids; `src/index.test-d.ts` checks both.
 
 ```mermaid
 graph TB
@@ -73,7 +73,7 @@ graph TB
 ```
 src/
 ├── index.ts                       # Public surface (ADR-010 / ADR-014 / ADR-016)
-├── private.ts                     # @coveo/thermidor/private, for internal Coveo use only
+├── private.ts                     # @coveo/converse/private, for internal Coveo use only
 ├── session/
 │   ├── create-session.ts          # createSession factory + shared runtime (request builder, dispatch/cancel/retry, stream loop)
 │   ├── create-private-session.ts  # createPrivateSession: optional ids
@@ -264,7 +264,6 @@ These are intentionally **not yet implemented**:
 - **Renderer stream bypasses validation** — `session.a2uiMessages` is built from raw activities, so inbound ops that in-transit validation drops from `session.state` still reach the renderer, and so do the node states of a `createSurface.dataModel` that validation leaves out of `session.state`. A fix must cover both: filtering only the streamed `updateDataModel` ops still lets those seeded states through.
 - **Enforced action-payload typing at the renderer boundary** — the renderer hands `dispatchAction` a loosely typed action, so per-component action typing is applied by convention (the consumer opts into the contract package's action types) rather than enforced at the boundary ([ADR-016](./adr/ADR-016-inline-state-consumption-remove-remote-controller.md)). Recoverable later if the package owns binding resolution.
 - **Page actions** — [ADR-022](./adr/ADR-022-session-shell-page-actions.md) (`SessionShell` page actions with no surface) is accepted but not implemented.
-- **The package rename** — deferred as low-stakes; the package remains `@coveo/thermidor`.
 
 ## How a turn flows end-to-end
 

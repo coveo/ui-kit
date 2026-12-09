@@ -4,16 +4,16 @@ Thank you for contributing to coveo/ui-kit. This guide describes the conventions
 
 ## Where does my PR go?
 
-`v3` was cut from `main` on November 25, 2026. Until the v4 GA, `v3` releases every package except Thermidor: the 3.x versions of Headless, Atomic, Quantic and the packages built on them, and Auth, Bueno, coveo.analytics, create-ui and Relay. `main` takes the v4 breaking changes and publishes only Thermidor.
+`v3` was cut from `main` on November 25, 2026. Until the v4 GA, `v3` releases every package except the Converse SDK: the 3.x versions of Headless, Atomic, Quantic and the packages built on them, and Auth, Bueno, coveo.analytics, create-ui and Relay. `main` takes the v4 breaking changes and publishes only the Converse SDK.
 
-| Your change                                                                              | Base branch | What happens next                                                                                                                            |
-| ---------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| A fix, a feature, a deprecation or a warning in a published package other than Thermidor | `v3`        | Ships in the next release from `v3` and reaches `main` with the next merge of `v3` into `main`.                                              |
-| A fix that v3 customers need, found while working on `main`                              | `v3`        | The same: make it on `v3`, and the next merge brings it to `main`.                                                                           |
-| A breaking change: a removal, a rename, a new default, a raised Node.js or peer floor    | `main`      | Needs a `major` changeset, the upgrade guide entry and `!` in the title. Its v3 deprecation must be released from `v3` and be on `main` too. |
-| Thermidor                                                                                | `main`      | Nothing changes.                                                                                                                             |
-| The experimental SSR entry points                                                        | `main`      | Ships with v4. Their v3 version stays as released; a fix goes to `v3` only when a customer is blocked.                                       |
-| Docs, tooling or CI that ships nothing                                                   | `main`      | When `v3` needs it too, open a second PR there with the same change.                                                                         |
+| Your change                                                                                     | Base branch | What happens next                                                                                                                            |
+| ----------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| A fix, a feature, a deprecation or a warning in a published package other than the Converse SDK | `v3`        | Ships in the next release from `v3` and reaches `main` with the next merge of `v3` into `main`.                                              |
+| A fix that v3 customers need, found while working on `main`                                     | `v3`        | The same: make it on `v3`, and the next merge brings it to `main`.                                                                           |
+| A breaking change: a removal, a rename, a new default, a raised Node.js or peer floor           | `main`      | Needs a `major` changeset, the upgrade guide entry and `!` in the title. Its v3 deprecation must be released from `v3` and be on `main` too. |
+| Converse SDK                                                                                    | `main`      | Nothing changes.                                                                                                                             |
+| The experimental SSR entry points                                                               | `main`      | Ships with v4. Their v3 version stays as released; a fix goes to `v3` only when a customer is blocked.                                       |
+| Docs, tooling or CI that ships nothing                                                          | `main`      | When `v3` needs it too, open a second PR there with the same change.                                                                         |
 
 `v3` is merged into `main` before the first v4 prerelease and again just before GA. Each merge brings the 3.x fixes, versions and changelog entries to `main`, so a change made on `v3` needs no second PR. When your `v3` fix touches code that changed on `main` since the cut, add the `forwardport` label, so whoever runs the merge knows where to look.
 

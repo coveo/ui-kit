@@ -12,6 +12,8 @@ related:
 
 # Log-only actions the producer announces are always sent, never aborted, and survive navigation
 
+> Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
+
 This ADR amends [ADR-020](./ADR-020-cached-and-concurrent-actions.md) for the concurrent actions a
 producer announces as log-only.
 

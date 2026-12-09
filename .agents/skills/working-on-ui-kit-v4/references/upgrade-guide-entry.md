@@ -9,7 +9,7 @@ The v3 to v4 guides follow the v2 to v3 guide (`packages/headless/source_docs/up
 | `@coveo/headless`                                               | `packages/headless/source_docs/upgrade-from-v3-to-v4.md`       |
 | `@coveo/headless-react`                                         | `packages/headless-react/source_docs/upgrade-from-v3-to-v4.md` |
 | `@coveo/atomic`, `@coveo/atomic-react`, `@coveo/atomic-angular` | `packages/atomic/upgrade-from-v3-to-v4.md`                     |
-| Every other public package except Thermidor                     | `docs/upgrade-from-v3-to-v4.md`                                |
+| Every other public package except the Converse SDK              | `docs/upgrade-from-v3-to-v4.md`                                |
 
 Each file has three sections: `## Requirements`, `## Modified behaviors` and `## Removals`. The Atomic file does not exist yet: the first Atomic v4 story creates `packages/atomic/upgrade-from-v3-to-v4.md` with these three sections, following the Headless guide's intro but not its TypeDoc front matter. Inside a section, changes sit under a theme heading such as `### Server-side rendering`; add the theme when it is missing. A changed behaviour or a replaced API gets an entry under `## Modified behaviors`. A removed member gets a row in the removals table of its theme, plus an entry when the replacement needs code to explain.
 

@@ -11,6 +11,8 @@ related:
 
 # Inline component-state consumption; remove the remote controller
 
+> Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
+
 > Part of the unified-endpoint session-client family (core:
 > [ADR-010](./ADR-010-unified-endpoint-session-client.md)), governed by the charter
 > [ADR-009](./ADR-009-architecture-decision-charter-v2.md). This ADR **supersedes**

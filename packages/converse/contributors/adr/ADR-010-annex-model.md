@@ -8,6 +8,8 @@ related:
 
 # ADR-010 — Annex: public model, naming rationale, charter mapping
 
+> Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
+
 Supporting detail for [ADR-010](./ADR-010-unified-endpoint-session-client.md).
 This annex holds the type/API detail and the per-item rationale that would
 otherwise push the decision record to RFC depth. The decision and trade-offs live

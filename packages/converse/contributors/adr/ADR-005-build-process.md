@@ -7,6 +7,8 @@ related:
 
 # ADR-005: Build Process (ESM-Only) for Thermidor
 
+> Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
+
 ## 1. Context
 
 - **Business/context drivers**: The Thermidor package (`@coveo/thermidor`) must be distributed on npm for use in diverse consumer environments (e.g., SSR frameworks, standard frontend bundlers, Node.js backends). Eventually, it may also need to be distributed on a CDN for direct browser consumption.
