@@ -254,7 +254,8 @@ jobs:
           KNIP_WORKSPACES: ${{ needs.affected.outputs.knip-workspaces }}
         run: |
           jq -r '.[] | "--workspace " + .' <<< "${KNIP_WORKSPACES}" \
-            | xargs pnpm exec knip --config knip.production.js --production --strict --include unlisted
+            | xargs pnpm exec knip --config knip.production.js --production --strict --include unlisted \
+              --preprocessor ./knip.production.preprocessor.js
 
   cdn-checks:
     name: 'CDN Checks'

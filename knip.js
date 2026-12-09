@@ -69,7 +69,7 @@ export default {
   },
   workspaces: {
     '.': {
-      entry: ['scripts/**/*.{js,mjs}', 'knip.production.js'],
+      entry: ['scripts/**/*.{js,mjs}', 'knip.production.js', 'knip.production.preprocessor.js'],
       ignoreBinaries: ['ts-node'],
       // scripts/size-limit.mjs runs from each package's `size` script, which provides size-limit.
       ignoreDependencies: ['size-limit'],
