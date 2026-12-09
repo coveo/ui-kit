@@ -69,7 +69,7 @@ export function loadAttachedResultsActions(engine: InsightEngine): AttachedResul
       setAttachedResults,
       'The `loading` property of the `setAttachedResults` payload',
       "Omit it: Headless doesn't use this property.",
-      (payload) => payload.loading !== undefined
+      (payload) => payload?.loading !== undefined
     ),
     detachResult,
     attachResult,

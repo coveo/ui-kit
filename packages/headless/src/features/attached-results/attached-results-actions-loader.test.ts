@@ -38,4 +38,25 @@ describe('#loadAttachedResultsActions', () => {
 
     expect(action).toEqual(setAttachedResults({results, loading: true}));
   });
+
+  it.each([null, undefined])(
+    'returns the validation error of the original #setAttachedResults action creator when the payload is %s',
+    (payload) => {
+      const engine = buildMockInsightEngine(buildMockInsightState());
+      const invalidPayload = payload as unknown as Parameters<typeof setAttachedResults>[0];
+
+      const action = loadAttachedResultsActions(engine).setAttachedResults(invalidPayload);
+
+      const {error: expectedError} = setAttachedResults(invalidPayload) as {
+        error?: {message: string};
+      };
+
+      expect(expectedError?.message).toBeTruthy();
+      expect(action).toMatchObject({
+        type: setAttachedResults.type,
+        error: {message: expectedError?.message},
+      });
+      expect(engine.logger.warn).not.toHaveBeenCalled();
+    }
+  );
 });
