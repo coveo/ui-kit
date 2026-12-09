@@ -9,7 +9,7 @@ import {mswLoader} from 'msw-storybook-addon/csf3';
 import {within} from 'shadow-dom-testing-library';
 import {create} from 'storybook/theming';
 import customElements from '../custom-elements.json';
-import {createMswToggleLoader} from '../storybook-utils/common/msw-toggle';
+import {createMswToggleLoader} from '@/storybook-utils/common/msw-toggle';
 import {COVEO_PRIMARY, FONT_BASE, FONT_CODE} from './theme';
 import isChromatic from 'chromatic/isChromatic';
 

@@ -2,11 +2,15 @@ export interface MswToggleContext {
   id: string;
   globals: Record<string, unknown>;
   parameters: Record<string, unknown>;
+  viewMode?: string;
+  abortSignal?: AbortSignal;
 }
 
+type StoryFinishedListener = (event: {storyId?: string}) => void;
+
 interface MswToggleChannel {
-  on(eventName: string, listener: (event: {storyId?: string}) => void): void;
-  off(eventName: string, listener: (event: {storyId?: string}) => void): void;
+  on(eventName: string, listener: StoryFinishedListener): void;
+  off(eventName: string, listener: StoryFinishedListener): void;
   emit(eventName: string, ...args: unknown[]): void;
 }
 
@@ -28,35 +32,43 @@ export function isMswEnabled(globals: Record<string, unknown>) {
  * Wraps the MSW loader so the `msw` toolbar global can send a story's requests to the live APIs.
  *
  * Changing a global only re-renders the story, which runs the loaders but not the play function
- * the Example Pages use to initialize their interface. So when the mode of the current story
- * changes, the story is remounted once its re-render finishes. Remounting earlier, while the
- * render is pending, makes Storybook reload the whole page.
+ * the Example Pages use to initialize their interface. So when the mode changes during a
+ * re-render of a story on its canvas, the story is remounted once that re-render finishes.
+ * Remounting earlier, while a render is pending, makes Storybook reload the whole page.
+ *
+ * The mode is remembered per render, keyed by its abort signal: Storybook keeps one signal across
+ * the re-renders of a story and replaces it when the story is remounted or rendered anew. So a
+ * fresh render never remounts, and a remount scheduled by a render that was aborted since is
+ * dropped. Docs pages are never remounted, because one remount reaches every copy of a story on
+ * the page, including copies that are still playing.
  */
 export function createMswToggleLoader<Context extends MswToggleContext>({
   baseLoader,
   channel,
   events,
 }: MswToggleLoaderOptions<Context>) {
-  let lastApplied: {storyId: string; enabled: boolean} | undefined;
-  let pendingRemount: {storyId: string; listener: (event: {storyId?: string}) => void} | undefined;
+  const modeBySignal = new WeakMap<AbortSignal, boolean>();
+  let pendingListener: StoryFinishedListener | undefined;
 
   const cancelPendingRemount = () => {
-    if (pendingRemount) {
-      channel.off(events.storyFinished, pendingRemount.listener);
-      pendingRemount = undefined;
+    if (pendingListener) {
+      channel.off(events.storyFinished, pendingListener);
+      pendingListener = undefined;
     }
   };
 
-  const remountWhenFinished = (storyId: string) => {
+  const remountWhenFinished = (storyId: string, signal: AbortSignal) => {
     cancelPendingRemount();
-    const listener = (event: {storyId?: string}) => {
+    const listener: StoryFinishedListener = (event) => {
       if (event.storyId !== storyId) {
         return;
       }
       cancelPendingRemount();
-      channel.emit(events.forceRemount, {storyId});
+      if (!signal.aborted) {
+        channel.emit(events.forceRemount, {storyId});
+      }
     };
-    pendingRemount = {storyId, listener};
+    pendingListener = listener;
     channel.on(events.storyFinished, listener);
   };
 
@@ -73,13 +85,15 @@ export function createMswToggleLoader<Context extends MswToggleContext>({
       }
     }
 
-    const modeChanged = lastApplied?.storyId === context.id && lastApplied.enabled !== enabled;
-    lastApplied = {storyId: context.id, enabled};
+    const signal = context.abortSignal;
+    if (!signal || context.viewMode !== 'story') {
+      return {};
+    }
 
-    if (modeChanged) {
-      remountWhenFinished(context.id);
-    } else if (pendingRemount && pendingRemount.storyId !== context.id) {
-      cancelPendingRemount();
+    const previousMode = modeBySignal.get(signal);
+    modeBySignal.set(signal, enabled);
+    if (previousMode !== undefined && previousMode !== enabled) {
+      remountWhenFinished(context.id, signal);
     }
 
     return {};
