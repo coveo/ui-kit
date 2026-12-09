@@ -14,8 +14,10 @@
  * given, so the consumer never runs Zod and writes no adapter code.
  *
  * @example
- * Create a session, render its state and submit a prompt. The component contracts come from an
- * A2-UI contract package, such as `@coveo/thermidor-schema`.
+ * Create a session, render its state and submit prompts. The component contracts come from an
+ * A2-UI contract package, such as `@coveo/thermidor-schema`. Call `submitPrompt` from your own UI,
+ * such as a search box's submit handler: a prompt dispatched in the same task as `createSession`
+ * opens the session in place of `initialize`, and the session's shell doesn't arrive.
  *
  * ```ts
  * import {createSession} from '@coveo/thermidor';
@@ -30,7 +32,7 @@
  *   navigatorContextProvider: () => ({
  *     clientId: 'my-client-id',
  *     location: window.location.href,
- *     referrer: document.referrer,
+ *     referrer: document.referrer || null,
  *     userAgent: navigator.userAgent,
  *     language: 'en',
  *     country: 'US',
@@ -43,7 +45,9 @@
  *   render(turns, a2uiMessages, request);
  * });
  *
- * await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'show me running shoes'}});
+ * function submitPrompt(prompt: string) {
+ *   void session.dispatchAction({name: 'submitPrompt', payload: {prompt}});
+ * }
  * ```
  *
  * @groupDescription Session
