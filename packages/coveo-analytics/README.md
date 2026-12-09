@@ -38,6 +38,10 @@ The package is compiled to ECMAScript 2024, so it runs in the browsers of the [C
 | `coveo.analytics/react-native` | React Native apps, with your own storage |
 | `coveo.analytics/headless`     | Used by Coveo Headless                   |
 
+## Using React Native
+
+React Native has no cookies or browser storage, so pass your own storage, such as [AsyncStorage](https://github.com/react-native-async-storage/async-storage), to the `ReactNativeRuntime` of `coveo.analytics/react-native`, and install a `crypto.getRandomValues` polyfill. The [usage guide](https://github.com/coveo/ui-kit/blob/main/packages/coveo-analytics/docs/usage.md#using-react-native) shows both.
+
 ## Documentation
 
 - [Usage guide](https://github.com/coveo/ui-kit/blob/main/packages/coveo-analytics/docs/usage.md): browser snippet, `coveoua` actions and plugins, commerce events, cross-domain client IDs, storage and React Native
