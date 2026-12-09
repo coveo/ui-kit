@@ -17,9 +17,11 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/esm/components/*/*/*.js",
-    "./dist/esm/index.js",
-    "./dist/esm/loader.js"
+    "./dist/esm/components/*/atomic-*/atomic-*.js",
+    "./dist/esm/components/common/context/bindings-context.js",
+    "./dist/esm/utils/date-utils.js",
+    "./dist/esm/cdn.js",
+    "./dist/themes/*.css"
   ],
   "main": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",

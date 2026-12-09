@@ -13,6 +13,12 @@
     "docs/"
   ],
   "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/atomic-hosted-page.js",
+    "./dist/autoloader/*.js",
+    "./dist/components/*/*.js"
+  ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "unpkg": "dist/atomic-hosted-page.js",

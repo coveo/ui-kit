@@ -76,6 +76,11 @@ export default {
     'packages/atomic-theming-e2e': {
       entry: ['tests/**/*.spec.ts', 'fixtures/*.js'],
     },
+    'packages/tree-shaking': {
+      // The scenarios import these packages from entry files written at run time, and the
+      // devDependencies make Turbo build them first.
+      ignoreDependencies: [/^@coveo\//, 'coveo.analytics'],
+    },
     'packages/atomic-playground': {
       entry: ['*.js'],
       ignoreDependencies: [
