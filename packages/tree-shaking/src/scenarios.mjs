@@ -4,15 +4,20 @@ import {fileURLToPath} from 'node:url';
 const packagesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 /**
+ * @typedef {{test(path: string): boolean}} ModuleMatcher A regular expression, or a matcher that
+ * compares paths without building a regular expression from them.
+ */
+
+/**
  * @typedef Scenario
  * @property {string} name Formatted as `<package> - <entry point and import>`.
  * @property {string} [code] The entry a customer would write: a minimal import of one entry point.
  * @property {string} [builtFile] A file that pages load by URL, such as a CDN bundle, to check as
  * built instead of bundling `code`.
  * @property {number} limitKB The largest gzipped size of the initial load, in kB.
- * @property {RegExp[]} [mustNotInclude] Modules that tree-shaking must drop, matched against
+ * @property {ModuleMatcher[]} [mustNotInclude] Modules that tree-shaking must drop, matched against
  * paths relative to the repository root (`node_modules/<package>/…` for dependencies).
- * @property {RegExp[]} [mustInclude] Modules whose side effects the bundle must keep, such as
+ * @property {ModuleMatcher[]} [mustInclude] Modules whose side effects the bundle must keep, such as
  * a custom element registration or a stylesheet.
  * @property {RegExp[]} [mustContain] Code the bundle must contain, for a module that keeps its
  * path but can lose its content, such as a CDN bundle built from the package's own sources.
@@ -25,8 +30,35 @@ const packagesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const HEADLESS_PENDING =
   '@coveo/headless does not declare sideEffects yet; a separate story does. Remove `pending` once it does.';
 
-const atomicComponent = (/** @type {string} */ tag) =>
-  new RegExp(`^packages/atomic/dist/esm/components/[a-z]+/${tag}/${tag}\\.js$`);
+/**
+ * Matches one exact path, relative to the repository root.
+ *
+ * @param {string} expected
+ * @returns {ModuleMatcher}
+ */
+const exactPath = (expected) => ({
+  test: (path) => path === expected,
+  toString: () => expected,
+});
+
+/**
+ * Matches the module of an Atomic component, in whichever folder of `components` it lives.
+ *
+ * @param {string} tag
+ * @returns {ModuleMatcher}
+ */
+const atomicComponent = (tag) => ({
+  test: (path) => {
+    const segments = path.split('/');
+    return (
+      segments.length === 8 &&
+      segments.slice(0, 5).join('/') === 'packages/atomic/dist/esm/components' &&
+      segments[6] === tag &&
+      segments[7] === `${tag}.js`
+    );
+  },
+  toString: () => `packages/atomic/dist/esm/components/*/${tag}/${tag}.js`,
+});
 
 /**
  * Imports one built module of Atomic for its side effects only, so that the bundle keeps it
@@ -43,7 +75,7 @@ const atomicSideEffectModule = (builtPath, effect, limitKB) => ({
   alias: {'atomic-side-effect-module': resolve(packagesDir, 'atomic', builtPath)},
   external: ['@coveo/headless'],
   limitKB,
-  mustInclude: [new RegExp(`^packages/atomic/${builtPath.replace(/[.]/g, '\\.')}$`)],
+  mustInclude: [exactPath(`packages/atomic/${builtPath}`)],
 });
 
 /** @type {Scenario[]} */
