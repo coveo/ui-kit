@@ -3,7 +3,6 @@ import {vi} from 'vitest';
 
 export const defaultState = {
   results: [],
-  loading: false,
 } satisfies AttachedResultsState;
 
 export const defaultImplementation = {
