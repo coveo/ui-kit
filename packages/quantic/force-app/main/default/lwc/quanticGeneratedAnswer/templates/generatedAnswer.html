@@ -3,7 +3,7 @@
     <div data-testid="generated-answer__card" class="slds-box slds-p-around_none">
       <header
         data-testid="generated-answer__header"
-        class={generatedAnswerHeaderClass}
+        class="generated-answer__card-header slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-p-horizontal_large slds-p-vertical_small slds-border_bottom"
       >
         <div class="generated-answer__header-title slds-grid slds-grid_vertical-align-center">
           <lightning-icon
@@ -18,69 +18,62 @@
             >{labels.generatedAnswerForYou}</span
           >
         </div>
-        <template lwc:if={withToggle}>
-          <c-quantic-generated-answer-toggle
-            is-generated-answer-visible={isVisible}
-          ></c-quantic-generated-answer-toggle>
-        </template>
       </header>
-      <template lwc:if={isVisible}>
-        <section
-          data-testid="generated-answer__body"
-          class="generated-answer__content slds-p-top_medium slds-p-horizontal_large"
+      <section
+        data-testid="generated-answer__body"
+        class="generated-answer__content slds-p-top_medium slds-p-horizontal_large"
+      >
+        <div
+          data-testid="generated-answer__answer"
+          class={generatedAnswerClass}
         >
-          <div
-            data-testid="generated-answer__answer"
-            class={generatedAnswerClass}
-          >
-            <c-quantic-generated-answer-body
-              engine-id={engineId}
-              generated-answer={initialAnswer}
-              disable-citation-anchoring={disableCitationAnchoring}
-              onquantic__generatedanswerlike={handleLike}
-              onquantic__generatedanswerdislike={handleDislike}
-              onquantic__citationhover={handleCitationHover}
-              onquantic__answercontentupdated={handleAnswerContentUpdated}
-            ></c-quantic-generated-answer-body>
-          </div>
-          <div class="slds-grid slds-grid_vertical">
-            <template lwc:if={isAnswerCollapsed}>
-              <div class="slds-grid slds-size_1-of-1 slds-wrap slds-grid_vertical-align-center slds-var-m-top_x-small">
-                <div class="slds-grid slds-wrap slds-grid_vertical-align-center">
-                  <template lwc:if={isStreaming}>
-                    <div
-                      data-testid="generated-answer__collapse-generating-message"
-                      class="generated-answer__collapse-generating-message slds-var-m-right_small slds-var-m-bottom_medium"
-                    >
-                      {labels.generatingAnswer}...
-                    </div>
-                  </template>
-                  <template lwc:else>
-                    <lightning-button
-                      data-testid="generated-answer__answer-toggle"
-                      icon-name={toggleCollapseAnswerIcon}
-                      variant="base"
-                      label={toggleCollapseAnswerLabel}
-                      title={toggleCollapseAnswerLabel}
-                      onclick={handleToggleCollapseAnswer}
-                      icon-position="right"
-                      class="generated-answer__answer-toggle slds-shrink-none slds-var-m-right_large"
-                    ></lightning-button>
-                  </template>
-                </div>
+          <c-quantic-generated-answer-body
+            engine-id={engineId}
+            generated-answer={initialAnswer}
+            disable-citation-anchoring={disableCitationAnchoring}
+            onquantic__generatedanswerlike={handleLike}
+            onquantic__generatedanswerdislike={handleDislike}
+            onquantic__citationhover={handleCitationHover}
+            onquantic__answercontentupdated={handleAnswerContentUpdated}
+          ></c-quantic-generated-answer-body>
+        </div>
+        <div class="slds-grid slds-grid_vertical">
+          <template lwc:if={isAnswerCollapsed}>
+            <div class="slds-grid slds-size_1-of-1 slds-wrap slds-grid_vertical-align-center slds-var-m-top_x-small">
+              <div class="slds-grid slds-wrap slds-grid_vertical-align-center">
+                <template lwc:if={isStreaming}>
+                  <div
+                    data-testid="generated-answer__collapse-generating-message"
+                    class="generated-answer__collapse-generating-message slds-var-m-right_small slds-var-m-bottom_medium"
+                  >
+                    {labels.generatingAnswer}...
+                  </div>
+                </template>
+                <template lwc:else>
+                  <lightning-button
+                    data-testid="generated-answer__answer-toggle"
+                    icon-name={toggleCollapseAnswerIcon}
+                    variant="base"
+                    label={toggleCollapseAnswerLabel}
+                    title={toggleCollapseAnswerLabel}
+                    onclick={handleToggleCollapseAnswer}
+                    icon-position="right"
+                    class="generated-answer__answer-toggle slds-shrink-none slds-var-m-right_large"
+                  ></lightning-button>
+                </template>
               </div>
-            </template>
-          </div>
-        </section>
-        <footer
-          data-testid="generated-answer__footer"
-          class="generated-answer__disclaimer slds-grid slds-grid_vertical-align-center slds-grid_align-end slds-text-color_weak slds-text-body_small slds-p-horizontal_large slds-p-bottom_medium"
-        >
-          <small data-testid="generated-answer__disclaimer" class="slds-text-body_small">
-            <slot name="disclaimer"> {labels.rgaDisclaimer} </slot>
-          </small>
-        </footer>
-      </template>
+            </div>
+          </template>
+        </div>
+      </section>
+      <footer
+        data-testid="generated-answer__footer"
+        class="generated-answer__disclaimer slds-grid slds-grid_vertical-align-center slds-grid_align-end slds-text-color_weak slds-text-body_small slds-p-horizontal_large slds-p-bottom_medium"
+      >
+        <small data-testid="generated-answer__disclaimer" class="slds-text-body_small">
+          <slot name="disclaimer"> {labels.rgaDisclaimer} </slot>
+        </small>
+      </footer>
     </div>
   </template>
   <template lwc:if={cannotAnswer}>
