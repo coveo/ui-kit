@@ -44,8 +44,8 @@ export type AnyFacetRequest = BaseCommerceFacetRequest<AnyFacetValueRequest, Fac
   Partial<NumericFacetIntervalProperty>;
 
 /**
- * A facet in the facet list of a commerce search, listing or facet value search request: only the properties that the
- * Commerce API reads.
+ * The properties that Headless sends for each facet in the facet list of a commerce search, listing or facet value search
+ * request.
  */
 export type CommerceAPIFacetRequest = Pick<
   AnyFacetRequest,
