@@ -27,7 +27,7 @@ The pages and components are those of `commerce-nextjs`; the integration with He
 ## Technology stack
 
 - **Next.js** (App Router) + **React** + **TypeScript**
-- **@coveo/headless-ssr/react/commerce**: the v4 commerce SSR API, as a preview
+- **@coveo/headless-ssr/react/commerce**: the v4 commerce SSR API
 - **Playwright** + **@coveo/platform-mock-api** + **@mswjs/http-middleware**: deterministic end-to-end tests
 
 ## Prerequisites
@@ -41,7 +41,7 @@ The sample runs on the `@coveo/headless-ssr` build of this repository. From the 
 
 ```bash
 pnpm install
-pnpm turbo build --filter='@samples/headless-ssr-commerce-nextjs-v4^...'
+pnpm turbo build --filter='@coveo/ui-kit-sample-headless-ssr-commerce-nextjs^...'
 ```
 
 Then, from this folder:

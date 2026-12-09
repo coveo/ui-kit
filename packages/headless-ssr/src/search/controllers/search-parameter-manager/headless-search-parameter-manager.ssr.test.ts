@@ -12,7 +12,7 @@ import {queryReducer} from '@coveo/headless-src/features/query/query-slice.js';
 import {sortCriteriaReducer} from '@coveo/headless-src/features/sort-criteria/sort-criteria-slice.js';
 import {staticFilterSetReducer} from '@coveo/headless-src/features/static-filter-set/static-filter-set-slice.js';
 import {tabSetReducer} from '@coveo/headless-src/features/tab-set/tab-set-slice.js';
-import {buildMockSSRSearchEngine} from '@coveo/headless-src/test/mock-engine-v2.js';
+import {buildMockSSRSearchEngine} from '../../../test/mock-ssr-engine.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import {createMockState} from '@coveo/headless-src/test/mock-state.js';
 import type {SSRSearchEngine} from '../../types/build.js';

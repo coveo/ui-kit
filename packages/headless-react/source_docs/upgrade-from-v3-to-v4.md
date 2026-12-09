@@ -82,9 +82,7 @@ The React bindings of server-side rendering move out of Headless React into the 
 | Recommendations               | `recommendationEngineDefinition` with a nested provider                                                                                 | The `recommendations` option and the page's provider                                                  |
 | Context hooks                 | `useContext`                                                                                                                            | `useCommerceContext` on the commerce definitions, `useSearchContext` on the search definitions        |
 
-#### Sub-package paths
-
-<!-- decided 2026-12-02, not yet built: the v3 API still ships under /ssr and /ssr-commerce -->
+#### Sub-package paths <!-- KIT-6941 -->
 
 The v3 API of `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` is removed. The React bindings move to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import them from `@coveo/headless-ssr/react` for search and from `@coveo/headless-ssr/react/commerce` for commerce.
 

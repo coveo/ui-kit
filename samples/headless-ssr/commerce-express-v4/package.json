@@ -1,10 +1,21 @@
 {
-  "name": "@samples/headless-ssr-commerce-express-v4",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Commerce server-side rendering (SSR) with the Headless v4 SSR API and an Express server",
+  "name": "@coveo/ui-kit-sample-headless-ssr-commerce-express",
+  "version": "3.59.0",
+  "description": "Commerce server-side rendering (SSR) with @coveo/headless-ssr/commerce and an Express server",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coveo/ui-kit.git",
+    "directory": "samples/headless-ssr/commerce-express-v4"
+  },
   "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "directory": "publish",
+    "linkDirectory": false
+  },
   "scripts": {
+    "check:package": "node ../../../scripts/ci/package-check/check-package.mjs",
     "dev": "pnpm build && (pnpm build:client --watch=forever & pnpm build:server --watch & node --watch ./dist/server.js)",
     "build": "pnpm type-check && pnpm build:server && pnpm build:client",
     "build:e2e": "pnpm build && pnpm build:mocks",
@@ -13,7 +24,8 @@
     "build:mocks": "esbuild ./mocks/register.ts --bundle --outfile=dist-mocks/register.mjs --format=esm --platform=node",
     "start": "node ./dist/server.js",
     "e2e": "pnpm build:e2e && playwright test",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "prepack": "node ../../../scripts/build-sample-publish-dir.mjs"
   },
   "dependencies": {
     "@coveo/headless-ssr": "workspace:*",

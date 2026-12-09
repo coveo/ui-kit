@@ -4,7 +4,7 @@ import {
   type Cart,
 } from '@coveo/headless-src/controllers/commerce/context/cart/headless-cart.js';
 import {buildMockCommerceState} from '@coveo/headless-src/test/mock-commerce-state.js';
-import {buildMockSSRCommerceEngine} from '@coveo/headless-src/test/mock-engine-v2.js';
+import {buildMockSSRCommerceEngine} from '../../../test/mock-ssr-engine.js';
 import {buildMockCommerceBuildContext} from '../../../test/mock-ssr-build-context.js';
 import type {SSRCommerceEngine} from '../../factories/build-factory.js';
 import {SolutionType} from '../../types/controller-constants.js';

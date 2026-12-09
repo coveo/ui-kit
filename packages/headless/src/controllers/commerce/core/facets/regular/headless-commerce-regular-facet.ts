@@ -94,7 +94,7 @@ export function buildCommerceRegularFacet(
   };
 }
 
-export const getRegularFacetState = (
+const getRegularFacetState = (
   coreState: CoreCommerceFacetState<RegularFacetValue>,
   facetSearchSelector: ReturnType<typeof specificFacetSearchStateSelector>
 ): RegularFacetState => {

@@ -26,10 +26,10 @@ describe('templates', () => {
       'Headless Commerce (React, @coveo/headless/commerce)'
     );
     expect(describeTemplate(getTemplate('headless-ssr-commerce-nextjs')!)).toBe(
-      'Headless SSR Commerce SSR (Next.js App Router, @coveo/headless-react)'
+      'Headless SSR Commerce SSR (Next.js App Router, @coveo/headless-ssr)'
     );
     expect(describeTemplate(getTemplate('headless-ssr-commerce-express')!)).toBe(
-      'Headless SSR Commerce SSR (Express, @coveo/headless/ssr)'
+      'Headless SSR Commerce SSR (Express, @coveo/headless-ssr)'
     );
   });
 

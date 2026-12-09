@@ -38,8 +38,8 @@ const BASELINE_FILE = 'circular-imports.baseline.json';
 const DEFAULT_SOURCES = ['src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'];
 // Published from a build output, with no `src/` and no source entry in package.json.
 const EXTRA_SOURCES = {'@coveo/create-atomic-rollup-plugin': ['index.ts']};
-// Quantic's Salesforce `c/<name>` imports can't be resolved by dpdm.
-const NOT_CHECKED = new Set(['@coveo/quantic']);
+// Quantic's Salesforce `c/<name>` imports can't be resolved by dpdm. Headless React ships no code.
+const NOT_CHECKED = new Set(['@coveo/headless-react', '@coveo/quantic']);
 // Matched against the path relative to the package root, with either separator.
 const NOT_PUBLISHED =
   '(?:.*[\\\\/])?(?:node_modules|__tests__|__mocks__|e2e|test)[\\\\/]|.*\\.(?:test|spec|test-d|stories|e2e|test-utils)\\.';

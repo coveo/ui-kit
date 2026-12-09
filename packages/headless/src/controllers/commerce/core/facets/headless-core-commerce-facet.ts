@@ -232,7 +232,7 @@ const canShowLessValues = (request: AnyFacetRequest | undefined) => {
   );
 };
 
-export const getCoreFacetState = <T extends AnyFacetValueResponse>(
+const getCoreFacetState = <T extends AnyFacetValueResponse>(
   facetId: string,
   request: AnyFacetRequest | undefined,
   response: AnyFacetResponse | undefined,

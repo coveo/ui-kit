@@ -1,6 +1,6 @@
-# Headless Search SSR with Next.js (Headless v4)
+# Headless Search SSR with Next.js
 
-The v4 twin of [`search-nextjs`](../search-nextjs/): the same search pages, built on the server-side rendering (SSR) API of Headless v4 and the Next.js App Router. Results are fetched and rendered on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
+Search pages built on the server-side rendering (SSR) API of `@coveo/headless-ssr` and the Next.js App Router. Results are fetched and rendered on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
 
 > **Preview**: Headless v4 publishes this API in the `@coveo/headless-ssr` package, which is not on npm before the v4 release. The API may change until then.
 

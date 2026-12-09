@@ -31,7 +31,7 @@ The sample runs inside this repository, on the local build of Headless. From the
 
 ```bash
 pnpm install
-pnpm turbo build --filter='@samples/headless-ssr-commerce-express-v4^...'  # build Headless and the mock API once
+pnpm turbo build --filter='@coveo/ui-kit-sample-headless-ssr-commerce-express^...'  # build Headless and the mock API once
 pnpm dev      # build in watch mode + run the server (http://localhost:3000)
 pnpm build    # production build (server + client)
 pnpm start    # serve the production build (http://localhost:3000)

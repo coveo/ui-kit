@@ -19,8 +19,6 @@ import {
   type NumericRangeRequest,
 } from '../headless-core-commerce-facet.js';
 
-export type {NumericFacetValue};
-
 export type NumericFacetOptions = Omit<CoreCommerceFacetOptions, 'toggleSelectActionCreator'>;
 
 /**
@@ -135,7 +133,7 @@ function loadCommerceNumericFacetReducers(
   return true;
 }
 
-export const getNumericFacetState = (
+const getNumericFacetState = (
   coreState: CoreCommerceFacetState<NumericFacetValue>,
   facetResponseSelector: NumericFacetResponse | undefined,
   manualFacetRangeSelector: NumericRangeRequest | undefined

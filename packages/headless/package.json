@@ -36,14 +36,6 @@
       "types": "./dist/definitions/recommendation.index.d.ts",
       "default": "./dist/esm/recommendation.index.js"
     },
-    "./ssr": {
-      "types": "./dist/definitions/ssr.index.d.ts",
-      "default": "./dist/esm/ssr.index.js"
-    },
-    "./ssr-commerce": {
-      "types": "./dist/definitions/ssr-commerce.index.d.ts",
-      "default": "./dist/esm/ssr-commerce.index.js"
-    },
     "./ssr-internal": {
       "types": "./dist/definitions/ssr-internal.index.d.ts",
       "default": "./dist/esm/ssr-internal.index.js"
@@ -63,15 +55,13 @@
     "integration-test": "vitest run --poolOptions.threads.singleThread src/integration-tests/**",
     "integration-test:watch": "vitest --poolOptions.threads.singleThread src/integration-tests/**",
     "build:typedoc": "pnpm run build:typedoc:docs && pnpm run build:typedoc:merge",
-    "build:typedoc:docs": "concurrently \"pnpm run build:typedoc:search\" \"pnpm run build:typedoc:commerce\" \"pnpm run build:typedoc:case-assist\" \"pnpm run build:typedoc:insight\" \"pnpm run build:typedoc:recommendation\" \"pnpm run build:typedoc:ssr\" \"pnpm run build:typedoc:ssr-commerce\"",
+    "build:typedoc:docs": "concurrently \"pnpm run build:typedoc:search\" \"pnpm run build:typedoc:commerce\" \"pnpm run build:typedoc:case-assist\" \"pnpm run build:typedoc:insight\" \"pnpm run build:typedoc:recommendation\"",
     "build:typedoc:merge": "typedoc --tsconfig tsconfig.typedoc.json",
     "build:typedoc:search": "typedoc --json ./temp/index.json --tsconfig tsconfig.typedoc.json --options typedoc-configs/index.typedoc.json",
     "build:typedoc:commerce": "typedoc --json ./temp/commerce.json --tsconfig tsconfig.typedoc.json --options typedoc-configs/commerce.typedoc.json",
     "build:typedoc:case-assist": "typedoc --json ./temp/case-assist.json --tsconfig tsconfig.typedoc.json --options typedoc-configs/case-assist.typedoc.json",
     "build:typedoc:insight": "typedoc --json ./temp/insight.json --tsconfig tsconfig.typedoc.json --options typedoc-configs/insight.typedoc.json",
     "build:typedoc:recommendation": "typedoc --json ./temp/recommendation.json --tsconfig tsconfig.typedoc.json --options typedoc-configs/recommendation.typedoc.json",
-    "build:typedoc:ssr": "typedoc --json ./temp/ssr.json --tsconfig tsconfig.typedoc.json --options typedoc-configs/ssr.typedoc.json",
-    "build:typedoc:ssr-commerce": "typedoc --json ./temp/ssr-commerce.json --tsconfig tsconfig.typedoc.json --options typedoc-configs/ssr-commerce.typedoc.json",
     "serve:typedoc": "live-server ./docs",
     "size": "node ../../scripts/size-limit.mjs run"
   },

@@ -1,6 +1,3 @@
-import type {Action, Middleware, PayloadAction} from '@reduxjs/toolkit';
-import type {FetchRecommendationsPayload} from '../features/commerce/recommendations/recommendations-actions.js';
-
 export const randomID = (prepend?: string, length = 5) =>
   prepend +
   Math.random()
@@ -84,24 +81,6 @@ export function resetTimeout(
   return setTimeout(callback, ms);
 }
 
-export function mapObject<TKey extends string, TInitialValue, TNewValue>(
-  obj: Record<TKey, TInitialValue>,
-  predicate: (value: TInitialValue, key: TKey) => TNewValue
-): Record<TKey, TNewValue> {
-  return Object.fromEntries(
-    Object.entries(obj).map(([key, value]) => [key, predicate(value as TInitialValue, key as TKey)])
-  ) as Record<TKey, TNewValue>;
-}
-
-export function filterObject<TKey extends string, TValue>(
-  obj: Record<TKey, TValue>,
-  predicate: (value: TValue, key: TKey) => boolean
-): Record<TKey, TValue> {
-  return Object.fromEntries(
-    Object.entries(obj).filter(([key, value]) => predicate(value as TValue, key as TKey))
-  ) as Record<TKey, TValue>;
-}
-
 // TODO: Could eventually be replaced with `structuredClone`.
 // However, this is not compatible with salesforce locker service.
 export function clone<T>(value: T): T {
@@ -118,78 +97,6 @@ export function clone<T>(value: T): T {
   } catch (_) {
     return value;
   }
-}
-
-function createDeferredPromise<T>(): {
-  promise: Promise<T>;
-  resolve(value: T): void;
-  reject(error: unknown): void;
-} {
-  let resolve: null | ((value: T) => void) = null;
-  let reject: null | ((error: unknown) => void) = null;
-  const promise = new Promise<T>((_resolve, _reject) => {
-    resolve = _resolve;
-    reject = _reject;
-  });
-  return {promise, resolve: resolve!, reject: reject!};
-}
-
-export function createWaitForActionMiddleware<TAction extends Action>(
-  isDesiredAction: (action: unknown) => action is TAction
-): {promise: Promise<TAction>; middleware: Middleware} {
-  const {promise, resolve} = createDeferredPromise<TAction>();
-
-  const middleware: Middleware = () => (next) => (action) => {
-    next(action);
-    if (isDesiredAction(action)) {
-      resolve(action);
-    }
-  };
-
-  return {promise, middleware};
-}
-
-function isRecommendationActionPayload<P = void, T extends string = string>(
-  action: unknown
-): action is PayloadAction<P, T, {arg: FetchRecommendationsPayload}> {
-  if (action === null || action === undefined) {
-    return false;
-  }
-
-  if (typeof action === 'object' && 'meta' in action) {
-    return (
-      (action as PayloadAction<P, T, {arg: FetchRecommendationsPayload}>).meta?.arg?.slotId !==
-      undefined
-    );
-  }
-
-  return false;
-}
-
-export function createWaitForActionMiddlewareForRecommendation<TAction extends Action>(
-  isDesiredAction: (action: unknown) => action is TAction,
-  memo: Set<string>
-): {promise: Promise<TAction>; middleware: Middleware} {
-  const {promise, resolve} = createDeferredPromise<TAction>();
-  let hasBeenResolved = false;
-  const hasSlotBeenProcessed = (slotId: string) => memo.has(slotId);
-
-  const middleware: Middleware = () => (next) => (action) => {
-    next(action);
-
-    if (
-      isDesiredAction(action) &&
-      !hasBeenResolved &&
-      isRecommendationActionPayload(action) &&
-      !hasSlotBeenProcessed(action.meta.arg.slotId)
-    ) {
-      hasBeenResolved = true;
-      memo.add(action.meta.arg.slotId);
-      resolve(action);
-    }
-  };
-
-  return {promise, middleware};
 }
 
 export function debounce<T extends (...args: unknown[]) => unknown>(
