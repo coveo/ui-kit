@@ -1,4 +1,6 @@
-# @coveo/thermidor
+# @coveo/converse
+
+The releases up to 0.13.0 were published as `@coveo/thermidor`.
 
 ## 0.13.0
 

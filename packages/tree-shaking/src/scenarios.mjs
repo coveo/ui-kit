@@ -271,8 +271,8 @@ export const scenarios = [
     mustNotInclude: [/^packages\/shopify\/dist\/headless/],
   },
   {
-    name: '@coveo/thermidor - main, createSession',
-    code: "export {createSession} from '@coveo/thermidor';",
+    name: '@coveo/converse - main, createSession',
+    code: "export {createSession} from '@coveo/converse';",
     limitKB: 32,
   },
   {

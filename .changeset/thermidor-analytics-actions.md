@@ -1,5 +1,5 @@
 ---
-'@coveo/thermidor': minor
+'@coveo/converse': minor
 ---
 
 Send analytics actions and the shopper's consent to analytics.

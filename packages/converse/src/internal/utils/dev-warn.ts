@@ -15,7 +15,7 @@
 export function devWarn(message: string): void {
   try {
     if (process.env.NODE_ENV !== 'production') {
-      console.warn(`[thermidor] ${message}`);
+      console.warn(`[converse] ${message}`);
     }
   } catch {
     // No `process` (native ESM, a CDN) or a `process.env` that throws when read: stay silent.
