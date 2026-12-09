@@ -77,6 +77,36 @@ describe('side-effects', () => {
       expect(moduleSideEffects('a.ts', code)).toEqual([]);
     });
 
+    it('should detect effects that run when a class is defined', () => {
+      const code = [
+        'export class X {',
+        '  static { window.x = 1; }',
+        "  static registered = customElements.define('atomic-x', X);",
+        '  static [dayjs.extend(utc)] = 1;',
+        '}',
+        'export const Y = class { static { document.title = "y"; } };',
+      ].join('\n');
+
+      expect(moduleSideEffects('a.ts', code)).toEqual([
+        'window write',
+        'customElements.define',
+        'dayjs.extend',
+        'document write',
+      ]);
+    });
+
+    it('should ignore class members that only run on instances or calls', () => {
+      const code = [
+        'export class X {',
+        '  count = window.innerWidth;',
+        '  label = (window.label = "x");',
+        '  static create() { window.x = 1; }',
+        '}',
+      ].join('\n');
+
+      expect(moduleSideEffects('a.ts', code)).toEqual([]);
+    });
+
     it('should ignore declarations and reads of globals', () => {
       const code = [
         "import {html} from 'lit';",

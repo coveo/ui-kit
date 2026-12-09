@@ -30,6 +30,37 @@ function rootIdentifier(node) {
 }
 
 /**
+ * Lists the parts of a class that run when the class is defined rather than when it is
+ * instantiated: the `extends` expression, computed member names, static field initializers and
+ * static blocks.
+ *
+ * @param {ts.ClassLikeDeclaration} node
+ * @returns {ts.Node[]}
+ */
+function classDefinitionParts(node) {
+  /** @type {ts.Node[]} */
+  const parts = [];
+  for (const clause of node.heritageClauses ?? []) {
+    parts.push(...clause.types);
+  }
+  for (const member of node.members) {
+    if (member.name && ts.isComputedPropertyName(member.name)) {
+      parts.push(member.name.expression);
+    }
+    if (ts.isClassStaticBlockDeclaration(member)) {
+      parts.push(...member.body.statements);
+    }
+    const isStatic = ts
+      .getModifiers(member)
+      ?.some((modifier) => modifier.kind === ts.SyntaxKind.StaticKeyword);
+    if (isStatic && ts.isPropertyDeclaration(member) && member.initializer) {
+      parts.push(member.initializer);
+    }
+  }
+  return parts;
+}
+
+/**
  * Lists what a call or an assignment does to the page, if anything.
  *
  * @param {ts.Node} node
@@ -39,7 +70,13 @@ function effectsOf(node) {
   /** @type {string[]} */
   const effects = [];
   const visit = (/** @type {ts.Node} */ child) => {
-    if (ts.isFunctionLike(child) || ts.isClassLike(child)) {
+    if (ts.isFunctionLike(child)) {
+      return;
+    }
+    if (ts.isClassLike(child)) {
+      for (const part of classDefinitionParts(child)) {
+        visit(part);
+      }
       return;
     }
     if (ts.isCallExpression(child) && ts.isPropertyAccessExpression(child.expression)) {
@@ -99,6 +136,7 @@ export function moduleSideEffects(fileName, code) {
           effects.push('@customElement');
         }
       }
+      effects.push(...effectsOf(statement));
       continue;
     }
     if (ts.isImportDeclaration(statement) || ts.isFunctionDeclaration(statement)) {
