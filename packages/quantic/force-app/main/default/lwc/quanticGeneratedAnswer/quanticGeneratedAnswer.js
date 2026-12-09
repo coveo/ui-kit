@@ -2,7 +2,6 @@ import answerGenerated from '@salesforce/label/c.quantic_AnswerGenerated';
 import couldNotGenerateAnAnswer from '@salesforce/label/c.quantic_CouldNotGenerateAnAnswer';
 import feedbackHelpUsImprove from '@salesforce/label/c.quantic_FeedbackHelpUsImprove';
 import generatedAnswerForYou from '@salesforce/label/c.quantic_GeneratedAnswerForYou';
-import generatedAnswerIsHidden from '@salesforce/label/c.quantic_GeneratedAnswerIsHidden';
 import showLess from '@salesforce/label/c.quantic_GeneratedAnswerShowLess';
 import showMore from '@salesforce/label/c.quantic_GeneratedAnswerShowMore';
 import generatingAnswer from '@salesforce/label/c.quantic_GeneratingAnswer';
@@ -41,7 +40,6 @@ const DEFAULT_COLLAPSED_HEIGHT = 250;
 const MAX_VALID_COLLAPSED_HEIGHT = 500;
 const MIN_VALID_COLLAPSED_HEIGHT = 150;
 
-const GENERATED_ANSWER_DATA_KEY = 'coveo-generated-answer-data';
 const DEFAULT_CITATION_FIELDS = ['sfid', 'sfkbid', 'sfkavid', 'filetype'];
 
 /**
@@ -50,7 +48,7 @@ const DEFAULT_CITATION_FIELDS = ['sfid', 'sfkbid', 'sfkavid', 'filetype'];
  * @category Search
  * @slot no-answer-message - Slot that allows the rendering of a custom message when no answer is generated.
  * @example
- * <c-quantic-generated-answer engine-id={engineId} with-toggle collapsible>
+ * <c-quantic-generated-answer engine-id={engineId} collapsible>
  *  <div slot="no-answer-message">No answer was generated.</div>
  * </c-quantic-generated-answer>
  */
@@ -70,18 +68,12 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   @api fieldsToIncludeInCitations = 'sfid,sfkbid,sfkavid,filetype';
   /**
    * Whether the generated answer should be collapsible when it exceeds the maximum height of 250px.
+   * Has no effect when an `agent-id` is set and follow-up questions are enabled.
    * @api
    * @type {boolean}
    * @default {false}
    */
   @api collapsible = false;
-  /**
-   * Whether the generated answer can be toggled on or off.
-   * @api
-   * @type {boolean}
-   * @default {false}
-   */
-  @api withToggle = false;
   /**
    * The unique identifier of the answer configuration to use to generate the answer.
    * @api
@@ -133,7 +125,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
     couldNotGenerateAnAnswer,
     feedbackHelpUsImprove,
     generatingAnswer,
-    generatedAnswerIsHidden,
     answerGenerated,
     rgaDisclaimer,
     rgaDisclaimerAnnouncement,
@@ -170,12 +161,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
       'quantic__generatedanswercopy',
       this.handleGeneratedAnswerCopyToClipboard
     );
-    if (this.withToggle) {
-      this.template.addEventListener(
-        'quantic__generatedanswertoggle',
-        this.handleGeneratedAnswerToggle
-      );
-    }
   }
 
   renderedCallback() {
@@ -204,16 +189,8 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   };
 
   buildHeadlessGeneratedAnswerController(engine) {
-    let initialVisibility = true;
-    if (this.withToggle) {
-      const storedGeneratedAnswerData = this.readStoredData();
-      if (storedGeneratedAnswerData?.isVisible === false) {
-        initialVisibility = false;
-      }
-    }
     return this.headless.buildGeneratedAnswer(engine, {
       initialState: {
-        isVisible: initialVisibility,
         responseFormat: {
           contentFormat: ['text/markdown', 'text/plain'],
         },
@@ -234,12 +211,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
       'quantic__generatedanswercopy',
       this.handleGeneratedAnswerCopyToClipboard
     );
-    if (this.withToggle) {
-      this.template.removeEventListener(
-        'quantic__generatedanswertoggle',
-        this.handleGeneratedAnswerToggle
-      );
-    }
   }
 
   updateState() {
@@ -262,10 +233,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
   }
 
   getGeneratedAnswerStatus() {
-    if (!this.state.isVisible) {
-      return this.labels.generatedAnswerIsHidden;
-    }
-
     if (this.hasRetryableError) {
       return this.labels.couldNotGenerateAnAnswer;
     }
@@ -362,20 +329,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
     this.generatedAnswer.logCopyToClipboard(event.detail?.answerId);
   };
 
-  handleGeneratedAnswerToggle = (event) => {
-    event.stopPropagation();
-    if (!this.withToggle) {
-      return;
-    }
-    if (this.isVisible) {
-      this.generatedAnswer.hide();
-      this.writeStoredDate({isVisible: false});
-    } else {
-      this.generatedAnswer.show();
-      this.writeStoredDate({isVisible: true});
-    }
-  };
-
   handleAnswerContentUpdated = (event) => {
     event.stopPropagation();
     this.generatedAnswerHeight = event.detail?.height;
@@ -390,18 +343,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
       ? this.generatedAnswer.collapse()
       : this.generatedAnswer.expand();
     this.updateGeneratedAnswerCSSVariables();
-  }
-
-  readStoredData() {
-    try {
-      return JSON.parse(sessionStorage?.getItem(GENERATED_ANSWER_DATA_KEY));
-    } catch {
-      return {};
-    }
-  }
-
-  writeStoredDate(data) {
-    sessionStorage?.setItem(GENERATED_ANSWER_DATA_KEY, JSON.stringify(data));
   }
 
   /**
@@ -432,10 +373,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
 
   get isStreaming() {
     return this?.state?.isStreaming;
-  }
-
-  get isVisible() {
-    return this.state.isVisible;
   }
 
   /**
@@ -500,14 +437,6 @@ export default class QuanticGeneratedAnswer extends LightningElement {
 
   get hasRetryableError() {
     return !this?.searchStatusState?.hasError && this.state?.error?.isRetryable;
-  }
-
-  get generatedAnswerHeaderClass() {
-    const headerBaseClass =
-      'generated-answer__card-header slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-p-horizontal_large slds-p-vertical_small';
-    return this.isVisible
-      ? `${headerBaseClass} slds-border_bottom`
-      : headerBaseClass;
   }
 
   get citationFields() {
