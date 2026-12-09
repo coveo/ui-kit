@@ -74,7 +74,7 @@ describe('publintFindings', () => {
   it('keeps every message, suggestions included', () => {
     const findings = publintFindings(
       [{code: 'USE_LICENSE', type: 'suggestion', path: ['name'], args: {}}],
-      {format: () => 'add a license', formatPath: (path) => path.join('.')}
+      {format: () => 'add a license', formatPath: (path) => `pkg.${path.join('.')}`}
     );
 
     assert.deepEqual(findings, [
@@ -82,7 +82,7 @@ describe('publintFindings', () => {
         tool: 'publint',
         rule: 'USE_LICENSE',
         level: 'suggestion',
-        path: 'name',
+        path: 'pkg.name',
         message: 'add a license',
       },
     ]);

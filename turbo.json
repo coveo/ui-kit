@@ -198,7 +198,11 @@
     },
     "check:package": {
       "dependsOn": ["build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/ci/package-check/**"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/scripts/ci/package-check/**",
+        "$TURBO_ROOT$/scripts/build-sample-publish-dir.mjs"
+      ],
       "outputs": []
     },
     "dev": {

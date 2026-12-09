@@ -93,5 +93,5 @@ function pack() {
 function describe(finding) {
   return finding.tool === 'attw'
     ? `attw     ${finding.rule}  mode=${finding.mode}  entrypoint=${finding.entrypoint}`
-    : `publint  ${finding.level} ${finding.rule}  at ${finding.path || '(root)'}`;
+    : `publint  ${finding.level} ${finding.rule}  at ${finding.path}`;
 }

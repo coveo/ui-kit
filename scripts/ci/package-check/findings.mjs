@@ -65,7 +65,7 @@ export function publintFindings(messages, {format, formatPath}) {
     tool: 'publint',
     rule: message.code,
     level: message.type,
-    path: message.path.join('.'),
+    path: formatPath(message.path),
     message: format(message) ?? message.code,
   }));
 }
