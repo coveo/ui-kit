@@ -296,6 +296,25 @@ export default function Cart() {
 
 Rename the hook where you destructure it; it no longer shadows React's own `useContext`. On a search definition, destructure `useSearchContext` to read the custom context values of the request.
 
+#### `moreValuesAvailable` on commerce category facet values <!-- KIT-6922 -->
+
+`@coveo/headless-ssr/react/commerce` re-exports the Headless commerce types, so `CategoryFacetValue.moreValuesAvailable` is typed `boolean | null` there too: the simplified facet responses of the Commerce API, planned for summer 2027, set it only on the selected value.
+
+**Headless Version 3**
+
+```tsx
+const {activeValue} = categoryFacet.state;
+const showMoreButton: boolean = activeValue ? activeValue.moreValuesAvailable : false;
+```
+
+**Headless Version 4**
+
+```tsx
+const showMoreButton = categoryFacet.state.canShowMoreValues;
+```
+
+`canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
+
 ## Removals
 
 <!-- TODO: KIT-6388 -->
@@ -319,7 +338,7 @@ Removals outside server-side rendering will be listed here.
 | `moreValuesAvailable` on regular and numeric commerce facet values                                                                                                                                                                                                                                                                                                                                                                                           | The facet's `moreValuesAvailable`, exposed as `canShowMoreValues` in the facet state <!-- KIT-6840 -->                  |
 | `updateCoreFacetIsFieldExpanded` of `loadCoreFacetActions`, and `UpdateCoreFacetIsFieldExpandedPayload`                                                                                                                                                                                                                                                                                                                                                      | `showMoreValues` and `showLessValues` on the facet controller <!-- KIT-6840 -->                                         |
 | `updateAutoSelectionForAllCoreFacets` of `loadCoreFacetActions`, and `UpdateAutoSelectionForAllCoreFacetsPayload`                                                                                                                                                                                                                                                                                                                                            | None: the Commerce API has never used `preventAutoSelect` <!-- KIT-6840 -->                                             |
-| `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                     | `numberOfValues`, which carries the same count under a selected category <!-- KIT-4347 -->                              |
+| `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                     | `numberOfValues`, which a facet search pick after a show more now resets to the initial count <!-- KIT-4347 -->         |
 | `isFieldExpanded` on every facet in the commerce requests that a `preprocessRequest` hook receives, on the commerce facet requests of the engine state, and in the commerce facet response types                                                                                                                                                                                                                                                             | None: the Commerce API only copies it back to the response, and removes it in June 2027 <!-- KIT-6924 -->               |
 | `toggleExclude`, `toggleSingleExclude` and `isValueExcluded` on commerce regular and numeric facets, `exclude` and `singleExclude` on the commerce regular facet's `facetSearch`, `toggleExcludeFacetValue` of `loadRegularFacetActions`, `ToggleExcludeFacetValuePayload`, `toggleExcludeNumericFacetValue` of `loadNumericFacetActions`, `ToggleExcludeNumericFacetValuePayload`, and the `fExcluded`, `nfExcluded` and `mnfExcluded` keys of `Parameters` | None: the Commerce API has never supported facet value exclusion <!-- KIT-6895 -->                                      |
 | `activeTab` of the `registerFacet`, `registerCategoryFacet`, `registerDateFacet` and `registerNumericFacet` payloads, and on the facets of the Search API requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                  | None: Headless reads the active tab from the engine state, and the `TabManager` controller exposes it <!-- KIT-6383 --> |

@@ -24,7 +24,7 @@ export default class QuanticTab extends LightningElement {
   @api engineId;
   /**
    * A unique identifier for the tab. The value will be used as the originLevel2 when the tab is active.
-   * The tab displays an error when this property is not set.
+   * Required: a tab without a `name` displays an error.
    * @api
    * @type {string}
    */
@@ -88,14 +88,18 @@ export default class QuanticTab extends LightningElement {
   connectedCallback() {
     if (!this.name) {
       console.error(
-        `The ${this.template.host.localName} requires the name attribute to be set.`
+        `The ${this.template.host.localName} component requires the "name" property to be set.`
       );
       this.setInitializationError();
+      return;
     }
     registerComponentForInit(this, this.engineId);
   }
 
   renderedCallback() {
+    if (this.hasInitializationError) {
+      return;
+    }
     initializeWithHeadless(this, this.engineId, this.initialize);
     this.dispatchEvent(
       new CustomEvent('quantic__tabrendered', {bubbles: true})
@@ -106,9 +110,6 @@ export default class QuanticTab extends LightningElement {
    * @param {SearchEngine} engine
    */
   initialize = (engine) => {
-    if (this.hasInitializationError) {
-      return;
-    }
     this.headless = getHeadlessBundle(this.engineId);
     this.tab = this.headless.buildTab(engine, {
       options: {
@@ -139,7 +140,7 @@ export default class QuanticTab extends LightningElement {
   }
 
   @api select() {
-    this.tab.select();
+    this.tab?.select();
   }
 
   get tabClass() {

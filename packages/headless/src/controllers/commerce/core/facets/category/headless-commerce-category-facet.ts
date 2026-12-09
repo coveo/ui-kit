@@ -193,7 +193,7 @@ export const getCategoryFacetState = (
       : initialNumberOfValues < (request!.numberOfValues ?? coreState.values.length));
 
   const canShowMoreValues = activeValue
-    ? activeValue.moreValuesAvailable
+    ? (activeValue.moreValuesAvailable ?? false)
     : coreState.canShowMoreValues;
 
   return {

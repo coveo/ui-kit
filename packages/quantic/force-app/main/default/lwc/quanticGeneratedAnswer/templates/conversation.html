@@ -6,7 +6,7 @@
     >
       <header
         data-testid="generated-answer__header"
-        class={generatedAnswerHeaderClass}
+        class="generated-answer__card-header slds-grid slds-grid_vertical-align-center slds-grid_align-spread slds-p-horizontal_large slds-p-vertical_small slds-border_bottom"
       >
         <div
           class="generated-answer__header-title slds-grid slds-grid_vertical-align-center"
@@ -23,41 +23,34 @@
             >{labels.generatedAnswerForYou}
           </span>
         </div>
-        <template lwc:if={withToggle}>
-          <c-quantic-generated-answer-toggle
-            is-generated-answer-visible={isVisible}
-          ></c-quantic-generated-answer-toggle>
-        </template>
       </header>
-      <template lwc:if={isVisible}>
-        <div
-          class="slds-p-horizontal_large slds-p-top_medium generated-answer__content--scrollable"
+      <div
+        class="slds-p-horizontal_large slds-p-top_medium generated-answer__content--scrollable"
+      >
+        <c-quantic-generated-answer-thread
+          engine-id={engineId}
+          onquantic__generatedanswerlike={handleLike}
+          onquantic__generatedanswerdislike={handleDislike}
+          onquantic__generatedanswercitationhover={handleCitationHover}
+          generated-answers={allGeneratedAnswers}
+          disable-citation-anchoring={disableCitationAnchoring}
         >
-          <c-quantic-generated-answer-thread
-            engine-id={engineId}
-            onquantic__generatedanswerlike={handleLike}
-            onquantic__generatedanswerdislike={handleDislike}
-            onquantic__citationhover={handleCitationHover}
-            generated-answers={allGeneratedAnswers}
-            disable-citation-anchoring={disableCitationAnchoring}
-          >
-          </c-quantic-generated-answer-thread>
-        </div>
-        <div class="slds-border_top slds-p-horizontal_large slds-p-vertical_medium">
-          <c-quantic-generated-answer-follow-up-input
-            onquantic__submitfollowup={handleFollowUpSubmit}
-            submit-button-disabled={isAnswerGenerationOngoing}
-          ></c-quantic-generated-answer-follow-up-input>
-          <footer
-            data-testid="generated-answer__footer"
-            class="generated-answer__disclaimer slds-grid slds-grid_vertical-align-center slds-grid_align-end slds-text-color_weak slds-text-body_small slds-var-m-top_xx-small"
-          >
-            <small data-testid="generated-answer__disclaimer" class="slds-text-body_small">
-              <slot name="disclaimer">{labels.rgaDisclaimer}</slot>
-            </small>
-          </footer>
-        </div>
-      </template>
+        </c-quantic-generated-answer-thread>
+      </div>
+      <div class="slds-border_top slds-p-horizontal_large slds-p-vertical_medium">
+        <c-quantic-generated-answer-follow-up-input
+          onquantic__submitfollowup={handleFollowUpSubmit}
+          submit-button-disabled={isAnswerGenerationOngoing}
+        ></c-quantic-generated-answer-follow-up-input>
+        <footer
+          data-testid="generated-answer__footer"
+          class="generated-answer__disclaimer slds-grid slds-grid_vertical-align-center slds-grid_align-end slds-text-color_weak slds-text-body_small slds-var-m-top_xx-small"
+        >
+          <small data-testid="generated-answer__disclaimer" class="slds-text-body_small">
+            <slot name="disclaimer">{labels.rgaDisclaimer}</slot>
+          </small>
+        </footer>
+      </div>
     </div>
   </template>
 </template>

@@ -1,5 +1,6 @@
 import {ArrayValue, BooleanValue, NumberValue, StringValue, Value} from '@coveo/bueno';
 import {requiredNonEmptyString, validatePayloadAndThrow} from '../../../utils/validate-payload.js';
+import type {CategoryFacetValue as CommerceCategoryFacetValue} from '../../commerce/facets/facet-set/interfaces/response.js';
 import type {FacetValueState} from '../facet-api/value.js';
 import type {CategoryFacetValue} from './interfaces/response.js';
 
@@ -11,9 +12,19 @@ const categoryFacetValueDefinition = {
   moreValuesAvailable: new BooleanValue({required: false}),
 };
 
-export function validateCategoryFacetValue(payload: CategoryFacetValue) {
+interface ValidateCategoryFacetValueOptions {
+  /**
+   * Whether a `null` `moreValuesAvailable` is valid, like a missing one. The Commerce API may send `null` there.
+   */
+  allowNullMoreValuesAvailable?: boolean;
+}
+
+export function validateCategoryFacetValue(
+  payload: CategoryFacetValue | CommerceCategoryFacetValue,
+  options: ValidateCategoryFacetValueOptions = {}
+) {
   payload.children.forEach((child) => {
-    validateCategoryFacetValue(child);
+    validateCategoryFacetValue(child, options);
   });
   validatePayloadAndThrow(
     {
@@ -21,7 +32,9 @@ export function validateCategoryFacetValue(payload: CategoryFacetValue) {
       numberOfResults: payload.numberOfResults,
       value: payload.value,
       path: payload.path,
-      moreValuesAvailable: payload.moreValuesAvailable,
+      moreValuesAvailable: options.allowNullMoreValuesAvailable
+        ? (payload.moreValuesAvailable ?? undefined)
+        : payload.moreValuesAvailable,
     },
     categoryFacetValueDefinition
   );
