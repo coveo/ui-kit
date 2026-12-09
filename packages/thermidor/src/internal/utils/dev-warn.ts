@@ -5,10 +5,19 @@
  * dropped/ withheld action (empty message, unresolved component, invalid
  * payload) surfaces during development without adding noise to a production
  * bundle's runtime. Gated on `process.env.NODE_ENV !== 'production'`, which
- * bundlers dead-code-eliminate for a production build.
+ * bundlers replace at build time.
+ *
+ * Keep that expression literal and unguarded: a `typeof process` check would
+ * survive a development build that runs in a browser, where `process` doesn't
+ * exist, and silence the warning there; optional chaining would stop bundler
+ * replacements from matching it. The `try` covers the unbundled case instead.
  */
 export function devWarn(message: string): void {
-  if (process.env.NODE_ENV !== 'production') {
-    console.warn(`[thermidor] ${message}`);
+  try {
+    if (process.env.NODE_ENV !== 'production') {
+      console.warn(`[thermidor] ${message}`);
+    }
+  } catch {
+    // No `process` (native ESM, a CDN) or a `process.env` that throws when read: stay silent.
   }
 }
