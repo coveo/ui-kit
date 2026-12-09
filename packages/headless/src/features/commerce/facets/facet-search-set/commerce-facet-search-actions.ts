@@ -124,8 +124,8 @@ export function getFacetSearchField(
   state: CoreStateNeededForFacetSearch & Partial<FieldSuggestionsOrderSection>
 ): string {
   const facetIdWithoutNamespace = getFacetIdWithoutCommerceFieldSuggestionNamespace(facetId);
-  // Commerce facet IDs equal their field, so the ID stands in for the field once the facet has
-  // left the state.
+  // The Commerce API's facet value search has always read `facetId` as the field name
+  // (CCRE-4358), so the ID stands in for the field once the facet has left the state.
   return (
     state.commerceFacetSet[facetIdWithoutNamespace]?.request.field ||
     state.fieldSuggestionsOrder?.find((facet) => facet.facetId === facetIdWithoutNamespace)
