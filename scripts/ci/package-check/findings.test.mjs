@@ -116,6 +116,18 @@ describe('applyIgnores', () => {
     assert.equal(ignored.length, 1);
   });
 
+  it('matches every value but one when a field is set to {not: value}', () => {
+    const scoped = [{tool: 'attw', mode: 'node10', entrypoint: {not: '.'}, reason: 'r'}];
+
+    const {failures, ignored} = applyIgnores(
+      [finding({mode: 'node10', entrypoint: './sub'}), finding({mode: 'node10', entrypoint: '.'})],
+      {shared: [], scoped}
+    );
+
+    assert.deepEqual(failures, [finding({mode: 'node10', entrypoint: '.'})]);
+    assert.equal(ignored.length, 1);
+  });
+
   it('does not let an ignore for one tool cover the other', () => {
     const scoped = [{tool: 'publint', rule: 'FalseCJS', reason: 'r'}];
 

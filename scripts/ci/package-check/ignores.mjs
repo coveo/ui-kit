@@ -21,8 +21,19 @@ export const ignores = {
     {
       tool: 'attw',
       mode: 'node10',
+      entrypoint: {not: '.'},
       reason:
-        'node10 resolution ignores the `exports` field, which is the only way v4 packages declare entry points, and TypeScript 6 deprecates it. The v3 to v4 upgrade guide asks for `node16`, `nodenext` or `bundler`.',
+        'node10 resolution ignores the `exports` field, which is the only way v4 packages declare subpaths, and TypeScript 6 deprecates it. The v3 to v4 upgrade guide asks for `node16`, `nodenext` or `bundler`. The root entry stays checked: node10 resolves it through `main` and `types`, the fallbacks ADR 0009 keeps for tools that ignore `exports`.',
+    },
+  ],
+  '@coveo/headless-ssr': [
+    {
+      tool: 'attw',
+      rule: 'NoResolution',
+      mode: 'node10',
+      entrypoint: '.',
+      reason:
+        'A new v4 package with no `main` or `types` fallback, which ADR 0009 makes optional: it has no users on tools that ignore `exports`.',
     },
   ],
   'coveo.analytics': [

@@ -73,13 +73,21 @@ export function publintFindings(messages, {format, formatPath}) {
 const MATCH_FIELDS = ['tool', 'rule', 'mode', 'entrypoint', 'path'];
 
 /**
- * @typedef {{tool: 'publint' | 'attw', rule?: string, mode?: string, entrypoint?: string, path?: string, reason: string}} Ignore
+ * A field set to `{not: value}` matches every value but that one.
+ * @typedef {string | {not: string}} Matcher
+ * @typedef {{tool: 'publint' | 'attw', rule?: Matcher, mode?: Matcher, entrypoint?: Matcher, path?: Matcher, reason: string}} Ignore
  * @param {Ignore} ignore
  */
 export function matches(ignore, finding) {
-  return MATCH_FIELDS.every(
-    (field) => ignore[field] === undefined || ignore[field] === finding[field]
-  );
+  return MATCH_FIELDS.every((field) => {
+    const expected = ignore[field];
+    if (expected === undefined) {
+      return true;
+    }
+    return typeof expected === 'object'
+      ? finding[field] !== expected.not
+      : finding[field] === expected;
+  });
 }
 
 /**
