@@ -10,7 +10,6 @@ export function buildMockCommerceFacetRequest(
     type: 'regular',
     numberOfValues: 8,
     values: [],
-    preventAutoSelect: false,
     initialNumberOfValues: 0,
     freezeCurrentValues: false,
     ...config,

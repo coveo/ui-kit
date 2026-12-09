@@ -7,6 +7,10 @@ import type {
   FacetOrderSection,
   ManualRangeSection,
 } from '../../../state/state-sections.js';
+import type {
+  AnyFacetRequest,
+  CommerceAPIFacetRequest,
+} from '../facets/facet-set/interfaces/request.js';
 import {SortBy, type SortCriterion} from '../sort/sort.js';
 import {
   buildPaginatedCommerceAPIRequest,
@@ -29,7 +33,7 @@ export const buildFilterableCommerceAPIRequest = (
   };
 };
 
-function getFacets(state: StateNeededForFilterableCommerceAPIRequest) {
+function getFacets(state: StateNeededForFilterableCommerceAPIRequest): CommerceAPIFacetRequest[] {
   if (!state.facetOrder || !state.commerceFacetSet) {
     return [];
   }
@@ -37,19 +41,29 @@ function getFacets(state: StateNeededForFilterableCommerceAPIRequest) {
   return state.facetOrder
     .filter((facetId) => state.commerceFacetSet?.[facetId])
     .map((facetId) => {
-      return state.manualNumericFacetSet?.[facetId]?.manualRange
-        ? {
-            facetId,
-            field: facetId,
-            numberOfValues: 1,
-            preventAutoSelect: true,
-            type: 'numericalRange' as const,
-            values: [state.manualNumericFacetSet[facetId].manualRange!],
-            initialNumberOfValues: 1,
-          }
-        : state.commerceFacetSet![facetId].request;
+      const manualRange = state.manualNumericFacetSet?.[facetId]?.manualRange;
+      return manualRange
+        ? {field: facetId, type: 'numericalRange' as const, values: [manualRange]}
+        : getPropertiesTheAPIReads(state.commerceFacetSet![facetId].request);
     })
-    .filter((facet) => facet && facet.values.length > 0);
+    .filter((facet) => facet.values.length > 0);
+}
+
+function getPropertiesTheAPIReads({
+  field,
+  type,
+  values,
+  numberOfValues,
+  freezeCurrentValues,
+  interval,
+}: AnyFacetRequest): CommerceAPIFacetRequest {
+  return {
+    field,
+    type,
+    values,
+    ...(type === 'numericalRange' ? {interval} : {numberOfValues}),
+    ...(type === 'regular' && {freezeCurrentValues}),
+  };
 }
 
 function getSort(appliedSort: SortCriterion): SortParam['sort'] | undefined {

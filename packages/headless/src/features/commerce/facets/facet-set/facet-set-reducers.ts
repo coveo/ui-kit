@@ -107,10 +107,7 @@ function restoreCategoryFacets(
         ...restoreFacet(facetId),
         type: 'hierarchical',
         values: [],
-        // eslint-disable-next-line @cspell/spellchecker
-        // TODO CAPI-966: Remove delimitingCharacter
-        delimitingCharacter: '|',
-      } as CategoryFacetRequest,
+      },
     };
     // A shared link doesn't carry the number of child values, so a fixed count keeps show more and show less
     // consistent after one.
@@ -119,27 +116,15 @@ function restoreCategoryFacets(
 }
 
 function restoreFacet(facetId: string) {
-  // eslint-disable-next-line @cspell/spellchecker
-  // TODO CAPI-966: Only set facet field
-  // TODO: PR 4 of docs/adr/0001-keep-the-commerce-facet-request-in-v3-without-an-opt-in.md stops sending
-  // `preventAutoSelect`; remove it here then.
   return {
     facetId,
     field: facetId,
-    preventAutoSelect: false,
   };
 }
 
 function restoreFacetValue() {
-  // eslint-disable-next-line @cspell/spellchecker
-  // TODO CAPI-966: Only set facet value state
-  // TODO: PR 4 of docs/adr/0001-keep-the-commerce-facet-request-in-v3-without-an-opt-in.md stops sending
-  // `isAutoSelected`, `isSuggested` and `moreValuesAvailable` on facet values; remove them here then.
   return {
     state: 'selected' as FacetValueState,
-    isAutoSelected: false,
-    isSuggested: false,
-    moreValuesAvailable: true,
   };
 }
 
@@ -154,7 +139,6 @@ export function selectPath(
 ) {
   request.values = buildCurrentValuesFromPath(path);
   request.numberOfValues = initialNumberOfValues;
-  request.preventAutoSelect = true;
 }
 
 function buildCurrentValuesFromPath(path: string[]) {

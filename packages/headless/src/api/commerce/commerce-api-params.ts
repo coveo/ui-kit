@@ -1,4 +1,4 @@
-import type {AnyFacetRequest} from '../../features/commerce/facets/facet-set/interfaces/request.js';
+import type {CommerceAPIFacetRequest} from '../../features/commerce/facets/facet-set/interfaces/request.js';
 import type {SortOption} from './common/sort.js';
 
 export interface TrackingIdParam {
@@ -67,7 +67,7 @@ export interface CartItemParam {
 }
 
 export interface FacetsParam {
-  facets?: AnyFacetRequest[];
+  facets?: CommerceAPIFacetRequest[];
 }
 
 export interface PageParam {
