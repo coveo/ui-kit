@@ -36,6 +36,33 @@ words fails, so a client can show a failed action. Search a facet of the `water 
 The words match whole and ignore case and surrounding spaces. Neither failure changes the search
 surface, and the next action is answered as usual.
 
+## Log-only actions
+
+As Agent Gateway does under Thermidor ADR-021, the mock announces `productClick` as log-only on
+each surface with a `ProductList`, `ProductCarousel`, `ProductSummary` or `ProductResearchCard`,
+and `documentClick` on each surface with a `ProductResearchCard`:
+
+```json
+"metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}}}}
+```
+
+It answers a log-only action at once, even while a turn streams, with an empty run
+(`RUN_STARTED`, then `RUN_FINISHED`) that writes nothing. Outside tests, the server prints each one
+with the `capture` and `clientId` of its request and its payload, so you can check the consent and
+the `analyticsRef` a client sends:
+
+```text
+[log-only] productClick on <surfaceId>/<sourceComponentId> {"capture":true,"clientId":"…","payload":{…}}
+```
+
+Each product, product child and `ProductResearchCard` related document carries an `analyticsRef`,
+as the Thermidor Analytics RFC describes for step 1: `base64url('v1').base64url(content)`, where
+the content is `{"turnId": "…", "position": 1}`. The turn is minted for each prompt, and an action's
+answer uses its session's latest one. Positions count from 1 across the answer, products and
+documents apart; a child shares its parent's position.
+
+The mock accepts a request whatever its `capture` and `clientId`.
+
 ## CORS and method handling
 
 - `OPTIONS` on Converse routes returns `204` with permissive CORS headers.

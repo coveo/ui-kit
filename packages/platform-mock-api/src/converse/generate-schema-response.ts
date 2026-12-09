@@ -24,7 +24,11 @@ import {
   searchProductsFor,
   sortActionRejection,
 } from './templates/schema-response-search.js';
-import {PROGRESS_BLOCK_ACTIVITY_ID, PROGRESS_BLOCK_STATE_ACTIVITY_ID} from './templates/shared.js';
+import {
+  PROGRESS_BLOCK_ACTIVITY_ID,
+  PROGRESS_BLOCK_STATE_ACTIVITY_ID,
+  buildConversationResponse,
+} from './templates/shared.js';
 import type {ConverseEvent} from './events.js';
 
 const DEFAULT_DELAY_MS = 25;
@@ -161,37 +165,206 @@ function withProgressBlockActivityIds(
 // gives as a new turn of the conversation (Thermidor ADR-019): those of a NextActionsBar.
 const NEXT_ACTIONS_BAR_TURN_OPENING_ACTIONS = ['selectAction', 'selectSearchOption'];
 
-function nextActionsBarSurfaceIds(messages: unknown): string[] {
+// Agent Gateway only logs these (Thermidor ADR-021): it answers them with an empty run, beside the
+// turn, and announces them as log-only on each surface whose components dispatch them.
+const LOG_ONLY_ACTIONS_BY_COMPONENT: Readonly<Record<string, readonly string[]>> = {
+  ProductList: ['productClick'],
+  ProductCarousel: ['productClick'],
+  ProductSummary: ['productClick'],
+  ProductResearchCard: ['productClick', 'documentClick'],
+};
+
+const LOG_ONLY_ACTIONS = new Set(Object.values(LOG_ONLY_ACTIONS_BY_COMPONENT).flat());
+
+/** The component types of each surface the messages create or update, by surface id. */
+function componentsBySurface(messages: unknown): Map<string, Set<string>> {
+  const surfaces = new Map<string, Set<string>>();
   if (!Array.isArray(messages)) {
-    return [];
+    return surfaces;
   }
-  return messages.flatMap((message) => {
+  for (const message of messages) {
     const operation = message?.createSurface ?? message?.updateComponents;
     const components: unknown = operation?.components;
-    const hasNextActionsBar =
-      Array.isArray(components) && components.some((node) => node?.component === 'NextActionsBar');
-    return hasNextActionsBar && typeof operation.surfaceId === 'string'
-      ? [operation.surfaceId]
-      : [];
-  });
+    if (!Array.isArray(components) || typeof operation.surfaceId !== 'string') {
+      continue;
+    }
+    const types = surfaces.get(operation.surfaceId) ?? new Set<string>();
+    for (const node of components) {
+      if (typeof node?.component === 'string') {
+        types.add(node.component);
+      }
+    }
+    surfaces.set(operation.surfaceId, types);
+  }
+  return surfaces;
 }
 
-function withTurnOpeningAnnouncements(events: ConverseEvent[]): ConverseEvent[] {
+function logOnlyActionsOf(components: Set<string>): Record<string, {logOnly: true}> {
+  const names = [...components].flatMap((type) => LOG_ONLY_ACTIONS_BY_COMPONENT[type] ?? []);
+  return Object.fromEntries(names.map((name) => [name, {logOnly: true as const}]));
+}
+
+function withActionAnnouncements(events: ConverseEvent[]): ConverseEvent[] {
   return events.map((event) => {
     if (event.event !== 'ACTIVITY_SNAPSHOT') {
       return event;
     }
     const data = event.data as Record<string, unknown>;
     const content = data['content'] as {messages?: unknown} | undefined;
-    const surfaceIds = nextActionsBarSurfaceIds(content?.messages);
-    if (surfaceIds.length === 0) {
+    const surfaces = [...componentsBySurface(content?.messages)];
+    const turnOpeningActions = Object.fromEntries(
+      surfaces
+        .filter(([, components]) => components.has('NextActionsBar'))
+        .map(([surfaceId]) => [surfaceId, NEXT_ACTIONS_BAR_TURN_OPENING_ACTIONS])
+    );
+    const concurrentActions = Object.fromEntries(
+      surfaces
+        .map(([surfaceId, components]) => [surfaceId, logOnlyActionsOf(components)] as const)
+        .filter(([, actions]) => Object.keys(actions).length > 0)
+    );
+    if (Object.keys(turnOpeningActions).length + Object.keys(concurrentActions).length === 0) {
       return event;
     }
-    const turnOpeningActions = Object.fromEntries(
-      surfaceIds.map((surfaceId) => [surfaceId, NEXT_ACTIONS_BAR_TURN_OPENING_ACTIONS])
-    );
-    return {...event, data: {...data, metadata: {turnOpeningActions}}};
+    const metadata = (data['metadata'] as Record<string, unknown> | undefined) ?? {};
+    return {
+      ...event,
+      data: {
+        ...data,
+        metadata: {
+          ...metadata,
+          ...(Object.keys(turnOpeningActions).length > 0 && {turnOpeningActions}),
+          ...(Object.keys(concurrentActions).length > 0 && {concurrentActions}),
+        },
+      },
+    };
   });
+}
+
+// The producer writes an `analyticsRef` on each item it returns (Thermidor Analytics RFC, step 1):
+// `base64url('v1').base64url(content)`, where the content holds what the client can't provide, the
+// turn that showed the item and its position, counted from 1 across the answer. Products and their
+// children carry one, and so do a ProductResearchCard's related documents; a child shares its
+// parent's position. Clients send it back unchanged and never read it.
+
+// The turn each session's latest prompt opened, by session id: an action's answer belongs to it.
+const turnIdsBySession = new Map<string, string>();
+
+function base64url(text: string): string {
+  let binary = '';
+  for (const byte of new TextEncoder().encode(text)) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function analyticsRef(content: Record<string, unknown>): string {
+  return `${base64url('v1')}.${base64url(JSON.stringify(content))}`;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isProduct(value: unknown): value is Record<string, unknown> {
+  return (
+    isRecord(value) &&
+    typeof value['permanentid'] === 'string' &&
+    typeof value['ec_name'] === 'string'
+  );
+}
+
+function withAnalyticsRefs(events: ConverseEvent[], turnId: string): ConverseEvent[] {
+  let products = 0;
+  let documents = 0;
+
+  function product(value: Record<string, unknown>, position: number): Record<string, unknown> {
+    const children = Array.isArray(value['children'])
+      ? value['children'].map((child) => (isProduct(child) ? product(child, position) : child))
+      : undefined;
+    return {
+      ...value,
+      ...(children && {children}),
+      analyticsRef: analyticsRef({turnId, position}),
+    };
+  }
+
+  function walk(value: unknown): unknown {
+    if (Array.isArray(value)) {
+      return value.map(walk);
+    }
+    if (!isRecord(value)) {
+      return value;
+    }
+    if (isProduct(value)) {
+      return product(value, ++products);
+    }
+    const entries = Object.entries(value).map(([key, entry]) => [key, walk(entry)] as const);
+    const walked = Object.fromEntries(entries);
+    // A ProductResearchCard's state: its related documents are logged on their own.
+    if (isRecord(value['product']) && Array.isArray(value['relatedDocuments'])) {
+      walked['relatedDocuments'] = (value['relatedDocuments'] as unknown[]).map((document) =>
+        isRecord(document)
+          ? {...document, analyticsRef: analyticsRef({turnId, position: ++documents})}
+          : document
+      );
+    }
+    return walked;
+  }
+
+  return events.map((event) => {
+    if (event.event !== 'ACTIVITY_SNAPSHOT') {
+      return event;
+    }
+    const data = event.data as Record<string, unknown>;
+    const content = data['content'] as {messages?: unknown} | undefined;
+    if (!Array.isArray(content?.messages)) {
+      return event;
+    }
+    const messages = content.messages.map((message: unknown) =>
+      isRecord(message) && isRecord(message['updateDataModel'])
+        ? {
+            ...message,
+            updateDataModel: {
+              ...message['updateDataModel'],
+              value: walk(message['updateDataModel']['value']),
+            },
+          }
+        : message
+    );
+    return {...event, data: {...data, content: {...content, messages}}};
+  });
+}
+
+function turnIdOf(session: SessionKeys): string {
+  const known = turnIdsBySession.get(session.conversationSessionId);
+  if (known) {
+    return known;
+  }
+  const turnId = crypto.randomUUID();
+  turnIdsBySession.set(session.conversationSessionId, turnId);
+  return turnId;
+}
+
+/** Agent Gateway's answer to a log-only action: an empty run, which writes nothing. */
+function buildLogOnlyResponse(session: SessionKeys) {
+  return buildStreamingResponse(
+    withSessionKeys(
+      buildConversationResponse({
+        runId: `schema-log-only-${++logOnlySequence}`,
+        middleEvents: [],
+        includeInitialStateSnapshot: false,
+        includeFinalStateSnapshot: false,
+      }),
+      session
+    ),
+    {delayBetweenMessages: 0}
+  );
+}
+
+let logOnlySequence = 0;
+
+function isLogOnlyAction(action: SchemaAction): boolean {
+  return LOG_ONLY_ACTIONS.has(action.name);
 }
 
 // Agent Gateway answers these beside the turn (Thermidor ADR-022): they take no turn slot and save
@@ -219,8 +392,9 @@ function withShellAnnouncements(events: ConverseEvent[], shellSurfaceId: string)
   );
 }
 
+// A log-only action is answered beside the turn too.
 function isConcurrentAction(action: SchemaAction): boolean {
-  return Object.hasOwn(SHELL_CONCURRENT_ACTIONS, action.name);
+  return Object.hasOwn(SHELL_CONCURRENT_ACTIONS, action.name) || isLogOnlyAction(action);
 }
 
 // The shell each session's initialize created, by session id.
@@ -333,7 +507,10 @@ function buildInstantProductsResponse(action: SchemaAction, session: SessionKeys
   }
   return buildStreamingResponse(
     withSessionKeys(
-      buildInstantProductsEvents({surfaceId: shellSurfaceId, query: queryOf(action)}),
+      withAnalyticsRefs(
+        buildInstantProductsEvents({surfaceId: shellSurfaceId, query: queryOf(action)}),
+        turnIdOf(session)
+      ),
       session
     ),
     {delayBetweenMessages: INSTANT_PRODUCTS_DELAY_MS}
@@ -370,7 +547,10 @@ const schemaBaseResponse = (body: unknown, session: SessionKeys) => {
   }
   events = withSurfaceIds(events, mintSurfaceId);
   events = withProgressBlockActivityIds(events, mintSurfaceId);
-  events = withTurnOpeningAnnouncements(events);
+  events = withActionAnnouncements(events);
+  const turnId = crypto.randomUUID();
+  turnIdsBySession.set(session.conversationSessionId, turnId);
+  events = withAnalyticsRefs(events, turnId);
   recordRecentQuery(
     session.conversationSessionId,
     productSearchQuery(mintSurfaceId(SEARCH_SURFACE_ID))
@@ -410,6 +590,9 @@ function buildSchemaActionResponse(action: SchemaAction, session: SessionKeys) {
       ),
       {delayBetweenMessages: DEFAULT_DELAY_MS}
     );
+  }
+  if (isLogOnlyAction(action)) {
+    return buildLogOnlyResponse(session);
   }
   if (action.name === 'fetchInstantProducts') {
     return buildInstantProductsResponse(action, session);
@@ -458,9 +641,12 @@ function buildSchemaActionResponse(action: SchemaAction, session: SessionKeys) {
   if (reruns) {
     recordRecentQuery(session.conversationSessionId, productSearchQuery(searchSurfaceId!));
   }
-  return buildStreamingResponse(withSessionKeys(events, session), {
-    delayBetweenMessages: ACTION_DELAY_MS,
-  });
+  return buildStreamingResponse(
+    withSessionKeys(withAnalyticsRefs(events, turnIdOf(session)), session),
+    {
+      delayBetweenMessages: ACTION_DELAY_MS,
+    }
+  );
 }
 
 export {
@@ -470,5 +656,7 @@ export {
   buildSearchActionEvents,
   isConcurrentAction,
   isInitialize,
+  isLogOnlyAction,
+  withAnalyticsRefs,
 };
 export type {SchemaAction, SessionKeys};
