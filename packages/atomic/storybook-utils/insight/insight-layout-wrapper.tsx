@@ -3,7 +3,7 @@ import '@/src/components/insight/atomic-insight-refine-modal/atomic-insight-refi
 import '@/src/components/common/atomic-layout-section/atomic-layout-section.js';
 import '@/src/components/search/atomic-quickview-modal/atomic-quickview-modal.js';
 import {spreadProps} from '@open-wc/lit-helpers';
-import {Decorator} from '@storybook/web-components-vite';
+import type {Decorator} from '@storybook/web-components-vite';
 import {html} from 'lit';
 
 export const wrapInInsightLayout = (

@@ -8,8 +8,9 @@ import '@/src/components/commerce/atomic-product-section-emphasized/atomic-produ
 import '@/src/components/commerce/atomic-product-section-metadata/atomic-product-section-metadata.js';
 import '@/src/components/commerce/atomic-product-section-name/atomic-product-section-name.js';
 import '@/src/components/commerce/atomic-product-section-visual/atomic-product-section-visual.js';
-import {Decorator} from '@storybook/web-components-vite';
-import {html, TemplateResult, render} from 'lit';
+import type {Decorator} from '@storybook/web-components-vite';
+import type {TemplateResult} from 'lit';
+import {html, render} from 'lit';
 
 export const wrapInProductTemplateForSections = (): {
   decorator: Decorator;

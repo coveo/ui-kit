@@ -4,7 +4,7 @@ import {buildParameterSerializer} from './parameters-serializer.ssr.js';
 describe('buildParameterSerializer', () => {
   const {serialize, deserialize} = buildParameterSerializer();
   const retiredFacetParameters =
-    'df-date=2026/01/01@00:00:00..2026/06/30@23:59:59&dfExcluded-date=2026/07/01@00:00:00..2026/12/31@23:59:59&lf-store=nearby';
+    'df-date=2026/01/01@00:00:00..2026/06/30@23:59:59&dfExcluded-date=2026/07/01@00:00:00..2026/12/31@23:59:59&lf-store=nearby&fExcluded-color=red&nfExcluded-price=0..10&mnfExcluded-weight=0..10';
 
   describe('#serialize', () => {
     it('replaces the commerce parameters of the URL and keeps the other parameters', () => {
@@ -19,7 +19,7 @@ describe('buildParameterSerializer', () => {
       ]);
     });
 
-    it('removes the retired df, dfExcluded and lf facet parameters from the URL', () => {
+    it('removes the retired df, lf and exclusion facet parameters from the URL', () => {
       const url = new URL(`https://example.com/search?utm_source=mail&${retiredFacetParameters}`);
 
       const result = new URL(serialize({q: 'shoes'}, url));
@@ -32,7 +32,7 @@ describe('buildParameterSerializer', () => {
   });
 
   describe('#deserialize', () => {
-    it('ignores the retired df, dfExcluded and lf facet parameters', () => {
+    it('ignores the retired df, lf and exclusion facet parameters', () => {
       const result = deserialize(new URLSearchParams(`f-brand=Acme&${retiredFacetParameters}`));
 
       expect(result).toEqual({f: {brand: ['Acme']}});

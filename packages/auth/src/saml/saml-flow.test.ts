@@ -1,7 +1,7 @@
 import {describe, it, expect, vi, beforeEach, type Mock} from 'vitest';
-import type {BrowserHistory} from './browser-history';
-import type {BrowserLocation} from './browser-location';
-import {buildSamlFlow, type SamlFlow, type SamlFlowOptions} from './saml-flow';
+import type {BrowserHistory} from './browser-history.js';
+import type {BrowserLocation} from './browser-location.js';
+import {buildSamlFlow, type SamlFlow, type SamlFlowOptions} from './saml-flow.js';
 
 describe('buildSamlFlow', () => {
   const handshakeToken = 'token';

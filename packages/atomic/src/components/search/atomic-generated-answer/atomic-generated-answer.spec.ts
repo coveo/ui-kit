@@ -44,10 +44,12 @@ describe('atomic-generated-answer', () => {
     tabManagerState?: {activeTab?: string};
     engine?: ReturnType<typeof buildFakeSearchEngine>;
     generatedAnswerOverrides?: Partial<GeneratedAnswer> & Record<string, unknown>;
+    fieldsToIncludeInCitationsAttribute?: string;
   };
 
   const renderGeneratedAnswer = async ({
     props = {},
+    fieldsToIncludeInCitationsAttribute,
     generatedAnswerState = {},
     searchStatusState = {},
     tabManagerState = {},
@@ -92,7 +94,8 @@ describe('atomic-generated-answer', () => {
         .collapsible=${props.collapsible ?? false}
         .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
         .answerConfigurationId=${props.answerConfigurationId}
-        fields-to-include-in-citations=${ifDefined(props.fieldsToIncludeInCitations)}
+        .fieldsToIncludeInCitations=${ifDefined(props.fieldsToIncludeInCitations)}
+        fields-to-include-in-citations=${ifDefined(fieldsToIncludeInCitationsAttribute)}
         .maxCollapsedHeight=${props.maxCollapsedHeight ?? 16}
         .tabsIncluded=${props.tabsIncluded ?? []}
         .tabsExcluded=${props.tabsExcluded ?? []}
@@ -307,7 +310,7 @@ describe('atomic-generated-answer', () => {
           .disableCitationAnchoring=${props.disableCitationAnchoring ?? false}
           .answerConfigurationId=${props.answerConfigurationId}
           .agentId=${props.agentId}
-          fields-to-include-in-citations=${ifDefined(props.fieldsToIncludeInCitations)}
+          .fieldsToIncludeInCitations=${ifDefined(props.fieldsToIncludeInCitations)}
           .maxCollapsedHeight=${props.maxCollapsedHeight ?? 16}
           .tabsIncluded=${props.tabsIncluded ?? []}
           .tabsExcluded=${props.tabsExcluded ?? []}
@@ -1395,99 +1398,54 @@ describe('atomic-generated-answer', () => {
   });
 
   describe('fieldsToIncludeInCitations property', () => {
-    describe('deprecation warning', () => {
-      it('should log a deprecation warning when the attribute is a comma-separated string', async () => {
-        const engine = buildFakeSearchEngine();
-        await renderGeneratedAnswer({engine, props: {fieldsToIncludeInCitations: 'author,date'}});
-
-        expect(engine.logger.warn).toHaveBeenCalledWith(
-          expect.stringContaining(
-            '[Deprecated] A comma-separated `fields-to-include-in-citations` value on `atomic-generated-answer`'
-          )
-        );
-      });
-
-      it('should log a deprecation warning when the property is set to a comma-separated string', async () => {
-        const engine = buildFakeSearchEngine();
-        const {element} = await renderGeneratedAnswer({engine});
-
-        element.fieldsToIncludeInCitations = 'author,date';
-        await element.updateComplete;
-
-        expect(engine.logger.warn).toHaveBeenCalledWith(
-          expect.stringContaining(
-            '[Deprecated] A comma-separated `fields-to-include-in-citations` value on `atomic-generated-answer`'
-          )
-        );
-      });
-
-      it('should not log a deprecation warning when the attribute is a JSON array', async () => {
-        const engine = buildFakeSearchEngine();
-        await renderGeneratedAnswer({
-          engine,
-          props: {fieldsToIncludeInCitations: '["author","date"]'},
-        });
-
-        expect(engine.logger.warn).not.toHaveBeenCalledWith(
-          expect.stringContaining('[Deprecated]')
-        );
-      });
-
-      it('should not log a deprecation warning when the property is set to an array of strings', async () => {
-        const engine = buildFakeSearchEngine();
-        const {element} = await renderGeneratedAnswer({engine});
-
-        element.fieldsToIncludeInCitations = ['author', 'date'];
-        await element.updateComplete;
-
-        expect(engine.logger.warn).not.toHaveBeenCalledWith(
-          expect.stringContaining('[Deprecated]')
-        );
-      });
-    });
-
-    // TODO V4 (KIT-5306): Remove legacy comma-separated string support and update tests
-    it('should parse comma-separated fields and pass to buildGeneratedAnswer', async () => {
+    it('should pass the fields of a JSON array attribute and the required fields to buildGeneratedAnswer', async () => {
       await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: 'author,date,custom_field'},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
+        fieldsToIncludeInCitationsAttribute: '["author","date","custom_field"]',
       });
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
         expect.objectContaining({
-          fieldsToIncludeInCitations: expect.arrayContaining(['author', 'date', 'custom_field']),
+          fieldsToIncludeInCitations: ['author', 'date', 'custom_field', 'filetype'],
         })
       );
     });
 
-    it('should handle empty fieldsToIncludeInCitations', async () => {
-      await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ''},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
+    it('should pass the fields of an array property and the required fields to buildGeneratedAnswer', async () => {
+      await renderGeneratedAnswer({props: {fieldsToIncludeInCitations: ['author', 'date']}});
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
-        expect.objectContaining({
-          fieldsToIncludeInCitations: expect.any(Array),
-        })
+        expect.objectContaining({fieldsToIncludeInCitations: ['author', 'date', 'filetype']})
       );
     });
 
-    it('should trim whitespace from field names', async () => {
-      await renderGeneratedAnswer({
-        props: {fieldsToIncludeInCitations: ' field1 , field2 , field3 '},
-        generatedAnswerState: {isVisible: true, answer: 'Test'},
-      });
+    it('should pass only the required fields to buildGeneratedAnswer when the attribute is not set', async () => {
+      await renderGeneratedAnswer();
 
       expect(buildGeneratedAnswer).toHaveBeenCalledWith(
         mockedEngine,
-        expect.objectContaining({
-          fieldsToIncludeInCitations: expect.arrayContaining(['field1', 'field2', 'field3']),
-        })
+        expect.objectContaining({fieldsToIncludeInCitations: ['filetype']})
       );
     });
+
+    it.each(['author,date', 'author'])(
+      'should pass only the required fields to buildGeneratedAnswer when the attribute is %s, which is not a JSON array',
+      async (value) => {
+        const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+        await renderGeneratedAnswer({fieldsToIncludeInCitationsAttribute: value});
+
+        expect(buildGeneratedAnswer).toHaveBeenCalledWith(
+          mockedEngine,
+          expect.objectContaining({fieldsToIncludeInCitations: ['filetype']})
+        );
+        expect(consoleWarnSpy).toHaveBeenCalledWith(
+          expect.stringContaining(`Failed to parse the array attribute value: ${value}`)
+        );
+        consoleWarnSpy.mockRestore();
+      }
+    );
   });
 
   describe('maxCollapsedHeight property', () => {

@@ -44,17 +44,13 @@ export function defineParameterManager(): ParameterManagerDefinition {
       if (solutionType === SolutionType.listing) {
         loadProductListingParametersActions(engine);
         return buildProductListing(engine, {enableResults: enableResults.listing}).parameterManager(
-          {
-            initialState: {parameters},
-            excludeDefaultParameters: true,
-          }
+          {initialState: {parameters}}
         );
       }
 
       loadSearchParametersActions(engine);
       return buildSearch(engine, {enableResults: enableResults.search}).parameterManager({
         initialState: {parameters},
-        excludeDefaultParameters: true,
       });
     },
   };

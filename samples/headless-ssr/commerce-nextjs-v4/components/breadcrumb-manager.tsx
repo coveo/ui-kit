@@ -1,6 +1,6 @@
 'use client';
 
-import type {BreadcrumbManagerState} from '@coveo/headless-react/ssr-commerce-next';
+import type {BreadcrumbManagerState} from '@coveo/headless-ssr/react/commerce';
 import {useBreadcrumbManager} from '@/lib/commerce-engine';
 
 type FacetBreadcrumbValue =

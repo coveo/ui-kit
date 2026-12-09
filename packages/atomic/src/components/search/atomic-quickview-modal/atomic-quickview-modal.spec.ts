@@ -94,7 +94,6 @@ describe('atomic-quickview-modal', () => {
           ...bindings.store,
           isMobile: vi.fn().mockReturnValue(false),
         };
-        bindings.createStyleElement = () => document.createElement('style');
         return bindings;
       },
     });

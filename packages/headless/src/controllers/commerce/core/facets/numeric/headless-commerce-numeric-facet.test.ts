@@ -1,7 +1,6 @@
 import type {FacetType} from '../../../../../features/commerce/facets/facet-set/interfaces/common.js';
 import type {NumericFacetRequest} from '../../../../../features/commerce/facets/facet-set/interfaces/request.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
 } from '../../../../../features/commerce/facets/numeric-facet/numeric-facet-actions.js';
@@ -79,17 +78,6 @@ describe('NumericFacet', () => {
       const facetValue = buildMockCommerceNumericFacetValue({start, end});
       facet.toggleSelect(facetValue);
       expect(toggleSelectNumericFacetValue).toHaveBeenCalledWith({
-        facetId,
-        selection: facetValue,
-      });
-    });
-  });
-
-  describe('#toggleExclude', () => {
-    it('dispatches #toggleExcludeNumericFacetValue', () => {
-      const facetValue = buildMockCommerceNumericFacetValue({start, end});
-      facet.toggleExclude(facetValue);
-      expect(toggleExcludeNumericFacetValue).toHaveBeenCalledWith({
         facetId,
         selection: facetValue,
       });

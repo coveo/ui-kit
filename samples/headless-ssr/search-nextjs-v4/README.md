@@ -21,7 +21,7 @@ Both pages show a search box, tabs, an author facet and a result list, and:
 ## Technology stack
 
 - **Next.js** (App Router) + **React** + **TypeScript**
-- **@coveo/headless-ssr** and **@coveo/headless-react**: Coveo's SSR search utilities
+- **@coveo/headless-ssr**: Coveo's SSR search utilities, with their React bindings
 - **Playwright** + **@coveo/platform-mock-api** + **@mswjs/http-middleware**: deterministic end-to-end tests
 
 ## Prerequisites
@@ -31,7 +31,7 @@ Both pages show a search box, tabs, an author facet and a result list, and:
 
 ## Getting started
 
-The sample runs on the `@coveo/headless-ssr` and `@coveo/headless-react` builds of this repository. From the repository root, install and build what it needs:
+The sample runs on the `@coveo/headless-ssr` build of this repository. From the repository root, install and build what it needs:
 
 ```bash
 pnpm install
@@ -61,10 +61,10 @@ This sample doubles as a minimal reproducible example for troubleshooting.
 
 ## Reproducing against a specific version
 
-The sample uses the workspace builds of `@coveo/headless-ssr` and `@coveo/headless-react`. To reproduce an issue against a published version, replace `workspace:*` with that version in `package.json`, or run:
+The sample uses the workspace build of `@coveo/headless-ssr`. To reproduce an issue against a published version, replace `workspace:*` with that version in `package.json`, or run:
 
 ```bash
-pnpm add @coveo/headless-ssr@<version> @coveo/headless-react@<version>
+pnpm add @coveo/headless-ssr@<version>
 ```
 
 ## How the tests stay deterministic

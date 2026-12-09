@@ -1,7 +1,7 @@
 [
   {
     "name": "@coveo/atomic-react - main",
-    "path": "dist/esm/atomic-react.mjs",
+    "path": "dist/esm/atomic-react.js",
     "ignore": ["@coveo/atomic"],
     "limit": "3.4 kB"
   }

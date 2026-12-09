@@ -12,8 +12,8 @@ import {
   MAX_NUMBER_OF_HISTORY_ELEMENTS,
   MAX_VALUE_SIZE,
   STORE_KEY,
-} from 'coveo.analytics/dist/esm/history.mjs';
-import type {WebStorage} from 'coveo.analytics/dist/esm/storage.mjs';
+} from 'coveo.analytics/history';
+import type {WebStorage} from 'coveo.analytics/storage';
 import HistoryStore from './history-store.js';
 
 describe('HistoryStore', () => {

@@ -59,6 +59,59 @@ If your organization has no Query Suggestion model, set `query-correction-mode="
 
 The npm install copies Quantic into the `quantic` folder of your Salesforce project but never deletes files from it. Components removed in v4 can stay behind and import labels that no longer exist, so the next deploy fails. Delete the `quantic` folder before you install Quantic v4.
 
+### CommonJS build of `@coveo/relay` <!-- KIT-6875 -->
+
+`@coveo/relay` ships only ES modules: the CommonJS file (`lib/npm/relay.cjs`) and the `require` condition of its `exports` are removed, and the ES module file is renamed from `lib/npm/relay.mjs` to `lib/npm/relay.js`. The v3 CommonJS file required the ES-module-only `uuid` package, so it only loaded through a bundler or Node.js's `require()` of ES modules.
+
+**Version released with UI-Kit 3**
+
+```js
+const {createRelay} = require('@coveo/relay'); // lib/npm/relay.cjs
+```
+
+**Version released with UI-Kit 4**
+
+```js
+import {createRelay} from '@coveo/relay'; // lib/npm/relay.js
+```
+
+Use `import`, or `require()` on Node.js 24, which loads the ES module file. Bundlers need no change.
+
+### `coveo.analytics`
+
+#### HTTP requests in Node.js <!-- KIT-6886 -->
+
+`coveo.analytics` sends its requests through the runtime's global `fetch`, which it reads each time it sends a request, and no longer depends on `cross-fetch`, which bundled `node-fetch` into its Node.js build.
+
+**Version released with UI-Kit 3**
+
+In Node.js, requests went through the `node-fetch` copy bundled into `dist/library.cjs` and `dist/library.mjs`.
+
+**Version released with UI-Kit 4**
+
+In Node.js, requests go through the built-in `fetch` of Node.js 24. Browsers and React Native keep using their own `fetch`, as before.
+
+No code change is needed on Node.js 24, in browsers or in React Native. A runtime without a global `fetch` must provide one, for example with a polyfill, before the first request; otherwise each event isn't sent, and `coveo.analytics` logs an error with `console.error` that says to provide one. To use another implementation, such as a request mock, set `globalThis.fetch`: `coveo.analytics` picks it up on the next request. If your Node.js code relied on `node-fetch` specifics, such as its error messages or the `agent`, `timeout` or `compress` options returned by `preprocessRequest`, check it against the built-in `fetch`: it ignores those options, so a proxy set through `agent` is no longer used.
+
+#### React Native polyfill <!-- KIT-6887 -->
+
+`coveo.analytics/react-native` no longer bundles the `react-native-get-random-values` polyfill. Hermes doesn't provide `crypto.getRandomValues`, which `coveo.analytics` needs to create a visitor ID, so install a polyfill and import it once, before `coveo.analytics/react-native`.
+
+**Version released with UI-Kit 3**
+
+```js
+import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-native';
+```
+
+**Version released with UI-Kit 4**
+
+```js
+import 'react-native-get-random-values';
+import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-native';
+```
+
+Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-crypto` to `globalThis.crypto.getRandomValues`. Without a polyfill, creating a visitor ID throws an error that names both options. See the README, "Using React Native".
+
 ## Removals
 
 ### Quantic APIs and labels <!-- SFINT-7083 -->
@@ -82,10 +135,118 @@ The npm install copies Quantic into the `quantic` folder of your Salesforce proj
 | The `require` export of `@coveo/bueno` and its CommonJS build                 | `import {Schema} from '@coveo/bueno'`, or `require('@coveo/bueno')` on Node.js 24, which loads the ES module  |
 | The CommonJS and AMD branches of the CDN's `bueno.js`, which was a UMD bundle | The same file as a plain `<script>` that sets the `Bueno` global, or the CDN's `bueno.esm.js` as an ES module |
 
-When your code imports `@coveo/bueno` itself, a test runner that cannot load ES modules through `require`, such as Jest without its ESM support, must transform it or map it to a mock. The CommonJS build of `@coveo/headless` bundles Bueno, so Headless users who do not import Bueno need no change for it.
+#### npm file name of `@coveo/bueno` <!-- KIT-6896 -->
+
+The ES module of the npm package moves from `dist/bueno.esm.js` to `dist/bueno.js`. The `exports` field already listed `@coveo/bueno` as the only path you can import, so only code that loads the file by its path, such as a jsDelivr or unpkg URL to the npm package, is affected. The CDN files on `static.cloud.coveo.com`, `bueno.esm.js` and `bueno.js`, keep their names.
+
+| Removed                                         | Replacement                                                                |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| The `dist/bueno.esm.js` file of the npm package | `import {Schema} from '@coveo/bueno'`, or the `dist/bueno.js` file by path |
+
+### `@coveo/atomic-hosted-page`
+
+#### npm file name of `@coveo/atomic-hosted-page` <!-- KIT-6896 -->
+
+The ES module that defines the custom elements moves from `dist/atomic-hosted-page.esm.js` to `dist/atomic-hosted-page.js` in the npm package. The `@coveo/atomic-hosted-page/loader` entry point and the `unpkg` field point to the new file, so `defineCustomElements()` needs no change. The CDN files on `static.cloud.coveo.com`, such as `atomic-hosted-page/atomic-hosted-page.esm.js`, keep their names.
+
+| Removed                                                                                                                          | Replacement                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `@coveo/atomic-hosted-page/dist/atomic-hosted-page.esm.js`, and the same file through a jsDelivr or unpkg URL to the npm package | `defineCustomElements()` from `@coveo/atomic-hosted-page/loader`, or `@coveo/atomic-hosted-page/dist/atomic-hosted-page.js` |
+| The `module`, `es2015` and `es2017` fields of its `package.json`                                                                 | None: bundlers read the `exports` field                                                                                     |
 
 ### `@coveo/atomic-legacy`
 
 | Removed                                              | Replacement                                                                                                                                                                                                                             |
 | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The `@coveo/atomic-legacy` package <!-- KIT-4468 --> | None: it served only `@coveo/atomic`, which no longer depends on it. Instead of `resultContext` and `productContext` from its `item-decorators` entry point, import `fetchResultContext` and `fetchProductContext` from `@coveo/atomic` |
+
+### `@coveo/auth`
+
+#### CommonJS build of `@coveo/auth` <!-- KIT-6876 -->
+
+`@coveo/auth` ships only ES modules, and its `exports` field now lists the only path you can import: `@coveo/auth`.
+
+| Removed                                                                                                       | Replacement                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| The CommonJS build, which was the `main` entry                                                                | `import {buildSamlClient} from '@coveo/auth'`, or `require('@coveo/auth')` on Node.js 24, which loads the ES module |
+| Deep imports such as `@coveo/auth/dist/auth.js`, `@coveo/auth/dist/auth.esm.js` or `@coveo/auth/package.json` | `import {buildSamlClient} from '@coveo/auth'`                                                                       |
+| The `module` and `browser` fields of its `package.json`                                                       | None: bundlers read the `exports` field                                                                             |
+
+With `"module": "node16"` or `"node18"`, or `"nodenext"` before TypeScript 5.8, a static import of `@coveo/auth` in a CommonJS file fails type-checking with TS1479: use `"nodenext"` (TypeScript 5.8 or later), `"node20"` (TypeScript 5.9 or later) or a dynamic `import()`. `"module": "commonjs"` needs no change.
+
+### `coveo.analytics`
+
+| Removed                                                                                                                          | Replacement                                                                                                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The CommonJS build `dist/library.cjs` <!-- KIT-6877 -->                                                                          | The package root, which `require()` loads on Node.js 24                                                                                                                                         |
+| `dist/library.mjs`, `dist/library.js` and `dist/library.es.js` <!-- KIT-6877 -->                                                 | The package root (`dist/library.js` is no longer exported)                                                                                                                                      |
+| `dist/browser.mjs`, `dist/esm/history.mjs` and `dist/esm/storage.mjs` <!-- KIT-6899 -->                                          | `coveo.analytics/headless`, `coveo.analytics/history` and `coveo.analytics/storage`                                                                                                             |
+| `dist/esm/cookieutils.mjs` and `dist/esm/detector.mjs` <!-- KIT-6899 -->                                                         | None: they're internal modules of `coveo.analytics/history` and `coveo.analytics/storage`                                                                                                       |
+| `coveo.analytics/modules` <!-- KIT-6899 -->                                                                                      | The package root, `coveo.analytics`, which also loads an ES module in bundlers; `coveo.analytics/headless` for the smaller build that browser bundlers loaded through `coveo.analytics/modules` |
+| The `module` and `browser` fields, and every path outside the `exports` map, such as `coveo.analytics/src/...` <!-- KIT-6877 --> | The paths listed under "CommonJS build of `coveo.analytics`"                                                                                                                                    |
+| `dist/react-native.es.js` and the `react-native/` folder <!-- KIT-6877 -->                                                       | `coveo.analytics/react-native`, an `exports` entry that loads `dist/react-native.js`                                                                                                            |
+
+#### CommonJS build of `coveo.analytics` <!-- KIT-6877 -->
+
+`coveo.analytics` ships only ES modules: `dist/library.cjs` is removed, the package declares `"type": "module"` and an `exports` map, and its ES module files end in `.js`. On Node.js 24, `import` and `require()` both load `dist/library.js` and return the same exports, and browser bundlers load the same file.
+
+**Version released with UI-Kit 3**
+
+```js
+// CommonJS
+const {CoveoAnalyticsClient} = require('coveo.analytics'); // dist/library.cjs
+```
+
+```js
+// ES module
+import {HistoryStore} from 'coveo.analytics/dist/esm/history.mjs';
+```
+
+**Version released with UI-Kit 4**
+
+```js
+// CommonJS
+const {CoveoAnalyticsClient} = require('coveo.analytics'); // dist/library.js
+```
+
+```js
+// ES module
+import {CoveoAnalyticsClient} from 'coveo.analytics'; // dist/library.js
+import {HistoryStore} from 'coveo.analytics/history';
+```
+
+Named imports and `require()` calls of the package root need no change on Node.js 24. The package has no default export, so replace `import analytics from 'coveo.analytics'` with `import * as analytics from 'coveo.analytics'` or named imports. TypeScript doesn't flag that default import: it type-checks, then fails at runtime with "does not provide an export named 'default'". The package ships ES modules only: load it with `import`, or with `require()` on Node.js 24. Bundlers need no change to resolve the package root, but they now bundle the full library (`dist/library.js`) instead of the smaller build they got through the `module` field, about 15 kB to 22 kB gzipped for one named import: import `coveo.analytics/headless` to keep the smaller build. Only these paths resolve:
+
+| Path                                                                       | Loads                                                                                                                                                                             |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `coveo.analytics`                                                          | `dist/library.js`                                                                                                                                                                 |
+| `coveo.analytics/react-native`                                             | `dist/react-native.js`, the React Native build                                                                                                                                    |
+| `coveo.analytics/headless`                                                 | A smaller build with `CoveoAnalyticsClient`, the search page, case assist and insight clients and their providers, and `history`, which Headless bundles (was `dist/browser.mjs`) |
+| `coveo.analytics/history`, `coveo.analytics/storage`                       | The history store and storage modules (were `dist/esm/history.mjs` and `dist/esm/storage.mjs`)                                                                                    |
+| `coveo.analytics/dist/coveoua.js`, `coveo.analytics/dist/coveoua.debug.js` | The UMD bundles, as CommonJS copies (`dist/coveoua.cjs`, `dist/coveoua.debug.cjs`)                                                                                                |
+| `coveo.analytics/dist/coveoua.browser.js`                                  | The browser script                                                                                                                                                                |
+| `coveo.analytics/dist/definitions/*`                                       | Type declarations, imported with their `.js` extension, such as `coveo.analytics/dist/definitions/searchPage/searchPageEvents.js`: paths without it no longer resolve             |
+| `coveo.analytics/package.json`                                             | The package manifest                                                                                                                                                              |
+
+The subpaths resolve only through `exports`: the `modules/` and `react-native/` folders that served tools ignoring `exports` are removed, so TypeScript projects need `moduleResolution` set to `node16`, `nodenext` or `bundler`, and React Native apps need Metro to read `exports`: it does by default from React Native 0.79, and earlier versions need `resolver.unstable_enablePackageExports`. The CDN files (`coveoua.js`, `coveoua.browser.js`, `coveoua.debug.js`) don't change. Browser bundlers used the `browser` field to load the `coveoua.browser.js` script for the package root; they now load `dist/library.js`, so `import 'coveo.analytics'` no longer defines `window.coveoua`: import `coveo.analytics/dist/coveoua.browser.js` or load the CDN snippet instead.
+
+### `@coveo/create-atomic-rollup-plugin`
+
+#### `exports` field of `@coveo/create-atomic-rollup-plugin` <!-- KIT-6896 -->
+
+`@coveo/create-atomic-rollup-plugin` now declares an `exports` field, which lists the only path you can import: `@coveo/create-atomic-rollup-plugin`.
+
+| Removed                                                                 | Replacement                                                          |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Deep imports such as `@coveo/create-atomic-rollup-plugin/dist/index.js` | `import {coveoCdnResolve} from '@coveo/create-atomic-rollup-plugin'` |
+
+### `@coveo/shopify`
+
+#### npm file names of `@coveo/shopify` <!-- KIT-6896 -->
+
+The ES modules of the npm package drop their `.esm.js` suffix, such as `dist/headless.esm.js`, which becomes `dist/headless.js`, and the unbundled files that TypeScript emitted next to them, such as `dist/utilities/index.js`, are no longer published. The `exports` field already listed every path you can import, so only code that loads a file by its path, such as a jsDelivr or unpkg URL to the npm package, is affected. The CDN files on `static.cloud.coveo.com`, such as `headless/commerce.esm.js`, keep their names.
+
+| Removed                                                                | Replacement                                                                                 |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| The `.esm.js` files of the npm package, such as `dist/headless.esm.js` | The entry points of `exports`, such as `@coveo/shopify/headless`, or the `.js` file by path |
+| The `module` field of its `package.json`                               | None: bundlers read the `exports` field                                                     |

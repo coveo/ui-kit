@@ -2,11 +2,11 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildResultsPerPage, type ResultsPerPage, type ResultsPerPageProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type ResultsPerPage,
-  type ResultsPerPageInitialState,
-  type ResultsPerPageProps,
-  type ResultsPerPageState,
+export type {
+  ResultsPerPage,
+  ResultsPerPageInitialState,
+  ResultsPerPageProps,
+  ResultsPerPageState,
 } from '@coveo/headless';
 
 export interface ResultsPerPageDefinition extends ControllerDefinition<

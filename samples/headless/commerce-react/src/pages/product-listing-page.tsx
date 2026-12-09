@@ -26,7 +26,6 @@ export default function ProductListingPage(props: IProductListingPageProps) {
     const fragment = () => window.location.hash.slice(1);
     const urlManager = productListingController.urlManager({
       initialState: {fragment: fragment()},
-      excludeDefaultParameters: true,
     });
 
     const onHashChange = () => {
@@ -38,7 +37,8 @@ export default function ProductListingPage(props: IProductListingPageProps) {
     const unsubscribeManager = urlManager.subscribe(() => {
       const hash = `#${urlManager.state.fragment}`;
 
-      if (!productListingController.state.responseId) {
+      const {responseId, isLoading} = productListingController.state;
+      if (!responseId || !isLoading) {
         window.history.replaceState(null, document.title, hash);
         return;
       }

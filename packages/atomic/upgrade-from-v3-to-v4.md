@@ -352,11 +352,31 @@ atomic-results-per-page::part(active-button) {
 
 The `label`, `buttons`, `button` and `active-button` parts and the `atomic/scrollToTop` event are unchanged. Replace `input`, `[type="radio"]`, `:checked` or `::part(button)::before` selectors with `::part(button)` and `::part(active-button)`, and make tests query `role="button"` with `aria-current` instead of `role="radio"`.
 
+#### Comma-separated `fields-to-include-in-citations` <!-- KIT-5306 -->
+
+The `fields-to-include-in-citations` attribute of `atomic-generated-answer` and `atomic-insight-generated-answer` accepts only a JSON array, like `fields-to-include` on the interfaces. A value that isn't a JSON array, such as `author,date` or `author`, is ignored: it logs a parse warning, and the citations get only the fields that Atomic always requests.
+
+**Atomic Version 3**
+
+```html
+<atomic-generated-answer fields-to-include-in-citations="author,date"></atomic-generated-answer>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-generated-answer
+  fields-to-include-in-citations='["author", "date"]'
+></atomic-generated-answer>
+```
+
+Write the attribute as a JSON array, or set the `fieldsToIncludeInCitations` property to an array of strings in JavaScript, React or Angular. A string property value is ignored.
+
 ### Entry points
 
-#### CommonJS build <!-- KIT-6872 -->
+#### CommonJS build <!-- KIT-6872 KIT-6873 -->
 
-`@coveo/atomic` ships only ES modules: the CommonJS build (`dist/cjs`) and the `require` conditions of its `exports` are removed. The v3 CommonJS build required ES-module-only packages such as `lit`, so it only loaded through a bundler or Node.js's `require()` of ES modules.
+`@coveo/atomic` and `@coveo/atomic-react` ship only ES modules: their CommonJS builds (`dist/cjs`) and the `require` conditions of their `exports` are removed. The v3 CommonJS builds required ES-module-only packages such as `lit`, so they only loaded through a bundler or Node.js's `require()` of ES modules. The Atomic React CommonJS build also included a copy of every Atomic component.
 
 **Atomic Version 3**
 
@@ -370,11 +390,9 @@ const {initializeBindings} = require('@coveo/atomic'); // dist/cjs/index.cjs
 import {initializeBindings} from '@coveo/atomic'; // dist/esm/index.js
 ```
 
-Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change. If your tests run Atomic in Jest, set Jest up for [ECMAScript modules](https://jestjs.io/docs/ecmascript-modules) or transform `@coveo/atomic` and `lit`.
+Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
-#### `defineCustomElements` and esbuild <!-- KIT-6719 -->
-
-<!-- decided 2026-11-23, not yet built -->
+#### `defineCustomElements` and esbuild <!-- KIT-6719, KIT-6865 -->
 
 `@coveo/atomic` now also exports `defineCustomElements`, so that one entry point holds the whole API. `@coveo/atomic/loader` still exports it.
 
@@ -395,8 +413,66 @@ import {defineCustomElements, initializeBindings} from '@coveo/atomic';
 
 Build your app with a bundler that drops the unused imports:
 
-- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. If you keep Angular CLI's default builder (`@angular/build:application`), import only types from `@coveo/atomic`. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
+- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. Angular CLI's default builder (`@angular/build:application`) avoids the cost only when your app imports nothing but types from `@coveo/atomic`. An app that needs a value, such as `initializeBindings` in a custom component, has two choices: move to Nx's builder, or keep Angular CLI's builder and its larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
+
+#### `defineCustomElements` arguments <!-- KIT-6386 -->
+
+`defineCustomElements` takes the root to watch as its only argument, and no longer accepts the Stencil loader arguments `(window, options, root)`. With an argument that isn't a node, such as `window`, it registers nothing and its promise rejects with a `TypeError` that names the v4 call.
+
+**Atomic Version 3**
+
+```ts
+import {defineCustomElements} from '@coveo/atomic/loader';
+
+defineCustomElements(window);
+```
+
+**Atomic Version 4**
+
+```ts
+import {defineCustomElements} from '@coveo/atomic/loader';
+
+defineCustomElements();
+```
+
+Call it without arguments or with `document` to watch the whole page, or pass the element, shadow root or document fragment to watch.
+
+#### Atomic components in a Stencil element's shadow root <!-- KIT-6386 -->
+
+The autoloader no longer finds the Atomic components that a Stencil element renders in its shadow root through the element's `hydrated` class. Register each such shadow root once, after it exists.
+
+**Atomic Version 3**
+
+```tsx
+@Component({tag: 'my-pager', shadow: true})
+export class MyPager {
+  render() {
+    return <atomic-text value="next"></atomic-text>;
+  }
+}
+```
+
+**Atomic Version 4**
+
+```tsx
+import {defineCustomElements} from '@coveo/atomic/loader';
+
+@Component({tag: 'my-pager', shadow: true})
+export class MyPager {
+  @Element() private host!: HTMLElement;
+
+  componentDidLoad() {
+    defineCustomElements(this.host.shadowRoot!);
+  }
+
+  render() {
+    return <atomic-text value="next"></atomic-text>;
+  }
+}
+```
+
+From the page instead, register it once the element has loaded: `await element.componentOnReady(); defineCustomElements(element.shadowRoot!);`. Importing the components that the element renders from `@coveo/atomic/components` registers them without any root.
 
 ### Search box suggestions
 
@@ -423,19 +499,60 @@ renderItems: () =>
 
 Create the `content` of each suggestion as an `Element`, for example with `document.createElement`.
 
+### Commerce interfaces
+
+#### Regional formatting in commerce interfaces <!-- KIT-6282 -->
+
+`atomic-commerce-interface` and `atomic-commerce-recommendation-interface` now localize with both the `language` and the `country` of the commerce context, for example `fr-CA` for `fr` and `CA`. In v3, they used the language alone unless you set `localize-with-country`; v4 removes the opt-in so that shoppers see their regional conventions by default.
+
+**Atomic Version 3**
+
+```html
+<!-- With the `en` language and the `CA` country, this opt-in renders a CAD price as $1,000.10. Without it, the price renders as CA$1,000.10. -->
+<atomic-commerce-interface localize-with-country></atomic-commerce-interface>
+```
+
+**Atomic Version 4**
+
+```html
+<!-- With the same context, a CAD price renders as $1,000.10. -->
+<atomic-commerce-interface></atomic-commerce-interface>
+```
+
+Remove the `localize-with-country` attribute, or the `localizeWithCountry` property in React and Angular. Numbers, currencies and dates now follow the country of the context: with `de` and `CH`, a price renders as `CHF 1'000.10` rather than `1.000,10 CHF`. When Atomic has translations for the regional locale (`es-ES`, `pt-BR`, `zh-CN` or `zh-TW`), the interface uses them instead of those of the language, so register your custom strings under the regional code.
+
+#### Default parameters in commerce URLs <!-- KIT-6893 -->
+
+`atomic-commerce-interface` no longer writes the Commerce API's default page size and sort to the URL. In v3, the URL carried `perPage` after the first response, and `sortCriteria` when the default sort wasn't relevance.
+
+**Atomic Version 3**
+
+```text
+https://example.com/listing#perPage=24
+```
+
+**Atomic Version 4**
+
+```text
+https://example.com/listing
+```
+
+Links that carry `perPage` or `sortCriteria` still restore them, and an explicit pick of the relevance sort now appears as `sortCriteria=relevance`. Going back to a URL without `perPage` or `sortCriteria` restores the products-per-page initial choice and the initial sort. If your code reads `perPage` or `sortCriteria` from the URL, read the sort and page size from Headless instead.
+
 ## Removals
 
 ### Interface components
 
-| Removed                                                                                                                            | Replacement                                                                                                                                                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                             | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                          |
-| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                           | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                   |
-| `store` and `registerFieldsToInclude()` on `atomic-insight-interface`                                                              | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight` <!-- decided 2026-10-31, not yet built --> |
-| The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` | `updateLocale({language, country, currency})`, where each property is optional <!-- decided 2026-10-31, not yet built -->                                                                       |
-| The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
-| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                            | None: nothing sets it, so it never holds an error                                                                                                                                               |
-| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                          | None: nothing sets it, so it never holds an error                                                                                                                                               |
+| Removed                                                                                                                                                                  | Replacement                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                                                                   | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                          |
+| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                                                                 | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                   |
+| `store` and `registerFieldsToInclude()` on `atomic-insight-interface`                                                                                                    | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight` <!-- decided 2026-10-31, not yet built --> |
+| The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                       | `updateLocale({language, country, currency})`, where each property is optional <!-- decided 2026-10-31, not yet built -->                                                                       |
+| The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                      | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
+| The `localize-with-country` attribute and `localizeWithCountry` property on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 --> | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                     |
+| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                                                                  | None: nothing sets it, so it never holds an error                                                                                                                                               |
+| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                                                                | None: nothing sets it, so it never holds an error                                                                                                                                               |
 
 ### Boolean attributes that default to `true` <!-- KIT-4412 -->
 
@@ -466,10 +583,11 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Facets
 
-| Removed                                             | Replacement                                                                                                                                                                         |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-popover` <!-- KIT-4958 -->                  | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts                                                                                               |
-| `atomic-commerce-timeframe-facet` <!-- KIT-6654 --> | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
+| Removed                                                                     | Replacement                                                                                                                                                                         |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-popover` <!-- KIT-4958 -->                                          | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts                                                                                               |
+| `atomic-commerce-timeframe-facet` <!-- KIT-6654 -->                         | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
+| The `atomic/dateInputApply` event of the timeframe facets <!-- KIT-6386 --> | The `atomic-date-input-apply` event, which has the same detail                                                                                                                      |
 
 ### Search box suggestions
 
@@ -480,10 +598,27 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Custom components
 
-| Removed          | Replacement                                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `resultContext`  | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built -->  |
-| `productContext` | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise <!-- decided 2026-11-23, not yet built --> |
+| Removed                                                                                                                                                   | Replacement                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resultContext` <!-- KIT-6866 -->                                                                                                                         | `fetchResultContext` from `@coveo/atomic`, which takes the same element and returns the same promise                                                                                                                                                                                                 |
+| `productContext` <!-- KIT-6866 -->                                                                                                                        | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise                                                                                                                                                                                                |
+| `createStyleElement` and `createScriptElement` in the bindings of `atomic-search-interface` <!-- KIT-6386 -->                                             | `document.createElement`, then set the `nonce` yourself                                                                                                                                                                                                                                              |
+| Waiting for the `componentOnReady()` of Stencil elements in `initialize()`, in `updateComplete` and in the `atomic-format-*` components <!-- KIT-6386 --> | None: Atomic's own components are all Lit. If one of your Stencil components must be ready before the interface's first request, await its `componentOnReady()` before you send that request. Add an `atomic-format-*` component to a Stencil parent once the parent's `componentOnReady()` resolves |
+| The `@stencil/core` dependency of `@coveo/atomic` <!-- KIT-6386 -->                                                                                       | None: Atomic and its types no longer use it. If your project builds Stencil components, add `@stencil/core` to its own dependencies                                                                                                                                                                  |
+
+### Loader
+
+| Removed                                                                                                                                 | Replacement                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` <!-- KIT-6386 --> | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page, as "`defineCustomElements` arguments" shows  |
+| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class <!-- KIT-6386 -->               | `defineCustomElements(shadowRoot)`, called with that element's shadow root in its `componentWillLoad()` or `componentDidLoad()` |
+| `applyPolyfills` and `setNonce`, from `@coveo/atomic/loader` and the CDN `index.js` and `index.esm.js` <!-- KIT-6866 -->                | None: neither does anything in v3, where `applyPolyfills` throws and `setNonce` only logs a warning. Delete the calls           |
+
+### Types
+
+| Removed                                 | Replacement                                         |
+| --------------------------------------- | --------------------------------------------------- |
+| The `JSX` type export <!-- KIT-6386 --> | `Components`, the same namespace under its own name |
 
 ### Other components
 

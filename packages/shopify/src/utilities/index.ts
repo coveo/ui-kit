@@ -1,5 +1,5 @@
-export * from '../constants';
-export type * from '../types';
-export * from './app-proxy';
-export * from './init';
-export {publishCustomShopifyEvent} from './shopify';
+export * from '../constants.js';
+export type * from '../types.js';
+export * from './app-proxy.js';
+export * from './init.js';
+export {publishCustomShopifyEvent} from './shopify.js';

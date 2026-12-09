@@ -253,7 +253,6 @@ export {MultipleRecommendationError, SolutionTypeMismatchError} from './common/e
 export type {BuildNavigatorContextOptions, RequestHeaders} from './common/navigator-context.js';
 export {buildNavigatorContext, CLIENT_ID_COOKIE_NAME} from './common/navigator-context.js';
 export {defineCommerceEngine} from './commerce/engine/commerce-engine.ssr.js';
-export {augmentCommerceControllerDefinitions} from './commerce/engine/commerce-engine.ssr.js';
 export type {SSRCommerceEngine as CommerceEngine} from './commerce/factories/build-factory.js';
 // Main App
 export type {
@@ -333,15 +332,12 @@ export {
 } from '@coveo/headless/commerce';
 export {
   loadNumericFacetActions,
-  type ToggleExcludeNumericFacetValuePayload,
   type ToggleSelectNumericFacetValuePayload,
   type UpdateNumericFacetValuesPayload,
   type NumericFacetActionCreators,
 } from '@coveo/headless/commerce';
-export type {LocationFacet, LocationFacetState, LocationFacetValue} from '@coveo/headless/commerce';
 export {
   loadRegularFacetActions,
-  type ToggleExcludeFacetValuePayload,
   type ToggleSelectFacetValuePayload,
   type RegularFacetActionCreators,
 } from '@coveo/headless/commerce';

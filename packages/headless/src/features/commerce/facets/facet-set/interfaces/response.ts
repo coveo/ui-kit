@@ -47,7 +47,6 @@ interface BaseFacetResponse<Value extends BaseFacetValue, Type extends FacetType
   facetId: string;
   field: string;
   displayName: string;
-  isFieldExpanded: boolean;
   moreValuesAvailable: boolean;
   fromAutoSelect: boolean;
   values: Value[];

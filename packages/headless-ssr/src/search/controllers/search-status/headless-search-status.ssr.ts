@@ -2,7 +2,7 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildSearchStatus, type SearchStatus} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {type SearchStatus, type SearchStatusState} from '@coveo/headless';
+export type {SearchStatus, SearchStatusState} from '@coveo/headless';
 
 export interface SearchStatusDefinition extends ControllerDefinition<SearchEngine, SearchStatus> {}
 

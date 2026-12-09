@@ -32,8 +32,6 @@ import {renderFeedbackAndCopyButtons} from '@/src/components/common/generated-an
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/atomic-search-interface';
 import {arrayConverter} from '@/src/converters/array-converter';
-import {createLegacyArrayStringConverter} from '@/src/converters/legacy-array-string-converter';
-import {warnOnCommaSeparatedFieldList} from '@/src/utils/deprecation-utils';
 import {bindStateToController} from '@/src/decorators/bind-state';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
@@ -154,9 +152,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
     }),
   });
 
-  // TODO V4 (KIT-5306): Remove converter and use arrayConverter directly.
-  private static readonly fieldsToIncludeInCitationsConverter = createLegacyArrayStringConverter();
-
   private readonly DEFAULT_COLLAPSED_HEIGHT = 16;
   private readonly REQUIRED_FIELDS_TO_INCLUDE_IN_CITATIONS = ['filetype'];
 
@@ -209,11 +204,11 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
    * ```
    */
   @property({
-    type: String,
+    type: Array,
     attribute: 'fields-to-include-in-citations',
-    converter: AtomicGeneratedAnswer.fieldsToIncludeInCitationsConverter,
+    converter: arrayConverter,
   })
-  fieldsToIncludeInCitations?: string[] | string;
+  fieldsToIncludeInCitations?: string[];
 
   /**
    * Whether to disable citation anchoring.
@@ -352,12 +347,6 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   }
 
   protected willUpdate(changedProperties: PropertyValueMap<this>) {
-    warnOnCommaSeparatedFieldList(
-      this,
-      this.bindings?.engine?.logger,
-      'fields-to-include-in-citations',
-      this.fieldsToIncludeInCitations
-    );
     if (changedProperties.has('tabManagerState' as keyof this)) {
       const oldValue = changedProperties.get('tabManagerState' as keyof this) as
         | TabManagerState
@@ -573,17 +562,9 @@ export class AtomicGeneratedAnswer extends LitElement implements InitializableCo
   }
 
   private getCitationFields() {
-    // Defensive: handle both string and array for backward compatibility
-    // TODO V4 (KIT-5306): remove string handling
-    let fields: string[] = [];
-    if (Array.isArray(this.fieldsToIncludeInCitations)) {
-      fields = this.fieldsToIncludeInCitations;
-    } else if (typeof this.fieldsToIncludeInCitations === 'string') {
-      fields = this.fieldsToIncludeInCitations
-        .split(',')
-        .map((f) => f.trim())
-        .filter((f) => f.length > 0);
-    }
+    const fields = Array.isArray(this.fieldsToIncludeInCitations)
+      ? this.fieldsToIncludeInCitations
+      : [];
     return fields.concat(this.REQUIRED_FIELDS_TO_INCLUDE_IN_CITATIONS);
   }
 

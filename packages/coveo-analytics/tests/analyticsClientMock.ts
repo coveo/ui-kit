@@ -1,6 +1,7 @@
 import {vi} from 'vitest';
 import type {Mocked} from 'vitest';
-import {AnalyticsClient, PreparedEvent} from '../src/client/analytics';
+import type {AnalyticsClient} from '../src/client/analytics';
+import {PreparedEvent} from '../src/client/analytics';
 import {NoopAnalytics} from '../src/client/noopAnalytics';
 import {NoopRuntime} from '../src/client/runtimeEnvironment';
 import {AnyEventResponse, EventType} from '../src/events';

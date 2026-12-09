@@ -1,8 +1,10 @@
-import {AnyEventResponse, EventType, SendEventArguments, VariableArgumentsPayload} from '../events';
-import {AnalyticsClient, CoveoAnalyticsClient, Endpoints} from '../client/analytics';
+import type {AnyEventResponse, SendEventArguments, VariableArgumentsPayload} from '../events';
+import {EventType} from '../events';
+import type {AnalyticsClient} from '../client/analytics';
+import {CoveoAnalyticsClient, Endpoints} from '../client/analytics';
 import {Plugins} from './plugins';
-import {PluginOptions} from '../plugins/BasePlugin';
-import {PluginClass} from '../plugins/BasePlugin';
+import type {PluginOptions} from '../plugins/BasePlugin';
+import type {PluginClass} from '../plugins/BasePlugin';
 import {libVersion} from '../version';
 
 export type AvailableActions = keyof CoveoUA;

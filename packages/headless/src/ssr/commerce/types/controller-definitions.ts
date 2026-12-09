@@ -14,7 +14,7 @@ import type {
   OptionsTuple,
 } from '../../common/types/utilities.js';
 import type {SSRCommerceEngine} from '../factories/build-factory.js';
-import {type recommendationInternalOptionKey, SolutionType} from './controller-constants.js';
+import type {recommendationInternalOptionKey, SolutionType} from './controller-constants.js';
 import type {
   ListingAndStandaloneController,
   ListingOnlyController,

@@ -42,7 +42,6 @@ function getFacets(state: StateNeededForFilterableCommerceAPIRequest) {
             facetId,
             field: facetId,
             numberOfValues: 1,
-            isFieldExpanded: false,
             preventAutoSelect: true,
             type: 'numericalRange' as const,
             values: [state.manualNumericFacetSet[facetId].manualRange!],

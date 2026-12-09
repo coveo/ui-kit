@@ -1,4 +1,4 @@
-import {OmniboxSuggestionsMetadata} from '../searchPage/searchPageEvents';
+import type {OmniboxSuggestionsMetadata} from '../searchPage/searchPageEvents';
 import {formatArrayForCoveoCustomData} from './format-array-for-coveo-custom-data';
 
 export function formatOmniboxMetadata(

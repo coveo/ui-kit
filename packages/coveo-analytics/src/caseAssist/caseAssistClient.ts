@@ -1,18 +1,13 @@
-import CoveoAnalyticsClient, {AnalyticsClient, ClientOptions} from '../client/analytics';
+import type {AnalyticsClient, ClientOptions} from '../client/analytics';
+import CoveoAnalyticsClient from '../client/analytics';
 import {NoopAnalytics} from '../client/noopAnalytics';
 import {shouldDisableAnalyticsForPrivacy} from '../donottrack';
-import {ClickEventRequest} from '../events';
+import type {ClickEventRequest} from '../events';
 import {SVCPlugin} from '../plugins/svc';
-import {
-  DocumentIdentifier,
-  PartialDocumentInformation,
-  SearchPageEvents,
-} from '../searchPage/searchPageEvents';
-import {
-  CaseAssistActions,
-  CaseAssistEvents,
+import type {DocumentIdentifier, PartialDocumentInformation} from '../searchPage/searchPageEvents';
+import {SearchPageEvents} from '../searchPage/searchPageEvents';
+import type {
   CaseCancelledMetadata,
-  CaseCancelledReasons,
   CaseCreatedMetadata,
   CaseSolvedMetadata,
   EnterInterfaceMetadata,
@@ -22,6 +17,7 @@ import {
   SelectFieldSuggestionMetadata,
   UpdateCaseFieldMetadata,
 } from './caseAssistActions';
+import {CaseAssistActions, CaseAssistEvents, CaseCancelledReasons} from './caseAssistActions';
 
 export interface CaseAssistClientProvider {
   getOriginLevel1: () => string;

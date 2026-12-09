@@ -1,6 +1,6 @@
 import {describe, it, expect, vi, beforeEach, type Mock} from 'vitest';
-import type {BrowserStorage} from './browser-storage';
-import {buildSamlState, type SamlState} from './saml-state';
+import type {BrowserStorage} from './browser-storage.js';
+import {buildSamlState, type SamlState} from './saml-state.js';
 
 describe('buildSamlState', () => {
   let storage: BrowserStorage;

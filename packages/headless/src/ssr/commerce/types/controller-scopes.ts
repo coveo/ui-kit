@@ -1,4 +1,4 @@
-import {SolutionType} from './controller-constants.js';
+import type {SolutionType} from './controller-constants.js';
 
 export interface NonRecommendationController {
   /**

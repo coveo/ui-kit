@@ -1,20 +1,16 @@
 import {vi} from 'vitest';
 import type {Mock} from 'vitest';
-import {
-  CoveoSearchPageClient,
-  EventDescription,
-  SearchPageClientProvider,
-} from './searchPageClient';
-import {
-  SearchPageEvents,
+import type {EventDescription, SearchPageClientProvider} from './searchPageClient';
+import {CoveoSearchPageClient} from './searchPageClient';
+import type {
   PartialDocumentInformation,
-  CustomEventsTypes,
   OmniboxSuggestionsMetadata,
   StaticFilterToggleValueMetadata,
   GeneratedAnswerFeedbackReason,
   GeneratedAnswerRephraseFormat,
   GeneratedAnswerFeedbackReasonOption,
 } from './searchPageEvents';
+import {SearchPageEvents, CustomEventsTypes} from './searchPageEvents';
 import CoveoAnalyticsClient from '../client/analytics';
 import {NoopAnalytics} from '../client/noopAnalytics';
 import {mockFetch, lastCallBody} from '../../tests/fetchMock';

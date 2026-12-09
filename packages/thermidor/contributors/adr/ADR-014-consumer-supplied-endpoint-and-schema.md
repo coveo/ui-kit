@@ -4,9 +4,7 @@ date: 2026-09-15
 related:
   - ./ADR-009-architecture-decision-charter-v2.md
   - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-013-remote-controller-vending.md
   - ./ADR-014-annex-schema-typing.md
-  - ./ADR-001-anti-corruption-layer.md
 ---
 
 # Consumer-supplied endpoint & injected schema

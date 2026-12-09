@@ -20,10 +20,14 @@
   ],
   "type": "module",
   "exports": {
-    "./ssr": "./dist/ssr/index.js",
-    "./ssr-commerce": "./dist/ssr-commerce/index.js",
-    "./ssr-next": "./dist/ssr-next/index.js",
-    "./ssr-commerce-next": "./dist/ssr-commerce-next/index.js"
+    "./ssr": {
+      "types": "./dist/ssr/index.d.ts",
+      "default": "./dist/ssr/index.js"
+    },
+    "./ssr-commerce": {
+      "types": "./dist/ssr-commerce/index.d.ts",
+      "default": "./dist/ssr-commerce/index.js"
+    }
   },
   "scripts": {
     "publint": "publint",
@@ -40,8 +44,7 @@
     "size": "node ../../scripts/size-limit.mjs run"
   },
   "dependencies": {
-    "@coveo/headless": "workspace:*",
-    "@coveo/headless-ssr": "workspace:*"
+    "@coveo/headless": "workspace:*"
   },
   "devDependencies": {
     "@coveo/documentation": "workspace:*",

@@ -1,4 +1,6 @@
 import {type Bindings, initializeBindings} from '@coveo/atomic';
+// @ts-ignore Stencil does not support subpath exports.
+import {defineCustomElements} from '@coveo/atomic/loader';
 import {
   buildPager,
   buildSearchStatus,
@@ -79,6 +81,12 @@ export class SampleComponent {
       console.error(error);
       this.error = error as Error;
     }
+  }
+
+  // Atomic doesn't look into the shadow root of a Stencil element on its own,
+  // so register this one once it exists, for the Atomic components rendered in it.
+  public componentDidLoad() {
+    defineCustomElements(this.host.shadowRoot!);
   }
 
   // The `disconnectedCallback` lifecycle method should be used to unsubcribe controllers and

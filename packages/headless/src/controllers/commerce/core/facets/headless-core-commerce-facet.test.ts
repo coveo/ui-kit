@@ -1,15 +1,11 @@
 import {
   deselectAllValuesInCoreFacet,
-  updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../../../../features/commerce/facets/core-facet/core-facet-actions.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../../../../features/commerce/facets/facet-set/facet-set-slice.js';
 import type {AnyFacetRequest} from '../../../../features/commerce/facets/facet-set/interfaces/request.js';
 import type {RegularFacetResponse} from '../../../../features/commerce/facets/facet-set/interfaces/response.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectFacetValue} from '../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
 import type {CommerceAppState} from '../../../../state/commerce-app-state.js';
 import {buildMockCommerceFacetRequest} from '../../../../test/mock-commerce-facet-request.js';
 import {buildMockCommerceRegularFacetResponse} from '../../../../test/mock-commerce-facet-response.js';
@@ -32,7 +28,6 @@ vi.mock('../../../../features/commerce/facets/regular-facet/regular-facet-action
 describe('CoreCommerceFacet', () => {
   const facetId = 'facet_id';
   const fetchProductsActionCreator = vi.fn();
-  const toggleExcludeActionCreator = toggleExcludeFacetValue;
   const toggleSelectActionCreator = toggleSelectFacetValue;
   const field = 'some_field';
   const type = 'regular';
@@ -68,7 +63,6 @@ describe('CoreCommerceFacet', () => {
     vi.resetAllMocks();
     options = {
       facetId,
-      toggleExcludeActionCreator,
       toggleSelectActionCreator,
       fetchProductsActionCreator,
       facetResponseSelector: vi.fn(),
@@ -115,50 +109,6 @@ describe('CoreCommerceFacet', () => {
     });
   });
 
-  describe('#toggleExclude', () => {
-    const facetValue = () => buildMockCommerceRegularFacetValue({});
-    describe('when #toggleExcludeActionCreator is undefined', () => {
-      beforeEach(() => {
-        options = {
-          facetId,
-          toggleSelectActionCreator,
-          fetchProductsActionCreator,
-          facetResponseSelector: vi.fn(),
-          isFacetLoadingResponseSelector: vi.fn(),
-        };
-
-        initFacet();
-      });
-
-      it('logs a warning', () => {
-        vi.spyOn(engine.logger, 'warn');
-        facet.toggleExclude(facetValue());
-
-        expect(engine.logger.warn).toHaveBeenCalledTimes(1);
-      });
-
-      it('does not dispatch #fetchProductsActionCreator', () => {
-        facet.toggleExclude(facetValue());
-        expect(fetchProductsActionCreator).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('when #toggleExcludeActionCreator is defined', () => {
-      it('dispatches #toggleExcludeActionCreator with correct payload', () => {
-        facet.toggleExclude(facetValue());
-        expect(toggleExcludeActionCreator).toHaveBeenCalledWith({
-          facetId,
-          selection: facetValue(),
-        });
-      });
-
-      it('dispatches #fetchProductsActionCreator', () => {
-        facet.toggleExclude(facetValue());
-        expect(fetchProductsActionCreator).toHaveBeenCalled();
-      });
-    });
-  });
-
   describe('#toggleSingleSelect', () => {
     describe('when toggled facet value state is "idle"', () => {
       const facetValue = () => buildMockCommerceRegularFacetValue({state: 'idle'});
@@ -176,15 +126,8 @@ describe('CoreCommerceFacet', () => {
       });
     });
 
-    describe.each([
-      {
-        state: 'excluded' as FacetValueState,
-      },
-      {
-        state: 'selected' as FacetValueState,
-      },
-    ])('when toggled facet value state is $state', ({state}) => {
-      const facetValue = () => buildMockCommerceRegularFacetValue({state});
+    describe('when toggled facet value state is "selected"', () => {
+      const facetValue = () => buildMockCommerceRegularFacetValue({state: 'selected'});
 
       it('calls #toggleSelect', () => {
         vi.spyOn(facet, 'toggleSelect');
@@ -200,110 +143,15 @@ describe('CoreCommerceFacet', () => {
     });
   });
 
-  describe('#toggleSingleExclude', () => {
-    const facetValue = () => buildMockCommerceRegularFacetValue({state: 'idle'});
-    describe('when #toggleExcludeActionCreator is undefined', () => {
-      beforeEach(() => {
-        options = {
-          facetId,
-          toggleSelectActionCreator,
-          fetchProductsActionCreator,
-          facetResponseSelector: vi.fn(),
-          isFacetLoadingResponseSelector: vi.fn(),
-        };
-
-        initFacet();
-      });
-
-      it('logs a warning', () => {
-        vi.spyOn(engine.logger, 'warn');
-        facet.toggleSingleExclude(facetValue());
-
-        expect(engine.logger.warn).toHaveBeenCalledTimes(1);
-      });
-
-      it('does not dispatch #deselectAllValuesInCoreFacet', () => {
-        facet.toggleSingleExclude(facetValue());
-        expect(deselectAllValuesInCoreFacet).not.toHaveBeenCalled();
-      });
-
-      it('does not call #toggleExclude', () => {
-        vi.spyOn(facet, 'toggleExclude');
-        facet.toggleSingleExclude(facetValue());
-
-        expect(facet.toggleExclude).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('when #toggleExcludeActionCreator is defined', () => {
-      describe('when toggled facet value state is "idle"', () => {
-        it('dispatches #deselectAllValuesInCoreFacet with correct payload', () => {
-          facet.toggleSingleExclude(facetValue());
-
-          expect(deselectAllValuesInCoreFacet).toHaveBeenCalledWith({facetId});
-        });
-
-        it('calls #toggleExclude', () => {
-          vi.spyOn(facet, 'toggleExclude');
-          facet.toggleSingleExclude(facetValue());
-
-          expect(facet.toggleExclude).toHaveBeenCalled();
-        });
-      });
-
-      describe.each([
-        {
-          state: 'excluded' as FacetValueState,
-        },
-        {
-          state: 'selected' as FacetValueState,
-        },
-      ])('when toggled facet value state is $state', ({state}) => {
-        it('calls #toggleExclude', () => {
-          vi.spyOn(facet, 'toggleExclude');
-          const excludedFacetValue = buildMockCommerceRegularFacetValue({
-            state,
-          });
-
-          facet.toggleSingleExclude(excludedFacetValue);
-          expect(facet.toggleExclude).toHaveBeenCalled();
-        });
-
-        it('does not dispatch #deselectAllValuesInCoreFacet', () => {
-          const excludedFacetValue = buildMockCommerceRegularFacetValue({
-            state,
-          });
-
-          facet.toggleSingleExclude(excludedFacetValue);
-          expect(deselectAllValuesInCoreFacet).not.toHaveBeenCalled();
-        });
-      });
-    });
-  });
-
   describe('#isValueSelected', () => {
     it.each([
       {state: 'selected', expected: true},
-      {state: 'excluded', expected: false},
       {state: 'idle', expected: false},
     ])('when passed value state is "$state", returns $expected', ({state, expected}) => {
       const facetValue = buildMockCommerceRegularFacetValue({
         state: state as FacetValueState,
       });
       expect(facet.isValueSelected(facetValue)).toBe(expected);
-    });
-  });
-
-  describe('#isValueExcluded', () => {
-    it.each([
-      {state: 'selected', expected: false},
-      {state: 'excluded', expected: true},
-      {state: 'idle', expected: false},
-    ])('when passed value state is "$state", returns $expected', ({state, expected}) => {
-      const facetValue = buildMockCommerceRegularFacetValue({
-        state: state as FacetValueState,
-      });
-      expect(facet.isValueExcluded(facetValue)).toBe(expected);
     });
   });
 
@@ -325,15 +173,6 @@ describe('CoreCommerceFacet', () => {
       expect(updateCoreFacetNumberOfValues).toHaveBeenCalledWith({
         facetId,
         numberOfValues: 8,
-      });
-    });
-
-    it('should dispatch #updateCoreFacetIsFieldExpanded with the correct arguments', () => {
-      facet.showMoreValues();
-
-      expect(updateCoreFacetIsFieldExpanded).toHaveBeenCalledWith({
-        facetId,
-        isFieldExpanded: true,
       });
     });
 
@@ -408,15 +247,6 @@ describe('CoreCommerceFacet', () => {
       expect(updateCoreFacetNumberOfValues).toHaveBeenCalledWith({
         facetId,
         numberOfValues: 4,
-      });
-    });
-
-    it('should dispatch #updateCoreFacetIsFieldExpanded with the correct payload', () => {
-      facet.showLessValues();
-
-      expect(updateCoreFacetIsFieldExpanded).toHaveBeenCalledWith({
-        facetId,
-        isFieldExpanded: false,
       });
     });
 
@@ -654,18 +484,6 @@ describe('CoreCommerceFacet', () => {
         setFacetResponse({
           values: [
             buildMockCommerceRegularFacetValue({state: 'selected'}),
-            buildMockCommerceRegularFacetValue({state: 'idle'}),
-          ],
-        });
-        initFacet();
-
-        expect(facet.state.hasActiveValues).toBe(true);
-      });
-
-      it('when there is at least one value with state "excluded", returns "true"', () => {
-        setFacetResponse({
-          values: [
-            buildMockCommerceRegularFacetValue({state: 'excluded'}),
             buildMockCommerceRegularFacetValue({state: 'idle'}),
           ],
         });

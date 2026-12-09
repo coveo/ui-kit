@@ -1,8 +1,5 @@
 import type {RegularFacetRequest} from '../../../../../features/commerce/facets/facet-set/interfaces/request.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
+import {toggleSelectFacetValue} from '../../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
 import type {CommerceAppState} from '../../../../../state/commerce-app-state.js';
 import {buildMockCommerceFacetRequest} from '../../../../../test/mock-commerce-facet-request.js';
 import {buildMockCommerceRegularFacetResponse} from '../../../../../test/mock-commerce-facet-response.js';
@@ -80,16 +77,6 @@ describe('RegularFacet', () => {
     facet.toggleSelect(facetValue);
 
     expect(toggleSelectFacetValue).toHaveBeenCalledWith({
-      facetId,
-      selection: facetValue,
-    });
-  });
-
-  it('#toggleExclude dispatches #toggleExcludeFacetValue with correct payload', () => {
-    const facetValue = buildMockCommerceRegularFacetValue({value: 'TED'});
-    facet.toggleExclude(facetValue);
-
-    expect(toggleExcludeFacetValue).toHaveBeenCalledWith({
       facetId,
       selection: facetValue,
     });
