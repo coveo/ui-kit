@@ -268,6 +268,9 @@ catalogs:
     '@types/react-dom':
       specifier: ^19
       version: 19.3.0
+    rxjs:
+      specifier: ^6.5.3 || ^7.4.0
+      version: 7.8.2
 
 overrides:
   braces: 3.0.3
@@ -387,9 +390,6 @@ importers:
       '@salesforce-ux/design-system':
         specifier: 2.264.3
         version: 2.264.3(postcss@8.5.34)
-      cssnano:
-        specifier: 8.0.10
-        version: 8.0.10(postcss@8.5.34)
       dayjs:
         specifier: 'catalog:'
         version: 1.11.23
@@ -475,6 +475,9 @@ importers:
       chromatic:
         specifier: 'catalog:'
         version: 18.15.5(@chromatic-com/playwright@1.1.0(@playwright/test@1.65.1))
+      cssnano:
+        specifier: 8.0.10
+        version: 8.0.10(postcss@8.5.34)
       handlebars:
         specifier: 'catalog:'
         version: 4.7.10
@@ -575,9 +578,6 @@ importers:
       '@coveo/atomic':
         specifier: workspace:*
         version: link:../atomic
-      rxjs:
-        specifier: 'catalog:'
-        version: 7.8.2
     devDependencies:
       '@angular-devkit/build-angular':
         specifier: 'catalog:'
@@ -621,6 +621,9 @@ importers:
       '@coveo/headless':
         specifier: workspace:^
         version: link:../../../headless
+      rxjs:
+        specifier: catalog:peer-compatibility
+        version: 7.8.2
     publishDirectory: dist
 
   packages/atomic-cdn-smoke:
@@ -1517,9 +1520,6 @@ importers:
       '@coveo/relay':
         specifier: workspace:*
         version: link:../relay
-      uuid:
-        specifier: 'catalog:'
-        version: 14.0.3
     devDependencies:
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'

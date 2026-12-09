@@ -210,7 +210,12 @@ jobs:
 
   knip:
     name: 'Look for unused code or dependencies'
-    if: ${{ needs.affected.outputs.knip-workspaces != '[]' }}
+    # A change to a published package without a build skips the build job, which must not skip Knip.
+    if: >-
+      ${{ !cancelled() &&
+      needs.affected.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.build.result) &&
+      needs.affected.outputs.knip-workspaces != '[]' }}
     runs-on: ubuntu-latest
     needs: [affected, build]
     steps:
@@ -235,11 +240,22 @@ jobs:
           jq -r '.[] | "--filter=..." + .' <<< "${KNIP_WORKSPACES}" \
             | xargs pnpm exec turbo run build --no-update-notifier
       - name: Run selected Knip workspaces
+        id: knip
         env:
           KNIP_WORKSPACES: ${{ needs.affected.outputs.knip-workspaces }}
         run: |
           jq -r '.[] | "--workspace " + .' <<< "${KNIP_WORKSPACES}" \
             | xargs pnpm exec knip --exclude catalog
+      # Fails when published code imports a package missing from its dependencies or peerDependencies.
+      - name: Check the runtime imports of the selected Knip workspaces
+        # Runs even when the previous step finds issues, so both sets of findings show at once.
+        if: ${{ !cancelled() && steps.knip.conclusion != 'skipped' }}
+        env:
+          KNIP_WORKSPACES: ${{ needs.affected.outputs.knip-workspaces }}
+        run: |
+          jq -r '.[] | "--workspace " + .' <<< "${KNIP_WORKSPACES}" \
+            | xargs pnpm exec knip --config knip.production.js --production --strict --include unlisted \
+              --preprocessor ./knip.production.preprocessor.js
 
   cdn-checks:
     name: 'CDN Checks'
