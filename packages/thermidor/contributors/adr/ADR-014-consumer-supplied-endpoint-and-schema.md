@@ -82,12 +82,9 @@ createSession({...config, endpoint, contracts: ComponentContractsSchema});
   dependency would risk a second zod runtime, and a schema built with the
   consumer's zod would then cross an instance boundary (the dual-instance
   parsing hazard). A peer forces the single shared instance the injection model
-  requires. The peer range is `^3.25.76`, not an exact pin, so external
-  consumers on any later 3.x share it. (Amended: the range was first a
-  permissive `^4`, then `3.25.76 || ^4`. It moved to `^3.25.76` because A2UI,
-  which renders the stream, supports only Zod 3, so an app installs Zod 3 and
-  Zod 4 does not satisfy the range. Zod 3.25.76 ships the `zod/v4` subpath, so
-  a schema built with it works as a Zod 3 schema does.)
+  requires. The peer range is a permissive `^4` (the compatibility window is
+  "any zod 4.x exposing the `/v4` subpath"), not the exact monorepo catalog pin —
+  an exact-pinned peer would be hostile to external consumers on a different 4.x.
   Structurally forbidding zod from `dependencies` is a boundary the package must
   keep (see Consequences).
 - **Charter fit:** this _strengthens_ public-API independence (ADR-009 MUST,

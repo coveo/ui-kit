@@ -1576,6 +1576,9 @@ importers:
       zod:
         specifier: 'catalog:'
         version: 3.25.76
+      zod4:
+        specifier: npm:zod@4.6.7
+        version: zod@4.6.7
 
   packages/tree-shaking:
     devDependencies:

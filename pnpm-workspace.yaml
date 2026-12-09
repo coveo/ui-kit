@@ -144,7 +144,7 @@ catalogs:
     react-dom: '^19'
     rxjs: '^6.5.3 || ^7.4.0'
     typescript: '^6'
-    zod: '^3.25.76'
+    zod: '3.25.76 || ^4'
 
 minimumReleaseAge: 10080
 

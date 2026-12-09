@@ -57,7 +57,8 @@
     "typedoc": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zod4": "npm:zod@4.6.7"
   },
   "peerDependencies": {
     "zod": "catalog:peer-compatibility"
