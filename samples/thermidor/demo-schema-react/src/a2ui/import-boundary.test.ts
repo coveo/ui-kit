@@ -23,7 +23,7 @@ function getAllSourceFiles(directory: string): string[] {
 const sourceFiles = getAllSourceFiles(srcRoot);
 
 describe('import boundary', () => {
-  it('does not import from @coveo/converse-contracts', () => {
+  it('does not import from @coveo/thermidor-contracts', () => {
     for (const file of sourceFiles) {
       const content = readFileSync(file, 'utf-8');
       expect(content, `Forbidden import in ${file}`).not.toMatch(/@coveo\/thermidor-contracts/);
