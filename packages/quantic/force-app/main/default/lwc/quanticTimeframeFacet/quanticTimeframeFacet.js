@@ -235,7 +235,7 @@ export default class QuanticTimeframeFacet extends LightningElement {
   connectedCallback() {
     registerComponentForInit(this, this.engineId);
     // quanticFacetManager moves facets in the DOM, which disconnects and reconnects them.
-    if (this.engine) {
+    if (this.facet) {
       this.subscribeToControllers();
     }
   }

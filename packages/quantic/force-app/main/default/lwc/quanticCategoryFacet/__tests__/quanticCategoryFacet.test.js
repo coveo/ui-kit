@@ -1182,6 +1182,34 @@ describe('c-quantic-category-facet', () => {
   });
 
   describe('when the component is moved in the DOM', () => {
+    it('should not subscribe when the facet failed to build', async () => {
+      functionsMocks.buildCategoryFacet.mockImplementationOnce(() => {
+        throw new Error('invalid facet options');
+      });
+      // @ts-ignore
+      mockHeadlessLoader.initializeWithHeadless = (element, _, initialize) => {
+        if (element instanceof QuanticCategoryFacet && !isInitialized) {
+          isInitialized = true;
+          try {
+            initialize(exampleEngine);
+          } catch {
+            element.setInitializationError();
+          }
+        }
+      };
+      const element = createTestComponent({
+        ...defaultOptions,
+      });
+      await flushPromises();
+
+      expect(() =>
+        document.body
+          .appendChild(document.createElement('div'))
+          .appendChild(element)
+      ).not.toThrow();
+      expect(functionsMocks.searchStatusStateSubscriber).not.toHaveBeenCalled();
+    });
+
     it('should subscribe again to the headless state changes', async () => {
       const element = createTestComponent({
         ...defaultOptions,

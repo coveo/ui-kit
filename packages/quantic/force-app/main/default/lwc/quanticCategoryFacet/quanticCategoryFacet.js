@@ -240,7 +240,7 @@ export default class QuanticCategoryFacet extends LightningElement {
     registerComponentForInit(this, this.engineId);
     this.remoteGetValueCaption = (item) => this.translateValue(item.value);
     // quanticFacetManager moves facets in the DOM, which disconnects and reconnects them.
-    if (this.engine) {
+    if (this.facet) {
       this.subscribeToControllers();
     }
   }
