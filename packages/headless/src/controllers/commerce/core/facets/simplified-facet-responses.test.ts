@@ -210,7 +210,7 @@ function simplify(facet: AnyFacetResponse) {
 
 function respond({url, requestParams}: PlatformClientCallOptions, shape: ResponseShape) {
   if (url.includes('/facet?')) {
-    return requestParams.facetId === 'ec_category'
+    return requestParams.field === 'ec_category'
       ? {
           moreValuesAvailable: false,
           values: [
