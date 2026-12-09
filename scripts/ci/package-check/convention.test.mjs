@@ -30,6 +30,12 @@ describe('conventionFindings', () => {
     assert.deepEqual(check({type: 'module'}, ['index.js']), ['missing-exports exports']);
   });
 
+  it('requires `exports` from a command-line package that also declares `main`', () => {
+    assert.deepEqual(check({type: 'module', main: './index.js', bin: './index.js'}, ['index.js']), [
+      'missing-exports exports',
+    ]);
+  });
+
   it('requires `"type": "module"`', () => {
     assert.deepEqual(check({...conforming, type: 'commonjs'}), ['type-module type']);
   });

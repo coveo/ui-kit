@@ -13,7 +13,7 @@ export const CONVENTION_RULES = {
   'cjs-file':
     'Rule 4: `.cjs` only for a file meant to be CommonJS or UMD; record it as an ignore with its reason.',
   'missing-exports':
-    'Rule 5: a package declares its entry points in `exports`, or only `bin` if customers run it as a command.',
+    'Rule 5: a package declares its entry points in `exports`; only a package with `bin` and no `main` or `types` may omit it.',
   'legacy-entry-field':
     'Rule 6: no `module`, top-level `browser` or other bundler-specific entry field; bundlers read `exports`.',
   'stub-package-json':
@@ -66,7 +66,8 @@ export function conventionFindings(pkg, files, readFile) {
     }
   }
 
-  if (pkg.exports === undefined && pkg.bin === undefined) {
+  const commandOnly = pkg.bin !== undefined && pkg.main === undefined && pkg.types === undefined;
+  if (pkg.exports === undefined && !commandOnly) {
     report('missing-exports', 'exports');
   }
   return findings;
