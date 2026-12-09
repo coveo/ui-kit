@@ -61,14 +61,14 @@ describe('package entry points', () => {
   it('should map each per-component entry point to its generated re-export', () => {
     expect(manifest.exports['./components/*']).toEqual({
       types: './dist/types/entry-points/*.d.ts',
-      import: './dist/esm/entry-points/*.js',
+      default: './dist/esm/entry-points/*.js',
     });
   });
 
   it('should keep the entry point of every component class', () => {
     expect(manifest.exports['./components']).toEqual({
       types: './dist/types/components/index.d.ts',
-      import: './dist/esm/components/index.js',
+      default: './dist/esm/components/index.js',
     });
   });
 

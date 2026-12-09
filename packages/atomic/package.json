@@ -42,7 +42,7 @@
     },
     "./components/*": {
       "types": "./dist/types/entry-points/*.d.ts",
-      "import": "./dist/esm/entry-points/*.js"
+      "default": "./dist/esm/entry-points/*.js"
     },
     "./custom-elements-manifest": "./custom-elements.json"
   },
