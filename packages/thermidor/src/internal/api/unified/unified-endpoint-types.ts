@@ -7,6 +7,7 @@ export type ClientOwnedRequestFields = {
   language: string;
   country: string;
   currency: string;
+  /** Absent when `context.capture` is `false`, or when the navigator context has none. */
   clientId?: string;
   message: string | null;
   action: A2uiAction | InitializeAction | null;
@@ -43,8 +44,12 @@ export type CommerceRequestModel = ClientOwnedRequestFields & {
 export type ConverseRequestModel = ClientOwnedRequestFields & RequestScopeFields;
 
 interface CommerceRequestContext {
+  /** `referrer` is `null` when `capture` is `false`. */
   view: {url: string | null; referrer: string | null};
+  /** `userAgent` is `null` when `capture` is `false`. */
   user: Record<string, unknown>;
+  /** Whether the producer may log the request for analytics. */
+  capture: boolean;
   cart: CommerceCartItem[];
   /**
    * Present only under the "present" commerce-context encoding; omitted under

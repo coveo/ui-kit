@@ -10,9 +10,27 @@
  */
 export interface NavigatorContext {
   /**
-   * The unique identifier of the browser client in a Coveo-powered page.
+   * The unique identifier of the browser client in a Coveo-powered page, or an empty string when
+   * there is none, such as before the shopper consents to analytics.
+   *
+   * @remarks
+   * The session sends no `clientId` when {@link NavigatorContext.capture} is `false`.
    */
   clientId: string;
+
+  /**
+   * Whether the shopper consents to analytics: when `false`, the endpoint logs nothing for the
+   * request.
+   *
+   * @remarks
+   * - The session reads it before every request, so a change applies from the next one, including
+   *   actions dispatched from a turn already shown.
+   * - When absent, the session sends `true` when `clientId` is not blank, and `false` otherwise,
+   *   as Headless does.
+   * - When the value sent is `false`, the request carries no `clientId`, `userAgent` or `referrer`.
+   *   It still carries `location`, which the endpoint requires.
+   */
+  capture?: boolean;
 
   /**
    * The URL of the current page, or the request URL in server-side rendering.

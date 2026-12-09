@@ -140,6 +140,7 @@ export interface InitializeRequest {
 
 // @public
 export interface NavigatorContext {
+    capture?: boolean;
     clientId: string;
     country: string;
     currency: string;

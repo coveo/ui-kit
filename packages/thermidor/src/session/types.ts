@@ -88,9 +88,9 @@ export interface DiscoveredSurface {
    * created before the last restored turn that created one.
    *
    * @remarks
-   * - {@link Session.dispatchAction} sends none of its actions, except `productClick`, which the
-   *   endpoint still counts, so a consumer draws it without its controls but keeps its product
-   *   links.
+   * - {@link Session.dispatchAction} sends none of its actions, except the ones the producer
+   *   announces as log-only, such as a product click, so a consumer draws it without its controls
+   *   but keeps its product links.
    * - It is absent on every other surface, such as the ones the last restored turn created, the
    *   restored shell, the new shell the resuming `initialize` answers with, or a surface a later
    *   run creates again.

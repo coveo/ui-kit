@@ -41,7 +41,7 @@ import {devWarn} from '@/src/internal/utils/dev-warn.js';
 import {generateId} from '@/src/internal/utils/id-generator.js';
 import type {ActionOrigin} from './action-cache.js';
 import {validateActionPayload} from './action-payload-validation.js';
-import {concurrentAction, type CachePolicy} from './announced-actions.js';
+import {concurrentAction, type ConcurrentAction} from './announced-actions.js';
 import type {ContractsSchema} from './contracts.js';
 import {
   NO_CONCURRENT_FAILURES,
@@ -498,7 +498,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *   included.
    * - A message that can't be sent is dropped with a warning in development, and nothing is sent:
    *   for example one with no `sourceComponentId`, from a node that matches no component, from a
-   *   {@link DiscoveredSurface.readOnly | read-only} surface (except a `productClick`) or with an
+   *   {@link DiscoveredSurface.readOnly | read-only} surface (except an action announced as log-only) or with an
    *   invalid payload, or a concurrent action before the session has a token.
    *
    * @param message - A {@link SubmitPromptAction}, or the {@link A2uiRendererAction} the renderer
@@ -758,6 +758,14 @@ function readLocale(navigatorContext: NavigatorContext): RequestLocale {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The consent the request carries: the app's, or as Headless computes it, from the client id. */
+function readCapture(navigatorContext: NavigatorContext): boolean {
+  if (typeof navigatorContext.capture === 'boolean') {
+    return navigatorContext.capture;
+  }
+  return typeof navigatorContext.clientId === 'string' && navigatorContext.clientId.trim() !== '';
+}
 
 function validateSessionKeys({sessionId, sessionToken, sessionToRestore}: SessionRuntimeConfig) {
   if (sessionId !== undefined && !UUID.test(sessionId)) {
@@ -1191,25 +1199,30 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     const commerceContext = config.commerceContextProvider?.();
     const {sessionId, sessionToken} = store.getState();
 
+    const capture = readCapture(navigatorContext);
+    // Without consent, the request carries no identifier of the shopper (as Headless does).
     const view = {
       url: navigatorContext.location ?? null,
-      referrer: navigatorContext.referrer ?? null,
+      referrer: capture ? (navigatorContext.referrer ?? null) : null,
     };
-    const user: Record<string, unknown> = {userAgent: navigatorContext.userAgent ?? null};
+    const user: Record<string, unknown> = {
+      userAgent: capture ? (navigatorContext.userAgent ?? null) : null,
+    };
 
     const base: Omit<ClientOwnedRequestFields, 'message' | 'action'> = {
       ...locale,
-      clientId: navigatorContext.clientId,
+      ...(capture && {clientId: navigatorContext.clientId}),
       conversationSessionId: sessionId,
       conversationToken: sessionToken,
       context:
         commerceContext === undefined
           ? // "absent" encoding: cart only, no source/custom.
-            {view, user, cart: []}
+            {view, user, capture, cart: []}
           : // "present" encoding: carry the provider's fields verbatim.
             {
               view,
               user,
+              capture,
               cart: commerceContext.cart,
               source: commerceContext.source ?? [],
               custom: commerceContext.custom ?? {},
@@ -1567,7 +1580,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
           `dispatchAction: ${recovered.name} is announced as both concurrent and turn-opening; it is sent as concurrent.`
         );
       }
-      return issueConcurrentAction(recovered, concurrent.cache);
+      return issueConcurrentAction(recovered, concurrent);
     }
     const {activeTurnId, initialization} = current;
     if (!opensTurn && !activeTurnId && !initialization) {
@@ -1649,7 +1662,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
   function issueConcurrentAction(
     recovered: RecoveredAction,
-    policy: CachePolicy | undefined
+    concurrent: ConcurrentAction
   ): Promise<void> {
     if (!store.getState().sessionToken) {
       devWarn(`dispatchAction: ${recovered.name} withheld: the session has no token yet.`);
@@ -1661,11 +1674,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     const {surfaceId, sourceComponentId, name, discriminant: component, context} = recovered;
     // The dispatch is the entry `concurrentRequests` and `concurrentFailures` list, so it holds
     // their fields only.
-    return concurrentActions.issue(
-      {component, name, surfaceId, sourceComponentId},
-      context,
-      policy
-    );
+    const dispatch = {component, name, surfaceId, sourceComponentId};
+    if (concurrent.logOnly) {
+      return concurrentActions.log(dispatch, context);
+    }
+    return concurrentActions.issue(dispatch, context, concurrent.cache);
   }
 
   /**
@@ -1714,6 +1727,10 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     return registry.get(surfaceId)?.get(sourceComponentId);
   }
 
+  function isLogOnly(surfaceId: string, name: string): boolean {
+    return concurrentAction(sessionActivities(store.getState()), surfaceId, name)?.logOnly === true;
+  }
+
   function isReadOnly(surfaceId: string, caller: 'dispatchAction' | 'retry'): boolean {
     if (!readSurfaceView().readOnlySurfaceIds.has(surfaceId)) {
       return false;
@@ -1750,9 +1767,10 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       );
       return withhold();
     }
+    // A log-only action is sent from any surface the session holds (ADR-021).
     if (
-      (name !== PRODUCT_CLICK && isReadOnly(surfaceId, 'dispatchAction')) ||
-      isReplacedShell(surfaceId, 'dispatchAction')
+      !isLogOnly(surfaceId, name) &&
+      (isReadOnly(surfaceId, 'dispatchAction') || isReplacedShell(surfaceId, 'dispatchAction'))
     ) {
       return withhold();
     }
@@ -1967,9 +1985,6 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   };
   return session;
 }
-
-/** The gateway still counts a click on a product of a read-only surface. */
-const PRODUCT_CLICK = 'productClick';
 
 /**
  * The shells an earlier resume replaced: surfaces the restored turns name, through an update or the

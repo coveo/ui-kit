@@ -29,6 +29,31 @@ describe('concurrentAction', () => {
     expect(concurrentAction(activities, 'other', 'fetchInstantProducts')).toBeUndefined();
   });
 
+  it('reads a log-only action, and ignores a cache policy beside it (ADR-021)', () => {
+    const activities = [
+      concurrent({
+        shell: {
+          productClick: {logOnly: true},
+          documentClick: {logOnly: true, cache: ONE_MINUTE},
+          updateCart: {logOnly: false, cache: ONE_MINUTE},
+        },
+      }),
+    ];
+
+    expect(concurrentAction(activities, 'shell', 'productClick')).toEqual({logOnly: true});
+    expect(concurrentAction(activities, 'shell', 'documentClick')).toEqual({logOnly: true});
+    expect(concurrentAction(activities, 'shell', 'updateCart')).toEqual({cache: ONE_MINUTE});
+  });
+
+  it('ignores an announcement whose logOnly is not a boolean', () => {
+    const activities = [
+      concurrent({shell: {productClick: {logOnly: true}}}),
+      concurrent({shell: {productClick: {logOnly: 'yes'}}}),
+    ];
+
+    expect(concurrentAction(activities, 'shell', 'productClick')).toEqual({logOnly: true});
+  });
+
   it('keeps the latest announcement for the surface, and an empty one revokes it', () => {
     const later = {fetchInstantProducts: {cache: {ttlMs: 5_000}}};
 

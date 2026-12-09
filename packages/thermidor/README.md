@@ -91,6 +91,10 @@ The access token, `agentConfigurationId` and `trackingId` come from your Coveo o
 
 The context providers are synchronous. The session calls them before every request and never stores or serializes what they return.
 
+### Consent
+
+The navigator context's optional `capture` is the shopper's consent to analytics. The session sends it with every request, log-only actions included, as `context.capture`, and the endpoint logs nothing for a request that carries `false`. When the app provides none, the session sends `true` when `clientId` is not blank and `false` otherwise, as Headless does. A request that carries `false` has no `clientId`, and a `null` `referrer` and `userAgent`; it keeps the page URL, which the endpoint requires. A change applies from the next request.
+
 ## The session
 
 `createSession(config)` returns a `Session`:
@@ -182,6 +186,24 @@ The endpoint can answer some actions beside the conversation, such as instant pr
 - `session.concurrentRequests` lists the concurrent actions whose latest dispatch from their node awaits its answer (`component`, `name`, `surfaceId`, `sourceComponentId`). A dispatch answered from the cache is never listed.
 - `session.concurrentFailures` lists those whose latest dispatch failed, with `message` and, when the endpoint sent one, `errorCode`. An entry stays until the node dispatches that action again.
 - Once a concurrent dispatch's promise resolves, read its outcome from these lists: it **failed** when `concurrentFailures` lists its node's action, a later dispatch is **awaited** when `concurrentRequests` lists it, and its answer was **applied** otherwise. If the endpoint stops announcing the action as concurrent, its next dispatch is sent as the session's request, and its outcome follows `request` and `actionError` instead.
+
+#### Log-only actions
+
+Some actions only log, such as a product click: they change nothing the shopper sees. The producer announces them as concurrent actions with `"logOnly": true`; a `cache` beside it is ignored:
+
+```json
+"metadata": {
+  "concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}}}
+}
+```
+
+A renderer dispatches a log-only action as any other, then may navigate in the same event handler: the session has started the request before `dispatchAction` returns.
+
+- Every dispatch is sent at once, whatever request is in flight, with `keepalive`, as Relay sends its events, so it survives navigation. A newer dispatch, a prompt, `cancel()` or a revoked announcement never aborts it.
+- It is sent from any surface the session holds, the `readOnly` surfaces of a restored session included.
+- Nothing from its answer is applied. It is listed in neither `concurrentRequests` nor `concurrentFailures`, and sets no `session.actionError`.
+- It is withheld before the session has its token and when its payload is invalid, as any concurrent action. It is never retried: a failure, including a request the browser refuses because its `keepalive` quota is full, is only a dev-only warning.
+- The payload is sent as the renderer dispatched it, an `analyticsRef` included, which the session never reads.
 
 ### Optimistic values
 
@@ -296,7 +318,7 @@ The session reads the contracts through public Zod API only, so it works with Zo
 - A turn or initialization serialized while streaming is restored as `'error'`, with `error: 'Stream was interrupted'` and `reason: 'failed'`. An action that opens no turn and is in flight keeps the part of its answer that had arrived, with nothing to mark it unfinished, so serialize while `session.request` is `undefined`.
 - `createSession` throws when `sessionToRestore` has a `version` that this release doesn't support. A new release can change the version, so start a new session when restoring fails.
 - A restored session with a token resumes through `initialize`. A prompt dispatched in the same task as `createSession` goes out instead of it, and fails if the session expired, so let `initialize` go first.
-- The surfaces of the restored turns are `readOnly`, except those of the last turn that created any. Draw read-only surfaces without their controls: their actions are refused, except `productClick`, so keep their product links. `a2uiMessages` carries no such flag, so look a surface up in `session.surfaces`.
+- The surfaces of the restored turns are `readOnly`, except those of the last turn that created any. Draw read-only surfaces without their controls: their actions are refused, except the ones the producer announces as [log-only](#log-only-actions), so keep their product links. `a2uiMessages` carries no such flag, so look a surface up in `session.surfaces`.
 
 ## Limitations
 

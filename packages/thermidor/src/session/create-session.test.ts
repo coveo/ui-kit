@@ -366,6 +366,106 @@ describe('createSession lifecycle', () => {
     });
   });
 
+  describe('consent (capture)', () => {
+    const shopper = {
+      ...navigatorContext,
+      location: 'https://store.example.com/search?q=boots',
+      referrer: 'https://store.example.com/',
+      userAgent: 'Mozilla/5.0',
+    };
+
+    async function sentWith(...contexts: NavigatorContext[]): Promise<Record<string, unknown>[]> {
+      let current = 0;
+      const session = createSession({
+        ...baseConfig,
+        navigatorContextProvider: () => contexts[current],
+      });
+      for (; current < contexts.length; current++) {
+        const stream = queueStream();
+        const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'boots'}});
+        await stream.opened;
+        stream.emit({type: 'RUN_FINISHED'});
+        stream.close();
+        await turn;
+      }
+      return callMock.mock.calls.map((call) => call[0] as Record<string, unknown>);
+    }
+
+    const withConsent = {
+      clientId: 'client-1',
+      context: {
+        capture: true,
+        view: {url: shopper.location, referrer: shopper.referrer},
+        user: {userAgent: shopper.userAgent},
+      },
+    };
+
+    function expectNoShopperIdentifiers(request: Record<string, unknown>): void {
+      expect(request).not.toHaveProperty('clientId');
+      expect(request['context']).toMatchObject({
+        capture: false,
+        view: {url: shopper.location, referrer: null},
+        user: {userAgent: null},
+      });
+    }
+
+    it('sends capture: true with the shopper identifiers when the app provides none and has a client id', async () => {
+      const [request] = await sentWith(shopper);
+
+      expect(request).toMatchObject(withConsent);
+    });
+
+    it.each(['', '  '])(
+      'sends capture: false, without the shopper identifiers, when the app provides none and the client id is %j',
+      async (clientId) => {
+        const [request] = await sentWith({...shopper, clientId});
+
+        expectNoShopperIdentifiers(request);
+      }
+    );
+
+    it("sends the app's capture: false without the shopper identifiers, but keeps the page URL", async () => {
+      const [request] = await sentWith({...shopper, capture: false});
+
+      expectNoShopperIdentifiers(request);
+    });
+
+    it("sends the app's capture: true", async () => {
+      const [request] = await sentWith({...shopper, capture: true});
+
+      expect(request).toMatchObject(withConsent);
+    });
+
+    it('reads it on every request, so a withdrawn or given consent applies from the next one', async () => {
+      const requests = await sentWith(
+        shopper,
+        {...shopper, capture: false},
+        {...shopper, capture: true}
+      );
+
+      expect(requests[0]).toMatchObject(withConsent);
+      expectNoShopperIdentifiers(requests[1]);
+      expect(requests[2]).toMatchObject(withConsent);
+    });
+
+    it('sends it with an action, under the commerce-context encoding too', async () => {
+      const session = createSession({
+        ...baseConfig,
+        navigatorContextProvider: () => ({...shopper, capture: false}),
+        commerceContextProvider: () => ({cart: []}),
+        initialize: true,
+      });
+      const stream = queueStream();
+      await stream.opened;
+
+      expect(callMock.mock.calls[0][0]).toMatchObject({action: {name: 'initialize'}});
+      expectNoShopperIdentifiers(callMock.mock.calls[0][0] as Record<string, unknown>);
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await vi.waitFor(() => expect(session.initialization?.status).toBe('complete'));
+    });
+  });
+
   it('sends the navigator locale trimmed', async () => {
     const session = createSession({
       ...baseConfig,
@@ -2616,30 +2716,48 @@ describe('createSession lifecycle', () => {
         });
       });
 
-      it('never sends initialize with initialize: false, and refuses the actions of restored turns but their product clicks', async () => {
-        const restored = createSession({
+      it('never sends initialize with initialize: false, and refuses the actions of restored turns but their log-only ones (ADR-021)', async () => {
+        const productClick = {
+          name: 'productClick',
+          surfaceId: ANSWER_ID,
+          sourceComponentId: 'answer_products',
+          context: {productId: 'wetsuit-1', position: 1},
+        };
+        const unannounced = createSession({
           ...baseConfig,
           sessionToRestore: await serializedConversation(),
         });
         await flush();
-        await restored.dispatchAction(answerSelectPage);
+        await unannounced.dispatchAction(answerSelectPage);
+        await unannounced.dispatchAction(productClick);
 
         expect(callMock).not.toHaveBeenCalled();
-        expect(restored.initialization?.status).toBe('complete');
-        expect(restored.surfaces.map((surface) => surface.readOnly)).toEqual([
+        expect(unannounced.initialization?.status).toBe('complete');
+        expect(unannounced.surfaces.map((surface) => surface.readOnly)).toEqual([
           undefined,
           true,
           undefined,
         ]);
 
+        const session = await initializedSession();
+        await completePrompt(session, 'first', [
+          {
+            ...answerSurface,
+            metadata: {concurrentActions: {[ANSWER_ID]: {productClick: {logOnly: true}}}},
+          },
+        ]);
+        await completePrompt(session, 'latest', [latestAnswerSurface]);
+        callMock.mockReset();
+        const restored = createSession({...baseConfig, sessionToRestore: session.serialize()});
+        await flush();
+        await restored.dispatchAction(answerSelectPage);
+
+        expect(callMock).not.toHaveBeenCalled();
+
         const stream = queueStream();
-        const clicked = restored.dispatchAction({
-          name: 'productClick',
-          surfaceId: ANSWER_ID,
-          sourceComponentId: 'answer_products',
-          context: {productId: 'wetsuit-1', position: 1},
-        });
+        const clicked = restored.dispatchAction(productClick);
         await stream.opened;
+        stream.emit({type: 'RUN_STARTED'});
         stream.emit({type: 'RUN_FINISHED'});
         stream.close();
         await clicked;
@@ -2648,6 +2766,7 @@ describe('createSession lifecycle', () => {
         expect(callMock.mock.calls[0][0]).toMatchObject({
           action: {name: 'productClick', surfaceId: ANSWER_ID},
         });
+        expect(callMock.mock.calls[0][2]).toEqual({keepalive: true});
       });
 
       it('keeps live the last restored turn that created a surface, past a text-only answer', async () => {
