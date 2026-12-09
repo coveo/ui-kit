@@ -22,6 +22,8 @@ export interface SetAttachedResultsActionCreatorPayload {
 
   /**
    * Is the data for Attached Results currently loading.
+   *
+   * @deprecated No replacement: Headless doesn't use this property. Omit it.
    */
   loading?: boolean;
 }

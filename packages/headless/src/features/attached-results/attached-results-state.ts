@@ -52,7 +52,8 @@ export interface AttachedResultsState {
   results: AttachedResult[];
   /**
    * A loading state, used to sync loading the attached results between multiple components.
-   * // TODO: SFINT-6404 - Remove the loading property in UI-KIT V4 as its not used.
+   *
+   * @deprecated No replacement: Headless doesn't use this property. Track the loading of your attached results in your own code instead.
    */
   loading: boolean;
 }

@@ -1,5 +1,6 @@
 import type {PayloadAction} from '@reduxjs/toolkit';
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
+import {withDeprecationWarning} from '../../utils/deprecation.js';
 import {
   attachResult,
   detachResult,
@@ -22,13 +23,10 @@ export interface AttachedResultsActionCreators {
    * @example
    *
    * ```js
-   * const {setAttachedResults} = loadInsightAttachedResultsActions(engine);
+   * const {setAttachedResults} = loadAttachedResultsActions(engine);
+   * engine.dispatch(setAttachedResults({results: attachedResults}));
    * ```
    *
-   * engine.dispatch(setAttachedResults(attachedResults, loading));
-   *
-   * @param attachedResults - The attached results records corresponding to this record.
-   * @param loading - Optional state of loading.
    * @param payload - The action creator payload.
    * @returns A dispatchable action.
    */
@@ -66,7 +64,13 @@ export function loadAttachedResultsActions(engine: InsightEngine): AttachedResul
   engine.addReducers({attachedResults});
 
   return {
-    setAttachedResults,
+    setAttachedResults: withDeprecationWarning(
+      engine.logger,
+      setAttachedResults,
+      'The `loading` property of the `setAttachedResults` payload',
+      "Omit it: Headless doesn't use this property.",
+      (payload) => payload?.loading !== undefined
+    ),
     detachResult,
     attachResult,
   };
