@@ -1,8 +1,8 @@
 /**
  * Checks a packed package against docs/adr/0009-v4-package-file-names-and-entry-fields.md.
- * Rule names follow the ADR's numbered rules. What `exports` maps, such as the `types` conditions
- * of rule 5 and the `main` and `types` fallbacks, is left to Are The Types Wrong, which resolves
- * every entry point in every mode.
+ * Rule names follow the ADR's numbered rules. What `exports` maps is left to Are The Types Wrong,
+ * which resolves every entry point in every mode; rule 5's explicit `types` condition is left to
+ * review, since a `.d.ts` next to its `.js` resolves without one.
  */
 export const CONVENTION_RULES = {
   'type-module': 'Rule 1: the package declares `"type": "module"`.',
