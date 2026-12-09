@@ -470,6 +470,47 @@ describe('CoreCommerceFacet', () => {
 
         expect(facet.state.canShowLessValues).toBe(true);
       });
+
+      describe('when the facet is a numeric facet', () => {
+        const numericValues = [
+          {start: 0, end: 50, endInclusive: false, state: 'selected' as const},
+          {start: 50, end: 100, endInclusive: false, state: 'idle' as const},
+          {start: 100, end: 150, endInclusive: false, state: 'idle' as const},
+        ];
+
+        it("should be 'false' when the initial number of values is undefined", () => {
+          setFacetRequest({
+            type: 'numericalRange',
+            values: numericValues,
+            initialNumberOfValues: undefined,
+          });
+          initFacet();
+
+          expect(facet.state.canShowLessValues).toBe(false);
+        });
+
+        it("should be 'false' when the initial number of values is null", () => {
+          setFacetRequest({
+            type: 'numericalRange',
+            values: numericValues,
+            initialNumberOfValues: null as unknown as number,
+          });
+          initFacet();
+
+          expect(facet.state.canShowLessValues).toBe(false);
+        });
+
+        it("should be 'false' when the length of the values is greater than the initial number of values and there is at least one idle value", () => {
+          setFacetRequest({
+            type: 'numericalRange',
+            values: numericValues,
+            initialNumberOfValues: 2,
+          });
+          initFacet();
+
+          expect(facet.state.canShowLessValues).toBe(false);
+        });
+      });
     });
 
     describe('#hasActiveValues', () => {

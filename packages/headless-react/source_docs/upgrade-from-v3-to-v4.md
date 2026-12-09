@@ -296,6 +296,25 @@ export default function Cart() {
 
 Rename the hook where you destructure it; it no longer shadows React's own `useContext`. On a search definition, destructure `useSearchContext` to read the custom context values of the request.
 
+#### `moreValuesAvailable` on commerce category facet values <!-- KIT-6922 -->
+
+`@coveo/headless-ssr/react/commerce` re-exports the Headless commerce types, so `CategoryFacetValue.moreValuesAvailable` is typed `boolean | null` there too: the simplified facet responses of the Commerce API, planned for summer 2027, set it only on the selected value.
+
+**Headless Version 3**
+
+```tsx
+const {activeValue} = categoryFacet.state;
+const showMoreButton: boolean = activeValue ? activeValue.moreValuesAvailable : false;
+```
+
+**Headless Version 4**
+
+```tsx
+const showMoreButton = categoryFacet.state.canShowMoreValues;
+```
+
+`canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
+
 ## Removals
 
 <!-- TODO: KIT-6388 -->
