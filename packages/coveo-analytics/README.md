@@ -10,7 +10,7 @@ The Coveo analytics JavaScript client (coveo.analytics.js, or `coveoua`), which 
 npm install coveo.analytics
 ```
 
-`coveo.analytics` ships ES modules only and requires Node.js 24 or later. Coveo's UI libraries (Headless, Atomic and Quantic) already log their own events, so you only need this package to log events from a UI that doesn't use them.
+`coveo.analytics` ships ES modules only and requires Node.js 24.11 or a later 24.x release. Coveo's UI libraries (Headless, Atomic and Quantic) already log their own events, so you only need this package to log events from a UI that doesn't use them.
 
 ## Usage
 

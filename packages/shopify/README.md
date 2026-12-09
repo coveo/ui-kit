@@ -10,7 +10,7 @@ Utilities to integrate Shopify storefronts with the Coveo commerce engine, inclu
 npm install @coveo/shopify
 ```
 
-`@coveo/shopify` ships ES modules only and requires Node.js 24 or later.
+`@coveo/shopify` ships ES modules only and requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

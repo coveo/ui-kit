@@ -6,7 +6,7 @@ Scaffold a Coveo UI project (Atomic or Headless) from the official [ui-kit sampl
 
 ## Install
 
-There's nothing to install: run it with `npm create`, `pnpm create` or `npx`. It requires Node.js 24 or later.
+There's nothing to install: run it with `npm create`, `pnpm create` or `npx`. It requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

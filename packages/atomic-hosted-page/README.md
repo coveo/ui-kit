@@ -10,7 +10,7 @@ A web component, `<atomic-hosted-ui>`, that injects a Coveo hosted search page i
 npm install @coveo/atomic-hosted-page
 ```
 
-`@coveo/atomic-hosted-page` ships ES modules only and requires Node.js 24 or later. You can also load it from the CDN:
+`@coveo/atomic-hosted-page` ships ES modules only and requires Node.js 24.11 or a later 24.x release. You can also load it from the CDN:
 
 ```html
 <script

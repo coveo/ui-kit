@@ -10,7 +10,7 @@ Angular components that wrap the [Atomic](https://docs.coveo.com/en/atomic/lates
 npm install @coveo/atomic-angular @coveo/headless
 ```
 
-`@coveo/atomic-angular` ships ES modules only and requires Node.js 24 or later. For the supported Angular versions, see the package's `peerDependencies`.
+`@coveo/atomic-angular` ships ES modules only and requires Node.js 24.11 or a later 24.x release. For the supported Angular versions, see the package's `peerDependencies`.
 
 ## Usage
 

@@ -10,7 +10,7 @@ Functions to help authenticate with the Coveo platform.
 npm install @coveo/auth
 ```
 
-`@coveo/auth` ships ES modules only and requires Node.js 24 or later.
+`@coveo/auth` ships ES modules only and requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

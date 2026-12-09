@@ -10,7 +10,7 @@ A web-component library for building modern UIs interfacing with the Coveo platf
 npm install @coveo/atomic @coveo/headless
 ```
 
-`@coveo/atomic` ships ES modules only and requires Node.js 24 or later. You can also load it from the Coveo CDN; see the [Atomic documentation](https://docs.coveo.com/en/atomic/latest/).
+`@coveo/atomic` ships ES modules only and requires Node.js 24.11 or a later 24.x release. You can also load it from the Coveo CDN; see the [Atomic documentation](https://docs.coveo.com/en/atomic/latest/).
 
 ## Usage
 

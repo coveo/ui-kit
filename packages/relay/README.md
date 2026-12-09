@@ -10,7 +10,7 @@ A compact library for emitting Event Protocol analytics events to Coveo. This da
 npm install @coveo/relay
 ```
 
-`@coveo/relay` ships ES modules only and requires Node.js 24 or later.
+`@coveo/relay` ships ES modules only and requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

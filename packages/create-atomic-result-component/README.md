@@ -9,7 +9,7 @@ Add a custom Atomic v3 result component to a project made with `@coveo/create-at
 
 ## Install
 
-There's nothing to install: run it with `npm init` or `npx`. It requires Node.js 24 or later.
+There's nothing to install: run it with `npm init` or `npx`. It requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

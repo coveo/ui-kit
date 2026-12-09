@@ -10,7 +10,7 @@ A simple schema validator, used by the Coveo libraries to validate options.
 npm install @coveo/bueno
 ```
 
-`@coveo/bueno` ships ES modules only and requires Node.js 24 or later.
+`@coveo/bueno` ships ES modules only and requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

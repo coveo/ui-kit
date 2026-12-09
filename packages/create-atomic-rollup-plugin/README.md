@@ -13,7 +13,7 @@ A Rollup plugin that resolves `@coveo/atomic` and `@coveo/headless` imports to t
 npm install --save-dev @coveo/create-atomic-rollup-plugin
 ```
 
-`@coveo/create-atomic-rollup-plugin` ships ES modules only and requires Node.js 24 or later.
+`@coveo/create-atomic-rollup-plugin` ships ES modules only and requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

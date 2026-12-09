@@ -10,7 +10,7 @@ Server-side rendering (SSR) for [Coveo Headless](https://docs.coveo.com/en/headl
 npm install @coveo/headless-ssr @coveo/headless
 ```
 
-`@coveo/headless-ssr` ships ES modules only and requires Node.js 24 or later. It depends on the exact version of `@coveo/headless` it's released with: if your app also imports `@coveo/headless`, install the same version of both packages.
+`@coveo/headless-ssr` ships ES modules only and requires Node.js 24.11 or a later 24.x release. It depends on the exact version of `@coveo/headless` it's released with: if your app also imports `@coveo/headless`, install the same version of both packages.
 
 ## Usage
 

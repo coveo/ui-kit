@@ -9,7 +9,7 @@ Scaffold a Coveo Atomic v3 search page project.
 
 ## Install
 
-There's nothing to install: run it with `npm init` or `npx`. It requires Node.js 24 or later.
+There's nothing to install: run it with `npm init` or `npx`. It requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

@@ -10,7 +10,7 @@ React components that wrap the [Atomic](https://docs.coveo.com/en/atomic/latest/
 npm install @coveo/atomic-react @coveo/headless
 ```
 
-`@coveo/atomic-react` ships ES modules only and requires Node.js 24 or later. React and React DOM are peer dependencies.
+`@coveo/atomic-react` ships ES modules only and requires Node.js 24.11 or a later 24.x release. React and React DOM are peer dependencies.
 
 ## Usage
 

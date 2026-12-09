@@ -10,7 +10,7 @@ React utilities for building server-side rendered (SSR) search and commerce inte
 npm install @coveo/headless-react react react-dom
 ```
 
-`@coveo/headless-react` ships ES modules only, requires Node.js 24 or later and React 19.
+`@coveo/headless-react` ships ES modules only, requires Node.js 24.11 or a later 24.x release and React 19.
 
 ## Usage
 

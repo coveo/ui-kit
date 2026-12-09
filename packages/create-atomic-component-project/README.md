@@ -9,7 +9,7 @@ Scaffold a Stencil project for building and publishing custom Atomic v3 componen
 
 ## Install
 
-There's nothing to install: run it with `npm init` or `npx`. It requires Node.js 24 or later.
+There's nothing to install: run it with `npm init` or `npx`. It requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 
