@@ -2,7 +2,8 @@
  * Findings that `check-package.mjs` accepts, each with the reason it is not fixed.
  *
  * Keys are package names; `*` applies to every package. An ignore matches a finding when every
- * field it sets (`tool`, `rule`, `mode`, `entrypoint`, `path`) equals the finding's. A
+ * field it sets (`tool`, `rule`, `mode`, `entrypoint`, `path`) equals the finding's. For
+ * `convention` findings, `path` is the file or `package.json` field the finding is about. A
  * package-scoped ignore that no longer matches anything fails the check, so remove it with the fix.
  * attw rules are the problem kinds `@arethetypeswrong/core` reports (`FalseCJS`, `NoResolution`, ...),
  * and publint rules are its message codes.
@@ -36,7 +37,35 @@ export const ignores = {
         'A new v4 package with no `main` or `types` fallback, which ADR 0009 makes optional: it has no users on tools that ignore `exports`.',
     },
   ],
+  '@coveo/atomic-angular': [
+    {
+      tool: 'convention',
+      rule: 'mjs-file',
+      path: 'fesm2022/coveo-atomic-angular.mjs',
+      reason:
+        'The Angular Package Format, which ng-packagr writes and the Angular CLI expects, names its bundles `.mjs` (ADR 0009, "Packages that follow their platform\'s format").',
+    },
+    {
+      tool: 'convention',
+      rule: 'legacy-entry-field',
+      path: 'module',
+      reason:
+        'The Angular Package Format, which ng-packagr writes, declares a `module` field (ADR 0009, "Packages that follow their platform\'s format").',
+    },
+  ],
   'coveo.analytics': [
+    {
+      tool: 'convention',
+      rule: 'cjs-file',
+      path: 'dist/coveoua.cjs',
+      reason: 'UMD script that sets the `coveoua` global (ADR 0009, rule 4).',
+    },
+    {
+      tool: 'convention',
+      rule: 'cjs-file',
+      path: 'dist/coveoua.debug.cjs',
+      reason: 'UMD script that sets the `coveoua` global (ADR 0009, rule 4).',
+    },
     {
       tool: 'attw',
       entrypoint: './dist/coveoua.js',

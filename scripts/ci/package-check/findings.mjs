@@ -75,7 +75,7 @@ const MATCH_FIELDS = ['tool', 'rule', 'mode', 'entrypoint', 'path'];
 /**
  * A field set to `{not: value}` matches every value but that one.
  * @typedef {string | {not: string}} Matcher
- * @typedef {{tool: 'publint' | 'attw', rule?: Matcher, mode?: Matcher, entrypoint?: Matcher, path?: Matcher, reason: string}} Ignore
+ * @typedef {{tool: 'publint' | 'attw' | 'convention', rule?: Matcher, mode?: Matcher, entrypoint?: Matcher, path?: Matcher, reason: string}} Ignore
  * @param {Ignore} ignore
  */
 export function matches(ignore, finding) {

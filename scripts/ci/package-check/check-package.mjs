@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Packs the package in the current directory the way `pnpm publish` would, then fails on every
- * publint message (suggestions included) and every Are The Types Wrong problem in every resolution
- * mode, unless `ignores.mjs` records a reason for it. Samples, which are app templates, only run publint.
+ * publint message (suggestions included), every Are The Types Wrong problem in every resolution
+ * mode and every departure from the v4 file naming and entry-field convention (ADR 0009), unless
+ * `ignores.mjs` records a reason for it. Samples, which are app templates, only run publint.
  */
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
@@ -11,6 +12,7 @@ import {join} from 'node:path';
 import {checkPackage, createPackageFromTarballData} from '@arethetypeswrong/core';
 import {publint} from 'publint';
 import {formatMessage, formatMessagePath} from 'publint/utils';
+import {conventionFindings} from './convention.mjs';
 import {
   applyIgnores,
   attwFindings,
@@ -44,12 +46,25 @@ const findings = publintFindings(messages, {
 
 if (packageJson.name.startsWith('@coveo/ui-kit-sample-')) {
   console.info(
-    'attw: skipped, samples are app templates that @coveo/create-ui copies, not libraries.'
+    'attw and the ADR 0009 convention: skipped, samples are app templates that @coveo/create-ui copies, not libraries.'
   );
-} else if (pkg.exports === undefined) {
-  console.info('attw: skipped, the package has no `exports` field, so there is nothing to import.');
 } else {
-  findings.push(...attwFindings(await checkPackage(createPackageFromTarballData(tarball))));
+  const packed = createPackageFromTarballData(tarball);
+  const root = `/node_modules/${packed.packageName}/`;
+  findings.push(
+    ...conventionFindings(
+      pkg,
+      packed.listFiles().map((file) => file.slice(root.length)),
+      (file) => packed.readFile(`${root}${file}`)
+    )
+  );
+  if (pkg.exports === undefined) {
+    console.info(
+      'attw: skipped, the package has no `exports` field, so there is nothing to import.'
+    );
+  } else {
+    findings.push(...attwFindings(await checkPackage(packed)));
+  }
 }
 
 const {failures, ignored, unused} = applyIgnores(findings, ignoresFor(ignores, packageJson.name));
@@ -73,7 +88,7 @@ if (failures.length > 0 || unused.length > 0) {
   process.exitCode = 1;
 } else {
   console.info(
-    `${packageJson.name}: publint and attw report no unignored findings (${ignored.length} ignored).`
+    `${packageJson.name}: publint, attw and the ADR 0009 convention report no unignored findings (${ignored.length} ignored).`
   );
 }
 
@@ -91,7 +106,12 @@ function pack() {
 }
 
 function describe(finding) {
-  return finding.tool === 'attw'
-    ? `attw     ${finding.rule}  mode=${finding.mode}  entrypoint=${finding.entrypoint}`
-    : `publint  ${finding.level} ${finding.rule}  at ${finding.path}`;
+  switch (finding.tool) {
+    case 'attw':
+      return `attw        ${finding.rule}  mode=${finding.mode}  entrypoint=${finding.entrypoint}`;
+    case 'convention':
+      return `convention  ${finding.rule}  at ${finding.path}`;
+    default:
+      return `publint     ${finding.level} ${finding.rule}  at ${finding.path}`;
+  }
 }
