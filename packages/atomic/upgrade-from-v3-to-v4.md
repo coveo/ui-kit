@@ -436,6 +436,30 @@ container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
 
 Import the entry point of each component that your app inserts outside its templates. Apps built with webpack, Rspack or Vite already needed it.
 
+#### Atomic React components with Next.js and webpack <!-- KIT-6160 -->
+
+Atomic React now ships one module per component, each importing its component from `@coveo/atomic/components/<tag>`. With Next.js and webpack, importing Atomic React components also bundled and registered many Atomic components that the app didn't render; bundlers now keep only the components that your app renders, so a tag that your app writes only as HTML, such as a lowercase tag in JSX, is no longer registered unless you import it.
+
+**Atomic Version 3**
+
+```tsx
+import {AtomicSearchBox} from '@coveo/atomic-react';
+
+<AtomicSearchBox />
+<atomic-query-summary></atomic-query-summary>
+```
+
+**Atomic Version 4**
+
+```tsx
+import {AtomicQuerySummary, AtomicSearchBox} from '@coveo/atomic-react';
+
+<AtomicSearchBox />
+<AtomicQuerySummary />
+```
+
+Render the Atomic React component of each Atomic component. For a tag that your app inserts as HTML, such as through `innerHTML`, import its entry point, `@coveo/atomic/components/<tag>`. Apps built with Vite, Rspack or webpack outside Next.js already needed it.
+
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
 
 `defineCustomElements` takes the root to watch as its only argument, and no longer accepts the Stencil loader arguments `(window, options, root)`. With an argument that isn't a node, such as `window`, it registers nothing and its promise rejects with a `TypeError` that names the v4 call.

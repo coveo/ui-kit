@@ -23,7 +23,11 @@
     },
     "gen:lit": {
       "dependsOn": ["@coveo/atomic#build:cem", "@coveo/atomic#build:lit"],
-      "outputs": ["src/components/search/components.ts", "src/components/commerce/components.ts"]
+      "outputs": [
+        "src/components/search/components.ts",
+        "src/components/commerce/components.ts",
+        "src/components/generated/**"
+      ]
     }
   }
 }
