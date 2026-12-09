@@ -96,9 +96,11 @@ useCaseTestCases.forEach((useCase) => {
         baseFacet,
       }) => {
         const languageValues = facetManager.getFacetValuesByFacetId('language');
+        const dateValues = facetManager.getFacetValuesByFacetId('date');
         const objectTypeValues =
           facetManager.getFacetValuesByFacetId('objecttype');
         await expect(languageValues.first()).toContainText('(100)');
+        await expect(dateValues.first()).toContainText('(10)');
         await expect(objectTypeValues.first()).toContainText('(50)');
 
         const searchResponsePromise = baseFacet.waitForSearchResponse();
@@ -106,6 +108,7 @@ useCaseTestCases.forEach((useCase) => {
         await searchResponsePromise;
 
         await expect(languageValues.first()).toContainText('(200)');
+        await expect(dateValues.first()).toContainText('(110)');
         await expect(objectTypeValues.first()).toContainText('(150)');
       });
     });
