@@ -1,6 +1,6 @@
 import fm from 'fetch-mock';
 import type {Mock} from 'vitest';
-import * as CrossFetch from 'cross-fetch';
+import {fetch} from '../src/client/fetch';
 
 type FetchMockInstance = ReturnType<typeof fm.createInstance>;
 type CallLog = NonNullable<ReturnType<FetchMockInstance['callHistory']['lastCall']>>;
@@ -50,11 +50,11 @@ export function mockFetch() {
 
   return {
     fetchMock,
-    // `cross-fetch` is aliased to tests/crossFetch.ts in vitest.config.ts, so
-    // `fetch` is already a mock and can be reprogrammed directly. ESM exports
-    // cannot be spied on the way the Jest setup did.
+    // tests/setup.js mocks src/client/fetch.ts with tests/fetch.ts, so `fetch` is
+    // already a mock and can be reprogrammed directly. ESM exports cannot be
+    // spied on the way the Jest setup did.
     fetchMockBeforeEach: () =>
-      (CrossFetch.fetch as unknown as Mock)
+      (fetch as unknown as Mock)
         .mockReset()
         .mockImplementation(instance.fetchHandler as unknown as Mock),
   };

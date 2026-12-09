@@ -25,7 +25,6 @@
     "template/.gitignore"
   ],
   "type": "module",
-  "main": "index.js",
   "publishConfig": {
     "access": "public"
   },

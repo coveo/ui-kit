@@ -36,7 +36,6 @@ import {
   isFacetValueSelected,
 } from '../../../../features/facets/facet-set/facet-set-utils.js';
 import type {FacetSortCriterion} from '../../../../features/facets/facet-set/interfaces/request.js';
-import {selectActiveTab} from '../../../../features/tab-set/tab-set-selectors.js';
 import type {
   ConfigurationSection,
   FacetOptionsSection,
@@ -368,14 +367,12 @@ export function buildCoreFacet(
 
   const facetId = determineFacetId(engine, props.options);
   const tabs = props.options.tabs ?? {};
-  const activeTab = selectActiveTab(engine.state.tabSet);
   const registrationOptions = {
     ...defaultFacetOptions,
     ...omit('facetSearch', props.options),
     field: props.options.field,
     facetId,
     tabs,
-    activeTab,
   };
 
   const options: Required<FacetOptions> = {

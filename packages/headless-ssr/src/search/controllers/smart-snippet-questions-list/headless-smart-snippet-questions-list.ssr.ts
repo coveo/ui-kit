@@ -3,14 +3,14 @@ import type {SmartSnippetQuestionsListProps} from '@coveo/headless';
 import {buildSmartSnippetQuestionsList, type SmartSnippetQuestionsList} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type CoreSmartSnippetQuestionsList,
-  type CoreSmartSnippetQuestionsListState,
-  type SmartSnippetQuestionsListOptions,
-  type SmartSnippetQuestionsListProps,
-  type SmartSnippetRelatedQuestion,
-  type SmartSnippetQuestionsListState,
-  type SmartSnippetQuestionsList,
+export type {
+  CoreSmartSnippetQuestionsList,
+  CoreSmartSnippetQuestionsListState,
+  SmartSnippetQuestionsListOptions,
+  SmartSnippetQuestionsListProps,
+  SmartSnippetRelatedQuestion,
+  SmartSnippetQuestionsListState,
+  SmartSnippetQuestionsList,
 } from '@coveo/headless';
 
 export interface SmartSnippetQuestionsListDefinition extends ControllerDefinition<

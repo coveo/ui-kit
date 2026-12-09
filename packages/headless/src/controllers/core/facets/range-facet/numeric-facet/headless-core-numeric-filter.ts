@@ -17,7 +17,6 @@ import {
 import {numericFacetSelectedValuesSelector} from '../../../../../features/facets/range-facets/numeric-facet-set/numeric-facet-selectors.js';
 import {numericFacetSetReducer as numericFacetSet} from '../../../../../features/facets/range-facets/numeric-facet-set/numeric-facet-set-slice.js';
 import {searchReducer as search} from '../../../../../features/search/search-slice.js';
-import {selectActiveTab} from '../../../../../features/tab-set/tab-set-selectors.js';
 import type {
   ConfigurationSection,
   FacetOptionsSection,
@@ -178,7 +177,6 @@ export function buildCoreNumericFilter(
   const getState = () => engine.state;
   const facetId = determineFacetId(engine, props.options);
   const tabs = props.options.tabs ?? {};
-  const activeTab = selectActiveTab(engine.state.tabSet);
   const options: RegisterNumericFacetActionCreatorPayload = {
     ...props.options,
     currentValues: props.initialState?.range
@@ -187,7 +185,6 @@ export function buildCoreNumericFilter(
     generateAutomaticRanges: false,
     facetId,
     tabs,
-    activeTab,
   };
 
   validateNumericFacetOptions(engine, options);

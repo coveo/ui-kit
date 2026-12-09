@@ -3,18 +3,19 @@ import type {Mock} from 'vitest';
 import {lastCallBody, mockFetch} from '../../tests/fetchMock';
 import CoveoAnalyticsClient from '../client/analytics';
 import {NoopAnalytics} from '../client/noopAnalytics';
-import {
-  CustomEventsTypes,
+import type {
   GeneratedAnswerFeedbackReason,
   GeneratedAnswerFeedbackReasonOption,
   GeneratedAnswerRephraseFormat,
   PartialDocumentInformation,
-  SearchPageEvents,
   StaticFilterToggleValueMetadata,
 } from '../searchPage/searchPageEvents';
-import {CoveoInsightClient, InsightClientProvider} from './insightClient';
+import {CustomEventsTypes, SearchPageEvents} from '../searchPage/searchPageEvents';
+import type {InsightClientProvider} from './insightClient';
+import {CoveoInsightClient} from './insightClient';
 import doNotTrack from '../donottrack';
-import {InsightEvents, InsightStaticFilterToggleValueMetadata} from './insightEvents';
+import type {InsightStaticFilterToggleValueMetadata} from './insightEvents';
+import {InsightEvents} from './insightEvents';
 import {Cookie} from '../cookieutils';
 
 const baseCaseMetadata = {

@@ -9,7 +9,7 @@ import {
   type CoveoShopifyOptions,
   fetchAppProxyConfig,
   publishCustomShopifyEvent,
-} from './search';
+} from './search.js';
 
 const getSampleSearchEngineConfigurationWithTrackingId = () => ({
   ...getSampleSearchEngineConfiguration(),

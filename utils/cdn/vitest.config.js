@@ -51,7 +51,10 @@ export default defineConfig({
           await page.route(isCdnFile, serveCdnFile);
         },
         async stopServingCdnAsIs({page}) {
-          await page.unroute(isCdnFile, serveCdnFile);
+          // `page.unroute(url, handler)` always runs with the default behavior and has no option to change it: a route
+          // that is still waiting on `atomicChunkDelayMs` throws "Route is already handled!" once interception is
+          // turned off, after the tests passed. `unrouteAll` ignores errors thrown by the handlers still in flight.
+          await page.unrouteAll({behavior: 'ignoreErrors'});
         },
       },
       instances: [

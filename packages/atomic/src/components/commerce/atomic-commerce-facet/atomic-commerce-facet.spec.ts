@@ -76,7 +76,6 @@ describe('atomic-commerce-facet', () => {
     mockedFacet = buildFakeRegularFacet({
       implementation: {
         toggleSelect: vi.fn(),
-        toggleExclude: vi.fn(),
         deselectAll: vi.fn(),
         showMoreValues: vi.fn(),
         showLessValues: vi.fn(),
@@ -85,8 +84,6 @@ describe('atomic-commerce-facet', () => {
           updateText: vi.fn(),
           search: vi.fn(),
           select: vi.fn(),
-          exclude: vi.fn(),
-          singleExclude: vi.fn(),
           singleSelect: vi.fn(),
           showMoreResults: vi.fn(),
         },
@@ -475,8 +472,6 @@ describe('atomic-commerce-facet', () => {
           updateText: vi.fn(),
           search: vi.fn(),
           select: vi.fn(),
-          exclude: vi.fn(),
-          singleExclude: vi.fn(),
           singleSelect: vi.fn(),
           showMoreResults: vi.fn(),
         },

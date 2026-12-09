@@ -1,4 +1,4 @@
-import type {Product} from '@coveo/headless-react/ssr-commerce-next';
+import type {Product} from '@coveo/headless-ssr/react/commerce';
 
 // The price the shopper pays: the promotional price when it is lower than the base price.
 export function effectivePrice({

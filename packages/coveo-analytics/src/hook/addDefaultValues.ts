@@ -1,4 +1,4 @@
-import {AnalyticsClientSendEventHook} from '../client/analytics';
+import type {AnalyticsClientSendEventHook} from '../client/analytics';
 import {hasDocument, hasNavigator} from '../detector';
 import {EventType} from '../events';
 

@@ -1,4 +1,3 @@
-import type {HTMLStencilElement} from '@stencil/core/internal';
 import {LitElement} from 'lit';
 import type {Constructor} from './mixin-common';
 
@@ -23,8 +22,6 @@ export const ChildrenUpdateCompleteMixin = <T extends Constructor<LitElement>>(s
               return;
             }
             await child.updateComplete;
-          } else if ('componentOnReady' in child) {
-            await (child as HTMLStencilElement).componentOnReady();
           }
         })
       );

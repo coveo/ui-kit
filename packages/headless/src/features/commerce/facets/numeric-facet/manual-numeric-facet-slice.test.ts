@@ -8,7 +8,6 @@ import {
 } from '../core-facet/core-facet-actions.js';
 import {manualNumericFacetReducer} from './manual-numeric-facet-slice.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
 } from './numeric-facet-actions.js';
@@ -35,10 +34,6 @@ describe('manualNumericFacetSlice', () => {
   });
 
   it.each([
-    {
-      action: toggleExcludeNumericFacetValue,
-      name: 'toggleExcludeNumericFacetValue',
-    },
     {
       action: toggleSelectNumericFacetValue,
       name: 'toggleSelectNumericFacetValue',
@@ -85,6 +80,47 @@ describe('manualNumericFacetSlice', () => {
     );
 
     expect(finalState).toEqual({'some-facet': {manualRange: someManualRange}});
+  });
+
+  it.each([
+    {action: restoreSearchParameters, name: 'restoreSearchParameters'},
+    {
+      action: restoreProductListingParameters,
+      name: 'restoreProductListingParameters',
+    },
+  ])(
+    'should restore an excluded manual range as selected when "$name" is dispatched',
+    ({action}) => {
+      const state = buildMockCommerceState();
+
+      const finalState = manualNumericFacetReducer(
+        state.manualNumericFacetSet,
+        action({
+          mnf: {
+            'some-facet': [{...someManualRange, state: 'excluded'}],
+          },
+        })
+      );
+
+      expect(finalState).toEqual({'some-facet': {manualRange: someManualRange}});
+    }
+  );
+
+  it.each([
+    {action: restoreSearchParameters, name: 'restoreSearchParameters'},
+    {
+      action: restoreProductListingParameters,
+      name: 'restoreProductListingParameters',
+    },
+  ])('should restore an empty manual range as undefined when "$name" is dispatched', ({action}) => {
+    const state = buildMockCommerceState();
+
+    const finalState = manualNumericFacetReducer(
+      state.manualNumericFacetSet,
+      action({mnf: {'some-facet': []}})
+    );
+
+    expect(finalState).toEqual({'some-facet': {manualRange: undefined}});
   });
 
   it.each([

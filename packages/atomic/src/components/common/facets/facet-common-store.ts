@@ -1,4 +1,4 @@
-import type {VNode} from '@stencil/core';
+import type {nothing, TemplateResult} from 'lit';
 
 export interface FacetInfo {
   facetId: string;
@@ -11,7 +11,7 @@ export type FacetType = 'facets' | 'numericFacets' | 'dateFacets' | 'categoryFac
 
 export interface FacetValueFormat<ValueType> {
   format(facetValue: ValueType): string;
-  content?(facetValue: ValueType): VNode;
+  content?(facetValue: ValueType): TemplateResult | typeof nothing;
 }
 
 export type FacetStore<F extends FacetInfo> = Record<string, F>;

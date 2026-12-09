@@ -1,10 +1,11 @@
-import {
+import type {
   AnalyticsRequestClient,
   IAnalyticsRequestOptions,
   IAnalyticsClientOptions,
 } from './analyticsRequestClient';
-import {AnyEventResponse, EventType, IRequestPayload} from '../events';
-import {fetch} from 'cross-fetch';
+import type {AnyEventResponse, IRequestPayload} from '../events';
+import {EventType} from '../events';
+import {fetch} from './fetch';
 
 export class AnalyticsFetchClient implements AnalyticsRequestClient {
   constructor(private opts: IAnalyticsClientOptions) {}

@@ -1,5 +1,5 @@
-import {AnalyticsClient, PreparedEvent} from './analytics';
-import {
+import type {AnalyticsClient, PreparedEvent} from './analytics';
+import type {
   AnyEventResponse,
   SearchEventResponse,
   ClickEventResponse,
@@ -7,7 +7,6 @@ import {
   VisitResponse,
   HealthResponse,
   ViewEventResponse,
-  EventType,
   PreparedSearchEventRequest,
   SearchEventRequest,
   ClickEventRequest,
@@ -17,6 +16,7 @@ import {
   PreparedViewEventRequest,
   ViewEventRequest,
 } from '../events';
+import {EventType} from '../events';
 import {libVersion} from '../version';
 import {NoopRuntime} from './runtimeEnvironment';
 

@@ -2,7 +2,6 @@ import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engi
 import {stateKey} from '../../../../app/state-key.js';
 import {
   deselectAllValuesInCoreFacet,
-  updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../../../../features/commerce/facets/core-facet/core-facet-actions.js';
 import {facetRequestSelector} from '../../../../features/commerce/facets/facet-set/facet-set-selector.js';
@@ -59,7 +58,6 @@ interface CoreCommerceFacetProps {
 export interface CoreCommerceFacetOptions {
   facetId: string;
   toggleSelectActionCreator: ToggleActionCreator;
-  toggleExcludeActionCreator?: ToggleActionCreator;
   fetchProductsActionCreator: FetchProductsActionCreator;
   facetResponseSelector: (
     state: CommerceEngine[typeof stateKey],
@@ -72,7 +70,6 @@ export type CommerceFacetOptions = Omit<
   CoreCommerceFacetOptions,
   | 'fetchProductsActionCreator'
   | 'toggleSelectActionCreator'
-  | 'toggleExcludeActionCreator'
   | 'facetResponseSelector'
   | 'isFacetLoadingResponseSelector'
 >;
@@ -88,35 +85,17 @@ export type CoreCommerceFacet<
    */
   toggleSelect(selection: ValueRequest): void;
   /**
-   * Toggles exclusion of the specified facet value.
-   *
-   * @param selection - The facet value to exclude.
-   */
-  toggleExclude(selection: ValueRequest): void;
-  /**
    * Toggles selection of the specified facet value, deselecting all others.
    *
    * @param selection - The facet value to single select.
    */
   toggleSingleSelect(selection: ValueRequest): void;
   /**
-   * Toggles exclusion of the specified facet value, deselecting all others.
-   *
-   * @param selection - The facet value to single exclude.
-   */
-  toggleSingleExclude(selection: ValueRequest): void;
-  /**
    * Whether the specified facet value is selected.
    *
    * @param value - The facet value to evaluate.
    */
   isValueSelected(value: ValueResponse): boolean;
-  /**
-   * Whether the specified facet value is excluded.
-   *
-   * @param value - The facet value to evaluate.
-   */
-  isValueExcluded(value: ValueResponse): boolean;
 };
 
 /**
@@ -181,19 +160,6 @@ export function buildCoreCommerceFacet<
       dispatch(props.options.fetchProductsActionCreator());
     },
 
-    toggleExclude: (selection: ValueRequest) => {
-      // TODO CAPI-409: Rework facet type definitions
-      if (!props.options.toggleExcludeActionCreator) {
-        engine.logger.warn(
-          'No toggle exclude action creator provided; calling #toggleExclude had no effect.'
-        );
-        return;
-      }
-
-      dispatch(props.options.toggleExcludeActionCreator({selection, facetId}));
-      dispatch(props.options.fetchProductsActionCreator());
-    },
-
     // Must use a function here to properly support inheritance with `this`.
     toggleSingleSelect: function (selection: ValueRequest) {
       if (selection.state === 'idle') {
@@ -203,29 +169,8 @@ export function buildCoreCommerceFacet<
       this.toggleSelect(selection);
     },
 
-    // Must use a function here to properly support inheritance with `this`.
-    toggleSingleExclude: function (selection: ValueRequest) {
-      // TODO CAPI-409: Rework facet type definitions
-      if (!props.options.toggleExcludeActionCreator) {
-        engine.logger.warn(
-          'No toggle exclude action creator provided; calling #toggleSingleExclude had no effect.'
-        );
-        return;
-      }
-
-      if (selection.state === 'idle') {
-        dispatch(deselectAllValuesInCoreFacet({facetId}));
-      }
-
-      this.toggleExclude(selection);
-    },
-
     isValueSelected: (value: ValueResponse) => {
       return value.state === 'selected';
-    },
-
-    isValueExcluded: (value: ValueResponse) => {
-      return value.state === 'excluded';
     },
 
     deselectAll() {
@@ -241,7 +186,6 @@ export function buildCoreCommerceFacet<
       const numberOfValues = numberInState + numberToNextMultipleOfConfigured;
 
       dispatch(updateCoreFacetNumberOfValues({facetId, numberOfValues}));
-      dispatch(updateCoreFacetIsFieldExpanded({facetId, isFieldExpanded: true}));
       dispatch(props.options.fetchProductsActionCreator());
     },
 
@@ -255,7 +199,6 @@ export function buildCoreCommerceFacet<
           numberOfValues: newNumberOfValues,
         })
       );
-      dispatch(updateCoreFacetIsFieldExpanded({facetId, isFieldExpanded: false}));
       dispatch(props.options.fetchProductsActionCreator());
     },
 

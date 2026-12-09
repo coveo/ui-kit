@@ -3,7 +3,7 @@ import '@/src/components/commerce/atomic-commerce-search-box-query-suggestions/a
 import '@/src/components/commerce/atomic-commerce-search-box-instant-products/atomic-commerce-search-box-instant-products.js';
 import '@/src/components/commerce/atomic-commerce-query-error/atomic-commerce-query-error.js';
 import {spreadProps} from '@open-wc/lit-helpers';
-import {Decorator} from '@storybook/web-components-vite';
+import type {Decorator} from '@storybook/web-components-vite';
 import {html} from 'lit';
 
 export const wrapInCommerceSearchBoxInstantProducts = (

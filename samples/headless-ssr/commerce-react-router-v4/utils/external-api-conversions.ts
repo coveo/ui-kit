@@ -1,4 +1,4 @@
-import type {CartItem} from '@coveo/headless-react/ssr-commerce-next';
+import type {CartItem} from '@coveo/headless-ssr/react/commerce';
 import type {ExternalCartItem} from '@/external-services/external-cart-service';
 
 export const toCoveoCartItem = (item: ExternalCartItem): CartItem => {

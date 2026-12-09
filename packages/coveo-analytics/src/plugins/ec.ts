@@ -4,7 +4,8 @@ import {
   convertProductToMeasurementProtocol,
   convertImpressionListToMeasurementProtocol,
 } from '../client/measurementProtocolMapping/commerceMeasurementProtocolMapper';
-import {BasePlugin, BasePluginEventTypes, PluginClass, PluginOptions} from './BasePlugin';
+import type {PluginClass, PluginOptions} from './BasePlugin';
+import {BasePlugin, BasePluginEventTypes} from './BasePlugin';
 import {coerceToNumber} from '../client/utils';
 
 export const ECPluginEventTypes = {

@@ -48,14 +48,14 @@ import {
   NO_CONCURRENT_REQUESTS,
   createConcurrentActions,
 } from './concurrent-actions.js';
-import {callWithRetry, type RetryOptions} from './request-retry.js';
 import {
   EMPTY_RENDERER_STREAM,
   RENDERER_PROTOCOL_VERSION,
   appendToRendererStream,
-  convertA2uiMessages,
+  inRendererProtocol,
   type RendererStream,
-} from './a2ui-v09-projection.js';
+} from './renderer-stream.js';
+import {callWithRetry, type RetryOptions} from './request-retry.js';
 import {createTurn, foldActivity, foldInitialization, SURFACE_ACTIVITY_KIND} from './fold.js';
 import {deriveNodeIdentityRegistry} from './in-transit-validation.js';
 import {restoreSession, serializeSession, type SerializedSession} from './serialize.js';
@@ -79,7 +79,7 @@ import {
 } from './session-surfaces.js';
 import type {
   A2uiState,
-  A2uiV09Message,
+  A2uiMessage,
   ActionError,
   Activity,
   ConcurrentFailure,
@@ -95,36 +95,30 @@ import type {
 // Kept structural so the renderer callback stays assignable without coupling this package to React
 // or the renderer package.
 /**
- * The standard A2-UI client-to-server message an A2-UI renderer passes to its `onAction` handler.
+ * A user action as an A2-UI v1.0 renderer reports it.
  *
  * @remarks
- * {@link Session.dispatchAction} accepts this shape, so it can be passed to the renderer's
- * `onAction` as is, with no adapter.
+ * This is the `action` object of the A2-UI 1.0 renderer-to-agent message
+ * (`renderer_to_agent.json`), so any A2-UI 1.0 renderer can pass what it reports to
+ * {@link Session.dispatchAction}: the object as is, or the message's `action` if the renderer
+ * reports the whole message. `@a2ui/web_core`'s `MessageProcessor`, for example, passes this
+ * object to the action handler given to its constructor, so `dispatchAction` can be that handler
+ * with no adapter. It is declared structurally, so `@coveo/thermidor` depends on no renderer
+ * package.
  *
  * @group Actions
  */
-export interface A2uiClientMessage {
-  /**
-   * The user interaction, when the message carries one. A message with no `userAction` is dropped,
-   * and nothing is sent.
-   */
-  userAction?: {
-    /** The action name declared by the dispatching component's contract. */
-    name: string;
-    /** The A2-UI surface the interaction originated on. */
-    surfaceId: string;
-    /** The id of the node that dispatched the action. A message without one is dropped. */
-    sourceComponentId?: string;
-    /** The action payload, validated against the action's contract before it is sent. */
-    context?: Record<string, unknown>;
-    /** A timestamp set by the renderer. The session ignores it. */
-    timestamp?: string;
-    // The core dispatch path ignores this renderer extension field.
-    /**
-     * A data-context path set by the renderer. The session ignores it.
-     */
-    dataContextPath?: string;
-  };
+export interface A2uiRendererAction {
+  /** The action name declared by the dispatching component's contract. */
+  name: string;
+  /** The A2-UI surface the interaction originated on. */
+  surfaceId: string;
+  /** The id of the node that dispatched the action. */
+  sourceComponentId: string;
+  /** The action payload, validated against the action's contract before it is sent. */
+  context?: Record<string, unknown>;
+  /** A timestamp set by the renderer. The session ignores it. */
+  timestamp?: string;
 }
 
 /**
@@ -169,8 +163,9 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    *
    * @remarks
    * - It is the session's only validation source.
-   * - Each `updateDataModel` operation the endpoint sends is validated against the component's
-   *   `state` schema, or the part of it the operation's path addresses, before it applies.
+   * - Each `updateDataModel` operation the endpoint sends, and each node state in a
+   *   `createSurface`'s inline `dataModel`, is validated against the component's `state` schema, or
+   *   the part of it the operation's path addresses, before it applies to {@link Session.state}.
    * - Each action payload is validated against the component's `actions` schema for the dispatched
    *   action name before the action is sent.
    * - Any A2-UI contract package of this shape works, such as `@coveo/thermidor-schema`.
@@ -220,8 +215,9 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * - The surfaces its earlier turns created are {@link DiscoveredSurface.readOnly | read-only};
    *   those of the last turn that created one stay live, and so does the last turn's retry.
    * - When it has a token, its `initialize` resumes the session: the restored shell stays until
-   *   the endpoint answers with a new, live shell under a new id. A failed turn opened from the
-   *   restored shell can't be retried once that shell is replaced.
+   *   the first activity snapshot of the endpoint's answer replaces it. A failed turn opened from
+   *   the restored shell can't be retried once that shell is replaced.
+   * - Without a token, the session doesn't send `initialize` by itself.
    * - If the endpoint answers with another session instead, the restored turns are dropped, and
    *   `a2uiMessages` deletes their surfaces.
    * - It can't be combined with `sessionId`.
@@ -278,7 +274,7 @@ export interface SessionSnapshot {
   /** Every live surface, as {@link Session.surfaces}. */
   readonly surfaces: readonly DiscoveredSurface[];
   /** The whole session's renderer stream, as {@link Session.a2uiMessages}. */
-  readonly a2uiMessages: readonly A2uiV09Message[];
+  readonly a2uiMessages: readonly A2uiMessage[];
   /** The validated data model of every live surface, as {@link Session.state}. */
   readonly state: A2uiState;
   /** The request in flight, as {@link Session.request}. */
@@ -294,7 +290,7 @@ export interface SessionSnapshot {
 // The handle exposes only the session client API, not an engine, interface, or state-library
 // object.
 /**
- * The client-side handle for one continuous interaction with the unified converse endpoint,
+ * The client-side handle for one continuous interaction with the Coveo converse endpoint,
  * returned by {@link createSession}.
  *
  * @group Session
@@ -336,22 +332,37 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
   /**
    * Every live surface of the session, in creation order, whichever run created it. A
    * surface lives from its `createSurface` until its `deleteSurface`, and a `createSurface` for a
-   * live id replaces that surface.
+   * live id replaces that surface. {@link DiscoveredSurface} describes when a loading placeholder
+   * is listed and which surfaces are read-only.
    */
   readonly surfaces: readonly DiscoveredSurface[];
   /**
-   * The session's whole renderer stream, in the A2-UI v0.9 shape, in arrival order. It only
-   * grows: feed each new message to a single renderer once. It follows the surface lifecycle
-   * across runs: a `deleteSurface` precedes a `createSurface` that replaces a live surface, and an
-   * operation on a surface that is not live is left out.
-   */
-  readonly a2uiMessages: readonly A2uiV09Message[];
-  /**
-   * The validated data model of every live surface, keyed by surface id, whichever turn wrote it.
+   * The session's whole renderer stream: the A2-UI 1.0 messages of every run and of the answers
+   * to concurrent actions, unchanged, in arrival order. It only grows: feed each new message to a
+   * single renderer once.
    *
    * @remarks
-   * - Each `updateDataModel` operation the endpoint sends is validated against the injected
-   *   contracts before it applies here.
+   * - It follows the surface lifecycle across runs, so one renderer can process it: the session
+   *   adds a `deleteSurface` before a `createSurface` that replaces a live surface, and leaves out
+   *   an `updateComponents` or `updateDataModel` for a surface that isn't live, and a
+   *   `deleteSurface` for a surface the stream never created. A resume that replaces the restored
+   *   shell adds a `deleteSurface` for each of its surfaces.
+   * - A message a 1.0 renderer would reject is left out: one whose `version` isn't `"1.0"`, one
+   *   that carries more or fewer than one operation, or a surface operation without a `surfaceId`
+   *   or with an `actionId`. So is an `updateDataModel` without a `value`, or whose `path` has an
+   *   empty segment.
+   * - The answer to a concurrent action adds only its `updateDataModel` messages that
+   *   {@link Session.state} accepts.
+   */
+  readonly a2uiMessages: readonly A2uiMessage[];
+  /**
+   * The validated data model of every live surface, keyed by surface id, whichever run wrote it.
+   *
+   * @remarks
+   * - Each write the endpoint sends is validated against the injected contracts, as
+   *   {@link SessionConfig.contracts} describes, before it applies here. A write that fails is
+   *   left out of the state, but a run's message that carries it stays in
+   *   {@link Session.a2uiMessages}.
    * - The answers to concurrent actions are applied on top without being recorded: a later
    *   recorded write to the same path replaces them, and {@link Session.serialize} leaves them out.
    */
@@ -362,11 +373,13 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * @remarks
    * - An action that opens no turn never changes a turn's status, so only this reports its
    *   failure, and a consumer can show it next to the block that dispatched it.
-   * - A turn-opening action's failure fails the turn it opened instead, and sets this only for a
-   *   concurrency conflict. A concurrent action's failure never sets it.
-   * - It is set when the endpoint rejects the action (after the session's own bounded retries for
-   *   concurrency conflicts), the action streams `RUN_ERROR`, its stream fails before a terminal
-   *   event, or its request can't be built.
+   * - A turn-opening action's failure fails the turn it opened instead, and sets this only when the
+   *   endpoint kept rejecting it because another request of the session was still running there.
+   *   A concurrent action's failure never sets it.
+   * - It is set when the endpoint rejects the action, the action streams `RUN_ERROR`, its stream
+   *   fails before a terminal event, or its request can't be built. The session retries a request
+   *   the endpoint rejects because another request of the session is still running there, for a
+   *   bounded time, before it reports the rejection.
    * - Surface updates streamed before the failure stay in state; the session does not roll them
    *   back.
    * - It is cleared when the next prompt or non-concurrent action is sent. A concurrent action
@@ -378,16 +391,16 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * The request the session is sending, or `undefined` when it is idle.
    *
    * @remarks
-   * - The session sends one request at a time, `initialize`, prompts and actions alike, in the
-   *   order they were dispatched. An action's run counts, a follow-up included.
-   * - An action the producer announces as concurrent is sent beside it and never sets it:
+   * - The session sends one request at a time: `initialize`, a prompt or a component action. A
+   *   dispatch made while one is in flight is withheld, not queued.
+   * - An action the endpoint announces as concurrent is sent beside it and never sets it:
    *   {@link Session.concurrentRequests} lists it.
    * - Read it synchronously, or through {@link Session.subscribe}.
    */
   readonly request: SessionRequest | undefined;
   /**
-   * The actions the producer announces as concurrent whose latest dispatch from their node awaits
-   * its answer (ADR-020).
+   * The actions the endpoint announces as concurrent whose latest dispatch from their node awaits
+   * its answer.
    *
    * @remarks
    * - One entry per surface, node and action name, in the order they were sent. Empty when none
@@ -400,8 +413,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    */
   readonly concurrentRequests: readonly ConcurrentRequest[];
   /**
-   * The actions the producer announces as concurrent whose latest dispatch from their node failed
-   * (ADR-020).
+   * The actions the endpoint announces as concurrent whose latest dispatch from their node failed.
    *
    * @remarks
    * - One entry per surface, node and action name, in the order they failed. Empty when none
@@ -409,9 +421,10 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * - A failure is a refused request, a `RUN_ERROR`, a stream that ends without a terminal event,
    *   or a request that can't be built. A dispatch a later one from its node superseded reports
    *   nothing.
-   * - An entry stays until the node dispatches the action again, whatever else the session sends
-   *   meanwhile, and leaves {@link Session.actionError} as it is.
-   * - Once the producer no longer announces the action as concurrent, its next dispatch sent as
+   * - An entry stays until the node's next dispatch of the action is sent or answered from the
+   *   cache, whatever else the session sends meanwhile. It leaves {@link Session.actionError} as
+   *   it is.
+   * - Once the endpoint no longer announces the action as concurrent, its next dispatch sent as
    *   the session's request clears the entry too, and supersedes a concurrent dispatch of the node
    *   action still in flight.
    * - Read it synchronously, or through {@link Session.subscribe}.
@@ -453,7 +466,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    */
   getSnapshot(): SessionSnapshot;
   /**
-   * Sends a prompt or a component action, and is the renderer's `onAction` handler.
+   * Sends a prompt or a component action, and is the renderer's action handler.
    *
    * @remarks
    * - The returned Promise always resolves once the dispatch's own request ends, and never
@@ -462,53 +475,57 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *   is withheld, a prompt included, and nothing is sent.
    * - A {@link SubmitPromptAction} opens a new streaming turn for its prompt, and resolves once
    *   that turn's stream ends.
-   * - An {@link A2uiClientMessage} is unwrapped to its `userAction`. The session finds the
-   *   dispatching component among its live surfaces, whichever turn created them, validates the
-   *   payload against that component's contract and, when it is valid, sends the action.
-   * - An action the producer announces as opening a turn, such as a follow-up chip, opens a new
+   * - For an {@link A2uiRendererAction}, the session finds the dispatching component among its
+   *   live surfaces, whichever run created them, validates the payload against that component's
+   *   contract and, when it is valid, sends the action.
+   * - An action the endpoint announces as opening a turn, such as a follow-up chip, opens a new
    *   streaming turn whose `input.action` records it, as a prompt does, and resolves once that
    *   turn's stream ends. It needs no active turn, so it can open the first turn of a session.
    * - Any other action only updates the surfaces. Its surface snapshots are recorded with the
    *   active turn, or with {@link Session.initialization} before the first turn, and its failure
    *   sets {@link Session.actionError}.
-   * - An action the producer announces as concurrent is sent at once, whatever request is in
-   *   flight, and never sets {@link Session.request}. Only the latest dispatch from a node is
-   *   shown, and one the producer allows to be reused is answered without a request. Its answer
-   *   isn't recorded, and its failure sets no {@link Session.actionError}.
+   * - An action the endpoint announces as concurrent is sent at once, whatever request is in
+   *   flight, and never sets {@link Session.request}; see {@link Session.isConcurrent}. Only the
+   *   latest dispatch of an action from a node is applied. When the endpoint allows the action's
+   *   answer to be reused and the session holds a matching answer younger than the allowed
+   *   lifetime, the dispatch is answered from that cache, without a request. Its answer isn't
+   *   recorded, and its failure sets no {@link Session.actionError}.
    * - Once a concurrent dispatch's Promise resolves, read what became of its node's action from
    *   the session, for the node's latest dispatch rather than this one:
    *   {@link Session.concurrentFailures} lists it when that dispatch failed,
    *   {@link Session.concurrentRequests} when it still awaits its answer, and neither when its
    *   answer was applied. So a dispatch a later one superseded reads that one's outcome, a failure
    *   included.
-   * - A message that can't be sent, such as one with no `userAction` or no `sourceComponentId`,
-   *   one from a node that matches no component, or one whose payload is invalid, is dropped with
-   *   a warning in development, and nothing is sent.
+   * - A message that can't be sent is dropped with a warning in development, and nothing is sent:
+   *   for example one with no `sourceComponentId`, from a node that matches no component, from a
+   *   {@link DiscoveredSurface.readOnly | read-only} surface (except a `productClick`) or with an
+   *   invalid payload, or a concurrent action before the session has a token.
    *
-   * @param message - A {@link SubmitPromptAction}, or the {@link A2uiClientMessage} the renderer
-   * passes to `onAction`.
+   * @param message - A {@link SubmitPromptAction}, or the {@link A2uiRendererAction} the renderer
+   * passes to its action handler.
    * @returns A Promise that resolves once the dispatch's request ends, or at once when nothing is
    * sent.
    *
    * @example
-   * Pass it as is to an A2-UI renderer, such as the `A2UIProvider` of `@copilotkit/a2ui-renderer`:
+   * Any A2-UI 1.0 renderer's action handler can call it. With `@a2ui/web_core`'s
+   * `MessageProcessor`, for example, which `@a2ui/react` renders from, it is the handler as is:
    *
-   * ```tsx
-   * <A2UIProvider catalog={catalog} onAction={session.dispatchAction}>
-   *   {children}
-   * </A2UIProvider>
+   * ```ts
+   * const processor = new MessageProcessor(catalogs, session.dispatchAction, {version: '1.0'});
    * ```
    */
-  dispatchAction: (message: A2uiClientMessage | SubmitPromptAction) => Promise<void>;
+  dispatchAction: (message: A2uiRendererAction | SubmitPromptAction) => Promise<void>;
   /**
    * Whether a dispatch of an action would now be sent at once, whatever request is in flight,
    * without setting {@link Session.request}.
    *
    * @remarks
-   * - It returns `true` when the producer's latest valid announcement for the surface lists the
-   *   action as concurrent, and the session has a token.
-   * - When it returns `false`, such a dispatch is withheld while a request is in flight, so wait
-   *   for {@link Session.request} to become `undefined` before sending it.
+   * - It returns `true` when the endpoint's latest well-formed announcement for the surface lists
+   *   the action as concurrent, and the session has a token.
+   * - When it returns `false`, a dispatch of the action is withheld while a request is in flight,
+   *   so wait for {@link Session.request} to become `undefined` before sending it. An action
+   *   announced as concurrent is dropped, with a warning in development, while the session has no
+   *   token.
    * - Read it again through {@link Session.subscribe}, as a later announcement may change it.
    * - Does not rely on `this`, so it can be passed by reference.
    *
@@ -522,6 +539,8 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *
    * @remarks
    * - A streaming turn or initialization it stops ends in `'error'` with `reason: 'cancelled'`.
+   *   A stopped action that opens no turn leaves its run as it is and sets no
+   *   {@link Session.actionError}; surface updates it streamed before stay.
    * - {@link Session.request} stays set until the stopped request has unwound, a few microtasks
    *   later, so a dispatch made right after `cancel()` is withheld: wait for `request` to become
    *   `undefined`, through {@link Session.subscribe}, before sending the next one.
@@ -540,15 +559,25 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    */
   retry(turnId: string): void;
   /**
-   * Sends `initialize` again when {@link Session.initialization} is `'error'`, and resets it to a
-   * fresh `'streaming'` run while it runs, a restored session's included. It carries the session's
-   * keys when it has them, so the endpoint resumes that session. Does nothing when the
-   * initialization is `undefined`, streaming or complete, or while a request is in flight.
-   * Throws instead of sending it when the contracts don't accept `SessionShell`'s `initialize`.
+   * Sends `initialize` again when {@link Session.initialization} is `'error'`, and sets its
+   * `status` back to `'streaming'` while it runs.
+   *
+   * @remarks
+   * - It carries the session's keys when it has them, so the endpoint resumes that session.
+   * - Does nothing when the initialization is `undefined`, streaming or complete, or while a
+   *   request is in flight.
+   *
+   * @throws An `Error`, and sends nothing, when the contracts don't accept `SessionShell`'s
+   * `initialize` with an empty payload.
    */
   retryInitialization(): void;
   /**
-   * Serializes the session transcript for persistence.
+   * Serializes the session for persistence: its turns, initialization, keys and recorded state.
+   *
+   * @remarks
+   * - The answers to concurrent actions, the request in flight, {@link Session.actionError} and
+   *   the concurrent lists are left out.
+   * - A turn or initialization still streaming is restored as failed.
    *
    * @returns A versioned snapshot to save and pass back later as
    * {@link SessionConfig.sessionToRestore}.
@@ -557,9 +586,9 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
 }
 
 function isSubmitPromptAction(
-  message: A2uiClientMessage | SubmitPromptAction
+  message: A2uiRendererAction | SubmitPromptAction
 ): message is SubmitPromptAction {
-  return 'name' in message && message.name === 'submitPrompt';
+  return !('surfaceId' in message) && message.name === 'submitPrompt';
 }
 
 /** The action a request sends, which its failures are reported against. */
@@ -651,7 +680,7 @@ export type SessionRuntimeConfig<TContracts extends ContractsSchema = ContractsS
 const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
 
 /**
- * Creates a session for one conversation with the unified converse endpoint.
+ * Creates a session for one conversation with the Coveo converse endpoint.
  *
  * @remarks
  * - The session sends an `initialize` action a microtask after this returns, so a listener
@@ -670,6 +699,8 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * - `sessionId` isn't a UUID, `sessionToken` is blank or set without `sessionId`, or `sessionId`
  *   and `sessionToRestore` are both set.
  * - `sessionToRestore` has a `version` this client doesn't support.
+ * - `initialize` isn't `false`, and the contracts don't accept `SessionShell`'s `initialize` with
+ *   an empty payload.
  *
  * @example
  * ```ts
@@ -1008,6 +1039,37 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     });
   }
 
+  /**
+   * A surface snapshot with only the messages of the renderer's protocol version (ADR-023), so a
+   * message of another version is not folded into the run either: the run's activities, the
+   * surfaces and nodes derived from them, the state and the renderer stream then agree. Any other
+   * event, or a snapshot whose messages all match, is returned as is.
+   */
+  function withRendererProtocolMessages(
+    event: NormalizedStreamEvent
+  ): NormalizedStreamEvent | undefined {
+    const snapshot = event as unknown as {activityType?: string; content?: unknown};
+    if (event.type !== 'ACTIVITY_SNAPSHOT' || snapshot.activityType !== SURFACE_ACTIVITY_KIND) {
+      return event;
+    }
+    const content = snapshot.content as Record<string, unknown> | undefined;
+    const messages = content?.['messages'];
+    if (!Array.isArray(messages)) {
+      return event;
+    }
+    const kept = inRendererProtocol(messages);
+    if (kept === messages) {
+      return event;
+    }
+    // With every message rejected and no metadata, such as announced actions, to record, the
+    // snapshot changes nothing; folding it would only erase an earlier snapshot with its id.
+    const metadata = (event as {metadata?: unknown}).metadata;
+    if (kept.length === 0 && (!metadata || Object.keys(metadata).length === 0)) {
+      return undefined;
+    }
+    return {...event, content: {...content, messages: kept}} as NormalizedStreamEvent;
+  }
+
   /** Folds `event` into the run `target` records, or returns `current` when that run is gone. */
   function foldIntoRun(
     current: SessionStoreState<Turn>,
@@ -1032,7 +1094,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    * Folds `event` into its run and, for a surface snapshot, applies its validated ops to the
    * session's state and appends its messages to the renderer stream, in one change.
    */
-  function foldEvent(target: RunTarget, event: NormalizedStreamEvent): void {
+  function foldEvent(target: RunTarget, received: NormalizedStreamEvent): void {
+    const event = withRendererProtocolMessages(received);
+    if (!event) {
+      return;
+    }
     store.setState((stored) => {
       const current =
         target.kind === 'initialization' && event.type === 'ACTIVITY_SNAPSHOT'
@@ -1050,7 +1116,10 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         snapshot.activityType === SURFACE_ACTIVITY_KIND &&
         Array.isArray(messages)
       ) {
-        const activities = sessionActivities(next);
+        // The state validates each message against the components before it, as the renderer
+        // applies them, so it starts from the activities before this snapshot. The unrecorded
+        // layer is released by the same writes, so it starts from the same activities.
+        const activities = sessionActivities(current);
         next.state = applyInboundOps(
           current.state ?? {},
           activities,
@@ -1067,7 +1136,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         }
         next.rendererStream = appendToRendererStream(
           current.rendererStream ?? EMPTY_RENDERER_STREAM,
-          convertA2uiMessages(messages)
+          messages
         );
       }
       return next;
@@ -1663,16 +1732,14 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   /** Every refusal settles at once, so no caller is left waiting. */
-  function issue(message: A2uiClientMessage): Promise<void> {
-    const userAction = message.userAction;
-    if (!userAction) {
-      devWarn('dispatchAction: message carries no userAction; nothing sent.');
-      return withhold();
-    }
-
-    const {name, surfaceId, sourceComponentId, context} = userAction;
+  function issue(action: A2uiRendererAction): Promise<void> {
+    const {name, surfaceId, sourceComponentId, context} = action;
     if (!sourceComponentId) {
-      devWarn('dispatchAction: userAction has no sourceComponentId; nothing sent.');
+      devWarn(
+        'userAction' in action || 'action' in action
+          ? 'dispatchAction: the action is wrapped (`userAction` or `action`); pass the renderer-to-agent `action` object itself. Nothing sent.'
+          : 'dispatchAction: action has no sourceComponentId; nothing sent.'
+      );
       return withhold();
     }
 
@@ -1695,13 +1762,15 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
   /**
    * The single consumer-facing action-dispatch entry point. See
-   * {@link Session.dispatchAction}. Pre-bound arrow field so
-   * `onAction={session.dispatchAction}` works when passed by reference.
+   * {@link Session.dispatchAction}. Pre-bound arrow field so it works when passed by reference as a
+   * renderer's action handler.
    *
    * FIRE-AND-FORGET: every refusal is swallowed into a dev-only warning; the
    * returned Promise always resolves.
    */
-  const dispatchAction = async (message: A2uiClientMessage | SubmitPromptAction): Promise<void> => {
+  const dispatchAction = async (
+    message: A2uiRendererAction | SubmitPromptAction
+  ): Promise<void> => {
     if (isSubmitPromptAction(message)) {
       try {
         await startPromptTurn(message.payload.prompt);

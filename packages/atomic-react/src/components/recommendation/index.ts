@@ -1,4 +1,4 @@
-export {i18n, RecsBindings} from '@coveo/atomic';
+export type {i18n, RecsBindings} from '@coveo/atomic';
 export * from '../search/components.js';
 
 // Important: Re-exporting under the same name (eg: "AtomicRecsInterface") shadows the original component

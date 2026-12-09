@@ -34,12 +34,13 @@ useCaseTestCases.forEach((useCase) => {
 
       const filteredIds = filterInputFacets(facets);
 
-      filteredIds.forEach(async (facetId: any, index: number) => {
-        const facetManagerItem = facetManager.getFacetManagerItemByIndex(index);
-        expect(await facetManagerItem.getAttribute('data-facet-id')).toEqual(
-          facetId
-        );
-      });
+      await Promise.all(
+        filteredIds.map((facetId, index) =>
+          expect(
+            facetManager.getFacetManagerItemByIndex(index)
+          ).toHaveAttribute('data-facet-id', facetId)
+        )
+      );
     });
 
     test.describe('when the facets are reordered', () => {
@@ -55,13 +56,13 @@ useCaseTestCases.forEach((useCase) => {
         const {facets} = await searchResponse.json();
         expect(facets).not.toBeNull();
 
-        exampleFacetsOrder.forEach(async (facetId: string, index: number) => {
-          const facetManagerItem =
-            facetManager.getFacetManagerItemByIndex(index);
-          expect(await facetManagerItem.getAttribute('data-facet-id')).toEqual(
-            facetId
-          );
-        });
+        await Promise.all(
+          exampleFacetsOrder.map((facetId, index) =>
+            expect(
+              facetManager.getFacetManagerItemByIndex(index)
+            ).toHaveAttribute('data-facet-id', facetId)
+          )
+        );
       });
     });
 
@@ -69,13 +70,16 @@ useCaseTestCases.forEach((useCase) => {
       test('should customize the element that wraps each facet according to the itemTemplate slot', async ({
         facetManager,
       }) => {
-        const expectedClass = 'slds-m-around_xx-large';
+        const expectedClassPattern = /\bslds-m-around_xx-large\b/;
         expect(facetManager.itemTemplateSlot).not.toBeNull();
 
+        await expect(facetManager.facetManagerItems.first()).toBeVisible();
         const facetManagerItems = await facetManager.facetManagerItems.all();
-        facetManagerItems.forEach(async (item: any) => {
-          expect(await item.getAttribute('class')).toContain(expectedClass);
-        });
+        await Promise.all(
+          facetManagerItems.map((item) =>
+            expect(item).toHaveClass(expectedClassPattern)
+          )
+        );
       });
     });
   });

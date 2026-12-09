@@ -5,10 +5,7 @@ import type {
   NumericRangeRequest,
 } from '../../../../controllers/commerce/core/facets/headless-core-commerce-facet.js';
 import {selectCategoryFacetSearchResult} from '../../../facets/facet-search-set/category/category-facet-search-actions.js';
-import {
-  excludeFacetSearchResult,
-  selectFacetSearchResult,
-} from '../../../facets/facet-search-set/specific/specific-facet-search-actions.js';
+import {selectFacetSearchResult} from '../../../facets/facet-search-set/specific/specific-facet-search-actions.js';
 import {convertFacetValueToRequest} from '../../../facets/facet-set/facet-set-slice.js';
 import {findExactRangeValue} from '../../../facets/range-facets/generic/range-facet-reducers.js';
 import {convertToNumericRangeRequests} from '../../../facets/range-facets/numeric-facet-set/numeric-facet-set-slice.js';
@@ -29,7 +26,6 @@ import {
   deselectAllValuesInCoreFacet,
   updateAutoSelectionForAllCoreFacets,
   updateCoreFacetFreezeCurrentValues,
-  updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../core-facet/core-facet-actions.js';
 import {
@@ -37,15 +33,11 @@ import {
   getFacetIdWithCommerceFieldSuggestionNamespace,
 } from '../facet-search-set/commerce-facet-search-actions.js';
 import {
-  toggleExcludeNumericFacetValue,
   toggleSelectNumericFacetValue,
   updateManualNumericFacetRange,
   updateNumericFacetValues,
 } from '../numeric-facet/numeric-facet-actions.js';
-import {
-  toggleExcludeFacetValue,
-  toggleSelectFacetValue,
-} from '../regular-facet/regular-facet-actions.js';
+import {toggleSelectFacetValue} from '../regular-facet/regular-facet-actions.js';
 import {
   buildCategoryFacetValueRequest,
   buildSelectedFacetValueRequest,
@@ -103,7 +95,7 @@ export const commerceFacetSetReducer = createReducer(
           return;
         }
 
-        updateExistingFacetValueState(existingValue, 'select');
+        toggleExistingFacetValueSelection(existingValue);
         facetRequest.freezeCurrentValues = true;
       })
       .addCase(toggleSelectNumericFacetValue, (state, action) => {
@@ -121,7 +113,7 @@ export const commerceFacetSetReducer = createReducer(
           insertNewValue(facetRequest, selection);
           return;
         }
-        updateExistingFacetValueState(existingValue, 'select');
+        toggleExistingFacetValueSelection(existingValue);
         facetRequest.numberOfValues = facetRequest.initialNumberOfValues;
 
         if (facetRequest.interval === 'continuous' && existingValue.state === 'idle') {
@@ -152,49 +144,6 @@ export const commerceFacetSetReducer = createReducer(
 
         if (selectedValue.state === 'selected') {
           request.numberOfValues = request.initialNumberOfValues;
-        }
-      })
-      .addCase(toggleExcludeFacetValue, (state, action) => {
-        const {facetId, selection} = action.payload;
-        const facetRequest = state[facetId]?.request;
-
-        if (!facetRequest || !ensureRegularFacetRequest(facetRequest)) {
-          return;
-        }
-
-        facetRequest.preventAutoSelect = true;
-
-        const existingValue = facetRequest.values.find((req) => req.value === selection.value);
-        if (!existingValue) {
-          insertNewValue(facetRequest, selection);
-          return;
-        }
-
-        updateExistingFacetValueState(existingValue, 'exclude');
-        facetRequest.freezeCurrentValues = true;
-      })
-      .addCase(toggleExcludeNumericFacetValue, (state, action) => {
-        const {facetId, selection} = action.payload;
-        const facetRequest = state[facetId]?.request;
-
-        if (!facetRequest || !ensureNumericFacetRequest(facetRequest)) {
-          return;
-        }
-
-        facetRequest.preventAutoSelect = true;
-
-        const existingValue = findExactRangeValue(facetRequest.values, selection);
-        if (!existingValue) {
-          insertNewValue(facetRequest, selection);
-          return;
-        }
-
-        updateExistingFacetValueState(existingValue, 'exclude');
-        facetRequest.numberOfValues = facetRequest.initialNumberOfValues;
-
-        if (facetRequest.interval === 'continuous' && existingValue.state === 'idle') {
-          facetRequest.values = [];
-          return;
         }
       })
       .addCase(updateCategoryFacetNumberOfValues, (state, action) => {
@@ -230,29 +179,7 @@ export const commerceFacetSetReducer = createReducer(
           return;
         }
 
-        updateExistingFacetValueState(existingValue, 'select');
-      })
-      .addCase(excludeFacetSearchResult, (state, action) => {
-        const {facetId, value} = action.payload;
-        const facetRequest = state[facetId]?.request;
-
-        if (!facetRequest || !ensureRegularFacetRequest(facetRequest)) {
-          return;
-        }
-
-        const {rawValue} = value;
-
-        facetRequest.freezeCurrentValues = true;
-        facetRequest.preventAutoSelect = true;
-
-        const existingValue = facetRequest.values.find((v) => v.value === rawValue);
-
-        if (!existingValue) {
-          insertNewValue(facetRequest, {state: 'excluded', value: rawValue});
-          return;
-        }
-
-        updateExistingFacetValueState(existingValue, 'exclude');
+        toggleExistingFacetValueSelection(existingValue);
       })
       .addCase(selectCategoryFacetSearchResult, (state, action) => {
         const {facetId, value} = action.payload;
@@ -285,16 +212,6 @@ export const commerceFacetSetReducer = createReducer(
         }
 
         facetRequest.numberOfValues = numberOfValues;
-      })
-      .addCase(updateCoreFacetIsFieldExpanded, (state, action) => {
-        const {facetId, isFieldExpanded} = action.payload;
-        const facetRequest = state[facetId]?.request;
-
-        if (!facetRequest) {
-          return;
-        }
-
-        facetRequest.isFieldExpanded = isFieldExpanded;
       })
       .addCase(updateAutoSelectionForAllCoreFacets, (state, action) =>
         Object.values(state).forEach((slice) => {
@@ -443,23 +360,10 @@ function ensurePathAndReturnChildren(request: CategoryFacetRequest, path: string
   return children;
 }
 
-function updateExistingFacetValueState(
-  existingFacetValue: WritableDraft<FacetValueRequest | NumericRangeRequest>,
-  toggleAction: 'select' | 'exclude'
+function toggleExistingFacetValueSelection(
+  existingFacetValue: WritableDraft<FacetValueRequest | NumericRangeRequest>
 ) {
-  switch (existingFacetValue.state) {
-    case 'idle':
-      existingFacetValue.state = toggleAction === 'exclude' ? 'excluded' : 'selected';
-      break;
-    case 'excluded':
-      existingFacetValue.state = toggleAction === 'exclude' ? 'idle' : 'selected';
-      break;
-    case 'selected':
-      existingFacetValue.state = toggleAction === 'exclude' ? 'excluded' : 'idle';
-      break;
-    default:
-      break;
-  }
+  existingFacetValue.state = existingFacetValue.state === 'selected' ? 'idle' : 'selected';
 }
 
 function updateStateFromFacetResponse(

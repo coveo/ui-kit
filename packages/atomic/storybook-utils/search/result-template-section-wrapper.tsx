@@ -8,8 +8,9 @@ import '@/src/components/search/atomic-result-section-excerpt/atomic-result-sect
 import '@/src/components/search/atomic-result-section-title/atomic-result-section-title.js';
 import '@/src/components/search/atomic-result-section-title-metadata/atomic-result-section-title-metadata.js';
 import '@/src/components/search/atomic-result-section-visual/atomic-result-section-visual.js';
-import {Decorator} from '@storybook/web-components-vite';
-import {html, TemplateResult, render} from 'lit';
+import type {Decorator} from '@storybook/web-components-vite';
+import type {TemplateResult} from 'lit';
+import {html, render} from 'lit';
 
 export const wrapInResultTemplateForSections = (): {
   decorator: Decorator;

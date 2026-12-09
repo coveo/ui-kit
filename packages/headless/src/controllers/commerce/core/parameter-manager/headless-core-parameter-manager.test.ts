@@ -1,9 +1,15 @@
 import {SchemaValidationError} from '@coveo/bueno';
-import type {Parameters} from '../../../../features/commerce/parameters/parameters-actions.js';
+import {
+  type Parameters,
+  restoreDefaultParameters,
+} from '../../../../features/commerce/parameters/parameters-actions.js';
 import {parametersDefinition} from '../../../../features/commerce/parameters/parameters-schema.js';
 import {parametersReducer as commerceParameters} from '../../../../features/commerce/parameters/parameters-slice.js';
-import type {FacetValueState} from '../../../../features/facets/facet-api/value.js';
-import {buildRelevanceSortCriterion} from '../../../../features/sort/sort.js';
+import {
+  buildFieldsSortCriterion,
+  buildRelevanceSortCriterion,
+  SortDirection,
+} from '../../../../features/commerce/sort/sort.js';
 import {buildMockCommerceState} from '../../../../test/mock-commerce-state.js';
 import {
   buildMockCommerceEngine,
@@ -18,19 +24,23 @@ import {
 describe('parameter manager', () => {
   let engine: MockedCommerceEngine;
   let parameterManager: ParameterManager<Parameters>;
-  const mockActiveParametersSelector = vi.fn();
   const mockRestoreActionCreator = vi.fn();
   const mockFetchProductsActionCreator = vi.fn();
 
-  function initEngine(preloadedState = buildMockCommerceState()) {
-    engine = buildMockCommerceEngine(preloadedState);
-  }
+  const configuredSort = buildFieldsSortCriterion([
+    {name: 'ec_price', direction: SortDirection.Ascending},
+  ]);
 
-  function initParameterManager(props: Partial<CoreParameterManagerProps<Parameters>> = {}) {
+  function initParameterManager(
+    commerceParameters: Parameters = {},
+    props: Partial<CoreParameterManagerProps<Parameters>> = {}
+  ) {
+    const state = buildMockCommerceState();
+    state.commercePagination.principal.perPage = 24;
+    state.commerceSort.appliedSort = configuredSort;
+    engine = buildMockCommerceEngine({...state, commerceParameters});
     parameterManager = buildCoreParameterManager(engine, {
-      initialState: {parameters: {}},
       parametersDefinition,
-      activeParametersSelector: mockActiveParametersSelector,
       restoreActionCreator: mockRestoreActionCreator,
       fetchProductsActionCreator: mockFetchProductsActionCreator,
       ...props,
@@ -39,185 +49,147 @@ describe('parameter manager', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    initEngine();
     initParameterManager();
   });
 
-  it('exposes #subscribe method', () => {
-    expect(parameterManager.subscribe).toBeTruthy();
+  it('loads the commerceParameters reducer', () => {
+    expect(engine.addReducers).toHaveBeenCalledWith({commerceParameters});
   });
 
-  describe('initialization', () => {
-    it('initializes', () => {
-      expect(parameterManager).toBeTruthy();
+  describe('when an initial state is provided', () => {
+    it('validates it against the schema', () => {
+      expect(() => initParameterManager({}, {initialState: {parameters: {page: -1}}})).toThrow(
+        SchemaValidationError
+      );
     });
 
-    it('by default, does not load the commerceParameters reducer', () => {
-      expect(engine.addReducers).not.toHaveBeenCalledWith({
-        commerceParameters,
-      });
+    it('dispatches #restoreActionCreator with the initial parameters', () => {
+      initParameterManager({}, {initialState: {parameters: {page: 2}}});
+
+      expect(mockRestoreActionCreator).toHaveBeenCalledWith({page: 2});
     });
 
-    it('when excludeDefaultParameters is set to false, does not load the commerceParameters reducer', () => {
-      initParameterManager({excludeDefaultParameters: false});
-      expect(engine.addReducers).not.toHaveBeenCalledWith({
-        commerceParameters,
-      });
-    });
+    it('dispatches #restoreDefaultParameters with the page size and sort in effect when it was built', () => {
+      initParameterManager({}, {initialState: {parameters: {page: 2}}});
 
-    it('when excludeDefaultParameters is set to true, loads the commerceParameters reducer', () => {
-      initParameterManager({excludeDefaultParameters: true});
-      expect(engine.addReducers).toHaveBeenCalledWith({
-        commerceParameters,
-      });
-    });
-
-    describe('when an initial state is provided', () => {
-      it('validates initial state against schema', () => {
-        expect(() =>
-          initParameterManager({
-            initialState: {parameters: {page: -1}},
-            parametersDefinition,
-          })
-        ).toThrow(SchemaValidationError);
-      });
-
-      it('dispatches #restoreActionCreator with initial parameters', () => {
-        initParameterManager({initialState: {parameters: {page: 2}}});
-
-        expect(mockRestoreActionCreator).toHaveBeenCalledWith({
-          page: 2,
-        });
-      });
+      expect(engine.dispatch).toHaveBeenCalledWith(
+        restoreDefaultParameters({perPage: 24, sortCriteria: configuredSort})
+      );
     });
   });
 
-  describe('when an initial state is not provided', () => {
-    it('does not dispatch #restoreActionCreator', () => {
-      mockRestoreActionCreator.mockReset();
-      initParameterManager({initialState: undefined});
+  it('when no initial state is provided, does not dispatch #restoreActionCreator', () => {
+    expect(mockRestoreActionCreator).not.toHaveBeenCalled();
+  });
 
-      expect(mockRestoreActionCreator).not.toHaveBeenCalled();
-    });
+  it('#state.parameters is the commerceParameters slice', () => {
+    const parameters: Parameters = {
+      page: 1,
+      f: {size: ['small']},
+      sortCriteria: buildRelevanceSortCriterion(),
+    };
+    initParameterManager(parameters);
+
+    expect(parameterManager.state.parameters).toEqual(parameters);
   });
 
   describe('#synchronize', () => {
-    beforeEach(() => {
-      mockRestoreActionCreator.mockReset();
-      mockFetchProductsActionCreator.mockReset();
-    });
-    it('when the new parameters are the same as the previous ones, does not dispatch any action', () => {
-      mockRestoreActionCreator.mockReset();
-      mockFetchProductsActionCreator.mockReset();
-
-      mockActiveParametersSelector.mockReturnValue({page: 2});
-      parameterManager.synchronize({page: 2});
-
+    function expectNoDispatch() {
       expect(mockRestoreActionCreator).not.toHaveBeenCalled();
       expect(mockFetchProductsActionCreator).not.toHaveBeenCalled();
-    });
+    }
 
-    it('when there are no new and no active parameters, dispatches #restoreActionCreator and #fetchProductsActionCreator', () => {
-      mockActiveParametersSelector.mockReturnValue({});
-      parameterManager.synchronize({});
-
-      expect(mockRestoreActionCreator).toHaveBeenCalled();
+    function expectRestoreAndFetch(parameters: Parameters) {
+      expect(mockRestoreActionCreator).toHaveBeenCalledWith(parameters);
       expect(mockFetchProductsActionCreator).toHaveBeenCalled();
+    }
+
+    const priceAscending = {name: 'ec_price', direction: SortDirection.Ascending};
+    const nameDescending = {name: 'ec_name', direction: SortDirection.Descending};
+    const range = (start: number, end: number) => ({
+      start,
+      end,
+      endInclusive: false,
+      state: 'selected' as const,
     });
 
-    it('when there the new parameters are different from the previous ones, dispatches #restoreActionCreator and #fetchProductsActionCreator', () => {
-      mockActiveParametersSelector.mockReturnValue({page: 2});
-      parameterManager.synchronize({perPage: 5});
+    it.each<{name: string; slice: Parameters; incoming: Parameters}>([
+      {name: 'identical', slice: {page: 2}, incoming: {page: 2}},
+      {
+        name: 'equal once keys set to undefined are ignored',
+        slice: {page: 2, perPage: undefined, cf: undefined},
+        incoming: {page: 2},
+      },
+      {
+        name: 'equal with regular facet values in another order',
+        slice: {f: {size: ['small', 'large']}},
+        incoming: {f: {size: ['large', 'small']}},
+      },
+      {
+        name: 'equal with numeric ranges in another order',
+        slice: {nf: {price: [range(0, 10), range(10, 20)]}, mnf: {weight: [range(1, 2)]}},
+        incoming: {nf: {price: [range(10, 20), range(0, 10)]}, mnf: {weight: [range(1, 2)]}},
+      },
+      {
+        name: 'equal once sort display names and field name case are ignored',
+        slice: {
+          sortCriteria: buildFieldsSortCriterion([
+            {name: 'ec_Price', direction: SortDirection.Ascending, displayName: 'Price'},
+          ]),
+        },
+        incoming: {sortCriteria: buildFieldsSortCriterion([priceAscending])},
+      },
+    ])('when the parameters are $name, dispatches nothing', ({slice, incoming}) => {
+      initParameterManager(slice);
 
-      expect(mockRestoreActionCreator).toHaveBeenCalled();
-      expect(mockFetchProductsActionCreator).toHaveBeenCalled();
-    });
-  });
+      parameterManager.synchronize(incoming);
 
-  describe('#state', () => {
-    let parameters: Parameters;
-
-    beforeEach(() => {
-      parameters = parameters = {
-        nf: {
-          rating: [
-            {
-              state: 'selected' as FacetValueState,
-              start: 4,
-              end: 5,
-              endInclusive: true,
-            },
-          ],
-        },
-        nfExcluded: {
-          price: [
-            {
-              state: 'excluded' as FacetValueState,
-              start: 10,
-              end: 20,
-              endInclusive: false,
-            },
-          ],
-        },
-        mnf: {
-          weight: [
-            {
-              state: 'selected' as FacetValueState,
-              start: 10,
-              end: 20,
-              endInclusive: false,
-            },
-          ],
-        },
-        mnfExcluded: {
-          height: [
-            {
-              state: 'excluded' as FacetValueState,
-              start: 10,
-              end: 20,
-              endInclusive: false,
-            },
-          ],
-        },
-        page: 1,
-        perPage: 2,
-        f: {
-          size: ['small', 'medium'],
-        },
-        fExcluded: {
-          color: ['red'],
-        },
-        sortCriteria: buildRelevanceSortCriterion(),
-        cf: {
-          category: ['electronics'],
-        },
-      };
-    });
-    it('by default, #parameters is populated by the activeParametersSelector passed as a prop', () => {
-      mockActiveParametersSelector.mockReturnValue(parameters);
-
-      expect(parameterManager.state.parameters).toEqual(parameters);
+      expectNoDispatch();
     });
 
-    it('when excludeDefaultParameters is set to false, #parameters is populated by the activeParametersSelector passed as a prop', () => {
-      initParameterManager({
-        excludeDefaultParameters: false,
+    describe('when restoring', () => {
+      it('dispatches #restoreDefaultParameters with the page size and sort the parameters leave out', () => {
+        parameterManager.synchronize({page: 1});
+
+        expect(engine.dispatch).toHaveBeenCalledWith(
+          restoreDefaultParameters({perPage: 24, sortCriteria: configuredSort})
+        );
       });
 
-      mockActiveParametersSelector.mockReturnValue(parameters);
+      it('leaves out of #restoreDefaultParameters the page size and sort the parameters carry', () => {
+        parameterManager.synchronize({
+          perPage: 12,
+          sortCriteria: buildRelevanceSortCriterion(),
+        });
 
-      expect(parameterManager.state.parameters).toEqual(parameters);
+        expect(engine.dispatch).toHaveBeenCalledWith(restoreDefaultParameters({}));
+      });
     });
 
-    it('when excludeDefaultParameters is set to true, #parameters is populated by the commerceParameters slice', () => {
-      initEngine({...buildMockCommerceState(), commerceParameters: parameters});
-      initParameterManager({
-        excludeDefaultParameters: true,
-      });
+    it.each<{name: string; slice: Parameters; incoming: Parameters}>([
+      {name: 'empty', slice: {}, incoming: {}},
+      {name: 'different', slice: {page: 2}, incoming: {perPage: 5}},
+      {
+        name: 'a different range',
+        slice: {nf: {price: [range(0, 10)]}},
+        incoming: {nf: {price: [range(0, 20)]}},
+      },
+      {
+        name: 'a reordered category path',
+        slice: {cf: {category: ['shoes', 'running']}},
+        incoming: {cf: {category: ['running', 'shoes']}},
+      },
+      {
+        name: 'reordered sort fields',
+        slice: {sortCriteria: buildFieldsSortCriterion([priceAscending, nameDescending])},
+        incoming: {sortCriteria: buildFieldsSortCriterion([nameDescending, priceAscending])},
+      },
+    ])('when the parameters are $name, restores them and fetches', ({slice, incoming}) => {
+      initParameterManager(slice);
 
-      mockActiveParametersSelector.mockReturnValue({});
+      parameterManager.synchronize(incoming);
 
-      expect(parameterManager.state.parameters).toEqual(parameters);
+      expectRestoreAndFetch(incoming);
     });
   });
 });

@@ -5,3 +5,7 @@ export function waitForAtomic() {
   defineCustomElements();
   return customElements.whenDefined('atomic-search-interface');
 }
+
+export function defineCustomElementsIn(shadowRoot: ShadowRoot) {
+  return defineCustomElements(shadowRoot);
+}

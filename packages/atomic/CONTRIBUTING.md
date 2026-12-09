@@ -54,8 +54,6 @@ The primary component implementation using Lit web components.
 - Implements `InitializableComponent<T>` interface for components that need initialization
 - Uses `@bindingGuard()` and `@errorGuard()` decorators in the render method for robust error handling
 
-**Development tip:** You can use the `/migrate-to-stencil` prompt in GitHub Copilot Chat to help convert existing Stencil components to Lit format when migrating components.
-
 **Example structure:**
 
 ```typescript

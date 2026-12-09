@@ -115,9 +115,6 @@ export class AtomicFacetDateInput extends LightDomMixin(LitElement) implements L
     this.dispatchEvent(
       new CustomEvent<FacetDateInputEventDetails>('atomic-date-input-apply', eventDict)
     );
-
-    // Backwards compatibility for stencil components listening this event
-    this.dispatchEvent(new CustomEvent('atomic/dateInputApply', eventDict));
   }
 
   private formattedDateValue(date?: string | Date) {

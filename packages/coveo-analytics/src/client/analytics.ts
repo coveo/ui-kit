@@ -1,10 +1,9 @@
-import {
+import type {
   AnyEventResponse,
   ClickEventRequest,
   ClickEventResponse,
   CustomEventRequest,
   CustomEventResponse,
-  EventType,
   HealthResponse,
   SearchEventRequest,
   SearchEventResponse,
@@ -18,7 +17,8 @@ import {
   PreparedViewEventRequest,
   PreparedSearchEventRequest,
 } from '../events';
-import {
+import {EventType} from '../events';
+import type {
   IAnalyticsClientOptions,
   PreprocessAnalyticsRequest,
   VisitorIdProvider,
@@ -26,7 +26,7 @@ import {
 import {hasWindow, hasDocument} from '../detector';
 import {addDefaultValues} from '../hook/addDefaultValues';
 import {enhanceViewEvent} from '../hook/enhanceViewEvent';
-import {v4 as uuidv4, v5 as uuidv5, validate as uuidValidate} from 'uuid';
+import {v5 as uuidv5, validate as uuidValidate} from 'uuid';
 import {libVersion} from '../version';
 import {CoveoLinkParam} from '../plugins/link';
 import {
@@ -34,15 +34,15 @@ import {
   isMeasurementProtocolKey,
   convertCustomMeasurementProtocolKeys,
 } from './measurementProtocolMapper';
-import {
-  IRuntimeEnvironment,
-  BrowserRuntime,
-  NodeJSRuntime,
-  NoopRuntime,
-} from './runtimeEnvironment';
+import type {IRuntimeEnvironment} from './runtimeEnvironment';
+import {BrowserRuntime, NodeJSRuntime, NoopRuntime} from './runtimeEnvironment';
 import HistoryStore from '../history';
 import {isApiKey} from './token';
-import {isReactNative, ReactNativeRuntimeWarning} from '../react-native/react-native-utils';
+import {
+  generateVisitorId,
+  isReactNative,
+  ReactNativeRuntimeWarning,
+} from '../react-native/react-native-utils';
 import {shouldDisableAnalyticsForPrivacy} from '../donottrack';
 import {isObject, truncateUrl} from './utils';
 
@@ -253,19 +253,18 @@ export class CoveoAnalyticsClient implements AnalyticsClient, VisitorIdProvider 
   }
 
   private async determineVisitorId() {
+    let existingVisitorId: string | null = null;
     try {
-      return (
+      existingVisitorId =
         (hasWindow() && this.extractClientIdFromLink(window.location.href)) ||
-        (await this.storage.getItem('visitorId')) ||
-        uuidv4()
-      );
+        (await this.storage.getItem('visitorId'));
     } catch (err) {
       console.log(
         'Could not get visitor ID from the current runtime environment storage. Using a random ID instead.',
         err
       );
-      return uuidv4();
     }
+    return existingVisitorId || generateVisitorId();
   }
 
   async getCurrentVisitorId() {
@@ -310,7 +309,7 @@ export class CoveoAnalyticsClient implements AnalyticsClient, VisitorIdProvider 
   get currentVisitorId() {
     const visitorId = this.visitorId || this.storage.getItem('visitorId');
     if (typeof visitorId !== 'string') {
-      this.setCurrentVisitorId(uuidv4());
+      this.setCurrentVisitorId(generateVisitorId());
     }
     return this.visitorId;
   }

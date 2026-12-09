@@ -1,5 +1,6 @@
 import {v4 as uuidv4} from 'uuid';
-import {BasePlugin, PluginOptions} from '../src/plugins/BasePlugin';
+import type {PluginOptions} from '../src/plugins/BasePlugin';
+import {BasePlugin} from '../src/plugins/BasePlugin';
 
 export class TestPlugin extends BasePlugin {
   public static readonly Id: 'test';

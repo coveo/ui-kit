@@ -1,7 +1,8 @@
 import '@/src/components/search/atomic-search-box/atomic-search-box.js';
 import {spreadProps} from '@open-wc/lit-helpers';
-import {Decorator} from '@storybook/web-components-vite';
-import {html, TemplateResult} from 'lit';
+import type {Decorator} from '@storybook/web-components-vite';
+import type {TemplateResult} from 'lit';
+import {html} from 'lit';
 
 export const wrapInSearchBox = (
   extra?: TemplateResult,

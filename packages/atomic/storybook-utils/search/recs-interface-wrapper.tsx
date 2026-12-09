@@ -1,8 +1,6 @@
-import {
-  getSampleRecommendationEngineConfiguration,
-  RecommendationEngineConfiguration,
-} from '@coveo/headless/recommendation';
-import {Decorator, StoryContext} from '@storybook/web-components-vite';
+import type {RecommendationEngineConfiguration} from '@coveo/headless/recommendation';
+import {getSampleRecommendationEngineConfiguration} from '@coveo/headless/recommendation';
+import type {Decorator, StoryContext} from '@storybook/web-components-vite';
 import {html} from 'lit';
 import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';
