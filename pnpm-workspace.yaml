@@ -141,6 +141,7 @@ catalogs:
     '@types/react-dom': '^19'
     react: '^19'
     react-dom: '^19'
+    rxjs: '^6.5.3 || ^7.4.0'
     typescript: '^6'
 
 minimumReleaseAge: 10080

@@ -268,6 +268,9 @@ catalogs:
     '@types/react-dom':
       specifier: ^19
       version: 19.3.0
+    rxjs:
+      specifier: ^6.5.3 || ^7.4.0
+      version: 7.8.2
 
 overrides:
   braces: 3.0.3
@@ -575,9 +578,6 @@ importers:
       '@coveo/atomic':
         specifier: workspace:*
         version: link:../atomic
-      rxjs:
-        specifier: 'catalog:'
-        version: 7.8.2
     devDependencies:
       '@angular-devkit/build-angular':
         specifier: 'catalog:'
@@ -621,6 +621,9 @@ importers:
       '@coveo/headless':
         specifier: workspace:^
         version: link:../../../headless
+      rxjs:
+        specifier: catalog:peer-compatibility
+        version: 7.8.2
     publishDirectory: dist
 
   packages/atomic-cdn-smoke:

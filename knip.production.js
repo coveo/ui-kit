@@ -26,6 +26,11 @@ const isLeftOut = (directory) => {
 const leftOutWorkspaces = workspaceDirectories.filter(isLeftOut);
 
 const productionOnly = {
+  'packages/atomic-angular/projects/atomic-angular': {
+    // knip.js ignores this file only for its unused exports. The generated components import it,
+    // so its imports ship.
+    unignore: ['src/utils.ts'],
+  },
   'packages/atomic': {
     // Stories and their helpers run only in Storybook, and Tailwind is compiled into the CSS at
     // build time.
@@ -45,7 +50,10 @@ const workspaces = Object.fromEntries(
       directory,
       {
         ...base,
-        ignore: [...(base.ignore ?? []), ...(extra.ignore ?? [])],
+        ignore: [
+          ...(base.ignore ?? []).filter((pattern) => !extra.unignore?.includes(pattern)),
+          ...(extra.ignore ?? []),
+        ],
         ignoreDependencies: [
           ...(base.ignoreDependencies ?? []),
           ...(extra.ignoreDependencies ?? []),

@@ -19,7 +19,8 @@
   "peerDependencies": {
     "@angular/common": "catalog:peer-compatibility",
     "@angular/core": "catalog:peer-compatibility",
-    "@coveo/headless": "workspace:^"
+    "@coveo/headless": "workspace:^",
+    "rxjs": "catalog:peer-compatibility"
   },
   "engines": {
     "node": "^24.11.0"
