@@ -10,7 +10,7 @@ A headless library for building search experiences on the Coveo platform.
 npm install @coveo/headless
 ```
 
-`@coveo/headless` ships ES modules only and requires Node.js 24 or later.
+`@coveo/headless` ships ES modules only and requires Node.js 24.11 or a later 24.x release.
 
 ## Usage
 

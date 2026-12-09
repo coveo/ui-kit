@@ -22,7 +22,7 @@ Rules:
 npm install <package name>
 ```
 
-<package name> ships ES modules only and requires Node.js 24 or later.
+<package name> ships ES modules only and requires Node.js 24.11 or a later 24.x release (match the `engines.node` range in its package.json).
 
 ## Usage
 
