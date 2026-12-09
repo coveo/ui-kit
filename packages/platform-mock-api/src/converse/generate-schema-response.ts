@@ -249,9 +249,6 @@ function withActionAnnouncements(events: ConverseEvent[]): ConverseEvent[] {
 // ProductResearchCard or a ComparisonTable; a child shares its parent's position. Clients send it
 // back unchanged and never read it.
 
-// The turn each session's latest prompt opened, by session id: an action's answer belongs to it.
-const turnIdsBySession = new Map<string, string>();
-
 function base64url(text: string): string {
   let binary = '';
   for (const byte of new TextEncoder().encode(text)) {
@@ -279,8 +276,67 @@ function isProduct(value: unknown): value is Record<string, unknown> {
   );
 }
 
+// Agent Gateway mints a turn id for every request, but keeps only a prompt's: it sends it to the
+// agent, records it in the turn's analytics event and stamps the turn's surfaces with it. So an
+// action's answer carries the turn id of the prompt answer that created its surface. An answer on a
+// surface no prompt created, such as the shell's instant products, has no turn to point to and gets
+// an id of its own.
+const turnIdsBySurface = new Map<string, string>();
+
+function surfaceIdsCreatedBy(events: ConverseEvent[]): string[] {
+  return events.flatMap((event) => {
+    const messages = (event.data as {content?: {messages?: unknown}} | undefined)?.content
+      ?.messages;
+    return Array.isArray(messages)
+      ? messages.flatMap((message) =>
+          typeof message?.createSurface?.surfaceId === 'string'
+            ? [message.createSurface.surfaceId as string]
+            : []
+        )
+      : [];
+  });
+}
+
+function turnIdOfSurface(surfaceId: string | null | undefined): string {
+  return (surfaceId && turnIdsBySurface.get(surfaceId)) || crypto.randomUUID();
+}
+
+// A paginated list counts its products from the first of its page, as Headless and the analytics
+// event schema do: the first product of the second page of 12 is at position 13. The mock shows one
+// page at a time, so an answer's pagination state gives the offset of its products.
+function paginationOffsetOf(value: unknown): number {
+  if (Array.isArray(value)) {
+    return value.reduce((offset: number, entry) => offset || paginationOffsetOf(entry), 0);
+  }
+  if (!isRecord(value)) {
+    return 0;
+  }
+  const {page, pageSize, totalPages} = value;
+  if (typeof page === 'number' && typeof pageSize === 'number' && typeof totalPages === 'number') {
+    return page * pageSize;
+  }
+  return Object.values(value).reduce(
+    (offset: number, entry) => offset || paginationOffsetOf(entry),
+    0
+  );
+}
+
+function updateDataModelValues(events: ConverseEvent[]): unknown[] {
+  return events.flatMap((event) => {
+    const messages = (event.data as {content?: {messages?: unknown}} | undefined)?.content
+      ?.messages;
+    return Array.isArray(messages)
+      ? messages.flatMap((message) =>
+          isRecord(message) && isRecord(message['updateDataModel'])
+            ? [message['updateDataModel']['value']]
+            : []
+        )
+      : [];
+  });
+}
+
 function withAnalyticsRefs(events: ConverseEvent[], turnId: string): ConverseEvent[] {
-  let products = 0;
+  let products = paginationOffsetOf(updateDataModelValues(events));
   let documents = 0;
 
   function product(value: Record<string, unknown>, position: number): Record<string, unknown> {
@@ -346,16 +402,6 @@ function withAnalyticsRefs(events: ConverseEvent[], turnId: string): ConverseEve
     );
     return {...event, data: {...data, content: {...content, messages}}};
   });
-}
-
-function turnIdOf(session: SessionKeys): string {
-  const known = turnIdsBySession.get(session.conversationSessionId);
-  if (known) {
-    return known;
-  }
-  const turnId = crypto.randomUUID();
-  turnIdsBySession.set(session.conversationSessionId, turnId);
-  return turnId;
 }
 
 let logOnlySequence = 0;
@@ -522,7 +568,7 @@ function buildInstantProductsResponse(action: SchemaAction, session: SessionKeys
     withSessionKeys(
       withAnalyticsRefs(
         buildInstantProductsEvents({surfaceId: shellSurfaceId, query: queryOf(action)}),
-        turnIdOf(session)
+        turnIdOfSurface(shellSurfaceId)
       ),
       session
     ),
@@ -562,7 +608,9 @@ const schemaBaseResponse = (body: unknown, session: SessionKeys) => {
   events = withProgressBlockActivityIds(events, mintSurfaceId);
   events = withActionAnnouncements(events);
   const turnId = crypto.randomUUID();
-  turnIdsBySession.set(session.conversationSessionId, turnId);
+  for (const surfaceId of surfaceIdsCreatedBy(events)) {
+    turnIdsBySurface.set(surfaceId, turnId);
+  }
   events = withAnalyticsRefs(events, turnId);
   recordRecentQuery(
     session.conversationSessionId,
@@ -655,7 +703,7 @@ function buildSchemaActionResponse(action: SchemaAction, session: SessionKeys) {
     recordRecentQuery(session.conversationSessionId, productSearchQuery(searchSurfaceId!));
   }
   return buildStreamingResponse(
-    withSessionKeys(withAnalyticsRefs(events, turnIdOf(session)), session),
+    withSessionKeys(withAnalyticsRefs(events, turnIdOfSurface(sourceSurfaceId)), session),
     {
       delayBetweenMessages: ACTION_DELAY_MS,
     }

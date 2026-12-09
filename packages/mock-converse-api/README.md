@@ -60,9 +60,12 @@ carries an `analyticsRef`, as the Thermidor Analytics RFC describes for step 1:
 `base64url('v1').base64url(content)`, where the content is compact JSON with sorted keys, as
 agent-smith's encoder writes it: `{"position":1,"turnId":"…"}` for a product, and
 `{"permanentid":"…","position":1,"turnId":"…"}` for a related document, whose `clickUri` stands in
-for its permanentid. The turn is minted for each prompt, and an action's answer uses its session's
-latest one. Positions count from 1 across the answer, products and documents apart; a child shares
-its parent's position.
+for its permanentid. As Agent Gateway keeps only a prompt's turn id, an action's answer carries the
+`turnId` of the prompt answer that created its surface; an answer on a surface no prompt created,
+such as the shell's instant products, gets one of its own. Positions count from 1 across the answer,
+products and documents apart, and a paginated list counts from the first product of its page, as
+Headless and the analytics event schema do: the first product of the second page of 12 is at 13. A
+child shares its parent's position.
 
 The mock accepts a request whatever its `capture` and `clientId`.
 

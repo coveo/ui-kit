@@ -768,6 +768,57 @@ describe('createMockConverseServer', () => {
       );
     }, 30_000);
 
+    it("attributes an action's answer to the turn that created its surface, and counts its page's positions after the previous pages", async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+
+      const search = parseEvents((await postSchema({message: 'water sports', ...keys})).body);
+      const [surfaceId] = surfacesWith(search, 'ProductList');
+      // A later prompt opens another turn, which the search's next page must not be attributed to.
+      const research = parseEvents(
+        (
+          await postSchema({
+            message: 'tell me more about the thermoflex winter wetsuit',
+            ...keys,
+          })
+        ).body
+      );
+      const paged = parseEvents(
+        (
+          await postSchema({
+            message: null,
+            ...keys,
+            action: {
+              name: 'selectPage',
+              surfaceId,
+              sourceComponentId: 'pagination_2',
+              context: {page: 1},
+            },
+          })
+        ).body
+      );
+
+      const refsOf = (events: SseEvent[]) =>
+        itemsWithAnalyticsRef(events)
+          .filter((item) => typeof item.permanentid === 'string')
+          .map((item) => decodeAnalyticsRef(item.analyticsRef as string).content);
+      const [searchTurnId] = new Set(refsOf(search).map(({turnId}) => turnId));
+      const [researchTurnId] = new Set(refsOf(research).map(({turnId}) => turnId));
+      const acted = refsOf(paged);
+      expect(searchTurnId).not.toBe(researchTurnId);
+      expect(acted.length).toBeGreaterThan(0);
+      expect(new Set(acted.map(({turnId}) => turnId))).toEqual(new Set([searchTurnId]));
+
+      const pagination = surfaceMessages(paged)
+        .map((message) => message.updateDataModel as {path?: string; value?: unknown} | undefined)
+        .find((update) => update?.path?.endsWith('/pagination_2'))?.value as {
+        page: number;
+        pageSize: number;
+      };
+      expect(pagination.page).toBe(1);
+      expect(Math.min(...acted.map(({position}) => position))).toBe(pagination.pageSize + 1);
+    }, 30_000);
+
     it('answers a log-only action with an empty run, beside a turn in flight', async () => {
       await startServer();
       const keys = sessionKeys(await initialize());
