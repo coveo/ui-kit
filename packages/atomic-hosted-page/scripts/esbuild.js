@@ -95,6 +95,9 @@ esbuild
     chunkNames: 'chunks/[name].[hash]',
     bundle: true,
     splitting: true,
+    // esbuild applies the nearest tsconfig.json to the files it resolves, but not to the ones
+    // keepSourceSideEffectsPlugin resolves, which would then lose `experimentalDecorators`.
+    tsconfig: resolve(packageDir, 'tsconfig.json'),
     plugins: [externalizeDependenciesPlugin, keepSourceSideEffectsPlugin],
   })
   .then(() => {
