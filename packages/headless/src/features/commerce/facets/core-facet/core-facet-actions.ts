@@ -2,7 +2,6 @@ import {BooleanValue, NumberValue} from '@coveo/bueno';
 import {createAction} from '@reduxjs/toolkit';
 import {requiredNonEmptyString, validatePayload} from '../../../../utils/validate-payload.js';
 import type {
-  UpdateFacetIsFieldExpandedActionCreatorPayload,
   UpdateFacetNumberOfValuesActionCreatorPayload,
   UpdateFreezeCurrentValuesActionCreatorPayload,
 } from '../../../facets/facet-set/facet-set-actions.js';
@@ -16,15 +15,6 @@ export const updateCoreFacetNumberOfValues = createAction(
     validatePayload(payload, {
       facetId: requiredNonEmptyString,
       numberOfValues: new NumberValue({required: true, min: 1}),
-    })
-);
-
-export const updateCoreFacetIsFieldExpanded = createAction(
-  'commerce/facets/core/updateIsFieldExpanded',
-  (payload: UpdateFacetIsFieldExpandedActionCreatorPayload) =>
-    validatePayload(payload, {
-      facetId: requiredNonEmptyString,
-      isFieldExpanded: new BooleanValue({required: true}),
     })
 );
 

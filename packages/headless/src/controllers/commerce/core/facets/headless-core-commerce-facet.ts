@@ -2,7 +2,6 @@ import type {CommerceEngine} from '../../../../app/commerce-engine/commerce-engi
 import {stateKey} from '../../../../app/state-key.js';
 import {
   deselectAllValuesInCoreFacet,
-  updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../../../../features/commerce/facets/core-facet/core-facet-actions.js';
 import {facetRequestSelector} from '../../../../features/commerce/facets/facet-set/facet-set-selector.js';
@@ -187,7 +186,6 @@ export function buildCoreCommerceFacet<
       const numberOfValues = numberInState + numberToNextMultipleOfConfigured;
 
       dispatch(updateCoreFacetNumberOfValues({facetId, numberOfValues}));
-      dispatch(updateCoreFacetIsFieldExpanded({facetId, isFieldExpanded: true}));
       dispatch(props.options.fetchProductsActionCreator());
     },
 
@@ -201,7 +199,6 @@ export function buildCoreCommerceFacet<
           numberOfValues: newNumberOfValues,
         })
       );
-      dispatch(updateCoreFacetIsFieldExpanded({facetId, isFieldExpanded: false}));
       dispatch(props.options.fetchProductsActionCreator());
     },
 

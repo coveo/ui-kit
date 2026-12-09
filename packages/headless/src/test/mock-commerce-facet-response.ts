@@ -11,7 +11,6 @@ function getMockBaseCommerceFacetResponse(): Omit<AnyFacetResponse, 'type' | 'va
     facetId: '',
     field: '',
     fromAutoSelect: false,
-    isFieldExpanded: false,
     moreValuesAvailable: false,
     numberOfValues: 0,
   };
