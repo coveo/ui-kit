@@ -140,7 +140,7 @@ export default class QuanticTab extends LightningElement {
   }
 
   @api select() {
-    this.tab.select();
+    this.tab?.select();
   }
 
   get tabClass() {

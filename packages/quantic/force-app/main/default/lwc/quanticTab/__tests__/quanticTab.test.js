@@ -251,6 +251,16 @@ describe('c-quantic-tab', () => {
         'The c-quantic-tab component requires the "name" property to be set.'
       );
     });
+
+    it('should not throw when the select method is called', async () => {
+      const element = createTestComponent({
+        ...defaultOptions,
+        name: undefined,
+      });
+      await flushPromises();
+
+      expect(() => element.select()).not.toThrow();
+    });
   });
 
   describe('when an initialization error occurs', () => {
