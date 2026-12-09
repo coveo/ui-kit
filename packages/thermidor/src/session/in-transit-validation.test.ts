@@ -5,10 +5,12 @@ import type {ContractsSchema} from './contracts.js';
 import {createTurn, foldActivity} from './fold.js';
 import {applyInboundOps} from './session-state.js';
 import {
+  DELETED_VALUE,
   deriveNodeIdentityRegistry,
   findComponentContract,
   readUpdateDataModelOps,
   validateInboundOp,
+  validateInlineDataModel,
 } from './in-transit-validation.js';
 import {statePath} from './state-path.js';
 import type {A2uiState, Activity} from './types.js';
@@ -191,6 +193,22 @@ describe('deriveNodeIdentityRegistry', () => {
   });
 });
 
+describe('deriveNodeIdentityRegistry on a createSurface without components', () => {
+  it('ends the identities of the surface it re-creates', () => {
+    const registry = deriveNodeIdentityRegistry([
+      surfaceActivity([paginationNode]),
+      {
+        id: 'recreate',
+        kind: 'a2ui-surface',
+        replace: true,
+        payload: {messages: [{version: '1.0', createSurface: {surfaceId: SURFACE_ID}}]},
+      },
+    ]);
+
+    expect(registry.get(SURFACE_ID)).toEqual(new Map());
+  });
+});
+
 describe('findComponentContract', () => {
   it('resolves the whole *State schema by discriminant', () => {
     const schema = findComponentContract('Pagination', contracts);
@@ -209,10 +227,152 @@ describe('readUpdateDataModelOps', () => {
     const ops = readUpdateDataModelOps([
       {updateDataModel: {surfaceId: SURFACE_ID, path: statePath('pagination_2'), value: 1}},
       {createSurface: {surfaceId: SURFACE_ID}},
-      {updateDataModel: {surfaceId: SURFACE_ID}},
+      {updateDataModel: {path: statePath('pagination_2'), value: 1}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: 1, value: 1}},
     ]);
 
     expect(ops).toEqual([{surfaceId: SURFACE_ID, path: statePath('pagination_2'), value: 1}]);
+  });
+
+  it('reads an op without a path, or at "/", as one at the root pointer ""', () => {
+    const value = {state: {}};
+    const ops = readUpdateDataModelOps([
+      {updateDataModel: {surfaceId: SURFACE_ID, value}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: '/', value}},
+      {updateDataModel: {surfaceId: SURFACE_ID, path: '', value}},
+    ]);
+
+    expect(ops).toEqual([
+      {surfaceId: SURFACE_ID, path: '', value},
+      {surfaceId: SURFACE_ID, path: '', value},
+      {surfaceId: SURFACE_ID, path: '', value},
+    ]);
+  });
+});
+
+describe('validateInlineDataModel', () => {
+  const registry = deriveNodeIdentityRegistry([
+    surfaceActivity([{id: 'root', component: 'CommerceSearch'}, paginationNode]),
+  ]);
+
+  it('keeps the state of each node its contract accepts', () => {
+    const dataModel = {state: {root: {}, pagination_2: validWholePagination}};
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual(dataModel);
+  });
+
+  it('leaves out, on its own, a node state that fails, an unknown node and anything beside state', () => {
+    const dataModel = {
+      state: {root: {}, pagination_2: {page: -1}, ghost: {}},
+      extra: 1,
+    };
+
+    expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toEqual({
+      state: {root: {}},
+    });
+  });
+
+  it('keeps a node named __proto__ as an own key', () => {
+    const protoRegistry = deriveNodeIdentityRegistry([
+      surfaceActivity([{id: '__proto__', component: 'CommerceSearch'}]),
+    ]);
+    const dataModel = JSON.parse('{"state": {"__proto__": {}}}');
+
+    const kept = validateInlineDataModel(SURFACE_ID, dataModel, protoRegistry, contracts);
+
+    expect(Object.keys(kept?.state ?? {})).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(kept?.state)).toBe(Object.prototype);
+  });
+
+  it('keeps nothing of a data model without a state object, or on an unknown surface', () => {
+    for (const dataModel of [{}, {state: 1}, [], 'model', null]) {
+      expect(validateInlineDataModel(SURFACE_ID, dataModel, registry, contracts)).toBeUndefined();
+    }
+    expect(validateInlineDataModel('other', {state: {}}, registry, contracts)).toBeUndefined();
+  });
+});
+
+describe('validateInboundOp on the whole data model', () => {
+  const registry = deriveNodeIdentityRegistry([
+    surfaceActivity([{id: 'root', component: 'CommerceSearch'}, paginationNode]),
+  ]);
+
+  function validateRoot(value: unknown, surfaceId = SURFACE_ID) {
+    return validateInboundOp({surfaceId, path: '', value}, registry, contracts);
+  }
+
+  it('forwards a model whose every node state its contract accepts', () => {
+    const value = {state: {root: {}, pagination_2: validWholePagination}};
+
+    expect(validateRoot(value)).toEqual({kind: 'forward', path: '', value});
+  });
+
+  it('forwards an empty state', () => {
+    expect(validateRoot({state: {}})).toEqual({kind: 'forward', path: '', value: {state: {}}});
+  });
+
+  it('forwards a null value as the deletion of the whole model', () => {
+    expect(validateRoot(null)).toEqual({kind: 'forward', path: '', value: DELETED_VALUE});
+  });
+
+  it('drops the whole op when one node state fails its contract', () => {
+    expect(validateRoot({state: {root: {}, pagination_2: {page: 0}}})).toEqual({
+      kind: 'drop',
+      reason: 'invalid-value',
+    });
+  });
+
+  it('drops the whole op when it names a node the surface does not hold', () => {
+    expect(validateRoot({state: {pagination_2: validWholePagination, ghost: {}}})).toEqual({
+      kind: 'drop',
+      reason: 'unknown-node-identity',
+    });
+  });
+
+  it('keeps only state when the loading flag or anything else sits beside it', () => {
+    const state = {pagination_2: validWholePagination};
+
+    expect(validateRoot({isLoading: false, state, extra: 1})).toEqual({
+      kind: 'forward',
+      path: '',
+      value: {state},
+    });
+  });
+
+  it('reads a model without state as one whose nodes hold no state', () => {
+    for (const value of [{}, {isLoading: false}]) {
+      expect(validateRoot(value)).toEqual({kind: 'forward', path: '', value: {state: {}}});
+    }
+  });
+
+  it('keeps a node named __proto__ as an own key', () => {
+    const protoRegistry = deriveNodeIdentityRegistry([
+      surfaceActivity([{id: '__proto__', component: 'CommerceSearch'}]),
+    ]);
+    const value = JSON.parse('{"state": {"__proto__": {}}}');
+
+    const decision = validateInboundOp(
+      {surfaceId: SURFACE_ID, path: '', value},
+      protoRegistry,
+      contracts
+    );
+
+    expect(decision.kind).toBe('forward');
+    const state = (decision as {value: {state: object}}).value.state;
+    expect(Object.keys(state)).toEqual(['__proto__']);
+    expect(Object.getPrototypeOf(state)).toBe(Object.prototype);
+  });
+
+  it('drops a model that is not an object, or whose state is not one', () => {
+    for (const value of [undefined, {state: []}, {state: 1}, {state: null}, [], 'model']) {
+      expect(validateRoot(value)).toEqual({kind: 'drop', reason: 'invalid-value'});
+    }
+  });
+
+  it('drops an op on a surface it holds no nodes of, but not on one it holds', () => {
+    expect(validateRoot({state: {}})).toEqual({kind: 'forward', path: '', value: {state: {}}});
+    expect(validateRoot({state: {}}, 'other')).toEqual({kind: 'drop', reason: 'unresolved-path'});
+    expect(validateRoot(null, 'other')).toEqual({kind: 'drop', reason: 'unresolved-path'});
   });
 });
 

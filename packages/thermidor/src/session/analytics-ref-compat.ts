@@ -1,6 +1,6 @@
 /**
- * TEMPORARY: tolerates `analyticsRef` on an inbound `updateDataModel` op whose
- * contract does not declare it.
+ * TEMPORARY: tolerates `analyticsRef` on an inbound `updateDataModel` op, or in
+ * the inline `dataModel` of a `createSurface`, whose contract does not declare it.
  *
  * `@coveo/thermidor-schema` 1.0.0-beta.63 adds an optional `analyticsRef` on
  * products, product children and related documents. An app whose injected
@@ -10,7 +10,7 @@
  * gets its state updates. Any other issue, including any other undeclared field,
  * still drops the op.
  *
- * Remove this module and its call in `in-transit-validation.ts` once every known
+ * Remove this module and its two calls in `in-transit-validation.ts` once every known
  * app is on a contract that declares `analyticsRef` (KIT-6910).
  */
 

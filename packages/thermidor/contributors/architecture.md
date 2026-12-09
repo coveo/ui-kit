@@ -176,10 +176,10 @@ interface TurnResponse {
 
 The injected contracts schema is validated against at two boundaries, both inside the core, so a consumer never runs Zod ([ADR-016](./adr/ADR-016-inline-state-consumption-remove-remote-controller.md)):
 
-- **Inbound state** (`src/session/in-transit-validation.ts`) — each `updateDataModel` op is resolved to its component through the node-identity registry and validated in transit: a whole-component op (`/state/<id>`) against the component's `*State` schema, a partial op against the sub-schema at its path. A conforming op is applied to the session's `state`. An op whose path is outside `/state/<id>` of a present component (for example `/isLoading` or `/`) is dropped as `unresolved-path`, and a non-conforming one is dropped too, so the previous value stays. `createSurface.dataModel` is never read into the session's `state`.
+- **Inbound state** (`src/session/in-transit-validation.ts`) — each `updateDataModel` op is resolved to its component through the node-identity registry and validated in transit: a whole-component op (`/state/<id>`) against the component's `*State` schema, a partial op against the sub-schema at its path. A conforming op is applied to the session's `state`. An op without a `path`, or at `/`, replaces the surface's whole data model: only its `state` is kept, each node's state validated against its component's `*State` schema, and any failure drops the whole op. Any other path outside `/state/<id>` of a present component (for example `/isLoading`) is dropped as `unresolved-path`, and a non-conforming op is dropped too, so the previous value stays. A `createSurface`'s inline `dataModel` starts the surface's `state` the same way, except that a node state that fails is left out on its own.
 - **Outbound actions** (`src/session/action-payload-validation.ts`) — an action's payload is validated against the component's action schema before the POST; a non-conforming one is withheld.
 
-`session.a2uiMessages` is derived from the raw activities, not from `session.state`, so a renderer fed from it receives every inbound op, including those in-transit validation drops, and the component state seeded by `createSurface.dataModel`, which is never validated (see [Recorded interim debt](#recorded-interim-debt-and-out-of-scope-items)).
+`session.a2uiMessages` is derived from the raw activities, not from `session.state`, so a renderer fed from it receives every inbound op, including those in-transit validation drops, and the whole `createSurface.dataModel`, including node states that validation left out of `session.state` (see [Recorded interim debt](#recorded-interim-debt-and-out-of-scope-items)).
 
 ## Injected schema, endpoint, and context
 
@@ -226,9 +226,9 @@ Agent Gateway emits A2-UI v1.0, and the renderer consumes it as is, whichever A2
 These are intentionally **not yet implemented**:
 
 - **Interim surface derivation** from raw activities (ADR-015 interim) — see above.
-- **Renderer stream bypasses validation** — `session.a2uiMessages` is built from raw activities, so inbound ops that in-transit validation drops from `session.state` still reach the renderer, and so does the component state seeded by `createSurface.dataModel`, which is never validated. A fix must cover both: filtering only the streamed `updateDataModel` ops still lets the seed through without validation.
+- **Renderer stream bypasses validation** — `session.a2uiMessages` is built from raw activities, so inbound ops that in-transit validation drops from `session.state` still reach the renderer, and so do the node states of a `createSurface.dataModel` that validation leaves out of `session.state`. A fix must cover both: filtering only the streamed `updateDataModel` ops still lets those seeded states through.
 - **Enforced action-payload typing at the renderer boundary** — per-component action typing is applied by convention rather than at the `dispatchAction` boundary ([ADR-016](./adr/ADR-016-inline-state-consumption-remove-remote-controller.md)).
-- **Temporary `analyticsRef` tolerance** (`src/session/analytics-ref-compat.ts`) — an `analyticsRef` the injected contract doesn't declare is left out of an inbound op's value instead of failing it, so an app on a schema older than 1.0.0-beta.63 still gets its state updates. Removed once every known app is on a schema that declares `analyticsRef` (KIT-6910).
+- **Temporary `analyticsRef` tolerance** (`src/session/analytics-ref-compat.ts`) — an `analyticsRef` the injected contract doesn't declare is left out of an inbound op's value, or of a node state in a `createSurface`'s inline `dataModel`, instead of failing it, so an app on a schema older than 1.0.0-beta.63 still gets its state updates. Removed once every known app is on a schema that declares `analyticsRef` (KIT-6910).
 - **The package rename** — deferred as low-stakes; the package remains `@coveo/thermidor`.
 
 ## How a turn flows end-to-end

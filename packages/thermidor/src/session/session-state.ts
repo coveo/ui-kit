@@ -7,8 +7,10 @@ import type {ContractsSchema} from './contracts.js';
 import {
   DELETED_VALUE,
   deriveNodeIdentityRegistry,
+  registerNodeIdentities,
   readUpdateDataModelOps,
   validateInboundOp,
+  validateInlineDataModel,
 } from './in-transit-validation.js';
 import type {A2uiState, Activity} from './types.js';
 
@@ -19,10 +21,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * Applies the just-arrived activity's messages to the session's `A2uiState`, in order. A
  * `createSurface` or `deleteSurface` ends the surface's stored state, as it ends the renderer's data
- * model, so a surface re-created under a live id starts empty. Its `updateDataModel` ops are applied
+ * model, so a surface re-created under a live id starts afresh: from the validated node states of
+ * the `createSurface`'s inline `dataModel`, or empty. Its `updateDataModel` ops are applied
  * after in-transit validation. The node-identity registry is
- * re-derived from `activities`, every turn's folded activities in order, so an
- * op on a surface an earlier turn created resolves (ADR-018). Each op runs
+ * derived from `activities`, every run's folded activities in order BEFORE this snapshot, so an
+ * op on a surface an earlier turn created resolves (ADR-018). Each message of the snapshot then
+ * applies its own identities as it is reached, so a write is validated against the components the
+ * renderer holds when it applies it, not those a later message of the snapshot sets: batching
+ * messages into one snapshot or splitting them across several gives the same state. Each op runs
  * through {@link validateInboundOp}: FORWARD writes the validated value at its
  * JSON Pointer within `state[surfaceId]` (shallow copy); DROP leaves state
  * untouched, so the prior rendered value stays. Returns the input reference
@@ -74,15 +80,24 @@ function* inboundWrites(
     return;
   }
 
-  let registry: ReturnType<typeof deriveNodeIdentityRegistry> | undefined;
+  const registry = deriveNodeIdentityRegistry(activities);
   for (const message of messages) {
+    registerNodeIdentities(registry, message);
     const ended = endedSurfaceId(message);
     if (ended !== undefined) {
       yield {kind: 'end', surfaceId: ended};
+      // A `createSurface`'s inline `dataModel` is the surface's initial data model: the renderer
+      // starts from it, so the state does too, as from a whole-model write right after.
+      const dataModel = createdDataModel(message);
+      if (dataModel !== undefined) {
+        const model = validateInlineDataModel(ended, dataModel, registry, contracts);
+        if (model) {
+          yield {kind: 'write', surfaceId: ended, path: '', value: model};
+        }
+      }
       continue;
     }
     for (const op of readUpdateDataModelOps([message])) {
-      registry ??= deriveNodeIdentityRegistry(activities);
       const decision = validateInboundOp(op, registry, contracts);
       if (decision.kind === 'forward') {
         yield {kind: 'write', surfaceId: op.surfaceId, path: decision.path, value: decision.value};
@@ -106,6 +121,9 @@ export const EMPTY_UNRECORDED_STATE: UnrecordedState = new Map();
  */
 const ENSURED_OBJECT: unique symbol = Symbol('thermidor.ensuredObject');
 
+/** The JSON Pointer of a surface's whole data model, as `readUpdateDataModelOps` reads it. */
+const WHOLE_DATA_MODEL = '';
+
 /** An unrecorded answer's `updateDataModel` messages that pass validation, and their writes. */
 export interface UnrecordedWrites {
   messages: readonly unknown[];
@@ -115,7 +133,9 @@ export interface UnrecordedWrites {
 /**
  * Keeps the messages of an unrecorded answer that only update the data model of a node the
  * recorded runs hold, and whose value its contract accepts, so the state and the renderer stream
- * receive the same writes. Any other message, such as a new surface or component, is left out.
+ * receive the same writes. Any other message, such as a new surface or component, is left out, and
+ * so is a write of a surface's whole data model: it would also replace surface-level keys, such as
+ * the loading flag that `session.surfaces` reads from the recorded runs alone.
  */
 export function acceptUnrecordedWrites(
   messages: readonly unknown[],
@@ -127,7 +147,7 @@ export function acceptUnrecordedWrites(
   let registry: ReturnType<typeof deriveNodeIdentityRegistry> | undefined;
   for (const message of messages) {
     const [op] = isDataModelUpdate(message) ? readUpdateDataModelOps([message]) : [];
-    if (!op) {
+    if (!op || op.path === WHOLE_DATA_MODEL) {
       continue;
     }
     registry ??= deriveNodeIdentityRegistry(activities);
@@ -289,6 +309,12 @@ function isAtOrUnder(path: string, ancestor: string): boolean {
   return path === ancestor || path.startsWith(`${ancestor}/`);
 }
 
+/** The inline `dataModel` of a `createSurface` message, if it is one and has one. */
+function createdDataModel(message: unknown): unknown {
+  const createSurface = isRecord(message) ? message['createSurface'] : undefined;
+  return isRecord(createSurface) ? createSurface['dataModel'] : undefined;
+}
+
 /** The surface a `createSurface` or `deleteSurface` message starts or ends, if it is one. */
 function endedSurfaceId(message: unknown): string | undefined {
   if (!isRecord(message)) {
@@ -304,9 +330,11 @@ function endedSurfaceId(message: unknown): string | undefined {
  * Writes `value` at the RFC 6901 JSON Pointer `path` in a structurally shared
  * copy of `state`, creating intermediate objects as needed and leaving sibling
  * values untouched — the same leaf-write, sibling-preserving semantics the
- * frozen renderer's data model applies. {@link DELETED_VALUE} removes the key
- * instead, as the renderer's v1.0 data model does for a null value, and leaves
- * `state` as is when nothing is there. Never mutates the input `state`.
+ * frozen renderer's data model applies. The root pointer `""` replaces the whole
+ * data model. {@link DELETED_VALUE} removes the key instead, as the renderer's
+ * v1.0 data model does for a null value, and leaves `state` as is when nothing
+ * is there; at the root it empties the whole data model. Never mutates the input
+ * `state`.
  */
 function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState {
   // RFC 6901: every token after the leading "/" is a key, the empty one included.
@@ -317,14 +345,14 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
           .split('/')
           .slice(1)
           .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
-  if (segments.length === 0) {
-    return isRecord(value) ? (value as A2uiState) : state;
-  }
   if (value === DELETED_VALUE) {
     return deleteAtPointer(state, segments);
   }
   if (value === ENSURED_OBJECT) {
     return isRecord(readAtPointer(state, segments)) ? state : setAtPointer(state, path, {});
+  }
+  if (segments.length === 0) {
+    return isRecord(value) ? (value as A2uiState) : state;
   }
 
   const root: Record<string, unknown> = {...state};
@@ -341,6 +369,10 @@ function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState
 }
 
 function deleteAtPointer(state: A2uiState, segments: readonly string[]): A2uiState {
+  // The root pointer deletes the whole data model; an empty one keeps its identity.
+  if (segments.length === 0) {
+    return Object.keys(state).length === 0 ? state : {};
+  }
   const [head, ...rest] = segments;
   if (!Object.hasOwn(state, head)) {
     return state;

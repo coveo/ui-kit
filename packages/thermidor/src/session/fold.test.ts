@@ -502,6 +502,35 @@ describe('fold ACTIVITY_SNAPSHOT replace semantics', () => {
     ]);
   });
 
+  it('carries forward a whole-model write without a path that a later snapshot omits', () => {
+    const rootWrite = {version: '1.0', updateDataModel: {surfaceId: 'ui-1', value: {state: {}}}};
+    const turn = foldActivities(createTurn('t1', {}), [
+      surfaceSnapshotWith('update:ui-1', true, [rootWrite]),
+      surfaceSnapshotWith('update:ui-1', true, [
+        dataModelMessage('ui-1', '/state/ui_1_facet', {values: ['x']}),
+      ]),
+    ]);
+
+    expect(activityPayloadMessages(turn)).toEqual([
+      rootWrite,
+      dataModelMessage('ui-1', '/state/ui_1_facet', {values: ['x']}),
+    ]);
+  });
+
+  it('reads a missing path, "" and "/" as the same whole-model slice', () => {
+    const pathless = {version: '1.0', updateDataModel: {surfaceId: 'ui-1', value: {state: {}}}};
+    for (const path of ['', '/']) {
+      const turn = foldActivities(createTurn('t1', {}), [
+        surfaceSnapshotWith('update:ui-1', true, [pathless]),
+        surfaceSnapshotWith('update:ui-1', true, [dataModelMessage('ui-1', path, {state: {a: 1}})]),
+      ]);
+
+      expect(activityPayloadMessages(turn)).toEqual([
+        dataModelMessage('ui-1', path, {state: {a: 1}}),
+      ]);
+    }
+  });
+
   it('does not let a same-path write on one surface suppress the carry-forward of another surface', () => {
     // Both surfaces write the same path (/state/root) under one messageId. The replace snapshot
     // only re-writes surface ui-2's slice; surface ui-1's same-path slice must still carry forward.

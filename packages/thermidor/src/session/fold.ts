@@ -336,6 +336,7 @@ function latestUpdateComponents(messages: readonly unknown[]): unknown {
 /**
  * A slice key for an updateDataModel op, or null when the message isn't one. Keyed by
  * `(surfaceId, path)`, not path alone: state is per-surface, so two surfaces can share a path.
+ * A missing path, `""` and `"/"` all write the whole data model, so they share the root key `""`.
  */
 function updateDataModelSlice(message: unknown): string | null {
   if (!isRecord(message)) {
@@ -346,7 +347,8 @@ function updateDataModelSlice(message: unknown): string | null {
     return null;
   }
   const surfaceId = updateDataModel['surfaceId'];
-  const path = updateDataModel['path'];
+  const rawPath = updateDataModel['path'];
+  const path = rawPath === undefined || rawPath === '/' ? '' : rawPath;
   if (typeof surfaceId !== 'string' || typeof path !== 'string') {
     return null;
   }

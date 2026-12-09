@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
-import type {A2uiClientMessage, A2uiV09Message, ActionError} from '@coveo/thermidor';
+import type {ActionPayload} from '@a2ui/web_core';
+import type {A2uiMessage, ActionError} from '@coveo/thermidor';
 import {createThermidorCatalog, THERMIDOR_CATALOG_ID} from './components.js';
 import {ThermidorA2UIStream, TurnSurfaces} from './surfaces.js';
 import {SessionRequestProvider, type SessionRequestSource} from './session-request.js';
@@ -35,70 +36,70 @@ const WETSUIT = {
 /** A surface holding a page size select, which acts on the surface. */
 function surfaceMessages(surfaceId: string) {
   return [
-    {version: 'v0.9', createSurface: {surfaceId, catalogId: THERMIDOR_CATALOG_ID}},
     {
-      version: 'v0.9',
-      updateComponents: {
+      version: '1.0',
+      createSurface: {
         surfaceId,
+        catalogId: THERMIDOR_CATALOG_ID,
         components: [
           {
             id: ROOT_COMPONENT_ID,
             component: 'PageSize',
-            pageSize: {path: '/state/root/pageSize'},
+            pageSize: {'@path': '/state/root/pageSize'},
           },
         ],
       },
     },
     {
-      version: 'v0.9',
+      version: '1.0',
       updateDataModel: {surfaceId, path: '/state/root/pageSize', value: 24},
     },
-  ] as unknown as A2uiV09Message[];
+  ] as unknown as A2uiMessage[];
 }
 
 /** The same surface with a product carousel beside its page size select. */
 const WITH_PRODUCTS = [
   ...surfaceMessages(SURFACE_ID),
   {
-    version: 'v0.9',
+    version: '1.0',
     updateComponents: {
       surfaceId: SURFACE_ID,
       components: [
         {id: ROOT_COMPONENT_ID, component: 'LayoutStack', children: ['page_size', 'carousel']},
-        {id: 'page_size', component: 'PageSize', pageSize: {path: '/state/root/pageSize'}},
+        {id: 'page_size', component: 'PageSize', pageSize: {'@path': '/state/root/pageSize'}},
         {
           id: 'carousel',
           component: 'ProductCarousel',
           heading: 'Wetsuits',
-          products: {path: '/state/root/products'},
+          products: {'@path': '/state/root/products'},
         },
       ],
     },
   },
   {
-    version: 'v0.9',
+    version: '1.0',
     updateDataModel: {surfaceId: SURFACE_ID, path: '/state/root/products', value: [WETSUIT]},
   },
-] as unknown as A2uiV09Message[];
+] as unknown as A2uiMessage[];
 
 /** The same surface showing a product list of one grouped product. */
 const WITH_GROUPED_LIST = [
   ...surfaceMessages(SURFACE_ID),
   {
-    version: 'v0.9',
+    version: '1.0',
     updateComponents: {
       surfaceId: SURFACE_ID,
       components: [
         {
           id: ROOT_COMPONENT_ID,
           component: 'ProductList',
-          products: {path: '/state/root/products'},
+          products: {'@path': '/state/root/products'},
         },
       ],
     },
   },
   {
-    version: 'v0.9',
+    version: '1.0',
     updateDataModel: {
       surfaceId: SURFACE_ID,
       path: '/state/root/products',
@@ -111,7 +112,7 @@ const WITH_GROUPED_LIST = [
       ],
     },
   },
-] as unknown as A2uiV09Message[];
+] as unknown as A2uiMessage[];
 
 const MESSAGES = surfaceMessages(SURFACE_ID);
 
@@ -141,7 +142,7 @@ function Turn({
   locked?: boolean;
   isStreaming?: boolean;
   cart?: FakeCartStore;
-  messages?: A2uiV09Message[];
+  messages?: A2uiMessage[];
 }) {
   return (
     <SessionRequestProvider value={lockedSource(locked)}>
@@ -411,7 +412,7 @@ describe('TurnSurfaces loading placeholders', () => {
 describe('ThermidorA2UIStream', () => {
   it('feeds only the new messages of a stream that grows, keeping the surfaces drawn', async () => {
     const SECOND_ID = 'second-surface';
-    const page = (messages: A2uiV09Message[]) => (
+    const page = (messages: A2uiMessage[]) => (
       <SessionRequestProvider value={lockedSource(false)}>
         <ThermidorA2UIStream catalog={CATALOG} messages={messages} onAction={ignoreAction}>
           <TurnSurfaces surfaces={makeSurfaces(SURFACE_ID, SECOND_ID)} latest isStreaming={false} />
@@ -431,14 +432,14 @@ describe('ThermidorA2UIStream', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const [create, ...valid] = surfaceMessages(SURFACE_ID);
     const placeholder = {
-      version: 'v0.9',
+      version: '1.0',
       updateComponents: {
         surfaceId: SURFACE_ID,
         components: [{id: ROOT_COMPONENT_ID, component: 'BundleDisplay'}],
       },
-    } as unknown as A2uiV09Message;
+    } as unknown as A2uiMessage;
     const messages = [create, placeholder, ...valid];
-    const page = (stream: A2uiV09Message[]) => (
+    const page = (stream: A2uiMessage[]) => (
       <SessionRequestProvider value={lockedSource(false)}>
         <ThermidorA2UIStream catalog={CATALOG} messages={stream} onAction={ignoreAction}>
           <TurnSurfaces surfaces={makeSurfaces(SURFACE_ID)} latest isStreaming={false} />
@@ -461,9 +462,9 @@ describe('ThermidorA2UIStream', () => {
         page([
           ...messages,
           {
-            version: 'v0.9',
+            version: '1.0',
             updateDataModel: {surfaceId: SURFACE_ID, path: '/state/root/pageSize', value: 48},
-          } as unknown as A2uiV09Message,
+          } as unknown as A2uiMessage,
         ])
       );
 
@@ -475,32 +476,79 @@ describe('ThermidorA2UIStream', () => {
       consoleError.mockRestore();
     }
   });
+
+  it('renders through a 1.0 catalog, which rejects a component id that is not a UAX #31 identifier', async () => {
+    expect(CATALOG.protocolVersion).toBe('1.0');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const layout = (childId: string, query: string) =>
+      ({
+        version: '1.0',
+        updateComponents: {
+          surfaceId: SURFACE_ID,
+          components: [
+            {id: ROOT_COMPONENT_ID, component: 'LayoutStack', children: [childId]},
+            {
+              id: childId,
+              component: 'QuerySummary',
+              query,
+              firstIndex: 1,
+              lastIndex: 12,
+              totalEntries: 43,
+            },
+          ],
+        },
+      }) as unknown as A2uiMessage;
+    const kebab = layout('query-summary', 'rejected');
+    try {
+      render(
+        <SessionRequestProvider value={lockedSource(false)}>
+          <ThermidorA2UIStream
+            catalog={CATALOG}
+            messages={[...surfaceMessages(SURFACE_ID), layout('query_summary', 'accepted'), kebab]}
+            onAction={ignoreAction}
+          >
+            <TurnSurfaces surfaces={makeSurfaces(SURFACE_ID)} latest isStreaming={false} />
+          </ThermidorA2UIStream>
+        </SessionRequestProvider>
+      );
+
+      expect(await screen.findByText('accepted')).toBeDefined();
+      const rejected = consoleError.mock.calls.filter(
+        ([message]) => message === 'A2-UI message rejected by the renderer'
+      );
+      expect(rejected).toHaveLength(1);
+      expect(screen.queryByText('rejected')).toBeNull();
+      expect(rejected[0][2]).toBe(kebab);
+    } finally {
+      consoleError.mockRestore();
+    }
+  });
 });
 
 describe('the failure of an action', () => {
   /** A block with two page size selects, so a failure can show at one and not at the other. */
   const TWO_CONTROLS = [
-    {version: 'v0.9', createSurface: {surfaceId: SURFACE_ID, catalogId: THERMIDOR_CATALOG_ID}},
     {
-      version: 'v0.9',
-      updateComponents: {
+      version: '1.0',
+      createSurface: {
         surfaceId: SURFACE_ID,
+        catalogId: THERMIDOR_CATALOG_ID,
         components: [
           {id: ROOT_COMPONENT_ID, component: 'LayoutStack', children: ['first', 'second']},
-          {id: 'first', component: 'PageSize', pageSize: {path: '/state/first/pageSize'}},
-          {id: 'second', component: 'PageSize', pageSize: {path: '/state/second/pageSize'}},
+          {id: 'first', component: 'PageSize', pageSize: {'@path': '/state/first/pageSize'}},
+          {id: 'second', component: 'PageSize', pageSize: {'@path': '/state/second/pageSize'}},
         ],
       },
     },
     {
-      version: 'v0.9',
+      version: '1.0',
       updateDataModel: {surfaceId: SURFACE_ID, path: '/state/first/pageSize', value: 24},
     },
     {
-      version: 'v0.9',
+      version: '1.0',
       updateDataModel: {surfaceId: SURFACE_ID, path: '/state/second/pageSize', value: 24},
     },
-  ] as unknown as A2uiV09Message[];
+  ] as unknown as A2uiMessage[];
 
   const failedPageSize = (overrides: Partial<ActionError> = {}): ActionError => ({
     message: 'Bad gateway',
@@ -516,7 +564,7 @@ describe('the failure of an action', () => {
     onAction = ignoreAction,
   }: {
     source: SessionRequestSource;
-    onAction?: (message: A2uiClientMessage) => unknown;
+    onAction?: (action: ActionPayload) => unknown;
   }) {
     return (
       <SessionRequestProvider value={source}>
