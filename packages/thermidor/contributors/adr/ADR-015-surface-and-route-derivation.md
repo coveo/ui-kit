@@ -4,7 +4,6 @@ date: 2026-09-15
 related:
   - ./ADR-009-architecture-decision-charter-v2.md
   - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-013-remote-controller-vending.md
   - ./ADR-011-session-serialization.md
 ---
 

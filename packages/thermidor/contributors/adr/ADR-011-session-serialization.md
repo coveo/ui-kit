@@ -4,7 +4,6 @@ date: 2026-09-15
 related:
   - ./ADR-009-architecture-decision-charter-v2.md
   - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-013-remote-controller-vending.md
   - ./ADR-012-client-owned-context.md
 ---
 
@@ -58,7 +57,7 @@ the `demo-schema-react` sample.
 is read exclusively on the active turn_. The specific trigger that would break this
 is adding a historical-turn selector to the vended remote controller
 (`remoteController(id, type, { turnId })`, see
-[ADR-013](./ADR-013-remote-controller-vending.md)): enabling it requires persisting
+ADR-013): enabling it requires persisting
 `response.state` for the referenced turns. Do not add turn selection without also
 widening persisted `state` scope. The conservative default (persist `state` for all
 turns) costs only blob size.

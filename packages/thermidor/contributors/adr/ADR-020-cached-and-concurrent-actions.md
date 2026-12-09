@@ -1,6 +1,6 @@
 ---
-status: Proposed
-date: 2026-10-28
+status: Accepted
+date: 2026-12-08
 related:
   - ./ADR-009-architecture-decision-charter-v2.md
   - ./ADR-011-session-serialization.md
