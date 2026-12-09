@@ -9,7 +9,7 @@ metadata:
 
 # Working on UI-Kit v4
 
-Thermidor is out of scope: its breaking changes follow its own process, not this skill.
+Thermidor is out of scope: its changes go to `main` and follow [its own `AGENTS.md`](../../../packages/thermidor/AGENTS.md), not this skill.
 
 One rule holds the whole process together: **a change that breaks a customer ships with the text that migrates that customer, in the same pull request.** Everything below exists to make that automatic.
 
