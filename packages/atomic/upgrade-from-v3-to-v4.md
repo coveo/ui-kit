@@ -416,6 +416,26 @@ Build your app with a bundler that drops the unused imports:
 - **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. Angular CLI's default builder (`@angular/build:application`) avoids the cost only when your app imports nothing but types from `@coveo/atomic`. An app that needs a value, such as `initializeBindings` in a custom component, has two choices: move to Nx's builder, or keep Angular CLI's builder and its larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
 
+#### Classes imported from `@coveo/atomic/components` with esbuild <!-- KIT-6159 -->
+
+With esbuild, which Angular CLI's default builder runs, importing one class from `@coveo/atomic/components`, as Atomic Angular does, also bundled and registered many components that the app didn't use. esbuild now keeps only the components your app uses, so a component that your app inserts only as HTML, such as through `innerHTML`, is no longer registered unless you import it.
+
+**Atomic Version 3**
+
+```ts
+container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+```
+
+**Atomic Version 4**
+
+```ts
+import '@coveo/atomic/components/atomic-text';
+
+container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+```
+
+Import the entry point of each component that your app inserts outside its templates. Apps built with webpack, Rspack or Vite already needed it.
+
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
 
 `defineCustomElements` takes the root to watch as its only argument, and no longer accepts the Stencil loader arguments `(window, options, root)`. With an argument that isn't a node, such as `window`, it registers nothing and its promise rejects with a `TypeError` that names the v4 call.
