@@ -148,6 +148,8 @@ To reproduce an issue against a specific Coveo UI Kit version, install it after 
 npm install @coveo/atomic@<version> @coveo/headless@<version>
 ```
 
+For a 3.x version, copy the sample from the [`v3` branch](https://github.com/coveo/ui-kit/tree/v3/samples/atomic/commerce-hybrid) instead: this copy uses the Atomic v4 API.
+
 ## Learn more
 
 - [Coveo Atomic documentation](https://docs.coveo.com/en/atomic/latest/)

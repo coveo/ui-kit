@@ -14,11 +14,6 @@ interface BreadcrumbContentProps {
   breadcrumb: Breadcrumb;
 }
 
-/*
- * breadcrumb.content is currently of type VNode from stencil.
- * When migrating atomic-breadbox, we will first have to change what atomic-rating-facet sends as 'content' to an HtmlElement.
- * (By doing something similar to recent-queries.ts)
- */
 export const renderBreadcrumbContent: FunctionalComponent<BreadcrumbContentProps> = ({props}) => {
   const value = getFirstBreadcrumbValue(props.breadcrumb, props.pathLimit);
 

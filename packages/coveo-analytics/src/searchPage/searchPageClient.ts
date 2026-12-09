@@ -1,9 +1,6 @@
-import CoveoAnalyticsClient, {
-  ClientOptions,
-  AnalyticsClient,
-  PreparedEvent,
-} from '../client/analytics';
-import {
+import type {ClientOptions, AnalyticsClient, PreparedEvent} from '../client/analytics';
+import CoveoAnalyticsClient from '../client/analytics';
+import type {
   SearchEventRequest,
   CustomEventRequest,
   SearchEventResponse,
@@ -13,8 +10,7 @@ import {
   PreparedClickEventRequest,
   PreparedSearchEventRequest,
 } from '../events';
-import {
-  SearchPageEvents,
+import type {
   OmniboxSuggestionsMetadata,
   FacetMetadata,
   FacetRangeMetadata,
@@ -23,7 +19,6 @@ import {
   InterfaceChangeMetadata,
   ResultsSortMetadata,
   PartialDocumentInformation,
-  CustomEventsTypes,
   TriggerNotifyMetadata,
   TriggerExecuteMetadata,
   TriggerRedirectMetadata,
@@ -51,6 +46,7 @@ import {
   GeneratedAnswerInlineLinkMeta,
   GeneratedAnswerFollowupOpenSourceMeta,
 } from './searchPageEvents';
+import {SearchPageEvents, CustomEventsTypes} from './searchPageEvents';
 import {NoopAnalytics} from '../client/noopAnalytics';
 import {formatOmniboxMetadata} from '../formatting/format-omnibox-metadata';
 import {shouldDisableAnalyticsForPrivacy} from '../donottrack';

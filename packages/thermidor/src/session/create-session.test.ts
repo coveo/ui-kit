@@ -46,8 +46,8 @@ vi.mock('@/src/internal/api/unified/unified-endpoint-client.js', () => ({
 import {z} from 'zod/v4';
 import type {ContractsSchema} from './contracts.js';
 import type {NavigatorContext} from '@/src/internal/context/index.js';
-import {createSession, type SessionConfig} from './create-session.js';
-import type {SerializedSession} from './serialize.js';
+import {createSession, type A2uiRendererAction, type SessionConfig} from './create-session.js';
+import {type SerializedSession, UnsupportedSerializedSessionVersionError} from './serialize.js';
 
 /**
  * A locally-built A2-UI contract, INJECTED as test data exactly as a real
@@ -212,12 +212,12 @@ const PAGINATION_SURFACE = {
   content: {
     messages: [
       {
-        version: 'v1.0',
+        version: '1.0',
         createSurface: {
           surfaceId: 'commerce-search-surface',
           components: [
             {id: 'root', component: 'CommerceSearch'},
-            {id: 'pagination-1', component: 'Pagination'},
+            {id: 'pagination_1', component: 'Pagination'},
           ],
         },
       },
@@ -229,17 +229,15 @@ const PAGE_ACTION = {
   component: 'Pagination',
   name: 'selectPage',
   surfaceId: 'commerce-search-surface',
-  sourceComponentId: 'pagination-1',
+  sourceComponentId: 'pagination_1',
 };
 
 function selectPageMessage(page: number) {
   return {
-    userAction: {
-      name: 'selectPage',
-      surfaceId: 'commerce-search-surface',
-      sourceComponentId: 'pagination-1',
-      context: {page},
-    },
+    name: 'selectPage',
+    surfaceId: 'commerce-search-surface',
+    sourceComponentId: 'pagination_1',
+    context: {page},
   };
 }
 
@@ -528,12 +526,12 @@ describe('createSession lifecycle', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               createSurface: {
                 surfaceId: 'commerce-search-surface',
                 components: [
                   {id: 'root', component: 'CommerceSearch'},
-                  {id: 'pagination-1', component: 'Pagination'},
+                  {id: 'pagination_1', component: 'Pagination'},
                 ],
               },
             },
@@ -546,12 +544,10 @@ describe('createSession lifecycle', () => {
 
       const actionStream = queueStream();
       const actionTurn = session.dispatchAction({
-        userAction: {
-          name: 'selectPage',
-          surfaceId: 'commerce-search-surface',
-          sourceComponentId: 'pagination-1',
-          context: {page: 2},
-        },
+        name: 'selectPage',
+        surfaceId: 'commerce-search-surface',
+        sourceComponentId: 'pagination_1',
+        context: {page: 2},
       });
       await flush();
       await actionStream.opened;
@@ -571,7 +567,7 @@ describe('createSession lifecycle', () => {
   describe('dispatchAction preserves the originating surfaceId', () => {
     /**
      * An action must POST to ITS OWN originating surface
-     * (`userAction.surfaceId`), not to whichever surface happens to be
+     * (the action's `surfaceId`), not to whichever surface happens to be
      * CommerceSearch. Actions from conversation-only surfaces must reach their
      * own surface rather than being dropped or misrouted.
      */
@@ -586,7 +582,7 @@ describe('createSession lifecycle', () => {
         type: 'ACTIVITY_SNAPSHOT',
         messageId: 'surface-activity',
         activityType: 'a2ui-surface',
-        content: {messages: [{version: 'v1.0', createSurface}]},
+        content: {messages: [{version: '1.0', createSurface}]},
       });
       first.emit({type: 'RUN_FINISHED'});
       first.close();
@@ -599,18 +595,16 @@ describe('createSession lifecycle', () => {
         surfaceId: 'next-actions-surface',
         components: [
           {id: 'root', component: 'NextActionsBar'},
-          {id: 'next-1', component: 'NextActionsBar'},
+          {id: 'next_1', component: 'NextActionsBar'},
         ],
       });
 
       const actionStream = queueStream();
       const actionTurn = session.dispatchAction({
-        userAction: {
-          name: 'selectAction',
-          surfaceId: 'next-actions-surface',
-          sourceComponentId: 'next-1',
-          context: {actionId: 'a-42'},
-        },
+        name: 'selectAction',
+        surfaceId: 'next-actions-surface',
+        sourceComponentId: 'next_1',
+        context: {actionId: 'a-42'},
       });
       await flush();
       await actionStream.opened;
@@ -640,12 +634,12 @@ describe('createSession lifecycle', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               createSurface: {
                 surfaceId: 'commerce-search-surface',
                 components: [
                   {id: 'root', component: 'CommerceSearch'},
-                  {id: 'pagination-1', component: 'Pagination'},
+                  {id: 'pagination_1', component: 'Pagination'},
                 ],
               },
             },
@@ -659,7 +653,7 @@ describe('createSession lifecycle', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               createSurface: {
                 surfaceId: 'next-actions-surface',
                 components: [{id: 'root', component: 'NextActionsBar'}],
@@ -674,12 +668,10 @@ describe('createSession lifecycle', () => {
 
       const actionStream = queueStream();
       const actionTurn = session.dispatchAction({
-        userAction: {
-          name: 'selectAction',
-          surfaceId: 'next-actions-surface',
-          sourceComponentId: 'root',
-          context: {actionId: 'a-7'},
-        },
+        name: 'selectAction',
+        surfaceId: 'next-actions-surface',
+        sourceComponentId: 'root',
+        context: {actionId: 'a-7'},
       });
       await flush();
       await actionStream.opened;
@@ -700,19 +692,17 @@ describe('createSession lifecycle', () => {
         surfaceId: 'commerce-search-surface',
         components: [
           {id: 'root', component: 'CommerceSearch'},
-          {id: 'pagination-1', component: 'Pagination'},
+          {id: 'pagination_1', component: 'Pagination'},
         ],
       });
 
       // A surfaceId that does not exist on the active turn: recoverDiscriminant
       // finds no registry entry → nothing sent (drop upstream of executeAction).
       const dispatched = session.dispatchAction({
-        userAction: {
-          name: 'selectPage',
-          surfaceId: 'ghost-surface',
-          sourceComponentId: 'pagination-1',
-          context: {page: 2},
-        },
+        name: 'selectPage',
+        surfaceId: 'ghost-surface',
+        sourceComponentId: 'pagination_1',
+        context: {page: 2},
       });
       await flush();
       await dispatched;
@@ -720,6 +710,21 @@ describe('createSession lifecycle', () => {
       // Only the initial prompt reached the endpoint; the action was dropped.
       expect(callMock).toHaveBeenCalledTimes(1);
     });
+
+    it.each(['userAction', 'action'])(
+      'sends nothing for an action wrapped in %s, and says to unwrap it',
+      async (wrapper) => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const session = createSession(baseConfig);
+
+        await session.dispatchAction({
+          [wrapper]: selectPageMessage(2),
+        } as unknown as Parameters<typeof session.dispatchAction>[0]);
+
+        expect(callMock).not.toHaveBeenCalled();
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('the action is wrapped'));
+      }
+    );
   });
 
   describe('session-scoped surfaces (ADR-018)', () => {
@@ -731,20 +736,20 @@ describe('createSession lifecycle', () => {
     });
     const searchSurface = surfaceSnapshot('search', [
       {
-        version: 'v1.0',
+        version: '1.0',
         createSurface: {
           surfaceId: 'commerce-search-surface',
           catalogId: 'catalog',
           components: [
             {id: 'root', component: 'CommerceSearch'},
-            {id: 'pagination-1', component: 'Pagination'},
+            {id: 'pagination_1', component: 'Pagination'},
           ],
         },
       },
     ]);
     const answerSurface = surfaceSnapshot('answer', [
       {
-        version: 'v1.0',
+        version: '1.0',
         createSurface: {
           surfaceId: 'answer-surface',
           catalogId: 'catalog',
@@ -815,13 +820,13 @@ describe('createSession lifecycle', () => {
       ).toEqual([['commerce-search-surface'], ['answer-surface']]);
     });
 
-    it('keeps a placeholder its turn left behind out when a later turn creates it without a catalog', async () => {
+    it('replaces a placeholder when a later turn creates it again without a catalog', async () => {
       const session = createSession(baseConfig);
       await prompt(
         session,
         surfaceSnapshot('placeholder', [
           {
-            version: 'v1.0',
+            version: '1.0',
             createSurface: {
               surfaceId: 'carousel-placeholder',
               catalogId: 'catalog',
@@ -838,7 +843,7 @@ describe('createSession lifecycle', () => {
       stream.emit(
         surfaceSnapshot('no-catalog', [
           {
-            version: 'v1.0',
+            version: '1.0',
             createSurface: {
               surfaceId: 'carousel-placeholder',
               components: [{id: 'root', component: 'ProductCarousel'}],
@@ -852,7 +857,10 @@ describe('createSession lifecycle', () => {
       stream.close();
       await turn;
 
-      expect(during).toEqual([]);
+      expect(during).toEqual(['carousel-placeholder']);
+      expect(session.surfaces).toEqual([
+        {surfaceId: 'carousel-placeholder', rootComponentType: 'ProductCarousel', isLoading: false},
+      ]);
     });
 
     it('applies a later turn validated write to the state of an earlier surface', async () => {
@@ -862,10 +870,10 @@ describe('createSession lifecycle', () => {
         session,
         surfaceSnapshot('update', [
           {
-            version: 'v1.0',
+            version: '1.0',
             updateDataModel: {
               surfaceId: 'commerce-search-surface',
-              path: '/state/pagination-1',
+              path: '/state/pagination_1',
               value: pagination,
             },
           },
@@ -873,16 +881,16 @@ describe('createSession lifecycle', () => {
       );
 
       expect(session.state).toEqual({
-        'commerce-search-surface': {state: {'pagination-1': pagination}},
+        'commerce-search-surface': {state: {pagination_1: pagination}},
       });
     });
 
     const paginationWrite = surfaceSnapshot('write', [
       {
-        version: 'v1.0',
+        version: '1.0',
         updateDataModel: {
           surfaceId: 'commerce-search-surface',
-          path: '/state/pagination-1',
+          path: '/state/pagination_1',
           value: pagination,
         },
       },
@@ -895,7 +903,7 @@ describe('createSession lifecycle', () => {
         searchSurface,
         surfaceSnapshot('placeholder', [
           {
-            version: 'v1.0',
+            version: '1.0',
             createSurface: {
               surfaceId: 'carousel-placeholder',
               catalogId: 'catalog',
@@ -934,7 +942,7 @@ describe('createSession lifecycle', () => {
       await prompt(
         session,
         surfaceSnapshot('delete', [
-          {version: 'v1.0', deleteSurface: {surfaceId: 'commerce-search-surface'}},
+          {version: '1.0', deleteSurface: {surfaceId: 'commerce-search-surface'}},
         ])
       );
 
@@ -1084,10 +1092,10 @@ describe('createSession lifecycle', () => {
       stream.emit(
         surfaceSnapshot('page', [
           {
-            version: 'v1.0',
+            version: '1.0',
             updateDataModel: {
               surfaceId: 'commerce-search-surface',
-              path: '/state/pagination-1',
+              path: '/state/pagination_1',
               value: pagination,
             },
           },
@@ -1101,7 +1109,7 @@ describe('createSession lifecycle', () => {
       expect(session.turns[1].error).toBe('Cancelled');
       expect(session.actionError).toBeUndefined();
       expect(session.state).toEqual({
-        'commerce-search-surface': {state: {'pagination-1': pagination}},
+        'commerce-search-surface': {state: {pagination_1: pagination}},
       });
 
       const retried = queueStream();
@@ -1241,7 +1249,7 @@ describe('createSession lifecycle', () => {
         component: 'Pagination',
         name: 'selectPage',
         surfaceId: 'commerce-search-surface',
-        sourceComponentId: 'pagination-1',
+        sourceComponentId: 'pagination_1',
         turnId: session.turns[0].id,
       });
       stream.emit({type: 'RUN_FINISHED'});
@@ -1260,7 +1268,7 @@ describe('createSession lifecycle', () => {
       content: {
         messages: [
           {
-            version: 'v1.0',
+            version: '1.0',
             createSurface: {
               surfaceId: 'next-actions-surface',
               components: [{id: 'root', component: 'NextActionsBar'}],
@@ -1271,12 +1279,10 @@ describe('createSession lifecycle', () => {
     };
 
     const followUp = {
-      userAction: {
-        name: 'selectAction',
-        surfaceId: 'next-actions-surface',
-        sourceComponentId: 'root',
-        context: {actionId: 'more-jackets'},
-      },
+      name: 'selectAction',
+      surfaceId: 'next-actions-surface',
+      sourceComponentId: 'root',
+      context: {actionId: 'more-jackets'},
     };
 
     async function answeredPrompt(session: ReturnType<typeof createSession>) {
@@ -1823,12 +1829,12 @@ describe('createSession lifecycle', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               createSurface: {
                 surfaceId: 'commerce-search-surface',
                 components: [
                   {id: 'root', component: 'CommerceSearch'},
-                  {id: 'pagination-1', component: 'Pagination'},
+                  {id: 'pagination_1', component: 'Pagination'},
                 ],
               },
             },
@@ -1842,12 +1848,10 @@ describe('createSession lifecycle', () => {
       provider.failing = true;
       await expect(
         session.dispatchAction({
-          userAction: {
-            name: 'selectPage',
-            surfaceId: 'commerce-search-surface',
-            sourceComponentId: 'pagination-1',
-            context: {page: 2},
-          },
+          name: 'selectPage',
+          surfaceId: 'commerce-search-surface',
+          sourceComponentId: 'pagination_1',
+          context: {page: 2},
         })
       ).resolves.toBeUndefined();
 
@@ -1892,8 +1896,10 @@ describe('createSession lifecycle', () => {
       session.subscribe(() => seen.push(session.request));
 
       await session.dispatchAction({
-        userAction: {name: 'selectPage', surfaceId: 'commerce-search-surface', context: {}},
-      });
+        name: 'selectPage',
+        surfaceId: 'commerce-search-surface',
+        context: {},
+      } as unknown as A2uiRendererAction);
 
       expect(seen).toEqual([]);
     });
@@ -1946,12 +1952,10 @@ describe('createSession lifecycle', () => {
 
   describe('Gateway rejects a request as concurrent (409 AGENT:ACTION_IN_FLIGHT)', () => {
     const actionMessage = (page: number) => ({
-      userAction: {
-        name: 'selectPage',
-        surfaceId: 'commerce-search-surface',
-        sourceComponentId: 'pagination-1',
-        context: {page},
-      },
+      name: 'selectPage',
+      surfaceId: 'commerce-search-surface',
+      sourceComponentId: 'pagination_1',
+      context: {page},
     });
 
     /** Completes a first turn carrying a Pagination surface, so `selectPage` can be issued. */
@@ -1967,12 +1971,12 @@ describe('createSession lifecycle', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               createSurface: {
                 surfaceId: 'commerce-search-surface',
                 components: [
                   {id: 'root', component: 'CommerceSearch'},
-                  {id: 'pagination-1', component: 'Pagination'},
+                  {id: 'pagination_1', component: 'Pagination'},
                 ],
               },
             },
@@ -2165,8 +2169,8 @@ describe('createSession lifecycle', () => {
   describe('initialization (ADR-018)', () => {
     const shellConfig: SessionConfig = {...baseConfig, initialize: true};
     const SHELL_ID = 'ui-shell';
-    const SHELL_PAGINATION_ID = 'shell-pagination';
-    const SHELL_CHIPS_ID = 'shell-chips';
+    const SHELL_PAGINATION_ID = 'shell_pagination';
+    const SHELL_CHIPS_ID = 'shell_chips';
 
     const shellSurface = {
       type: 'ACTIVITY_SNAPSHOT',
@@ -2176,7 +2180,7 @@ describe('createSession lifecycle', () => {
       content: {
         messages: [
           {
-            version: 'v1.0',
+            version: '1.0',
             createSurface: {
               surfaceId: SHELL_ID,
               catalogId: 'commerce',
@@ -2201,7 +2205,7 @@ describe('createSession lifecycle', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               updateDataModel: {
                 surfaceId: SHELL_ID,
                 path: `/state/${SHELL_PAGINATION_ID}`,
@@ -2215,22 +2219,18 @@ describe('createSession lifecycle', () => {
 
     function shellSelectPage(page: number) {
       return {
-        userAction: {
-          name: 'selectPage',
-          surfaceId: SHELL_ID,
-          sourceComponentId: SHELL_PAGINATION_ID,
-          context: {page},
-        },
+        name: 'selectPage',
+        surfaceId: SHELL_ID,
+        sourceComponentId: SHELL_PAGINATION_ID,
+        context: {page},
       };
     }
 
     const shellChip = {
-      userAction: {
-        name: 'selectAction',
-        surfaceId: SHELL_ID,
-        sourceComponentId: SHELL_CHIPS_ID,
-        context: {actionId: 'trending'},
-      },
+      name: 'selectAction',
+      surfaceId: SHELL_ID,
+      sourceComponentId: SHELL_CHIPS_ID,
+      context: {actionId: 'trending'},
     };
 
     /** Creates a session whose `initialize` answers with the shell, and waits for it. */
@@ -2295,10 +2295,7 @@ describe('createSession lifecycle', () => {
       expect(session.surfaces).toEqual([
         {surfaceId: SHELL_ID, rootComponentType: 'CommerceSearch', isLoading: false},
       ]);
-      expect(session.a2uiMessages[0]).toEqual({
-        version: 'v0.9',
-        createSurface: {surfaceId: SHELL_ID, catalogId: 'commerce'},
-      });
+      expect(session.a2uiMessages).toEqual(shellSurface.content.messages);
     });
 
     it('opens the next prompt with the session keys the initialization adopted', async () => {
@@ -2336,22 +2333,22 @@ describe('createSession lifecycle', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               createSurface: {
                 surfaceId: ANSWER_ID,
                 catalogId: 'commerce',
                 components: [
                   {id: 'root', component: 'CommerceSearch'},
-                  {id: 'answer-pagination', component: 'Pagination'},
-                  {id: 'answer-products', component: 'ProductList'},
+                  {id: 'answer_pagination', component: 'Pagination'},
+                  {id: 'answer_products', component: 'ProductList'},
                 ],
               },
             },
             {
-              version: 'v1.0',
+              version: '1.0',
               updateDataModel: {
                 surfaceId: ANSWER_ID,
-                path: '/state/answer-pagination',
+                path: '/state/answer_pagination',
                 value: shellPage,
               },
             },
@@ -2368,12 +2365,10 @@ describe('createSession lifecycle', () => {
       ) as typeof answerSurface;
 
       const answerSelectPage = {
-        userAction: {
-          name: 'selectPage',
-          surfaceId: ANSWER_ID,
-          sourceComponentId: 'answer-pagination',
-          context: {page: 2},
-        },
+        name: 'selectPage',
+        surfaceId: ANSWER_ID,
+        sourceComponentId: 'answer_pagination',
+        context: {page: 2},
       };
 
       async function serializedConversation() {
@@ -2430,7 +2425,7 @@ describe('createSession lifecycle', () => {
         expect(session.turns[0].response.surfaces[0].readOnly).toBe(true);
         expect(session.turns[1].response.surfaces[0].readOnly).toBeUndefined();
         expect(session.a2uiMessages).toContainEqual({
-          version: 'v0.9',
+          version: '1.0',
           deleteSurface: {surfaceId: SHELL_ID},
         });
         expect(session.state).not.toHaveProperty(SHELL_ID);
@@ -2438,19 +2433,19 @@ describe('createSession lifecycle', () => {
         callMock.mockReset();
         await session.dispatchAction(answerSelectPage);
         expect(callMock).not.toHaveBeenCalled();
-        for (const userAction of [
-          {...shellSelectPage(2).userAction, surfaceId: NEW_SHELL_ID},
-          {...answerSelectPage.userAction, surfaceId: LATEST_ANSWER_ID},
+        for (const action of [
+          {...shellSelectPage(2), surfaceId: NEW_SHELL_ID},
+          {...answerSelectPage, surfaceId: LATEST_ANSWER_ID},
         ]) {
           callMock.mockReset();
           const stream = queueStream();
-          const sent = session.dispatchAction({userAction});
+          const sent = session.dispatchAction(action);
           await stream.opened;
           stream.emit({type: 'RUN_FINISHED'});
           stream.close();
           await sent;
           expect(callMock.mock.calls[0][0]).toMatchObject({
-            action: {name: 'selectPage', surfaceId: userAction.surfaceId},
+            action: {name: 'selectPage', surfaceId: action.surfaceId},
           });
         }
       });
@@ -2572,7 +2567,7 @@ describe('createSession lifecycle', () => {
           LATEST_ANSWER_ID,
         ]);
         expect(session.a2uiMessages).not.toContainEqual({
-          version: 'v0.9',
+          version: '1.0',
           deleteSurface: {surfaceId: SHELL_ID},
         });
       });
@@ -2591,7 +2586,7 @@ describe('createSession lifecycle', () => {
         expect(session.surfaces[0].readOnly).toBeUndefined();
         for (const surfaceId of [SHELL_ID, ANSWER_ID, LATEST_ANSWER_ID]) {
           expect(session.a2uiMessages).toContainEqual({
-            version: 'v0.9',
+            version: '1.0',
             deleteSurface: {surfaceId},
           });
         }
@@ -2639,12 +2634,10 @@ describe('createSession lifecycle', () => {
 
         const stream = queueStream();
         const clicked = restored.dispatchAction({
-          userAction: {
-            name: 'productClick',
-            surfaceId: ANSWER_ID,
-            sourceComponentId: 'answer-products',
-            context: {productId: 'wetsuit-1', position: 1},
-          },
+          name: 'productClick',
+          surfaceId: ANSWER_ID,
+          sourceComponentId: 'answer_products',
+          context: {productId: 'wetsuit-1', position: 1},
         });
         await stream.opened;
         stream.emit({type: 'RUN_FINISHED'});
@@ -2688,7 +2681,7 @@ describe('createSession lifecycle', () => {
               component: 'Pagination',
               name: 'selectPage',
               surfaceId: ANSWER_ID,
-              sourceComponentId: 'answer-pagination',
+              sourceComponentId: 'answer_pagination',
               context: {page: 2},
             },
           },
@@ -2772,7 +2765,7 @@ describe('createSession lifecycle', () => {
               payload: {
                 messages: [
                   {
-                    version: 'v1.0',
+                    version: '1.0',
                     createSurface: {
                       surfaceId: 'carousel-placeholder',
                       catalogId: 'commerce',
@@ -2806,7 +2799,7 @@ describe('createSession lifecycle', () => {
           content: {
             messages: [
               {
-                version: 'v1.0',
+                version: '1.0',
                 updateComponents: {
                   surfaceId: SHELL_ID,
                   components: [{id: SHELL_PAGINATION_ID, component: 'Pagination'}],
@@ -3409,14 +3402,27 @@ describe('createSession lifecycle', () => {
       ]);
     });
 
-    it('round-trips the initialization, the turns and the session state through serialized format 6', async () => {
+    it('refuses to restore a session serialized in format 6, and sends nothing', async () => {
+      const session = await initializedSession();
+      await completePrompt(session, 'first', [shellPageUpdate('shell-page')]);
+      const v6 = {...session.serialize(), version: 6} as unknown as SerializedSession;
+      callMock.mockClear();
+
+      expect(() => createSession({...shellConfig, sessionToRestore: v6})).toThrow(
+        UnsupportedSerializedSessionVersionError
+      );
+      await Promise.resolve();
+      expect(callMock).not.toHaveBeenCalled();
+    });
+
+    it('round-trips the initialization, the turns and the session state through serialized format 7', async () => {
       const session = await initializedSession();
       await completePrompt(session, 'first', [shellPageUpdate('shell-page')]);
 
       const serialized = session.serialize();
       const restored = createSession({...shellConfig, sessionToRestore: serialized});
 
-      expect(serialized.version).toBe(6);
+      expect(serialized.version).toBe(7);
       expect(serialized.initialization).toEqual({
         activities: session.initialization?.activities,
         status: 'complete',
@@ -3905,22 +3911,25 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     await turn;
   }
 
-  it('projects the stream to v0.9, with path bindings and the snake_case ids unchanged', async () => {
+  it('carries the stream unchanged, with @path bindings and the snake_case ids', async () => {
     const session = createSession(config);
     await seed(session);
 
     expect(session.a2uiMessages).toEqual([
-      {version: 'v0.9', createSurface: {surfaceId: SURFACE_ID, catalogId: 'catalog'}},
       {
-        version: 'v0.9',
-        updateComponents: {surfaceId: SURFACE_ID, components: components((path) => ({path}))},
+        version: '1.0',
+        createSurface: {
+          surfaceId: SURFACE_ID,
+          catalogId: 'catalog',
+          components: components((path) => ({'@path': path})),
+        },
       },
       {
-        version: 'v0.9',
+        version: '1.0',
         updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2', value: {facets}},
       },
       {
-        version: 'v0.9',
+        version: '1.0',
         updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2', value: pagination},
       },
     ]);
@@ -3941,12 +3950,10 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
 
     const stream = queueStream();
     const action = session.dispatchAction({
-      userAction: {
-        name: 'deselect',
-        surfaceId: SURFACE_ID,
-        sourceComponentId: 'breadbox_2',
-        context: {facetId: 'ec_brand', type: 'regular', value: 'Nike'},
-      },
+      name: 'deselect',
+      surfaceId: SURFACE_ID,
+      sourceComponentId: 'breadbox_2',
+      context: {facetId: 'ec_brand', type: 'regular', value: 'Nike'},
     });
     await stream.opened;
     stream.emit({type: 'RUN_FINISHED'});
@@ -3971,12 +3978,10 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     await seed(session);
 
     await session.dispatchAction({
-      userAction: {
-        name: 'deselect',
-        surfaceId: SURFACE_ID,
-        sourceComponentId: 'breadbox_2',
-        context: {facetId: 'EC Brand', type: 'regular', value: 'Nike'},
-      },
+      name: 'deselect',
+      surfaceId: SURFACE_ID,
+      sourceComponentId: 'breadbox_2',
+      context: {facetId: 'EC Brand', type: 'regular', value: 'Nike'},
     });
 
     expect(callMock).toHaveBeenCalledTimes(1);
@@ -4015,14 +4020,345 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     stream.close();
     await turn;
 
-    expect(session.a2uiMessages.slice(4)).toEqual([
-      {version: 'v0.9', deleteSurface: {surfaceId: SURFACE_ID}},
-      {version: 'v0.9', createSurface: {surfaceId: SURFACE_ID, catalogId: 'catalog'}},
+    expect(session.a2uiMessages.slice(3)).toEqual([
+      {version: '1.0', deleteSurface: {surfaceId: SURFACE_ID}},
       {
-        version: 'v0.9',
-        updateComponents: {surfaceId: SURFACE_ID, components: components((path) => ({path}))},
+        version: '1.0',
+        createSurface: {
+          surfaceId: SURFACE_ID,
+          catalogId: 'catalog',
+          components: components((path) => ({'@path': path})),
+        },
       },
-      {version: 'v0.9', updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2'}},
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2', value: null},
+      },
     ]);
+  });
+
+  async function answerWith(session: ReturnType<typeof createSession>, messages: unknown[]) {
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'more'}});
+    await stream.opened;
+    stream.emit(snapshot('more', messages));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+  }
+
+  it('deletes the key of an updateDataModel with a null value from the state', async () => {
+    const session = createSession(config);
+    await seed(session);
+    const {pagination_2: pagination} = (
+      session.state[SURFACE_ID] as {state: Record<string, unknown>}
+    ).state;
+
+    await answerWith(session, [
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+    ]);
+
+    expect(session.state).toEqual({
+      [SURFACE_ID]: {state: {breadbox_2: {}, pagination_2: pagination}},
+    });
+    expect(session.a2uiMessages.slice(3)).toEqual([
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+    ]);
+  });
+
+  it('drops an updateDataModel without a value, which A2-UI 1.0 requires', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(config);
+    await seed(session);
+    const state = session.state;
+    const messageCount = session.a2uiMessages.length;
+
+    await answerWith(session, [
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2'}},
+    ]);
+
+    expect(session.state).toEqual(state);
+    expect(session.a2uiMessages).toHaveLength(messageCount);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('has no value'));
+    warn.mockRestore();
+  });
+
+  it.each(['/state/pagination_2//page', '/state/pagination_2/'])(
+    'drops an updateDataModel whose path %s has an empty token',
+    async (path) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const session = createSession(config);
+      await seed(session);
+      const state = session.state;
+      const messageCount = session.a2uiMessages.length;
+
+      await answerWith(session, [
+        {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, path, value: null}},
+      ]);
+
+      expect(session.state).toEqual(state);
+      expect(session.a2uiMessages).toHaveLength(messageCount);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('has an empty token'));
+      warn.mockRestore();
+    }
+  );
+
+  it("starts the state from a createSurface's inline dataModel, leaving out what fails", async () => {
+    const stream = queueStream();
+    const session = createSession(config);
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'water sports'}});
+    await stream.opened;
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+        dataModel: {state: {breadbox_2: {facets}, pagination_2: {page: -1}}},
+      },
+    };
+    stream.emit(snapshot('search', [createSurface]));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.state).toEqual({[SURFACE_ID]: {state: {breadbox_2: {facets}}}});
+    expect(session.a2uiMessages).toEqual([createSurface]);
+  });
+
+  it('replaces the whole data model of an updateDataModel without a path or at "/"', async () => {
+    const model = {state: {pagination_2: {...pagination, page: 1}}};
+    for (const path of [undefined, '/']) {
+      const session = createSession(config);
+      await seed(session);
+      const replacement = {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path, value: model},
+      };
+
+      await answerWith(session, [replacement]);
+
+      expect(session.state).toEqual({[SURFACE_ID]: model});
+      expect(session.a2uiMessages.at(-1)).toEqual(replacement);
+    }
+  });
+
+  it('applies a model replacement that also clears the loading flag', async () => {
+    const stream = queueStream();
+    const session = createSession(config);
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+        dataModel: {isLoading: true},
+      },
+    };
+    const replacement = {
+      version: '1.0',
+      updateDataModel: {
+        surfaceId: SURFACE_ID,
+        path: '/',
+        value: {isLoading: false, state: {pagination_2: pagination}},
+      },
+    };
+    stream.emit(snapshot('s0', [createSurface]));
+    stream.emit(snapshot('s1', [replacement]));
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.state).toEqual({[SURFACE_ID]: {state: {pagination_2: pagination}}});
+    expect(session.surfaces).toEqual([
+      expect.objectContaining({surfaceId: SURFACE_ID, isLoading: false}),
+    ]);
+  });
+
+  it('applies a model replacement whether a later updateComponents shares its snapshot or not', async () => {
+    const createSurface = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: SURFACE_ID,
+        catalogId: 'catalog',
+        components: components((path) => ({'@path': path})),
+      },
+    };
+    const replacement = {
+      version: '1.0',
+      updateDataModel: {surfaceId: SURFACE_ID, value: {state: {pagination_2: pagination}}},
+    };
+    // Re-types pagination_2 as a Breadbox, whose contract rejects a pagination state.
+    const retype = {
+      version: '1.0',
+      updateComponents: {
+        surfaceId: SURFACE_ID,
+        components: [{id: 'pagination_2', component: 'Breadbox'}],
+      },
+    };
+
+    async function stateAfter(...snapshots: unknown[][]) {
+      const stream = queueStream();
+      const session = createSession(config);
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await stream.opened;
+      snapshots.forEach((messages, index) => stream.emit(snapshot(`s${index}`, messages)));
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await turn;
+      return session.state;
+    }
+
+    const batched = await stateAfter([createSurface, replacement, retype]);
+    const split = await stateAfter([createSurface], [replacement], [retype]);
+
+    expect(batched).toEqual({[SURFACE_ID]: {state: {pagination_2: pagination}}});
+    expect(batched).toEqual(split);
+  });
+
+  it('empties the data model of an updateDataModel deleting the whole of it', async () => {
+    const session = createSession(config);
+    await seed(session);
+
+    await answerWith(session, [
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, value: null}},
+    ]);
+
+    expect(session.state).toEqual({[SURFACE_ID]: {}});
+  });
+
+  it('drops the whole of a model replacement that is invalid in any part', async () => {
+    const session = createSession(config);
+    await seed(session);
+    const valid = {state: {pagination_2: pagination}};
+
+    await answerWith(session, [
+      {version: '1.0', updateDataModel: {surfaceId: SURFACE_ID, value: valid}},
+      {
+        version: '1.0',
+        updateDataModel: {
+          surfaceId: SURFACE_ID,
+          value: {state: {breadbox_2: {facets}, pagination_2: {page: -1}}},
+        },
+      },
+    ]);
+
+    expect(session.state).toEqual({[SURFACE_ID]: valid});
+  });
+
+  it('leaves the state as is when a deletion names no stored key', async () => {
+    const session = createSession(config);
+    await seed(session);
+    const state = session.state;
+
+    await answerWith(session, [
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+      {
+        version: '1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/breadbox_2/facets', value: null},
+      },
+    ]);
+
+    expect(session.state[SURFACE_ID]).toEqual({
+      state: {
+        breadbox_2: {},
+        pagination_2: (state[SURFACE_ID] as {state: {pagination_2: unknown}}).state.pagination_2,
+      },
+    });
+  });
+
+  it('keeps the surfaces of a snapshot when a later one with its id has only rejected messages', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(baseConfig);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    stream.emit(PAGINATION_SURFACE);
+    stream.emit({
+      ...PAGINATION_SURFACE,
+      content: {
+        messages: [{version: 'v1.0', deleteSurface: {surfaceId: 'commerce-search-surface'}}],
+      },
+    });
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([
+      'commerce-search-surface',
+    ]);
+    expect(session.a2uiMessages).toEqual(PAGINATION_SURFACE.content.messages);
+    warn.mockRestore();
+  });
+
+  it('still records what a snapshot with only rejected messages announces', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(baseConfig);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    stream.emit({
+      type: 'RUN_STARTED',
+      threadId: 'gateway-session',
+      runId: 'gateway-run',
+      conversationSessionId: 'gateway-session',
+      conversationToken: 'gateway-token',
+    });
+    stream.emit(PAGINATION_SURFACE);
+    stream.emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'announcement',
+      activityType: 'a2ui-surface',
+      content: {
+        messages: [{version: 'v1.0', deleteSurface: {surfaceId: 'commerce-search-surface'}}],
+      },
+      metadata: {concurrentActions: {'commerce-search-surface': {selectPage: {}}}},
+    });
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+
+    expect(session.isConcurrent({surfaceId: 'commerce-search-surface', name: 'selectPage'})).toBe(
+      true
+    );
+    warn.mockRestore();
+  });
+
+  it('folds no message of another version, so the surfaces, state and stream agree', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const session = createSession(config);
+    await seed(session);
+    const surfaces = session.surfaces;
+    const state = session.state;
+
+    await answerWith(session, [
+      {version: 'v0.9', deleteSurface: {surfaceId: SURFACE_ID}},
+      {
+        version: 'v1.0',
+        updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2', value: null},
+      },
+    ]);
+
+    expect(session.surfaces.map(({surfaceId}) => surfaceId)).toEqual(
+      surfaces.map(({surfaceId}) => surfaceId)
+    );
+    expect(session.state).toEqual(state);
+    expect(session.a2uiMessages).toHaveLength(3);
+    expect(JSON.stringify(session.turns.at(-1)?.response.activities)).not.toContain('v0.9');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('not "1.0"'));
+    warn.mockRestore();
   });
 });

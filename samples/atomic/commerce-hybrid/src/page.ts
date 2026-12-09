@@ -1,4 +1,4 @@
-import {defineCustomElements} from '@coveo/atomic/loader';
+import {defineCustomElements} from '@coveo/atomic';
 import '@coveo/atomic/themes/coveo.css';
 import './components/add-to-cart-button.js';
 import './components/mini-cart.js';

@@ -1,5 +1,5 @@
 import {Component, h, Element, State} from '@stencil/core';
-import {resultContext} from '@coveo/atomic';
+import {fetchResultContext} from '@coveo/atomic';
 import {Result} from '@coveo/headless';
 
 /**
@@ -23,7 +23,7 @@ export class SampleResultComponent {
   // with async/await. Using `componentWillLoad` will hang the parent `atomic-search-interface` initialization.
   public async connectedCallback() {
     try {
-      this.result = await resultContext(this.host);
+      this.result = await fetchResultContext(this.host);
     } catch (error) {
       console.error(error);
       this.host.remove();

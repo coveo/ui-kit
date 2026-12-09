@@ -42,7 +42,7 @@ packages:
 
 catalog:
   '@ag-ui/client': 0.0.59
-  chromatic: 18.15.2
+  chromatic: 18.15.5
   '@msw/playwright': 0.6.7
   '@mswjs/http-middleware': ^0.10.3
   msw: 2.15.0
@@ -61,15 +61,15 @@ catalog:
   '@angular/router': 22.3.0
   '@coveo/atomic-component-health-check': 2.2.20
   '@coveo/relay-event-types': 23.1.0
-  '@coveo/thermidor-schema': 1.0.0-beta.56
+  '@coveo/thermidor-schema': 1.0.0-beta.63
   '@playwright/mcp': 0.0.86
   '@playwright/test': 1.65.1
-  '@react-router/dev': 8.5.2
-  '@react-router/fs-routes': 8.5.2
-  '@react-router/node': 8.5.2
-  '@react-router/serve': 8.5.2
-  '@reduxjs/toolkit': 2.15.0
-  'react-router': 8.5.2
+  '@react-router/dev': 8.5.3
+  '@react-router/fs-routes': 8.5.3
+  '@react-router/node': 8.5.3
+  '@react-router/serve': 8.5.3
+  '@reduxjs/toolkit': 2.16.0
+  'react-router': 8.5.3
   '@rollup/plugin-commonjs': 29.0.3
   '@rollup/plugin-json': 6.1.0
   '@rollup/plugin-node-resolve': 16.0.3
@@ -82,8 +82,8 @@ catalog:
   '@tailwindcss/vite': 4.3.5
   '@testing-library/react': 16.3.3
   '@types/jest': 30.0.0
-  '@types/node': 24.19.2
-  '@types/react': 19.3.0
+  '@types/node': 24.19.4
+  '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
   '@vitejs/plugin-react': 6.3.0
   '@vitest/browser-playwright': 4.1.12
@@ -107,15 +107,15 @@ catalog:
   natural-orderby: 5.0.0
   next: 16.4.6
   node-fetch: 3.3.2
-  postcss: 8.5.33
+  postcss: 8.5.34
   prettier: 3.10.1
   publint: 0.3.25
-  puppeteer: 25.18.1
+  puppeteer: 25.19.0
   playwright: 1.65.1
   rxjs: 7.8.2
   react: 19.3.1
   react-dom: 19.3.1
-  rollup: 4.68.8
+  rollup: 4.69.2
   rollup-plugin-string: 3.0.0
   rollup-plugin-node-polyfills: 0.2.1
   size-limit: 14.3.0
@@ -125,7 +125,7 @@ catalog:
   typedoc: 0.28.20
   typescript: 6.0.3
   uuid: 14.0.3
-  vite: 8.3.8
+  vite: 8.4.0
   vitest: 4.1.12
   yaml: 2.9.1
   zod: 4.6.7

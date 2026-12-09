@@ -66,10 +66,19 @@ describe('#buildFacetSearchRequest', () => {
       expect(request.field).toBe('ec_brand');
     });
 
-    it('when the facet field is unknown, is absent', () => {
+    it('when the facet field is unknown, is the facet ID', () => {
       const request = buildFacetSearchRequest(facetId, state, false, navigatorContext);
 
-      expect(request).not.toHaveProperty('field');
+      expect(request.field).toBe(facetId);
+    });
+
+    it('when the field of a field suggestions facet is unknown, is the facet ID without its namespace', () => {
+      const namespacedFacetId = getFacetIdWithCommerceFieldSuggestionNamespace(facetId);
+      state.facetSearchSet[namespacedFacetId] = state.facetSearchSet[facetId];
+
+      const request = buildFacetSearchRequest(namespacedFacetId, state, true, navigatorContext);
+
+      expect(request.field).toBe(facetId);
     });
   });
 
@@ -88,6 +97,7 @@ describe('#buildFacetSearchRequest', () => {
       expect(request).toEqual({
         ...buildFilterableCommerceAPIRequestMock.mock.results[0].value,
         facetId,
+        field: facetId,
         facetQuery: `*${query}*`,
         query,
         numberOfValues,
@@ -116,6 +126,7 @@ describe('#buildFacetSearchRequest', () => {
       expect(request).toEqual({
         ...expectedBaseRequest,
         facetId,
+        field: facetId,
         facetQuery: '*',
         query,
         numberOfValues,

@@ -53,7 +53,7 @@ const contracts = z.discriminatedUnion('component', [
 ]) as unknown as ContractsSchema;
 
 const SHELL_ID = 'ui-shell';
-const PRODUCTS_ID = 'instant-products';
+const PRODUCTS_ID = 'instant_products';
 const CACHED = 'fetchInstantProducts';
 const UNCACHED = 'previewInstantProducts';
 const TRACKED = 'trackInstantProducts';
@@ -72,7 +72,7 @@ function shellActivity(metadata?: Record<string, unknown>): Activity {
     payload: {
       messages: [
         {
-          version: 'v1.0',
+          version: '1.0',
           createSurface: {
             surfaceId: SHELL_ID,
             catalogId: 'commerce',
@@ -169,7 +169,7 @@ function productsUpdate(query: string, extra: Record<string, unknown> = {}) {
 
 function productsWrite(query: string) {
   return {
-    version: 'v1.0',
+    version: '1.0',
     updateDataModel: {
       surfaceId: SHELL_ID,
       path: `/state/${PRODUCTS_ID}`,
@@ -186,7 +186,10 @@ function answer(call: Call, query: string): void {
 
 function dispatch(session: ReturnType<typeof createSession>, query: string, name = CACHED) {
   return session.dispatchAction({
-    userAction: {name, surfaceId: SHELL_ID, sourceComponentId: PRODUCTS_ID, context: {query}},
+    name,
+    surfaceId: SHELL_ID,
+    sourceComponentId: PRODUCTS_ID,
+    context: {query},
   });
 }
 
@@ -240,7 +243,7 @@ describe('concurrent and cached actions (ADR-020)', () => {
     await sent;
     expect(shownQuery(session)).toBe('boots');
     expect(session.a2uiMessages.at(-1)).toEqual({
-      version: 'v0.9',
+      version: '1.0',
       updateDataModel: productsWrite('boots').updateDataModel,
     });
     expect(session.initialization?.activities).toHaveLength(1);
@@ -265,7 +268,8 @@ describe('concurrent and cached actions (ADR-020)', () => {
   it('delivers each cache hit as new objects, so a renderer can tell it from a render', async () => {
     const session = shellSession();
     const lastWrite = () =>
-      (session.a2uiMessages.at(-1) as {updateDataModel: {value: unknown}}).updateDataModel.value;
+      (session.a2uiMessages.at(-1) as unknown as {updateDataModel: {value: unknown}})
+        .updateDataModel.value;
     const boots = dispatch(session, 'boots');
     answer(calls[0], 'boots');
     await boots;
@@ -563,25 +567,25 @@ describe('concurrent and cached actions (ADR-020)', () => {
       content: {
         messages: [
           {
-            version: 'v1.0',
+            version: '1.0',
             createSurface: {
               surfaceId: 'new-surface',
               components: [{id: 'root', component: 'CommerceSearch'}],
             },
           },
           {
-            version: 'v1.0',
+            version: '1.0',
             updateComponents: {
               surfaceId: SHELL_ID,
               components: [{id: 'ghost', component: 'InstantProducts'}],
             },
           },
           {
-            version: 'v1.0',
+            version: '1.0',
             updateDataModel: {surfaceId: SHELL_ID, path: '/state/ghost', value: {}},
           },
           {
-            version: 'v1.0',
+            version: '1.0',
             updateDataModel: {surfaceId: SHELL_ID, path: `/state/${PRODUCTS_ID}`, value: 'bad'},
           },
           productsWrite('boots'),
@@ -595,7 +599,7 @@ describe('concurrent and cached actions (ADR-020)', () => {
 
     expect(shownQuery(session)).toBe('boots');
     expect(session.a2uiMessages.slice(messageCount)).toEqual([
-      {version: 'v0.9', updateDataModel: productsWrite('boots').updateDataModel},
+      {version: '1.0', updateDataModel: productsWrite('boots').updateDataModel},
     ]);
     expect(session.surfaces).toBe(surfaces);
     expect(warned('known nodes')).toBe(true);
@@ -616,7 +620,7 @@ describe('concurrent and cached actions (ADR-020)', () => {
       content: {
         messages: [
           {
-            version: 'v1.0',
+            version: '1.0',
             updateDataModel: {surfaceId: SHELL_ID, path: '/state/ghost', value: {}},
           },
           productsWrite('boots'),
@@ -637,9 +641,92 @@ describe('concurrent and cached actions (ADR-020)', () => {
     expect(calls).toHaveLength(2);
     expect(shownQuery(session)).toBe('boots');
     expect(session.a2uiMessages.slice(messageCount)).toEqual([
-      {version: 'v0.9', updateDataModel: productsWrite('boots').updateDataModel},
+      {version: '1.0', updateDataModel: productsWrite('boots').updateDataModel},
     ]);
     expect(warned('known nodes')).toBe(false);
+  });
+
+  it('deletes the key of a write with a null value, in the state and the renderer stream', async () => {
+    const session = shellSession();
+    const boots = dispatch(session, 'boots');
+    answer(calls[0], 'boots');
+    await boots;
+    const deletion = {
+      version: '1.0',
+      updateDataModel: {surfaceId: SHELL_ID, path: `/state/${PRODUCTS_ID}/query`, value: null},
+    };
+
+    const sent = dispatch(session, 'poles');
+    calls[1].emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'deletion',
+      activityType: 'a2ui-surface',
+      content: {messages: [deletion]},
+    });
+    calls[1].emit({type: 'RUN_FINISHED'});
+    calls[1].close();
+    await sent;
+
+    expect(shownQuery(session)).toBeUndefined();
+    expect(
+      (session.state[SHELL_ID] as {state: Record<string, unknown>}).state[PRODUCTS_ID]
+    ).toEqual({products: ['boots 1', 'boots 2']});
+    expect(session.a2uiMessages.at(-1)).toEqual(deletion);
+  });
+
+  // ADR-020: a concurrent answer only updates the data model of known nodes. A whole-model write
+  // would also replace surface-level keys, such as the loading flag, that no unrecorded layer holds.
+  it.each([
+    ['a replacement', {state: {[PRODUCTS_ID]: {query: 'poles', products: []}}}],
+    ['a replacement that sets the loading flag', {isLoading: true}],
+    ['a deletion', null],
+  ])('applies no concurrent write of the whole data model: %s', async (_label, value) => {
+    const session = shellSession();
+    const boots = dispatch(session, 'boots');
+    answer(calls[0], 'boots');
+    await boots;
+    const state = session.state;
+    const surfaces = session.surfaces;
+    const messageCount = session.a2uiMessages.length;
+
+    const sent = dispatch(session, 'poles');
+    calls[1].emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'replacement',
+      activityType: 'a2ui-surface',
+      content: {messages: [{version: '1.0', updateDataModel: {surfaceId: SHELL_ID, value}}]},
+    });
+    calls[1].emit({type: 'RUN_FINISHED'});
+    calls[1].close();
+    await sent;
+
+    expect(session.state).toEqual(state);
+    expect(session.surfaces).toEqual(surfaces);
+    expect(session.a2uiMessages).toHaveLength(messageCount);
+    expect(warned('may only update the data model of known nodes')).toBe(true);
+  });
+
+  it('applies no write of another version from a concurrent answer', async () => {
+    const session = shellSession();
+    const boots = dispatch(session, 'boots');
+    answer(calls[0], 'boots');
+    await boots;
+    const messageCount = session.a2uiMessages.length;
+
+    const sent = dispatch(session, 'poles');
+    calls[1].emit({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'candidate',
+      activityType: 'a2ui-surface',
+      content: {messages: [{...productsWrite('poles'), version: 'v1.0'}]},
+    });
+    calls[1].emit({type: 'RUN_FINISHED'});
+    calls[1].close();
+    await sent;
+
+    expect(shownQuery(session)).toBe('boots');
+    expect(session.a2uiMessages).toHaveLength(messageCount);
+    expect(warned('its version is "v1.0", not "1.0"')).toBe(true);
   });
 
   describe('the unrecorded layer', () => {
@@ -674,7 +761,7 @@ describe('concurrent and cached actions (ADR-020)', () => {
         content: {
           messages: [
             {
-              version: 'v1.0',
+              version: '1.0',
               updateDataModel: {surfaceId: SHELL_ID, path: '/state/root', value: {}},
             },
           ],
@@ -686,6 +773,60 @@ describe('concurrent and cached actions (ADR-020)', () => {
 
       expect(shownQuery(session)).toBe('boots');
       expect((session.state[SHELL_ID] as {state: Record<string, unknown>}).state.root).toEqual({});
+    });
+
+    it('is replaced by a later recorded write of the whole data model at "/"', async () => {
+      const session = await shownBoots();
+
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'jackets'}});
+      calls[1].emit({
+        type: 'ACTIVITY_SNAPSHOT',
+        messageId: 'model-update',
+        activityType: 'a2ui-surface',
+        content: {
+          messages: [
+            {
+              version: '1.0',
+              updateDataModel: {surfaceId: SHELL_ID, path: '/', value: {state: {root: {}}}},
+            },
+          ],
+        },
+      });
+      calls[1].emit({type: 'RUN_FINISHED'});
+      calls[1].close();
+      await turn;
+
+      expect(session.state[SHELL_ID]).toEqual({state: {root: {}}});
+    });
+
+    it('is replaced by a model replacement that a later updateComponents of its snapshot re-types', async () => {
+      const session = await shownBoots();
+
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'jackets'}});
+      calls[1].emit({
+        type: 'ACTIVITY_SNAPSHOT',
+        messageId: 'model-update',
+        activityType: 'a2ui-surface',
+        content: {
+          messages: [
+            {version: '1.0', updateDataModel: {surfaceId: SHELL_ID, value: {state: {root: {}}}}},
+            // Re-types root as InstantProducts, whose contract rejects the replacement's `{}`.
+            {
+              version: '1.0',
+              updateComponents: {
+                surfaceId: SHELL_ID,
+                components: [{id: 'root', component: 'InstantProducts'}],
+              },
+            },
+          ],
+        },
+      });
+      calls[1].emit({type: 'RUN_FINISHED'});
+      calls[1].close();
+      await turn;
+
+      expect(shownQuery(session)).toBeUndefined();
+      expect(session.state[SHELL_ID]).toEqual({state: {root: {}}});
     });
 
     it('is not serialized, and a restored session has none', async () => {
@@ -726,12 +867,10 @@ describe('concurrent and cached actions (ADR-020)', () => {
     const ONLY_CACHED = {concurrentActions: {[SHELL_ID]: {[CACHED]: {cache: {ttlMs: 60_000}}}}};
     const track = (session: ReturnType<typeof createSession>) =>
       session.dispatchAction({
-        userAction: {
-          name: TRACKED,
-          surfaceId: SHELL_ID,
-          sourceComponentId: PRODUCTS_ID,
-          context: {detail: 'boots'},
-        },
+        name: TRACKED,
+        surfaceId: SHELL_ID,
+        sourceComponentId: PRODUCTS_ID,
+        context: {detail: 'boots'},
       });
 
     it("leaves an ordinary action's failure in actionError", async () => {
@@ -1415,12 +1554,10 @@ describe('concurrent and cached actions (ADR-020)', () => {
 
     await expect(
       session.dispatchAction({
-        userAction: {
-          name: TRACKED,
-          surfaceId: SHELL_ID,
-          sourceComponentId: PRODUCTS_ID,
-          context: {detail},
-        },
+        name: TRACKED,
+        surfaceId: SHELL_ID,
+        sourceComponentId: PRODUCTS_ID,
+        context: {detail},
       })
     ).resolves.toBeUndefined();
 

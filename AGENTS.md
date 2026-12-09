@@ -13,6 +13,7 @@
 - **Check for linting errors across the monorepo**: `pnpm run lint:check`
 - **Fix linting errors across the monorepo**: `pnpm run lint:fix`
 - **Add a changeset**: `pnpm changeset`
+- **Check for new runtime circular imports in published packages**: `pnpm run circular-imports:check` (after fixing one, `pnpm run circular-imports:prune`)
 
 **Linting and formatting**:
 
@@ -45,7 +46,7 @@
 - [`@coveo/quantic`](packages/quantic/): A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform
 - [`@coveo/relay`](packages/relay/): A library for sending analytics events using Coveo's Event protocol.
 - [`@coveo/shopify`](packages/shopify/): Utilities to integrate Shopify with Coveo's commerce engine
-- [`@coveo/thermidor`](packages/thermidor/): Experimental package for a unified, framework-agnostic headless engine for search and conversational experiences
+- [`@coveo/thermidor`](packages/thermidor/): Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces
 
 ### Private
 

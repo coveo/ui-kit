@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "isolatedModules": true,
     "module": "ES2020",
     "esModuleInterop": true,
     "resolveJsonModule": true,

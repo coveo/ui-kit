@@ -1,14 +1,14 @@
 import {vi} from 'vitest';
-import {
+import type {
   ClickEventRequest,
   CustomEventRequest,
   DefaultEventResponse,
-  EventType,
   SearchEventRequest,
   ViewEventRequest,
 } from '../events';
+import {EventType} from '../events';
 import {CoveoAnalyticsClient} from './analytics';
-import {IAnalyticsRequestOptions} from './analyticsRequestClient';
+import type {IAnalyticsRequestOptions} from './analyticsRequestClient';
 import {CookieAndLocalStorage, CookieStorage, NullStorage} from '../storage';
 import HistoryStore from '../history';
 import {mockFetch} from '../../tests/fetchMock';

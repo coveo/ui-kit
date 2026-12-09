@@ -3,7 +3,6 @@ status: Accepted
 date: 2026-09-15
 related:
   - ./ADR-014-consumer-supplied-endpoint-and-schema.md
-  - ./ADR-013-remote-controller-vending.md
 ---
 
 # ADR-014 — Annex: schema typing (injected contracts)

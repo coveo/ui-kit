@@ -1,6 +1,5 @@
 import {
   deselectAllValuesInCoreFacet,
-  updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../../../../features/commerce/facets/core-facet/core-facet-actions.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../../../../features/commerce/facets/facet-set/facet-set-slice.js';
@@ -177,15 +176,6 @@ describe('CoreCommerceFacet', () => {
       });
     });
 
-    it('should dispatch #updateCoreFacetIsFieldExpanded with the correct arguments', () => {
-      facet.showMoreValues();
-
-      expect(updateCoreFacetIsFieldExpanded).toHaveBeenCalledWith({
-        facetId,
-        isFieldExpanded: true,
-      });
-    });
-
     it('should dispatch #fetchProductsActionCreator', () => {
       facet.showMoreValues();
 
@@ -257,15 +247,6 @@ describe('CoreCommerceFacet', () => {
       expect(updateCoreFacetNumberOfValues).toHaveBeenCalledWith({
         facetId,
         numberOfValues: 4,
-      });
-    });
-
-    it('should dispatch #updateCoreFacetIsFieldExpanded with the correct payload', () => {
-      facet.showLessValues();
-
-      expect(updateCoreFacetIsFieldExpanded).toHaveBeenCalledWith({
-        facetId,
-        isFieldExpanded: false,
       });
     });
 

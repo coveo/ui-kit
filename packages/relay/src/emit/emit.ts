@@ -1,7 +1,7 @@
-import {Environment} from '../environment/environment.js';
-import {ListenerManager} from '../listener/listener.js';
-import {RelayEvent} from '../event/relay-event.js';
-import {RelayConfig} from '../relay.js';
+import type {Environment} from '../environment/environment.js';
+import type {ListenerManager} from '../listener/listener.js';
+import type {RelayEvent} from '../event/relay-event.js';
+import type {RelayConfig} from '../relay.js';
 
 export interface EmitParams {
   config: RelayConfig;

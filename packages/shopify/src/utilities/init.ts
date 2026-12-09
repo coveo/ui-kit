@@ -1,8 +1,8 @@
 import {getAnalyticsNextApiBaseUrl} from '@coveo/headless';
 import {createRelay} from '@coveo/relay';
-import {COVEO_SHOPIFY_CONFIG_KEY} from '../constants';
-import type {CoveoShopifyOptions} from '../types';
-import {publishCustomShopifyEvent} from './shopify';
+import {COVEO_SHOPIFY_CONFIG_KEY} from '../constants.js';
+import type {CoveoShopifyOptions} from '../types.js';
+import {publishCustomShopifyEvent} from './shopify.js';
 
 export function init(options: CoveoShopifyOptions) {
   const relay = createRelay({

@@ -2,11 +2,9 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-000-architecture-decision-charter.md
   - ./ADR-010-unified-endpoint-session-client.md
   - ./ADR-011-session-serialization.md
   - ./ADR-012-client-owned-context.md
-  - ./ADR-013-remote-controller-vending.md
   - ./ADR-014-consumer-supplied-endpoint-and-schema.md
   - ./ADR-015-surface-and-route-derivation.md
 ---
@@ -197,7 +195,7 @@ The unified-endpoint session-client family, all governed by this charter:
   restoration.
 - [ADR-012](./ADR-012-client-owned-context.md) — Client-owned context via
   providers.
-- [ADR-013](./ADR-013-remote-controller-vending.md) — Remote controller vended
+- ADR-013 — Remote controller vended
   from the session.
 - [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md) — Consumer-supplied
   endpoint & injected schema (+ typing annex).

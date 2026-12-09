@@ -14,10 +14,10 @@ const atomicDist = resolve(import.meta.dirname, '../atomic/dist');
 const require = createRequire(import.meta.url);
 const atomicVersion = require('../atomic/package.json').version;
 const headlessVersion = require('../headless/package.json').version;
-// coveo.analytics is a Headless dependency, and its default entry is not browser-ready.
-// The ESM build is what `analyticsTransformer` substitutes in during a real build.
+// coveo.analytics is a Headless dependency. Alias it to `coveo.analytics/headless`, the build
+// `analyticsTransformer` substitutes in during a real Headless build.
 const analyticsEsm = createRequire(resolve(monorepoRoot, 'packages/headless/package.json')).resolve(
-  'coveo.analytics/dist/browser.mjs'
+  'coveo.analytics/headless'
 );
 
 export default defineConfig({

@@ -1,4 +1,6 @@
 ---
+status: Accepted
+date: 2026-12-08
 related:
   - ./ADR-020-cached-and-concurrent-actions.md
 ---
@@ -200,7 +202,7 @@ function applyUnrecorded(messages: readonly unknown[]): void {
       ),
       rendererStream: appendToRendererStream(
         current.rendererStream ?? EMPTY_RENDERER_STREAM,
-        convertA2uiMessages(writes)
+        writes
       ),
     };
   });
