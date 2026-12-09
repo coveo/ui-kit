@@ -31,19 +31,22 @@ function rootIdentifier(node) {
 
 /**
  * Lists the parts of a class that run when the class is defined rather than when it is
- * instantiated: the `extends` expression, computed member names, static field initializers and
- * static blocks.
+ * instantiated: decorators, the `extends` expression, computed member names, static field
+ * initializers and static blocks.
  *
  * @param {ts.ClassLikeDeclaration} node
  * @returns {ts.Node[]}
  */
 function classDefinitionParts(node) {
   /** @type {ts.Node[]} */
-  const parts = [];
+  const parts = [...(ts.getDecorators(node) ?? [])];
   for (const clause of node.heritageClauses ?? []) {
     parts.push(...clause.types);
   }
   for (const member of node.members) {
+    if (ts.canHaveDecorators(member)) {
+      parts.push(...(ts.getDecorators(member) ?? []));
+    }
     if (member.name && ts.isComputedPropertyName(member.name)) {
       parts.push(member.name.expression);
     }

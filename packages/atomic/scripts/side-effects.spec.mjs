@@ -77,22 +77,40 @@ describe('side-effects', () => {
       expect(moduleSideEffects('a.ts', code)).toEqual([]);
     });
 
-    it('should detect effects that run when a class is defined', () => {
+    it('should detect effects in a static block', () => {
+      const code = 'export class X {\n  static { window.x = 1; }\n}';
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['window write']);
+    });
+
+    it('should detect effects in a static field initializer', () => {
+      const code =
+        "export class X {\n  static registered = customElements.define('atomic-x', X);\n}";
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['customElements.define']);
+    });
+
+    it('should detect effects in a decorator', () => {
       const code = [
+        '@register((globalThis.registry = []))',
         'export class X {',
-        '  static { window.x = 1; }',
-        "  static registered = customElements.define('atomic-x', X);",
-        '  static [dayjs.extend(utc)] = 1;',
+        '  @property(dayjs.extend(utc)) value = 1;',
         '}',
-        'export const Y = class { static { document.title = "y"; } };',
       ].join('\n');
 
-      expect(moduleSideEffects('a.ts', code)).toEqual([
-        'window write',
-        'customElements.define',
-        'dayjs.extend',
-        'document write',
-      ]);
+      expect(moduleSideEffects('a.ts', code)).toEqual(['globalThis write', 'dayjs.extend']);
+    });
+
+    it('should detect effects in a computed member name', () => {
+      const code = 'export class X {\n  static [dayjs.extend(utc)] = 1;\n}';
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['dayjs.extend']);
+    });
+
+    it('should detect effects that run when a class expression is defined', () => {
+      const code = 'export const Y = class {\n  static { document.title = "y"; }\n};';
+
+      expect(moduleSideEffects('a.ts', code)).toEqual(['document write']);
     });
 
     it('should ignore class members that only run on instances or calls', () => {
