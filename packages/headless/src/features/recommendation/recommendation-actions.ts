@@ -49,24 +49,27 @@ export const getRecommendations = createAsyncThunk<
   GetRecommendationsThunkReturn,
   void,
   AsyncThunkSearchOptions<StateNeededByGetRecommendations>
->('recommendation/get', async (_, {getState, rejectWithValue, extra}) => {
-  const state = getState();
-  const startedAt = Date.now();
-  const request = await buildRecommendationRequest(state, extra.navigatorContext);
-  const fetched = await extra.apiClient.recommendations(request);
-  const duration = Date.now() - startedAt;
-  if (isErrorResponse(fetched)) {
-    return rejectWithValue(fetched.error);
+>(
+  'recommendation/get',
+  async (_, {getState, rejectWithValue, extra: {apiClient, navigatorContext}}) => {
+    const state = getState();
+    const startedAt = Date.now();
+    const request = await buildRecommendationRequest(state, navigatorContext);
+    const fetched = await apiClient.recommendations(request);
+    const duration = Date.now() - startedAt;
+    if (isErrorResponse(fetched)) {
+      return rejectWithValue(fetched.error);
+    }
+    return {
+      recommendations: fetched.success.results,
+      analyticsAction: logRecommendationUpdate(),
+      duration,
+      searchUid: fetched.success.searchUid,
+      splitTestRun: fetched.success.splitTestRun,
+      pipeline: fetched.success.pipeline,
+    };
   }
-  return {
-    recommendations: fetched.success.results,
-    analyticsAction: logRecommendationUpdate(),
-    duration,
-    searchUid: fetched.success.searchUid,
-    splitTestRun: fetched.success.splitTestRun,
-    pipeline: fetched.success.pipeline,
-  };
-});
+);
 
 export const buildRecommendationRequest = async (
   s: StateNeededByGetRecommendations,
