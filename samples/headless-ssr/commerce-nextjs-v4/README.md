@@ -1,9 +1,8 @@
-# Headless Commerce SSR with Next.js (v4)
+# Headless Commerce SSR with Next.js
 
-> **Version 4 twin of [`commerce-nextjs`](../commerce-nextjs/)**
-> This sample is `commerce-nextjs` on the commerce server-side rendering (SSR) API of Headless v4, which ships in the `@coveo/headless-ssr` package with v4. It stays private until v4 removes the legacy SSR API; it then replaces `commerce-nextjs` and becomes the `headless-ssr-commerce-nextjs` scaffold template of `npm create @coveo/ui`.
+A commerce experience built with the commerce server-side rendering (SSR) API of `@coveo/headless-ssr` and the Next.js App Router. Product data is fetched and rendered on the server, then hydrated on the client for interactivity. It runs against the public `searchuisamples` organization with no configuration required.
 
-A commerce experience built with the v4 commerce SSR API of `@coveo/headless-ssr` and the Next.js App Router. Product data is fetched and rendered on the server, then hydrated on the client for interactivity. It runs against the public `searchuisamples` organization with no configuration required.
+Scaffold it with `npm create @coveo/ui@latest my-app --template headless-ssr-commerce-nextjs`.
 
 ## What it shows
 
@@ -15,20 +14,17 @@ A commerce experience built with the v4 commerce SSR API of `@coveo/headless-ssr
 - A client ID kept across requests, only for visitors who accept analytics in the consent banner (see `proxy.ts`)
 - Server-side rendering of the initial state with client-side hydration
 
-## What differs from `commerce-nextjs`
-
-The pages and components are those of `commerce-nextjs`; the integration with Headless is the v4 one:
+## How it uses `@coveo/headless-ssr`
 
 - Each page passes its facts (navigator context, context, cart, URL parameters, recommendation slots) to `fetchStaticState()` and hands the static state to its provider, which hydrates it (`app/**/page.tsx`, `components/providers/providers.tsx`).
 - `lib/navigator-context.ts` builds the navigator context from the request headers with `buildNavigatorContext()`.
 - `enableResults` is set once, on the engine definition (`lib/commerce-engine-config.ts`).
-- The context hook is `useCommerceContext`, and there are no commerce date facets: the Commerce API removes them in June 2027.
 
 ## Technology stack
 
 - **Next.js** (App Router) + **React** + **TypeScript**
-- **@coveo/headless-ssr/react/commerce**: the v4 commerce SSR API
-- **Playwright** + **@coveo/platform-mock-api** + **@mswjs/http-middleware**: deterministic end-to-end tests
+- **@coveo/headless-ssr/react/commerce**: the commerce SSR API with its React bindings
+- **Playwright** + **@coveo/platform-mock-api** + **@mswjs/http-middleware**: deterministic end-to-end tests (UI Kit repository only)
 
 ## Prerequisites
 
@@ -37,23 +33,16 @@ The pages and components are those of `commerce-nextjs`; the integration with He
 
 ## Getting started
 
-The sample runs on the `@coveo/headless-ssr` build of this repository. From the repository root, install and build what it needs:
+From the project folder:
 
 ```bash
 pnpm install
-pnpm turbo build --filter='@coveo/ui-kit-sample-headless-ssr-commerce-nextjs^...'
+pnpm dev        # start the dev server (http://localhost:3000)
+pnpm build      # production build
+pnpm start      # serve the production build (http://localhost:3000)
 ```
 
-Then, from this folder:
-
-```bash
-pnpm dev      # start the dev server (http://localhost:3000)
-pnpm build    # production build
-pnpm start    # serve the production build (http://localhost:3000)
-pnpm e2e      # end-to-end tests (Playwright, deterministic mock server)
-```
-
-`/` redirects to `/search`. No credentials are required: the sample uses the public `searchuisamples` organization.
+`/` redirects to `/search`. No credentials are required: the sample uses the public `searchuisamples` organization. To use another port, set `PORT` (default: 3000). To point the sample at your own organization and catalog, see [Using this sample as an MRE](#using-this-sample-as-an-mre).
 
 ## Using this sample as an MRE
 
@@ -63,18 +52,34 @@ This sample doubles as a minimal reproducible example for troubleshooting.
 - **Context (language, country, currency, view)**: defaults are in `utils/context.ts`, and each page passes its `context`, with its own `view.url`, to `fetchStaticState()` (see `app/**/page.tsx`).
 - **Product images**: if you point the sample at your own catalog, add your image host to `images.remotePatterns` in `next.config.mjs` and to `IMAGE_HOST` in `utils/product-url.ts`.
 - **Safe to modify**: `lib/commerce-engine-config.ts` and `utils/context.ts` (configuration), and any component in `components/` or page in `app/` to reproduce a specific UI scenario.
-- **Scaffolding you can usually ignore**: `playwright.config.ts`, `e2e/`, `mocks/` and `lib/mock-api-url.ts`.
+- **Test scaffolding**: `lib/mock-api-url.ts` and the `MOCK_API_URL` checks in `lib/commerce-engine-config.ts` and `app/layout.tsx` do nothing unless `MOCK_API_URL` is set. `playwright.config.ts`, `e2e/` and `mocks/` exist only in the UI Kit repository (see [Developing inside the UI Kit repository](#developing-inside-the-ui-kit-repository)).
 - **Credentials**: the `accessToken` and `organizationId` are the **public `searchuisamples` sample credentials**, safe to share with customers or partners. They are not internal credentials.
 
 ## Reproducing against a specific version
 
-The sample uses the workspace build of `@coveo/headless-ssr`. To reproduce an issue against a published version, replace `workspace:*` with that version in `package.json`, or run:
+Install the version of `@coveo/headless-ssr` that reproduces the issue:
 
 ```bash
 pnpm add @coveo/headless-ssr@<version>
 ```
 
-## How the tests stay deterministic
+## Developing inside the UI Kit repository
+
+_Repository only: these steps need the UI Kit pnpm workspace, and the test setup isn't part of the scaffolded project._
+
+Inside the repository, `@coveo/headless-ssr` is the local build (`workspace:*`). From the repository root, install and build what the sample needs:
+
+```bash
+pnpm install
+pnpm turbo build --filter='@coveo/ui-kit-sample-headless-ssr-commerce-nextjs^...'
+```
+
+Then, from this folder:
+
+```bash
+pnpm dev
+pnpm e2e      # end-to-end tests (Playwright, deterministic mock server)
+```
 
 The Playwright tests never call a live Coveo API. During `pnpm e2e`, Playwright starts a standalone Express server powered by [`@mswjs/http-middleware`](https://www.npmjs.com/package/@mswjs/http-middleware) (see `mocks/mock-server.mjs`) and passes its URL to the Next.js server as `MOCK_API_URL` (see `playwright.config.ts`). The commerce engine then uses `proxyBaseUrl` to route both the server-side `fetchStaticState()` calls and the client-side calls through that mock server (see `lib/commerce-engine-config.ts`). The mock server reuses the handlers of `@coveo/platform-mock-api`.
 

@@ -16,14 +16,14 @@
   },
   "scripts": {
     "check:package": "node ../../../scripts/ci/package-check/check-package.mjs",
-    "dev": "pnpm build && (pnpm build:client --watch=forever & pnpm build:server --watch & node --watch ./dist/server.js)",
-    "build": "pnpm type-check && pnpm build:server && pnpm build:client",
-    "build:e2e": "pnpm build && pnpm build:mocks",
+    "dev": "npm run build && (npm run build:client -- --watch=forever & npm run build:server -- --watch & node --watch ./dist/server.js)",
+    "build": "npm run type-check && npm run build:server && npm run build:client",
+    "build:e2e": "npm run build && npm run build:mocks",
     "build:server": "tsc -p tsconfig.build.json",
     "build:client": "esbuild ./src/client.ts --bundle --outfile=dist/client.js --format=esm --target=es2022",
     "build:mocks": "esbuild ./mocks/register.ts --bundle --outfile=dist-mocks/register.mjs --format=esm --platform=node",
     "start": "node ./dist/server.js",
-    "e2e": "pnpm build:e2e && playwright test",
+    "e2e": "npm run build:e2e && playwright test",
     "type-check": "tsc --noEmit",
     "prepack": "node ../../../scripts/build-sample-publish-dir.mjs"
   },
