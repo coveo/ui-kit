@@ -492,6 +492,15 @@ describe('CategoryFacet', () => {
           setFacetState({values: [activeValue]});
           expect(facet.state.canShowMoreValues).toBe(false);
         });
+
+        it('should be false when moreValuesAvailable is null on the active value', () => {
+          const activeValue = buildMockCategoryFacetValue({
+            state: 'selected',
+            moreValuesAvailable: null,
+          });
+          setFacetState({values: [activeValue]}, true);
+          expect(facet.state.canShowMoreValues).toBe(false);
+        });
       });
       describe('when no value is active in the facet', () => {
         it('should be true when canShowMoreValues is true in the core facet state', () => {
