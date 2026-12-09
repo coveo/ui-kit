@@ -15,7 +15,7 @@ export interface NavigatorContext {
   clientId: string;
 
   /**
-   * The URL of the current page (or request URL in SSR).
+   * The URL of the current page, or the request URL in server-side rendering.
    */
   location: string | null;
 
@@ -30,17 +30,20 @@ export interface NavigatorContext {
   userAgent: string | null;
 
   /**
-   * The language of the experience, such as `'en'`.
+   * The language of the experience, such as `'en'`. Sent trimmed; a blank value fails the request
+   * before it is sent.
    */
   language: string;
 
   /**
-   * The country of the experience, such as `'US'`.
+   * The country of the experience, such as `'US'`. Sent trimmed; a blank value fails the request
+   * before it is sent.
    */
   country: string;
 
   /**
-   * The currency of the experience, such as `'USD'`.
+   * The currency of the experience, such as `'USD'`. Sent trimmed; a blank value fails the request
+   * before it is sent.
    */
   currency: string;
 }

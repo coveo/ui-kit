@@ -123,7 +123,7 @@ export interface SerializedTurn {
   error?: string;
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
-  /** The gateway's `RUN_ERROR` code, when it sent one. */
+  /** The code of the endpoint's `RUN_ERROR`, as in {@link Turn.errorCode}. */
   errorCode?: string;
   /** What the endpoint streamed for the turn, without the surfaces, which are derived again. */
   response: SerializedTurnResponse;
@@ -146,7 +146,7 @@ export interface SerializedInitialization {
   error?: string;
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
-  /** The gateway's `RUN_ERROR` code, when it sent one. */
+  /** The code of the endpoint's `RUN_ERROR`, as in {@link SessionInitialization.errorCode}. */
   errorCode?: string;
 }
 
@@ -160,8 +160,9 @@ export interface SerializedInitialization {
  */
 export interface SerializedSession {
   /**
-   * The version of the persisted shape, an integer from 1. A session restores only the version
-   * the client writes.
+   * The version of the persisted shape, an integer. A release that changes the shape bumps it, and
+   * a session restores only the version its own release writes: {@link createSession} throws on any
+   * other.
    */
   version: number;
   /** The conversation session id, so a restored session continues the same conversation. */
@@ -178,7 +179,7 @@ export interface SerializedSession {
   initialization?: SerializedInitialization;
   /** The session's turns, oldest first. */
   turns: SerializedTurn[];
-  /** The session's validated data model, keyed by surface id. */
+  /** The session's validated component state, as in {@link A2uiState}. Absent when empty. */
   state?: Record<string, unknown>;
 }
 

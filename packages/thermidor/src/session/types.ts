@@ -18,20 +18,28 @@ export type TurnStatus = 'streaming' | 'complete' | 'error';
  * Why a {@link Turn} or the {@link SessionInitialization} ended in `'error'`.
  *
  * - `'cancelled'`: {@link Session.cancel} stopped it while it streamed.
- * - `'failed'`: the endpoint sent `RUN_ERROR`, the request or stream failed, or the stream ended
- *   without a terminal event, including a run restored while it was streaming.
+ * - `'failed'`: the endpoint sent `RUN_ERROR`, the request couldn't be built or failed, or the
+ *   stream ended without a terminal event, including a run restored while it was streaming.
  *
  * @group Turns
  */
 export type TurnErrorReason = 'cancelled' | 'failed';
 
 /**
- * The session's UI state as the endpoint last set it, keyed by surface id.
+ * The validated component state of the session's surfaces, keyed by surface id, as
+ * {@link Session.state} holds it.
  *
  * @remarks
- * - Each live surface owns its data model at `state[surfaceId]`.
- * - Validated `updateDataModel` operations apply there at their `/state/<nodeId>` path,
- *   whichever turn carried them.
+ * - `state[surfaceId]` holds `{state?: {[nodeId]: nodeState}}`. Deleting the surface's whole
+ *   data model leaves `{}`.
+ * - A whole node state is one its component's contract accepts, but a field-level write or
+ *   deletion is validated against that field alone, so a node state can be partial.
+ * - The rest of the surface's data model, such as its `isLoading` flag, reaches the renderer
+ *   through {@link Session.a2uiMessages} only.
+ * - Each `createSurface` starts the surface's state afresh from its inline `dataModel`, and each
+ *   `updateDataModel` operation then applies, whichever turn carried it. An operation that fails
+ *   validation is dropped, and the earlier value stays.
+ * - A `deleteSurface` removes the surface's state.
  * - Keying by surface keeps two surfaces that share a node id, such as `root`, from colliding.
  *
  * @group Surfaces
@@ -57,7 +65,9 @@ export interface DiscoveredSurface {
   // Consumers and navigation compare this root type against 'CommerceSearch' today.
   /**
    * The PascalCase `component` of the surface's root node, such as `'CommerceSearch'`. Never empty.
-   * It is interim and may be removed in a breaking release.
+   *
+   * @remarks
+   * Interim: a later release may remove it.
    */
   rootComponentType: string;
   // This loading flag comes from the commerce catalog data model.
@@ -91,8 +101,7 @@ export interface DiscoveredSurface {
 // Keep the operation shapes untyped here: they belong to the renderer protocol, not Thermidor's
 // domain model.
 /**
- * A single A2-UI v1.0 message, as Agent Gateway streamed it, listed in
- * {@link Session.a2uiMessages}.
+ * A single A2-UI 1.0 message, as the endpoint streamed it, listed in {@link Session.a2uiMessages}.
  *
  * @remarks
  * Any A2-UI 1.0 renderer consumes it as is, whether a published library, such as `@a2ui/react` on
@@ -106,12 +115,16 @@ export interface DiscoveredSurface {
 export interface A2uiMessage {
   /** The A2-UI protocol version of the message. */
   readonly version: '1.0';
-  /** The message's operation (`createSurface`, `updateComponents`, ...) and its body. */
+  /**
+   * The message's operation, such as `createSurface` or `updateComponents`, with its body, and any
+   * other envelope key the endpoint sent.
+   */
   readonly [operation: string]: unknown;
 }
 
 /**
- * The lifecycle status of a {@link ToolCall}.
+ * The lifecycle status of a {@link ToolCall}: `'calling'` until its result arrives, then
+ * `'completed'`.
  *
  * @group Turns
  */
@@ -124,7 +137,7 @@ export type ToolCallStatus = 'calling' | 'completed';
  */
 export interface ToolCall {
   /**
-   * The server-assigned tool call identifier.
+   * The tool call's id, as the endpoint sent it.
    */
   id: string;
 
@@ -134,12 +147,12 @@ export interface ToolCall {
   name: string;
 
   /**
-   * The accumulated arguments (JSON string) passed to the tool.
+   * The arguments passed to the tool, as a JSON string. It grows while the call streams.
    */
   args: string;
 
   /**
-   * The tool result content, available once the call completes.
+   * The tool's result, present once the call is `'completed'`.
    */
   result?: string;
 
@@ -176,9 +189,9 @@ export interface AgentMessage {
  */
 export interface Activity {
   /**
-   * The AG-UI `messageId` of the snapshot. A later snapshot of the same turn with the same id
-   * supersedes this activity in place, unless its `replace` is `false`. An empty string when the
-   * event had none, which no later snapshot matches.
+   * The AG-UI `messageId` of the snapshot. A later snapshot of the same turn, or the
+   * initialization, with the same id supersedes this activity in place, unless its `replace` is
+   * `false`. An empty string when the event had none, which no later snapshot matches.
    */
   id: string;
   /**
@@ -187,9 +200,9 @@ export interface Activity {
    */
   kind: string;
   /**
-   * Whether the snapshot supersedes the earlier activity of the same turn with the same `id`.
-   * AG-UI defaults it to `true` when the event omits it. When no such activity exists, or `id` is
-   * empty, the snapshot is added as a new activity.
+   * Whether the snapshot supersedes the earlier activity of the same turn, or the initialization,
+   * with the same `id`. AG-UI defaults it to `true` when the event omits it. When no such activity
+   * exists, or `id` is empty, the snapshot is added as a new activity.
    */
   replace: boolean;
   /**
@@ -197,19 +210,24 @@ export interface Activity {
    * messages that create, update or delete surfaces.
    *
    * @remarks
-   * When the snapshot replaced an activity with the same `id` in this turn and both payloads carry
-   * a `messages` array, earlier `updateDataModel` writes at a surface and path this snapshot
-   * doesn't write are kept before its messages, unless this snapshot creates or deletes that
-   * surface. A write at the same path on another surviving surface is kept; a whole-model write
-   * without a path has no slice and isn't carried forward. The earlier latest `updateComponents`
+   * When the snapshot replaced an activity with the same `id` in this turn, or the initialization,
+   * and both payloads carry a `messages` array, earlier `updateDataModel` writes at a surface and
+   * path this snapshot doesn't write are kept before its messages, unless this snapshot creates or
+   * deletes that surface. A write at the same path on another surviving surface is kept. A
+   * whole-model write, whose path is missing, `""` or `"/"`, counts as one path, so an earlier one
+   * is kept unless this snapshot sends one for that surface. The earlier latest `updateComponents`
    * is also kept when this one sends none, except for a surface this snapshot creates or deletes.
    * Otherwise it is this snapshot's content unchanged.
    */
   payload: Record<string, unknown>;
   /**
-   * The AG-UI `metadata` of the event that carried the activity, when it had one. A producer
-   * announces the turn-opening actions of a surface under its `turnOpeningActions` key, and its
-   * concurrent actions, with their cache policy, under `concurrentActions`.
+   * The AG-UI `metadata` of the event that carried the activity, when it had one.
+   *
+   * @remarks
+   * - The endpoint announces the turn-opening actions of a surface under its `turnOpeningActions`
+   *   key, and its concurrent actions, with their cache policy, under `concurrentActions`.
+   * - When the snapshot replaced an activity with the same `id`, the entries it sets win, one level
+   *   deep, and the entries it leaves out are kept.
    */
   metadata?: Record<string, unknown>;
 }
@@ -289,9 +307,9 @@ export interface ActionRequest {
 }
 
 /**
- * A concurrent action whose latest dispatch from its node awaits its answer (ADR-020), listed in
- * `Session.concurrentRequests`. An older dispatch from the same node that is passed over is not
- * listed: its answer is never applied.
+ * A concurrent action whose latest dispatch from its node awaits its answer, listed in
+ * {@link Session.concurrentRequests}. An older dispatch from the same node that is passed over is
+ * not listed: its answer is never applied.
  *
  * @group Requests and initialization
  */
@@ -307,9 +325,9 @@ export interface ConcurrentRequest {
 }
 
 /**
- * The failure of a concurrent action's latest dispatch from its node (ADR-020), listed in
- * `Session.concurrentFailures` until the node dispatches that action again, concurrently or, once
- * the producer no longer announces it as concurrent, as the session's request.
+ * The failure of a concurrent action's latest dispatch from its node, listed in
+ * {@link Session.concurrentFailures} until the node dispatches that action again, concurrently or,
+ * once the endpoint no longer announces it as concurrent, as the session's request.
  *
  * @group Actions
  */
@@ -317,8 +335,8 @@ export interface ConcurrentFailure extends ConcurrentRequest {
   /** Why the dispatch failed. */
   message: string;
   /**
-   * The code of the gateway's `RUN_ERROR` that failed the dispatch, such as
-   * `'AGENT:UPSTREAM_TIMEOUT'`. Absent when the gateway sent none or the dispatch failed otherwise.
+   * The code of the endpoint's `RUN_ERROR` that failed the dispatch, such as
+   * `'AGENT:UPSTREAM_TIMEOUT'`. Absent when the endpoint sent none or the dispatch failed otherwise.
    */
   errorCode?: string;
 }
@@ -333,8 +351,8 @@ export interface ActionError {
   /** Why the action failed. */
   message: string;
   /**
-   * The code of the gateway's `RUN_ERROR` that failed the action, such as `'AGENT:UPSTREAM_TIMEOUT'`.
-   * Absent when the gateway sent none or the action failed otherwise.
+   * The code of the endpoint's `RUN_ERROR` that failed the action, such as
+   * `'AGENT:UPSTREAM_TIMEOUT'`. Absent when the endpoint sent none or the action failed otherwise.
    */
   errorCode?: string;
   /** The PascalCase `component` discriminant of the node that dispatched the action. */
@@ -351,7 +369,7 @@ export interface ActionError {
  * The input paired with a turn's streamed response.
  *
  * @remarks
- * A prompt turn carries `prompt`. A turn opened by a component action the producer announces as
+ * A prompt turn carries `prompt`. A turn opened by a component action the endpoint announces as
  * opening a turn, such as a follow-up chip, carries `action` instead.
  *
  * @group Turns
@@ -380,7 +398,7 @@ export interface TurnAction {
   surfaceId: string;
   /** The id of the node that dispatched it. */
   sourceComponentId: string;
-  /** Its payload, as validated against the action's contract. */
+  /** The payload it was dispatched with, which the action's contract accepted. */
   context?: unknown;
 }
 
@@ -393,7 +411,7 @@ export interface TurnAction {
  * - `agent` is present only when the endpoint routed the turn to an agent.
  * - The renderer stream and the component state span every turn, so they live on the
  *   {@link Session}.
- * - `surfaces` on a turn is interim and may be removed in a breaking release; prefer
+ * - `surfaces` on a turn is interim, and a later release may remove it; prefer
  *   {@link Session.surfaces}.
  *
  * @group Turns
@@ -444,8 +462,8 @@ export interface SessionInitialization {
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
   /**
-   * The code of the gateway's `RUN_ERROR`, such as `'AGENT:UPSTREAM_TIMEOUT'`. Present only when
-   * `reason === 'failed'` and the gateway sent one.
+   * The code of the endpoint's `RUN_ERROR`, such as `'AGENT:UPSTREAM_TIMEOUT'`. Present only when
+   * `reason === 'failed'` and the endpoint sent one.
    */
   errorCode?: string;
 }
@@ -481,8 +499,8 @@ export interface Turn {
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
   /**
-   * The code of the gateway's `RUN_ERROR`, such as `'AGENT:UPSTREAM_TIMEOUT'`. Present only when
-   * `reason === 'failed'` and the gateway sent one.
+   * The code of the endpoint's `RUN_ERROR`, such as `'AGENT:UPSTREAM_TIMEOUT'`. Present only when
+   * `reason === 'failed'` and the endpoint sent one.
    */
   errorCode?: string;
 }
