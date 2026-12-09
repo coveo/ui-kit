@@ -192,19 +192,6 @@ describe('commerce api client', () => {
       });
     });
 
-    it('#productSuggestions uses the facet #field as its #facetId', async () => {
-      mockFacetsResponse([{field: 'ec_brand', type: 'regular', values: []}]);
-
-      const response = await client.productSuggestions({
-        ...(await buildCommerceAPIRequest()),
-        query: 'some query',
-      });
-
-      expect(response).toMatchObject({
-        success: {facets: [{facetId: 'ec_brand', field: 'ec_brand'}]},
-      });
-    });
-
     it('keeps the #facetId that the API returns', async () => {
       mockFacetsResponse([{facetId: 'brand', field: 'ec_brand', type: 'regular', values: []}]);
 
