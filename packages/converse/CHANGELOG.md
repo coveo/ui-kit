@@ -2,6 +2,32 @@
 
 The releases up to 0.13.0 were published as `@coveo/thermidor`.
 
+## 0.14.0
+
+### Minor Changes
+
+- [#9123](https://github.com/coveo/ui-kit/pull/9123) [`c64e79e`](https://github.com/coveo/ui-kit/commit/c64e79e639f756843dc93740bdd6c191121faa9f) - **Breaking:** The library is now the Converse SDK, published as `@coveo/converse`. Its last release as `@coveo/thermidor` is 0.13.0, and that package gets no further releases. To upgrade, replace `@coveo/thermidor` with `@coveo/converse` in your dependencies and imports, and `@coveo/thermidor/private` with `@coveo/converse/private`. The API is otherwise unchanged; development warnings now start with `[converse]` instead of `[thermidor]`.
+
+- [#9348](https://github.com/coveo/ui-kit/pull/9348) [`d994f56`](https://github.com/coveo/ui-kit/commit/d994f5657873e52aa121bd14765016eb4e5f5e02) - Send analytics actions and the shopper's consent to analytics.
+  
+  - The navigator context gains an optional `capture`, the shopper's consent to analytics, sent with every request as `context.capture`. The session sends `false` whenever `clientId` is blank, since the endpoint rejects a request that captures without a client id; otherwise it sends the app's value, or `true` when the app provides none. With `false`, the endpoint sends no analytics event for the shopper's interactions and still records the turn for usage. A request that carries `false` has no `clientId`, and a `null` `referrer` and `userAgent`.
+  - An action the producer announces as log-only, with `"logOnly": true` in its `concurrentActions` entry, is sent at once whatever request is in flight, with `keepalive` so it survives navigation, and is never aborted. Nothing from its answer is applied, it is listed in neither `concurrentRequests` nor `concurrentFailures`, and a failure is only a development warning. It is sent from any surface the session holds, the `readOnly` surfaces of a restored session included.
+  - `productClick` is no longer sent from a `readOnly` surface unless the producer announces it as log-only.
+
+- [#9330](https://github.com/coveo/ui-kit/pull/9330) [`dc1c617`](https://github.com/coveo/ui-kit/commit/dc1c6175a52268bb4addf62b186af43684871abe) - Thermidor now declares `"sideEffects": false` in its `package.json`, so a bundler drops the modules your code doesn't import. Nothing changes in how your page behaves.
+
+- [#9350](https://github.com/coveo/ui-kit/pull/9350) [`971f113`](https://github.com/coveo/ui-kit/commit/971f11328011f5b48c14df329a3c83e764fde823) - Drop an `updateDataModel` operation again when it carries an `analyticsRef` the app's contract doesn't declare, like any other undeclared field. The same applies to a node state in a `createSurface`'s inline `dataModel`, which is left out. Before taking this release, move the app to a schema that declares `analyticsRef`: `@coveo/thermidor-schema` or `@coveo-platform/thermidor-private-schema` 1.0.0-beta.63 or later.
+
+### Patch Changes
+
+- [#9339](https://github.com/coveo/ui-kit/pull/9339) [`02d6e82`](https://github.com/coveo/ui-kit/commit/02d6e821777186e7aa0ab3b372a2dcaa4e817f2e) - Stop `session.dispatchAction` from rejecting when the Converse SDK runs without a bundler, such as native ESM in a browser or from a CDN. A withheld or failed action, or a dropped A2-UI message, logged a development warning that read `process.env.NODE_ENV` and threw when `process` was undefined or reading `process.env` threw. Without a bundler, that warning is now silent. Development bundles still log it, and production bundles from esbuild and Vite still leave it out.
+
+- [#9336](https://github.com/coveo/ui-kit/pull/9336) [`eeadc67`](https://github.com/coveo/ui-kit/commit/eeadc67bdc2bab0fe722712b4520d8539330c0ec) - The package description on npm now calls `@coveo/converse` a framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces. It no longer calls the package experimental or a headless engine, and the README documents the public beta.
+
+- [#9334](https://github.com/coveo/ui-kit/pull/9334) [`d71bb89`](https://github.com/coveo/ui-kit/commit/d71bb89abf19913cc2221fbaff603b02655c50e0) - The reference documentation of `createSession`, `Session` and `SessionConfig` now matches the session's behaviour. It says which messages `a2uiMessages` leaves out, that a write the contracts reject stays out of `state` but reaches `a2uiMessages`, which dispatches are dropped, what `cancel()` does to an action that opens no turn, what `serialize()` leaves out, and that `createSession` throws when the contracts don't accept `initialize`. It no longer refers to internal design records.
+
+- [#9335](https://github.com/coveo/ui-kit/pull/9335) [`467efc9`](https://github.com/coveo/ui-kit/commit/467efc9fa11a554b6aef13502c9871b4f8e029cb) - The reference documentation of the session model, the component contracts, the serialized session and the navigator and commerce context now matches the client's behavior, and states the package's public beta status.
+
 ## 0.13.0
 
 ### Minor Changes
