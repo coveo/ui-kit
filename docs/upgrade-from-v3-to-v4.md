@@ -45,6 +45,20 @@ ES2024.
 
 If your project parses or re-bundles these packages, make sure that its tools accept ES2024. If you transpile `node_modules` for older browsers or for React Native, make sure that your transpiler handles ES2024 syntax.
 
+### ECMAScript 2024 output of `coveo.analytics` <!-- KIT-6955 -->
+
+`coveo.analytics` is also compiled to ECMAScript 2024, but it moves from older targets than the packages above: the CDN scripts (`coveoua.js`, `coveoua.browser.js`, `coveoua.debug.js`) and the package root from ES5, `coveo.analytics/headless` and `coveo.analytics/react-native` from ES2015, and `coveo.analytics/history` and `coveo.analytics/storage` from ES2020. They now contain syntax such as `async` functions, optional chaining (`?.`), nullish coalescing (`??`) and class fields, which every browser in the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/) runs, but Internet Explorer 11 doesn't.
+
+**Version released with UI-Kit 3**
+
+CDN scripts and package root: ES5. `coveo.analytics/headless` and `coveo.analytics/react-native`: ES2015. `coveo.analytics/history` and `coveo.analytics/storage`: ES2020.
+
+**Version released with UI-Kit 4**
+
+ES2024 everywhere.
+
+If your project parses or re-bundles `coveo.analytics`, make sure that its tools accept ES2024: for example, webpack 4 can't parse class fields, so upgrade to webpack 5. React Native apps need no change: Metro's Babel preset transpiles `coveo.analytics/react-native` for Hermes, as it did for the ES2015 build.
+
 ## Modified behaviors
 
 ### Quantic query correction default <!-- SFINT-5828 -->

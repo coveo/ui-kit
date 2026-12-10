@@ -2,9 +2,8 @@
   "compilerOptions": {
     "isolatedModules": true,
     "module": "ESNext",
-    "moduleResolution": "Node",
-    "target": "es5",
-    "ignoreDeprecations": "6.0",
+    "moduleResolution": "Bundler",
+    "target": "ES2024",
     "rootDir": "./src",
     "declarationDir": "./dist/definitions",
     "declaration": true,
@@ -14,7 +13,7 @@
     "inlineSources": true,
     "skipLibCheck": true,
     "strict": true,
-    "lib": ["es5", "dom", "scripthost", "es6"],
+    "lib": ["ES2024", "DOM"],
     "types": ["node"]
   },
   "include": ["src/**/*.ts"],

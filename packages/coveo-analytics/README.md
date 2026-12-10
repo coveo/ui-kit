@@ -255,7 +255,7 @@ client.sendCustomEvent({
 
 ## Conformance
 
-Chrome, Firefox, Safari, Edge. IE11 support on a reasonable-effort basis.
+The package is compiled to ECMAScript 2024, so it runs in the browsers of the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/): current versions of Chrome, Firefox, Safari and Edge. Internet Explorer 11 isn't supported.
 
 ## Contributing
 
