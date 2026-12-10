@@ -499,6 +499,24 @@ renderItems: () =>
 
 Create the `content` of each suggestion as an `Element`, for example with `document.createElement`.
 
+#### Position of the clear recent searches option <!-- KIT-6945 -->
+
+In `atomic-search-box` and `atomic-commerce-search-box`, the option to clear the recent queries is now a button below the suggestions, under a "Recent searches" title when the recent queries are listed first, because `clear-recent-button-position` defaults to `bottom` instead of `top`. The arrow keys only move through the suggestions, and the Tab key reaches the button. The button uses the `recent-query-clear-button` part, and the title uses the `recent-query-title` part, so styles on the `recent-query-title-item`, `recent-query-title-content` and `recent-query-clear` parts no longer apply.
+
+**Atomic Version 3**
+
+```html
+<atomic-search-box></atomic-search-box>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-search-box clear-recent-button-position="top"></atomic-search-box>
+```
+
+To keep the clear option as the first suggestion, set `clear-recent-button-position` to `top`. Otherwise, move your styles to the `recent-query-clear-button` and `recent-query-title` parts.
+
 ### Commerce interfaces
 
 #### Regional formatting in commerce interfaces <!-- KIT-6282 -->
