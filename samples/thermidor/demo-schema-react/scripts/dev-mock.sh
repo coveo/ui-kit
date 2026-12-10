@@ -9,7 +9,7 @@ cd "$REPO_ROOT"
 
 # Build dependencies (--force ensures mock API picks up source changes)
 echo "⚙️  Building dependencies..."
-pnpm turbo run build --filter=@coveo/platform-mock-api --filter=@coveo/mock-converse-api --filter=@coveo/thermidor --force
+pnpm turbo run build --filter=@coveo/platform-mock-api --filter=@coveo/mock-converse-api --filter=@coveo/converse --force
 pnpm turbo run build --filter=@samples/thermidor-demo-schema-react
 
 # Start mock API in background

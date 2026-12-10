@@ -1,15 +1,17 @@
-# @coveo/thermidor
+# Converse SDK
 
-`@coveo/thermidor` is a framework-agnostic client for the Coveo converse endpoint, which answers a shopper's prompts and UI actions with agent messages and [A2-UI](https://github.com/google/A2UI) components. It keeps the conversation as an observable session that any UI framework and any A2-UI 1.0 renderer can read.
+The Converse SDK, `@coveo/converse`, is a framework-agnostic client for the Coveo converse endpoint, which answers a shopper's prompts and UI actions with agent messages and [A2-UI](https://github.com/google/A2UI) components. It keeps the conversation as an observable session that any UI framework and any A2-UI 1.0 renderer can read.
+
+It was published as `@coveo/thermidor` up to 0.13.0. To upgrade, replace `@coveo/thermidor` with `@coveo/converse`, and `@coveo/thermidor/private` with `@coveo/converse/private`.
 
 ## Status
 
-The package is in public beta. It is published as `0.x`: breaking changes ship in minor releases (`0.13` to `0.14`), and patch releases stay compatible. Pin a minor range, such as `~0.13.0`, and read the [changelog](./CHANGELOG.md) before you upgrade.
+The package is in public beta. It is published as `0.x`: breaking changes ship in minor releases (`0.14` to `0.15`), and patch releases stay compatible. Pin a minor range, such as `~0.14.0`, and read the [changelog](./CHANGELOG.md) before you upgrade.
 
 ## Install
 
 ```sh
-npm i @coveo/thermidor @coveo/thermidor-schema@beta zod
+npm i @coveo/converse @coveo/thermidor-schema@beta zod
 ```
 
 - `zod` is a peer dependency, in the range `3.25.76 || ^4`. `@coveo/thermidor-schema` declares its own `zod` peer range, so install a version both accept.
@@ -20,7 +22,7 @@ npm i @coveo/thermidor @coveo/thermidor-schema@beta zod
 Create a session and feed its renderer stream to your A2-UI renderer. The session opens itself, and the endpoint answers with the session's shell, such as its search box. Then submit the shopper's prompts as they come:
 
 ```typescript
-import {createSession} from '@coveo/thermidor';
+import {createSession} from '@coveo/converse';
 import {ComponentContractsSchema} from '@coveo/thermidor-schema';
 
 const session = createSession({
@@ -211,7 +213,7 @@ To show a gesture's expected value until the endpoint answers it, show that valu
 
 ```tsx
 import {startTransition, useOptimistic} from 'react';
-import type {A2uiRendererAction, Session} from '@coveo/thermidor';
+import type {A2uiRendererAction, Session} from '@coveo/converse';
 
 function useOptimisticValue<T>(session: Session, endpointValue: T) {
   const [value, setOptimisticValue] = useOptimistic(endpointValue);
@@ -267,7 +269,7 @@ Read `turn.input.prompt`, `turn.response.surfaces` to know where to draw the tur
 An errored turn, and an errored `session.initialization`, says why in `reason`: `'cancelled'` when `cancel()` stopped it, `'failed'` otherwise (a `RUN_ERROR`, a rejected or broken request, a stream that ended early, or a run restored while it was streaming). A `RUN_ERROR` also sets `errorCode`, such as `AGENT:INTERNAL_ERROR`, `AGENT:UPSTREAM_TIMEOUT`, `AGENT:RESPONSE_SIZE_EXCEEDED` or `AGENT:INCOMPLETE_AGENT_RESPONSE`. Pick the text to show from these rather than from `error`, which is written for developers:
 
 ```tsx
-import type {Session, Turn} from '@coveo/thermidor';
+import type {Session, Turn} from '@coveo/converse';
 
 function TurnError({turn, session}: {turn: Turn; session: Session}) {
   if (turn.status !== 'error') {
@@ -328,16 +330,16 @@ The session reads the contracts through public Zod API only, so it works with Zo
 
 ## API reference
 
-Every export of `@coveo/thermidor` is documented with TSDoc, which your editor shows.
+Every export of `@coveo/converse` is documented with TSDoc, which your editor shows.
 
 ## Contributing
 
 See [`contributors/`](./contributors) for the architecture, the public API rules and the decision records. To build and test the package from the repository root:
 
 ```sh
-pnpm --filter @coveo/thermidor build
-pnpm --filter @coveo/thermidor test
-pnpm --filter @coveo/thermidor test:dts
+pnpm --filter @coveo/converse build
+pnpm --filter @coveo/converse test
+pnpm --filter @coveo/converse test:dts
 ```
 
 `test:dts` updates the API reports in `api-report/`. Commit them when the public API changes; CI fails otherwise.

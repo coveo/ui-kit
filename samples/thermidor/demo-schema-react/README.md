@@ -12,7 +12,7 @@ pnpm dev:mock
 
 This single command:
 
-1. Force-builds `@coveo/platform-mock-api`, `@coveo/mock-converse-api`, and `@coveo/thermidor`
+1. Force-builds `@coveo/platform-mock-api`, `@coveo/mock-converse-api`, and `@coveo/converse`
 2. Builds the sample `@samples/thermidor-demo-schema-react`
 3. Starts the mock Converse API on port 3456
 4. Starts the Vite dev server at http://localhost:5173 (pointing to `http://localhost:3456/schema`)
@@ -78,7 +78,7 @@ Only the agent sees `context.cart` today. Search blocks, instant products and qu
 ## Pull-request previews
 
 This sample is published as a [pkg.pr.new](https://pkg.pr.new) StackBlitz template,
-so every PR that affects `@coveo/thermidor` gets a link that boots this app against
+so every PR that affects `@coveo/converse` gets a link that boots this app against
 that PR's build of the package. Because it needs no configuration, the link is
 runnable as-is.
 
@@ -101,7 +101,7 @@ AppShell (the session's renderer stream, fed to one A2-UI message processor)
 
 Every turn shows the blocks the server produced for it, in order: the agent's text and display surfaces, and the gateway's search blocks. A search, a facet selection and a question to the agent all stay on the same page.
 
-- `AppShell` feeds `session.a2uiMessages`, the whole session's renderer stream, to a single renderer, so an update lands on its block wherever that block is in the feed. Surfaces live in the session (`@coveo/thermidor` ADR-018), and each turn's `response.surfaces` tells the page where to draw them. Actions go back to the session as they are.
+- `AppShell` feeds `session.a2uiMessages`, the whole session's renderer stream, to a single renderer, so an update lands on its block wherever that block is in the feed. Surfaces live in the session (`@coveo/converse` ADR-018), and each turn's `response.surfaces` tells the page where to draw them. Actions go back to the session as they are.
 - Only the latest turn's blocks are interactive. The session accepts actions on any live surface but those of a restored conversation's earlier turns; keeping earlier blocks read-only is the sample's choice, so blocks of earlier turns stay visible, selected facets included, but their controls are disabled.
 
 ### ConversationPage component tree
@@ -131,7 +131,7 @@ ConversationPage
 
 The catalog renderers (ProductCarousel, BundleDisplay, ComparisonTable, ProductResearchCard, NextActionsBar) are **dumb**: each reads its resolved values directly from `props` (`@a2ui/react` resolves each `{ "@path": ... }` binding against its A2-UI data model), with no identity join and no controller hydration. A renderer sends an action with `context.dispatchAction`; the message processor hands it to `session.dispatchAction`, which `AppShell` gives `ThermidorA2UIStream` as its action handler.
 
-A `NextActionsBar` item starts a follow-up: Agent Gateway announces its actions as turn-opening with the bar, so `@coveo/thermidor` answers it in a new turn, which the page draws right below the answer it follows, with the chip text as the shopper's message.
+A `NextActionsBar` item starts a follow-up: Agent Gateway announces its actions as turn-opening with the bar, so `@coveo/converse` answers it in a new turn, which the page draws right below the answer it follows, with the chip text as the shopper's message.
 
 **Search options** (agent-gateway ADR-008) are `NextActionsBar` items of type `searchOption`. The gateway keeps the search behind each one and forwards only `{text, type, optionId}`; tapping one dispatches `selectSearchOption {optionId, text}`, and the gateway opens a new commerce-search surface in a turn of its own, drawn below the answer it follows, with the option's text as the shopper's message. The mock API emits no search options; they need a local Agent Gateway.
 
@@ -174,7 +174,7 @@ These controls dispatch component actions: an interaction (sort, page, page size
 
 | Module                                                   | Role                                                                                                                                                                                                                                                                                                                                                             |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/context/session.tsx`                                | Creates the `@coveo/thermidor` session of the current conversation and injects the `ComponentContractsSchema` it validates against; saves it after each turn, and swaps it for a new or saved conversation                                                                                                                                                       |
+| `src/context/session.tsx`                                | Creates the `@coveo/converse` session of the current conversation and injects the `ComponentContractsSchema` it validates against; saves it after each turn, and swaps it for a new or saved conversation                                                                                                                                                        |
 | `src/conversations/conversation-storage.ts`              | Saves conversations in `localStorage` (at most 20, oldest dropped first, and to make room) and remembers the tab's current one in `sessionStorage`                                                                                                                                                                                                               |
 | `src/components/AppShell.tsx`                            | Reads the session through one `useSyncExternalStore(session.subscribe, session.getSnapshot)`, and feeds the session's renderer stream (`session.a2uiMessages`) to `ThermidorA2UIStream`, with `session.dispatchAction` as its action handler                                                                                                                     |
 | `src/components/ConversationDrawer/`                     | The drawer listing the saved conversations, to open, rename, delete or start one                                                                                                                                                                                                                                                                                 |

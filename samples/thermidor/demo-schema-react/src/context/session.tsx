@@ -12,7 +12,7 @@ import {
   type NavigatorContext,
   type SerializedSession,
   type Session,
-} from '@coveo/thermidor';
+} from '@coveo/converse';
 import {ComponentContractsSchema} from '@coveo/thermidor-schema/zod3';
 import {getSampleConfiguration} from '../env.js';
 import {CartStoreContext} from '../cart/CartProvider.js';
@@ -25,7 +25,7 @@ import {
 } from '../conversations/conversation-storage.js';
 
 /**
- * The concrete contract this sample injects into the runtime. `@coveo/thermidor`
+ * The concrete contract this sample injects into the runtime. `@coveo/converse`
  * is decoupled from any specific contract package; the sample supplies the Coveo
  * `ComponentContractsSchema` so the session validates against it.
  */

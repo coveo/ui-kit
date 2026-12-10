@@ -3,7 +3,7 @@
 The Storefront Preview layout on **one** Thermidor session: a header that stays (the search box and
 the cart) over a page that changes (home recommendations, the assistant's answer to a
 search, search results with the assistant's chat panel beside them, listing pages). Each view draws its own A2-UI surfaces, all hosted by one
-renderer. It runs on the published contract only, and on `@coveo/thermidor`'s session-scoped
+renderer. It runs on the published contract only, and on `@coveo/converse`'s session-scoped
 surfaces (coveo/ui-kit#8750, #8751, #8752).
 
 ## Running it
@@ -12,7 +12,7 @@ surfaces (coveo/ui-kit#8750, #8751, #8752).
 pnpm dev
 ```
 
-`pnpm dev` just works: it builds `@coveo/thermidor`, then starts the sample at
+`pnpm dev` just works: it builds `@coveo/converse`, then starts the sample at
 http://localhost:5174 against the public demo organization (`searchuisamples`, in production). It
 runs Vite in `demo` mode, which loads the committed [`.env.demo`](.env.demo); in that mode Vite
 gives `.env.demo` precedence over `.env.local`. There is no mock: every request goes to a real
@@ -64,14 +64,14 @@ Try it:
 ## Pull-request previews
 
 This sample is published as a [pkg.pr.new](https://pkg.pr.new) StackBlitz template next to
-`demo-schema-react`, so every PR that affects `@coveo/thermidor` gets a link that boots it against
+`demo-schema-react`, so every PR that affects `@coveo/converse` gets a link that boots it against
 that PR's build of the package, on the public demo organization with no configuration.
 
 A template is published on its own, without its sibling sample, so before publishing
 [`prepare-templates.mjs`](../../../.github/actions/publish-preview/prepare-templates.mjs) copies
 `demo-schema-react/src` into the template's `vendor/` folder, points the imports at the copy and
 adds `demo-schema-react`'s runtime dependencies. It also drops the `turbo run build` step from the
-`dev` scripts, since the template installs `@coveo/thermidor` prebuilt. The sample's own source
+`dev` scripts, since the template installs `@coveo/converse` prebuilt. The sample's own source
 is not changed.
 
 The template set lives in
@@ -127,7 +127,7 @@ The behaviour is kept:
 
 ### One session, one request
 
-`@coveo/thermidor` sends one request at a time, prompts and actions alike, exposes it as
+`@coveo/converse` sends one request at a time, prompts and actions alike, exposes it as
 `session.request`, and withholds any dispatch made while it is in flight. The sample builds on that
 rather than tracking requests itself:
 

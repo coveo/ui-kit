@@ -238,7 +238,7 @@ export default {
       // index.mjs hands `dist/plopfile.js`, compiled from this file, to Plop at runtime.
       entry: ['src/plopfile.ts!'],
     },
-    'packages/thermidor': {
+    'packages/converse': {
       entry: ['src/**/*.test-d.ts'],
       ignoreExportsUsedInFile: false,
     },

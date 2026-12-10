@@ -61,7 +61,7 @@ Server-side rendering with Headless controllers for improved performance and SEO
 
 ### [Thermidor Samples](./thermidor/)
 
-Samples using `@coveo/thermidor` for upcoming conversational and search experiences.
+Samples using `@coveo/converse` for upcoming conversational and search experiences.
 
 | Sample                                              | Description                                                                                   | Framework    | Use Case     |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------ | ------------ |
@@ -69,7 +69,7 @@ Samples using `@coveo/thermidor` for upcoming conversational and search experien
 
 `demo-schema-react` and `demo-multi-surface-react` are also published as
 [pkg.pr.new](https://pkg.pr.new) StackBlitz templates, so every pull request affecting
-`@coveo/thermidor` gets a link for each that boots it against that PR's build. Both run
+`@coveo/converse` gets a link for each that boots it against that PR's build. Both run
 with no configuration against the public `searchuisamples` organization.
 
 ## 🚀 Quick Start

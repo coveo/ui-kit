@@ -6,7 +6,7 @@ Technical decisions, workarounds, and known limitations for `demo-schema-react`.
 
 This sample implements the inline component-state model recorded in [ADR-012](https://github.com/coveo-platform/thermidor-schema/blob/beta/docs/ADR-012-inline-component-state-a2-ui-data-model.md) of `@coveo/thermidor-schema` (which supersedes ADR-002's AG-UI state transport). Component state travels inline through the A2-UI data model via `/state/<id>` `updateDataModel` operations, and node props resolve from it through A2-UI v1.0 Data_Binding objects `{ "@path": <JSON Pointer> }`. Four points define the model:
 
-- **Validation runs inside `@coveo/thermidor`.** The sample injects the contract once (`ComponentContractsSchema`, passed as `contracts` to `createSession` in `src/context/session.tsx`) and never calls a validator itself. The session validates outbound action payloads before it sends them, and inbound `updateDataModel` ops before it applies them to `session.state`. The renderer is fed from `session.a2uiMessages` instead, which is not filtered; see [Known limitations](#inbound-component-state-reaches-the-renderer-without-validation).
+- **Validation runs inside `@coveo/converse`.** The sample injects the contract once (`ComponentContractsSchema`, passed as `contracts` to `createSession` in `src/context/session.tsx`) and never calls a validator itself. The session validates outbound action payloads before it sends them, and inbound `updateDataModel` ops before it applies them to `session.state`. The renderer is fed from `session.a2uiMessages` instead, which is not filtered; see [Known limitations](#inbound-component-state-reaches-the-renderer-without-validation).
 - **Display text comes from the agent; prices and counts are formatted locally.** Labels, headings, and summaries are rendered as the agent wrote them. Prices are formatted with `Intl.NumberFormat` through `formatPrice` and `useFormatPrice`, using the configured language, country and currency (`$12.34` for `en`/`US`/`USD`) and result counts by `toLocaleString()`.
 - **A2-UI is the only supported source of component state.** The sample obtains component state solely through A2-UI (the `/state` data-model bindings); component state obtained through any non-A2-UI source is unsupported.
 - **Intentional divergence from A2-UI bidirectional input binding.** The sample deliberately does not use A2-UI standard bidirectional input components. In-progress user input (for example a facet search box being typed) is held in the sample's local React state and is never written to the shared A2-UI data model, and component actions are dispatched over the non-bidirectional HTTP Action_Channel.
@@ -14,7 +14,7 @@ This sample implements the inline component-state model recorded in [ADR-012](ht
 ## A2-UI v1.0 renderer
 
 Agent Gateway emits A2-UI **v1.0**, and the sample renders it as is with `@a2ui/react`, on
-`@a2ui/web_core`'s v1.0 message processor. `@coveo/thermidor` exposes the whole session's stream
+`@a2ui/web_core`'s v1.0 message processor. `@coveo/converse` exposes the whole session's stream
 as `session.a2uiMessages`, unchanged; `ThermidorA2UIStream` (`src/a2ui/surfaces.tsx`) owns one
 `MessageProcessor`, feeds it the new tail of that stream, and passes the processor's actions to
 `session.dispatchAction`. `A2UISurface` draws one of its surfaces with `@a2ui/react`'s
@@ -50,7 +50,7 @@ the top level. There is no `props` wrapper.
 }
 ```
 
-`id` drives the adjacency-list tree (the renderer mounts by id) and `component` (PascalCase) selects the catalog renderer. `@coveo/thermidor` resolves the contract from the `component` discriminant directly, so no second identity is needed. The earlier `props.componentId` / `props.componentType` pair, which existed only to join an AG-UI state slice to its node, was removed with the AG-UI state transport, and the base component contract now rejects a node carrying either.
+`id` drives the adjacency-list tree (the renderer mounts by id) and `component` (PascalCase) selects the catalog renderer. `@coveo/converse` resolves the contract from the `component` discriminant directly, so no second identity is needed. The earlier `props.componentId` / `props.componentType` pair, which existed only to join an AG-UI state slice to its node, was removed with the AG-UI state transport, and the base component contract now rejects a node carrying either.
 
 Renderers read resolved values from `props` (the renderer resolves each `{ "@path": ... }` binding against the surface's data model) and never hydrate by identity.
 
@@ -66,10 +66,10 @@ When the renderer moves to Zod 4, switch every `@coveo/thermidor-schema/zod3` im
 
 The conversation is a single feed: every turn keeps its blocks on the page, and a search, a facet selection, and a question to the agent all stay in place.
 
-- **One renderer stream for the session.** Surfaces live in the session (`@coveo/thermidor` ADR-018): a surface lives from its `createSurface` until its `deleteSurface`, whichever turn carries them. `AppShell` feeds `session.a2uiMessages`, which only grows, to one renderer; `ThermidorA2UIStream` feeds it only the messages it has not seen. Each turn's `response.surfaces` lists the live surfaces it created, so the page draws them under that turn. A producer mints a new surface id for each surface it creates; the mock does so for every prompt.
-- **Only the latest turn is interactive.** The session resolves an action's component across every live surface, so earlier blocks could take actions. The sample still keeps them read-only: `TurnSurfaces` wraps every turn but the latest in a disabled `fieldset`, so earlier blocks stay readable, selected facets included, but cannot be used. The surfaces of a restored conversation's earlier turns are `readOnly` (`@coveo/thermidor` refuses their actions), so `TurnSurfaces` draws them the same way with a "Restored results" note. The last restored turn that created blocks stays live, like the latest turn of any conversation. In an expired conversation nothing stays live: the page disables every turn and keeps their searches out of the browser history, and swaps the shell's search box for a plain `PromptInput`, since the box would send suggestion requests to the expired session.
+- **One renderer stream for the session.** Surfaces live in the session (`@coveo/converse` ADR-018): a surface lives from its `createSurface` until its `deleteSurface`, whichever turn carries them. `AppShell` feeds `session.a2uiMessages`, which only grows, to one renderer; `ThermidorA2UIStream` feeds it only the messages it has not seen. Each turn's `response.surfaces` lists the live surfaces it created, so the page draws them under that turn. A producer mints a new surface id for each surface it creates; the mock does so for every prompt.
+- **Only the latest turn is interactive.** The session resolves an action's component across every live surface, so earlier blocks could take actions. The sample still keeps them read-only: `TurnSurfaces` wraps every turn but the latest in a disabled `fieldset`, so earlier blocks stay readable, selected facets included, but cannot be used. The surfaces of a restored conversation's earlier turns are `readOnly` (`@coveo/converse` refuses their actions), so `TurnSurfaces` draws them the same way with a "Restored results" note. The last restored turn that created blocks stays live, like the latest turn of any conversation. In an expired conversation nothing stays live: the page disables every turn and keeps their searches out of the browser history, and swaps the shell's search box for a plain `PromptInput`, since the box would send suggestion requests to the expired session.
 - **Browser history moves through the latest search only.** Agent Gateway keeps only the latest search surface it showed live: a `restoreState` on an earlier one would make that one the latest, and leave the newer one, still on screen, failing every action. Restoring an earlier search's state on the latest surface would instead show results that no longer match the turn's prompt. So Back and Forward only move through the searches of the latest turn's search surface: an entry another surface recorded, whether an earlier search's, one from before a reload or another conversation's, leaves the page as it is. A search of an earlier turn, a restored `readOnly` one, or one of an expired conversation keeps no history.
-- **Follow-ups are turns.** Agent Gateway announces the `NextActionsBar` actions (`selectAction`, `selectSearchOption`) as turn-opening with the bar, so `@coveo/thermidor` answers each one in a new turn whose `input.action` records it, and the sample declares nothing. A turn here is a gesture of the shopper in the conversation, whoever answers it: the gateway answers a search option itself, without the agent, and does not count it as a turn. `ConversationThread` draws the chip's text as the shopper's message, and no separator before such a turn, so it reads as a continuation of the answer it follows. The follow-up's turn becomes the latest one, so the blocks it was sent from become read-only, as after a prompt.
+- **Follow-ups are turns.** Agent Gateway announces the `NextActionsBar` actions (`selectAction`, `selectSearchOption`) as turn-opening with the bar, so `@coveo/converse` answers each one in a new turn whose `input.action` records it, and the sample declares nothing. A turn here is a gesture of the shopper in the conversation, whoever answers it: the gateway answers a search option itself, without the agent, and does not count it as a turn. `ConversationThread` draws the chip's text as the shopper's message, and no separator before such a turn, so it reads as a continuation of the answer it follows. The follow-up's turn becomes the latest one, so the blocks it was sent from become read-only, as after a prompt.
 
 ## Loading placeholders (✅ data-model driven)
 
@@ -103,7 +103,7 @@ A placeholder the agent abandons is deleted the same way. The mock templates emi
 
 ### How the sample draws it
 
-- `@coveo/thermidor` derives `response.surfaces` from the stream: each `DiscoveredSurface` carries `rootComponentType` and `isLoading`, and a deleted surface leaves the list. A loading placeholder is listed only while its turn streams: one the agent never deletes (a cancelled run, an error, a restored session) leaves the list once the turn ends.
+- `@coveo/converse` derives `response.surfaces` from the stream: each `DiscoveredSurface` carries `rootComponentType` and `isLoading`, and a deleted surface leaves the list. A loading placeholder is listed only while its turn streams: one the agent never deletes (a cancelled run, an error, a restored session) leaves the list once the turn ends.
 - `TurnSurfaces` takes the turn's `response.surfaces` and draws `A2UISkeleton` for a loading surface in the place its content takes, and `A2UISurface` otherwise. The sample holds no placeholder rule of its own.
 
 ## Action dispatch and inline state transport
@@ -118,7 +118,7 @@ A catalog component sends an action with the renderer's `context.dispatchAction(
 
 A prompt is sent with `session.dispatchAction({name: 'submitPrompt', payload: {prompt}})`, which opens a new turn.
 
-For a component action, `@coveo/thermidor`:
+For a component action, `@coveo/converse`:
 
 - recovers the dispatching component from the session's live surfaces, validates the action payload against the component's generated Zod action schema, and POSTs it over the non-bidirectional HTTP Action_Channel. It is a plain request, not A2-UI bidirectional data binding;
 - never rejects: an action with no `sourceComponentId`, an unresolved component, or a payload that fails validation is withheld with a dev-only warning and nothing is sent.
@@ -126,7 +126,7 @@ For a component action, `@coveo/thermidor`:
 The producer replies by writing updated component state inline through the A2-UI data model as `/state/<id>` `updateDataModel` operations:
 
 - A whole-component op targets the component's state root (`/state/<id>`); a partial op targets a sub-path beneath it and updates only the addressed fields (the incremental semantics of the A2-UI data model). The renderer owns the data model and re-resolves the affected `{ "@path": ... }` bindings.
-- `@coveo/thermidor` validates each inbound op in transit (a whole-component op against the `*State` schema, a partial op against the sub-schema at its path) before applying it to `session.state`. The renderer stream is not filtered by that validation; see [Known limitations](#inbound-component-state-reaches-the-renderer-without-validation).
+- `@coveo/converse` validates each inbound op in transit (a whole-component op against the `*State` schema, a partial op against the sub-schema at its path) before applying it to `session.state`. The renderer stream is not filtered by that validation; see [Known limitations](#inbound-component-state-reaches-the-renderer-without-validation).
 
 ## Optimistic updates
 
@@ -145,7 +145,7 @@ Search controls show the shopper's choice right away instead of waiting for the 
 - **ADR-013** — Flat A2-UI v1.0 adjacency-list node.
 - **ADR-007** — A2-UI adjacency-list composition.
 
-`@coveo/thermidor` (`packages/thermidor/contributors/adr/`):
+`@coveo/converse` (`packages/thermidor/contributors/adr/`):
 
 - **ADR-015** — Surface derivation (`response.surfaces`), with an addendum for loading placeholders.
 - **ADR-016** — Inline-state consumption: renderers read resolved props, and `session.dispatchAction` is the single dispatch entry point (the remote controller was removed).
@@ -165,12 +165,12 @@ How the sample follows them:
 
 ### Inbound component state reaches the renderer without validation
 
-`@coveo/thermidor` validates inbound `updateDataModel` ops only on their way into `session.state`, and the sample never reads `session.state`. `session.a2uiMessages` is derived from the raw activities, so the renderer receives:
+`@coveo/converse` validates inbound `updateDataModel` ops only on their way into `session.state`, and the sample never reads `session.state`. `session.a2uiMessages` is derived from the raw activities, so the renderer receives:
 
 - every `updateDataModel` op, conforming or not;
 - the state seeded inline by `createSurface.dataModel` (keys such as `/state/<nodeId>`), which `session.state` never reads at all.
 
-Non-conforming component state from the producer therefore still changes what the sample renders. Closing this gap belongs in `@coveo/thermidor`, not in the sample, and must cover both paths: filtering only the `updateDataModel` ops would still let the `createSurface.dataModel` seed through.
+Non-conforming component state from the producer therefore still changes what the sample renders. Closing this gap belongs in `@coveo/converse`, not in the sample, and must cover both paths: filtering only the `updateDataModel` ops would still let the `createSurface.dataModel` seed through.
 
 ### Dynamic composition updates not exercised (facet reorder / add / remove)
 

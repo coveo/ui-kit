@@ -14,12 +14,12 @@ describe('devWarn', () => {
     warnSpy.mockRestore();
   });
 
-  it('warns with the [thermidor] prefix outside production', () => {
+  it('warns with the [converse] prefix outside production', () => {
     vi.stubEnv('NODE_ENV', 'development');
 
     devWarn('something was dropped');
 
-    expect(warnSpy).toHaveBeenCalledExactlyOnceWith('[thermidor] something was dropped');
+    expect(warnSpy).toHaveBeenCalledExactlyOnceWith('[converse] something was dropped');
   });
 
   it('stays silent in production', () => {

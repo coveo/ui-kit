@@ -103,7 +103,7 @@ import type {
  * {@link Session.dispatchAction}: the object as is, or the message's `action` if the renderer
  * reports the whole message. `@a2ui/web_core`'s `MessageProcessor`, for example, passes this
  * object to the action handler given to its constructor, so `dispatchAction` can be that handler
- * with no adapter. It is declared structurally, so `@coveo/thermidor` depends on no renderer
+ * with no adapter. It is declared structurally, so `@coveo/converse` depends on no renderer
  * package.
  *
  * @group Actions

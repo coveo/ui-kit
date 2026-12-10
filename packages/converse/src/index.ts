@@ -1,5 +1,5 @@
 /**
- * `@coveo/thermidor` is a framework-agnostic client for the Coveo converse endpoint. The endpoint
+ * `@coveo/converse` is a framework-agnostic client for the Coveo converse endpoint. The endpoint
  * streams conversational messages, tool calls and schema-defined A2-UI components; the client
  * sends the consumer's input and turns what streams back into an observable {@link Session}: its
  * turns, its initialization and its A2-UI surfaces and state.
@@ -20,7 +20,7 @@
  * opens the session in place of `initialize`, and the session's shell doesn't arrive.
  *
  * ```ts
- * import {createSession} from '@coveo/thermidor';
+ * import {createSession} from '@coveo/converse';
  * import {ComponentContractsSchema} from '@coveo/thermidor-schema';
  *
  * const session = createSession({

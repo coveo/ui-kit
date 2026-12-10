@@ -33,6 +33,7 @@
 - [`@coveo/atomic-react`](packages/atomic-react/): React specific wrapper for the Atomic component library
 - [`@coveo/auth`](packages/auth/): Functions to help authenticate with the Coveo platform.
 - [`@coveo/bueno`](packages/bueno/): A simple validator
+- [`@coveo/converse`](packages/converse/): Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces
 - [`coveo.analytics`](packages/coveo-analytics/): 📈 Coveo analytics client (node and browser compatible) 
 - [`@coveo/create-atomic`](packages/create-atomic/): Coveo Atomic Generator
 - [`@coveo/create-atomic-component`](packages/create-atomic-component/): Initialize a Coveo Atomic Component
@@ -46,7 +47,6 @@
 - [`@coveo/quantic`](packages/quantic/): A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform
 - [`@coveo/relay`](packages/relay/): A library for sending analytics events using Coveo's Event protocol.
 - [`@coveo/shopify`](packages/shopify/): Utilities to integrate Shopify with Coveo's commerce engine
-- [`@coveo/thermidor`](packages/thermidor/): Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces
 
 ### Private
 
@@ -77,7 +77,7 @@
 
 - Discover available Agent Skills under `.agents/skills` when beginning a new session
 - Add a changeset file when modifying source code of any public package, except in a cherry-pick of a released `v3` commit onto `main` (see [Where does my PR go?](CONTRIBUTING.md#where-does-my-pr-go))
-- Pick each PR's base branch from [Where does my PR go?](CONTRIBUTING.md#where-does-my-pr-go): until the v4 GA, a fix, feature or deprecation in any published package goes to `v3`, except in Thermidor and the experimental SSR entry points
+- Pick each PR's base branch from [Where does my PR go?](CONTRIBUTING.md#where-does-my-pr-go): until the v4 GA, a fix, feature or deprecation in any published package goes to `v3`, except in Converse and the experimental SSR entry points
 - Run `pnpm run lint:fix` before committing work
 - When a change alters what a published package exposes to its users (install command, entry points, peer dependencies, engine range, or the quick-start API), update that package's `README.md` in the same PR, following [README.template.md](README.template.md)
 

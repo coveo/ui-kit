@@ -119,7 +119,7 @@ export const EMPTY_UNRECORDED_STATE: UnrecordedState = new Map();
  * creates an empty one otherwise. The renderer creates the missing parents of a write and keeps
  * them when the write is later replaced or deleted, so the layer keeps them too.
  */
-const ENSURED_OBJECT: unique symbol = Symbol('thermidor.ensuredObject');
+const ENSURED_OBJECT: unique symbol = Symbol('converse.ensuredObject');
 
 /** The JSON Pointer of a surface's whole data model, as `readUpdateDataModelOps` reads it. */
 const WHOLE_DATA_MODEL = '';

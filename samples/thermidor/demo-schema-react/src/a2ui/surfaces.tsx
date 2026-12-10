@@ -23,7 +23,7 @@ import {
   MessageProcessor,
   type SurfaceModel,
 } from '@a2ui/web_core';
-import type {A2uiMessage, DiscoveredSurface} from '@coveo/thermidor';
+import type {A2uiMessage, DiscoveredSurface} from '@coveo/converse';
 import {turnSurfacesTarget} from './results-focus.js';
 import {TurnFailedContext} from './ProgressBlock/ProgressBlock.js';
 import {A2UISkeleton} from './Skeleton/Skeleton.js';
@@ -203,7 +203,7 @@ export function A2UISurface({surfaceId, fallback = null}: A2UISurfaceProps) {
 
 interface TurnSurfacesProps {
   /**
-   * The turn's surfaces (`response.surfaces`). `@coveo/thermidor` lists a loading placeholder only
+   * The turn's surfaces (`response.surfaces`). `@coveo/converse` lists a loading placeholder only
    * while its turn streams, so one the agent left behind is never drawn.
    */
   surfaces: readonly DiscoveredSurface[];

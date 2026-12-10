@@ -98,7 +98,7 @@ export interface DiscoveredSurface {
   readOnly?: true;
 }
 
-// Keep the operation shapes untyped here: they belong to the renderer protocol, not Thermidor's
+// Keep the operation shapes untyped here: they belong to the renderer protocol, not Converse's
 // domain model.
 /**
  * A single A2-UI 1.0 message, as the endpoint streamed it, listed in {@link Session.a2uiMessages}.

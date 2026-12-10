@@ -47,7 +47,7 @@ export interface InboundUpdateDataModelOp {
  * whose `value` is null. Writers remove the key instead of storing a value. In memory
  * only: it never reaches serialized state.
  */
-export const DELETED_VALUE: unique symbol = Symbol('thermidor.deletedValue');
+export const DELETED_VALUE: unique symbol = Symbol('converse.deletedValue');
 
 /**
  * The decision produced by {@link validateInboundOp}: either FORWARD the op
