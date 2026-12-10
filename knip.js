@@ -75,7 +75,8 @@ export default {
       ignoreDependencies: ['size-limit'],
     },
     'packages/headless': {
-      entry: ['src/*index.ts!', 'ponyfills/*.js!'],
+      // Type tests run through Vitest's typecheck, which Knip's Vitest plugin does not follow.
+      entry: ['src/*index.ts!', 'ponyfills/*.js!', 'src/**/*.test-d.ts'],
       ignoreDependencies: ['node-fetch'],
     },
     'packages/atomic-hosted-page': {
