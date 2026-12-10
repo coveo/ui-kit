@@ -42,6 +42,14 @@
   "scripts": {
     "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "build": "tsc --project ./tsconfig.build.json",
+    "build:typedoc": "pnpm run build:typedoc:docs && pnpm run build:typedoc:merge",
+    "build:typedoc:docs": "concurrently \"pnpm run build:typedoc:search\" \"pnpm run build:typedoc:commerce\" \"pnpm run build:typedoc:react\" \"pnpm run build:typedoc:react-commerce\"",
+    "build:typedoc:merge": "typedoc",
+    "build:typedoc:search": "typedoc --json ./temp/search.json --tsconfig tsconfig.build.json --options typedoc-configs/search.typedoc.json",
+    "build:typedoc:commerce": "typedoc --json ./temp/commerce.json --tsconfig tsconfig.build.json --options typedoc-configs/commerce.typedoc.json",
+    "build:typedoc:react": "typedoc --json ./temp/react.json --tsconfig tsconfig.build.json --options typedoc-configs/react.typedoc.json",
+    "build:typedoc:react-commerce": "typedoc --json ./temp/react-commerce.json --tsconfig tsconfig.build.json --options typedoc-configs/react-commerce.typedoc.json",
+    "serve:typedoc": "live-server ./docs",
     "clean": "node ../../utils/ci/rm-rf.mjs dist",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -53,6 +61,7 @@
     "@reduxjs/toolkit": "catalog:"
   },
   "devDependencies": {
+    "@coveo/documentation": "workspace:*",
     "@coveo/relay-event-types": "catalog:",
     "@size-limit/preset-small-lib": "catalog:",
     "@testing-library/react": "catalog:",
@@ -60,10 +69,12 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "jsdom": "catalog:",
+    "live-server": "catalog:",
     "pino": "10.4.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "size-limit": "catalog:",
+    "typedoc": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },

@@ -1,0 +1,14 @@
+{
+  "navigation": {
+    "includeCategories": true,
+    "includeGroups": true,
+    "includeFolders": true
+  },
+  "categorizeByGroup": true,
+  "groupOrder": ["*"],
+  "readme": "../source_docs/search-overview.md",
+  "name": "Search",
+  "entryPoints": ["../src/index.ts"],
+  "gitRevision": "main",
+  "plugin": ["@coveo/documentation"]
+}

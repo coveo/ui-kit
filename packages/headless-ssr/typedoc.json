@@ -1,0 +1,80 @@
+{
+  "highlightLanguages": ["typescript", "javascript", "jsx", "tsx", "json", "bash", "html"],
+  "projectDocuments": [
+    "source_docs/server-side-rendering.md",
+    "source_docs/getting-started-search.md",
+    "source_docs/getting-started-commerce.md",
+    "source_docs/getting-started-react-search.md",
+    "source_docs/getting-started-react-commerce.md",
+    "source_docs/search-hooks.md",
+    "source_docs/commerce-hooks.md",
+    "source_docs/manage-access-tokens.md",
+    "source_docs/send-context.md",
+    "source_docs/implement-search-parameter-support.md"
+  ],
+  "entryPointStrategy": "merge",
+  "navigation": {
+    "includeCategories": true,
+    "includeGroups": true,
+    "includeFolders": true
+  },
+  "readme": "source_docs/headless-ssr-home.md",
+  "categorizeByGroup": true,
+  "entryPoints": [
+    "./temp/search.json",
+    "./temp/commerce.json",
+    "./temp/react.json",
+    "./temp/react-commerce.json"
+  ],
+  "gitRevision": "main",
+  "plugin": ["@coveo/documentation"],
+  "headerNav.activeEntry": "Headless SSR",
+  "hoistOther.topLevelOrder": ["Home", "Getting Started", "Guides", "Reference"],
+  "hoistOther.nestedOrder": {
+    "getting started": [
+      "Getting Started with Search",
+      "Getting Started with Commerce",
+      "Getting Started with React Search",
+      "Getting Started with React Commerce"
+    ],
+    "guides": ["Server-side rendering", "*"],
+    "reference search": [
+      "Engine",
+      "Controllers",
+      "Buildable controllers",
+      "Sub-controllers",
+      "Actions",
+      "*"
+    ],
+    "reference commerce": [
+      "Engine",
+      "Controllers",
+      "Buildable controllers",
+      "Sub-controllers",
+      "Actions",
+      "*"
+    ],
+    "reference react search": [
+      "Engine",
+      "Providers",
+      "Hooks",
+      "Controllers",
+      "Buildable controllers",
+      "Sub-controllers",
+      "Actions",
+      "*"
+    ],
+    "reference react commerce": [
+      "Engine",
+      "Providers",
+      "Hooks",
+      "Controllers",
+      "Buildable controllers",
+      "Sub-controllers",
+      "Actions",
+      "*"
+    ]
+  },
+  "hoistOther.renameModulesTo": "Reference",
+  "router": "kebab"
+}

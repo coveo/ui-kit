@@ -6,7 +6,7 @@ Outside of what is specified in this file, GitHub Copilot should review PRs as i
 
 ## Headless documentation tips
 
-When reviewing code changes in `packages/headless` and `packages/headless-react`, have a look at the handwritten documentation articles under `packages/headless/source_docs`, in case they are impacted.
+When reviewing code changes in `packages/headless` and `packages/headless-react`, have a look at the handwritten documentation articles under `packages/headless/source_docs`, in case they are impacted. For changes in `packages/headless-ssr`, check the articles under `packages/headless-ssr/source_docs`.
 
 ## Samples
 
