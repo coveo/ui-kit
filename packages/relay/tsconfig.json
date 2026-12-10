@@ -14,9 +14,9 @@
     "preserveWatchOutput": true,
     "skipLibCheck": true,
     "strict": true,
-    "lib": ["ES2022", "DOM"],
+    "lib": ["ES2024", "DOM"],
     "module": "es2022",
-    "target": "ES2022",
+    "target": "ES2024",
     "rootDir": "src",
     "types": ["vitest/globals", "node"]
   },

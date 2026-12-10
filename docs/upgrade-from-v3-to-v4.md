@@ -31,6 +31,20 @@ Node.js 24 (24.11.0 or later).
 
 Run the build, the tests and any server-side code that uses these packages on Node.js 24.11.0 or later.
 
+### ECMAScript 2024 output <!-- KIT-6950 -->
+
+`@coveo/atomic-hosted-page`, `@coveo/auth`, `@coveo/bueno`, `@coveo/relay` and `@coveo/shopify` are now compiled to ECMAScript 2024, the baseline that Headless and Atomic already use. They move from ES2022, so their code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and these packages use neither.
+
+**Version released with UI-Kit 3**
+
+ES2022.
+
+**Version released with UI-Kit 4**
+
+ES2024.
+
+If your project parses or re-bundles these packages, make sure that its tools accept ES2024. If you transpile `node_modules` for older browsers or for React Native, make sure that your transpiler handles ES2024 syntax.
+
 ## Modified behaviors
 
 ### Quantic query correction default <!-- SFINT-5828 -->
