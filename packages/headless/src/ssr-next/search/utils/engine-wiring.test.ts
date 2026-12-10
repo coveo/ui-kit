@@ -1,4 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {skipCoveoUAOnlyAnalyticsOptionsCheck} from '../../../app/engine.js';
 import {buildLogger} from '../../../app/logger.js';
 import {getSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
@@ -8,6 +9,7 @@ import {augmentSearchEngineOptions} from './engine-wiring.js';
 
 vi.mock('../../common/augment-preprocess-request.js');
 vi.mock('../../../app/logger.js');
+vi.mock('../../../app/engine.js', {spy: true});
 
 // Type for testing missing navigatorContext
 type BuildConfigWithout = Omit<BuildConfig, 'navigatorContext'>;
@@ -106,6 +108,9 @@ describe('#augmentSearchEngineOptions', () => {
         ...sampleSearchConfig.configuration.analytics,
         enabled: false,
       });
+      expect(skipCoveoUAOnlyAnalyticsOptionsCheck).toHaveBeenCalledWith(
+        engineOptions.configuration.analytics
+      );
     });
 
     it('should turn analytics off when capture is off, even with a client ID', () => {

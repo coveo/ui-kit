@@ -112,8 +112,6 @@ export const updateSearchConfiguration = createAction(
 export interface UpdateAnalyticsConfigurationActionCreatorPayload {
   /**
    * Whether to enable usage analytics tracking.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   enabled?: boolean;
 
@@ -122,22 +120,16 @@ export interface UpdateAnalyticsConfigurationActionCreatorPayload {
    *
    * You can use this dimension to specify the context of your application.
    * Suggested values are "Search", "InternalSearch" and "CommunitySearch"
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   originContext?: string;
 
   /**
    * The origin level 2 usage analytics event metadata whose value should typically be the identifier of the tab from which the usage analytics event originates (for example, `All`).
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   originLevel2?: string;
 
   /**
    * The origin level 3 usage analytics event metadata whose value should typically be the URL of the page that linked to the search interface that’s making the request (for example, `https://connect.coveo.com/s/`).
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   originLevel3?: string;
 
@@ -148,15 +140,11 @@ export interface UpdateAnalyticsConfigurationActionCreatorPayload {
    * server. In most cases, you should not set this option.
    *
    * See [Headless proxy: Analytics](https://docs.coveo.com/en/headless/latest/usage/proxy#analytics).
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   proxyBaseUrl?: string;
 
   /**
    * The Coveo analytics runtime to use, see https://github.com/coveo/coveo.analytics.js for more info.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   runtimeEnvironment?: AnalyticsRuntimeEnvironment;
   /**
@@ -168,26 +156,20 @@ export interface UpdateAnalyticsConfigurationActionCreatorPayload {
   anonymous?: boolean;
   /**
    *  The name of the device that the end user is using. It should be explicitly configured in the context of a native mobile app.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   deviceId?: string;
   /**
    * Specifies the user display name for the usage analytics logs.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   userDisplayName?: string;
   /**
    * Specifies the URL of the current page or component.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   documentLocation?: string;
   /**
    * The unique identifier of the tracking target.
    *
-   * Applies to both Coveo UA and Event Protocol.
+   * Applies only to Event Protocol (`analyticsMode: 'next'`). Coveo UA ignores it.
    */
   trackingId?: string;
   /**

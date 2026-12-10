@@ -56,8 +56,6 @@ export interface AnalyticsConfiguration {
    * Specifies if usage analytics tracking should be enabled.
    *
    * By default, all analytics events will be logged.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   enabled?: boolean;
   /**
@@ -67,8 +65,6 @@ export interface AnalyticsConfiguration {
    * The possible values are "Search", "InternalSearch", and "CommunitySearch".
    *
    * The default value is `Search`.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   originContext?: string;
   /**
@@ -81,8 +77,6 @@ export interface AnalyticsConfiguration {
    * When logging a usage analytics event, originLevel2 should always be set to the same value as the corresponding `tab` (parameter) Search API query parameter so Coveo Machine Learning models function properly, and usage analytics reports and dashboards are coherent.
    *
    * If left unspecified, this value will automatically try to resolve itself from the `tab` Search API query parameter.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   originLevel2?: string;
   /**
@@ -91,8 +85,6 @@ export interface AnalyticsConfiguration {
    * When logging a Search usage analytics event, originLevel3 should always be set to the same value as the corresponding referrer Search API query parameter so usage analytics reports and dashboards are coherent.
    *
    * This value is optional, and will automatically try to resolve itself from the referrer search parameter.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   originLevel3?: string;
   /**
@@ -104,8 +96,6 @@ export interface AnalyticsConfiguration {
   /**
    * Optional analytics runtime environment, this is needed for analytics to work correctly if you're running outside of a browser.
    * See https://github.com/coveo/coveo.analytics.js for more info.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   runtimeEnvironment?: AnalyticsRuntimeEnvironment;
   /**
@@ -117,26 +107,20 @@ export interface AnalyticsConfiguration {
   anonymous?: boolean;
   /**
    *  The name of the device that the end user is using. It should be explicitly configured in the context of a native mobile app.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   deviceId?: string;
   /**
    * Specifies the user display name for the usage analytics logs.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   userDisplayName?: string;
   /**
    * Specifies the URL of the current page or component.
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   documentLocation?: string;
   /**
    * The unique identifier of the tracking target.
    *
-   * Applies to both Coveo UA and Event Protocol.
+   * Applies only to Event Protocol (`analyticsMode: 'next'`). Coveo UA ignores it.
    */
   trackingId?: string;
   /**
@@ -161,8 +145,6 @@ export interface AnalyticsConfiguration {
    * server. In most cases, you should not set this option.
    *
    * See [Headless proxy: Analytics](https://docs.coveo.com/en/headless/latest/usage/proxy#analytics).
-   *
-   * Applies to both Coveo UA and Event Protocol.
    */
   proxyBaseUrl?: string;
   /**

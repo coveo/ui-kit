@@ -29,9 +29,11 @@ function getLegacyAnalyticsConfig(
 ): AnalyticsConfiguration {
   const analyticsClientMiddleware = (event: string, payload: AnalyticsPayload) =>
     augmentAnalytics(event, payload, recsConfig);
+  const atomicMiddleware: AnalyticsConfiguration =
+    recsConfig.analytics?.analyticsMode === 'legacy' ? {analyticsClientMiddleware} : {};
 
   const defaultAnalyticsConfig: AnalyticsConfiguration = {
-    analyticsClientMiddleware,
+    ...atomicMiddleware,
     enabled,
     ...augmentAnalyticsConfigWithDocument(),
     ...augmentAnalyticsConfigWithAtomicVersion(),
@@ -41,7 +43,7 @@ function getLegacyAnalyticsConfig(
     return {
       ...defaultAnalyticsConfig,
       ...recsConfig.analytics,
-      analyticsClientMiddleware,
+      ...atomicMiddleware,
     };
   }
   return defaultAnalyticsConfig;

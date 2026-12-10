@@ -233,13 +233,31 @@ function getUpdateAnalyticsConfigurationPayload(
 }
 
 const coveoUAOnlyAnalyticsOptions = ['analyticsClientMiddleware', 'anonymous'] as const;
+const checkedAnalyticsConfigurations = new WeakSet<object>();
 
+/**
+ * Skips the Coveo UA-only analytics options check for an analytics configuration, for example a per-request copy
+ * that server-side rendering code derives from an engine definition's configuration.
+ */
+export function skipCoveoUAOnlyAnalyticsOptionsCheck<T extends object>(analytics: T): T {
+  checkedAnalyticsConfigurations.add(analytics);
+  return analytics;
+}
+
+/**
+ * Warns once per analytics configuration object, so that server-side rendering code, which builds an engine per
+ * request from the same engine definition, logs the warning once per definition.
+ */
 function warnIfCoveoUAOnlyAnalyticsOptionsAreIgnored(
   configuration: EngineConfiguration,
   logger: Logger
 ) {
   const {analytics} = configuration;
-  if (!analytics || analytics.analyticsMode === 'legacy') {
+  if (!analytics || checkedAnalyticsConfigurations.has(analytics)) {
+    return;
+  }
+  checkedAnalyticsConfigurations.add(analytics);
+  if (analytics.analyticsMode === 'legacy') {
     return;
   }
 

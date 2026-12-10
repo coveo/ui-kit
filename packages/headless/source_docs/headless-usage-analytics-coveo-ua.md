@@ -44,7 +44,7 @@ export const headlessEngine = buildSearchEngine({
     organizationId: "<ORGANIZATION_ID>",
     accessToken: "<ACCESS_TOKEN>",
     analytics: {
-      analyticsMode: 'legacy',
+      analyticsMode: "legacy",
       analyticsClientMiddleware ①
     },
   }
@@ -87,7 +87,7 @@ export const headlessEngine = buildSearchEngine({
     organizationId: "<ORGANIZATION_ID>",
     accessToken: "<ACCESS_TOKEN>",
     analytics: {
-      analyticsMode: 'legacy',
+      analyticsMode: "legacy",
       analyticsClientMiddleware: (eventName: string, payload: any) => {
         if (payload.actionCause === 'documentOpen') { ①
           const matchingResult = headlessEngine.state.search.results[payload.documentPosition - 1];
@@ -240,7 +240,7 @@ export const headlessEngine = buildSearchEngine({
     organizationId: "<ORGANIZATION_ID>",
     accessToken: "<ACCESS_TOKEN>",
     analytics: {
-      analyticsMode: 'legacy',
+      analyticsMode: "legacy",
       analyticsClientMiddleware: (eventName: string, payload: any) => {
         if isLoggedIn { ①
           payload.username = <USERNAME>;

@@ -1,10 +1,16 @@
 import {createAction, createReducer, type StateFromReducersMapObject} from '@reduxjs/toolkit';
+import type {AnalyticsClientSendEventHook} from 'coveo.analytics';
 import * as Store from '../app/store.js';
 import {updateAnalyticsConfiguration} from '../features/configuration/configuration-actions.js';
 import {buildMockNavigatorContextProvider} from '../test/mock-navigator-context-provider.js';
 import {buildMockThunkExtraArguments} from '../test/mock-thunk-extra-arguments.js';
 import {configuration} from './common-reducers.js';
-import {buildEngine, type CoreEngine, type EngineOptions} from './engine.js';
+import {
+  buildEngine,
+  type CoreEngine,
+  type EngineOptions,
+  skipCoveoUAOnlyAnalyticsOptionsCheck,
+} from './engine.js';
 import {type EngineConfiguration, getSampleEngineConfiguration} from './engine-configuration.js';
 
 vi.mock(import('pino'), async (importOriginal) => {
@@ -354,6 +360,8 @@ describe('engine', () => {
   });
 
   describe('when a Coveo UA-only analytics option is set', () => {
+    const middleware: AnalyticsClientSendEventHook = (_, payload) => payload;
+
     function initEngineWithAnalytics(analytics: EngineConfiguration['analytics']) {
       const thunkArguments = buildMockThunkExtraArguments();
       const warn = vi.spyOn(thunkArguments.logger, 'warn');
@@ -365,41 +373,62 @@ describe('engine', () => {
     }
 
     it.each([
-      {mode: 'next', analyticsMode: 'next' as const},
-      {mode: 'missing', analyticsMode: undefined},
-    ])('when #analyticsMode is $mode, warns once and names the options', ({analyticsMode}) => {
-      const warn = initEngineWithAnalytics({
-        analyticsMode,
-        analyticsClientMiddleware: (_, payload) => payload,
-        anonymous: false,
-      });
+      {
+        title: '#analyticsMode is next and both options are set',
+        analytics: {
+          analyticsMode: 'next' as const,
+          analyticsClientMiddleware: middleware,
+          anonymous: false,
+        },
+        message:
+          "[Warning] Event Protocol ignores the analytics.analyticsClientMiddleware and analytics.anonymous options, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove them.",
+      },
+      {
+        title: '#analyticsMode is missing and only #anonymous is set',
+        analytics: {anonymous: true},
+        message:
+          "[Warning] Event Protocol ignores the analytics.anonymous option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it.",
+      },
+    ])('when $title, warns once and names the options', ({analytics, message}) => {
+      const warn = initEngineWithAnalytics(analytics);
 
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(warn).toHaveBeenCalledWith(
-        "[Warning] Event Protocol ignores the analytics.analyticsClientMiddleware and analytics.anonymous options, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove them."
-      );
-    });
-
-    it('when only #anonymous is set without #analyticsMode, names it alone', () => {
-      const warn = initEngineWithAnalytics({anonymous: true});
-
-      expect(warn).toHaveBeenCalledWith(
-        "[Warning] Event Protocol ignores the analytics.anonymous option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it."
-      );
+      expect(warn).toHaveBeenCalledWith(message);
     });
 
     it('when #analyticsMode is legacy, does not warn', () => {
       const warn = initEngineWithAnalytics({
         analyticsMode: 'legacy',
-        analyticsClientMiddleware: (_, payload) => payload,
+        analyticsClientMiddleware: middleware,
         anonymous: true,
       });
 
       expect(warn).not.toHaveBeenCalled();
     });
 
-    it('when no Coveo UA-only option is set in next mode, does not warn', () => {
-      const warn = initEngineWithAnalytics({analyticsMode: 'next', trackingId: 'my-tracking-id'});
+    it.each([
+      {mode: 'next', analyticsMode: 'next' as const},
+      {mode: 'missing', analyticsMode: undefined},
+    ])(
+      'when #analyticsMode is $mode and no such option is set, does not warn',
+      ({analyticsMode}) => {
+        const warn = initEngineWithAnalytics({analyticsMode, trackingId: 'my-tracking-id'});
+
+        expect(warn).not.toHaveBeenCalled();
+      }
+    );
+
+    it('when several engines share an analytics configuration, warns only for the first', () => {
+      const analytics = {anonymous: true};
+      const firstWarn = initEngineWithAnalytics(analytics);
+      const secondWarn = initEngineWithAnalytics(analytics);
+
+      expect(firstWarn).toHaveBeenCalledTimes(1);
+      expect(secondWarn).not.toHaveBeenCalled();
+    });
+
+    it('when the analytics configuration was skipped, does not warn', () => {
+      const warn = initEngineWithAnalytics(skipCoveoUAOnlyAnalyticsOptionsCheck({anonymous: true}));
 
       expect(warn).not.toHaveBeenCalled();
     });
