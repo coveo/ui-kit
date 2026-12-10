@@ -12,7 +12,9 @@
     "dist/"
   ],
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/headless.js",
+  "types": "./dist/headless/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/headless/index.d.ts",
@@ -40,7 +42,7 @@
     }
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "dev": "pnpm run build:bundles -- dev",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "build:bundles": "node esbuild.mjs",
@@ -51,13 +53,11 @@
   },
   "dependencies": {
     "@coveo/headless": "workspace:*",
-    "@coveo/relay": "workspace:*",
-    "uuid": "catalog:"
+    "@coveo/relay": "workspace:*"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",
     "@types/node": "catalog:",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "vitest": "catalog:"
   },

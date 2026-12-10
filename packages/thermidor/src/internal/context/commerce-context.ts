@@ -28,13 +28,13 @@ export interface CommerceCartItem {
  * @remarks
  * - The session reads it before every request and sends it with the request. It never keeps it
  *   and never serializes it.
- * - `cart` is required: an empty cart still tells the endpoint the shopper has none, which a
- *   session without a provider can't.
+ * - `cart` is required. With a provider, an empty cart tells the endpoint the shopper has none;
+ *   without one, the endpoint can't tell.
  *
  * @group Context
  */
 export interface CommerceContext {
-  /** The shopper's current cart. An empty array is sent as an empty cart. */
+  /** The shopper's current cart. */
   cart: CommerceCartItem[];
   /**
    * The ids of the products to send as the request's pinned products.

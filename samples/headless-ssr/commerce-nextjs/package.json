@@ -2,9 +2,10 @@
   "name": "@coveo/ui-kit-sample-headless-ssr-commerce-nextjs",
   "version": "2.10.6",
   "description": "Commerce server-side rendering (SSR) with @coveo/headless-react/ssr-commerce and the Next.js App Router",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/coveo/ui-kit",
+    "url": "git+https://github.com/coveo/ui-kit.git",
     "directory": "samples/headless-ssr/commerce-nextjs"
   },
   "type": "module",
@@ -14,7 +15,7 @@
     "linkDirectory": false
   },
   "scripts": {
-    "publint": "pnpm run prepack && publint publish --pack=false",
+    "check:package": "node ../../../scripts/ci/package-check/check-package.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -36,7 +37,6 @@
     "@types/react-dom": "catalog:",
     "express": "catalog:",
     "msw": "catalog:",
-    "publint": "catalog:",
     "typescript": "catalog:"
   }
 }

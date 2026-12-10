@@ -33,12 +33,6 @@
   "publishConfig": {
     "access": "public"
   },
-  "scripts": {
-    "publint": "publint"
-  },
-  "devDependencies": {
-    "publint": "catalog:"
-  },
   "engines": {
     "node": "^24.11.0"
   }

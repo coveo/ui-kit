@@ -39,13 +39,12 @@ const exampleEngine = {
   id: 'exampleEngineId',
 };
 
-const defaultQueryCorrectionMode = 'legacy';
+const defaultQueryCorrectionMode = 'next';
 const defaultDisableQueryAutoCorrection = false;
 
 const defaultOptions = {
   engineId: exampleEngine.id,
   disableQueryAutoCorrection: false,
-  queryCorrectionMode: defaultQueryCorrectionMode,
 };
 
 const selectors = {
