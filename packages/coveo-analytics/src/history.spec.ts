@@ -196,6 +196,18 @@ describe('history', () => {
     expect(elements.map((element) => element.value)).toEqual(['pending']);
   });
 
+  it.each(['null', '{"foo":"bar"}'])(
+    'should replace a stored history that is not an array (%s) when adding an element',
+    async (storedValue) => {
+      storageMock.setItem(history.STORE_KEY, storedValue);
+
+      await historyStore.addElementAsync(data);
+
+      const localHistory = await historyStore.getHistoryAsync();
+      expect(localHistory).toStrictEqual([{name: data.name, value: data.value, time: data.time}]);
+    }
+  );
+
   it('should not throw when the content of localStorage is not an array', async () => {
     storageMock.setItem(history.STORE_KEY, '{"foo":"bar"}');
     let ex: any;

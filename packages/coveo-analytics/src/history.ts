@@ -33,7 +33,8 @@ export class HistoryStore {
   private async appendElement(elem: HistoryElement) {
     elem.internalTime = new Date().getTime();
     elem = this.cropQueryElement(this.stripEmptyQuery(elem));
-    const currentHistory = await this.getHistoryWithInternalTimeAsync();
+    const storedHistory = await this.getHistoryWithInternalTimeAsync();
+    const currentHistory = Array.isArray(storedHistory) ? storedHistory : [];
     if (this.isValidEntry(elem, currentHistory)) {
       await this.writeHistory([elem].concat(currentHistory));
     }
