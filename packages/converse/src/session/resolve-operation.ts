@@ -1,6 +1,6 @@
 /**
  * Operation resolver for the inline Component_State transport, owned by the
- * runtime (moved from `@coveo/thermidor-schema` beside {@link statePath}).
+ * runtime (moved from `@coveo/converse-schema` beside {@link statePath}).
  * Given an `updateDataModel` path and the surface's present node ids, it decides
  * whether the op targets a present component's state subtree and, if so, whether
  * it targets the whole state or a field beneath it. Pure mapping only — no value

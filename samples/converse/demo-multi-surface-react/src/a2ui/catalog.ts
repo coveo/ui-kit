@@ -1,6 +1,6 @@
 import type {ReactComponentImplementation} from '@a2ui/react';
 import {Catalog} from '@a2ui/web_core';
-import {THERMIDOR_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
+import {THERMIDOR_CATALOG_ID} from '@coveo/converse-schema/zod3';
 import {A2UI_PROTOCOL_VERSION} from '../../../demo-schema-react/src/a2ui/components.js';
 import {Breadbox} from '../../../demo-schema-react/src/a2ui/Breadbox/Breadbox.js';
 import {BundleDisplay} from '../../../demo-schema-react/src/a2ui/BundleDisplay/BundleDisplay.js';
@@ -22,7 +22,7 @@ import {Sort} from '../../../demo-schema-react/src/a2ui/Sort/Sort.js';
 import {StorefrontCommerceSearch} from './CommerceSearch/StorefrontCommerceSearch.js';
 
 /**
- * The renderers for the public `@coveo/thermidor-schema` components the Storefront Preview views
+ * The renderers for the public `@coveo/converse-schema` components the Storefront Preview views
  * use, plus `ProductSummary`, which `BundleDisplay` mounts in its tier slots. Those come straight
  * from `demo-schema-react`.
  *

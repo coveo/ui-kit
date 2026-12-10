@@ -1,7 +1,7 @@
 import {useContext} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import type {Product} from '@coveo/thermidor-schema';
-import {ProductSummaryPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {Product} from '@coveo/converse-schema';
+import {ProductSummaryPropsSchema} from '@coveo/converse-schema/zod3';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import styles from './ProductSummary.module.css';

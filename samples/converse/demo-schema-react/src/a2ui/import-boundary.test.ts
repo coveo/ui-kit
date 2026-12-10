@@ -1,7 +1,7 @@
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {describe, expect, it} from 'vitest';
-import * as thermidorSchema from '@coveo/thermidor-schema/zod3';
+import * as converseSchema from '@coveo/converse-schema/zod3';
 import * as converse from '@coveo/converse';
 
 const srcRoot = resolve(process.cwd(), 'src');
@@ -32,10 +32,10 @@ describe('import boundary', () => {
     }
   });
 
-  it('does not import non-existent props schemas from @coveo/thermidor-schema', () => {
+  it('does not import non-existent props schemas from @coveo/converse-schema', () => {
     const nonExistentImports = [
-      /productCarouselPropsSchema.*from\s+['"]@coveo\/thermidor-schema['"]/,
-      /cartPropsSchema.*from\s+['"]@coveo\/thermidor-schema['"]/,
+      /productCarouselPropsSchema.*from\s+['"]@coveo\/converse-schema['"]/,
+      /cartPropsSchema.*from\s+['"]@coveo\/converse-schema['"]/,
     ];
     for (const file of sourceFiles) {
       const content = readFileSync(file, 'utf-8');
@@ -45,11 +45,11 @@ describe('import boundary', () => {
     }
   });
 
-  it('does not export removed controller symbols from @coveo/thermidor-schema', () => {
-    expect('ControllerContracts' in thermidorSchema).toBe(false);
-    expect('ControllerContractsSchema' in thermidorSchema).toBe(false);
-    expect('CartControllerContractSchema' in thermidorSchema).toBe(false);
-    expect('ProductListControllerContractSchema' in thermidorSchema).toBe(false);
+  it('does not export removed controller symbols from @coveo/converse-schema', () => {
+    expect('ControllerContracts' in converseSchema).toBe(false);
+    expect('ControllerContractsSchema' in converseSchema).toBe(false);
+    expect('CartControllerContractSchema' in converseSchema).toBe(false);
+    expect('ProductListControllerContractSchema' in converseSchema).toBe(false);
   });
 
   it('does not export removed controller symbols from @coveo/converse', () => {

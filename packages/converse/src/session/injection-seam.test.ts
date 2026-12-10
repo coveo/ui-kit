@@ -12,7 +12,7 @@ import type {Activity} from './types.js';
 
 /**
  * Proves the runtime's decoupling seam works with ANY A2-UI contract of the
- * expected shape, NOT only `@coveo/thermidor-schema`. The contract below is a
+ * expected shape, NOT only `@coveo/converse-schema`. The contract below is a
  * minimal, hand-built discriminated union (a `Widget` component with `state`
  * and `actions`) constructed here with this package's own Zod, so the test is
  * independent of any concrete contract package. It mirrors how a consumer

@@ -1,6 +1,6 @@
 import {createComponentImplementation} from '@a2ui/react';
 
-import {FacetManagerPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {FacetManagerPropsSchema} from '@coveo/converse-schema/zod3';
 import styles from './FacetManager.module.css';
 
 /**

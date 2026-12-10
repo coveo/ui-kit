@@ -11,11 +11,11 @@ The package is in public beta. It is published as `0.x`: breaking changes ship i
 ## Install
 
 ```sh
-npm i @coveo/converse @coveo/thermidor-schema@beta zod
+npm i @coveo/converse @coveo/converse-schema@beta zod
 ```
 
-- `zod` is a peer dependency, in the range `3.25.76 || ^4`. `@coveo/thermidor-schema` declares its own `zod` peer range, so install a version both accept.
-- `@coveo/thermidor-schema` provides the component contracts the session validates against. Its releases are published under the `beta` dist-tag; `latest` is a placeholder.
+- `zod` is a peer dependency, in the range `3.25.76 || ^4`. `@coveo/converse-schema` declares its own `zod` peer range, so install a version both accept.
+- `@coveo/converse-schema` provides the component contracts the session validates against. Its releases are published under the `beta` dist-tag.
 
 ## Getting started
 
@@ -23,7 +23,7 @@ Create a session and feed its renderer stream to your A2-UI renderer. The sessio
 
 ```typescript
 import {createSession} from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/thermidor-schema';
+import {ComponentContractsSchema} from '@coveo/converse-schema';
 
 const session = createSession({
   contracts: ComponentContractsSchema,
@@ -77,7 +77,7 @@ By default, the session sends every request to `https://<organizationId>.org.cov
 
 | Option                      | Required | Description                                                                                                                                                                                                        |
 | --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `contracts`                 | Yes      | The component contracts, such as `ComponentContractsSchema` from `@coveo/thermidor-schema`. See [Validation](#validation).                                                                                         |
+| `contracts`                 | Yes      | The component contracts, such as `ComponentContractsSchema` from `@coveo/converse-schema`. See [Validation](#validation).                                                                                          |
 | `organizationId`            | Yes      | The ID of your Coveo organization. The default endpoint URL is derived from it.                                                                                                                                    |
 | `accessToken`               | Yes      | The token that authenticates every request, sent as a bearer token.                                                                                                                                                |
 | `agentConfigurationId`      | Yes      | The ID of the agent configuration, in your organization, that answers the session. Sent with every request. `createSession` throws when it is blank.                                                               |
@@ -309,7 +309,7 @@ The injected `contracts` are the session's only validation source, and the sessi
 - Each action payload is validated against the component's contract before the action is sent.
 - The renderer shows the values the endpoint sends. The session doesn't reformat them.
 
-The session reads the contracts through public Zod API only, so it works with Zod 3 or Zod 4 schemas. If your renderer is built on Zod 3, inject a Zod 3 schema, such as `ComponentContractsSchema` from `@coveo/thermidor-schema/zod3`.
+The session reads the contracts through public Zod API only, so it works with Zod 3 or Zod 4 schemas. If your renderer is built on Zod 3, inject a Zod 3 schema, such as `ComponentContractsSchema` from `@coveo/converse-schema/zod3`.
 
 ## Serialization
 

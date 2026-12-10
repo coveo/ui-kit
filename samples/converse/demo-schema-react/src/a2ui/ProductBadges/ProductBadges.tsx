@@ -1,4 +1,4 @@
-import type {BadgePlacement} from '@coveo/thermidor-schema';
+import type {BadgePlacement} from '@coveo/converse-schema';
 import styles from './ProductBadges.module.css';
 
 /**

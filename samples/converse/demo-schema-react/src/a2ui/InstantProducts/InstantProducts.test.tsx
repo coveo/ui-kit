@@ -472,6 +472,7 @@ describe('InstantProducts children', () => {
   const children = [
     {
       permanentid: 'board-white',
+      analyticsRef: '',
       ec_name: 'Surf board, white',
       ec_price: 400,
       clickUri: 'https://example.com/board-white',
@@ -479,6 +480,7 @@ describe('InstantProducts children', () => {
     },
     {
       permanentid: 'board-blue',
+      analyticsRef: '',
       ec_name: 'Surf board, blue',
       ec_price: 420,
       clickUri: 'https://example.com/board-blue',

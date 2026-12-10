@@ -4,7 +4,7 @@ import {STATE_NAMESPACE, jsonPointerEscape, statePath} from './state-path.js';
 
 /**
  * Unit tests for the inline-TRANSPORT conventions the runtime owns after they
- * were moved out of `@coveo/thermidor-schema`: the node→path mapping
+ * were moved out of `@coveo/converse-schema`: the node→path mapping
  * (`statePath`) and the operation resolver (`resolveOperation`). Covers
  * `statePath` totality/injectivity/stability, RFC 6901 escaping, and
  * `resolveOperation` accept/reject cases.

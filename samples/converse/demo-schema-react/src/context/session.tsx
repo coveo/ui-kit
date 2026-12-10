@@ -13,7 +13,7 @@ import {
   type SerializedSession,
   type Session,
 } from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/thermidor-schema/zod3';
+import {ComponentContractsSchema} from '@coveo/converse-schema/zod3';
 import {getSampleConfiguration} from '../env.js';
 import {CartStoreContext} from '../cart/CartProvider.js';
 import type {CartStore} from '../cart/cart-store.js';

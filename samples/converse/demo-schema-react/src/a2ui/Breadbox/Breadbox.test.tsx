@@ -1,6 +1,6 @@
 import {describe, it, expect, afterEach} from 'vitest';
 import {act, screen, cleanup, fireEvent, waitFor} from '@testing-library/react';
-import type {BreadboxFacet} from '@coveo/thermidor-schema/zod3';
+import type {BreadboxFacet} from '@coveo/converse-schema/zod3';
 import {mountSurface} from '../mount-surface.harness.js';
 import {limitPath} from './breadbox-values.js';
 

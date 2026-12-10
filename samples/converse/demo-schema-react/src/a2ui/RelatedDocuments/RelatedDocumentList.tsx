@@ -1,4 +1,4 @@
-import type {ProductResearchRelatedDocument} from '@coveo/thermidor-schema';
+import type {ProductResearchRelatedDocument} from '@coveo/converse-schema';
 import {FileIcon} from '../icons/index.js';
 import styles from './RelatedDocumentList.module.css';
 

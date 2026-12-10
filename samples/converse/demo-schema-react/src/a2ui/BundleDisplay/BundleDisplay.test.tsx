@@ -11,6 +11,7 @@ afterEach(() => cleanup());
 
 const BOARD = {
   permanentid: 'board',
+  analyticsRef: '',
   ec_name: 'Surfboard',
   ec_price: 400,
   ec_promo_price: 350,
@@ -18,9 +19,10 @@ const BOARD = {
   clickUri: 'https://example.com/board',
   additionalFields: {},
 };
-const WAX = {permanentid: 'wax', ec_name: 'Wax', additionalFields: {}};
+const WAX = {permanentid: 'wax', analyticsRef: '', ec_name: 'Wax', additionalFields: {}};
 const PRO_BOARD = {
   permanentid: 'pro_board',
+  analyticsRef: '',
   ec_name: 'Pro board',
   ec_price: 900,
   ec_promo_price: 950,

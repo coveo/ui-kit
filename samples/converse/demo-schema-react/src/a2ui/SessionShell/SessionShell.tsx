@@ -1,5 +1,5 @@
 import {createComponentImplementation} from '@a2ui/react';
-import {SessionShellPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {SessionShellPropsSchema} from '@coveo/converse-schema/zod3';
 
 /**
  * A2-UI component for the `SessionShell`, the root of the surface that lives for the whole

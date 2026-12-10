@@ -1,5 +1,5 @@
 import {useId} from 'react';
-import type {Product, ProductChild} from '@coveo/thermidor-schema';
+import type {Product, ProductChild} from '@coveo/converse-schema';
 import styles from './ProductChildren.module.css';
 
 /** How many child thumbnails a product shows; the others are counted. */

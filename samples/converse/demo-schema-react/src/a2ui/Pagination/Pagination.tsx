@@ -1,7 +1,7 @@
 import {useOptimistic, useRef} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import type {PaginationAction} from '@coveo/thermidor-schema';
-import {PaginationPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {PaginationAction} from '@coveo/converse-schema';
+import {PaginationPropsSchema} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 import {usePageChangeFocus} from '../use-page-change-focus.js';
 import styles from './Pagination.module.css';

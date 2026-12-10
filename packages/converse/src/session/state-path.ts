@@ -1,6 +1,6 @@
 /**
  * Node -> data-model path mapping for the inline Component_State transport,
- * owned by the runtime (moved from `@coveo/thermidor-schema` so the core stays
+ * owned by the runtime (moved from `@coveo/converse-schema` so the core stays
  * decoupled from any contract package). Defines the deterministic, one-to-one,
  * stable mapping from a node `id` to the JSON Pointer root of its state, plus
  * the RFC 6901 escaping used to build it.
