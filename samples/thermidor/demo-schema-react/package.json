@@ -23,7 +23,7 @@
     "marked": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "zod": "3.25.76"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",

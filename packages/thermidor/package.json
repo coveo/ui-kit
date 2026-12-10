@@ -57,10 +57,11 @@
     "typedoc": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zod4": "npm:zod@4.6.7"
   },
   "peerDependencies": {
-    "zod": "3.25.76 || ^4"
+    "zod": "catalog:peer-compatibility"
   },
   "engines": {
     "node": "^24.11.0"

@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {z as z3} from 'zod/v3';
-import {z as z4} from 'zod/v4';
+import {z as z4} from 'zod4/v4';
 import type {ContractsSchema} from './contracts.js';
 import {validateActionPayload} from './action-payload-validation.js';
 import {findComponentContract, validateInboundOp} from './in-transit-validation.js';
@@ -8,20 +8,21 @@ import type {NodeIdentityRegistry} from './in-transit-validation.js';
 import {statePath} from './state-path.js';
 
 /**
- * Pins the `zod: "^3.25 || ^4"` peer range.
+ * Pins the `zod: "3.25.76 || ^4"` peer range.
  *
- * The workspace installs Zod 4 only, so without this suite the Zod 3 half of
- * that range would be a promise nothing executes — and the way it breaks is
- * silent: reading a Zod internal (`_def`, `typeName`) keeps working on Zod 4 and
- * CI stays green while Zod 3 consumers fail at runtime.
+ * The workspace installs Zod 3 from the catalog, and Zod 4 only through this
+ * package's `zod4` alias, so without this suite one half of that range would be
+ * a promise nothing executes — and the way it breaks is silent: reading a Zod
+ * internal (`_def`, `typeName`) keeps working on one major and CI stays green
+ * while consumers on the other fail at runtime.
  *
  * Scope is deliberately narrow. The validators' BEHAVIOUR is already covered by
  * the neighbouring suites; all this adds is the dialect axis, exercising each
  * member the seam reads off an injected schema — `.options`, `.shape`, `.value`,
  * `.unwrap()`, `.safeParse` — against one logical contract built twice.
  *
- * Both dialects come from this package's own `zod` dependency (Zod 4 still ships
- * the classic API under `zod/v3`), so this adds no dependency.
+ * The Zod 3 dialect comes from the catalog's `zod` (3.25.76), and the Zod 4 one
+ * from the `zod4` devDependency, an alias of a real Zod 4 release.
  */
 
 const SURFACE_ID = 'ui-surface-1';
