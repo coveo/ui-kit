@@ -49,8 +49,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('basic query construction', () => {
-    it('returns the correct query params with fetch usage', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('returns the correct query params with fetch usage', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -60,8 +60,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('tab expression handling', () => {
-    it('should merge tab expression in request constant query when expression is not a blank string', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should merge tab expression in request constant query when expression is not a blank string', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithATabWithAnExpression,
         buildMockNavigatorContextProvider()()
       );
@@ -72,8 +72,8 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should default to the default tab when there is NO tab specified', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should default to the default tab when there is NO tab specified', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithoutAnyTab,
         buildMockNavigatorContextProvider()()
       );
@@ -85,8 +85,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('filter expression handling', () => {
-    it('should merge filter expressions in request constant query when expression is selected', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should merge filter expressions in request constant query when expression is selected', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithStaticFiltersSelected,
         buildMockNavigatorContextProvider()()
       );
@@ -96,24 +96,24 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should not include filter info when there is NO filter', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should not include filter info when there is NO filter', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithoutAnyFilters,
         buildMockNavigatorContextProvider()()
       );
       expect(queryParams).toEqual(expectedStreamAnswerAPIParam);
     });
 
-    it('should not include non-selected filters and empty filters', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should not include non-selected filters and empty filters', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithNonValidFilters,
         buildMockNavigatorContextProvider()()
       );
       expect(queryParams).toEqual(expectedStreamAnswerAPIParam);
     });
 
-    it('should merge multiple filter expressions and a tab expression', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should merge multiple filter expressions and a tab expression', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithStaticFiltersAndTabExpression,
         buildMockNavigatorContextProvider()()
       );
@@ -124,8 +124,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('advanced search query handling', () => {
-    it('should not include advanced search queries when there are no advanced search queries', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should not include advanced search queries when there are no advanced search queries', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithStaticFiltersAndTabExpressionWithEmptyCQ,
         buildMockNavigatorContextProvider()()
       );
@@ -136,8 +136,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('analytics parameter handling', () => {
-    it('should accept an undefined SearchAction', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should accept an undefined SearchAction', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithoutSearchAction,
         buildMockNavigatorContextProvider()()
       );
@@ -149,8 +149,8 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should include all analytics fields when usage is fetch', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include all analytics fields when usage is fetch', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -164,17 +164,17 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.analytics?.source).toBeDefined();
     });
 
-    it('should include actionsHistory when analytics are enabled and history is present', () => {
+    it('should include actionsHistory when analytics are enabled and history is present', async () => {
       const history = [
         {name: 'search', value: 'some query', time: new Date().toISOString()},
         {name: 'click', value: 'some uri', time: new Date().toISOString()},
       ];
-      const mockHistoryStore: Pick<HistoryStore, 'getHistory'> = {
-        getHistory: vi.fn(() => history),
+      const mockHistoryStore: Pick<HistoryStore, 'getHistoryAsync'> = {
+        getHistoryAsync: vi.fn(async () => history),
       };
       vi.spyOn(HistoryStore, 'getInstance').mockReturnValue(mockHistoryStore as HistoryStore);
 
-      const queryParams = constructAnswerAPIQueryParams(
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithAnalyticsEnabled,
         buildMockNavigatorContextProvider()()
       );
@@ -185,12 +185,12 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('referrer handling', () => {
-    it('should include empty string referrer when there is NO referrer', () => {
+    it('should include empty string referrer when there is NO referrer', async () => {
       const navigatorContext = buildMockNavigatorContextProvider();
       const context = navigatorContext();
       context.referrer = null;
 
-      const queryParams = constructAnswerAPIQueryParams(streamAnswerAPIStateMock, context);
+      const queryParams = await constructAnswerAPIQueryParams(streamAnswerAPIStateMock, context);
 
       expect(queryParams).toMatchObject({
         referrer: '',
@@ -202,8 +202,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('folding parameter handling', () => {
-    it('should not include folding params when folding is disabled', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should not include folding params when folding is disabled', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithFoldingDisabled,
         buildMockNavigatorContextProvider()()
       );
@@ -216,8 +216,8 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should include folding params when folding is enabled', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include folding params when folding is enabled', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithFoldingEnabled,
         buildMockNavigatorContextProvider()()
       );
@@ -232,8 +232,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('optional parameter handling', () => {
-    it('should include excerptLength when it is set in state', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include excerptLength when it is set in state', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithExcerptLength,
         buildMockNavigatorContextProvider()()
       );
@@ -243,8 +243,8 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should include dictionaryFieldContext when it has context values', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include dictionaryFieldContext when it has context values', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithDictionaryFieldContext,
         buildMockNavigatorContextProvider()()
       );
@@ -257,8 +257,8 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should correctly set enableQuerySyntax when set in state', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should correctly set enableQuerySyntax when set in state', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithQuerySyntaxEnabled,
         buildMockNavigatorContextProvider()()
       );
@@ -268,8 +268,8 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should correctly set locale and timezone when set in state', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should correctly set locale and timezone when set in state', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -278,8 +278,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.timezone).toEqual('America/New_York');
     });
 
-    it('should include fieldsToInclude when fields state is present', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include fieldsToInclude when fields state is present', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithFieldsToInclude,
         buildMockNavigatorContextProvider()()
       );
@@ -287,8 +287,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.fieldsToInclude).toEqual(['title', 'summary', 'uri', 'author']);
     });
 
-    it('should not include fieldsToInclude when fields state is undefined', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should not include fieldsToInclude when fields state is undefined', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithoutFields,
         buildMockNavigatorContextProvider()()
       );
@@ -298,8 +298,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('context parameter handling', () => {
-    it('should correctly set case context when set in state', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should correctly set case context when set in state', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithCaseContextIncluded,
         buildMockNavigatorContextProvider()()
       );
@@ -309,8 +309,8 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should not set case context when not included in state', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should not set case context when not included in state', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -318,8 +318,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.caseContext).toBeUndefined();
     });
 
-    it('should correctly set custom context when set in state', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should correctly set custom context when set in state', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -329,8 +329,8 @@ describe('constructAnswerAPIQueryParams', () => {
       });
     });
 
-    it('should not set custom context when not included in state', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should not set custom context when not included in state', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithoutContext,
         buildMockNavigatorContextProvider()()
       );
@@ -340,8 +340,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('required field validation', () => {
-    it('should always include required pipeline rule parameters', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should always include required pipeline rule parameters', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -356,8 +356,8 @@ describe('constructAnswerAPIQueryParams', () => {
       ).toBeDefined();
     });
 
-    it('should always include required navigation context fields', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should always include required navigation context fields', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -366,8 +366,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.actionsHistory).toBeDefined();
     });
 
-    it('should always include required sort criteria', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should always include required sort criteria', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -375,8 +375,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.sortCriteria).toBeDefined();
     });
 
-    it('should always include required pagination fields', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should always include required pagination fields', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -385,8 +385,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.firstResult).toBeDefined();
     });
 
-    it('should always include facetOptions field', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should always include facetOptions field', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMock,
         buildMockNavigatorContextProvider()()
       );
@@ -396,8 +396,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('diYouMean parameter handling', () => {
-    it('should include legacy didYouMean when using legacy mode', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include legacy didYouMean when using legacy mode', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithLegacyDidYouMean,
         buildMockNavigatorContextProvider()()
       );
@@ -406,8 +406,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.queryCorrection?.enabled).toBe(false);
     });
 
-    it('should include next didYouMean params when using next mode', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include next didYouMean params when using next mode', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithNextDidYouMeanAutoCorrect,
         buildMockNavigatorContextProvider()()
       );
@@ -417,8 +417,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.enableDidYouMean).toBe(false);
     });
 
-    it('should set automaticallyCorrectQuery to "never" when in next mode', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should set automaticallyCorrectQuery to "never" when in next mode', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithNextDidYouMeanNoAutoCorrect,
         buildMockNavigatorContextProvider()()
       );
@@ -428,8 +428,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('debug parameter handling', () => {
-    it('should include debug parameter when set to true', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include debug parameter when set to true', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithDebugTrue,
         buildMockNavigatorContextProvider()()
       );
@@ -437,8 +437,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.debug).toBe(true);
     });
 
-    it('should include debug parameter when set to false', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should include debug parameter when set to false', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithDebugFalse,
         buildMockNavigatorContextProvider()()
       );
@@ -446,8 +446,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(queryParams.debug).toBe(false);
     });
 
-    it('should not include debug parameter when undefined', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should not include debug parameter when undefined', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithDebugUndefined,
         buildMockNavigatorContextProvider()()
       );
@@ -457,8 +457,8 @@ describe('constructAnswerAPIQueryParams', () => {
   });
 
   describe('facet parameter handling', () => {
-    it('should sort facets by facetId alphabetically', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should sort facets by facetId alphabetically', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithSortableFacets,
         buildMockNavigatorContextProvider()()
       );
@@ -467,8 +467,8 @@ describe('constructAnswerAPIQueryParams', () => {
       expect(facetIds).toEqual(['alpha-facet', 'beta-facet', 'zebra-facet']);
     });
 
-    it('should handle empty facetSet', () => {
-      const queryParams = constructAnswerAPIQueryParams(
+    it('should handle empty facetSet', async () => {
+      const queryParams = await constructAnswerAPIQueryParams(
         streamAnswerAPIStateMockWithoutAnyFacets,
         buildMockNavigatorContextProvider()()
       );

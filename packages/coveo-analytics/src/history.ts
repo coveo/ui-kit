@@ -12,22 +12,6 @@ export class HistoryStore {
     this.store = store || getAvailableStorage();
   }
 
-  /**
-   * @deprecated Synchronous method is deprecated, use addElementAsync instead. This method will NOT work with react-native.
-   */
-  addElement(elem: HistoryElement) {
-    elem.internalTime = new Date().getTime();
-    elem = this.cropQueryElement(this.stripEmptyQuery(elem));
-    let currentHistory = this.getHistoryWithInternalTime();
-    if (currentHistory != null) {
-      if (this.isValidEntry(elem)) {
-        this.setHistory([elem].concat(currentHistory));
-      }
-    } else {
-      this.setHistory([elem]);
-    }
-  }
-
   async addElementAsync(elem: HistoryElement) {
     elem.internalTime = new Date().getTime();
     elem = this.cropQueryElement(this.stripEmptyQuery(elem));
@@ -39,14 +23,6 @@ export class HistoryStore {
     } else {
       this.setHistory([elem]);
     }
-  }
-
-  /**
-   * @deprecated Synchronous method is deprecated, use getHistoryAsync instead. This method will NOT work with react-native.
-   */
-  getHistory(): HistoryElement[] {
-    const history = this.getHistoryWithInternalTime();
-    return this.stripEmptyQueries(this.stripInternalTime(history));
   }
 
   async getHistoryAsync(): Promise<HistoryElement[]> {
@@ -93,7 +69,7 @@ export class HistoryStore {
         JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS))
       );
     } catch (e) {
-      /* refer to this.getHistory() */
+      /* refer to this.getHistoryAsync() */
     }
   }
 
@@ -101,7 +77,7 @@ export class HistoryStore {
     try {
       this.store.removeItem(STORE_KEY);
     } catch (e) {
-      /* refer to this.getHistory() */
+      /* refer to this.getHistoryAsync() */
     }
   }
 

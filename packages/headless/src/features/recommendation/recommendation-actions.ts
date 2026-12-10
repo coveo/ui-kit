@@ -79,7 +79,9 @@ export const buildRecommendationRequest = async (
   referrer: s.configuration.analytics.originLevel3,
   timezone: s.configuration.search.timezone,
   locale: s.configuration.search.locale,
-  actionsHistory: s.configuration.analytics.enabled ? HistoryStore.getInstance().getHistory() : [],
+  actionsHistory: s.configuration.analytics.enabled
+    ? await HistoryStore.getInstance().getHistoryAsync()
+    : [],
   ...(s.advancedSearchQueries && {
     aq: s.advancedSearchQueries.aq,
     cq: s.advancedSearchQueries.cq,

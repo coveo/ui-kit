@@ -25,7 +25,7 @@ export const buildInsightQuerySuggestRequest = async (
     q: s.querySet?.[id],
     timezone: s.configuration.search.timezone,
     actionsHistory: s.configuration.analytics.enabled
-      ? HistoryStore.getInstance().getHistory()
+      ? await HistoryStore.getInstance().getHistoryAsync()
       : [],
     ...(s.insightCaseContext?.caseContext && {
       context: s.insightCaseContext.caseContext,

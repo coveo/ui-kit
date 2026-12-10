@@ -26,18 +26,6 @@ describe('history', () => {
     };
   });
 
-  it('should return the same an element after adding it to the history', () => {
-    historyStore.addElement(data);
-
-    expect(storageMock.setItem).toHaveBeenCalledTimes(1);
-    const [setKey, setData] = storageMock.setItem.mock.calls[0];
-
-    expect(setKey).toBe(history.STORE_KEY);
-    expect(setData).toMatch(/"value":"value"/);
-    expect(setData).toMatch(/"time"/);
-    expect(setData).toMatch(/"internalTime"/);
-  });
-
   it('should return the same an element after adding it to the history', async () => {
     await historyStore.addElementAsync(data);
 
@@ -125,25 +113,6 @@ describe('history', () => {
 
     const history = await historyStore.getHistoryAsync();
     expect(history[0].value).toBeUndefined();
-  });
-
-  it('should strip empty query values when calling getHistory', () => {
-    data.name = 'Query';
-    data.value = '';
-    const historyElements: history.HistoryElement[] = [data];
-    historyStore.setHistory(historyElements);
-
-    const history = historyStore.getHistory();
-    expect(history[0].value).toBeUndefined();
-  });
-
-  it('should strip empty query from new element (addElement)', () => {
-    data.name = 'Query';
-    data.value = '';
-    historyStore.addElement(data);
-
-    const [_, setData] = storageMock.setItem.mock.calls[0];
-    expect(setData).not.toMatch(/"value"/);
   });
 
   it('should strip empty query from new element (addElementAsync)', async () => {

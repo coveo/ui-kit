@@ -400,7 +400,7 @@ export const generateAnswer = createAsyncThunk<
     }
 
     if (state.generatedAnswer.answerConfigurationId) {
-      const answerApiQueryParams = constructAnswerAPIQueryParams(state, navigatorContext);
+      const answerApiQueryParams = await constructAnswerAPIQueryParams(state, navigatorContext);
       // TODO: SVCC-5178 Refactor multiple sequential dispatches into single action
       dispatch(setAnswerApiQueryParams(answerApiQueryParams));
       await dispatch(fetchAnswer(answerApiQueryParams));

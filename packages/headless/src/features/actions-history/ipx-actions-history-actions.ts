@@ -7,7 +7,7 @@ export const addPageViewEntryInActionsHistory = createAsyncThunk(
   async (itemPermanentId: string, {getState}) => {
     const state = getState() as SearchAppState;
     if (state.configuration.analytics.enabled) {
-      HistoryStore.getInstance().addElement({
+      await HistoryStore.getInstance().addElementAsync({
         name: 'PageView',
         value: itemPermanentId,
         time: JSON.stringify(new Date()),

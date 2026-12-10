@@ -20,7 +20,7 @@ export async function legacyExecuteSearch(
   config: any,
   analyticsAction: InsightAction
 ) {
-  addEntryInActionsHistory(state);
+  await addEntryInActionsHistory(state);
 
   const processor = new AsyncInsightSearchThunkProcessor<ReturnType<typeof config.rejectWithValue>>(
     {
@@ -49,7 +49,7 @@ export async function legacyFetchPage(
   config: any,
   analyticsAction: InsightAction
 ) {
-  addEntryInActionsHistory(state);
+  await addEntryInActionsHistory(state);
 
   const processor = new AsyncInsightSearchThunkProcessor<ReturnType<typeof config.rejectWithValue>>(
     {
