@@ -539,7 +539,7 @@ searchInterface.i18n.addResourceBundle('en', 'translation', {
 });
 ```
 
-If you register your own translation for this link, rename its key to `coveo-documentation`. Otherwise, there's nothing to do.
+If you register your own translation for this link, rename its key to `coveo-documentation`. A translation still registered under `coveo-online-help` is ignored, without an error, and the link shows the default text. Otherwise, there's nothing to do.
 
 ### Commerce interfaces
 
