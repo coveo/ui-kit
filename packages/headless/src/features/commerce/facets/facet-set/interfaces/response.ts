@@ -73,6 +73,10 @@ interface BaseFacetResponse<Value extends BaseFacetValue, Type extends FacetType
   facetId: string;
   field: string;
   displayName: string;
+  /**
+   * @deprecated The Commerce API only copies this property from the request, and removes it in June 2027, with no
+   * replacement. This property will be removed in the next major version.
+   */
   isFieldExpanded: boolean;
   moreValuesAvailable: boolean;
   fromAutoSelect: boolean;
