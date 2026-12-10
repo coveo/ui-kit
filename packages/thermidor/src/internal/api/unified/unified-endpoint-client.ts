@@ -56,6 +56,7 @@ const createCallUnifiedEndpoint = (): UnifiedEndpointClient['call'] => {
       const init: RequestInit = {
         method: 'POST',
         signal: options?.signal,
+        ...(options?.keepalive && {keepalive: true}),
         body: JSON.stringify(agentInput),
         headers: {
           'Content-Type': 'application/json',
@@ -127,6 +128,8 @@ interface UnifiedEndpointClientConfiguration {
 
 interface UnifiedEndpointCallOptions {
   signal?: AbortSignal;
+  /** Lets the request outlive the document that sent it, as Relay sends its events (ADR-021). */
+  keepalive?: boolean;
 }
 
 interface UnifiedEndpointResponse {

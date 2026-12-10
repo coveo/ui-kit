@@ -3,6 +3,9 @@
  * session's single request, one lane per action and source node. Only the latest dispatch of a
  * lane is applied, and its answer is applied without being recorded in a run. The session lists
  * each lane whose latest dispatch awaits its answer, and each lane whose latest dispatch failed.
+ *
+ * Log-only actions (ADR-021) are sent outside the lanes: every dispatch at once, with `keepalive`,
+ * never aborted, and nothing applied, listed or reported but a development warning.
  */
 
 import {readEventStream} from '@/src/internal/api/protocol/stream.js';
@@ -68,6 +71,13 @@ export interface ConcurrentActions {
    * leaves `concurrentRequests` and `concurrentFailures`. That request brings the outcome.
    */
   supersede(dispatch: ConcurrentRequest): void;
+  /**
+   * Sends a validated log-only action (ADR-021) with `keepalive`, reaching `fetch` before it
+   * returns, so a renderer that navigates right after dispatching has started the request. It is
+   * never aborted, its answer is read for a failure only, and a failure is a development warning.
+   * Resolves once its answer ends; never rejects.
+   */
+  log(dispatch: ConcurrentRequest, context: unknown): Promise<void>;
 }
 
 interface Lanes {
@@ -363,7 +373,69 @@ export function createConcurrentActions({
     return answer;
   }
 
+  /** Reads a log-only answer to its end, for its failure only. */
+  async function sendLogOnly(
+    action: A2uiAction,
+    navigatorContext: NavigatorContext
+  ): Promise<void> {
+    const result = await client.call(
+      buildActionRequest(action, navigatorContext),
+      {
+        organizationId: config.organizationId,
+        accessToken: config.accessToken,
+        endpoint: config.endpoint,
+      },
+      {keepalive: true}
+    );
+    if (!result.success) {
+      throw new Error(result.error);
+    }
+    let runError: string | undefined;
+    let finished = false;
+    await readEventStream({
+      stream: result.data.stream,
+      onEvent: (rawEvent: RawSSEEvent) => {
+        const event = parseSSEEvent(rawEvent);
+        if (event.type === 'RUN_ERROR') {
+          runError =
+            (event as {message?: string}).message || 'An error occurred during the action.';
+        } else if (event.type === 'RUN_FINISHED' || event.type === 'turn_complete') {
+          finished = true;
+        }
+      },
+    }).catch((error: unknown) => {
+      // Once the run reported its outcome, a later transport error does not replace it.
+      if (!finished && runError === undefined) {
+        throw error;
+      }
+    });
+    if (runError !== undefined) {
+      throw new Error(runError);
+    }
+    if (!finished) {
+      throw new Error('Stream ended without a terminal event.');
+    }
+  }
+
   return {
+    log(dispatch, context) {
+      try {
+        const {navigatorContext} = readNavigatorContext();
+        const action: A2uiAction = {
+          surfaceId: dispatch.surfaceId,
+          name: dispatch.name,
+          sourceComponentId: dispatch.sourceComponentId,
+          timestamp: new Date().toISOString(),
+          context,
+        };
+        return sendLogOnly(action, navigatorContext).catch((error: unknown) => {
+          failureOf(dispatch, error);
+        });
+      } catch (error) {
+        failureOf(dispatch, error);
+        return Promise.resolve();
+      }
+    },
     supersede(dispatch) {
       lanes.claim(dispatch);
       publish(dispatch, false, null);

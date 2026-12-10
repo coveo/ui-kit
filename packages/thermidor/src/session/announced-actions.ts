@@ -12,6 +12,9 @@
  * }
  * ```
  *
+ * A producer announces an action that only logs, such as a product click, with `"logOnly": true`
+ * (ADR-021); a `cache` beside it is ignored, even a malformed one.
+ *
  * They are read as turn-opening actions are (ADR-019): the latest announcement for a surface wins,
  * an empty entry revokes it, and an announcement that does not have this shape is ignored.
  */
@@ -50,8 +53,10 @@ export function readActionNames(entry: unknown): readonly string[] | undefined {
 }
 
 export interface ConcurrentAction {
-  /** Absent when the action is not cached. */
+  /** Absent when the action is not cached, and always when it is log-only. */
   cache?: CachePolicy;
+  /** `true` when the action only logs (ADR-021). */
+  logOnly?: true;
 }
 
 function isCachePolicy(policy: unknown): policy is CachePolicy {
@@ -63,16 +68,34 @@ function isCachePolicy(policy: unknown): policy is CachePolicy {
   );
 }
 
-function isConcurrentActionEntry(action: unknown): action is ConcurrentAction {
-  return isRecord(action) && (action['cache'] === undefined || isCachePolicy(action['cache']));
+function isConcurrentActionEntry(action: unknown): action is Record<string, unknown> {
+  return (
+    isRecord(action) &&
+    (action['logOnly'] === undefined || typeof action['logOnly'] === 'boolean') &&
+    // A log-only action ignores its cache (ADR-021), well-formed or not.
+    (action['logOnly'] === true || action['cache'] === undefined || isCachePolicy(action['cache']))
+  );
+}
+
+function toConcurrentAction(action: Record<string, unknown>): ConcurrentAction {
+  if (action['logOnly'] === true) {
+    return {logOnly: true};
+  }
+  return action['cache'] === undefined ? {} : {cache: action['cache'] as CachePolicy};
 }
 
 function readConcurrentActions(
   entry: unknown
 ): Readonly<Record<string, ConcurrentAction>> | undefined {
-  return isRecord(entry) && Object.values(entry).every(isConcurrentActionEntry)
-    ? (entry as Record<string, ConcurrentAction>)
-    : undefined;
+  if (!isRecord(entry) || !Object.values(entry).every(isConcurrentActionEntry)) {
+    return undefined;
+  }
+  return Object.fromEntries(
+    Object.entries(entry).map(([name, action]) => [
+      name,
+      toConcurrentAction(action as Record<string, unknown>),
+    ])
+  );
 }
 
 /** `undefined` when the action is not concurrent. */

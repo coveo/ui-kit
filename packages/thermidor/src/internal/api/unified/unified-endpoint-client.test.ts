@@ -20,6 +20,7 @@ describe('UnifiedEndpointClient', () => {
     context: {
       view: {url: 'https://example.com/products', referrer: 'https://example.com'},
       user: {userAgent: 'Mozilla/5.0'},
+      capture: true,
       cart: [],
       source: [],
       custom: {},
@@ -499,5 +500,28 @@ describe('UnifiedEndpointClient', () => {
         signal: controller.signal,
       })
     );
+  });
+
+  it('sends with keepalive only when asked, so the request outlives the page', async () => {
+    mockedFetch.mockResolvedValue(new Response('', {status: 200}));
+    const configuration = {organizationId: 'test-org-id', accessToken: 'test-token'};
+
+    await client.call(request, configuration, {keepalive: true});
+    await client.call(request, configuration);
+
+    expect(mockedFetch.mock.calls[0][1]).toMatchObject({keepalive: true});
+    expect(mockedFetch.mock.calls[1][1]).not.toHaveProperty('keepalive');
+  });
+
+  it('calls fetch before it returns, with nothing awaited first', () => {
+    mockedFetch.mockResolvedValue(new Response('', {status: 200}));
+
+    void client.call(
+      request,
+      {organizationId: 'test-org-id', accessToken: 'test-token'},
+      {keepalive: true}
+    );
+
+    expect(mockedFetch).toHaveBeenCalledTimes(1);
   });
 });

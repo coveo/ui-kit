@@ -120,7 +120,8 @@ concurrent, with a development warning.
 The cache is a policy of a concurrent action, so a cached answer never races the session's single
 request. A concurrent action without one is sent beside the turn and never reused, as fits an
 action whose answer depends on more than its payload, such as a facet search that reads the
-surface's current filters, or that must reach the producer every time, such as a click log.
+surface's current filters. An action that must reach the producer every time, such as a click
+log, is announced as log-only instead ([ADR-021](./ADR-021-delivered-log-actions.md)).
 
 ### The concurrent lane
 
