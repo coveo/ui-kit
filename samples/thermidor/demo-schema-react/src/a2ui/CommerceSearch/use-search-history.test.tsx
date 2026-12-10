@@ -1,7 +1,7 @@
 import {describe, it, expect, afterEach, beforeEach, vi} from 'vitest';
 import {act, cleanup, waitFor} from '@testing-library/react';
 import {mountSurface} from '../mount-surface.harness.js';
-import {RestoredSurfacesContext} from '../surface-controls.js';
+import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
 
 const SURFACE_ID = 'test-surface';
 
@@ -9,13 +9,18 @@ function paginationState(page: number) {
   return {path: '/state/pagination', value: {page, pageSize: 12, totalEntries: 43, totalPages: 4}};
 }
 
-function mountSearch(dispatchGate?: () => Promise<void>, restored = false) {
+function mountSearch(
+  dispatchGate?: () => Promise<void>,
+  {restored = false, earlier = false}: {restored?: boolean; earlier?: boolean} = {}
+) {
   return mountSurface({
     dispatchGate,
     wrapper: ({children}) => (
-      <RestoredSurfacesContext.Provider value={restored}>
-        {children}
-      </RestoredSurfacesContext.Provider>
+      <EarlierTurnContext.Provider value={earlier}>
+        <RestoredSurfacesContext.Provider value={restored}>
+          {children}
+        </RestoredSurfacesContext.Provider>
+      </EarlierTurnContext.Provider>
     ),
     component: {component: 'CommerceSearch', mainChild: 'pagination'},
     children: [
@@ -73,7 +78,7 @@ describe('useSearchHistory', () => {
     expect(lastAction()?.context).toEqual(snapshot);
   });
 
-  it('ignores the entries of another surface', async () => {
+  it('ignores the entries of another surface, such as an earlier search', async () => {
     const {actions} = mountSearch();
     await waitFor(() => expect(window.history.state).not.toBeNull());
 
@@ -84,9 +89,12 @@ describe('useSearchHistory', () => {
     expect(actions).toEqual([]);
   });
 
-  it('keeps no history for a restored surface, whose actions the session refuses', async () => {
+  it.each([
+    ['a restored surface, whose actions the session refuses', {restored: true}],
+    ['a surface of an earlier turn, which the session no longer answers', {earlier: true}],
+  ])('keeps no history for %s', async (_, flags) => {
     const pushState = vi.spyOn(window.history, 'pushState');
-    const {actions} = mountSearch(undefined, true);
+    const {actions} = mountSearch(undefined, flags);
 
     popTo({
       thermidorSearch: {surfaceId: SURFACE_ID, snapshot: {query: 'surf', page: 2, pageSize: 12}},

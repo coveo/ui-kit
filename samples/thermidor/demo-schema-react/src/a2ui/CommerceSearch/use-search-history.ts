@@ -6,7 +6,7 @@ import {
   useSessionBusy,
   useSurfaceActionInFlight,
 } from '../session-request.js';
-import {RestoredSurfacesContext} from '../surface-controls.js';
+import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
 import {buildRestoreSnapshot} from './restore-snapshot.js';
 
 // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build the component
@@ -51,13 +51,18 @@ function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefi
 /**
  * Keeps the browser history in step with a commerce-search surface: each search the surface
  * settles on becomes a history entry, and going back or forward to one of its entries restores
- * that search with `restoreState`. A `readOnly` surface, which the session refuses every action of,
- * keeps no history.
+ * that search with `restoreState`. Back and forward only move through the searches of the latest
+ * turn's surface: an entry another surface recorded, an earlier search's or another
+ * conversation's, leaves the page as it is. A surface of an earlier turn keeps no history, since
+ * Agent Gateway answers only the latest search surface it showed and restoring an earlier one
+ * would leave the latest one failing every action. Nor does a `readOnly` surface, which the
+ * session refuses every action of.
  */
 export function useSearchHistory(context: SearchSurfaceContext): void {
   const restored = useContext(RestoredSurfacesContext);
+  const earlier = useContext(EarlierTurnContext);
   // A context built from a bare data model has no surface, so it keeps no history.
-  const surfaceId = restored ? '' : (context.dataContext.surface?.id ?? '');
+  const surfaceId = restored || earlier ? '' : (context.dataContext.surface?.id ?? '');
   const busy = useSessionBusy();
   // The surface may hold its state before it mounts, so its first render counts as a change.
   const [stateVersion, setStateVersion] = useState(1);
