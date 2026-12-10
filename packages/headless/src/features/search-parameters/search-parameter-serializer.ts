@@ -4,7 +4,7 @@ import {
   isSearchApiDate,
   validateAbsoluteDate,
 } from '../../api/search/date/date-format.js';
-import {isRelativeDateFormat, validateRelativeDate} from '../../api/search/date/relative-date.js';
+import {validateRelativeDate} from '../../api/search/date/relative-date.js';
 import {
   buildDateRange,
   type DateRangeRequest,
@@ -26,18 +26,46 @@ type FacetSearchParameters = keyof Pick<
   'f' | 'fExcluded' | 'cf' | 'sf' | 'af' | 'nf' | 'df' | 'mnf'
 >;
 
-type FacetKey = keyof typeof supportedFacetParameters;
+type FacetKey = FacetSearchParameters;
 
-const supportedFacetParameters: Record<FacetSearchParameters, boolean> = {
-  f: true,
-  fExcluded: true,
-  cf: true,
-  sf: true,
-  af: true,
-  nf: true,
-  df: true,
-  mnf: true,
-};
+/** A set of every member of `Key`: leaving one out, or listing a non-member, is a type error. */
+function setOfEvery<Key extends string>() {
+  return <const Listed extends readonly Key[]>(
+    ...keys: Listed &
+      (Exclude<Key, Listed[number]> extends never
+        ? unknown
+        : ['missing', Exclude<Key, Listed[number]>])
+  ): ReadonlySet<string> => new Set<string>(keys);
+}
+
+const facetParameters = setOfEvery<FacetSearchParameters>()(
+  'f',
+  'fExcluded',
+  'cf',
+  'sf',
+  'af',
+  'nf',
+  'df',
+  'mnf'
+);
+
+const basicParameters = setOfEvery<Exclude<SearchParameterKey, FacetSearchParameters>>()(
+  'q',
+  'aq',
+  'cq',
+  'enableQuerySyntax',
+  'firstResult',
+  'numberOfResults',
+  'sortCriteria',
+  'debug',
+  'tab'
+);
+
+const rangeFacetParameters: ReadonlySet<string> = new Set<FacetSearchParameters>([
+  'nf',
+  'df',
+  'mnf',
+]);
 
 export const delimiter = '&';
 const equal = '=';
@@ -60,36 +88,15 @@ export function buildSearchParameterSerializer() {
 }
 
 export function keyHasObjectValue(key: string): key is FacetKey {
-  return key in supportedFacetParameters;
+  return facetParameters.has(key);
 }
 
 export function isValidBasicKey(key: string): key is Exclude<SearchParameterKey, FacetKey> {
-  const supportedBasicParameters: Record<
-    Exclude<keyof SearchParameters, FacetSearchParameters>,
-    boolean
-  > = {
-    q: true,
-    aq: true,
-    cq: true,
-    enableQuerySyntax: true,
-    firstResult: true,
-    numberOfResults: true,
-    sortCriteria: true,
-    debug: true,
-    tab: true,
-  };
-  return key in supportedBasicParameters;
+  return basicParameters.has(key);
 }
 
 export function isRangeFacetKey(key: string): key is Extract<FacetKey, 'nf' | 'df' | 'mnf'> {
-  const supportedRangeFacetParameters: Pick<typeof supportedFacetParameters, 'df' | 'nf' | 'mnf'> =
-    {
-      nf: true,
-      df: true,
-      mnf: true,
-    };
-  const isRangeFacet = key in supportedRangeFacetParameters;
-  return keyHasObjectValue(key) && isRangeFacet;
+  return rangeFacetParameters.has(key);
 }
 
 export function isValidKey(key: string): key is SearchParameterKey {
@@ -101,7 +108,7 @@ export const serialize =
   (obj: T) => {
     return Object.entries(obj)
       .map(pairSerializer)
-      .filter((str) => str)
+      .filter((str) => str !== '')
       .join(delimiter);
   };
 
@@ -307,20 +314,12 @@ export function buildNumericRanges(ranges: string[], state: FacetValueState) {
   return numericRanges;
 }
 
-function isValidDateRangeValue(date: string) {
-  try {
-    if (isSearchApiDate(date)) {
-      validateAbsoluteDate(date, API_DATE_FORMAT);
-      return true;
-    }
-    if (isRelativeDateFormat(date)) {
-      validateRelativeDate(date);
-      return true;
-    }
-
-    return false;
-  } catch (_) {
-    return false;
+/** Throws when `date` is neither a valid Search API date nor a valid relative date. */
+function assertValidDateRangeValue(date: string) {
+  if (isSearchApiDate(date)) {
+    validateAbsoluteDate(date, API_DATE_FORMAT);
+  } else {
+    validateRelativeDate(date);
   }
 }
 
@@ -329,7 +328,10 @@ export function buildDateRanges(ranges: string[], state: FacetValueState) {
 
   for (const range of ranges) {
     const {isEndInclusive, startAsString, endAsString} = splitRangeValueAsStringByDelimiter(range);
-    if (!isValidDateRangeValue(startAsString) || !isValidDateRangeValue(endAsString)) {
+    try {
+      assertValidDateRangeValue(startAsString);
+      assertValidDateRangeValue(endAsString);
+    } catch {
       continue;
     }
 
