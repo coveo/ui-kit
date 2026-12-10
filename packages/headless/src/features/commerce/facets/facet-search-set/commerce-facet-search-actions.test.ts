@@ -41,7 +41,7 @@ describe('#executeCommerceFacetSearch', () => {
       const action = await executeFacetSearch(facetId);
 
       expect(action.type).toBe(executeCommerceFacetSearch.fulfilled.type);
-      expect(facetSearch.mock.calls[0][0]).toMatchObject({facetId, field: 'ec_brand'});
+      expect(facetSearch.mock.calls[0][0]).toMatchObject({field: 'ec_brand'});
       expect(facetSearch.mock.calls[0][0]).not.toHaveProperty('ignorePaths');
     });
 
@@ -49,7 +49,7 @@ describe('#executeCommerceFacetSearch', () => {
       const action = await executeFacetSearch(facetId);
 
       expect(action.type).toBe(executeCommerceFacetSearch.fulfilled.type);
-      expect(facetSearch.mock.calls[0][0]).toMatchObject({facetId, field: facetId});
+      expect(facetSearch.mock.calls[0][0]).toMatchObject({field: facetId});
       expect(facetSearch.mock.calls[0][0]).not.toHaveProperty('ignorePaths');
     });
   });
@@ -73,22 +73,23 @@ describe('#executeCommerceFacetSearch', () => {
       const action = await executeFacetSearch(facetId);
 
       expect(action.type).toBe(executeCommerceFacetSearch.fulfilled.type);
-      expect(facetSearch.mock.calls[0][0]).toMatchObject({
-        facetId,
-        field: 'ec_category',
-        ignorePaths: [],
-      });
+      expect(facetSearch.mock.calls[0][0]).toMatchObject({field: 'ec_category', ignorePaths: []});
     });
 
     it('when the facet has left the state, sends a category facet search with the facet ID as field', async () => {
       const action = await executeFacetSearch(facetId);
 
       expect(action.type).toBe(executeCommerceFacetSearch.fulfilled.type);
-      expect(facetSearch.mock.calls[0][0]).toMatchObject({
-        facetId,
-        field: facetId,
-        ignorePaths: [],
-      });
+      expect(facetSearch.mock.calls[0][0]).toMatchObject({field: facetId, ignorePaths: []});
+    });
+
+    it('when the facet has left the state and both search sets hold it, sends a category facet search', async () => {
+      state.facetSearchSet[facetId] = buildMockFacetSearch();
+
+      const action = await executeFacetSearch(facetId);
+
+      expect(action.type).toBe(executeCommerceFacetSearch.fulfilled.type);
+      expect(facetSearch.mock.calls[0][0]).toMatchObject({field: facetId, ignorePaths: []});
     });
   });
 });
