@@ -11,7 +11,7 @@
  * `publishConfig.directory` when the package publishes a subfolder), so a new entry point gets a
  * report without any configuration. See "Public API reports" in CONTRIBUTING.md.
  */
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {parseArgs} from 'node:util';
@@ -86,6 +86,23 @@ for (const {subpath, types} of entryPoints) {
 }
 
 rmSync(reportTempFolder, {recursive: true, force: true});
+
+const expectedReports = new Set(
+  entryPoints.map(({subpath}) => reportFileName(packageJson.name, subpath))
+);
+for (const file of readdirSync(reportFolder)) {
+  if (!file.endsWith('.api.md') || expectedReports.has(file)) {
+    continue;
+  }
+  if (update) {
+    rmSync(join(reportFolder, file));
+    console.info(`removed  api-report/${file}: no entry point in "exports" produces it anymore.`);
+  } else {
+    failures.push(
+      `api-report/${file}: no entry point in "exports" produces this report anymore, delete it.`
+    );
+  }
+}
 
 if (failures.length > 0) {
   for (const failure of failures) {

@@ -5,7 +5,8 @@
  * Two kinds of problems are written into the report, next to the declaration they concern, so
  * that review sees them and a fix shows up as a diff:
  * - `ae-forgotten-export`: a public signature references a type the entry point doesn't export
- *   (an internal type leaking through the public surface).
+ *   (an internal type leaking through the public surface). `includeForgottenExports` also writes
+ *   that type's declaration into the report, so a change to it shows up as a diff.
  * - `ae-undocumented`: an exported declaration has no TSDoc comment.
  *
  * `ae-unresolved-link` is off: Typedoc checks `{@link}` targets, and api-extractor can't resolve
@@ -43,6 +44,7 @@ export function extractorConfig({
       reportFolder,
       reportTempFolder,
       reportFileName: fileName,
+      includeForgottenExports: true,
     },
     docModel: {enabled: false},
     dtsRollup: {enabled: false},
