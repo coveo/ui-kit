@@ -11,6 +11,7 @@ const devMode = process.argv[2] === 'dev';
  */
 const base = {
   entryPoints: ['src/index.ts'],
+  target: ['es2024'],
   bundle: true,
   banner: {js: apacheLicense()},
   define: {
