@@ -17,6 +17,9 @@ const queueKey = (storage: WebStorage): object =>
     ? storage.constructor
     : storage;
 
+const serializeHistory = (history: HistoryElement[]) =>
+  JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS));
+
 export class HistoryStore {
   private store: WebStorage;
   constructor(store?: WebStorage) {
@@ -24,28 +27,56 @@ export class HistoryStore {
   }
 
   /**
-   * Adds an element to the history. Appends and clears on the same storage run one after the
-   * other, so overlapping calls don't drop elements and a clear erases every element added
-   * before it.
+   * Adds an element to the history. Every change to the history (`addElementAsync`, `setHistory`,
+   * `clear`) and every `getHistoryAsync` read on the same storage runs in a single queue, in call
+   * order, each one after the storage finished the previous one, so overlapping calls don't drop
+   * elements and a clear erases every element added before it.
    */
   addElementAsync(elem: HistoryElement): Promise<void> {
     return this.enqueue(() => this.appendElement(elem));
   }
 
-  async getHistoryAsync(): Promise<HistoryElement[]> {
-    await queues.get(queueKey(this.store));
-    const history = await this.getHistoryWithInternalTimeAsync();
-    return this.stripEmptyQueries(this.stripInternalTime(history));
+  getHistoryAsync(): Promise<HistoryElement[]> {
+    return this.enqueue(async () => {
+      const history = await this.getHistoryWithInternalTimeAsync();
+      return this.stripEmptyQueries(this.stripInternalTime(history));
+    });
   }
 
-  private enqueue(task: () => Promise<void>): Promise<void> {
+  private enqueue<T>(task: () => Promise<T>): Promise<T> {
     const key = queueKey(this.store);
     const run = (queues.get(key) ?? Promise.resolve()).then(task);
     queues.set(
       key,
-      run.catch(() => {})
+      run.then(
+        () => {},
+        () => {}
+      )
     );
     return run;
+  }
+
+  /**
+   * Applies a change right away, for synchronous readers such as `getMostRecentElement`, then again
+   * in the queue once that first call and every earlier queued call have finished, so the stored
+   * history always ends up matching the call order, with synchronous and asynchronous storage alike.
+   */
+  private applyNowAndQueue(change: () => void | Promise<void>) {
+    const appliedNow = this.callStorage(change);
+    void this.enqueue(async () => {
+      await appliedNow;
+      await this.callStorage(change);
+    });
+  }
+
+  // Storage calls can throw or reject, for example when Safari reports localStorage as available
+  // but throws when it's used; the history then stays as it was.
+  private async callStorage(call: () => void | Promise<void>): Promise<void> {
+    try {
+      await call();
+    } catch (e) {
+      /* keep the history as it was */
+    }
   }
 
   private async appendElement(elem: HistoryElement) {
@@ -54,18 +85,8 @@ export class HistoryStore {
     const storedHistory = await this.getHistoryWithInternalTimeAsync();
     const currentHistory = Array.isArray(storedHistory) ? storedHistory : [];
     if (this.isValidEntry(elem, currentHistory)) {
-      await this.writeHistory([elem].concat(currentHistory));
-    }
-  }
-
-  private async writeHistory(history: HistoryElement[]) {
-    try {
-      await this.store.setItem(
-        STORE_KEY,
-        JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS))
-      );
-    } catch (e) {
-      /* refer to this.getHistoryWithInternalTimeAsync() */
+      const value = serializeHistory([elem].concat(currentHistory));
+      await this.callStorage(() => this.store.setItem(STORE_KEY, value));
     }
   }
 
@@ -102,31 +123,12 @@ export class HistoryStore {
   }
 
   setHistory(history: HistoryElement[]) {
-    try {
-      this.store.setItem(
-        STORE_KEY,
-        JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS))
-      );
-    } catch (e) {
-      /* refer to this.getHistoryAsync() */
-    }
+    const value = serializeHistory(history);
+    this.applyNowAndQueue(() => this.store.setItem(STORE_KEY, value));
   }
 
-  /**
-   * Removes the history right away, then again once the appends already started on this storage
-   * have finished, so they can't write the erased elements back.
-   */
   clear(): void {
-    this.removeHistory();
-    void this.enqueue(async () => this.removeHistory());
-  }
-
-  private removeHistory() {
-    try {
-      this.store.removeItem(STORE_KEY);
-    } catch (e) {
-      /* refer to this.getHistoryWithInternalTimeAsync() */
-    }
+    this.applyNowAndQueue(() => this.store.removeItem(STORE_KEY));
   }
 
   getMostRecentElement(): HistoryElement | null {
