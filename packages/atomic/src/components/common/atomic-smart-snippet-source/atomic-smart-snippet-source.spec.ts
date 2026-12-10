@@ -58,9 +58,6 @@ describe('atomic-smart-snippet-source', () => {
           @begin-delayed-select-source=${onBeginDelayedSelectSource}
           @cancel-pending-select-source=${onCancelPendingSelectSource}
           @select-source=${onSelectSource}
-          .onBeginDelayedSelectSource=${onBeginDelayedSelectSource}
-          .onCancelPendingSelectSource=${onCancelPendingSelectSource}
-          .onSelectSource=${onSelectSource}
         ></atomic-smart-snippet-source>`,
         selector: 'atomic-smart-snippet-source',
         result: source,
@@ -268,38 +265,8 @@ describe('atomic-smart-snippet-source', () => {
     });
   });
 
-  describe('with callback properties (backward compatibility)', () => {
-    it('should call onSelectSource callback when source URL link is clicked', async () => {
-      const onSelectSource = vi.fn();
-      const {sourceUrlLink} = await renderComponent({onSelectSource});
-
-      await sourceUrlLink.click();
-
-      expect(onSelectSource).toHaveBeenCalled();
-    });
-
-    it('should call onSelectSource callback when source title link is clicked', async () => {
-      const onSelectSource = vi.fn();
-      const {sourceTitleLink} = await renderComponent({onSelectSource});
-
-      await sourceTitleLink.click();
-
-      expect(onSelectSource).toHaveBeenCalled();
-    });
-
-    it('should call both event dispatch and callback for selectSource', async () => {
-      const onSelectSource = vi.fn();
-      const {element, sourceUrlLink} = await renderComponent({onSelectSource});
-      const eventSpy = vi.fn();
-      element.addEventListener('select-source', eventSpy);
-
-      await sourceUrlLink.click();
-
-      expect(eventSpy).toHaveBeenCalled();
-      expect(onSelectSource).toHaveBeenCalled();
-    });
-
-    it('should call onBeginDelayedSelectSource callback', async () => {
+  describe('with delayed selection', () => {
+    it('should dispatch begin-delayed-select-source event on touchstart', async () => {
       const onBeginDelayedSelectSource = vi.fn();
       const {sourceUrlLink} = await renderComponent({
         onBeginDelayedSelectSource,
@@ -310,7 +277,7 @@ describe('atomic-smart-snippet-source', () => {
       expect(onBeginDelayedSelectSource).toHaveBeenCalled();
     });
 
-    it('should call onCancelPendingSelectSource callback', async () => {
+    it('should dispatch cancel-pending-select-source event on touchend', async () => {
       const onCancelPendingSelectSource = vi.fn();
       const {sourceUrlLink} = await renderComponent({
         onCancelPendingSelectSource,
