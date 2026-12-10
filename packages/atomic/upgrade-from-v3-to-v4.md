@@ -517,6 +517,30 @@ In `atomic-search-box` and `atomic-commerce-search-box`, the option to clear the
 
 To keep the clear option as the first suggestion, set `clear-recent-button-position` to `top`. Otherwise, move your styles to the `recent-query-clear-button` and `recent-query-title` parts.
 
+### Translations
+
+#### `coveo-online-help` translation key <!-- KIT-4438 -->
+
+The documentation link of `atomic-query-error`, `atomic-commerce-query-error`, `atomic-insight-query-error` and `atomic-recs-error` now reads "Coveo documentation", since the "Coveo Online Help" site no longer exists. Its translation key is renamed from `coveo-online-help` to `coveo-documentation`.
+
+**Atomic Version 3**
+
+```ts
+searchInterface.i18n.addResourceBundle('en', 'translation', {
+  'coveo-online-help': 'Read the docs',
+});
+```
+
+**Atomic Version 4**
+
+```ts
+searchInterface.i18n.addResourceBundle('en', 'translation', {
+  'coveo-documentation': 'Read the docs',
+});
+```
+
+If you register your own translation for this link, rename its key to `coveo-documentation`. Otherwise, there's nothing to do.
+
 ### Commerce interfaces
 
 #### Regional formatting in commerce interfaces <!-- KIT-6282 -->
