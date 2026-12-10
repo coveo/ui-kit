@@ -1,7 +1,6 @@
 ---
 '@coveo/atomic-react': patch
 '@coveo/headless': patch
-'@coveo/headless-react': patch
 '@coveo/headless-ssr': patch
 '@coveo/relay': patch
 'coveo.analytics': patch

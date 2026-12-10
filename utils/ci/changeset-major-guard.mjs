@@ -35,10 +35,6 @@ import {parseArgs} from 'node:util';
 
 export const UI_KIT_PACKAGES = new Map([
   ['@coveo/headless', {guide: 'packages/headless/source_docs/upgrade-from-v3-to-v4.md'}],
-  [
-    '@coveo/headless-react',
-    {guide: 'packages/headless-react/source_docs/upgrade-from-v3-to-v4.md'},
-  ],
   ['@coveo/headless-ssr', {guide: 'packages/headless/source_docs/upgrade-from-v3-to-v4.md'}],
   ['@coveo/atomic', {guide: 'packages/atomic/upgrade-from-v3-to-v4.md'}],
   ['@coveo/atomic-react', {guide: 'packages/atomic/upgrade-from-v3-to-v4.md'}],

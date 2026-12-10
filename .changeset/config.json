@@ -36,7 +36,6 @@
   "updateInternalDependencies": "patch",
   "ignore": [
     "@coveo/headless",
-    "@coveo/headless-react",
     "@coveo/headless-ssr",
     "@coveo/atomic",
     "@coveo/atomic-react",

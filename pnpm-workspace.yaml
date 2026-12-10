@@ -5,7 +5,6 @@ packages:
   - packages/headless
   - packages/converse
   - packages/quantic
-  - packages/headless-react
   - packages/headless-ssr
   - packages/atomic-hosted-page
   - packages/atomic-react

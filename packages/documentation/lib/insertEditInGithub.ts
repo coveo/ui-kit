@@ -154,14 +154,6 @@ function buildMetaTag(url: string): string {
  * file under the documented package's `source_docs/`.
  */
 export function insertEditInGithub(page: PageEvent<Reflection>) {
-  // For Headless-React builds the sources are generated from `dist/` and
-  // don't point to repo-editable files. We still want the header wrapper
-  // CSS applied, so set a flag to skip only the button injection.
-  let skipButton = false;
-  try {
-    skipButton = import.meta.dirname.includes('packages/headless-react');
-  } catch {}
-
   const model = page.model as Reflection & {
     sources?: Array<{fullFileName?: string; line?: number}>;
   };
@@ -202,7 +194,7 @@ export function insertEditInGithub(page: PageEvent<Reflection>) {
     return;
   }
 
-  if (githubUrl && !skipButton) {
+  if (githubUrl) {
     const metaTag = buildMetaTag(githubUrl);
     if (page.contents.includes('</head>')) {
       page.contents = page.contents.replace('</head>', `${metaTag}</head>`);

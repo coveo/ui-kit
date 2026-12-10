@@ -42,7 +42,6 @@
 - [`@coveo/create-atomic-rollup-plugin`](packages/create-atomic-rollup-plugin/): Rollup plugin for resolving Coveo Atomic dependencies from CDN or npm
 - [`@coveo/create-ui`](packages/create-ui/): Scaffold a Coveo UI project (Atomic or Headless) from the official samples.
 - [`@coveo/headless`](packages/headless/): A headless library for building search experiences on the Coveo platform
-- [`@coveo/headless-react`](packages/headless-react/): The React utilities for server-side rendering with Headless moved to @coveo/headless-ssr
 - [`@coveo/headless-ssr`](packages/headless-ssr/): Server-side rendering (SSR) for Coveo Headless
 - [`@coveo/quantic`](packages/quantic/): A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform
 - [`@coveo/relay`](packages/relay/): A library for sending analytics events using Coveo's Event protocol.
@@ -62,6 +61,10 @@
 - [`@coveo/platform-mock-api`](packages/platform-mock-api/): Coveo Platform API mock layer for testing (search, commerce, insight, recommendations)
 - [`@coveo/relay-playground`](packages/relay-playground/): Next.js playground app for manually testing and exploring the @coveo/relay analytics library
 - [`@coveo/tree-shaking`](packages/tree-shaking/): Bundles a minimal import of each published package's entry points with Vite and fails when the output keeps modules that should have been dropped
+
+## Retired packages
+
+- `@coveo/headless-react`: retired in v4, with no v4 version. Its React bindings of server-side rendering are in [`@coveo/headless-ssr`](packages/headless-ssr/) (`@coveo/headless-ssr/react` and `@coveo/headless-ssr/react/commerce`). The move is in [Upgrade from Headless React v3](packages/headless-ssr/source_docs/upgrade-from-headless-react-v3.md). Don't add a package or a changeset for it.
 
 ## Technology
 

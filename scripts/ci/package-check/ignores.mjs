@@ -27,14 +27,6 @@ export const ignores = {
         'node10 resolution ignores the `exports` field, which is the only way v4 packages declare subpaths, and TypeScript 6 deprecates it. The v3 to v4 upgrade guide asks for `node16`, `nodenext` or `bundler`. The root entry stays checked: node10 resolves it through `main` and `types`, the fallbacks ADR 0009 keeps for tools that ignore `exports`.',
     },
   ],
-  '@coveo/headless-react': [
-    {
-      tool: 'attw',
-      rule: 'NoTypes',
-      reason:
-        'Ships no code since its `./ssr` and `./ssr-commerce` entry points were removed in v4: its only export is `./package.json`. The React SSR bindings are in `@coveo/headless-ssr/react`.',
-    },
-  ],
   '@coveo/headless-ssr': [
     {
       tool: 'attw',
