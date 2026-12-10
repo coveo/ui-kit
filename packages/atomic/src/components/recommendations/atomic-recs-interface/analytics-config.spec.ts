@@ -21,7 +21,7 @@ describe('#getAnalyticsConfig', () => {
       })
     );
     expect(config).not.toHaveProperty('trackingId');
-    expect(config.analyticsClientMiddleware).toBeInstanceOf(Function);
+    expect(config.analyticsClientMiddleware).toBeUndefined();
 
     if (config.originLevel3) {
       expect(config.originLevel3).toEqual(expect.any(String));
@@ -46,7 +46,7 @@ describe('#getAnalyticsConfig', () => {
         documentLocation: expect.any(String),
       })
     );
-    expect(config.analyticsClientMiddleware).toBeInstanceOf(Function);
+    expect(config.analyticsClientMiddleware).toBeUndefined();
 
     if (config.originLevel3) {
       expect(config.originLevel3).toEqual(expect.any(String));
@@ -77,5 +77,27 @@ describe('#getAnalyticsConfig', () => {
     if (config.originLevel3) {
       expect(config.originLevel3).toEqual(expect.any(String));
     }
+  });
+
+  it('should add an analytics client middleware when analyticsMode is "legacy"', () => {
+    const recommendationEngineConfig: RecommendationEngineConfiguration = {
+      ...getSampleRecommendationEngineConfiguration(),
+      analytics: {
+        analyticsMode: 'legacy',
+        trackingId: 'legacy-tracking-id',
+      },
+    };
+    const config = getAnalyticsConfig(recommendationEngineConfig, true);
+
+    expect(config).toEqual(
+      expect.objectContaining({
+        analyticsMode: 'legacy',
+        enabled: true,
+        source: {'@coveo/atomic': '0.0.0'},
+        trackingId: 'legacy-tracking-id',
+        documentLocation: expect.any(String),
+      })
+    );
+    expect(config.analyticsClientMiddleware).toBeInstanceOf(Function);
   });
 });

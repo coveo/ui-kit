@@ -5,10 +5,13 @@ import {
   type AnalyticsRuntimeEnvironment,
   disableAnalytics,
   enableAnalytics,
+  type EventProtocolAnalyticsConfigurationPayload,
+  type LegacyAnalyticsConfigurationPayload,
   type SetOriginLevel2ActionCreatorPayload,
   type SetOriginLevel3ActionCreatorPayload,
   setOriginLevel2,
   setOriginLevel3,
+  type SharedAnalyticsConfigurationPayload,
   type UpdateAnalyticsConfigurationActionCreatorPayload,
   type UpdateBasicConfigurationActionCreatorPayload,
   updateAnalyticsConfiguration,
@@ -17,8 +20,11 @@ import {
 
 export type {
   AnalyticsRuntimeEnvironment,
+  EventProtocolAnalyticsConfigurationPayload,
+  LegacyAnalyticsConfigurationPayload,
   SetOriginLevel2ActionCreatorPayload,
   SetOriginLevel3ActionCreatorPayload,
+  SharedAnalyticsConfigurationPayload,
   UpdateAnalyticsConfigurationActionCreatorPayload,
   UpdateBasicConfigurationActionCreatorPayload,
 };

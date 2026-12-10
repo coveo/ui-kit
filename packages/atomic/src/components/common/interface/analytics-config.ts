@@ -2,10 +2,9 @@ import type {
   AnalyticsClientSendEventHook,
   AnalyticsConfiguration,
   EngineConfiguration,
-  SearchEngineConfiguration,
+  LegacyAnalytics,
+  SharedAnalytics,
 } from '@coveo/headless';
-import type {InsightEngineConfiguration} from '@coveo/headless/insight';
-import type {RecommendationEngineConfiguration} from '@coveo/headless/recommendation';
 import {getAtomicVersion} from '../../../global/environment';
 
 export type AnalyticsPayload = Parameters<AnalyticsClientSendEventHook>[1];
@@ -13,10 +12,10 @@ export type AnalyticsPayload = Parameters<AnalyticsClientSendEventHook>[1];
 export function augmentWithExternalMiddleware(
   event: string,
   payload: AnalyticsPayload,
-  config: InsightEngineConfiguration | SearchEngineConfiguration | RecommendationEngineConfiguration
+  analytics: LegacyAnalytics
 ) {
-  if (config.analytics?.analyticsClientMiddleware) {
-    return config.analytics.analyticsClientMiddleware(event, payload);
+  if (analytics.analyticsClientMiddleware) {
+    return analytics.analyticsClientMiddleware(event, payload);
   }
   return payload;
 }
@@ -28,7 +27,10 @@ export function augmentAnalyticsWithAtomicVersion(payload: AnalyticsPayload) {
   return payload;
 }
 
-export function augmentAnalyticsConfigWithDocument(): AnalyticsConfiguration {
+export function augmentAnalyticsConfigWithDocument(): Pick<
+  SharedAnalytics,
+  'documentLocation' | 'originLevel3'
+> {
   return {
     documentLocation: document.location.href,
     ...(document.referrer && {originLevel3: document.referrer}),

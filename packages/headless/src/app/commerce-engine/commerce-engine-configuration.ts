@@ -5,9 +5,9 @@ import {cartDefinition} from '../../features/commerce/context/cart/cart-validati
 import {contextDefinition} from '../../features/commerce/context/context-validation.js';
 import {nonEmptyString} from '../../utils/validate-payload.js';
 import {
-  type AnalyticsConfiguration,
   type EngineConfiguration,
   engineConfigurationDefinitions,
+  type SharedAnalytics,
 } from '../engine-configuration.js';
 
 /**
@@ -17,8 +17,8 @@ export interface CommerceEngineConfiguration extends EngineConfiguration {
   /**
    * The commerce analytics configuration.
    */
-  analytics: Pick<AnalyticsConfiguration, 'enabled' | 'proxyBaseUrl' | 'source'> &
-    Required<Pick<AnalyticsConfiguration, 'trackingId'>>;
+  analytics: Pick<SharedAnalytics, 'enabled' | 'proxyBaseUrl' | 'source'> &
+    Required<Pick<SharedAnalytics, 'trackingId'>>;
   /**
    * The commerce context options.
    */

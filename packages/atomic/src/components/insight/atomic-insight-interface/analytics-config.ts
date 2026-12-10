@@ -1,9 +1,11 @@
 import type {
   AnalyticsConfiguration as InsightAnalyticsConfiguration,
   EngineConfiguration as InsightEngineConfiguration,
+  LegacyAnalytics,
 } from '@coveo/headless/insight';
 import {
   type AnalyticsPayload,
+  augmentAnalyticsConfigWithDocument,
   augmentAnalyticsWithAtomicVersion,
   augmentWithExternalMiddleware,
   getNextAnalyticsConfig,
@@ -13,44 +15,35 @@ export function getAnalyticsConfig(
   searchEngineConfig: InsightEngineConfiguration,
   enabled: boolean
 ): InsightAnalyticsConfiguration {
-  switch (searchEngineConfig.analytics?.analyticsMode) {
+  const {analytics} = searchEngineConfig;
+  switch (analytics?.analyticsMode) {
     case 'next':
       return getNextAnalyticsConfig(searchEngineConfig, enabled);
+    case 'legacy':
+      return {
+        ...getDefaultAnalyticsConfig(analytics, enabled),
+        analyticsMode: 'legacy',
+        analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
+          augmentAnalytics(event, payload, analytics),
+      };
     default:
-      return getLegacyAnalyticsConfig(searchEngineConfig, enabled);
+      return getDefaultAnalyticsConfig(analytics, enabled);
   }
 }
 
-function getLegacyAnalyticsConfig(
-  searchEngineConfig: InsightEngineConfiguration,
+function getDefaultAnalyticsConfig(
+  analytics: InsightAnalyticsConfiguration | undefined,
   enabled: boolean
 ): InsightAnalyticsConfiguration {
-  const analyticsClientMiddleware = (event: string, payload: AnalyticsPayload) =>
-    augmentAnalytics(event, payload, searchEngineConfig);
-
-  const defaultConfiguration: InsightAnalyticsConfiguration = {
-    analyticsClientMiddleware,
+  return {
     enabled,
-    documentLocation: document.location.href,
-    ...(document.referrer && {originLevel3: document.referrer}),
+    ...augmentAnalyticsConfigWithDocument(),
+    ...analytics,
   };
-
-  if (searchEngineConfig.analytics) {
-    return {
-      ...defaultConfiguration,
-      ...searchEngineConfig.analytics,
-      analyticsClientMiddleware,
-    };
-  }
-  return defaultConfiguration;
 }
 
-function augmentAnalytics(
-  event: string,
-  payload: AnalyticsPayload,
-  config: InsightEngineConfiguration
-) {
-  let result = augmentWithExternalMiddleware(event, payload, config);
+function augmentAnalytics(event: string, payload: AnalyticsPayload, analytics: LegacyAnalytics) {
+  let result = augmentWithExternalMiddleware(event, payload, analytics);
   result = augmentAnalyticsWithAtomicVersion(result);
   return result;
 }

@@ -499,6 +499,34 @@ renderItems: () =>
 
 Create the `content` of each suggestion as an `Element`, for example with `document.createElement`.
 
+### Analytics
+
+#### Coveo UA-only analytics options <!-- KIT-6961 -->
+
+The `initialize` method of `atomic-search-interface`, `atomic-recs-interface` and `atomic-insight-interface` takes the Headless engine configuration, whose `analytics` option is now typed by protocol: `analyticsClientMiddleware`, `anonymous` and `disableBrowserPrivacySignals` are TypeScript errors unless `analyticsMode` is `'legacy'`.
+
+**Atomic Version 3**
+
+```ts
+await searchInterface.initialize({
+  accessToken: '<ACCESS_TOKEN>',
+  organizationId: '<ORGANIZATION_ID>',
+  analytics: {anonymous: true},
+});
+```
+
+**Atomic Version 4**
+
+```ts
+await searchInterface.initialize({
+  accessToken: '<ACCESS_TOKEN>',
+  organizationId: '<ORGANIZATION_ID>',
+  analytics: {analyticsMode: 'legacy', anonymous: true},
+});
+```
+
+If you use Coveo UA, set `analyticsMode: 'legacy'`; otherwise, remove these options. Without `analyticsMode`, the interfaces no longer add their Coveo UA analytics client middleware; the requests that Atomic's components send don't change. The same applies to the `initialize` method of the Atomic Angular wrappers.
+
 ### Commerce interfaces
 
 #### Regional formatting in commerce interfaces <!-- KIT-6282 -->

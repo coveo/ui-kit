@@ -71,19 +71,23 @@ export default class DemoInsightInterface extends QuanticInsightInterface {
                 ...(this.pipeline && {pipeline: this.pipeline}),
               },
               analytics: {
-                analyticsMode: this.analyticsMode,
                 originContext: this.analyticsOriginContext,
                 ...(document.referrer && {
                   originLevel3: document.referrer.substring(0, 256),
                 }),
-                analyticsClientMiddleware: (_event, payload) => {
-                  if (!payload.customData) {
-                    payload.customData = {};
-                  }
-                  payload.customData.coveoQuanticVersion =
-                    window.coveoQuanticVersion;
-                  return payload;
-                },
+                ...(this.analyticsMode === 'legacy'
+                  ? {
+                      analyticsMode: 'legacy',
+                      analyticsClientMiddleware: (_event, payload) => {
+                        if (!payload.customData) {
+                          payload.customData = {};
+                        }
+                        payload.customData.coveoQuanticVersion =
+                          window.coveoQuanticVersion;
+                        return payload;
+                      },
+                    }
+                  : {analyticsMode: this.analyticsMode}),
               },
             },
           };
