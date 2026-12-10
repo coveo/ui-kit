@@ -436,6 +436,15 @@ describe('createSession lifecycle', () => {
       expect(request).toMatchObject(withConsent);
     });
 
+    it.each(['', '  '])(
+      "sends capture: false, without the shopper identifiers, despite the app's capture: true when the client id is %j",
+      async (clientId) => {
+        const [request] = await sentWith({...shopper, clientId, capture: true});
+
+        expectNoShopperIdentifiers(request);
+      }
+    );
+
     it('reads it on every request, so a withdrawn or given consent applies from the next one', async () => {
       const requests = await sentWith(
         shopper,

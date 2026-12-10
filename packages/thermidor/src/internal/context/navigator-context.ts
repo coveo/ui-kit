@@ -19,14 +19,16 @@ export interface NavigatorContext {
   clientId: string;
 
   /**
-   * Whether the shopper consents to analytics: when `false`, the endpoint logs nothing for the
-   * request.
+   * Whether the shopper consents to analytics. When `false`, the endpoint sends no analytics event
+   * for the shopper's interactions; it still records the turn for usage, without the shopper's
+   * identifiers.
    *
    * @remarks
    * - The session reads it before every request, so a change applies from the next one, including
    *   actions dispatched from a turn already shown.
-   * - When absent, the session sends `true` when `clientId` is not blank, and `false` otherwise,
-   *   as Headless does.
+   * - The session sends `false` whenever `clientId` is blank, whatever the value, since the
+   *   endpoint rejects a request that captures without a client id. Otherwise it sends this value,
+   *   or `true` when it is absent.
    * - When the value sent is `false`, the request carries no `clientId`, and a `null` `userAgent`
    *   and `referrer`. It still carries `location`, which the endpoint requires.
    */

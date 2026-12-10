@@ -80,7 +80,7 @@ By default, the session sends every request to `https://<organizationId>.org.cov
 | `accessToken`               | Yes      | The token that authenticates every request, sent as a bearer token.                                                                                                                                    |
 | `agentConfigurationId`      | Yes      | The ID of the agent configuration, in your organization, that answers the session. Sent with every request. `createSession` throws when it is blank.                                                   |
 | `trackingId`                | Yes      | The tracking ID of your site or storefront in your organization. Sent with every request. `createSession` throws when it is blank.                                                                     |
-| `navigatorContextProvider`  | Yes      | Returns the browser context: `clientId`, `location`, `referrer`, `userAgent`, and the `language`, `country` and `currency` of the experience, which must not be blank.                                 |
+| `navigatorContextProvider`  | Yes      | Returns the browser context: `clientId`, `location`, `referrer`, `userAgent`, the `language`, `country` and `currency` of the experience, which must not be blank, and the optional [`capture`](#consent) consent.                                 |
 | `commerceContextProvider`   | No       | Returns the commerce context: the shopper's `cart`, and optional `pinnedProducts`, `source` and `custom` values. Without it, requests carry an empty context the endpoint can tell from an empty cart. |
 | `endpoint`                  | No       | The full URL to send requests to, instead of the default endpoint URL.                                                                                                                                 |
 | `initialize`                | No       | Whether the session opens itself with `initialize`. Defaults to `true`. See [Opening the session](#opening-the-session).                                                                               |
@@ -93,7 +93,7 @@ The context providers are synchronous. The session calls them before every reque
 
 ### Consent
 
-The navigator context's optional `capture` is the shopper's consent to analytics. The session sends it with every request, log-only actions included, as `context.capture`, and the endpoint logs nothing for a request that carries `false`. When the app provides none, the session sends `true` when `clientId` is not blank and `false` otherwise, as Headless does. A request that carries `false` has no `clientId`, and a `null` `referrer` and `userAgent`; it keeps the page URL, which the endpoint requires. A change applies from the next request.
+The navigator context's optional `capture` is the shopper's consent to analytics. The session sends it with every request, log-only actions included, as `context.capture`. For a request that carries `false`, the endpoint sends no analytics event for the shopper's interactions; it still records the turn for usage, without the shopper's identifiers. The session sends `false` whenever `clientId` is blank, whatever the app provides, since the endpoint rejects a request that captures without a client id; otherwise it sends the app's value, or `true` when the app provides none. A request that carries `false` has no `clientId`, and a `null` `referrer` and `userAgent`; it keeps the page URL, which the endpoint requires. A change applies from the next request.
 
 ## The session
 

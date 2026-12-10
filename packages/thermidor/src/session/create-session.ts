@@ -764,12 +764,14 @@ function readLocale(navigatorContext: NavigatorContext): RequestLocale {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The consent the request carries: the app's, or as Headless computes it, from the client id. */
+/**
+ * The consent the request carries: `false` without a client id, since the endpoint rejects a
+ * request that captures without one, and otherwise the app's, `true` when it provides none.
+ */
 function readCapture(navigatorContext: NavigatorContext): boolean {
-  if (typeof navigatorContext.capture === 'boolean') {
-    return navigatorContext.capture;
-  }
-  return typeof navigatorContext.clientId === 'string' && navigatorContext.clientId.trim() !== '';
+  const hasClientId =
+    typeof navigatorContext.clientId === 'string' && navigatorContext.clientId.trim() !== '';
+  return hasClientId && navigatorContext.capture !== false;
 }
 
 function validateSessionKeys({sessionId, sessionToken, sessionToRestore}: SessionRuntimeConfig) {
