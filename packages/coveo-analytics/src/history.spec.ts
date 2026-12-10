@@ -336,6 +336,53 @@ describe('history', () => {
         expect(storage.stored()).toEqual(expected);
       });
 
+      it.each([
+        {
+          name: 'set',
+          change: (store: history.HistoryStore) => store.setHistory([set]),
+          stored: ['set'],
+        },
+        {name: 'clear', change: (store: history.HistoryStore) => store.clear(), stored: null},
+      ])(
+        'should read the history from before a $name called after the read',
+        async ({change, stored}) => {
+          const storage = createStorage();
+          const store = new history.HistoryStore(storage);
+          void store.addElementAsync({...added});
+
+          const read = store.getHistoryAsync();
+          change(store);
+
+          expect((await read).map((element) => element.value)).toEqual(['added', 'before']);
+          expect(await store.getHistoryAsync()).toHaveLength(stored ? 1 : 0);
+          expect(storage.stored()).toEqual(stored);
+        }
+      );
+
+      it('should keep every element added through separate adapters over the same storage', async () => {
+        const storage = createStorage();
+        const otherAdapter: WebStorage = {
+          getItem: (key) => storage.getItem(key),
+          setItem: (key, data) => storage.setItem(key, data),
+          removeItem: (key) => storage.removeItem(key),
+        };
+
+        await Promise.all([
+          new history.HistoryStore(storage).addElementAsync({
+            name: 'Query',
+            value: 'first',
+            time: '1',
+          }),
+          new history.HistoryStore(otherAdapter).addElementAsync({
+            name: 'Query',
+            value: 'second',
+            time: '2',
+          }),
+        ]);
+
+        expect(storage.stored()).toEqual(['second', 'first', 'before']);
+      });
+
       it('should erase an element queued before a clear from another store over the same storage', async () => {
         const storage = createStorage();
         const store = new history.HistoryStore(storage);

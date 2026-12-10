@@ -1,23 +1,26 @@
 import type {WebStorage} from './storage';
-import {CookieStorage, getAvailableStorage} from './storage';
+import {getAvailableStorage} from './storage';
 
 export const STORE_KEY: string = '__coveo.analytics.history';
 export const MAX_NUMBER_OF_HISTORY_ELEMENTS: number = 20;
 export const MIN_THRESHOLD_FOR_DUPLICATE_VALUE: number = 1000 * 60;
 export const MAX_VALUE_SIZE = 75;
 
-// One queue per storage backend, so every HistoryStore over the same backend (such as the one
-// CoveoAnalyticsClient.clear() creates) appends and clears in order, and unrelated backends don't wait
-// on each other.
-const queues = new WeakMap<object, Promise<void>>();
-
-// getAvailableStorage() creates a CookieStorage per call, over the same cookies, so they share a queue.
-const queueKey = (storage: WebStorage): object =>
-  storage instanceof CookieStorage ? CookieStorage : storage;
+// Every history operation, whatever HistoryStore or storage adapter it comes from (such as the store
+// CoveoAnalyticsClient.clear() creates), runs in this one queue, in call order.
+let queue: Promise<unknown> = Promise.resolve();
+let queuedOperations = 0;
 
 // Storage calls can throw: Safari reports localStorage as available but throws when it's used.
 const parseHistory = (elements: unknown): HistoryElement[] =>
   elements && typeof elements === 'string' ? (JSON.parse(elements) as HistoryElement[]) : [];
+
+const enqueue = <T>(operation: () => Promise<T>): Promise<T> => {
+  queuedOperations++;
+  const run = queue.then(operation).finally(() => queuedOperations--);
+  queue = run.catch(() => {});
+  return run;
+};
 
 const serializeHistory = (history: HistoryElement[]) =>
   JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS));
@@ -29,46 +32,33 @@ export class HistoryStore {
   }
 
   /**
-   * Adds an element to the history. Every change to the history (`addElementAsync`, `setHistory`,
-   * `clear`) and every `getHistoryAsync` read on the same storage runs in a single queue, in call
-   * order, each one after the storage finished the previous one, so overlapping calls don't drop
-   * elements and a clear erases every element added before it.
+   * Adds an element to the history. Every history operation (`addElementAsync`, `setHistory`,
+   * `clear` and `getHistoryAsync`) runs in call order, each one after the storage finished the
+   * previous one, so overlapping calls don't drop elements, a clear erases every element added
+   * before it, and a read returns the history as it is at its turn.
    */
   addElementAsync(elem: HistoryElement): Promise<void> {
-    return this.enqueue(() => this.appendElement(elem));
+    return enqueue(() => this.appendElement(elem));
   }
 
   getHistoryAsync(): Promise<HistoryElement[]> {
-    return this.enqueue(async () => {
-      const history = await this.getHistoryWithInternalTimeAsync();
-      return this.stripEmptyQueries(this.stripInternalTime(history));
-    });
-  }
-
-  private enqueue<T>(task: () => Promise<T>): Promise<T> {
-    const key = queueKey(this.store);
-    const run = (queues.get(key) ?? Promise.resolve()).then(task);
-    queues.set(
-      key,
-      run.then(
-        () => {},
-        () => {}
-      )
+    return enqueue(async () =>
+      this.stripEmptyQueries(this.stripInternalTime(await this.getHistoryWithInternalTimeAsync()))
     );
-    return run;
   }
 
   /**
-   * Applies a change right away, for synchronous readers such as `getMostRecentElement`, then again
-   * in the queue once that first call and every earlier queued call have finished, so the stored
-   * history always ends up matching the call order, with synchronous and asynchronous storage alike.
+   * Runs a change right away when no other history operation is waiting, which keeps
+   * `setHistory()` and `clear()` synchronous for synchronous storage; otherwise, runs it at its
+   * turn in the queue. Later operations wait for it either way.
    */
-  private applyNowAndQueue(change: () => void | Promise<void>) {
-    const appliedNow = this.callStorage(change);
-    void this.enqueue(async () => {
-      await appliedNow;
-      await this.callStorage(change);
-    });
+  private change(call: () => void | Promise<void>) {
+    if (queuedOperations) {
+      void enqueue(() => this.callStorage(call));
+    } else {
+      const done = this.callStorage(call);
+      void enqueue(() => done);
+    }
   }
 
   private async callStorage(call: () => void | Promise<void>): Promise<void> {
@@ -108,11 +98,11 @@ export class HistoryStore {
 
   setHistory(history: HistoryElement[]) {
     const value = serializeHistory(history);
-    this.applyNowAndQueue(() => this.store.setItem(STORE_KEY, value));
+    this.change(() => this.store.setItem(STORE_KEY, value));
   }
 
   clear(): void {
-    this.applyNowAndQueue(() => this.store.removeItem(STORE_KEY));
+    this.change(() => this.store.removeItem(STORE_KEY));
   }
 
   getMostRecentElement(): HistoryElement | null {
