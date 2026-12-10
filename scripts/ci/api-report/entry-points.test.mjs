@@ -3,7 +3,9 @@ import {describe, it} from 'node:test';
 import {
   duplicateReportFileNames,
   entryPointManifest,
+  isManifestUpToDate,
   reportFileName,
+  serializeManifest,
   typedEntryPoints,
 } from './entry-points.mjs';
 
@@ -118,5 +120,23 @@ describe('duplicateReportFileNames', () => {
 
   it('ignores untyped subpaths', () => {
     assert.deepEqual(duplicateReportFileNames({'./a/*': null, './b/*': null}), []);
+  });
+});
+
+describe('isManifestUpToDate', () => {
+  const manifest = {'.': 'x.api.md', './themes/*': null};
+
+  it('accepts the serialized manifest', () => {
+    assert.equal(isManifestUpToDate(serializeManifest(manifest), manifest), true);
+  });
+
+  it('accepts a CRLF checkout of the same manifest', () => {
+    const crlf = serializeManifest(manifest).replaceAll('\n', '\r\n');
+    assert.equal(isManifestUpToDate(crlf, manifest), true);
+  });
+
+  it('rejects a missing or different manifest', () => {
+    assert.equal(isManifestUpToDate(undefined, manifest), false);
+    assert.equal(isManifestUpToDate(serializeManifest({'.': 'x.api.md'}), manifest), false);
   });
 });

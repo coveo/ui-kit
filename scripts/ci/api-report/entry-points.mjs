@@ -39,6 +39,26 @@ export function entryPointManifest(packageJson) {
 }
 
 /**
+ * Serializes a manifest the way `api-report/entry-points.json` stores it.
+ *
+ * @param {Record<string, string | null>} manifest
+ */
+export function serializeManifest(manifest) {
+  return `${JSON.stringify(manifest, null, 2)}\n`;
+}
+
+/**
+ * Tells whether the committed `entry-points.json` text matches a manifest. Line endings are
+ * normalized first, since Git can check the file out with CRLF on Windows.
+ *
+ * @param {string | undefined} committed
+ * @param {Record<string, string | null>} manifest
+ */
+export function isManifestUpToDate(committed, manifest) {
+  return committed?.replaceAll('\r\n', '\n') === serializeManifest(manifest);
+}
+
+/**
  * Lists report file names that more than one subpath maps to, such as `./a/b` and `./a-b`.
  *
  * @param {Record<string, string | null>} manifest
