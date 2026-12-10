@@ -1,0 +1,16 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_EXTENDS$",
+        "$TURBO_ROOT$/packages/create-atomic-template/**",
+        "!$TURBO_ROOT$/packages/create-atomic-template/node_modules/**",
+        "$TURBO_ROOT$/packages/atomic/package.json",
+        "$TURBO_ROOT$/packages/headless/package.json",
+        "$TURBO_ROOT$/packages/create-atomic-rollup-plugin/package.json"
+      ],
+      "outputs": ["$TURBO_EXTENDS$", "template/**", "!template/node_modules/**"]
+    }
+  }
+}

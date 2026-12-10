@@ -28,14 +28,8 @@
   "publishConfig": {
     "access": "public"
   },
-  "scripts": {
-    "publint": "publint"
-  },
   "dependencies": {
     "@coveo/create-atomic-component-project": "workspace:*"
-  },
-  "devDependencies": {
-    "publint": "catalog:"
   },
   "engines": {
     "node": "^24.11.0"

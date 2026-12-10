@@ -210,7 +210,12 @@ jobs:
 
   knip:
     name: 'Look for unused code or dependencies'
-    if: ${{ needs.affected.outputs.knip-workspaces != '[]' }}
+    # A change to a published package without a build skips the build job, which must not skip Knip.
+    if: >-
+      ${{ !cancelled() &&
+      needs.affected.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.build.result) &&
+      needs.affected.outputs.knip-workspaces != '[]' }}
     runs-on: ubuntu-latest
     needs: [affected, build]
     steps:
@@ -235,11 +240,22 @@ jobs:
           jq -r '.[] | "--filter=..." + .' <<< "${KNIP_WORKSPACES}" \
             | xargs pnpm exec turbo run build --no-update-notifier
       - name: Run selected Knip workspaces
+        id: knip
         env:
           KNIP_WORKSPACES: ${{ needs.affected.outputs.knip-workspaces }}
         run: |
           jq -r '.[] | "--workspace " + .' <<< "${KNIP_WORKSPACES}" \
             | xargs pnpm exec knip --exclude catalog
+      # Fails when published code imports a package missing from its dependencies or peerDependencies.
+      - name: Check the runtime imports of the selected Knip workspaces
+        # Runs even when the previous step finds issues, so both sets of findings show at once.
+        if: ${{ !cancelled() && steps.knip.conclusion != 'skipped' }}
+        env:
+          KNIP_WORKSPACES: ${{ needs.affected.outputs.knip-workspaces }}
+        run: |
+          jq -r '.[] | "--workspace " + .' <<< "${KNIP_WORKSPACES}" \
+            | xargs pnpm exec knip --config knip.production.js --production --strict --include unlisted \
+              --preprocessor ./knip.production.preprocessor.js
 
   cdn-checks:
     name: 'CDN Checks'
@@ -322,6 +338,22 @@ jobs:
         env:
           BASE_SHA: ${{ needs.affected.outputs.base-sha }}
         run: pnpm run circular-imports:check --base "$BASE_SHA"
+  dependency-consistency:
+    name: 'Check dependency version consistency'
+    # Reads only package.json files and pnpm-workspace.yaml, so it runs on every PR without a build.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      - run: pnpm exec syncpack lint
   validate-light-dom-styles:
     name: 'Validate Light DOM styles'
     needs: affected
@@ -401,7 +433,7 @@ jobs:
   validate-dts:
     name: 'Validate DTS API surface'
     needs: [affected, build]
-    if: ${{ contains(needs.affected.outputs.tasks, '"@coveo/thermidor#test:dts:ci"') }}
+    if: ${{ contains(needs.affected.outputs.tasks, '"@coveo/converse#test:dts:ci"') }}
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
@@ -414,7 +446,7 @@ jobs:
           fetch-depth: 1
           filter: blob:none
       - uses: ./.github/actions/setup
-      - run: pnpm exec turbo run test:dts:ci --filter=@coveo/thermidor
+      - run: pnpm exec turbo run test:dts:ci --filter=@coveo/converse
   package-compatibility:
     name: 'Verify compatibility of packages'
     needs: [affected, build]
@@ -430,11 +462,12 @@ jobs:
           fetch-depth: 1
           filter: blob:none
       - uses: ./.github/actions/setup
-      - run: pnpm exec node ./scripts/ci/validate-publint-tasks.mjs
+      - run: pnpm exec node ./scripts/ci/validate-package-check-tasks.mjs
+      - run: node --test 'scripts/ci/package-check/*.test.mjs'
       - uses: ./.github/actions/run-affected
         with:
           affected-tasks: ${{ needs.affected.outputs.tasks }}
-          tasks: publint
+          tasks: check:package
   size-limit:
     name: 'Check package size limits'
     needs: [affected, build]
@@ -938,6 +971,7 @@ jobs:
       - 'build'
       - 'lint-check'
       - 'circular-imports'
+      - 'dependency-consistency'
       - 'knip'
       - 'unit-test'
       - 'chromatic'
@@ -975,6 +1009,7 @@ jobs:
       - 'build'
       - 'lint-check'
       - 'circular-imports'
+      - 'dependency-consistency'
       - 'knip'
       - 'unit-test'
       - 'chromatic'

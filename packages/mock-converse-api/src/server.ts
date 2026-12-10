@@ -178,6 +178,27 @@ const handleConversePost = async ({request}: {request: Request}) => {
   return withCors(converseResponses.baseResponse(body));
 };
 
+// Prints what Agent Gateway would log for a log-only action (Converse ADR-021), so a developer can
+// check the consent and the analyticsRef a client sends. Agent Gateway logs nothing when `capture`
+// is `false`.
+const reportLogOnlyAction = (
+  body: Record<string, unknown> | undefined,
+  action: converseSchemaResponses.SchemaAction
+) => {
+  if (process.env.NODE_ENV === 'test') {
+    return;
+  }
+  const context = body?.context as {capture?: unknown} | undefined;
+  console.info(
+    `[log-only] ${action.name} on ${action.surfaceId}/${action.sourceComponentId}`,
+    JSON.stringify({
+      capture: context?.capture,
+      clientId: body?.clientId,
+      payload: action.context,
+    })
+  );
+};
+
 const handleSchemaConversePost = async ({request}: {request: Request}) => {
   const rawBody = await request.text();
 
@@ -232,8 +253,12 @@ const handleSchemaConversePost = async ({request}: {request: Request}) => {
     tokensBySession.set(session.conversationSessionId, session.conversationToken);
   }
 
-  // Agent Gateway answers a concurrent action beside the turn: it neither waits for nor takes the
-  // session's turn slot.
+  if (schemaAction && converseSchemaResponses.isLogOnlyAction(schemaAction)) {
+    reportLogOnlyAction(bodyRecord, schemaAction);
+  }
+
+  // Agent Gateway answers a concurrent action beside the turn, a log-only one included: it neither
+  // waits for nor takes the session's turn slot.
   if (schemaAction && converseSchemaResponses.isConcurrentAction(schemaAction)) {
     return withCors(converseSchemaResponses.buildSchemaActionResponse(schemaAction, session));
   }

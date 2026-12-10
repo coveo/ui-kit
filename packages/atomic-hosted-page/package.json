@@ -2,6 +2,7 @@
   "name": "@coveo/atomic-hosted-page",
   "version": "1.2.65",
   "description": "Web Component used to inject a Coveo Hosted Search Page in the DOM.",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/coveo/ui-kit.git",
@@ -13,6 +14,12 @@
     "docs/"
   ],
   "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/atomic-hosted-page.js",
+    "./dist/autoloader/*.js",
+    "./dist/components/*/*.js"
+  ],
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "unpkg": "dist/atomic-hosted-page.js",
@@ -28,7 +35,7 @@
     "./dist/*": "./dist/*"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "clean": "node ../../utils/ci/rm-rf.mjs dist/*",
     "build": "node ../../utils/ci/rm-rf.mjs dist cdn && tsc --outdir dist && tsc --outdir cdn --project tsconfig.cdn.json && node ./scripts/esbuild.js",
     "start": "node ./scripts/start.js",
@@ -47,7 +54,6 @@
     "@size-limit/preset-small-lib": "catalog:",
     "local-web-server": "catalog:",
     "msw": "catalog:",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "vite": "catalog:"
   },

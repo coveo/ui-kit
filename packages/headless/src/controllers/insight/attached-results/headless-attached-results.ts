@@ -36,10 +36,6 @@ export interface AttachedResultsState {
    * The list of attached results for the specified case.
    */
   results: AttachedResult[];
-  /**
-   * Whether the attached results are currently being loaded.
-   */
-  loading: boolean;
 }
 
 /**
@@ -124,7 +120,6 @@ export function buildAttachedResults(
     get state() {
       return {
         results: getAttachedResultsForRecord(),
-        loading: engine.state.attachedResults.loading,
       };
     },
 

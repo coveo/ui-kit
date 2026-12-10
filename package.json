@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@actions/github": "9.1.1",
+    "@arethetypeswrong/core": "catalog:",
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.1.0",
     "@cspell/dict-fr-fr": "2.3.2",
@@ -55,7 +56,9 @@
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "playwright": "catalog:",
+    "publint": "catalog:",
     "semver": "7.8.6",
+    "syncpack": "15.3.5",
     "turbo": "2.11.13",
     "typescript": "catalog:",
     "vitest": "catalog:",

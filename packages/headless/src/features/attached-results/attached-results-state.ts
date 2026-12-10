@@ -50,16 +50,10 @@ export interface AttachedResultsState {
    * The array of results that are attached.
    */
   results: AttachedResult[];
-  /**
-   * A loading state, used to sync loading the attached results between multiple components.
-   * // TODO: SFINT-6404 - Remove the loading property in UI-KIT V4 as its not used.
-   */
-  loading: boolean;
 }
 
 export function getAttachedResultsInitialState(): AttachedResultsState {
   return {
     results: [],
-    loading: false,
   };
 }

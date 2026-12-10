@@ -185,7 +185,7 @@ const PLACEHOLDER_REQUIRED_PROPS: Readonly<Record<string, readonly string[]>> = 
   ProductResearchCard: ['product', 'summary', 'bullets'],
 };
 
-// A loading placeholder, as the agent streams it in Thermidor mode before a block's content: a
+// A loading placeholder, as the agent streams it in Converse mode before a block's content: a
 // `createSurface` with a root of the block's component type, its required props bound, and a data
 // model that only sets `isLoading: true`. The surface id is opaque; the content later deletes this
 // surface and creates its own, in a snapshot that replaces the placeholder's activity in place.
@@ -230,7 +230,7 @@ function progressBlockState(done: ProgressStep[], active: ProgressStep[]) {
   };
 }
 
-// The agent's progress (Thermidor ADR-028): a ProgressBlock created once, right after RUN_STARTED,
+// The agent's progress (Converse ADR-028): a ProgressBlock created once, right after RUN_STARTED,
 // with the steps it started.
 function createProgressBlock(active: ProgressStep[]): ConverseEvent {
   return ActivitySnapshot({

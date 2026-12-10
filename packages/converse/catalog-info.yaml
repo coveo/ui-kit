@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: converse
+  title: '@coveo/converse'
+  description: Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces
+  links:
+    - url: https://www.npmjs.com/package/@coveo/converse
+      title: npm package
+spec:
+  type: library
+  lifecycle: production
+  owner: group:default/dxui
+  system: ui-kit

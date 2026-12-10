@@ -36,6 +36,40 @@ words fails, so a client can show a failed action. Search a facet of the `water 
 The words match whole and ignore case and surrounding spaces. Neither failure changes the search
 surface, and the next action is answered as usual.
 
+## Log-only actions
+
+As Agent Gateway does under Converse ADR-021, the mock announces `productClick` and `updateCart` as
+log-only on each surface with a `ProductList`, `ProductCarousel`, `ProductSummary` or
+`ProductResearchCard`, and `documentClick` on each surface with a `ProductResearchCard` or a
+`ComparisonTable`:
+
+```json
+"metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}, "updateCart": {"logOnly": true}}}}
+```
+
+It answers a log-only action at once, even while a turn streams, with an empty run
+(`RUN_STARTED`, then `RUN_FINISHED`) that writes nothing. Outside tests, the server prints each one
+with the `capture` and `clientId` of its request and its payload, so you can check the consent and
+the `analyticsRef` a client sends:
+
+```text
+[log-only] productClick on <surfaceId>/<sourceComponentId> {"capture":true,"clientId":"…","payload":{…}}
+```
+
+Each product, product child and related document of a `ProductResearchCard` or a `ComparisonTable`
+carries an `analyticsRef`, as the Thermidor Analytics RFC describes for step 1:
+`base64url('v1').base64url(content)`, where the content is compact JSON with sorted keys, as
+agent-smith's encoder writes it: `{"position":1,"turnId":"…"}` for a product, and
+`{"permanentid":"…","position":1,"turnId":"…"}` for a related document, whose `clickUri` stands in
+for its permanentid. As Agent Gateway keeps only a prompt's turn id, an action's answer carries the
+`turnId` of the prompt answer that created its surface; an answer on a surface no prompt created,
+such as the shell's instant products, gets one of its own. Positions count from 1 across the answer,
+products and documents apart, and a paginated list counts from the first product of its page, as
+Headless and the analytics event schema do: the first product of the second page of 12 is at 13. A
+child shares its parent's position.
+
+The mock accepts a request whatever its `capture` and `clientId`.
+
 ## CORS and method handling
 
 - `OPTIONS` on Converse routes returns `204` with permissive CORS headers.

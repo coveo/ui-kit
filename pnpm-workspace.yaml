@@ -3,7 +3,7 @@ packages:
   - packages/auth
   - packages/mock-converse-api
   - packages/headless
-  - packages/thermidor
+  - packages/converse
   - packages/quantic
   - packages/headless-react
   - packages/headless-ssr
@@ -17,6 +17,7 @@ packages:
   - packages/platform-mock-api
   - packages/atomic-cdn-smoke
   - packages/atomic-theming-e2e
+  - packages/tree-shaking
   - packages/atomic-playground
   - packages/shopify
   - packages/relay
@@ -34,7 +35,7 @@ packages:
   - packages/create-atomic-result-component/template/src/components/sample-result-component
   - samples/atomic/*
   - samples/headless/*
-  - samples/thermidor/*
+  - samples/converse/*
   - samples/headless-ssr/*
   - packages/pkg-new-template
   - utils/cdn
@@ -42,6 +43,7 @@ packages:
 
 catalog:
   '@ag-ui/client': 0.0.59
+  '@arethetypeswrong/core': 0.18.5
   chromatic: 18.15.5
   '@msw/playwright': 0.6.7
   '@mswjs/http-middleware': ^0.10.3
@@ -128,7 +130,7 @@ catalog:
   vite: 8.4.0
   vitest: 4.1.12
   yaml: 2.9.1
-  zod: 4.6.7
+  zod: 3.25.76
   zone.js: 0.15.1
 
 catalogs:
@@ -137,9 +139,12 @@ catalogs:
     '@angular/core': '^22'
     '@types/react': '^19'
     '@types/react-dom': '^19'
+    pino-pretty: '^6.0.0 || ^10.0.0 || ^11.0.0 || ^13.0.0'
     react: '^19'
     react-dom: '^19'
+    rxjs: '^6.5.3 || ^7.4.0'
     typescript: '^6'
+    zod: '3.25.76 || ^4'
 
 minimumReleaseAge: 10080
 

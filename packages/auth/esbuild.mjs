@@ -6,6 +6,7 @@ import {apacheLicense} from '../../scripts/license/apache.mjs';
  */
 const base = {
   entryPoints: ['src/auth.ts'],
+  target: ['es2024'],
   bundle: true,
   banner: {js: apacheLicense()},
   tsconfig: './src/tsconfig.build.json',

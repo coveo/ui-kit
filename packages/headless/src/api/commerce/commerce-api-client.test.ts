@@ -310,7 +310,7 @@ describe('commerce api client', () => {
     } = await buildCommerceAPIRequest();
     const request = {
       ...(await buildCommerceAPIRequest()),
-      facetId: 'some-facet-id',
+      field: 'ec_brand',
       facetQuery: 'some facet query',
       query: 'some query',
       numberOfValues: 5,
@@ -333,7 +333,7 @@ describe('commerce api client', () => {
       accessToken: request.accessToken,
       origin: 'commerceApiFetch',
       requestParams: {
-        facetId: 'some-facet-id',
+        field: 'ec_brand',
         facetQuery: 'some facet query',
         query: 'some query',
         ...searchContext,
@@ -345,7 +345,7 @@ describe('commerce api client', () => {
   describe('#facetSearch #ignorePaths', () => {
     const buildFacetSearchRequest = async (ignorePaths?: string[]) => ({
       ...(await buildCommerceAPIRequest()),
-      facetId: 'some-facet-id',
+      field: 'ec_category',
       facetQuery: 'some facet query',
       query: 'some query',
       numberOfValues: 5,
@@ -382,43 +382,26 @@ describe('commerce api client', () => {
     });
   });
 
-  describe('#facetSearch #field', () => {
-    const buildFacetSearchRequest = async (field?: string) => ({
-      ...(await buildCommerceAPIRequest()),
-      facetId: 'some-facet-id',
-      facetQuery: 'some facet query',
-      query: 'some query',
-      numberOfValues: 5,
-      ...(field !== undefined && {field}),
+  it('#facetSearch identifies the facet by its field alone', async () => {
+    mockPlatformCall({
+      ok: true,
+      json: () => Promise.resolve('some content'),
     });
 
-    beforeEach(() => {
-      mockPlatformCall({
-        ok: true,
-        json: () => Promise.resolve('some content'),
-      });
-    });
-
-    it('when the request has a field, sends it with the facet ID', async () => {
-      await client.facetSearch(await buildFacetSearchRequest('ec_brand'), 'SEARCH');
-
-      expect(platformCallMock.mock.calls[0][0].requestParams).toMatchObject({
-        facetId: 'some-facet-id',
+    await client.facetSearch(
+      {
+        ...(await buildCommerceAPIRequest()),
         field: 'ec_brand',
-      });
-    });
+        facetQuery: 'some facet query',
+        query: 'some query',
+        numberOfValues: 5,
+      },
+      'SEARCH'
+    );
 
-    it('when the request has an empty field, does not send it', async () => {
-      await client.facetSearch(await buildFacetSearchRequest(''), 'SEARCH');
-
-      expect(platformCallMock.mock.calls[0][0].requestParams).not.toHaveProperty('field');
-    });
-
-    it('when the request has no field, does not send it', async () => {
-      await client.facetSearch(await buildFacetSearchRequest(), 'SEARCH');
-
-      expect(platformCallMock.mock.calls[0][0].requestParams).not.toHaveProperty('field');
-    });
+    const {requestParams} = platformCallMock.mock.calls[0][0];
+    expect(requestParams).toMatchObject({field: 'ec_brand'});
+    expect(requestParams).not.toHaveProperty('facetId');
   });
 
   it('#getBadges should call the platform endpoint with the correct arguments', async () => {

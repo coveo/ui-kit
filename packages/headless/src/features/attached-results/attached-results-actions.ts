@@ -19,11 +19,6 @@ export interface SetAttachedResultsActionCreatorPayload {
    * The array of all attached results.
    */
   results: AttachedResult[];
-
-  /**
-   * Is the data for Attached Results currently loading.
-   */
-  loading?: boolean;
 }
 
 const attachedResultPayloadDefinition = {
@@ -55,10 +50,6 @@ export const setAttachedResults = createAction(
     validatePayload(payload, {
       results: new ArrayValue({
         each: RequiredAttachedResultRecord,
-      }),
-      loading: new BooleanValue({
-        required: false,
-        default: false,
       }),
     })
 );

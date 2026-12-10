@@ -2,7 +2,7 @@
 // you MUST also update the corresponding "source" field in ui-kit-cd
 // (.deployment.config/{commit,dev,prd}.json) and deploy-local-cdn.mjs.
 import {readFileSync, renameSync} from 'node:fs';
-import {dirname, resolve} from 'node:path';
+import {dirname, relative, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import esbuild from 'esbuild';
 
@@ -48,10 +48,44 @@ const externalizeDependenciesPlugin = {
   },
 };
 
+/**
+ * The `sideEffects` field of package.json lists the npm build in `dist`, but this build bundles
+ * `src`, which esbuild would then treat as free of side effects and drop when nothing uses its
+ * exports: the autoloader, which `atomic-hosted-page.ts` imports for its side effects only, and
+ * the component that registers `atomic-hosted-ui`.
+ */
+const sourceSideEffects = [/^src\/autoloader\/[^/]+\.ts$/, /^src\/components\/[^/]+\/[^/]+\.ts$/];
+const packageDir = resolve(__dirname, '..');
+
+const keepSourceSideEffectsPlugin = {
+  name: 'keep-source-side-effects',
+  setup(build) {
+    build.onResolve({filter: /^\./}, async (args) => {
+      if (args.pluginData?.keepSourceSideEffects) {
+        return null;
+      }
+      const result = await build.resolve(args.path, {
+        kind: args.kind,
+        importer: args.importer,
+        resolveDir: args.resolveDir,
+        pluginData: {keepSourceSideEffects: true},
+      });
+      const sourcePath = relative(packageDir, result.path).split(sep).join('/');
+      if (
+        result.errors.length > 0 ||
+        !sourceSideEffects.some((pattern) => pattern.test(sourcePath))
+      ) {
+        return null;
+      }
+      return {path: result.path, sideEffects: true};
+    });
+  },
+};
+
 esbuild
   .build({
     format: 'esm',
-    target: 'es2022',
+    target: 'es2024',
     entryPoints: [
       './src/index.ts',
       {in: './src/atomic-hosted-page.ts', out: 'atomic-hosted-page.esm'},
@@ -61,7 +95,10 @@ esbuild
     chunkNames: 'chunks/[name].[hash]',
     bundle: true,
     splitting: true,
-    plugins: [externalizeDependenciesPlugin],
+    // esbuild applies the nearest tsconfig.json to the files it resolves, but not to the ones
+    // keepSourceSideEffectsPlugin resolves, which would then lose `experimentalDecorators`.
+    tsconfig: resolve(packageDir, 'tsconfig.json'),
+    plugins: [externalizeDependenciesPlugin, keepSourceSideEffectsPlugin],
   })
   .then(() => {
     // The CDN URL keeps the v3 name; tsc names the declaration after the source file.
