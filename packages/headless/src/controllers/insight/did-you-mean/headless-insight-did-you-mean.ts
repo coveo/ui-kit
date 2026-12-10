@@ -25,7 +25,7 @@ export type {
 
 const defaultDidYouMeanOptions: DidYouMeanOptions = {
   automaticallyCorrectQuery: true,
-  queryCorrectionMode: 'legacy',
+  queryCorrectionMode: 'next',
 };
 
 /**
