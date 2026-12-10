@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {skipCoveoUAOnlyAnalyticsOptionsCheck} from '../../../app/engine.js';
+import {linkAnalyticsConfigurationCopy} from '../../../app/engine.js';
 import {buildLogger} from '../../../app/logger.js';
 import {getSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
@@ -108,8 +108,9 @@ describe('#augmentSearchEngineOptions', () => {
         ...sampleSearchConfig.configuration.analytics,
         enabled: false,
       });
-      expect(skipCoveoUAOnlyAnalyticsOptionsCheck).toHaveBeenCalledWith(
-        engineOptions.configuration.analytics
+      expect(linkAnalyticsConfigurationCopy).toHaveBeenCalledWith(
+        engineOptions.configuration.analytics,
+        sampleSearchConfig.configuration.analytics
       );
     });
 

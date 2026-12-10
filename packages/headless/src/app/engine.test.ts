@@ -9,7 +9,7 @@ import {
   buildEngine,
   type CoreEngine,
   type EngineOptions,
-  skipCoveoUAOnlyAnalyticsOptionsCheck,
+  linkAnalyticsConfigurationCopy,
 } from './engine.js';
 import {type EngineConfiguration, getSampleEngineConfiguration} from './engine-configuration.js';
 
@@ -427,10 +427,15 @@ describe('engine', () => {
       expect(secondWarn).not.toHaveBeenCalled();
     });
 
-    it('when the analytics configuration was skipped, does not warn', () => {
-      const warn = initEngineWithAnalytics(skipCoveoUAOnlyAnalyticsOptionsCheck({anonymous: true}));
+    it('when a copy linked to a configuration is used first, warns once for both', () => {
+      const analytics = {anonymous: true};
+      const copyWarn = initEngineWithAnalytics(
+        linkAnalyticsConfigurationCopy({...analytics, enabled: false}, analytics)
+      );
+      const originalWarn = initEngineWithAnalytics(analytics);
 
-      expect(warn).not.toHaveBeenCalled();
+      expect(copyWarn).toHaveBeenCalledTimes(1);
+      expect(originalWarn).not.toHaveBeenCalled();
     });
   });
 });
