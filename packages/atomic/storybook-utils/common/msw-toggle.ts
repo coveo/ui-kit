@@ -1,7 +1,14 @@
 import type {GlobalTypes, Globals} from 'storybook/internal/types';
 
+/**
+ * The tag of the stories that can use the live APIs: the Example Pages, whose sample
+ * configurations point to a public org where their fields exist.
+ */
+export const MSW_LIVE_TAG = 'live-api';
+
 export interface MswToggleContext {
   id: string;
+  tags?: string[];
   globals: Record<string, unknown>;
   parameters: Record<string, unknown>;
   viewMode?: string;
@@ -42,7 +49,7 @@ export function mswToggleGlobals(available: boolean): {
           dynamicTitle: true,
           items: [
             {value: 'mocked', title: 'Mocked APIs'},
-            {value: 'live', title: 'Live APIs'},
+            {value: 'live', title: 'Live APIs (Example Pages)'},
           ],
         },
       },
@@ -52,16 +59,18 @@ export function mswToggleGlobals(available: boolean): {
 }
 
 /**
- * Whether the story's requests go to MSW. The `msw` global is unset in tests, Chromatic, builds
+ * Whether the story's requests go to MSW. Only stories tagged `live-api` can use the live APIs,
+ * and only when the `msw` global is `live`. The global is unset in tests, Chromatic, builds
  * without the switch and any URL that doesn't name it, so mocking stays on unless someone
  * explicitly asks for `live`.
  */
-export function isMswEnabled(globals: Record<string, unknown>) {
-  return globals.msw !== 'live';
+export function isMswEnabled(context: Pick<MswToggleContext, 'globals' | 'tags'>) {
+  return context.globals.msw !== 'live' || !context.tags?.includes(MSW_LIVE_TAG);
 }
 
 /**
- * Wraps the MSW loader so the `msw` toolbar global can send a story's requests to the live APIs.
+ * Wraps the MSW loader so the `msw` toolbar global can send the requests of a story tagged
+ * `live-api` to the live APIs. Other stories always stay mocked, so they never remount either.
  *
  * Changing a global only re-renders the story, which runs the loaders but not the play function
  * the Example Pages use to initialize their interface. So when the mode changes during a
@@ -105,7 +114,7 @@ export function createMswToggleLoader<Context extends MswToggleContext>({
   };
 
   return async (context: Context) => {
-    const enabled = isMswEnabled(context.globals);
+    const enabled = isMswEnabled(context);
 
     if (enabled) {
       await baseLoader(context);

@@ -2,6 +2,7 @@ import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {
   createMswToggleLoader,
   isMswEnabled,
+  MSW_LIVE_TAG,
   type MswToggleContext,
   mswToggleGlobals,
 } from './msw-toggle';
@@ -43,14 +44,17 @@ function buildContext({
   msw,
   signal = new AbortController().signal,
   viewMode = 'story',
+  tags = ['dev', MSW_LIVE_TAG],
 }: {
   storyId?: string;
   msw?: 'mocked' | 'live';
   signal?: AbortSignal;
   viewMode?: string;
+  tags?: string[];
 } = {}): MswToggleContext {
   return {
     id: storyId,
+    tags,
     globals: msw === undefined ? {} : {msw},
     parameters: {msw: {handlers}, layout: 'fullscreen'},
     viewMode,
@@ -61,15 +65,23 @@ function buildContext({
 describe('msw-toggle', () => {
   describe('#isMswEnabled', () => {
     it('should return true when the msw global is unset', () => {
-      expect(isMswEnabled({})).toBe(true);
+      expect(isMswEnabled({globals: {}, tags: [MSW_LIVE_TAG]})).toBe(true);
     });
 
     it('should return true when the msw global is mocked', () => {
-      expect(isMswEnabled({msw: 'mocked'})).toBe(true);
+      expect(isMswEnabled({globals: {msw: 'mocked'}, tags: [MSW_LIVE_TAG]})).toBe(true);
     });
 
-    it('should return false when the msw global is live', () => {
-      expect(isMswEnabled({msw: 'live'})).toBe(false);
+    it('should return false when the msw global is live on a story tagged live-api', () => {
+      expect(isMswEnabled({globals: {msw: 'live'}, tags: [MSW_LIVE_TAG]})).toBe(false);
+    });
+
+    it('should return true when the msw global is live on a story not tagged live-api', () => {
+      expect(isMswEnabled({globals: {msw: 'live'}, tags: ['dev']})).toBe(true);
+    });
+
+    it('should return true when the msw global is live on a story without tags', () => {
+      expect(isMswEnabled({globals: {msw: 'live'}})).toBe(true);
     });
   });
 
@@ -83,7 +95,7 @@ describe('msw-toggle', () => {
 
       expect(globalTypes?.msw.toolbar?.items).toEqual([
         {value: 'mocked', title: 'Mocked APIs'},
-        {value: 'live', title: 'Live APIs'},
+        {value: 'live', title: 'Live APIs (Example Pages)'},
       ]);
     });
 
@@ -153,6 +165,26 @@ describe('msw-toggle', () => {
         await loader(context);
 
         expect(context.msw).toBe('worker');
+      });
+    });
+
+    describe('when the story is not tagged live-api', () => {
+      it('should pass the story handlers to the base loader when the msw global is live', async () => {
+        const context = buildContext({msw: 'live', tags: ['dev']});
+
+        await loader(context);
+
+        expect(baseLoader).toHaveBeenCalledWith(context);
+      });
+
+      it('should not remount when a re-render changes the msw global', async () => {
+        const {signal} = new AbortController();
+
+        await loader(buildContext({msw: 'mocked', signal, tags: ['dev']}));
+        await loader(buildContext({msw: 'live', signal, tags: ['dev']}));
+        channel.dispatch(STORY_FINISHED, {storyId: 'story-a'});
+
+        expect(remounts()).toHaveLength(0);
       });
     });
 

@@ -37,6 +37,7 @@ async function initializeCommerceRecommendationInterface(canvasElement: HTMLElem
 const meta: Meta = {
   component: 'recommendations',
   title: 'Commerce/Example Pages',
+  tags: ['live-api'],
   id: 'recommendations',
   parameters: {
     ...parameters,

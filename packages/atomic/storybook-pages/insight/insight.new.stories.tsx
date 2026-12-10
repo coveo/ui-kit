@@ -62,6 +62,7 @@ const mockInsightApi = new MockInsightApi();
 const meta: Meta = {
   component: 'insight-page',
   title: 'Insight/Example Pages',
+  tags: ['live-api'],
   id: 'insight-page',
   parameters: {
     ...parameters,

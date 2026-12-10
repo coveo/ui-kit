@@ -51,6 +51,7 @@ const mockSearchApi = new MockSearchApi();
 const meta: Meta = {
   component: 'ipx-page',
   title: 'IPX/Example Pages',
+  tags: ['live-api'],
   id: 'ipx-page',
   parameters: {
     ...parameters,

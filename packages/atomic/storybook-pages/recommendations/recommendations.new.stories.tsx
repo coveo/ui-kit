@@ -32,6 +32,7 @@ const mockRecommendationApi = new MockRecommendationApi();
 const meta: Meta = {
   component: 'content-recs-page',
   title: 'Recommendations/Example Pages',
+  tags: ['live-api'],
   id: 'content-recs-page',
   parameters: {
     ...parameters,

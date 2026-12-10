@@ -72,6 +72,7 @@ const mockSearchApi = new MockSearchApi();
 const meta: Meta = {
   component: 'rich-search-page',
   title: 'Search/Example Pages',
+  tags: ['live-api'],
   id: 'rich-search-page',
   parameters: {
     ...parameters,
