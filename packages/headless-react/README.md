@@ -1,53 +1,18 @@
-# @coveo/headless-react
+---
+title: Home
+---
 
-React utilities for server-side rendering with [Coveo Headless](https://docs.coveo.com/en/headless/latest/). In v4, they move to `@coveo/headless-ssr`.
+# Use the Headless React library for Server Side Rendering
 
-[![npm version](https://img.shields.io/npm/v/@coveo/headless-react)](https://www.npmjs.com/package/@coveo/headless-react)
+`@coveo/headless-react` provides React utilities for server-side rendering with headless controllers. This package includes several sub-packages:
 
-> [!IMPORTANT]
-> The React bindings of server-side rendering moved to [`@coveo/headless-ssr`](https://www.npmjs.com/package/@coveo/headless-ssr): import them from `@coveo/headless-ssr/react` for search and `@coveo/headless-ssr/react/commerce` for commerce. `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` only ship the v3 API, and are removed before v4's general availability.
+- `@coveo/headless-react/ssr`: For general server-side rendering with headless controllers.
+- `@coveo/headless-react/ssr-commerce`: (Open Beta) For implementing a commerce storefront with server-side rendering.
 
-## Install
+The React utilities of the upcoming major version of the SSR API are in `@coveo/headless-ssr/react` and `@coveo/headless-ssr/react/commerce`.
 
-For a new app, install `@coveo/headless-ssr` instead of this package:
+## Learn more
 
-```sh
-npm install @coveo/headless-ssr @coveo/headless react react-dom
-```
-
-`@coveo/headless-ssr` ships ES modules only, requires Node.js 24.11 or a later 24.x release and React 19.
-
-## Usage
-
-```ts
-import {
-  defineSearchBox,
-  defineSearchEngine,
-  getSampleSearchEngineConfiguration,
-} from '@coveo/headless-ssr/react';
-
-export const {
-  searchEngineDefinition,
-  controllers: {useSearchBox},
-} = defineSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
-  controllers: {searchBox: defineSearchBox()},
-});
-```
-
-To move an app from `@coveo/headless-react`, follow the [upgrade guide](https://github.com/coveo/ui-kit/blob/main/packages/headless-react/source_docs/upgrade-from-v3-to-v4.md).
-
-## Documentation
-
-- [`@coveo/headless-ssr` README](https://github.com/coveo/ui-kit/blob/main/packages/headless-ssr/README.md)
-- [Headless documentation](https://docs.coveo.com/en/headless/latest/)
-- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/packages/headless-react/source_docs/upgrade-from-v3-to-v4.md)
-- [Samples](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr): the `-v4` samples
-
-## Contributing
-
-See the [Headless React contributing guide](https://github.com/coveo/ui-kit/blob/main/packages/headless-react/CONTRIBUTING.md).
-
-## License
-
-Apache-2.0
+- Check out our [Documentation for SSR Search](https://docs.coveo.com/en/headless/latest/reference/documents/usage/server-side-rendering/implement-server-side-rendering.html) and refer to [samples/headless-ssr](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr) for examples.
+- Check out our [Documentation for SSR Commerce](https://docs.coveo.com/en/obif0156) and refer to [samples/headless-ssr/commerce-express](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr/commerce-express), [samples/headless-ssr/commerce-nextjs](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr/commerce-nextjs), or [samples/headless-ssr/commerce-react-router](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr/commerce-react-router) for examples.
+- For the upcoming major version of the commerce SSR API, see [samples/headless-ssr/commerce-nextjs-v4](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr/commerce-nextjs-v4). `@coveo/headless-ssr` has no published reference documentation yet.
