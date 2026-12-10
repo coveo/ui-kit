@@ -232,7 +232,11 @@ function getUpdateAnalyticsConfigurationPayload(
   return payloadWithURL;
 }
 
-const coveoUAOnlyAnalyticsOptions = ['analyticsClientMiddleware', 'anonymous'] as const;
+const coveoUAOnlyAnalyticsOptions = [
+  'analyticsClientMiddleware',
+  'anonymous',
+  'disableBrowserPrivacySignals',
+] as const;
 const checkedAnalyticsConfigurations = new WeakSet<object>();
 const analyticsConfigurationSources = new WeakMap<object, object>();
 
@@ -279,9 +283,11 @@ function warnIfCoveoUAOnlyAnalyticsOptionsAreIgnored(
     return;
   }
 
-  const isPlural = ignoredOptions.length > 1;
+  const lastOption = ignoredOptions.pop();
+  const isPlural = ignoredOptions.length > 0;
+  const optionList = isPlural ? `${ignoredOptions.join(', ')} and ${lastOption}` : lastOption;
   logger.warn(
-    `[Warning] Event Protocol ignores the ${ignoredOptions.join(' and ')} option${isPlural ? 's' : ''}, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove ${isPlural ? 'them' : 'it'}.`
+    `[Warning] Event Protocol ignores the ${optionList} option${isPlural ? 's' : ''}, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove ${isPlural ? 'them' : 'it'}.`
   );
 }
 

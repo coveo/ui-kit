@@ -169,6 +169,7 @@ export interface AnalyticsConfiguration {
    * This option:
    * - applies only when `analyticsMode` is explicitly set to `'legacy'`;
    * - has no effect with `analyticsMode: 'next'`, which does not honor these signals;
+   * - makes the engine log a warning when it is set without `analyticsMode: 'legacy'`;
    * - does not override an explicit `enabled: false` or a runtime
    *   `disableAnalytics()` call, which always disable analytics.
    *

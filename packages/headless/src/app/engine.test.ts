@@ -389,6 +389,28 @@ describe('engine', () => {
         message:
           "[Warning] Event Protocol ignores the analytics.anonymous option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it.",
       },
+      {
+        title: '#analyticsMode is missing and only #disableBrowserPrivacySignals is set',
+        analytics: {disableBrowserPrivacySignals: true},
+        message:
+          "[Warning] Event Protocol ignores the analytics.disableBrowserPrivacySignals option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it.",
+      },
+      {
+        title: '#analyticsMode is next and only #disableBrowserPrivacySignals is set',
+        analytics: {analyticsMode: 'next' as const, disableBrowserPrivacySignals: true},
+        message:
+          "[Warning] Event Protocol ignores the analytics.disableBrowserPrivacySignals option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it.",
+      },
+      {
+        title: '#analyticsMode is missing and all three options are set',
+        analytics: {
+          analyticsClientMiddleware: middleware,
+          anonymous: true,
+          disableBrowserPrivacySignals: true,
+        },
+        message:
+          "[Warning] Event Protocol ignores the analytics.analyticsClientMiddleware, analytics.anonymous and analytics.disableBrowserPrivacySignals options, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove them.",
+      },
     ])('when $title, warns once and names the options', ({analytics, message}) => {
       const warn = initEngineWithAnalytics(analytics);
 
@@ -401,6 +423,7 @@ describe('engine', () => {
         analyticsMode: 'legacy',
         analyticsClientMiddleware: middleware,
         anonymous: true,
+        disableBrowserPrivacySignals: true,
       });
 
       expect(warn).not.toHaveBeenCalled();
