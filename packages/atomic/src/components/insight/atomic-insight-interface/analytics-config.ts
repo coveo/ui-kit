@@ -17,28 +17,20 @@ export function getAnalyticsConfig(
 ): InsightAnalyticsConfiguration {
   const {analytics} = searchEngineConfig;
   switch (analytics?.analyticsMode) {
-    case 'next':
-      return getNextAnalyticsConfig(searchEngineConfig, enabled);
     case 'legacy':
-      return {
-        ...getDefaultAnalyticsConfig(analytics, enabled),
-        analyticsMode: 'legacy',
-        analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
-          augmentAnalytics(event, payload, analytics),
-      };
+      return getLegacyAnalyticsConfig(analytics, enabled);
     default:
-      return getDefaultAnalyticsConfig(analytics, enabled);
+      return getNextAnalyticsConfig(searchEngineConfig, enabled);
   }
 }
 
-function getDefaultAnalyticsConfig(
-  analytics: InsightAnalyticsConfiguration | undefined,
-  enabled: boolean
-): InsightAnalyticsConfiguration {
+function getLegacyAnalyticsConfig(analytics: LegacyAnalytics, enabled: boolean): LegacyAnalytics {
   return {
     enabled,
     ...augmentAnalyticsConfigWithDocument(),
     ...analytics,
+    analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
+      augmentAnalytics(event, payload, analytics),
   };
 }
 

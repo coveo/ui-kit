@@ -53,15 +53,10 @@ export function getNextAnalyticsConfig(
   searchEngineConfig: EngineConfiguration,
   enabled: boolean
 ): AnalyticsConfiguration {
-  const configuration: AnalyticsConfiguration = {
+  return {
     enabled,
-    documentLocation: document.location.href,
-    ...(document.referrer && {originLevel3: document.referrer}),
+    ...augmentAnalyticsConfigWithDocument(),
+    ...searchEngineConfig.analytics,
+    ...augmentAnalyticsConfigWithAtomicVersion(),
   };
-
-  const analyticsConfiguration = searchEngineConfig.analytics ?? {};
-  Object.assign(analyticsConfiguration, augmentAnalyticsConfigWithAtomicVersion());
-  Object.assign(configuration, analyticsConfiguration);
-
-  return configuration;
 }

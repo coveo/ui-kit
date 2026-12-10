@@ -28,56 +28,30 @@ describe('#getAnalyticsConfig', () => {
     }
   });
 
-  it('should merge default configuration with recommendationEngineConfig.analytics', () => {
-    const recommendationEngineConfig: RecommendationEngineConfiguration = {
-      ...getSampleRecommendationEngineConfiguration(),
-      analytics: {
-        trackingId: 'test-tracking-id',
-      },
-    };
-    const enabled = false;
-    const config = getAnalyticsConfig(recommendationEngineConfig, enabled);
+  it.each([{analyticsMode: undefined}, {analyticsMode: 'next' as const}])(
+    'should merge recommendationEngineConfig.analytics and set the Atomic version last when analyticsMode is $analyticsMode',
+    ({analyticsMode}) => {
+      const recommendationEngineConfig: RecommendationEngineConfiguration = {
+        ...getSampleRecommendationEngineConfiguration(),
+        analytics: {
+          analyticsMode,
+          trackingId: 'test-tracking-id',
+          source: {'@coveo/atomic': '9.9.9'},
+        },
+      };
+      const config = getAnalyticsConfig(recommendationEngineConfig, false);
 
-    expect(config).toEqual(
-      expect.objectContaining({
-        enabled,
-        source: {'@coveo/atomic': '0.0.0'},
-        trackingId: 'test-tracking-id',
-        documentLocation: expect.any(String),
-      })
-    );
-    expect(config.analyticsClientMiddleware).toBeUndefined();
-
-    if (config.originLevel3) {
-      expect(config.originLevel3).toEqual(expect.any(String));
+      expect(config).toEqual(
+        expect.objectContaining({
+          enabled: false,
+          source: {'@coveo/atomic': '0.0.0'},
+          trackingId: 'test-tracking-id',
+          documentLocation: expect.any(String),
+        })
+      );
+      expect(config.analyticsClientMiddleware).toBeUndefined();
     }
-  });
-
-  it('should use next analytics config when analyticsMode is "next"', () => {
-    const recommendationEngineConfig: RecommendationEngineConfiguration = {
-      ...getSampleRecommendationEngineConfiguration(),
-      analytics: {
-        analyticsMode: 'next',
-        trackingId: 'next-tracking-id',
-      },
-    };
-    const enabled = true;
-    const config = getAnalyticsConfig(recommendationEngineConfig, enabled);
-
-    expect(config).toEqual(
-      expect.objectContaining({
-        enabled,
-        source: {'@coveo/atomic': '0.0.0'},
-        trackingId: 'next-tracking-id',
-        documentLocation: expect.any(String),
-      })
-    );
-    expect(config.analyticsClientMiddleware).toBeUndefined();
-
-    if (config.originLevel3) {
-      expect(config.originLevel3).toEqual(expect.any(String));
-    }
-  });
+  );
 
   it('should add an analytics client middleware when analyticsMode is "legacy"', () => {
     const recommendationEngineConfig: RecommendationEngineConfiguration = {

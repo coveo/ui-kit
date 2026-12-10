@@ -20,29 +20,25 @@ export function getAnalyticsConfig(
 ): AnalyticsConfiguration {
   const {analytics} = searchEngineConfig;
   switch (analytics?.analyticsMode) {
-    case 'next':
-      return getNextAnalyticsConfig(searchEngineConfig, enabled);
     case 'legacy':
-      return {
-        ...getDefaultAnalyticsConfig(analytics, enabled),
-        analyticsMode: 'legacy',
-        analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
-          augmentAnalytics(event, payload, store, analytics),
-      };
+      return getLegacyAnalyticsConfig(analytics, enabled, store);
     default:
-      return getDefaultAnalyticsConfig(analytics, enabled);
+      return getNextAnalyticsConfig(searchEngineConfig, enabled);
   }
 }
 
-function getDefaultAnalyticsConfig(
-  analytics: AnalyticsConfiguration | undefined,
-  enabled: boolean
-): AnalyticsConfiguration {
+function getLegacyAnalyticsConfig(
+  analytics: LegacyAnalytics,
+  enabled: boolean,
+  store: ReturnType<typeof createSearchStore>
+): LegacyAnalytics {
   return {
     enabled,
     ...augmentAnalyticsConfigWithDocument(),
     ...analytics,
     ...augmentAnalyticsConfigWithAtomicVersion(),
+    analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
+      augmentAnalytics(event, payload, store, analytics),
   };
 }
 

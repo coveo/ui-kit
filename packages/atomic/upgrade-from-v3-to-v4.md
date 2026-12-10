@@ -525,7 +525,11 @@ await searchInterface.initialize({
 });
 ```
 
-If you use Coveo UA, set `analyticsMode: 'legacy'`; otherwise, remove these options. Without `analyticsMode`, the interfaces no longer add their Coveo UA analytics client middleware; the requests that Atomic's components send don't change. The same applies to the `initialize` method of the Atomic Angular wrappers.
+If you use Coveo UA, set `analyticsMode: 'legacy'` in `initialize`; otherwise, remove these options. The same applies to the `initialize` method of the Atomic Angular wrappers.
+
+Without `analyticsMode`, the interfaces now build the same analytics configuration as with `analyticsMode: 'next'`, the Headless default. They no longer add their Coveo UA analytics client middleware, and `atomic-insight-interface` now reports the `@coveo/atomic` version in the analytics `source` of its Insight API requests and Event Protocol events, as it already did with `'next'`. Apart from that, the requests that Atomic's components send don't change.
+
+Atomic adds its Coveo UA augmentation (the Atomic version and, in `atomic-search-interface`, the facet titles) only when `initialize` gets `analyticsMode: 'legacy'`. An engine that starts on Event Protocol and switches to Coveo UA later with `updateAnalyticsConfiguration` sends Coveo UA events without it.
 
 ### Commerce interfaces
 

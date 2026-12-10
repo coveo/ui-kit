@@ -18,29 +18,21 @@ export function getAnalyticsConfig(
 ): AnalyticsConfiguration {
   const {analytics} = recsConfig;
   switch (analytics?.analyticsMode) {
-    case 'next':
-      return getNextAnalyticsConfig(recsConfig, enabled);
     case 'legacy':
-      return {
-        ...getDefaultAnalyticsConfig(analytics, enabled),
-        analyticsMode: 'legacy',
-        analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
-          augmentAnalytics(event, payload, analytics),
-      };
+      return getLegacyAnalyticsConfig(analytics, enabled);
     default:
-      return getDefaultAnalyticsConfig(analytics, enabled);
+      return getNextAnalyticsConfig(recsConfig, enabled);
   }
 }
 
-function getDefaultAnalyticsConfig(
-  analytics: AnalyticsConfiguration | undefined,
-  enabled: boolean
-): AnalyticsConfiguration {
+function getLegacyAnalyticsConfig(analytics: LegacyAnalytics, enabled: boolean): LegacyAnalytics {
   return {
     enabled,
     ...augmentAnalyticsConfigWithDocument(),
     ...augmentAnalyticsConfigWithAtomicVersion(),
     ...analytics,
+    analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
+      augmentAnalytics(event, payload, analytics),
   };
 }
 

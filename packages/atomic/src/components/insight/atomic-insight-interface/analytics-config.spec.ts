@@ -25,28 +25,23 @@ describe('analytics-config', () => {
   });
 
   describe('#getAnalyticsConfig', () => {
-    it('should provide the document values without a middleware or an Atomic version when analyticsMode is not set', () => {
-      setReferrer('foo');
+    it.each([{analyticsMode: undefined}, {analyticsMode: 'next' as const}])(
+      'should provide the document values and the Atomic version without a middleware when analyticsMode is $analyticsMode',
+      ({analyticsMode}) => {
+        setReferrer('foo');
 
-      expect(getAnalyticsConfig(buildConfig({trackingId: 'tracking-id'}), true)).toEqual({
-        enabled: true,
-        trackingId: 'tracking-id',
-        documentLocation: document.location.href,
-        originLevel3: 'foo',
-      });
-    });
-
-    it('should provide the document values and the Atomic version when analyticsMode is "next"', () => {
-      setReferrer('foo');
-
-      expect(getAnalyticsConfig(buildConfig({analyticsMode: 'next'}), false)).toEqual({
-        analyticsMode: 'next',
-        enabled: false,
-        documentLocation: document.location.href,
-        originLevel3: 'foo',
-        source: {'@coveo/atomic': '0.0.0'},
-      });
-    });
+        expect(
+          getAnalyticsConfig(buildConfig({analyticsMode, trackingId: 'tracking-id'}), false)
+        ).toEqual({
+          analyticsMode,
+          enabled: false,
+          trackingId: 'tracking-id',
+          documentLocation: document.location.href,
+          originLevel3: 'foo',
+          source: {'@coveo/atomic': '0.0.0'},
+        });
+      }
+    );
 
     it('should add a middleware that wraps the custom one and adds the Atomic version when analyticsMode is "legacy"', () => {
       const config = getAnalyticsConfig(
