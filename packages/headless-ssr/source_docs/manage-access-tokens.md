@@ -7,7 +7,7 @@ slug: guides/manage-access-tokens
 # Manage access tokens
 
 When you render a Coveo experience on the server, you decide which access token each request uses.
-This article explains how to set one token for your whole application, how to use a different token per request, and how to renew the token in the browser after hydration.
+This article explains how to set one token for your whole application, how to use a different token per request, and how to renew an expiring token on the server and in the browser.
 It applies to search and commerce engine definitions alike.
 
 > [!NOTE]
@@ -66,7 +66,13 @@ You don't have to pass the token again.
 ## Renew an expiring token
 
 An engine's token eventually expires: in the browser, the hydrated engine keeps running for the rest of the visit, and on the server, the token of the configuration can expire while the server runs.
-Configure `renewAccessToken` in the engine configuration: the engine calls it to get a new token when the current one is expired or about to expire, and retries a request once with a new token when the request is rejected as unauthorized.
+Configure `renewAccessToken` in the engine configuration. The engine calls it in two cases:
+
+- Before it sends a request, when the current token is a search token (a JWT) that is expired or expires within a minute.
+  It then sends the request with the new token. An API key has no expiry, so it isn't renewed this way.
+- When the Coveo API rejects a request as unauthorized (HTTP 401 or 419).
+  The engine then sends the request again with the new token.
+  If renewing keeps failing, the engine stops after five attempts in a row and reports the error in its state.
 
 The server and the browser renew the token differently:
 

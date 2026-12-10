@@ -1,9 +1,8 @@
 import {existsSync, readdirSync, readFileSync} from 'node:fs';
-import {basename, extname, join, resolve} from 'node:path';
+import {basename, extname, join, relative, resolve} from 'node:path';
 import type {PageEvent, Reflection} from 'typedoc';
 
 const GITHUB_BASE = 'https://github.com/coveo/ui-kit/blob/main/';
-const SOURCE_DOCS_REPO_PATH = 'packages/headless/source_docs';
 const DOCUMENT_PAGE_PREFIX = 'documents/';
 
 let mdSourceMap: Map<string, string> | null = null;
@@ -28,9 +27,13 @@ function normalizeKey(urlOrSlug?: string | null): string {
 }
 
 /**
- * Scans `source_docs/` (relative to cwd, which is `packages/headless/`
- * during TypeDoc builds) and builds a map of
- * normalized slug → repo-relative file path.
+ * Scans the `source_docs/` folder of the package being documented and builds
+ * a map of normalized slug → repo-relative file path.
+ *
+ * TypeDoc runs from the package folder (`packages/headless/`,
+ * `packages/headless-ssr/`, …), the same folder whose `package.json` gives the
+ * documented version, so `source_docs/` is resolved from the current working
+ * directory.
  *
  * Example entry:
  *   `"usage/server-side-rendering/implement-search-parameter-support"`
@@ -40,13 +43,9 @@ function buildMarkdownSourceMap(): Map<string, string> {
   if (mdSourceMap) return mdSourceMap;
   mdSourceMap = new Map();
 
-  // Resolve the repository root relative to this file, then locate
-  // `packages/headless/source_docs` from that root. This avoids
-  // depending on the process current working directory which may vary
-  // when TypeDoc is invoked from different locations.
-  const __dirname = import.meta.dirname;
-  const repoRoot = resolve(__dirname, '../../..');
-  const sourceDocsDir = resolve(repoRoot, SOURCE_DOCS_REPO_PATH);
+  const repoRoot = resolve(import.meta.dirname, '../../..');
+  const sourceDocsDir = resolve(process.cwd(), 'source_docs');
+  const sourceDocsRepoPath = relative(repoRoot, sourceDocsDir).replace(/\\/g, '/');
 
   if (!existsSync(sourceDocsDir)) {
     return mdSourceMap;
@@ -58,7 +57,7 @@ function buildMarkdownSourceMap(): Map<string, string> {
     for (const file of files) {
       const filePath = join(sourceDocsDir, file);
       const content = readFileSync(filePath, 'utf8');
-      const repoRelativePath = `${SOURCE_DOCS_REPO_PATH}/${file}`;
+      const repoRelativePath = `${sourceDocsRepoPath}/${file}`;
 
       const fmMatch = content.match(/^---\s*([\s\S]*?)\s*---/);
       if (fmMatch) {
@@ -152,7 +151,7 @@ function buildMetaTag(url: string): string {
  *
  * For code reflection pages the URL points to the source file + line.
  * For document pages (markdown articles) the URL points to the corresponding
- * file under `packages/headless/source_docs/`.
+ * file under the documented package's `source_docs/`.
  */
 export function insertEditInGithub(page: PageEvent<Reflection>) {
   // For Headless-React builds the sources are generated from `dist/` and
