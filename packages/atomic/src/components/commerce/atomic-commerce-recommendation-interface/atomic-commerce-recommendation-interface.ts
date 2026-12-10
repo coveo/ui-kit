@@ -17,7 +17,7 @@ import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete
 import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
 import {type InitializeEvent, markParentAsReady} from '@/src/utils/init-queue';
 import {waitForAtomicChildrenToBeDefined} from '@/src/utils/initialization-common-utils';
-import {type CommerceLocale, isCommerceLocale, withCountry} from '@/src/utils/locale-utils';
+import {withCountry} from '@/src/utils/locale-utils';
 import {bindingsContext} from '../../common/context/bindings-context.js';
 import {augmentAnalyticsConfigWithAtomicVersion} from '../../common/interface/analytics-config.js';
 import type {CommonBindings} from '../../common/interface/bindings.js';
@@ -187,34 +187,19 @@ export class AtomicCommerceRecommendationInterface
     language?: string;
     country?: string;
     currency?: CurrencyCodeISO4217;
-  }): void;
-  // TODO - (v4) KIT-5079: Remove the positional overload.
-  /**
-   * @deprecated Pass an object instead, for example `updateLocale({language: 'fr', country: 'CA', currency: 'CAD'})`.
-   * @ignore The custom elements manifest keeps one entry per method: the object form.
-   */
-  public updateLocale(language?: string, country?: string, currency?: CurrencyCodeISO4217): void;
-  /** @ignore The overloads above document this method. */
-  public updateLocale(
-    languageOrLocale?: string | CommerceLocale,
-    countryArgument?: string,
-    currencyArgument?: CurrencyCodeISO4217
-  ): void {
+  }): void {
     if (!this.interfaceController.engineIsCreated(this.engine) || !this.context) {
       return;
     }
 
-    if (!isCommerceLocale(languageOrLocale)) {
-      warnDeprecatedOnce(
-        this.engine.logger,
-        'Calling the `updateLocale` method of `atomic-commerce-recommendation-interface` with separate arguments',
-        "Pass an object instead, for example `updateLocale({language: 'fr', country: 'CA', currency: 'CAD'})`."
+    if (typeof locale !== 'object' || locale === null) {
+      this.engine.logger.error(
+        "The `updateLocale` method of `atomic-commerce-recommendation-interface` only accepts an object since Atomic v4. Pass one instead, for example `updateLocale({language: 'fr', country: 'CA', currency: 'CAD'})`."
       );
+      return;
     }
 
-    const {language, country, currency} = isCommerceLocale(languageOrLocale)
-      ? languageOrLocale
-      : {language: languageOrLocale, country: countryArgument, currency: currencyArgument};
+    const {language, country, currency} = locale;
 
     if (language || country) {
       this.interfaceController.onLanguageChange(
