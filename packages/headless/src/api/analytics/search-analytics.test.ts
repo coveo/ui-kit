@@ -276,15 +276,6 @@ describe('#configureLegacyAnalytics', () => {
       );
     });
 
-    it('should properly return the generated answer metadata from the state', () => {
-      const state = getBaseState();
-      state.generatedAnswer = getGeneratedAnswerInitialState();
-      state.generatedAnswer.isVisible = false;
-      expect(new SearchAnalyticsProvider(() => state).getGeneratedAnswerMetadata()).toEqual({
-        showGeneratedAnswer: false,
-      });
-    });
-
     it('should properly return the facet metadata from the state', () => {
       const facetId = 'the_facet';
       const facetValue = 'the_value';

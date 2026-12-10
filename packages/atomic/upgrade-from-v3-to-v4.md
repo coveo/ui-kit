@@ -589,6 +589,12 @@ searchInterface.disableAnalytics = !consentGiven;
 | `atomic-commerce-timeframe-facet` <!-- KIT-6654 -->                         | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
 | The `atomic/dateInputApply` event of the timeframe facets <!-- KIT-6386 --> | The `atomic-date-input-apply` event, which has the same detail                                                                                                                      |
 
+### Generated answer
+
+| Removed                                                                                                | Replacement                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `with-toggle` and the `toggle` part on `atomic-generated-answer` and `atomic-insight-generated-answer` | None: the answer is always shown, and the visibility saved in the local storage under `coveo-generated-answer-data` is no longer read, so end users who had hidden the answer now see it. To save space, set `collapsible`, which has no effect on `atomic-generated-answer` when follow-up questions are enabled <!-- SFINT-7087 --> |
+
 ### Search box suggestions
 
 | Removed                                                                                | Replacement                                                 |

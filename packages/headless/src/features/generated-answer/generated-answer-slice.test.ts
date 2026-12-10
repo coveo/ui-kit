@@ -22,7 +22,6 @@ import {
   setIsEnabled,
   setIsLoading,
   setIsStreaming,
-  setIsVisible,
   startStep,
   startToolCall,
   toolCallArgs,
@@ -243,7 +242,6 @@ describe('generated answer slice', () => {
         contentFormat: ['text/markdown'],
       };
       const persistentGeneratedAnswerState = {
-        isVisible: false,
         responseFormat,
         isEnabled: true,
         fieldsToIncludeInCitations: ['foo'],
@@ -464,26 +462,6 @@ describe('generated answer slice', () => {
       );
 
       expect(finalState.fieldsToIncludeInCitations).toEqual(exampleFieldsToIncludeInCitations);
-    });
-  });
-
-  describe('#setIsVisible', () => {
-    it('should set isVisible to true when given true', () => {
-      const finalState = generatedAnswerReducer(
-        {...baseState, isVisible: false},
-        setIsVisible(true)
-      );
-
-      expect(finalState.isVisible).toEqual(true);
-    });
-
-    it('should set isVisible to false when given false', () => {
-      const finalState = generatedAnswerReducer(
-        {...baseState, isVisible: true},
-        setIsVisible(false)
-      );
-
-      expect(finalState.isVisible).toEqual(false);
     });
   });
 

@@ -10,7 +10,6 @@ import {
 } from '@coveo/headless/insight';
 import {html, LitElement, nothing, type PropertyValueMap} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
-import {when} from 'lit/directives/when.js';
 import {GeneratedAnswerController} from '@/src/components/common/generated-answer/generated-answer-controller';
 import {renderAnswerContent} from '@/src/components/common/generated-answer/render-answer-content';
 import {renderCardHeader} from '@/src/components/common/generated-answer/render-card-header';
@@ -43,7 +42,6 @@ import atomicInsightGeneratedAnswerStyles from './atomic-insight-generated-answe
  * @part container - The container displaying the generated answer.
  * @part header-label - The header of the generated answer container.
  * @part feedback-button - The "like" and "dislike" buttons.
- * @part toggle - The switch to toggle the visibility of the generated answer.
  * @part copy-button - The "Copy answer" button.
  * @part retry-container - The container for the "retry" section.
  * @part generated-text - The text of the generated answer.
@@ -94,15 +92,6 @@ export class AtomicInsightGeneratedAnswer
   private resizeObserver?: ResizeObserver;
   private fullAnswerHeight?: number;
   private controller!: GeneratedAnswerController;
-
-  /**
-   * Whether to render a toggle button that lets the user hide or show the answer.
-   */
-  @property({
-    type: Boolean,
-    attribute: 'with-toggle',
-  })
-  withToggle = false;
 
   /**
    * Whether to allow the answer to be collapsed when the text is taller than the specified `--atomic-crga-collapsed-height` value (16rem by default).
@@ -186,7 +175,6 @@ export class AtomicInsightGeneratedAnswer
 
   public initialize() {
     this.controller = new GeneratedAnswerController(this, {
-      withToggle: this.withToggle,
       getGeneratedAnswer: () => this.generatedAnswer,
       getGeneratedAnswerState: () => this.generatedAnswerState,
       getSearchStatusState: () => this.searchStatusState,
@@ -195,7 +183,6 @@ export class AtomicInsightGeneratedAnswer
 
     this.generatedAnswer = buildInsightGeneratedAnswer(this.bindings.engine, {
       initialState: {
-        isVisible: this.controller.data.isVisible,
         responseFormat: {
           contentFormat: ['text/markdown', 'text/plain'],
         },
@@ -252,10 +239,7 @@ export class AtomicInsightGeneratedAnswer
             >
               <div part="generated-content">
                 ${this.renderCardHeaderWrapper()}
-                ${when(
-                  this.isAnswerVisible,
-                  () => html`<article>${renderCustomNoAnswerMessage()}</article>`
-                )}
+                <article>${renderCustomNoAnswerMessage()}</article>
               </div>
             </aside>
           </div>
@@ -270,22 +254,18 @@ export class AtomicInsightGeneratedAnswer
           class=${contentClasses}
           part="container"
           aria-label=${this.bindings.i18n.t('generated-answer-title')}
-          aria-describedby=${this.isAnswerVisible ? DISCLAIMER_ID : nothing}
+          aria-describedby=${DISCLAIMER_ID}
         >
           <div part="generated-content">
             ${this.renderCardHeaderWrapper()}
-            ${when(
-              this.isAnswerVisible,
-              () =>
-                html` <div part="generated-content-container" class="px-6 pb-6">
-                  <article>${this.renderContent()}</article>
-                  ${renderDisclaimer({
-                    props: {
-                      i18n: this.bindings.i18n,
-                    },
-                  })}
-                </div>`
-            )}
+            <div part="generated-content-container" class="px-6 pb-6">
+              <article>${this.renderContent()}</article>
+              ${renderDisclaimer({
+                props: {
+                  i18n: this.bindings.i18n,
+                },
+              })}
+            </div>
           </div>
         </aside>
       </div>
@@ -294,14 +274,6 @@ export class AtomicInsightGeneratedAnswer
 
   // Used by bindStateToController decorator via onUpdateCallbackMethod option
   public onGeneratedAnswerStateUpdate = () => {
-    if (this.generatedAnswerState.isVisible !== this.controller.data.isVisible) {
-      this.controller.data = {
-        ...this.controller.data,
-        isVisible: this.generatedAnswerState.isVisible,
-      };
-      this.controller.writeStoredData(this.controller.data);
-    }
-
     const status = this.controller.getGeneratedAnswerStatus();
     if (this.controller.isStatusAssertive()) {
       this.ariaMessage.message = '';
@@ -314,14 +286,6 @@ export class AtomicInsightGeneratedAnswer
 
   private get hasNoAnswerGenerated() {
     return this.controller.hasNoAnswerGenerated;
-  }
-
-  private get isAnswerVisible() {
-    return this.controller.isAnswerVisible;
-  }
-
-  private get toggleTooltip() {
-    return this.controller.getToggleTooltip();
   }
 
   private get copyToClipboardTooltip() {
@@ -494,12 +458,6 @@ export class AtomicInsightGeneratedAnswer
     return renderCardHeader({
       props: {
         i18n: this.bindings.i18n,
-        isAnswerVisible: this.isAnswerVisible,
-        toggleTooltip: this.toggleTooltip,
-        withToggle: this.withToggle,
-        onToggle: (checked: boolean) => {
-          checked ? this.generatedAnswer?.show() : this.generatedAnswer?.hide();
-        },
       },
     });
   }

@@ -85,10 +85,6 @@ export interface GeneratedAnswerErrorPayload {
   code?: number;
 }
 
-export const setIsVisible = createAction('generatedAnswer/setIsVisible', (payload: boolean) =>
-  validatePayload(payload, booleanValue)
-);
-
 export const setAnswerId = createAction('generatedAnswer/setAnswerId', (payload: string) =>
   validatePayload(payload, requiredNonEmptyString)
 );

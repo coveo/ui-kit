@@ -6,7 +6,6 @@ import {
   setAnswerContentFormat,
   setIsEnabled,
   setIsLoading,
-  setIsVisible,
   streamAnswer,
   updateCitations,
   updateError,
@@ -129,12 +128,6 @@ describe('generated answer', () => {
       expect(() =>
         registerFieldsToIncludeInCitations(exampleFieldsToIncludeInCitations)
       ).not.toThrow();
-    });
-  });
-
-  describe('#setIsVisible', () => {
-    it('should accept a valid payload', () => {
-      expect(() => setIsVisible(true)).not.toThrow();
     });
   });
 

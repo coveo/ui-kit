@@ -174,19 +174,6 @@ describe('GeneratedAnswerWithFollowUps', () => {
 
   describe('state getter', () => {
     describe('Redux client state', () => {
-      it('should map isVisible from Redux state', () => {
-        engine = buildEngineWithGeneratedAnswer({
-          generatedAnswer: {
-            ...getGeneratedAnswerInitialState(),
-            isVisible: true,
-          },
-        });
-
-        const controller = createGeneratedAnswerWithFollowUps();
-
-        expect(controller.state.isVisible).toBe(true);
-      });
-
       it('should map expanded from Redux state', () => {
         engine = buildEngineWithGeneratedAnswer({
           generatedAnswer: {
