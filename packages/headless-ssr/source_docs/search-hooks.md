@@ -66,6 +66,8 @@ export default function SearchPage() {
   return (
     <div>
       <input
+        type="search"
+        aria-label="Search"
         value={searchBoxState.value}
         onChange={(e) => searchBoxMethods?.updateText(e.target.value)}
         onKeyDown={(e) => e.key === 'Enter' && searchBoxMethods?.submit()}

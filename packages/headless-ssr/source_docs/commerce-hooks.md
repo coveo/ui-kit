@@ -47,7 +47,8 @@ export const {useSummary, useProductList, useCart, useCommerceContext, useParame
 `defineCommerceEngine()` returns:
 
 - One `use<Name>` hook per controller, named after its key in the controllers map: `productList` gives `useProductList`.
-- `useCart`, `useParameterManager` and `useCommerceContext`, the hooks of the built-in `cart`, `parameterManager` and `context` controllers.
+- `useCart` and `useCommerceContext`, the hooks of the built-in `cart` and `context` controllers, which work on every kind of page.
+- `useParameterManager`, the hook of the built-in `parameterManager` controller, which works on listing and search pages, not on standalone ones.
 - `useHydration`, which returns the hydration `status` of the page: `static`, `hydrated` or `error`.
 - `useEngine`, which returns the hydrated engine, or `undefined` before hydration.
 

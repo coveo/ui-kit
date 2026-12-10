@@ -66,7 +66,7 @@ export type SearchStaticState = InferStaticState<typeof searchEngineDefinition>;
 - `standaloneEngineDefinition`, for pages that don't fetch products, such as a cart page or a page with a standalone search box.
 
 A controller that only applies to one kind of page, such as `defineSearchBox()`, is only available on the matching definitions.
-Every engine definition also includes the built-in `parameterManager`, `context` and `cart` controllers, so you don't declare them.
+Every engine definition also includes the built-in `context` and `cart` controllers, and the listing and search definitions include the built-in `parameterManager` controller, so you don't declare them.
 
 The commerce context (language, country, currency and page URL) and the cart are per-request data: you pass them to `fetchStaticState()`, not to the engine configuration.
 

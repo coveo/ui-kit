@@ -62,6 +62,7 @@ export default function RegionSelector() {
 
   return (
     <select
+      aria-label="Region"
       value={String(state.values.region ?? '')}
       disabled={!methods}
       onChange={(e) => methods?.add('region', e.target.value)}
