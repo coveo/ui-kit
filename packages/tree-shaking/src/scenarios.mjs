@@ -22,13 +22,10 @@ const packagesDir = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
  * @property {RegExp[]} [mustContain] Code the bundle must contain, for a module that keeps its
  * path but can lose its content, such as a CDN bundle built from the package's own sources.
  * @property {string[]} [external] Packages left out of the bundle: peer dependencies, and
- * `@coveo/headless` wherever the scenario measures another package.
+ * `@coveo/headless` wherever the scenario measures another package on its own.
  * @property {Record<string, string>} [alias]
  * @property {string} [pending] Why the scenario reports its result without failing.
  */
-
-const HEADLESS_PENDING =
-  '@coveo/headless does not declare sideEffects yet; a separate story does. Remove `pending` once it does.';
 
 /**
  * Matches one exact path, relative to the repository root.
@@ -278,15 +275,49 @@ export const scenarios = [
   {
     name: '@coveo/headless - main, buildSearchEngine and buildSearchBox',
     code: "export {buildSearchEngine, buildSearchBox} from '@coveo/headless';",
-    limitKB: 170,
+    limitKB: 151,
     mustNotInclude: [/^packages\/headless\/dist\/esm\/.*commerce/],
-    pending: HEADLESS_PENDING,
   },
   {
     name: '@coveo/headless - commerce, buildCommerceEngine and buildSearch',
     code: "export {buildCommerceEngine, buildSearch} from '@coveo/headless/commerce';",
-    limitKB: 178,
+    limitKB: 171,
     mustNotInclude: [/^packages\/headless\/dist\/esm\/.*insight/],
-    pending: HEADLESS_PENDING,
+  },
+  {
+    name: '@coveo/headless - case-assist, buildCaseAssistEngine and buildCaseInput',
+    code: "export {buildCaseAssistEngine, buildCaseInput} from '@coveo/headless/case-assist';",
+    limitKB: 150,
+    mustNotInclude: [/^packages\/headless\/dist\/esm\/.*(commerce|insight)/],
+  },
+  {
+    name: '@coveo/headless - insight, buildInsightEngine and buildSearchBox',
+    code: "export {buildInsightEngine, buildSearchBox} from '@coveo/headless/insight';",
+    limitKB: 155,
+    mustNotInclude: [/^packages\/headless\/dist\/esm\/.*commerce/],
+  },
+  {
+    name: '@coveo/headless - recommendation, buildRecommendationEngine and buildRecommendationList',
+    code: "export {buildRecommendationEngine, buildRecommendationList} from '@coveo/headless/recommendation';",
+    limitKB: 151,
+    mustNotInclude: [/^packages\/headless\/dist\/esm\/.*(commerce|insight)/],
+  },
+  {
+    name: '@coveo/headless-ssr with @coveo/headless - main, defineSearchEngine, defineSearchBox and defineResultList',
+    code: "export {defineSearchEngine, defineSearchBox, defineResultList} from '@coveo/headless-ssr';",
+    limitKB: 167,
+    mustNotInclude: [
+      /^packages\/headless-ssr\/dist\/(commerce|react)\//,
+      /^packages\/headless\/dist\/esm\/.*commerce/,
+    ],
+  },
+  {
+    name: '@coveo/headless-ssr with @coveo/headless - commerce, defineCommerceEngine and defineProductList',
+    code: "export {defineCommerceEngine, defineProductList} from '@coveo/headless-ssr/commerce';",
+    limitKB: 175,
+    mustNotInclude: [
+      /^packages\/headless-ssr\/dist\/(search|react)\//,
+      /^packages\/headless\/dist\/esm\/.*insight/,
+    ],
   },
 ];
