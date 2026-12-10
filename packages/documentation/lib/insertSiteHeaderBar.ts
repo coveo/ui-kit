@@ -25,6 +25,10 @@ export const insertSiteHeaderBar = (assetsPath: string, activeEntry: string) => 
       href: 'https://docs.coveo.com/en/headless-react/latest/reference/index.html',
     },
     {
+      title: 'Headless SSR',
+      href: 'https://docs.coveo.com/en/headless-ssr/latest/reference/index.html',
+    },
+    {
       title: 'Quantic',
       href: 'https://docs.coveo.com/en/quantic/latest/',
     },
