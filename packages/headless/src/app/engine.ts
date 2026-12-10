@@ -232,6 +232,30 @@ function getUpdateAnalyticsConfigurationPayload(
   return payloadWithURL;
 }
 
+const coveoUAOnlyAnalyticsOptions = ['analyticsClientMiddleware', 'anonymous'] as const;
+
+function warnIfCoveoUAOnlyAnalyticsOptionsAreIgnored(
+  configuration: EngineConfiguration,
+  logger: Logger
+) {
+  const {analytics} = configuration;
+  if (!analytics || analytics.analyticsMode === 'legacy') {
+    return;
+  }
+
+  const ignoredOptions = coveoUAOnlyAnalyticsOptions
+    .filter((option) => analytics[option] !== undefined)
+    .map((option) => `analytics.${option}`);
+  if (!ignoredOptions.length) {
+    return;
+  }
+
+  const isPlural = ignoredOptions.length > 1;
+  logger.warn(
+    `[Warning] Event Protocol ignores the ${ignoredOptions.join(' and ')} option${isPlural ? 's' : ''}, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove ${isPlural ? 'them' : 'it'}.`
+  );
+}
+
 export function buildEngine<
   Reducers extends ReducersMapObject,
   ExtraArguments extends ThunkExtraArguments,
@@ -249,6 +273,7 @@ export function buildEngine<
     version,
   };
   const engine = buildCoreEngine({...options, reducers}, thunkExtraArguments, configuration);
+  warnIfCoveoUAOnlyAnalyticsOptionsAreIgnored(options.configuration, engine.logger);
   const {accessToken, environment, organizationId} = options.configuration;
 
   engine.dispatch(

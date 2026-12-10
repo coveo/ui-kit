@@ -5,7 +5,7 @@ import {buildMockNavigatorContextProvider} from '../test/mock-navigator-context-
 import {buildMockThunkExtraArguments} from '../test/mock-thunk-extra-arguments.js';
 import {configuration} from './common-reducers.js';
 import {buildEngine, type CoreEngine, type EngineOptions} from './engine.js';
-import {getSampleEngineConfiguration} from './engine-configuration.js';
+import {type EngineConfiguration, getSampleEngineConfiguration} from './engine-configuration.js';
 
 vi.mock(import('pino'), async (importOriginal) => {
   const mod = await importOriginal(); // type is inferred
@@ -350,6 +350,58 @@ describe('engine', () => {
 
         expect(warn).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('when a Coveo UA-only analytics option is set', () => {
+    function initEngineWithAnalytics(analytics: EngineConfiguration['analytics']) {
+      const thunkArguments = buildMockThunkExtraArguments();
+      const warn = vi.spyOn(thunkArguments.logger, 'warn');
+      buildEngine(
+        {...options, configuration: {...options.configuration, analytics}},
+        thunkArguments
+      );
+      return warn;
+    }
+
+    it.each([
+      {mode: 'next', analyticsMode: 'next' as const},
+      {mode: 'missing', analyticsMode: undefined},
+    ])('when #analyticsMode is $mode, warns once and names the options', ({analyticsMode}) => {
+      const warn = initEngineWithAnalytics({
+        analyticsMode,
+        analyticsClientMiddleware: (_, payload) => payload,
+        anonymous: false,
+      });
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(
+        "[Warning] Event Protocol ignores the analytics.analyticsClientMiddleware and analytics.anonymous options, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove them."
+      );
+    });
+
+    it('when only #anonymous is set without #analyticsMode, names it alone', () => {
+      const warn = initEngineWithAnalytics({anonymous: true});
+
+      expect(warn).toHaveBeenCalledWith(
+        "[Warning] Event Protocol ignores the analytics.anonymous option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it."
+      );
+    });
+
+    it('when #analyticsMode is legacy, does not warn', () => {
+      const warn = initEngineWithAnalytics({
+        analyticsMode: 'legacy',
+        analyticsClientMiddleware: (_, payload) => payload,
+        anonymous: true,
+      });
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('when no Coveo UA-only option is set in next mode, does not warn', () => {
+      const warn = initEngineWithAnalytics({analyticsMode: 'next', trackingId: 'my-tracking-id'});
+
+      expect(warn).not.toHaveBeenCalled();
     });
   });
 });
