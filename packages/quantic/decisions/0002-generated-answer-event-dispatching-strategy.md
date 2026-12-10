@@ -30,7 +30,7 @@ This component is dedicated to CRGA. It dispatches `quantic__generatedanswercopy
 
 ### QuanticSourceCitations — `QuanticGeneratedAnswerBody` passes an `answerId`-enriched `handleCitationHover` callback
 
-This component accepts a `handleCitationHover` callback (called with `citationId` and `citationHoverTimeMs`). `QuanticGeneratedAnswerBody` will pass a `handleCitationHover` implementation that includes the logic to dispatch the `quantic__citationhover` event enriched with `answerId`.
+This component accepts a `handleCitationHover` callback (called with `citationId` and `citationHoverTimeMs`). `QuanticGeneratedAnswerBody` will pass a `handleCitationHover` implementation that includes the logic to dispatch the `quantic__generatedanswercitationhover` event enriched with `answerId`.
 
 ## Consequences
 

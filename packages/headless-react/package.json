@@ -19,6 +19,7 @@
     "dist"
   ],
   "type": "module",
+  "sideEffects": false,
   "exports": {
     "./ssr": {
       "types": "./dist/ssr/index.d.ts",
@@ -30,7 +31,7 @@
     }
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "build": "tsc --project ./tsconfig.build.json",
     "clean": "node ../../utils/ci/rm-rf.mjs dist",
     "test": "vitest run",
@@ -51,7 +52,6 @@
     "@size-limit/preset-small-lib": "catalog:",
     "@testing-library/react": "catalog:",
     "live-server": "catalog:",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "typedoc": "catalog:",
     "typescript": "catalog:",

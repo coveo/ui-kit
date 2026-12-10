@@ -1,21 +1,13 @@
 ---
-status: Proposed
-date: 2026-09-15
+status: Accepted
+date: 2026-12-08
 related:
   - ./ADR-009-architecture-decision-charter-v2.md
   - ./ADR-010-annex-model.md
   - ./ADR-010-annex-structure.md
   - ./ADR-011-session-serialization.md
   - ./ADR-012-client-owned-context.md
-  - ./ADR-013-remote-controller-vending.md
   - ./ADR-014-consumer-supplied-endpoint-and-schema.md
-  - ./ADR-000-architecture-decision-charter.md
-  - ./ADR-001-anti-corruption-layer.md
-  - ./ADR-002-multi-interface-engine.md
-  - ./ADR-003-facade-request-response.md
-  - ./ADR-004-lazy-facade-resolvers.md
-  - ./ADR-005-public-facing-abstractions.md
-  - ./ADR-008-unified-sort-controller.md
 ---
 
 # Collapse thermidor to a lean unified-endpoint session client
@@ -27,7 +19,7 @@ related:
 >
 > - [ADR-011](./ADR-011-session-serialization.md) — serialization & restoration
 > - [ADR-012](./ADR-012-client-owned-context.md) — client-owned context
-> - [ADR-013](./ADR-013-remote-controller-vending.md) — remote controller vending
+> - ADR-013 — remote controller vending
 > - [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md) — endpoint &
 >   injected schema
 >
@@ -224,7 +216,7 @@ already exist without proportional benefit.
   serialize/restore (see ADR-011).
 - **Downstream decisions:** serialization ([ADR-011](./ADR-011-session-serialization.md)),
   client-owned context ([ADR-012](./ADR-012-client-owned-context.md)), remote
-  controller vending ([ADR-013](./ADR-013-remote-controller-vending.md)), and
+  controller vending (ADR-013), and
   consumer-supplied endpoint & schema ([ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md)).
 - **Open follow-ups:**
   - Surface & route derivation: today the duplicated `deriveCommerceSurfaceId` /

@@ -1,7 +1,11 @@
-# ADR-005: Build Process (ESM-Only) for Thermidor
+---
+status: Accepted
+date: 2026-07-08
+related:
+  - https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require
+---
 
-**Status**: `🟢 Accepted`  
-**Related docs**: [Node.js require(esm) Documentation](https://nodejs.org/api/modules.html#loading-ecmascript-modules-using-require)
+# ADR-005: Build Process (ESM-Only) for Thermidor
 
 ## 1. Context
 

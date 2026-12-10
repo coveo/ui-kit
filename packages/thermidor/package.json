@@ -1,7 +1,7 @@
 {
   "name": "@coveo/thermidor",
   "version": "0.13.0",
-  "description": "Experimental package for a unified, framework-agnostic headless engine for search and conversational experiences",
+  "description": "Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -12,6 +12,7 @@
     "dist"
   ],
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -31,7 +32,7 @@
     "access": "public"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "build": "tsdown",
     "build:typedoc": "typedoc --tsconfig tsconfig.typedoc.json",
     "check:typedoc": "typedoc --tsconfig tsconfig.typedoc.json --treatWarningsAsErrors --emit none",
@@ -51,7 +52,6 @@
     "@microsoft/api-extractor": "7.60.2",
     "@size-limit/preset-small-lib": "catalog:",
     "fast-check": "4.11.0",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "tsdown": "0.23.7",
     "typedoc": "catalog:",

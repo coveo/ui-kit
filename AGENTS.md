@@ -46,7 +46,7 @@
 - [`@coveo/quantic`](packages/quantic/): A Salesforce Lightning Web Component (LWC) library for building modern UIs interfacing with the Coveo platform
 - [`@coveo/relay`](packages/relay/): A library for sending analytics events using Coveo's Event protocol.
 - [`@coveo/shopify`](packages/shopify/): Utilities to integrate Shopify with Coveo's commerce engine
-- [`@coveo/thermidor`](packages/thermidor/): Experimental package for a unified, framework-agnostic headless engine for search and conversational experiences
+- [`@coveo/thermidor`](packages/thermidor/): Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces
 
 ### Private
 
@@ -61,6 +61,7 @@
 - [`@coveo/pkg-new-template`](packages/pkg-new-template/): Preview app used by pkg.pr.new to let reviewers try out Atomic and Headless builds from a pull request
 - [`@coveo/platform-mock-api`](packages/platform-mock-api/): Coveo Platform API mock layer for testing (search, commerce, insight, recommendations)
 - [`@coveo/relay-playground`](packages/relay-playground/): Next.js playground app for manually testing and exploring the @coveo/relay analytics library
+- [`@coveo/tree-shaking`](packages/tree-shaking/): Bundles a minimal import of each published package's entry points with Vite and fails when the output keeps modules that should have been dropped
 
 ## Technology
 

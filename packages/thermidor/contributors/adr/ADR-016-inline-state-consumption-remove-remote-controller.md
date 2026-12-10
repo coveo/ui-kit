@@ -5,7 +5,6 @@ related:
   - ./ADR-009-architecture-decision-charter-v2.md
   - ./ADR-010-unified-endpoint-session-client.md
   - ./ADR-011-session-serialization.md
-  - ./ADR-013-remote-controller-vending.md
   - ./ADR-014-consumer-supplied-endpoint-and-schema.md
   - ./ADR-015-surface-and-route-derivation.md
 ---
@@ -15,11 +14,11 @@ related:
 > Part of the unified-endpoint session-client family (core:
 > [ADR-010](./ADR-010-unified-endpoint-session-client.md)), governed by the charter
 > [ADR-009](./ADR-009-architecture-decision-charter-v2.md). This ADR **supersedes**
-> [ADR-013](./ADR-013-remote-controller-vending.md) (remote controller vending).
+> ADR-013 (remote controller vending).
 
 ## Context and Problem Statement
 
-[ADR-013](./ADR-013-remote-controller-vending.md) decided that a component reaches its
+ADR-013 decided that a component reaches its
 server-owned state and dispatches its actions through a session-vended _remote controller_
 (`session.remoteController(id, type)`). The controller read the component's slice of the active
 turn's `response.state` — an AG-UI `STATE_SNAPSHOT` / `STATE_DELTA` projection — indexed by
@@ -98,7 +97,7 @@ inline.
   `createSession({ contracts })`); the change moves validation and removes duplicated identity, it
   does not weaken the generated types.
 
-This **supersedes [ADR-013](./ADR-013-remote-controller-vending.md)**; ADR-013 is marked Deprecated
+This **supersedes ADR-013**; ADR-013 is marked Deprecated
 and points here.
 
 ### Rationale

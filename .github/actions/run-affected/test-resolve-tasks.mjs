@@ -38,40 +38,40 @@ const runFailure = (name, environment, expectedError) => {
 run(
   'matches an exact project filter',
   {
-    TASKS: 'publint',
+    TASKS: 'check:package',
     PACKAGES: '@coveo/atomic',
-    AFFECTED_TASKS: '["@coveo/atomic#publint", "@coveo/headless#publint"]',
+    AFFECTED_TASKS: '["@coveo/atomic#check:package", "@coveo/headless#check:package"]',
   },
-  ['@coveo/atomic#publint']
+  ['@coveo/atomic#check:package']
 );
 run(
   'matches project-name wildcards',
   {
-    TASKS: 'publint',
+    TASKS: 'check:package',
     PACKAGES: '@coveo/atomic*',
     AFFECTED_TASKS:
-      '["@coveo/atomic#publint", "@coveo/atomic-react#publint", "@coveo/headless#publint"]',
+      '["@coveo/atomic#check:package", "@coveo/atomic-react#check:package", "@coveo/headless#check:package"]',
   },
-  ['@coveo/atomic#publint', '@coveo/atomic-react#publint']
+  ['@coveo/atomic#check:package', '@coveo/atomic-react#check:package']
 );
 run(
   'subtracts multiple negated project-name filters',
   {
-    TASKS: 'build\npublint',
+    TASKS: 'build\ncheck:package',
     PACKAGES: '!@samples/*\n!@coveo/ui-kit-sample-*',
     AFFECTED_TASKS:
-      '["@coveo/atomic#publint", "@coveo/ui-kit-sample-atomic-commerce-react#build", "@samples/atomic-search-commerce-angular#build"]',
+      '["@coveo/atomic#check:package", "@coveo/ui-kit-sample-atomic-commerce-react#build", "@samples/atomic-search-commerce-angular#build"]',
   },
-  ['@coveo/atomic#publint']
+  ['@coveo/atomic#check:package']
 );
 run(
   'supports multiple task names',
   {
-    TASKS: 'test\npublint',
+    TASKS: 'test\ncheck:package',
     PACKAGES: '@coveo/atomic',
-    AFFECTED_TASKS: '["@coveo/atomic#publint","@coveo/atomic#test"]',
+    AFFECTED_TASKS: '["@coveo/atomic#check:package","@coveo/atomic#test"]',
   },
-  ['@coveo/atomic#publint', '@coveo/atomic#test']
+  ['@coveo/atomic#check:package', '@coveo/atomic#test']
 );
 run(
   'filters affected root generation tasks',

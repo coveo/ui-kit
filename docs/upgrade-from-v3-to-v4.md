@@ -1,6 +1,6 @@
 # Upgrade from v3 to v4: other packages
 
-These are the v4 breaking changes of the UI-Kit packages that have no upgrade guide of their own: `@coveo/atomic-hosted-page`, `@coveo/auth`, `@coveo/bueno`, `coveo.analytics`, `@coveo/create-atomic`, `@coveo/create-atomic-component`, `@coveo/create-atomic-component-project`, `@coveo/create-atomic-result-component`, `@coveo/create-atomic-rollup-plugin`, `@coveo/create-ui`, `@coveo/quantic`, `@coveo/relay` and `@coveo/shopify`. This page also covers `@coveo/atomic-legacy`, which has no v4 version.
+These are the v4 breaking changes of the UI-Kit packages that have no upgrade guide of their own: `@coveo/atomic-hosted-page`, `@coveo/auth`, `@coveo/bueno`, `coveo.analytics`, `@coveo/create-ui`, `@coveo/quantic`, `@coveo/relay` and `@coveo/shopify`. This page also covers `@coveo/atomic-legacy`, which has no v4 version.
 
 Headless, Headless React and Atomic (with Atomic React and Atomic Angular) have their own guides:
 
@@ -32,6 +32,32 @@ Node.js 24 (24.11.0 or later).
 Run the build, the tests and any server-side code that uses these packages on Node.js 24.11.0 or later.
 
 ## Modified behaviors
+
+### Quantic query correction default <!-- SFINT-5828 -->
+
+`c-quantic-did-you-mean` now uses the `next` query correction system by default instead of `legacy`, in search pages and in Insight Panels. `next` uses machine learning, sends one request instead of two, and needs a Query Suggestion model in your Coveo organization.
+
+**Quantic Version 3**
+
+```html
+<!-- uses legacy -->
+<c-quantic-did-you-mean engine-id="{engineId}"></c-quantic-did-you-mean>
+```
+
+**Quantic Version 4**
+
+```html
+<c-quantic-did-you-mean
+  engine-id="{engineId}"
+  query-correction-mode="legacy"
+></c-quantic-did-you-mean>
+```
+
+If your organization has no Query Suggestion model, set `query-correction-mode="legacy"` to keep corrections working.
+
+### Reinstalling Quantic from npm <!-- SFINT-7083 -->
+
+The npm install copies Quantic into the `quantic` folder of your Salesforce project but never deletes files from it. Components removed in v4 can stay behind and import labels that no longer exist, so the next deploy fails. Delete the `quantic` folder before you install Quantic v4.
 
 ### CommonJS build of `@coveo/relay` <!-- KIT-6875 -->
 
@@ -88,6 +114,16 @@ Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-cry
 
 ## Removals
 
+### Quantic APIs and labels <!-- SFINT-7083 -->
+
+| Removed                                                                                                                                                                                                                                                                                                                                                                                          | Replacement                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `result` on `c-quantic-result-action`                                                                                                                                                                                                                                                                                                                                                            | None. The property did nothing; remove `result={result}`.                                                                                         |
+| The `label` fallback for `name` on `c-quantic-tab`                                                                                                                                                                                                                                                                                                                                               | Set `name` on every `c-quantic-tab`; a tab without it displays an error. To keep the same `originLevel2`, use the value of its `label`.           |
+| `RecentQueryUtils.formatRecentQuery` from `c/quanticUtils`                                                                                                                                                                                                                                                                                                                                       | `getHeadlessBundle(engineId).HighlightUtils.highlightString()` from `c/quanticHeadlessLoader`                                                     |
+| The internal `c-quantic-radio-buttons-group` component                                                                                                                                                                                                                                                                                                                                           | `lightning-radio-group` with `type="button"` for text options, or a `lightning-button-group` of `lightning-button-icon-stateful` for icon options |
+| The `quantic_Previous`, `quantic_Next`, `quantic_Irrelevant`, `quantic_Inaccurate`, `quantic_OutOfDate`, `quantic_Harmful`, `quantic_Feedback`, `quantic_WhyGeneratedAnswerWasNotHelpful`, `quantic_ThisAnswerWasHelpful`, `quantic_ThisAnswerWasNotHelpful`, `quantic_ShowingResultsOf_zero`, `quantic_ShowingResultsOfWithQuery_zero` custom labels, and their French and Spanish translations | None. Define your own custom label if one of your components imports them.                                                                        |
+
 ### `@coveo/bueno`
 
 #### CommonJS builds of `@coveo/bueno` <!-- KIT-3980 -->
@@ -117,6 +153,20 @@ The ES module that defines the custom elements moves from `dist/atomic-hosted-pa
 | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `@coveo/atomic-hosted-page/dist/atomic-hosted-page.esm.js`, and the same file through a jsDelivr or unpkg URL to the npm package | `defineCustomElements()` from `@coveo/atomic-hosted-page/loader`, or `@coveo/atomic-hosted-page/dist/atomic-hosted-page.js` |
 | The `module`, `es2015` and `es2017` fields of its `package.json`                                                                 | None: bundlers read the `exports` field                                                                                     |
+
+### `@coveo/quantic`
+
+#### Quantic property renames <!-- SFINT-7078 -->
+
+| Removed                                                                                    | Replacement                                   |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| `displayed-field` (`displayedField`) on `c-quantic-result-link`                            | `field`                                       |
+| `title` on `c-quantic-refine-toggle`                                                       | `tooltip`                                     |
+| `maximum-snippet-height` (`maximumSnippetHeight`) on `c-quantic-smart-snippet`             | `max-collapsed-height` (`maxCollapsedHeight`) |
+| The `c/searchBoxStyle` CSS module                                                          | `c/quanticSearchBoxStyles`                    |
+| The `quantic__citationhover` event fired by the internal `c-quantic-generated-answer-body` | `quantic__generatedanswercitationhover`       |
+
+A `title` left on `c-quantic-refine-toggle` doesn't raise an error. It becomes the host element's global HTML `title` attribute, so the browser shows it as a tooltip over the whole component, filter modal included, while the toggle button falls back to the default "Sort & Filters" tooltip. Remove it, or rename it to `tooltip`.
 
 ### `@coveo/atomic-legacy`
 
@@ -179,7 +229,7 @@ import {CoveoAnalyticsClient} from 'coveo.analytics'; // dist/library.js
 import {HistoryStore} from 'coveo.analytics/history';
 ```
 
-Named imports and `require()` calls of the package root need no change on Node.js 24. The package has no default export, so replace `import analytics from 'coveo.analytics'` with `import * as analytics from 'coveo.analytics'` or named imports. TypeScript doesn't flag that default import: it type-checks, then fails at runtime with "does not provide an export named 'default'". The package ships ES modules only: load it with `import`, or with `require()` on Node.js 24. Bundlers need no change to resolve the package root, but they now bundle the full library (`dist/library.js`) instead of the smaller build they got through the `module` field, about 15 kB to 22 kB gzipped for one named import: import `coveo.analytics/headless` to keep the smaller build. Only these paths resolve:
+Named imports and `require()` calls of the package root need no change on Node.js 24. The package has no default export, so replace `import analytics from 'coveo.analytics'` with `import * as analytics from 'coveo.analytics'` or named imports. TypeScript reports that default import (TS2613) with `node16`, `nodenext` or `bundler` resolution. With `node10` it type-checks, then fails when it runs, for example with "does not provide an export named 'default'". The package ships ES modules only: load it with `import`, or with `require()` on Node.js 24. Bundlers need no change to resolve the package root, but they now bundle the full library (`dist/library.js`) instead of the smaller build they got through the `module` field, about 15 kB to 22 kB gzipped for one named import: import `coveo.analytics/headless` to keep the smaller build. Only these paths resolve:
 
 | Path                                                                       | Loads                                                                                                                                                                             |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -194,15 +244,7 @@ Named imports and `require()` calls of the package root need no change on Node.j
 
 The subpaths resolve only through `exports`: the `modules/` and `react-native/` folders that served tools ignoring `exports` are removed, so TypeScript projects need `moduleResolution` set to `node16`, `nodenext` or `bundler`, and React Native apps need Metro to read `exports`: it does by default from React Native 0.79, and earlier versions need `resolver.unstable_enablePackageExports`. The CDN files (`coveoua.js`, `coveoua.browser.js`, `coveoua.debug.js`) don't change. Browser bundlers used the `browser` field to load the `coveoua.browser.js` script for the package root; they now load `dist/library.js`, so `import 'coveo.analytics'` no longer defines `window.coveoua`: import `coveo.analytics/dist/coveoua.browser.js` or load the CDN snippet instead.
 
-### `@coveo/create-atomic-rollup-plugin`
-
-#### `exports` field of `@coveo/create-atomic-rollup-plugin` <!-- KIT-6896 -->
-
-`@coveo/create-atomic-rollup-plugin` now declares an `exports` field, which lists the only path you can import: `@coveo/create-atomic-rollup-plugin`.
-
-| Removed                                                                 | Replacement                                                          |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Deep imports such as `@coveo/create-atomic-rollup-plugin/dist/index.js` | `import {coveoCdnResolve} from '@coveo/create-atomic-rollup-plugin'` |
+With `node16`, `nodenext` or `bundler` resolution, TypeScript types the package as ES modules, like its code. <!-- KIT-6128 --> With `"module": "node16"` or `"node18"`, or `"nodenext"` before TypeScript 5.8, a static import of `coveo.analytics` in a CommonJS file fails type-checking with TS1479: use `"nodenext"` (TypeScript 5.8 or later), `"node20"` (TypeScript 5.9 or later) or a dynamic `import()`. `"module": "commonjs"` and `"bundler"` resolution need no change.
 
 ### `@coveo/shopify`
 
@@ -214,3 +256,11 @@ The ES modules of the npm package drop their `.esm.js` suffix, such as `dist/hea
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | The `.esm.js` files of the npm package, such as `dist/headless.esm.js` | The entry points of `exports`, such as `@coveo/shopify/headless`, or the `.js` file by path |
 | The `module` field of its `package.json`                               | None: bundlers read the `exports` field                                                     |
+
+### Quantic generated answer <!-- SFINT-5538 -->
+
+| Removed                                                                                                                                          | Replacement                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `with-toggle` on `c-quantic-generated-answer`                                                                                                    | None. The answer is always shown. To save space, set `collapsible`, which has no effect when the component has an `agent-id` and follow-up questions are enabled.                                                                                                                                                   |
+| The `quantic_ShowGeneratedAnswer`, `quantic_GeneratedAnswerIsHidden`, `quantic_GeneratedAnswerOn` and `quantic_GeneratedAnswerOff` custom labels | None. Delete any override or translation of them in your org.                                                                                                                                                                                                                                                       |
+| The internal `quanticGeneratedAnswerToggle` bundle                                                                                               | None. If you install Quantic with npm, delete the `quantic/lwc/quanticGeneratedAnswerToggle` folder from your project's package directory before you deploy. The installer adds and replaces files but doesn't delete removed bundles, and the leftover bundle imports the removed labels, so the deployment fails. |

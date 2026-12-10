@@ -17,9 +17,11 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/esm/components/*/*/*.js",
-    "./dist/esm/index.js",
-    "./dist/esm/loader.js"
+    "./dist/esm/components/*/atomic-*/atomic-*.js",
+    "./dist/esm/components/common/context/bindings-context.js",
+    "./dist/esm/utils/date-utils.js",
+    "./dist/esm/cdn.js",
+    "./dist/themes/*.css"
   ],
   "main": "dist/esm/index.js",
   "types": "dist/types/index.d.ts",
@@ -42,7 +44,7 @@
     "./custom-elements-manifest": "./custom-elements.json"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "clean": "node ../../utils/ci/rm-rf.mjs dist/* dist-storybook/* dist-storybook-e2e/* www/* docs/* playwright-report/*",
     "build:storybook": "storybook build -o dist-storybook",
     "build:storybook:e2e": "STORYBOOK_INVOKED_BY=playwright storybook build -o dist-storybook-e2e --quiet",
@@ -82,7 +84,6 @@
     "@open-wc/lit-helpers": "0.7.0",
     "@popperjs/core": "2.11.8",
     "@salesforce-ux/design-system": "2.264.3",
-    "cssnano": "8.0.10",
     "dayjs": "catalog:",
     "dompurify": "catalog:",
     "escape-html": "1.0.3",
@@ -113,6 +114,7 @@
     "@vitest/browser-playwright": "catalog:",
     "@wc-toolkit/storybook-helpers": "10.7.7",
     "chromatic": "catalog:",
+    "cssnano": "8.0.10",
     "handlebars": "catalog:",
     "lit-html": "3.3.3",
     "local-web-server": "catalog:",
@@ -123,7 +125,6 @@
     "postcss": "catalog:",
     "postcss-load-config": "6.0.1",
     "prettier": "catalog:",
-    "publint": "catalog:",
     "puppeteer": "catalog:",
     "react": "catalog:",
     "remark-gfm": "4.0.1",

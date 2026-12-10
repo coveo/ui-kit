@@ -1,161 +1,222 @@
-# Coveo Thermidor
+# @coveo/thermidor
 
-`@coveo/thermidor` is an experimental, framework-agnostic client for a single, stateful, intent-routing **unified converse endpoint**. It exposes one factory — `createSession(config)` — that returns a `Session`: a plain observable list of `Turn`s folded from a server-sent-event (SSE) stream, plus a single action-dispatch entry point wired straight to the renderer.
+`@coveo/thermidor` is a framework-agnostic client for the Coveo converse endpoint, which answers a shopper's prompts and UI actions with agent messages and [A2-UI](https://github.com/google/A2UI) components. It keeps the conversation as an observable session that any UI framework and any A2-UI 1.0 renderer can read.
 
-The package is experimental: its API can change in any release.
+## Status
 
-> There is **no engine, no interface layer, no Redux/RTK, and no per-endpoint facades**. References to those layers in older revisions are obsolete.
+The package is in public beta. It is published as `0.x`: breaking changes ship in minor releases (`0.13` to `0.14`), and patch releases stay compatible. Pin a minor range, such as `~0.13.0`, and read the [changelog](./CHANGELOG.md) before you upgrade.
 
-## The idea
+## Install
 
-The server streams schema-defined [A2UI](https://github.com/google/A2UI) components; the client renders what the server sends. Thermidor's job is to transmit consumer input to the endpoint and fold the streamed result into an observable list of turns — it derives no use-case behavior beyond that fold. The contracts schema, the endpoint URL, and the ambient context are all consumer-injected, so a single package build serves public, internal (private-registry schema), and proxied deployments.
+```sh
+npm i @coveo/thermidor @coveo/thermidor-schema@beta zod
+```
 
-Component state travels **inline** through the A2-UI data model: the server sends `updateDataModel` operations under `/state/<id>`, and the renderer resolves each prop through an A2-UI Data_Binding (`{ "@path": <JSON Pointer> }`) against that data model. Renderers are "dumb": they receive resolved state in their `props` and never hydrate a controller or join a snapshot themselves. A2-UI is the only supported state source. This inline model superseded the earlier remote-controller / AG-UI `StateSnapshot` design.
+- `zod` is a peer dependency, in the range `3.25.76 || ^4`. `@coveo/thermidor-schema` declares its own `zod` peer range, so install a version both accept.
+- `@coveo/thermidor-schema` provides the component contracts the session validates against. Its releases are published under the `beta` dist-tag; `latest` is a placeholder.
 
-## Public surface
+## Getting started
+
+Create a session and feed its renderer stream to your A2-UI renderer. The session opens itself, and the endpoint answers with the session's shell, such as its search box. Then submit the shopper's prompts as they come:
 
 ```typescript
 import {createSession} from '@coveo/thermidor';
 import {ComponentContractsSchema} from '@coveo/thermidor-schema';
 
 const session = createSession({
+  contracts: ComponentContractsSchema,
   organizationId: 'my-org',
-  accessToken: 'xx-token',
-  agentConfigurationId: '00000000-0000-0000-0000-000000000000', // the configured agent that answers the session
+  accessToken: 'my-access-token',
+  agentConfigurationId: '00000000-0000-0000-0000-000000000000',
   trackingId: 'my-tracking-id',
-  contracts: ComponentContractsSchema, // injected Zod discriminated union (Zod 3 or 4)
-  navigatorContextProvider: () => getNavigatorContext(), // required; includes language, country, currency
-  commerceContextProvider: () => ({cart: getCart()}),
+  navigatorContextProvider: () => ({
+    clientId: 'my-client-id',
+    location: window.location.href,
+    referrer: document.referrer || null,
+    userAgent: navigator.userAgent,
+    language: 'en',
+    country: 'US',
+    currency: 'USD',
+  }),
+  commerceContextProvider: () => ({cart: []}),
 });
 
-session.subscribe(() => render(session.getSnapshot()));
+let rendered = 0;
+session.subscribe(() => {
+  const {a2uiMessages} = session.getSnapshot();
+  renderMessages(a2uiMessages.slice(rendered));
+  rendered = a2uiMessages.length;
+});
 
-await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'show me running shoes'}});
+function submitPrompt(prompt: string) {
+  void session.dispatchAction({name: 'submitPrompt', payload: {prompt}});
+}
 ```
 
-`createSession(config)` returns a `Session` exposing exactly:
+Call `submitPrompt` from your own UI, such as a search box's submit handler. A prompt dispatched in the same task as `createSession` would open the session in place of `initialize`, and the shell wouldn't arrive.
 
-| Member                    | Purpose                                                                                                                                                                                                                                                                |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contracts`               | The injected contracts schema this session validates against (readonly).                                                                                                                                                                                               |
-| `turns`                   | Readonly observable list of `Turn`s folded from the stream (empty initially).                                                                                                                                                                                          |
-| `initialization`          | The run of the `initialize` action that opened the session, or `undefined`. See [Opening the session](#opening-the-session).                                                                                                                                           |
-| `surfaces`                | Every live surface of the session, in creation order, whichever run created it.                                                                                                                                                                                        |
-| `a2uiMessages`            | The session's whole renderer stream: Agent Gateway's A2-UI v1.0 messages, unchanged. It only grows: feed each new message to one renderer once.                                                                                                                        |
-| `state`                   | The validated data model of every live surface, keyed by surface id.                                                                                                                                                                                                   |
-| `actionError`             | The last component action that failed, unless it is concurrent or only failed the turn it opened (`ActionError`: `message`, `errorCode?`, `component`, `name`, `surfaceId`, `sourceComponentId`), or `undefined`. See [Concurrency conflicts](#concurrency-conflicts). |
-| `request`                 | The request being sent, or `undefined` when idle. See [One request at a time](#one-request-at-a-time).                                                                                                                                                                 |
-| `concurrentRequests`      | The concurrent actions awaiting their answer (`ConcurrentRequest`: `component`, `name`, `surfaceId`, `sourceComponentId`). See [Concurrent and cached actions](#concurrent-and-cached-actions).                                                                        |
-| `concurrentFailures`      | The concurrent actions whose latest dispatch from their node failed (`ConcurrentFailure`: `component`, `name`, `surfaceId`, `sourceComponentId`, `message`, `errorCode?`). See [Concurrent and cached actions](#concurrent-and-cached-actions).                        |
-| `subscribe(listener)`     | Registers a listener called once per change to the session, such as to the turn list, the initialization, `state`, `actionError`, `request`, `concurrentRequests` or `concurrentFailures`, the answers to concurrent actions included.                                 |
-| `getSnapshot()`           | `turns`, `initialization`, `surfaces`, `a2uiMessages`, `state`, `request`, `actionError`, `concurrentRequests` and `concurrentFailures` as one immutable `SessionSnapshot`, replaced on change.                                                                        |
-| `dispatchAction(message)` | The single entry point for prompts (`submitPrompt`) and component actions, wired directly as the renderer's action handler.                                                                                                                                            |
-| `cancel()`                | Stops the request in flight, but no concurrent action.                                                                                                                                                                                                                 |
-| `retry(turnId)`           | Re-submits the last turn's input when it errored: its prompt, or the action that opened it. Withheld while a request is in flight.                                                                                                                                     |
-| `retryInitialization()`   | Sends `initialize` again when `initialization.status` is `'error'`. See [Opening the session](#opening-the-session).                                                                                                                                                   |
-| `serialize()`             | Serializes the transcript into a versioned `SerializedSession`.                                                                                                                                                                                                        |
-
-`subscribe` and `getSnapshot` do not rely on `this`, so they can be handed by reference to any store that compares snapshots by reference, such as React's `useSyncExternalStore(session.subscribe, session.getSnapshot)`. The package itself depends on no framework.
-
-The concrete `contracts` type pinned at the `createSession` call site threads unbroken through `Session`, so component types, action names, and payloads stay fully typed at the call site (no `string`, no `never`, no `unknown`).
-
-## Opening the session
-
-The session opens itself: `createSession` sends an `initialize` action a microtask after it returns, so a listener subscribed in the same task sees it start. It carries no surface or source component, since no component exists yet. While it is in flight, `session.request` is `{kind: 'initialize'}`. It goes through the [one-request rule](#one-request-at-a-time) and the conflict retry, and adopts the session id and token from its run, like a prompt. The producer answers with the session's shell, such as its search box, as an ordinary surface. By convention, `SessionShell` declares `initialize`: unless `initialize` is `false`, `createSession` throws when the contracts don't declare it there with a payload that accepts `{}`, and so does `retryInitialization()`.
-
-Its run is recorded as `session.initialization` (`activities`, `status`, `error`), never as a turn. When the endpoint rejects it with a network error, a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds, the attempts included, so a failure that takes several seconds to arrive, such as a proxy timeout, isn't retried. `request` stays `{kind: 'initialize'}` meanwhile, and a dispatch is withheld as during any request. Once it has failed, `initialization.status` is `'error'`, the first prompt still opens the session, and `retryInitialization()` sends it again, a restored session's included, with the session's keys when it has them. `cancel()` stops it like any request. A session created with `initialize: false` never sends it by itself, for tests or for a server that creates a session while rendering, and neither does a restored session without a token.
-
-To continue a session later, store `session.sessionId` and `session.sessionToken`, and pass them back to `createSession` as `sessionId` and `sessionToken`. Its `initialize` (or, with `initialize: false`, its first prompt or action) carries them, so the shopper keeps the conversation and its context. If the session expired, its `initialize` starts a new one, and `session.sessionId` and `session.sessionToken` return the new keys. Only `initialize` falls back: with `initialize: false`, the first prompt or action fails with a `404` (`403` for a wrong token), and so does every later request, so create a new session without the keys. A `sessionId` alone, a UUID, opens a new session under that id.
-
-## Dispatching actions
-
-`session.dispatchAction` is the single consumer-facing action entry point. It accepts two kinds of message.
-
-### Submitting a prompt
-
-A prompt typed outside A2-UI composition, such as in the integrator's search box, is a `SubmitPromptAction`:
-
-```typescript
-session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'show me running shoes'}});
-```
-
-It opens a new streaming turn, records the prompt as the turn's `input.prompt`, and POSTs it to the converse endpoint. It needs no rendered component or active turn, so it also opens the first turn of a session. Sent while another request is in flight, it is withheld, as any dispatch but a concurrent action is (see [One request at a time](#one-request-at-a-time)), and `retry(turnId)` re-drives a turn it opened.
-
-### Component actions
-
-A component action is the action an A2-UI v1.0 renderer reports (`A2uiRendererAction`: `name`, `surfaceId`, `sourceComponentId`, `context`), the `action` object of the specification's renderer-to-agent message. Any A2-UI 1.0 renderer can pass it to `session.dispatchAction`: as is if it reports that object, or the message's `action` if it reports the whole message. With `@a2ui/web_core`'s `MessageProcessor`, for example, which `@a2ui/react` renders from, it is the action handler, with no adapter:
+`renderMessages` stands for your A2-UI 1.0 renderer. `session.dispatchAction` is also its action handler. With `@a2ui/web_core`'s `MessageProcessor`, which `@a2ui/react` renders from, it needs no adapter. `catalogs` are your renderer's component catalogs, which map each A2-UI component to the code that draws it:
 
 ```typescript
 const processor = new MessageProcessor(catalogs, session.dispatchAction, {version: '1.0'});
 ```
 
-Given an action, `dispatchAction` recovers the dispatching component's discriminant from the session's live surfaces, whichever run created them, validates the action payload against the component's injected contract internally, and — on success — POSTs the action to the converse endpoint.
+`subscribe` and `getSnapshot` don't rely on `this`, so you can pass them by reference to any store that compares snapshots by reference, such as React's `useSyncExternalStore(session.subscribe, session.getSnapshot)`. The package itself depends on no framework.
 
-An action the producer announces as opening a turn, such as a follow-up chip or a search option, is answered as a new turn of the conversation, as a prompt is. The producer announces it with the surface, in the AG-UI `metadata` of its snapshot (`metadata.turnOpeningActions`, by surface id), so the consumer declares nothing and the turn opens as soon as the shopper picks the action. Such an action opens a new streaming turn whose `input.action` records it (component, action name, surface id, source node and payload), and that turn becomes the active turn. The surfaces of the turn it was sent from keep accepting actions. It needs no active turn, so a turn-opening action on the shell opens the first turn of a session. Any other action only updates the surfaces: its surface snapshots are recorded with the active turn, or with `session.initialization` before the first turn.
+## Configuration
 
-Whether an action opens a turn, is [concurrent](#concurrent-and-cached-actions), or neither comes from the producer's announcements, never from the integrator. An action announced as both is sent as concurrent, with a dev-only warning.
+### The converse endpoint
 
-It is **fire-and-forget**: the returned Promise always resolves and never rejects, so the consumer needs no `.catch`. An action with no `sourceComponentId`, a node that resolves to no component, or an internal validation failure is dropped with a dev-only warning and nothing is sent.
+A session talks to one Coveo endpoint. The endpoint receives each prompt or UI action with the session's context, routes it to an agent, and streams the answer back as server-sent events: agent messages, tool calls and A2-UI messages. It also keeps the conversation on its side, under a session id and token that the session sends with every request.
+
+By default, the session sends every request to `https://<organizationId>.org.coveo.com/api/preview/organizations/<organizationId>/agents/commerce/agui/converse`. This is a preview API path, and it can change during the beta. Set `endpoint` to send requests elsewhere, such as through your own proxy: the session uses it as is.
+
+### Options
+
+| Option                      | Required | Description                                                                                                                                                                                            |
+| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contracts`                 | Yes      | The component contracts, such as `ComponentContractsSchema` from `@coveo/thermidor-schema`. See [Validation](#validation).                                                                             |
+| `organizationId`            | Yes      | The ID of your Coveo organization. The default endpoint URL is derived from it.                                                                                                                        |
+| `accessToken`               | Yes      | The token that authenticates every request, sent as a bearer token.                                                                                                                                    |
+| `agentConfigurationId`      | Yes      | The ID of the agent configuration, in your organization, that answers the session. Sent with every request. `createSession` throws when it is blank.                                                   |
+| `trackingId`                | Yes      | The tracking ID of your site or storefront in your organization. Sent with every request. `createSession` throws when it is blank.                                                                     |
+| `navigatorContextProvider`  | Yes      | Returns the browser context: `clientId`, `location`, `referrer`, `userAgent`, and the `language`, `country` and `currency` of the experience, which must not be blank.                                 |
+| `commerceContextProvider`   | No       | Returns the commerce context: the shopper's `cart`, and optional `pinnedProducts`, `source` and `custom` values. Without it, requests carry an empty context the endpoint can tell from an empty cart. |
+| `endpoint`                  | No       | The full URL to send requests to, instead of the default endpoint URL.                                                                                                                                 |
+| `initialize`                | No       | Whether the session opens itself with `initialize`. Defaults to `true`. See [Opening the session](#opening-the-session).                                                                               |
+| `sessionId`, `sessionToken` | No       | The keys of a session to continue. See [Opening the session](#opening-the-session).                                                                                                                    |
+| `sessionToRestore`          | No       | A session returned by `serialize()`, to restore. Can't be combined with `sessionId`. See [Serialization](#serialization).                                                                              |
+
+The access token, `agentConfigurationId` and `trackingId` come from your Coveo organization. See the Coveo documentation for how to get them.
+
+The context providers are synchronous. The session calls them before every request and never stores or serializes what they return.
+
+## The session
+
+`createSession(config)` returns a `Session`:
+
+| Member                    | Purpose                                                                                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contracts`               | The contracts the session validates against.                                                                                                                  |
+| `turns`                   | The turns of the conversation, oldest first. See [Turns](#turns).                                                                                             |
+| `sessionId`               | The session id the requests carry, once there is one.                                                                                                         |
+| `sessionToken`            | The session token the requests carry, once there is one.                                                                                                      |
+| `initialization`          | The run of the `initialize` action that opened the session, or `undefined`. See [Opening the session](#opening-the-session).                                  |
+| `surfaces`                | Every live surface, in creation order. See [Surfaces and the renderer stream](#surfaces-and-the-renderer-stream).                                             |
+| `a2uiMessages`            | The renderer stream: the A2-UI 1.0 messages of every run, as the endpoint sent them. It only grows.                                                           |
+| `state`                   | The validated data model of every live surface, keyed by surface id.                                                                                          |
+| `request`                 | The request being sent, or `undefined` when idle. See [One request at a time](#one-request-at-a-time).                                                        |
+| `actionError`             | The last component action that failed, or `undefined`. See [Failed actions](#failed-actions).                                                                 |
+| `concurrentRequests`      | The concurrent actions awaiting their answer. See [Concurrent and cached actions](#concurrent-and-cached-actions).                                            |
+| `concurrentFailures`      | The concurrent actions whose latest dispatch failed. See [Concurrent and cached actions](#concurrent-and-cached-actions).                                     |
+| `subscribe(listener)`     | Calls `listener` after each change to the session. Returns a function that removes it.                                                                        |
+| `getSnapshot()`           | Returns the members from `turns` to `concurrentFailures`, except `sessionId` and `sessionToken`, as one immutable `SessionSnapshot`, replaced on each change. |
+| `dispatchAction(message)` | Sends a prompt or a component action. It is also the renderer's action handler. See [Dispatching actions](#dispatching-actions).                              |
+| `isConcurrent(action)`    | Whether a dispatch of an action from a surface would be sent at once. See [Concurrent and cached actions](#concurrent-and-cached-actions).                    |
+| `cancel()`                | Stops the request in flight, but no concurrent action.                                                                                                        |
+| `retry(turnId)`           | Sends the input of the last turn again when that turn errored.                                                                                                |
+| `retryInitialization()`   | Sends `initialize` again when `initialization.status` is `'error'`.                                                                                           |
+| `serialize()`             | Returns the session as a versioned `SerializedSession`. See [Serialization](#serialization).                                                                  |
+
+The concrete `contracts` type passed to `createSession` carries through to the `Session`, so the component and action types it declares stay typed.
+
+## Opening the session
+
+The session opens itself: `createSession` sends an `initialize` action a microtask after it returns, so a listener subscribed in the same task sees it start. The endpoint answers with the session's shell, such as its search box, as an ordinary surface.
+
+- While `initialize` is in flight, `session.request` is `{kind: 'initialize'}`. Its run is recorded as `session.initialization` (`activities`, `status`, `error`, `reason`, `errorCode`), never as a turn.
+- Unless `initialize` is `false`, `createSession` throws when the contracts don't declare `SessionShell`'s `initialize` action with a payload that accepts `{}`. `retryInitialization()` throws in that case too.
+- When the `initialize` the session sends itself fails with a network error or a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds. One sent by `retryInitialization()` isn't retried.
+- Once it has failed, `initialization.status` is `'error'`. The first prompt still opens the session, and `retryInitialization()` sends `initialize` again.
+- `cancel()` stops it like any request.
+- A prompt or non-concurrent action dispatched in the same task as `createSession` opens the session instead of `initialize`.
+- With `initialize: false`, the session never sends it by itself, such as for tests or on a server that creates a session while rendering. The session keys then go out with the first prompt or action.
+
+To continue a session later, store `session.sessionId` and `session.sessionToken`, then pass them back to `createSession` as `sessionId` and `sessionToken`. Its `initialize` carries them, so the shopper keeps the conversation and its context. If the session expired, the endpoint answers with a new session, and `session.sessionId` and `session.sessionToken` return the new keys. Only `initialize` recovers this way: with `initialize: false`, the first prompt or action fails instead, so create a session without the keys. A `sessionId` alone, which must be a UUID, opens a new session under that id.
+
+## Dispatching actions
+
+`session.dispatchAction` sends a prompt or a component action. Its promise resolves once the dispatch's own request ends, and never rejects, so it needs no `.catch`. A message that can't be sent is dropped with a warning in development, and nothing is sent: an action with no `sourceComponentId`, one from a node that matches no component, or one whose payload fails validation.
+
+### Submitting a prompt
+
+A prompt typed outside A2-UI, such as in your own search box, is a `SubmitPromptAction`:
+
+```typescript
+await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'show me running shoes'}});
+```
+
+It opens a new streaming turn whose `input.prompt` records the prompt. It needs no rendered component, so it can open the first turn of a session.
+
+### Component actions
+
+A component action is the action an A2-UI 1.0 renderer reports, the `action` object of the renderer-to-agent message (`A2uiRendererAction`: `name`, `surfaceId`, `sourceComponentId`, `context`). Pass it to `session.dispatchAction` as is. The session finds the dispatching component among its live surfaces, whichever run created them, validates the payload against that component's contract, and sends the action.
+
+The endpoint announces, with each surface, which of its actions open a turn and which are concurrent; you declare nothing.
+
+- An action that opens a turn, such as a follow-up suggestion, opens a new streaming turn whose `input.action` records it, as a prompt does.
+- A concurrent action is sent beside the current request. See [Concurrent and cached actions](#concurrent-and-cached-actions).
+- Any other action only updates the surfaces. Its run is recorded with the latest turn, or with `session.initialization` before the first turn, and never changes their `status`.
+
+An action announced as both turn-opening and concurrent is sent as concurrent.
 
 ### One request at a time
 
-Thermidor sends one request at a time per session, `initialize`, prompts, component actions and retries alike, except the [concurrent actions](#concurrent-and-cached-actions) the producer announces. The Gateway runs one turn per session and refuses a request that arrives meanwhile (see [Concurrency conflicts](#concurrency-conflicts)). A dispatch made while a request is in flight is withheld: nothing is sent, nothing is queued, and its promise resolves at once with a dev-only warning. To send it, dispatch it again once the session is free. Each `dispatchAction` promise resolves once its own request ends.
+The session sends one request at a time, `initialize`, prompts, actions and retries alike, except for concurrent actions. The endpoint refuses a second request for a session while it answers one. A dispatch made while a request is in flight is withheld: nothing is sent or queued, and its promise resolves at once with a warning in development. Dispatch it again once the session is free.
 
-- `session.request` is the request being sent (`{kind: 'initialize'}`, `{kind: 'prompt', turnId}` or `{kind: 'action', component, name, surfaceId, sourceComponentId, turnId?}`, with no `turnId` before the first turn), or `undefined` when idle. An action's run counts, a follow-up included. Read it synchronously, or through `subscribe`, to know when a dispatch would be withheld: disable or dim the controls that would send one, or keep the shopper's latest intent and dispatch it once `request` is `undefined`. Concurrent actions are never withheld for it. `component` is the dispatching node's discriminant, so a consumer can key its own action lists, such as the actions that keep its surfaces usable, by component and action name, typed by the contracts with `ComponentActionNames`.
-- `cancel()` stops the request in flight, but `session.request` stays set until it has unwound, a few microtasks later, so a dispatch made right after `cancel()` is withheld. Wait for `request` to become `undefined`, through `subscribe`, before sending the next one. A cancelled action sets no `session.actionError`.
-- The Gateway can't stop an agent run yet, so a cancelled prompt's run may keep the session busy there. The next request then waits in conflict retries, with `session.request` set, until the run ends, and fails if it is still refused once the 30-second conflict budget has run out.
-- A search box that dispatches `fetchSuggestions`, an ordinary action unless the producer announces it as concurrent, debounces it, keeps only the latest query while the session is busy, and dispatches it once `request` is `undefined`, unless it is the query last sent. To submit while a `fetchSuggestions` is in flight, it calls `cancel()`, waits for `request` to become `undefined`, then dispatches `submitPrompt`. The cancelled request may still hold the Gateway's turn slot, so the prompt may wait in conflict retries. When `session.isConcurrent({surfaceId, name: 'fetchSuggestions'})` is `true` for the search box's surface, the session sends the suggestions beside the turn: the search box dispatches each query at once, whatever is in flight, and a submit neither cancels nor waits for a suggestion.
+- `session.request` is the request in flight: `{kind: 'initialize'}`, `{kind: 'prompt', turnId}` or `{kind: 'action', component, name, surfaceId, sourceComponentId, turnId?}`, or `undefined` when idle. Read it, or watch it through `subscribe`, to disable the controls that would be withheld, or to keep the shopper's latest intent and dispatch it once `request` is `undefined`. `ComponentActionNames` gives, for your contracts, the list of action names of each component, keyed by component, so you can type such lists.
+- After `cancel()`, `session.request` stays set until the request has unwound, a few microtasks later, so a dispatch made right away is withheld. Wait for `request` to become `undefined`. A cancelled action sets no `actionError`.
+- A cancelled request may keep the session busy on the endpoint until its run ends. The next request then waits in [conflict retries](#concurrency-conflicts).
+- A search box that dispatches `fetchSuggestions` as an ordinary action should debounce it, keep only the latest query while the session is busy, and dispatch it once `request` is `undefined`. To submit while a suggestion request is in flight, call `cancel()`, wait for `request` to become `undefined`, then dispatch `submitPrompt`. When `session.isConcurrent({surfaceId, name: 'fetchSuggestions'})` is `true`, dispatch each query at once instead.
 
 ### Concurrent and cached actions
 
-The producer can answer some actions beside the turn, such as instant products for the highlighted suggestion. It announces them with the surface, in the AG-UI `metadata` of its snapshot, by surface id, as it announces turn-opening actions:
+The endpoint can answer some actions beside the conversation, such as instant products for a highlighted suggestion. It announces them per surface, optionally with how long their answers can be reused.
 
-```json
-"metadata": {
-  "concurrentActions": {"<surfaceId>": {"fetchInstantProducts": {"cache": {"ttlMs": 60000}}}}
-}
-```
-
-Each concurrent action can carry a `cache` policy, the lifetime of its answers; without one, its answers are not reused. The latest announcement for a surface wins, and an empty entry revokes it. If any action in a surface's entry doesn't have this shape, such as a `cache` without a positive `ttlMs`, the whole entry is ignored without a warning, and the surface's previous announcement still applies. A renderer only dispatches: it holds no cache, no retry and no wait for a free session.
-
-- A concurrent action is sent at once, whatever request is in flight, and never sets `session.request`. A prompt or `cancel()` does not stop it. Dispatched before the session has its token, it is withheld: nothing is sent, now or later. Its payload is validated as any action's.
-- `session.isConcurrent({surfaceId, name})` tells whether a dispatch of the action `name` from the surface `surfaceId` would now be sent at once: the producer's latest valid announcement for that surface lists it, and the session has its token. When it is `false`, hold the dispatch until `session.request` is `undefined`, as for any action. Read it again through `subscribe`, as a later announcement may change it. Rely on it rather than reading the announcements yourself.
-- `session.concurrentRequests` lists the concurrent actions whose latest dispatch from their node awaits its answer, one entry per surface, node and action name (`component`, `name`, `surfaceId`, `sourceComponentId`), in the order they were sent. It is in `getSnapshot()` and notifies `subscribe`, as `request` does. An entry leaves the list once that dispatch's answer is applied or it fails, before its promise resolves. A dispatch answered from the cache is never listed. Read it to know whether a newer answer is coming, rather than counting your own dispatches.
-- `session.concurrentFailures` lists the concurrent actions whose latest dispatch from their node failed, one entry per surface, node and action name, with the `message` and the `RUN_ERROR`'s `errorCode` when there is one, in the order they failed. It is in `getSnapshot()` and notifies `subscribe`. An entry stays until the node dispatches that action again, concurrently or as the session's request, whatever else the session sends meanwhile.
-- Once a concurrent dispatch's promise resolves, its outcome reads from the session as that of its node's latest dispatch of the action: it **failed** when `concurrentFailures` lists the node's action, a later dispatch is still **awaited** when `concurrentRequests` lists it, and the latest answer was **applied** otherwise. A superseded dispatch reads its successor's outcome. If the producer revokes the announcement, the next dispatch goes out as the session's request and takes the lane over, aborting an uncached concurrent request still in flight; the outcome then follows `request` and `actionError`, not the two lists. A dispatch withheld for a missing token, which `isConcurrent` tells beforehand, or for an invalid payload changes neither list. The promise still resolves with nothing, so `session.dispatchAction` still type-checks as the renderer's action handler.
-- Only the latest dispatch of an action from a node is applied: each node and action name is its own lane. An older request of the lane still in flight is aborted, unless the action is cached: then it runs to the end, so its answer is cached, and a dispatch with the same cache key joins it instead of sending another.
-- A cached action dispatched again with the same cache key, while its answer is younger than the lifetime the producer announces now, is answered from the session's cache and sends nothing. The key is the surface, the node, the action name, the request's `language`, `country` and `currency`, and the payload. The rest of the context isn't in it, so a change of page URL or cart reaches a cached answer only once it expires. Only an answer whose stream completes without an error is cached. The cache holds the 100 most recently used answers, lives in memory and is never serialized.
-- Its answer may only update the data model of nodes the session already holds; anything else, such as a new surface or component, is dropped with a dev-only warning, and the answer's `metadata` is not read. Its writes reach `session.a2uiMessages` and `session.state`, but no run records them: a later recorded write to the same path replaces them, `session.serialize()` leaves them out, and a restored session shows the state the last recorded run left, so the renderer asks again.
-- It is sent once and never retried, a `409` included. Its failure is listed in `session.concurrentFailures`, with a dev-only warning. It sets no `session.actionError` and changes no run.
+- `session.isConcurrent({surfaceId, name})` tells whether a dispatch of `name` from `surfaceId` would now be sent at once: the endpoint's latest announcement for that surface lists it, and the session has its token. When it is `false`, wait for `session.request` to be `undefined`, as for any action. A later announcement can change it, so read it again through `subscribe`.
+- A concurrent action is sent at once, whatever request is in flight, and never sets `session.request`. A prompt or `cancel()` doesn't stop it. Its payload is validated as any action's. Dispatched before the session has its token, it is dropped.
+- Each node and action name is a lane: only the latest dispatch is applied, and an older request of the lane still in flight is aborted, unless the action is cached.
+- A cached action dispatched again with the same surface, node, action name, payload, `language`, `country` and `currency`, while its answer is younger than the announced lifetime, is answered from the cache and sends nothing. Other context changes, such as the page URL or the cart, don't reach a cached answer until it expires. Only answers that complete without error are cached. The cache holds the 100 most recently used answers, in memory only.
+- Its answer may only update the data model of nodes the session already holds; anything else, such as a new surface, is dropped with a warning in development. Its writes reach `session.a2uiMessages` and `session.state`, but no run records them: a later recorded write to the same path replaces them, and `serialize()` leaves them out.
+- It is sent once, never retried. It sets no `actionError` and changes no turn.
+- `session.concurrentRequests` lists the concurrent actions whose latest dispatch from their node awaits its answer (`component`, `name`, `surfaceId`, `sourceComponentId`). A dispatch answered from the cache is never listed.
+- `session.concurrentFailures` lists those whose latest dispatch failed, with `message` and, when the endpoint sent one, `errorCode`. An entry stays until the node dispatches that action again.
+- Once a concurrent dispatch's promise resolves, read its outcome from these lists: it **failed** when `concurrentFailures` lists its node's action, a later dispatch is **awaited** when `concurrentRequests` lists it, and its answer was **applied** otherwise. If the endpoint stops announcing the action as concurrent, its next dispatch is sent as the session's request, and its outcome follows `request` and `actionError` instead.
 
 ### Optimistic values
 
-To show a gesture's expected value until the session has answered it, show that value from the moment the gesture is sent until its dispatch promise resolves, then give way to the producer's value. A renderer that returns its action handler's promise from its own dispatch, as `@a2ui/web_core`'s surfaces do, hands back the `session.dispatchAction` promise, so awaiting the renderer's dispatch is enough. Thermidor doesn't depend on a UI framework, so any state mechanism works. With React's `useOptimistic`, for example, a transition that awaits the dispatch lasts exactly that long:
+To show a gesture's expected value until the endpoint answers it, show that value until the dispatch's promise resolves, then show the endpoint's value. The gesture needs no rollback when it fails or is withheld. With React's `useOptimistic`, for example, a transition that awaits the dispatch lasts exactly that long:
 
 ```tsx
-const [values, addOptimisticValues] = useOptimistic(producerValues);
+import {startTransition, useOptimistic} from 'react';
+import type {A2uiRendererAction, Session} from '@coveo/thermidor';
 
-startTransition(async () => {
-  addOptimisticValues(values.map((v) => (v.value === 'Nike' ? {...v, state: 'selected'} : v)));
-  await renderer.dispatchAction({event: {name: 'toggleSelect', context: {value: 'Nike'}}});
-});
+function useOptimisticValue<T>(session: Session, endpointValue: T) {
+  const [value, setOptimisticValue] = useOptimistic(endpointValue);
+  const dispatch = (expectedValue: T, action: A2uiRendererAction) =>
+    startTransition(async () => {
+      setOptimisticValue(expectedValue);
+      await session.dispatchAction(action);
+    });
+  return [value, dispatch] as const;
+}
 ```
 
-The optimistic value gives way to the producer's once the gesture is over, whatever the outcome, so a failed or withheld gesture needs no rollback. A withheld gesture's promise resolves at once, so its optimistic value disappears as soon as it shows: while `session.request` is set, disable the controls whose action would be withheld, or hold their latest value back until the session is free (see [One request at a time](#one-request-at-a-time)). Thermidor never computes the expected value: the integrator does.
+A withheld dispatch resolves at once, so its optimistic value disappears as soon as it shows. While `session.request` is set, disable the controls whose action would be withheld.
 
 ### Concurrency conflicts
 
-When the Gateway is still busy with another request for the session, it rejects the new one (`409`, `AGENT:ACTION_IN_FLIGHT`); a `409` with another `errorCode` is an ordinary failure. Thermidor sends the request again, rebuilt so the context providers are read again, after a backoff that starts at 250 ms and doubles up to 4 seconds, with jitter, while less than 30 seconds have passed since the first attempt, the attempts included. That budget only decides whether to try again: the last attempt, sent just before it runs out, can still succeed after it. `session.request` stays set meanwhile, and a conflict that recovers shows nothing. `cancel()` stops the retries. [Concurrent actions](#concurrent-and-cached-actions) are never retried. Other rejections, such as a `429` or a `503`, aren't retried either, except for the `initialize` the session sends itself (see [Opening the session](#opening-the-session)).
+When the endpoint is still busy with another request for the session, it rejects the new one with a `409` whose `errorCode` is `AGENT:ACTION_IN_FLIGHT`. The session sends the request again, reading the context providers again, after a backoff that starts at 250 ms and doubles up to 4 seconds, with jitter, while less than 30 seconds have passed since the first attempt. `session.request` stays set meanwhile, and `cancel()` stops the retries. Concurrent actions are never retried, and other rejections, such as a `429` or a `503`, aren't retried either, except for the `initialize` the session sends itself (see [Opening the session](#opening-the-session)).
 
-If it gives up:
+If it gives up, a prompt's turn becomes `'error'`, an action that opens a turn fails its turn and sets `actionError`, and any other action sets `actionError`.
 
-- an **action** that does not open a turn ends without changing any turn, which releases its optimistic hold, and `session.actionError` reports it;
-- an **action that opens a turn** sets `session.actionError` too, and its turn becomes `error`, retryable with `retry(turnId)` while it is the last turn;
-- a **prompt**'s turn becomes `error`, retryable with `retry(turnId)` while it is the last turn.
+### Failed actions
 
-`session.actionError` stays set until the session sends its next prompt or action, `retry(turnId)` included. A withheld dispatch, a concurrent action and `initialize` leave it as it is: a concurrent action reports its failure in `session.concurrentFailures` (see [Concurrent and cached actions](#concurrent-and-cached-actions)).
+`session.actionError` reports the last component action that failed (`message`, `errorCode?`, `component`, `name`, `surfaceId`, `sourceComponentId`), so you can show the failure next to the block it came from. It is set when an action that opens no turn is rejected, streams `RUN_ERROR`, ends without a terminal event, or can't be built. An action that opens a turn fails its turn instead, and sets `actionError` only when it gives up on a conflict. Surface updates streamed before the failure stay.
 
-## The Turn / TurnResponse model
+`actionError` stays set until the session sends its next prompt or non-concurrent action, `retry` included. A concurrent action reports its failure in `concurrentFailures` instead.
+
+## Turns
 
 Each turn pairs one `input` with its streamed `response`:
 
@@ -165,25 +226,27 @@ interface Turn {
   input: {prompt?: string; action?: TurnAction}; // the prompt, or the action that opened the turn
   response: TurnResponse;
   status: 'streaming' | 'complete' | 'error';
-  error?: string; // present iff status === 'error'
-  reason?: 'cancelled' | 'failed'; // present iff status === 'error'
-  errorCode?: string; // the gateway's RUN_ERROR code, e.g. 'AGENT:UPSTREAM_TIMEOUT', when it sent one
+  error?: string; // set when status is 'error'
+  reason?: 'cancelled' | 'failed'; // set when status is 'error'
+  errorCode?: string; // the endpoint's RUN_ERROR code, when it sent one
 }
 
 interface TurnResponse {
-  activities: Activity[]; // raw snapshot log, latest snapshot per messageId, defaults to []
+  activities: Activity[]; // the run's surface snapshots, the latest per message id
   surfaces: DiscoveredSurface[]; // the live surfaces this turn created
-  agent?: {messages: AgentMessage[]; toolCalls: ToolCall[]}; // present only when the router invoked an agent
+  agent?: {messages: AgentMessage[]; toolCalls: ToolCall[]}; // set when an agent answered
 }
 ```
 
-`activities` is routing-neutral and always present. `agent` appears only when the router invoked an agent for the turn. Consumers read `turn.input.prompt`, `turn.response.surfaces` (where to draw the turn's blocks) and `turn.response.agent?.messages` / `turn.response.agent?.toolCalls`.
+Read `turn.input.prompt`, `turn.response.surfaces` to know where to draw the turn's surfaces, and `turn.response.agent?.messages` and `turn.response.agent?.toolCalls`.
 
 ### Stopped and failed turns
 
-An errored turn, and an errored `session.initialization`, says why in `reason`: `'cancelled'` when `session.cancel()` stopped it, `'failed'` otherwise (a `RUN_ERROR`, a rejected or broken request, a stream that ended early, or a run restored while it was streaming). A `RUN_ERROR` also keeps the gateway's `errorCode`, such as `AGENT:INTERNAL_ERROR`, `AGENT:UPSTREAM_TIMEOUT`, `AGENT:RESPONSE_SIZE_EXCEEDED` or `AGENT:INCOMPLETE_AGENT_RESPONSE`. Pick the text from these rather than showing `error`, whose gateway messages end with a documentation URL:
+An errored turn, and an errored `session.initialization`, says why in `reason`: `'cancelled'` when `cancel()` stopped it, `'failed'` otherwise (a `RUN_ERROR`, a rejected or broken request, a stream that ended early, or a run restored while it was streaming). A `RUN_ERROR` also sets `errorCode`, such as `AGENT:INTERNAL_ERROR`, `AGENT:UPSTREAM_TIMEOUT`, `AGENT:RESPONSE_SIZE_EXCEEDED` or `AGENT:INCOMPLETE_AGENT_RESPONSE`. Pick the text to show from these rather than from `error`, which is written for developers:
 
 ```tsx
+import type {Session, Turn} from '@coveo/thermidor';
+
 function TurnError({turn, session}: {turn: Turn; session: Session}) {
   if (turn.status !== 'error') {
     return null;
@@ -202,55 +265,57 @@ function TurnError({turn, session}: {turn: Turn; session: Session}) {
 }
 ```
 
-`retry` clears `error`, `reason` and `errorCode` along with the turn's response.
+`retry(turnId)` sends the turn's prompt, or the action that opened it, again. It applies only to the last turn, only when its `status` is `'error'`, and is withheld while a request is in flight. It clears the turn's `error`, `reason`, `errorCode` and response.
 
-### Session-scoped surfaces
+## Surfaces and the renderer stream
 
-Surfaces live in the session, not in the turn that created them. The session derives them from one ordered activity log: the initialization's activities, then each turn's. A surface lives from its `createSurface` until its `deleteSurface`, whichever runs carry them, and a `createSurface` for a live id replaces that surface, so a producer mints a new id for each new surface.
+Surfaces belong to the session, not to the turn that created them. A surface lives from its `createSurface` until its `deleteSurface`, whichever runs carry them, and a `createSurface` for a live id replaces that surface.
 
-- `session.surfaces` lists every live surface in creation order; a surface the agent deletes leaves it, and one it re-creates moves to the end. Each turn's `response.surfaces` lists the live surfaces that turn created; one a later run creates again under its live id, such as the answer to an action recorded with a later turn, stays with the turn that first created it. Find one no turn created, such as the shell, by its `rootComponentType`. A loading placeholder is listed only while the run that last created it streams: while its turn or the initialization streams, or while the request in flight streams into that run and had not found it already left behind; one the agent left behind (a cancelled run, an error, a restored session) leaves the lists, so a consumer draws a skeleton for every listed surface whose `isLoading` holds.
-- `session.a2uiMessages` is the whole session's renderer stream: the A2-UI v1.0 messages of every run, as Agent Gateway sent them, in arrival order. It only grows, so a single A2-UI 1.0 renderer, whichever library or code it is, is fed each new message once. Before a `createSurface` that replaces a live surface, it carries a `deleteSurface` for it, and it leaves out an `updateComponents` or `updateDataModel` for a surface that is not live, since the A2-UI 1.0 specification makes both errors, and a `deleteSurface` for a surface it never created, since the specification requires that surface's `createSurface` first. Only well-formed messages whose `version` is `"1.0"` enter it (one operation, naming its surface); an `updateDataModel` without the `value` A2-UI 1.0 requires, or whose `path` has an empty token, does not.
-- `session.state` is the validated data model of every live surface, keyed by surface id, whichever run wrote it, with the answers to concurrent actions on top.
-- An action resolves its source component across the session's live surfaces, so the surfaces of earlier runs keep accepting actions. The run of an action that opens no turn only updates the surfaces: its surface snapshots are recorded with the active turn, or with the initialization before the first turn, and it never changes the status of a turn or of the initialization. When it fails, whether the endpoint rejects it, it streams `RUN_ERROR`, its stream ends without a terminal event or its request cannot be built, `session.actionError` identifies the action (`message`, `component`, `name`, `surfaceId`, `sourceComponentId`), so a consumer can show the failure next to the block it came from. An action that opens a turn fails that turn instead, and sets `session.actionError` only when it gives up on a [concurrency conflict](#concurrency-conflicts).
+- `session.surfaces` lists every live surface in creation order. Each turn's `response.surfaces` lists the live surfaces that turn created. Find a surface no turn created, such as the shell, by its `rootComponentType`.
+- Each `DiscoveredSurface` carries `surfaceId`, `rootComponentType`, `isLoading`, which is `true` while the surface is a loading placeholder, and `readOnly` on a restored surface. A placeholder its run left behind, such as after a cancel or an error, leaves the lists, so draw a skeleton for every listed surface whose `isLoading` is `true`.
+- `session.a2uiMessages` is the session's renderer stream: the A2-UI 1.0 messages of every run, as the endpoint sent them, in arrival order. It only grows, so feed each new message to one renderer once. It keeps the stream valid for a single renderer: it adds a `deleteSurface` before a `createSurface` that replaces a live surface, and leaves out messages whose `version` isn't `"1.0"`, updates for a surface that isn't live, a `deleteSurface` for a surface it never created, and an `updateDataModel` without a `value` or whose `path` has an empty segment.
+- `session.state` is the validated data model of every live surface, keyed by surface id, with the answers to concurrent actions on top.
+- An action resolves its source component across all live surfaces, so the surfaces of earlier turns keep accepting actions.
 
-Each `DiscoveredSurface` carries `surfaceId`, `rootComponentType`, and `isLoading`, which is `true` while the surface's data model declares `isLoading: true` (a loading placeholder for `rootComponentType`).
+## Validation
 
-## Validation and displayed values
+The injected `contracts` are the session's only validation source, and the session runs them itself: you never call Zod.
 
-- **Client-side validation is retained, transparently.** The injected `contracts` schema stays the sole validation source, but the consumer never runs Zod and writes no adapter glue. Inbound `updateDataModel` ops, whole-model replacements included, and the initial data model of a `createSurface` are validated before they are applied to `session.state`, against the components of every live surface; outbound action payloads are validated in the private dispatch path before the POST. Both boundaries live inside the core. `session.a2uiMessages` is derived from the raw stream, so the renderer still receives an op that validation drops from `session.state`, and the node states of a `createSurface.dataModel` that validation leaves out of it.
-- **Displayed-value formatting is agent-produced.** The renderer shows the state it receives through its `{ "@path" }` bindings; Thermidor does not reformat displayed values.
+- Each `updateDataModel` operation, and the initial data model of a `createSurface`, is validated against the contracts of the surface's components before it is applied to `session.state`.
+- Each action payload is validated against the component's contract before the action is sent.
+- The renderer shows the values the endpoint sends. The session doesn't reformat them.
 
-## Injected schema, endpoint, and context
-
-- **Contracts schema** — a consumer-injected Zod discriminated union (`contracts`) is the sole source for component-state and action-payload validation. Thermidor accepts it through a structural typing seam (`ContractsSchema` / `ComponentContractSchema` / `ParsableSchema`) that reads only public Zod API, so it declares no dependency on any specific schema package. It declares `zod` as a peer dependency spanning both majors (`3.25.76 || ^4`), so validation runs through the single shared `zod` instance resolved by the injected schema. A consumer whose renderer is built on Zod 3 injects a Zod 3 schema, such as `@coveo/thermidor-schema/zod3`.
-- **Endpoint** — when `endpoint` is provided, the client POSTs to it verbatim. When absent, it resolves `https://{orgId}.org.coveo.com` and appends the fixed converse path `/api/preview/organizations/{orgId}/agents/commerce/agui/converse`.
-- **Context providers** — `navigatorContextProvider` (required) and `commerceContextProvider` are synchronous functions read fresh per request. The navigator context carries the request's `language`, `country` and `currency`. Context is never stored on the session and never serialized.
+The session reads the contracts through public Zod API only, so it works with Zod 3 or Zod 4 schemas. If your renderer is built on Zod 3, inject a Zod 3 schema, such as `ComponentContractsSchema` from `@coveo/thermidor-schema/zod3`.
 
 ## Serialization
 
-`session.serialize()` produces a versioned `SerializedSession` (integer `version >= 1`), distinct from the runtime `Turn` type. Pass it back as `sessionToRestore` in `createSession` to continue a conversation. The initialization, the turns and the session's recorded `state` are persisted, without the answers to concurrent actions; `request`, `actionError`, `concurrentRequests`, `concurrentFailures` and the cache of concurrent answers are not, so a restored session starts idle; the surfaces and the renderer stream are never persisted (they are re-derived from the initialization's and the turns' `activities` on restore); a turn or initialization persisted mid-stream is downgraded to `error` with `'Stream was interrupted'` and `reason: 'failed'`, preserving what it holds. A session serialized while an action that opens no turn is in flight keeps the part of its answer that had arrived, with nothing to mark it unfinished, so serialize while `session.request` is `undefined`.
+`session.serialize()` returns a versioned `SerializedSession`. Pass it back as `sessionToRestore` to continue the conversation.
 
-A session restored with a token resumes through `initialize`; see `SessionConfig.sessionToRestore`. Draw the surfaces whose `readOnly` is `true` without their controls: they are snapshots of the earlier turns, and their actions are refused, except `productClick`, so keep their product links. The surfaces of the last restored turn that created any stay live, so a text-only answer after a search keeps that search's results live. `a2uiMessages` carries no such flag, so look a surface up in `session.surfaces`. A prompt dispatched in the same task as `createSession` goes out in place of the resume, and an expired session then fails it rather than starting a new one, so let the resume go first.
+- It holds the session's `sessionId` and `sessionToken`, which let anyone who has them continue the conversation, so store it as you would a credential.
+- It holds the initialization, the turns and the recorded `state`. It leaves out `request`, `actionError`, the concurrent action lists, the answers to concurrent actions and their cache, so a restored session starts idle. The surfaces and the renderer stream are derived again from the stored runs.
+- A turn or initialization serialized while streaming is restored as `'error'`, with `error: 'Stream was interrupted'` and `reason: 'failed'`. An action that opens no turn and is in flight keeps the part of its answer that had arrived, with nothing to mark it unfinished, so serialize while `session.request` is `undefined`.
+- `createSession` throws when `sessionToRestore` has a `version` that this release doesn't support. A new release can change the version, so start a new session when restoring fails.
+- A restored session with a token resumes through `initialize`. A prompt dispatched in the same task as `createSession` goes out instead of it, and fails if the session expired, so let `initialize` go first.
+- The surfaces of the restored turns are `readOnly`, except those of the last turn that created any. Draw read-only surfaces without their controls: their actions are refused, except `productClick`, so keep their product links. `a2uiMessages` carries no such flag, so look a surface up in `session.surfaces`.
 
-## Recorded interim debt and out-of-scope items
+## Limitations
 
-The following are intentionally **not yet implemented** and are recorded as debt or deferred work:
+- The renderer stream isn't validated. `session.a2uiMessages` carries the endpoint's messages as sent, so the renderer still receives an operation that validation drops from `session.state`.
+- Action payload typing is applied by convention. A renderer hands `dispatchAction` a loosely typed action, so the per-component action types apply only where you use them; the session validates every payload at run time.
+- `DiscoveredSurface.rootComponentType` and `TurnResponse.surfaces` are interim, and may be removed in a breaking release. Prefer `session.surfaces` to a turn's `surfaces`.
 
-- **Interim surface derivation** — `surfaces` is a typed projection derived from `activities`, annotated as interim; the core interprets no `rootComponentType`; consumers read it. It is retired once the server sends typed routing.
-- **Renderer stream bypasses validation** — inbound ops that in-transit validation drops from `session.state` still reach the renderer through `session.a2uiMessages`, and so do the node states of a `createSurface.dataModel` that validation leaves out of `session.state`. A fix must cover both paths.
-- **Enforced action-payload typing at the renderer boundary** — the renderer hands `dispatchAction` a loosely typed action message, so per-component action typing is applied by convention (the consumer opts into the generated `XxxAction` types) rather than enforced at the boundary. Recoverable later if the package owns binding resolution.
-- **Package rename** — deferred as low-stakes; the package remains `@coveo/thermidor`.
+## API reference
 
-## Development
+Every export of `@coveo/thermidor` is documented with TSDoc, which your editor shows.
 
-```bash
-pnpm --filter @coveo/thermidor build      # build project
-pnpm --filter @coveo/thermidor test       # run unit + property tests
-pnpm --filter @coveo/thermidor test:dts   # validate public API surface (incl. DX type test)
+## Contributing
+
+See [`contributors/`](./contributors) for the architecture, the public API rules and the decision records. To build and test the package from the repository root:
+
+```sh
+pnpm --filter @coveo/thermidor build
+pnpm --filter @coveo/thermidor test
+pnpm --filter @coveo/thermidor test:dts
 ```
 
-The API report lives in `api-report/`. When the public API changes, run `pnpm turbo run test:dts --filter=@coveo/thermidor` and commit the updated reports; CI fails otherwise.
-
-## Architecture
-
-See the [Architecture Guide](./contributors/architecture.md) for the internal structure, and the accepted decisions of record in [`contributors/adr`](./contributors/adr).
+`test:dts` updates the API reports in `api-report/`. Commit them when the public API changes; CI fails otherwise.

@@ -183,6 +183,7 @@ const atomicNode = defineConfig({
       'scripts/component-error-contract.spec.mjs',
       'scripts/fully-specified-imports.spec.mjs',
       'scripts/npm-build.spec.mjs',
+      'scripts/side-effects.spec.mjs',
     ],
     environment: 'node',
   },

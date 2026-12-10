@@ -94,12 +94,8 @@ export interface NumberOfValuesParam {
   numberOfValues: number;
 }
 
-export interface FacetIdParam {
-  facetId: string;
-}
-
 export interface FacetFieldParam {
-  field?: string;
+  field: string;
 }
 
 export interface IgnorePathsParam {

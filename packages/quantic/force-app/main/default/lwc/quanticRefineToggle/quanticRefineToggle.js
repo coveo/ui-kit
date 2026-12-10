@@ -32,7 +32,7 @@ import {LightningElement, api} from 'lwc';
  * @category Search
  * @category Insight Panel
  * @example
- * <c-quantic-refine-toggle engine-id={engineId} hide-sort full-screen title="Filters" disable-dynamic-navigation>
+ * <c-quantic-refine-toggle engine-id={engineId} hide-sort full-screen tooltip="Filters" disable-dynamic-navigation>
  *   <div slot="refine-title">Custom Title</div>
  *   <div slot="button-content">
  *     Custom Label
@@ -70,11 +70,11 @@ export default class QuanticRefineToggle extends LightningElement {
    */
   @api fullScreen = false;
   /**
-   * The title of the toggle button.
+   * The tooltip displayed when hovering the toggle button. When it isn't set, the tooltip is `'Sort & Filters'`.
    * @api
    * @type {string}
    */
-  @api title = this.labels.sortAndFilters;
+  @api tooltip;
   /**
    * Indicates whether to disable the dynamic navigation feature according to [the Dynamic Navigation Experience](https://docs.coveo.com/en/3383/leverage-machine-learning/about-dynamic-navigation-experience-dne).
    * @api
@@ -311,7 +311,7 @@ export default class QuanticRefineToggle extends LightningElement {
   get buttonTitle() {
     return this.refineButtonDisabled
       ? this.labels.noFiltersAvailableForThisQuery
-      : this.title;
+      : (this.tooltip ?? this.labels.sortAndFilters);
   }
 
   /**

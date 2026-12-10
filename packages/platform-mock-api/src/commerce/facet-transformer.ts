@@ -28,7 +28,7 @@ interface RequestBody {
 }
 
 interface FacetSearchRequestBody {
-  facetId?: string;
+  field?: string;
   facetQuery?: string;
   query?: string;
   numberOfValues?: number;
@@ -402,10 +402,10 @@ export function createFacetSearchTransformer(
     const requestBody = body as FacetSearchRequestBody;
     const rawQuery = (requestBody.facetQuery || '').toLowerCase();
     const query = rawQuery.replace(/^\*|\*$/g, '');
-    const facetId = requestBody.facetId;
+    const field = requestBody.field;
     const numberOfValues = requestBody.numberOfValues || 10;
 
-    const facet = baseResponse.facets.find((f) => f.facetId === facetId);
+    const facet = baseResponse.facets.find((f) => f.field === field);
 
     if (!facet) {
       return {values: [], moreValuesAvailable: false};
