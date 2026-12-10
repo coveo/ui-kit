@@ -92,9 +92,13 @@ function parseMember(element, parentNode) {
     attribute: paramCase(element.name),
     access: '@api',
     description: element.description || '',
-    required: !element.defaultvalue && !isTagDefined(element, 'optional'),
+    required:
+      !element.defaultvalue &&
+      !isTagDefined(element, 'optional') &&
+      !element.deprecated,
     defaultValue: element.defaultvalue || '',
     type: element.type?.names?.join('|') || '',
+    deprecated: element.deprecated || false,
   };
   if (prop.type.name === 'function') {
     ((prop.type.params = element.params || ''),
