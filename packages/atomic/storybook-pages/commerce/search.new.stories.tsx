@@ -49,7 +49,6 @@ async function initializeCommerceInterface(canvasElement: HTMLElement) {
 const meta: Meta = {
   component: 'search-page',
   title: 'Commerce/Example Pages',
-  tags: ['live-api'],
   id: 'search-page',
   parameters: {
     ...parameters,
