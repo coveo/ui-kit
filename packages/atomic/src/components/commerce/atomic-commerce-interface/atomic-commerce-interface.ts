@@ -318,6 +318,13 @@ export class AtomicCommerceInterface
       return;
     }
 
+    if (typeof locale !== 'object' || locale === null) {
+      this.engine.logger.error(
+        "The `updateLocale` method of `atomic-commerce-interface` only accepts an object since Atomic v4. Pass one instead, for example `updateLocale({language: 'fr', country: 'CA', currency: 'CAD'})`."
+      );
+      return;
+    }
+
     const {language, country, currency} = locale;
 
     if (language || country) {

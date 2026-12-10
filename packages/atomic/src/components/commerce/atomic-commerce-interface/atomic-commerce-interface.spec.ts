@@ -1152,6 +1152,32 @@ describe('atomic-commerce-interface', () => {
 
         expect(setContextMock).not.toHaveBeenCalled();
       });
+
+      it('should log an error and do nothing when called with separate arguments', () => {
+        // @ts-expect-error: the positional form was removed in v4.
+        element.updateLocale('fr', 'CA', 'CAD');
+
+        expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
+          expect.stringContaining(
+            'The `updateLocale` method of `atomic-commerce-interface` only accepts an object since Atomic v4.'
+          )
+        );
+        expect(onLanguageChangeSpy).not.toHaveBeenCalled();
+        expect(setContextMock).not.toHaveBeenCalled();
+      });
+
+      it('should log an error and do nothing when called without an argument', () => {
+        // @ts-expect-error: the locale argument is required.
+        element.updateLocale();
+
+        expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
+          expect.stringContaining(
+            'The `updateLocale` method of `atomic-commerce-interface` only accepts an object since Atomic v4.'
+          )
+        );
+        expect(onLanguageChangeSpy).not.toHaveBeenCalled();
+        expect(setContextMock).not.toHaveBeenCalled();
+      });
     });
   });
 
