@@ -1,0 +1,9 @@
+{
+  ".": "atomic.api.md",
+  "./assets/*": null,
+  "./components": "atomic-components.api.md",
+  "./custom-elements-manifest": null,
+  "./lang/*": null,
+  "./loader": "atomic-loader.api.md",
+  "./themes/*": null
+}
