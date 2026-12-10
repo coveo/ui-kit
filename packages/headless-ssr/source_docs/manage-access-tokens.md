@@ -68,40 +68,100 @@ You don't have to pass the token again.
 An engine's token eventually expires: in the browser, the hydrated engine keeps running for the rest of the visit, and on the server, the token of the configuration can expire while the server runs.
 Configure `renewAccessToken` in the engine configuration: the engine calls it to get a new token when the current one is expired or about to expire, and retries a request once with a new token when the request is rejected as unauthorized.
 
-The engine definition is shared by the server and the browser, so `renewAccessToken` runs in both places: on the server during `fetchStaticState()`, and in the browser after hydration.
-A relative URL such as `fetch('/api/coveo-token')` only works in the browser: on the server there is no page origin to resolve it against, and the call fails.
-Renew the token in a way that works in each place, for example:
+The server and the browser renew the token differently:
+
+- In the browser, `renewAccessToken` asks your own endpoint, which generates the token on the server.
+  A relative URL such as `fetch('/api/coveo-token')` works there, but not on the server, which has no page origin to resolve it against.
+- On the server, `renewAccessToken` generates the token directly.
+  That code uses credentials, such as an API key, that must never reach the browser.
+
+So the shared engine configuration holds no renewal function: the server and the browser each build their own engine definition from it, and inject their own `renewAccessToken`.
+
+The shared configuration, imported by both sides, holds no secret:
 
 ```ts
-// lib/engine.ts
+// lib/engine-config.ts (shared)
 
-export const {searchEngineDefinition} = defineSearchEngine({
+import {
+  defineResultList,
+  defineSearchBox,
+  type SearchEngineDefinitionOptions,
+} from '@coveo/headless-ssr';
+
+export const config = {
   configuration: {
     organizationId: '<ORGANIZATION_ID>',
     accessToken: '<ACCESS_TOKEN>',
+  },
+  controllers: {
+    searchBox: defineSearchBox(),
+    resultList: defineResultList(),
+  },
+} satisfies SearchEngineDefinitionOptions;
+```
+
+The server-only modules generate the token and build the engine definition that fetches the static state:
+
+```ts
+// lib/search-token.server.ts (server only)
+
+import 'server-only';
+
+export async function generateSearchToken(): Promise<string> {
+  // Your token generation, with the API key read from the server's environment.
+  return requestSearchToken(process.env.COVEO_API_KEY!);
+}
+```
+
+`requestSearchToken()` stands for your call to the [search token API](https://docs.coveo.com/en/56/), authenticated with that API key.
+
+```ts
+// lib/engine.server.ts (server only)
+
+import 'server-only';
+import {defineSearchEngine} from '@coveo/headless-ssr';
+import {config} from './engine-config';
+import {generateSearchToken} from './search-token.server';
+
+export const {searchEngineDefinition: serverSearchEngineDefinition} = defineSearchEngine({
+  ...config,
+  configuration: {...config.configuration, renewAccessToken: generateSearchToken},
+});
+```
+
+The browser module builds the engine definition that hydrates the static state:
+
+```ts
+// lib/engine.ts (browser)
+
+import {defineSearchEngine} from '@coveo/headless-ssr';
+import {config} from './engine-config';
+
+export const {searchEngineDefinition} = defineSearchEngine({
+  ...config,
+  configuration: {
+    ...config.configuration,
     renewAccessToken: async () => {
-      if (typeof window === 'undefined') {
-        // On the server: generate the token directly, without an HTTP round trip.
-        const {generateSearchToken} = await import('./search-token.server.js');
-        return generateSearchToken();
-      }
-      // In the browser: ask your own endpoint, which generates the token on the server.
       const response = await fetch('/api/coveo-token');
       const {token} = await response.json();
       return token;
     },
   },
-  controllers: {
-    // ...
-  },
 });
 ```
 
-`generateSearchToken()` stands for your server-side token generation, which uses an API key that must never reach the browser.
-The dynamic `import()` keeps that module out of the browser bundle; with Next.js, you can also mark it with `import 'server-only'`.
-Alternatively, call your token endpoint with an absolute URL on the server.
+The server calls `serverSearchEngineDefinition.fetchStaticState()`, and the browser passes the static state to `searchEngineDefinition.hydrateStaticState()`.
+Both definitions are built from the same configuration and controllers, so the static state of one hydrates with the other.
+With React, build the hooks and the provider from the browser module's definition (`defineSearchEngine()` of `@coveo/headless-ssr/react`), and fetch the static state with the server module's definition.
 
-`renewAccessToken` is part of the configuration, so every engine built from the definition renews its own token without changing anything shared between requests.
+> [!IMPORTANT]
+>
+> Never import `lib/search-token.server.ts` or `lib/engine.server.ts` from code that runs in the browser, directly or through another module, and never import them from `lib/engine-config.ts`.
+> The `import 'server-only'` line, from the [`server-only`](https://www.npmjs.com/package/server-only) package, makes a Next.js build fail when a browser module imports them.
+> Other frameworks have their own boundary: for example, React Router refuses to bundle `.server.ts` modules for the browser.
+> Without such a boundary, keep these modules out of every file your browser bundle starts from.
+
+`renewAccessToken` is part of each engine configuration, so every engine renews its own token without changing anything shared between requests.
 
 ## Summary
 
