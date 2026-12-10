@@ -418,7 +418,7 @@ Build your app with a bundler that drops the unused imports:
 
 #### Classes imported from `@coveo/atomic/components` with esbuild <!-- KIT-6159 -->
 
-With esbuild, which Angular CLI's default builder runs, importing one class from `@coveo/atomic/components`, as Atomic Angular does, also bundled and registered many components that the app didn't use. esbuild now keeps only the components your app uses, so a component that your app inserts only as HTML, such as through `innerHTML`, is no longer registered unless you import it.
+With esbuild, which Angular CLI's default builder runs, importing one class from `@coveo/atomic/components`, as Atomic Angular does, also bundled and registered many components that the app didn't use. esbuild now keeps only the components your app uses, so a component that your app inserts only as HTML, such as through `innerHTML`, is no longer registered unless you import it. This doesn't apply to an app that also imports a value from `@coveo/atomic`: see "`defineCustomElements` and esbuild".
 
 **Atomic Version 3**
 

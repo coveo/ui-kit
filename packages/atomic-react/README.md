@@ -12,7 +12,7 @@ The integration of React-based projects (using JSX) with Web based components ca
 
 ## Bundlers
 
-We recommend building Atomic React apps with [Vite](https://vite.dev/) or [Rsbuild](https://rsbuild.rs/). We no longer recommend [esbuild](https://esbuild.github.io/) or tools built on it: they bundle Atomic components that your app doesn't use, about 0.7 MB more JavaScript on a small page.
+We recommend building Atomic React apps with [Vite](https://vite.dev/) or [Rsbuild](https://rsbuild.rs/). With [esbuild](https://esbuild.github.io/) or tools built on it, an app that imports a value from `@coveo/atomic`, such as `initializeBindings`, loads and registers Atomic components that it doesn't use: about 0.8 MB more JavaScript on a small page.
 
 ## Usage
 
