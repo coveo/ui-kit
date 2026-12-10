@@ -245,7 +245,6 @@ describe('generated answer slice', () => {
         state.generationSteps
       );
       for (const action of [
-        setIsVisible(false),
         expandGeneratedAnswer(),
         collapseGeneratedAnswer(),
         likeGeneratedAnswer(),

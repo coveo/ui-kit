@@ -403,7 +403,7 @@ export const generateAnswer = createAsyncThunk<
       const answerApiQueryParams = await constructAnswerAPIQueryParams(state, navigatorContext);
       // Reading the actions history is asynchronous: a reset or a newer search that happened in
       // the meantime makes this answer obsolete. Every resetAnswer creates a new generationSteps
-      // array, which display changes such as show(), hide(), expand() or collapse() keep.
+      // array, which display changes such as expand(), collapse() or a like keep.
       const currentState = getState() as StreamAnswerAPIState;
       if (
         currentState.generatedAnswer.generationSteps !== state.generatedAnswer.generationSteps ||

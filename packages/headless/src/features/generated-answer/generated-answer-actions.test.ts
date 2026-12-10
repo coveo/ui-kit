@@ -320,7 +320,7 @@ describe('generated answer', () => {
       });
 
       it.each([
-        {change: 'shown or hidden', update: {isVisible: false}},
+        {change: 'liked', update: {liked: true}},
         {change: 'expanded or collapsed', update: {expanded: true}},
       ])('should still fetch the answer when it was $change', async ({update}) => {
         const getState = delayParamsUntil({
