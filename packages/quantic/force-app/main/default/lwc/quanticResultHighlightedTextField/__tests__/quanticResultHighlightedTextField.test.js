@@ -40,6 +40,7 @@ const defaultOptions = {
 let isInitialized = false;
 
 const mockHighlightString = jest.fn();
+let bundleHasHighlightUtils = true;
 
 // @ts-ignore
 mockHeadlessLoader.initializeWithHeadless = (element, engineId, initialize) => {
@@ -57,9 +58,11 @@ mockHeadlessLoader.getHeadlessBundle = () => {
     ResultTemplatesHelpers: {
       getResultProperty: (result, field) => result[`${field}`],
     },
-    HighlightUtils: {
-      highlightString: mockHighlightString,
-    },
+    ...(bundleHasHighlightUtils && {
+      HighlightUtils: {
+        highlightString: mockHighlightString,
+      },
+    }),
   };
 };
 
@@ -88,6 +91,7 @@ describe('c-quantic-result-highlighted-text-field', () => {
       document.body.removeChild(document.body.firstChild);
     }
     isInitialized = false;
+    bundleHasHighlightUtils = true;
     jest.clearAllMocks();
   }
 
@@ -232,6 +236,24 @@ describe('c-quantic-result-highlighted-text-field', () => {
 
         expect(fieldValueElement.textContent).toBe('1024');
         expect(mockHighlightString).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when the Headless bundle has no HighlightUtils', () => {
+      it('should display the field value as written', async () => {
+        bundleHasHighlightUtils = false;
+        const valueWithAngleBrackets = 'Save fails with <null> response';
+        const element = createTestComponent({
+          ...defaultOptions,
+          result: {[exampleField]: valueWithAngleBrackets},
+        });
+        await flushPromises();
+
+        const fieldValueElement = element.shadowRoot.querySelector(
+          selectors.valueSelector
+        );
+
+        expect(fieldValueElement.textContent).toBe(valueWithAngleBrackets);
       });
     });
   });
