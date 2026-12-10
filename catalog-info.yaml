@@ -15,7 +15,6 @@ spec:
     - ./packages/converse/catalog-info.yaml
     - ./packages/coveo-analytics/catalog-info.yaml
     - ./packages/create-ui/catalog-info.yaml
-    - ./packages/headless-react/catalog-info.yaml
     - ./packages/headless-ssr/catalog-info.yaml
     - ./packages/headless/catalog-info.yaml
     - ./packages/quantic/catalog-info.yaml
