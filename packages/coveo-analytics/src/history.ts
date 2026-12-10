@@ -6,36 +6,41 @@ export const MAX_NUMBER_OF_HISTORY_ELEMENTS: number = 20;
 export const MIN_THRESHOLD_FOR_DUPLICATE_VALUE: number = 1000 * 60;
 export const MAX_VALUE_SIZE = 75;
 
+// Shared by every HistoryStore, since they all read and write the same STORE_KEY:
+// CoveoAnalyticsClient.clear() and Headless use separate instances over the same storage.
+let pendingWrite: Promise<void> = Promise.resolve();
+let clearCount = 0;
+
 export class HistoryStore {
   private store: WebStorage;
   constructor(store?: WebStorage) {
     this.store = store || getAvailableStorage();
   }
 
-  private pendingWrite: Promise<void> = Promise.resolve();
-
   /**
-   * Adds an element to the history. Calls on the same store run one after the other, each one
-   * reading the history the previous one wrote, so overlapping calls don't drop elements.
+   * Adds an element to the history. Calls run one after the other, each one reading the history
+   * the previous one wrote, so overlapping calls don't drop elements. An element still waiting
+   * when `clear()` is called is dropped with the rest of the history.
    */
   addElementAsync(elem: HistoryElement): Promise<void> {
-    const write = this.pendingWrite.then(() => this.appendElement(elem));
-    this.pendingWrite = write.catch(() => {});
+    const clearCountWhenAdded = clearCount;
+    const write = pendingWrite.then(() => this.appendElement(elem, clearCountWhenAdded));
+    pendingWrite = write.catch(() => {});
     return write;
   }
 
   async getHistoryAsync(): Promise<HistoryElement[]> {
-    await this.pendingWrite;
+    await pendingWrite;
     const history = await this.getHistoryWithInternalTimeAsync();
     return this.stripEmptyQueries(this.stripInternalTime(history));
   }
 
-  private async appendElement(elem: HistoryElement) {
+  private async appendElement(elem: HistoryElement, clearCountWhenAdded: number) {
     elem.internalTime = new Date().getTime();
     elem = this.cropQueryElement(this.stripEmptyQuery(elem));
     const storedHistory = await this.getHistoryWithInternalTimeAsync();
     const currentHistory = Array.isArray(storedHistory) ? storedHistory : [];
-    if (this.isValidEntry(elem, currentHistory)) {
+    if (clearCountWhenAdded === clearCount && this.isValidEntry(elem, currentHistory)) {
       await this.writeHistory([elem].concat(currentHistory));
     }
   }
@@ -95,6 +100,7 @@ export class HistoryStore {
   }
 
   clear() {
+    clearCount++;
     try {
       this.store.removeItem(STORE_KEY);
     } catch (e) {
