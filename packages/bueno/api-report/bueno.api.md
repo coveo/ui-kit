@@ -17,6 +17,16 @@ export class ArrayValue<T extends PrimitivesValues = PrimitivesValues> implement
 }
 
 // @public (undocumented)
+interface ArrayValueConfig<T extends PrimitivesValues = PrimitivesValues> extends ValueConfig<T[]> {
+    // (undocumented)
+    each?: BooleanValue | NumberValue | StringValue | RecordValue;
+    // (undocumented)
+    max?: number;
+    // (undocumented)
+    min?: number;
+}
+
+// @public (undocumented)
 export class BooleanValue implements SchemaValue<boolean> {
     // Warning: (ae-forgotten-export) The symbol "BooleanValueConfig" needs to be exported by the entry point index.d.ts
     constructor(config?: BooleanValueConfig);
@@ -27,6 +37,14 @@ export class BooleanValue implements SchemaValue<boolean> {
     // (undocumented)
     validate(value: boolean): "value is required." | "value is not a boolean." | null;
 }
+
+// @public (undocumented)
+type BooleanValueConfig = ValueConfig<boolean>;
+
+// Warning: (ae-forgotten-export) The symbol "RecordWithPrimitiveValues" needs to be exported by the entry point index.d.ts
+//
+// @public (undocumented)
+type ComplexRecord = Record<string, PrimitivesValues | RecordWithPrimitiveValues | ArrayValue>;
 
 // @public (undocumented)
 export class EnumValue<T> implements SchemaValue<T> {
@@ -44,6 +62,9 @@ export interface EnumValueConfig<T> extends ValueConfig<T> {
     // (undocumented)
     enum: Record<string | number, string | number>;
 }
+
+// @public (undocumented)
+type InferValuesFromSchema<T> = T extends Schema<infer P> ? P : never;
 
 // @public (undocumented)
 export function isArray(value: unknown): value is Array<PrimitivesValues>;
@@ -90,6 +111,14 @@ export class NumberValue implements SchemaValue<number> {
 }
 
 // @public (undocumented)
+interface NumberValueConfig extends ValueConfig<number> {
+    // (undocumented)
+    max?: number;
+    // (undocumented)
+    min?: number;
+}
+
+// @public (undocumented)
 export type PrimitivesValues = boolean | number | string | object | undefined | null;
 
 // @public (undocumented)
@@ -103,6 +132,15 @@ export class RecordValue implements SchemaValue<ComplexRecord> {
     // (undocumented)
     validate(input: unknown): string | null;
 }
+
+// @public (undocumented)
+type RecordValueConfig = {
+    options: ValueConfig<ComplexRecord>;
+    values: SchemaDefinition<ComplexRecord>;
+};
+
+// @public (undocumented)
+type RecordWithPrimitiveValues = Record<string, PrimitivesValues>;
 
 // @public (undocumented)
 export class Schema<Values extends object> {
@@ -149,6 +187,20 @@ export class StringValue<T extends string = string> implements SchemaValue<strin
 }
 
 // @public (undocumented)
+interface StringValueConfig<T extends string> extends ValueConfig<T> {
+    // (undocumented)
+    constrainTo?: readonly T[];
+    // (undocumented)
+    emptyAllowed?: boolean;
+    // (undocumented)
+    ISODate?: boolean;
+    // (undocumented)
+    regex?: RegExp;
+    // (undocumented)
+    url?: boolean;
+}
+
+// @public (undocumented)
 export class Value<T> implements SchemaValue<T> {
     constructor(baseConfig?: ValueConfig<T>);
     // (undocumented)
@@ -177,18 +229,27 @@ export interface ValueConfig<T> {
 // dist/definitions/schema.d.ts:9:1 - (ae-undocumented) Missing documentation for "SchemaValidationError".
 // dist/definitions/schema.d.ts:12:1 - (ae-undocumented) Missing documentation for "Schema".
 // dist/definitions/schema.d.ts:15:5 - (ae-undocumented) Missing documentation for "validate".
+// dist/definitions/schema.d.ts:18:1 - (ae-undocumented) Missing documentation for "InferValuesFromSchema".
 // dist/definitions/schema.d.ts:19:1 - (ae-undocumented) Missing documentation for "SchemaValues".
+// dist/definitions/values/boolean-value.d.ts:3:1 - (ae-undocumented) Missing documentation for "BooleanValueConfig".
 // dist/definitions/values/boolean-value.d.ts:4:1 - (ae-undocumented) Missing documentation for "BooleanValue".
 // dist/definitions/values/boolean-value.d.ts:7:5 - (ae-undocumented) Missing documentation for "validate".
 // dist/definitions/values/boolean-value.d.ts:8:5 - (ae-undocumented) Missing documentation for "default".
 // dist/definitions/values/boolean-value.d.ts:9:5 - (ae-undocumented) Missing documentation for "required".
 // dist/definitions/values/boolean-value.d.ts:11:1 - (ae-undocumented) Missing documentation for "isBooleanOrUndefined".
 // dist/definitions/values/boolean-value.d.ts:12:1 - (ae-undocumented) Missing documentation for "isBoolean".
+// dist/definitions/values/complex-value.d.ts:6:1 - (ae-undocumented) Missing documentation for "RecordWithPrimitiveValues".
+// dist/definitions/values/complex-value.d.ts:7:1 - (ae-undocumented) Missing documentation for "ComplexRecord".
+// dist/definitions/values/complex-value.d.ts:8:1 - (ae-undocumented) Missing documentation for "RecordValueConfig".
 // dist/definitions/values/complex-value.d.ts:12:1 - (ae-undocumented) Missing documentation for "RecordValue".
 // dist/definitions/values/complex-value.d.ts:15:5 - (ae-undocumented) Missing documentation for "validate".
 // dist/definitions/values/complex-value.d.ts:16:5 - (ae-undocumented) Missing documentation for "default".
 // dist/definitions/values/complex-value.d.ts:17:5 - (ae-undocumented) Missing documentation for "required".
 // dist/definitions/values/complex-value.d.ts:19:1 - (ae-undocumented) Missing documentation for "isRecord".
+// dist/definitions/values/complex-value.d.ts:20:1 - (ae-undocumented) Missing documentation for "ArrayValueConfig".
+// dist/definitions/values/complex-value.d.ts:21:5 - (ae-undocumented) Missing documentation for "min".
+// dist/definitions/values/complex-value.d.ts:22:5 - (ae-undocumented) Missing documentation for "max".
+// dist/definitions/values/complex-value.d.ts:23:5 - (ae-undocumented) Missing documentation for "each".
 // dist/definitions/values/complex-value.d.ts:25:1 - (ae-undocumented) Missing documentation for "ArrayValue".
 // dist/definitions/values/complex-value.d.ts:29:5 - (ae-undocumented) Missing documentation for "validate".
 // dist/definitions/values/complex-value.d.ts:31:5 - (ae-undocumented) Missing documentation for "default".
@@ -200,12 +261,21 @@ export interface ValueConfig<T> {
 // dist/definitions/values/enum-value.d.ts:10:5 - (ae-undocumented) Missing documentation for "validate".
 // dist/definitions/values/enum-value.d.ts:11:5 - (ae-undocumented) Missing documentation for "default".
 // dist/definitions/values/enum-value.d.ts:12:5 - (ae-undocumented) Missing documentation for "required".
+// dist/definitions/values/number-value.d.ts:3:1 - (ae-undocumented) Missing documentation for "NumberValueConfig".
+// dist/definitions/values/number-value.d.ts:4:5 - (ae-undocumented) Missing documentation for "min".
+// dist/definitions/values/number-value.d.ts:5:5 - (ae-undocumented) Missing documentation for "max".
 // dist/definitions/values/number-value.d.ts:7:1 - (ae-undocumented) Missing documentation for "NumberValue".
 // dist/definitions/values/number-value.d.ts:11:5 - (ae-undocumented) Missing documentation for "validate".
 // dist/definitions/values/number-value.d.ts:12:5 - (ae-undocumented) Missing documentation for "default".
 // dist/definitions/values/number-value.d.ts:13:5 - (ae-undocumented) Missing documentation for "required".
 // dist/definitions/values/number-value.d.ts:15:1 - (ae-undocumented) Missing documentation for "isNumberOrUndefined".
 // dist/definitions/values/number-value.d.ts:16:1 - (ae-undocumented) Missing documentation for "isNumber".
+// dist/definitions/values/string-value.d.ts:3:1 - (ae-undocumented) Missing documentation for "StringValueConfig".
+// dist/definitions/values/string-value.d.ts:4:5 - (ae-undocumented) Missing documentation for "emptyAllowed".
+// dist/definitions/values/string-value.d.ts:5:5 - (ae-undocumented) Missing documentation for "url".
+// dist/definitions/values/string-value.d.ts:6:5 - (ae-undocumented) Missing documentation for "regex".
+// dist/definitions/values/string-value.d.ts:7:5 - (ae-undocumented) Missing documentation for "constrainTo".
+// dist/definitions/values/string-value.d.ts:8:5 - (ae-undocumented) Missing documentation for "ISODate".
 // dist/definitions/values/string-value.d.ts:10:1 - (ae-undocumented) Missing documentation for "StringValue".
 // dist/definitions/values/string-value.d.ts:14:5 - (ae-undocumented) Missing documentation for "validate".
 // dist/definitions/values/string-value.d.ts:15:5 - (ae-undocumented) Missing documentation for "default".

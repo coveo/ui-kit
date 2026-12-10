@@ -72,7 +72,48 @@ interface AnalyticsClient {
 }
 
 // @public (undocumented)
+type AnalyticsClientOrigin = 'analyticsFetch' | 'analyticsBeacon';
+
+// @public (undocumented)
 export type AnalyticsClientSendEventHook = <TResult>(eventType: string, payload: any) => TResult | Promise<TResult>;
+
+// @public (undocumented)
+interface AnalyticsRequestClient {
+    // (undocumented)
+    deleteHttpCookieVisitorId: () => Promise<void>;
+    // (undocumented)
+    sendEvent(eventType: string, payload: IRequestPayload): Promise<AnyEventResponse | void>;
+}
+
+// @public (undocumented)
+interface AnswerGeneratedWithAgent {
+    // (undocumented)
+    answerAPIStreamId?: never;
+    // (undocumented)
+    conversationId: string;
+    // (undocumented)
+    generativeQuestionAnsweringId: string;
+}
+
+// @public (undocumented)
+interface AnswerGeneratedWithAnswerAPI {
+    // (undocumented)
+    answerAPIStreamId: string;
+    // (undocumented)
+    conversationId?: never;
+    // (undocumented)
+    generativeQuestionAnsweringId?: never;
+}
+
+// @public (undocumented)
+interface AnswerGeneratedWithSearchAPI {
+    // (undocumented)
+    answerAPIStreamId?: never;
+    // (undocumented)
+    conversationId?: never;
+    // (undocumented)
+    generativeQuestionAnsweringId: string;
+}
 
 // @public (undocumented)
 export type AnyEventResponse = SearchEventResponse | ClickEventResponse | CustomEventResponse | ViewEventResponse;
@@ -145,6 +186,12 @@ export class CaseAssistClient {
     logSelectFieldSuggestion(meta: SelectFieldSuggestionMetadata): Promise<void | AnyEventResponse>;
     // (undocumented)
     logUpdateCaseField(meta: UpdateCaseFieldMetadata): Promise<void | AnyEventResponse>;
+}
+
+// @public (undocumented)
+interface CaseAssistClientOptions extends ClientOptions {
+    // (undocumented)
+    enableAnalytics?: boolean;
 }
 
 // @public (undocumented)
@@ -932,6 +979,11 @@ export interface CustomEventResponse extends DefaultEventResponse {
 export const CustomEventsTypes: Partial<Record<SearchPageEvents | InsightEvents, string>>;
 
 // @public (undocumented)
+type CustomValues = {
+    [key: string]: string | number | boolean;
+};
+
+// @public (undocumented)
 export interface DefaultEventResponse {
     // (undocumented)
     visitId: string;
@@ -1219,6 +1271,12 @@ export type GeneratedAnswerCitationMeta = GeneratedAnswerBaseMeta & {
 };
 
 // @public (undocumented)
+type GeneratedAnswerDocumentIdentifier = {
+    contentIdKey: string;
+    contentIdValue: string;
+};
+
+// @public (undocumented)
 export type GeneratedAnswerFeedbackMeta = GeneratedAnswerBaseMeta & {
     reason: GeneratedAnswerFeedbackReason;
     details?: string;
@@ -1336,7 +1394,19 @@ interface HistoryViewElement extends HistoryElement {
 }
 
 // @public (undocumented)
+interface IAnalyticsRequestOptions extends RequestInit {
+    // (undocumented)
+    url: string;
+}
+
+// @public (undocumented)
 export interface InsightCategoryFacetMetadata extends CategoryFacetMetadata, CaseMetadata {
+}
+
+// @public (undocumented)
+interface InsightClientOptions extends ClientOptions {
+    // (undocumented)
+    enableAnalytics: boolean;
 }
 
 // @public (undocumented)
@@ -1512,6 +1582,34 @@ export type PartialCitationInformation = Omit<DocumentInformation, 'actionCause'
 export type PartialDocumentInformation = Omit<DocumentInformation, 'actionCause' | 'searchQueryUid'>;
 
 // @public (undocumented)
+abstract class Plugin_2 {
+    constructor(input: PluginOptions);
+    // (undocumented)
+    protected client: AnalyticsClient;
+    // (undocumented)
+    abstract getApi(name: string): any;
+    // (undocumented)
+    protected uuidGenerator: typeof v4;
+}
+
+// Warning: (ae-forgotten-export) The symbol "Plugin_2" needs to be exported by the entry point library.d.ts
+// Warning: (ae-forgotten-export) The symbol "PluginWithId" needs to be exported by the entry point library.d.ts
+//
+// @public (undocumented)
+type PluginClass = typeof Plugin_2 & PluginWithId;
+
+// @public (undocumented)
+type PluginOptions = {
+    client: AnalyticsClient;
+    uuidGenerator?: typeof v4;
+};
+
+// @public (undocumented)
+type PluginWithId = {
+    readonly Id: string;
+};
+
+// @public (undocumented)
 let preferredStorage: WebStorage | null;
 
 // @public (undocumented)
@@ -1610,6 +1708,12 @@ export interface SearchEventRequest extends EventBaseRequest {
 
 // @public (undocumented)
 export interface SearchEventResponse extends DefaultEventResponse {
+}
+
+// @public (undocumented)
+interface SearchPageClientOptions extends ClientOptions {
+    // (undocumented)
+    enableAnalytics: boolean;
 }
 
 // @public (undocumented)
@@ -1902,6 +2006,14 @@ export interface StaticFilterToggleValueMetadata extends StaticFilterMetadata {
     staticFilterValue: StaticFilterValueMetadata;
 }
 
+// @public (undocumented)
+interface StaticFilterValueMetadata {
+    // (undocumented)
+    caption: string;
+    // (undocumented)
+    expression: string;
+}
+
 declare namespace storage {
     export {
         getAvailableStorage,
@@ -1916,6 +2028,24 @@ export { storage }
 
 // @public (undocumented)
 const STORE_KEY: string;
+
+// @public (undocumented)
+interface TicketProperties {
+    // (undocumented)
+    category?: string;
+    // Warning: (ae-forgotten-export) The symbol "CustomValues" needs to be exported by the entry point library.d.ts
+    //
+    // (undocumented)
+    custom?: CustomValues;
+    // (undocumented)
+    description?: string;
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    productId?: string;
+    // (undocumented)
+    subject?: string;
+}
 
 // @public (undocumented)
 export interface TriggerExecuteMetadata {
@@ -2006,6 +2136,14 @@ export interface ViewEventResponse extends DefaultEventResponse {
 }
 
 // @public (undocumented)
+interface VisitorIdProvider {
+    // (undocumented)
+    getCurrentVisitorId: () => Promise<string>;
+    // (undocumented)
+    setCurrentVisitorId: (visitorId: string) => void;
+}
+
+// @public (undocumented)
 export interface VisitResponse {
     // (undocumented)
     id: string;
@@ -2087,6 +2225,8 @@ interface WebStorage {
 // dist/definitions/caseAssist/caseAssistClient.d.ts:8:5 - (ae-undocumented) Missing documentation for "getIsAnonymous".
 // dist/definitions/caseAssist/caseAssistClient.d.ts:9:5 - (ae-undocumented) Missing documentation for "getSearchUID".
 // dist/definitions/caseAssist/caseAssistClient.d.ts:10:5 - (ae-undocumented) Missing documentation for "getLanguage".
+// dist/definitions/caseAssist/caseAssistClient.d.ts:12:1 - (ae-undocumented) Missing documentation for "CaseAssistClientOptions".
+// dist/definitions/caseAssist/caseAssistClient.d.ts:13:5 - (ae-undocumented) Missing documentation for "enableAnalytics".
 // dist/definitions/caseAssist/caseAssistClient.d.ts:15:1 - (ae-undocumented) Missing documentation for "CaseAssistClient".
 // dist/definitions/caseAssist/caseAssistClient.d.ts:18:5 - (ae-undocumented) Missing documentation for "coveoAnalyticsClient".
 // dist/definitions/caseAssist/caseAssistClient.d.ts:21:5 - (ae-undocumented) Missing documentation for "disable".
@@ -2173,7 +2313,16 @@ interface WebStorage {
 // dist/definitions/client/analytics.d.ts:104:5 - (ae-undocumented) Missing documentation for "registerAfterSendEventHook".
 // dist/definitions/client/analytics.d.ts:105:5 - (ae-undocumented) Missing documentation for "addEventTypeMapping".
 // dist/definitions/client/analytics.d.ts:106:5 - (ae-undocumented) Missing documentation for "setAcceptedLinkReferrers".
+// dist/definitions/client/analyticsRequestClient.d.ts:2:1 - (ae-undocumented) Missing documentation for "VisitorIdProvider".
+// dist/definitions/client/analyticsRequestClient.d.ts:3:5 - (ae-undocumented) Missing documentation for "getCurrentVisitorId".
+// dist/definitions/client/analyticsRequestClient.d.ts:4:5 - (ae-undocumented) Missing documentation for "setCurrentVisitorId".
+// dist/definitions/client/analyticsRequestClient.d.ts:6:1 - (ae-undocumented) Missing documentation for "AnalyticsRequestClient".
+// dist/definitions/client/analyticsRequestClient.d.ts:7:5 - (ae-undocumented) Missing documentation for "sendEvent".
+// dist/definitions/client/analyticsRequestClient.d.ts:8:5 - (ae-undocumented) Missing documentation for "deleteHttpCookieVisitorId".
+// dist/definitions/client/analyticsRequestClient.d.ts:16:1 - (ae-undocumented) Missing documentation for "AnalyticsClientOrigin".
 // dist/definitions/client/analyticsRequestClient.d.ts:17:1 - (ae-undocumented) Missing documentation for "PreprocessAnalyticsRequest".
+// dist/definitions/client/analyticsRequestClient.d.ts:18:1 - (ae-undocumented) Missing documentation for "IAnalyticsRequestOptions".
+// dist/definitions/client/analyticsRequestClient.d.ts:19:5 - (ae-undocumented) Missing documentation for "url".
 // dist/definitions/client/runtimeEnvironment.d.ts:9:1 - (ae-undocumented) Missing documentation for "IRuntimeEnvironment".
 // dist/definitions/client/runtimeEnvironment.d.ts:10:5 - (ae-undocumented) Missing documentation for "storage".
 // dist/definitions/client/runtimeEnvironment.d.ts:11:5 - (ae-undocumented) Missing documentation for "client".
@@ -2326,6 +2475,8 @@ interface WebStorage {
 // dist/definitions/insight/insightClient.d.ts:17:5 - (ae-undocumented) Missing documentation for "getIsAnonymous".
 // dist/definitions/insight/insightClient.d.ts:18:5 - (ae-undocumented) Missing documentation for "getFacetState".
 // dist/definitions/insight/insightClient.d.ts:19:5 - (ae-undocumented) Missing documentation for "getGeneratedAnswerMetadata".
+// dist/definitions/insight/insightClient.d.ts:21:1 - (ae-undocumented) Missing documentation for "InsightClientOptions".
+// dist/definitions/insight/insightClient.d.ts:22:5 - (ae-undocumented) Missing documentation for "enableAnalytics".
 // dist/definitions/insight/insightClient.d.ts:24:1 - (ae-undocumented) Missing documentation for "CoveoInsightClient".
 // dist/definitions/insight/insightClient.d.ts:27:5 - (ae-undocumented) Missing documentation for "coveoAnalyticsClient".
 // dist/definitions/insight/insightClient.d.ts:29:5 - (ae-undocumented) Missing documentation for "disable".
@@ -2440,6 +2591,21 @@ interface WebStorage {
 // dist/definitions/insight/insightEvents.d.ts:49:1 - (ae-undocumented) Missing documentation for "InsightQueryErrorMeta".
 // dist/definitions/insight/insightEvents.d.ts:51:1 - (ae-undocumented) Missing documentation for "InsightPagerMetadata".
 // dist/definitions/insight/insightEvents.d.ts:53:1 - (ae-undocumented) Missing documentation for "InsightResultsSortMetadata".
+// dist/definitions/plugins/BasePlugin.d.ts:3:1 - (ae-undocumented) Missing documentation for "PluginWithId".
+// dist/definitions/plugins/BasePlugin.d.ts:6:1 - (ae-undocumented) Missing documentation for "PluginClass".
+// dist/definitions/plugins/BasePlugin.d.ts:11:1 - (ae-undocumented) Missing documentation for "PluginOptions".
+// dist/definitions/plugins/BasePlugin.d.ts:15:1 - (ae-undocumented) Missing documentation for "Plugin".
+// dist/definitions/plugins/BasePlugin.d.ts:16:5 - (ae-undocumented) Missing documentation for "client".
+// dist/definitions/plugins/BasePlugin.d.ts:17:5 - (ae-undocumented) Missing documentation for "uuidGenerator".
+// dist/definitions/plugins/BasePlugin.d.ts:19:5 - (ae-undocumented) Missing documentation for "getApi".
+// dist/definitions/plugins/svc.d.ts:7:1 - (ae-undocumented) Missing documentation for "CustomValues".
+// dist/definitions/plugins/svc.d.ts:10:1 - (ae-undocumented) Missing documentation for "TicketProperties".
+// dist/definitions/plugins/svc.d.ts:11:5 - (ae-undocumented) Missing documentation for "id".
+// dist/definitions/plugins/svc.d.ts:12:5 - (ae-undocumented) Missing documentation for "subject".
+// dist/definitions/plugins/svc.d.ts:13:5 - (ae-undocumented) Missing documentation for "description".
+// dist/definitions/plugins/svc.d.ts:14:5 - (ae-undocumented) Missing documentation for "category".
+// dist/definitions/plugins/svc.d.ts:15:5 - (ae-undocumented) Missing documentation for "productId".
+// dist/definitions/plugins/svc.d.ts:16:5 - (ae-undocumented) Missing documentation for "custom".
 // dist/definitions/searchPage/searchPageClient.d.ts:5:1 - (ae-undocumented) Missing documentation for "SearchPageClientProvider".
 // dist/definitions/searchPage/searchPageClient.d.ts:6:5 - (ae-undocumented) Missing documentation for "getBaseMetadata".
 // dist/definitions/searchPage/searchPageClient.d.ts:7:5 - (ae-undocumented) Missing documentation for "getSearchEventRequestPayload".
@@ -2455,6 +2621,8 @@ interface WebStorage {
 // dist/definitions/searchPage/searchPageClient.d.ts:17:5 - (ae-undocumented) Missing documentation for "getSplitTestRunName".
 // dist/definitions/searchPage/searchPageClient.d.ts:18:5 - (ae-undocumented) Missing documentation for "getSplitTestRunVersion".
 // dist/definitions/searchPage/searchPageClient.d.ts:19:5 - (ae-undocumented) Missing documentation for "getGeneratedAnswerMetadata".
+// dist/definitions/searchPage/searchPageClient.d.ts:21:1 - (ae-undocumented) Missing documentation for "SearchPageClientOptions".
+// dist/definitions/searchPage/searchPageClient.d.ts:22:5 - (ae-undocumented) Missing documentation for "enableAnalytics".
 // dist/definitions/searchPage/searchPageClient.d.ts:24:1 - (ae-undocumented) Missing documentation for "EventDescription".
 // dist/definitions/searchPage/searchPageClient.d.ts:25:1 - (ae-undocumented) Missing documentation for "EventBuilder".
 // dist/definitions/searchPage/searchPageClient.d.ts:26:5 - (ae-undocumented) Missing documentation for "description".
@@ -2737,6 +2905,9 @@ interface WebStorage {
 // dist/definitions/searchPage/searchPageEvents.d.ts:97:5 - (ae-undocumented) Missing documentation for "staticFilterId".
 // dist/definitions/searchPage/searchPageEvents.d.ts:99:1 - (ae-undocumented) Missing documentation for "StaticFilterToggleValueMetadata".
 // dist/definitions/searchPage/searchPageEvents.d.ts:100:5 - (ae-undocumented) Missing documentation for "staticFilterValue".
+// dist/definitions/searchPage/searchPageEvents.d.ts:102:1 - (ae-undocumented) Missing documentation for "StaticFilterValueMetadata".
+// dist/definitions/searchPage/searchPageEvents.d.ts:103:5 - (ae-undocumented) Missing documentation for "caption".
+// dist/definitions/searchPage/searchPageEvents.d.ts:104:5 - (ae-undocumented) Missing documentation for "expression".
 // dist/definitions/searchPage/searchPageEvents.d.ts:106:1 - (ae-undocumented) Missing documentation for "FacetMetadata".
 // dist/definitions/searchPage/searchPageEvents.d.ts:107:5 - (ae-undocumented) Missing documentation for "facetId".
 // dist/definitions/searchPage/searchPageEvents.d.ts:108:5 - (ae-undocumented) Missing documentation for "facetField".
@@ -2812,12 +2983,25 @@ interface WebStorage {
 // dist/definitions/searchPage/searchPageEvents.d.ts:200:5 - (ae-undocumented) Missing documentation for "contentIdValue".
 // dist/definitions/searchPage/searchPageEvents.d.ts:202:1 - (ae-undocumented) Missing documentation for "PartialDocumentInformation".
 // dist/definitions/searchPage/searchPageEvents.d.ts:203:1 - (ae-undocumented) Missing documentation for "PartialCitationInformation".
+// dist/definitions/searchPage/searchPageEvents.d.ts:204:1 - (ae-undocumented) Missing documentation for "AnswerGeneratedWithAnswerAPI".
+// dist/definitions/searchPage/searchPageEvents.d.ts:205:5 - (ae-undocumented) Missing documentation for "answerAPIStreamId".
+// dist/definitions/searchPage/searchPageEvents.d.ts:206:5 - (ae-undocumented) Missing documentation for "generativeQuestionAnsweringId".
+// dist/definitions/searchPage/searchPageEvents.d.ts:207:5 - (ae-undocumented) Missing documentation for "conversationId".
+// dist/definitions/searchPage/searchPageEvents.d.ts:209:1 - (ae-undocumented) Missing documentation for "AnswerGeneratedWithSearchAPI".
+// dist/definitions/searchPage/searchPageEvents.d.ts:210:5 - (ae-undocumented) Missing documentation for "answerAPIStreamId".
+// dist/definitions/searchPage/searchPageEvents.d.ts:211:5 - (ae-undocumented) Missing documentation for "generativeQuestionAnsweringId".
+// dist/definitions/searchPage/searchPageEvents.d.ts:212:5 - (ae-undocumented) Missing documentation for "conversationId".
+// dist/definitions/searchPage/searchPageEvents.d.ts:214:1 - (ae-undocumented) Missing documentation for "AnswerGeneratedWithAgent".
+// dist/definitions/searchPage/searchPageEvents.d.ts:215:5 - (ae-undocumented) Missing documentation for "answerAPIStreamId".
+// dist/definitions/searchPage/searchPageEvents.d.ts:216:5 - (ae-undocumented) Missing documentation for "generativeQuestionAnsweringId".
+// dist/definitions/searchPage/searchPageEvents.d.ts:217:5 - (ae-undocumented) Missing documentation for "conversationId".
 // dist/definitions/searchPage/searchPageEvents.d.ts:219:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerBaseMeta".
 // dist/definitions/searchPage/searchPageEvents.d.ts:220:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerStreamEndMeta".
 // dist/definitions/searchPage/searchPageEvents.d.ts:224:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerCitationMeta".
 // dist/definitions/searchPage/searchPageEvents.d.ts:228:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerInlineLinkMeta".
 // dist/definitions/searchPage/searchPageEvents.d.ts:229:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerCitationClickMeta".
 // dist/definitions/searchPage/searchPageEvents.d.ts:231:5 - (ae-forgotten-export) The symbol "GeneratedAnswerDocumentIdentifier" needs to be exported by the entry point library.d.ts
+// dist/definitions/searchPage/searchPageEvents.d.ts:233:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerDocumentIdentifier".
 // dist/definitions/searchPage/searchPageEvents.d.ts:237:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerFeedbackReason".
 // dist/definitions/searchPage/searchPageEvents.d.ts:238:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerRephraseFormat".
 // dist/definitions/searchPage/searchPageEvents.d.ts:239:1 - (ae-undocumented) Missing documentation for "GeneratedAnswerSourceHoverMeta".

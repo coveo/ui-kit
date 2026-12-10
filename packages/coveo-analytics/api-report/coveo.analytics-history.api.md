@@ -56,6 +56,16 @@ export const MIN_THRESHOLD_FOR_DUPLICATE_VALUE: number;
 // @public (undocumented)
 export const STORE_KEY: string;
 
+// @public (undocumented)
+interface WebStorage {
+    // (undocumented)
+    getItem(key: string): string | null | Promise<string | null>;
+    // (undocumented)
+    removeItem(key: string): void;
+    // (undocumented)
+    setItem(key: string, data: string): void | Promise<void>;
+}
+
 // Warnings were encountered during analysis:
 //
 // dist/definitions/history.d.ts:2:22 - (ae-undocumented) Missing documentation for "STORE_KEY".
@@ -77,6 +87,10 @@ export const STORE_KEY: string;
 // dist/definitions/history.d.ts:28:5 - (ae-undocumented) Missing documentation for "internalTime".
 // dist/definitions/history.d.ts:30:1 - (ae-undocumented) Missing documentation for "HistoryViewElement".
 // dist/definitions/history.d.ts:31:5 - (ae-undocumented) Missing documentation for "title".
+// dist/definitions/storage.d.ts:2:1 - (ae-undocumented) Missing documentation for "WebStorage".
+// dist/definitions/storage.d.ts:3:5 - (ae-undocumented) Missing documentation for "getItem".
+// dist/definitions/storage.d.ts:4:5 - (ae-undocumented) Missing documentation for "removeItem".
+// dist/definitions/storage.d.ts:5:5 - (ae-undocumented) Missing documentation for "setItem".
 
 // (No @packageDocumentation comment for this package)
 
