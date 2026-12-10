@@ -89,6 +89,24 @@ The cycles that already existed are listed in each package's `circular-imports.b
 
 The README of a published package is what npm shows, so it stays short: what the package is, how to install it, one usage example, and links to [docs.coveo.com](https://docs.coveo.com/), the upgrade guide and the samples. Start a new package's README from [README.template.md](./README.template.md), and keep its sections in the same order. Use absolute links, because npm doesn't resolve relative ones. Keep reference documentation on docs.coveo.com, and build, test or release notes in the package's `CONTRIBUTING.md`.
 
+## Public API reports
+
+Every published library (except Quantic, the Stencil `create-atomic*` scaffolders and the `@coveo/create-ui` command line) commits an API report for each of its typed entry points, in its `api-report/` folder. A report is the public type surface that [api-extractor](https://api-extractor.com/) reads from the built `.d.ts` of that entry point, so a pull request that changes the public API shows the change as a diff of the report. The entry points come from the `exports` field of the published `package.json`, so a new entry point needs no configuration, only its new report.
+
+CI's "Validate DTS API surface" job runs `pnpm run check:api` in every affected package and fails when a report differs from the build. When you change a public API on purpose:
+
+1. Build the package: `pnpm exec turbo run build --filter=<package name>`.
+2. Run `pnpm run update:api` in the package folder.
+3. Review the diff of `api-report/*.api.md` and commit it with your change.
+
+The report also flags what review should question, next to the declaration concerned:
+
+- `(undocumented)`: an export or member with no TSDoc comment.
+- `Warning: (ae-forgotten-export)`: a public signature references a type that the entry point doesn't export, such as an internal type.
+- `Warning: (ae-incompatible-release-tags)`: a public signature references a type marked `@internal` or `@alpha`.
+
+The shared script and configuration live in `scripts/ci/api-report/`.
+
 ## Contribution Workflow
 
 1. **Create a branch** from the base branch of your change (see [Where does my PR go?](#where-does-my-pr-go)) — no naming convention enforced.
