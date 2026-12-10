@@ -1,5 +1,10 @@
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
-import {createMswToggleLoader, isMswEnabled, type MswToggleContext} from './msw-toggle';
+import {
+  createMswToggleLoader,
+  isMswEnabled,
+  type MswToggleContext,
+  mswToggleGlobals,
+} from './msw-toggle';
 
 const FORCE_REMOUNT = 'forceRemount';
 const STORY_FINISHED = 'storyFinished';
@@ -65,6 +70,25 @@ describe('msw-toggle', () => {
 
     it('should return false when the msw global is live', () => {
       expect(isMswEnabled({msw: 'live'})).toBe(false);
+    });
+  });
+
+  describe('#mswToggleGlobals', () => {
+    it('should declare nothing when the switch is not available', () => {
+      expect(mswToggleGlobals(false)).toEqual({});
+    });
+
+    it('should declare a toolbar switch between mocked and live APIs when available', () => {
+      const {globalTypes} = mswToggleGlobals(true);
+
+      expect(globalTypes?.msw.toolbar?.items).toEqual([
+        {value: 'mocked', title: 'Mocked APIs'},
+        {value: 'live', title: 'Live APIs'},
+      ]);
+    });
+
+    it('should start mocked when available', () => {
+      expect(mswToggleGlobals(true).initialGlobals).toEqual({msw: 'mocked'});
     });
   });
 

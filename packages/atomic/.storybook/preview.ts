@@ -9,7 +9,7 @@ import {mswLoader} from 'msw-storybook-addon/csf3';
 import {within} from 'shadow-dom-testing-library';
 import {create} from 'storybook/theming';
 import customElements from '../custom-elements.json';
-import {createMswToggleLoader} from '@/storybook-utils/common/msw-toggle';
+import {createMswToggleLoader, mswToggleGlobals} from '@/storybook-utils/common/msw-toggle';
 import {COVEO_PRIMARY, FONT_BASE, FONT_CODE} from './theme';
 import isChromatic from 'chromatic/isChromatic';
 
@@ -48,20 +48,8 @@ const preview: Preview = {
       events: {forceRemount: FORCE_REMOUNT, storyFinished: STORY_FINISHED},
     }),
   ],
-  globalTypes: {
-    msw: {
-      description: 'API mocking (MSW)',
-      toolbar: {
-        icon: 'lightning',
-        dynamicTitle: true,
-        items: [
-          {value: 'mocked', title: 'Mocked APIs'},
-          {value: 'live', title: 'Live APIs'},
-        ],
-      },
-    },
-  },
-  initialGlobals: {msw: 'mocked'},
+  // The switch is for local development: live data can look broken in the deployed Storybook.
+  ...mswToggleGlobals(import.meta.env.DEV),
   parameters: {
     options: {
       storySort: {

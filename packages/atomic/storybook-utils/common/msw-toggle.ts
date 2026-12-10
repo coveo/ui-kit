@@ -1,3 +1,5 @@
+import type {GlobalTypes, Globals} from 'storybook/internal/types';
+
 export interface MswToggleContext {
   id: string;
   globals: Record<string, unknown>;
@@ -21,8 +23,38 @@ interface MswToggleLoaderOptions<Context extends MswToggleContext> {
 }
 
 /**
- * Whether the story's requests go to MSW. The `msw` global is unset in tests, Chromatic and any
- * URL that doesn't name it, so mocking stays on unless someone explicitly asks for `live`.
+ * The toolbar switch for the `msw` global, or nothing when the switch isn't available. Storybook
+ * drops URL globals it doesn't declare, so without the switch `globals=msw:live` does nothing.
+ */
+export function mswToggleGlobals(available: boolean): {
+  globalTypes?: GlobalTypes;
+  initialGlobals?: Globals;
+} {
+  if (!available) {
+    return {};
+  }
+  return {
+    globalTypes: {
+      msw: {
+        description: 'API mocking (MSW)',
+        toolbar: {
+          icon: 'lightning',
+          dynamicTitle: true,
+          items: [
+            {value: 'mocked', title: 'Mocked APIs'},
+            {value: 'live', title: 'Live APIs'},
+          ],
+        },
+      },
+    },
+    initialGlobals: {msw: 'mocked'},
+  };
+}
+
+/**
+ * Whether the story's requests go to MSW. The `msw` global is unset in tests, Chromatic, builds
+ * without the switch and any URL that doesn't name it, so mocking stays on unless someone
+ * explicitly asks for `live`.
  */
 export function isMswEnabled(globals: Record<string, unknown>) {
   return globals.msw !== 'live';
