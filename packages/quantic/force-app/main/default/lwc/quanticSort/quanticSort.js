@@ -40,7 +40,6 @@ Object.freeze(SORT_VARIANTS);
  *  <c-quantic-sort-option
       slot="sortOption"
       label={sortOptionLabel}
-      value={sortOptionValue}
       criterion={sortOptionCriterion}
     ></c-quantic-sort-option></c-quantic-sort>
  */
@@ -112,21 +111,9 @@ export default class QuanticSort extends LightningElement {
   initialize = (engine) => {
     this.headless = getHeadlessBundle(this.engineId);
     this.defaultSortOptions = [
-      {
-        label: this.labels.relevancy,
-        value: this.headless.buildCriterionExpression(this.relevancy),
-        criterion: this.relevancy,
-      },
-      {
-        label: this.labels.newest,
-        value: this.headless.buildCriterionExpression(this.dateDescending),
-        criterion: this.dateDescending,
-      },
-      {
-        label: this.labels.oldest,
-        value: this.headless.buildCriterionExpression(this.dateAscending),
-        criterion: this.dateAscending,
-      },
+      this.buildSortOption(this.labels.relevancy, this.relevancy),
+      this.buildSortOption(this.labels.newest, this.dateDescending),
+      this.buildSortOption(this.labels.oldest, this.dateAscending),
     ];
     this.options = this.buildOptions();
     this.sort = this.headless.buildSort(engine, {
@@ -158,6 +145,20 @@ export default class QuanticSort extends LightningElement {
   updateState() {
     this.state = this.sort?.state;
     this.hasResults = this.searchStatus?.state?.hasResults;
+  }
+
+  /**
+   * Builds a sort option whose value is the sort expression that Headless returns as the selected criterion.
+   * @param {string} label
+   * @param {SortCriterion} criterion
+   * @returns {SortOption}
+   */
+  buildSortOption(label, criterion) {
+    return {
+      label,
+      value: criterion && this.headless.buildCriterionExpression(criterion),
+      criterion,
+    };
   }
 
   buildOptions() {
@@ -201,7 +202,6 @@ export default class QuanticSort extends LightningElement {
 
     this.schemas.sortOptionSchema = new Bueno.Schema({
       label: requiredNonEmptyString,
-      value: requiredNonEmptyString,
       criterion: new Bueno.RecordValue({
         options: {
           required: true,
@@ -286,7 +286,7 @@ export default class QuanticSort extends LightningElement {
     /** @type {SortOption[]} */
     return Array.from(slot?.assignedNodes()).map(
       // @ts-ignore
-      ({label, value, criterion}) => ({label, value, criterion})
+      ({label, criterion}) => this.buildSortOption(label, criterion)
     );
   }
 }

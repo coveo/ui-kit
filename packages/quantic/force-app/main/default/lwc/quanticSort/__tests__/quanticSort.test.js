@@ -292,7 +292,44 @@ describe('c-quantic-sort', () => {
         selectors.lightningCombobox
       );
 
-      expect(lightningCombobox.options).toEqual([exampleSlot]);
+      expect(lightningCombobox.options).toEqual([
+        {
+          label: exampleSlot.label,
+          value: exampleSlot.criterion,
+          criterion: exampleSlot.criterion,
+        },
+      ]);
+    });
+
+    it('should use the sort expression of the criterion as the option value, ignoring the value passed', async () => {
+      const exampleExpression = 'example field example order';
+      functionsMocks.buildCriterionExpression.mockImplementation((criterion) =>
+        criterion === exampleSlot.criterion ? exampleExpression : criterion
+      );
+
+      const element = createTestComponent(
+        defaultOptions,
+        exampleAssignedElements
+      );
+      await flushPromises();
+
+      const lightningCombobox = element.shadowRoot.querySelector(
+        selectors.lightningCombobox
+      );
+
+      expect(functionsMocks.buildCriterionExpression).toHaveBeenCalledWith(
+        exampleSlot.criterion
+      );
+      expect(lightningCombobox.options[0].value).toBe(exampleExpression);
+
+      lightningCombobox.dispatchEvent(
+        new CustomEvent('change', {detail: {value: exampleExpression}})
+      );
+
+      expect(functionsMocks.sortBy).toHaveBeenCalledWith(exampleSlot.criterion);
+      functionsMocks.buildCriterionExpression.mockImplementation(
+        (criterion) => criterion
+      );
     });
   });
 
