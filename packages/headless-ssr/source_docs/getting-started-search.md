@@ -113,7 +113,8 @@ app.get('/search', async (req, res) => {
 ```
 
 `renderPage()` stands for your own rendering code.
-It renders the HTML from the state of each controller (for example, `staticState.controllers.resultList.state.results`) and embeds the static state in the page, for example in a JSON data island:
+It renders the HTML from the state of each controller (for example, `staticState.controllers.resultList.state.results`) and embeds the static state in the page, for example in a JSON data island.
+`escapeHtml()` and `renderResults()` stand for your own HTML escaping and rendering:
 
 ```ts
 function renderPage(staticState: SearchStaticState) {
@@ -121,6 +122,9 @@ function renderPage(staticState: SearchStaticState) {
   return `<!doctype html>
 <html>
   <body>
+    <form role="search">
+      <input type="search" aria-label="Search" value="${escapeHtml(staticState.controllers.searchBox.state.value)}" />
+    </form>
     <main id="app">${renderResults(staticState.controllers.resultList.state.results)}</main>
     <script id="static-state" type="application/json">${json}</script>
     <script type="module" src="/client.js"></script>
@@ -155,8 +159,12 @@ controllers.resultList.subscribe(() => {
   renderResultsInto(document.getElementById('app')!, controllers.resultList.state.results);
 });
 
-document.querySelector('form')?.addEventListener('submit', (event) => {
+const form = document.querySelector('form')!;
+const input = form.querySelector('input')!;
+
+form.addEventListener('submit', (event) => {
   event.preventDefault();
+  controllers.searchBox.updateText(input.value);
   controllers.searchBox.submit();
 });
 ```
