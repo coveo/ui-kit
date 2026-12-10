@@ -102,6 +102,7 @@
         ".cspell.json",
         "**/*.md",
         "!**/CHANGELOG.md",
+        "!packages/**/api-report/**",
         "!packages/platform-mock-api/src/converse/templates/**"
       ],
       "outputs": []
