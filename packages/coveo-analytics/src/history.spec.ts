@@ -197,24 +197,23 @@ describe('history', () => {
   });
 
   describe('when the history is cleared while an element is being added', () => {
-    let stored: string | null;
-    let asyncStorage: WebStorage;
-
-    beforeEach(() => {
-      stored = JSON.stringify([{name: 'Query', value: 'before', time: '0'}]);
-      asyncStorage = {
+    const createAsyncStorage = (writeDelay: () => Promise<void> = async () => {}) => {
+      let stored: string | null = JSON.stringify([{name: 'Query', value: 'before', time: '0'}]);
+      const storage: WebStorage = {
         getItem: vi.fn(async () => stored),
         setItem: vi.fn(async (_key: string, value: string) => {
+          await writeDelay();
           stored = value;
         }),
         removeItem: vi.fn(() => {
           stored = null;
         }),
       };
-    });
+      return storage;
+    };
 
-    it('should not restore the erased history when the same store clears it', async () => {
-      const store = new history.HistoryStore(asyncStorage);
+    it('should erase an element queued before the clear on the same store', async () => {
+      const store = new history.HistoryStore(createAsyncStorage());
 
       const append = store.addElementAsync({name: 'Query', value: 'pending', time: '1'});
       store.clear();
@@ -223,23 +222,57 @@ describe('history', () => {
       expect(await store.getHistoryAsync()).toEqual([]);
     });
 
-    it('should not restore the erased history when another store clears it', async () => {
-      const store = new history.HistoryStore(asyncStorage);
+    it('should erase an element queued before a clear from another store over the same storage', async () => {
+      const storage = createAsyncStorage();
+      const store = new history.HistoryStore(storage);
 
       const append = store.addElementAsync({name: 'Query', value: 'pending', time: '1'});
-      new history.HistoryStore(asyncStorage).clear();
+      new history.HistoryStore(storage).clear();
       await append;
 
       expect(await store.getHistoryAsync()).toEqual([]);
     });
 
-    it('should keep an element added after the history was cleared', async () => {
-      const store = new history.HistoryStore(asyncStorage);
+    it('should erase an element whose write is in progress when the history is cleared', async () => {
+      let finishWrite!: () => void;
+      const storage = createAsyncStorage(
+        () =>
+          new Promise<void>((resolve) => {
+            finishWrite = resolve;
+          })
+      );
+      const store = new history.HistoryStore(storage);
+
+      const append = store.addElementAsync({name: 'Query', value: 'in flight', time: '1'});
+      await vi.waitFor(() => expect(storage.setItem).toHaveBeenCalled());
+      store.clear();
+      finishWrite();
+      await append;
+
+      expect(await store.getHistoryAsync()).toEqual([]);
+    });
+
+    it('should keep an element added after the clear', async () => {
+      const store = new history.HistoryStore(createAsyncStorage());
 
       store.clear();
       await store.addElementAsync({name: 'Query', value: 'after', time: '1'});
 
       expect((await store.getHistoryAsync()).map((element) => element.value)).toEqual(['after']);
+    });
+
+    it('should not drop an element added to an unrelated storage', async () => {
+      const store = new history.HistoryStore(createAsyncStorage());
+      const unrelatedStore = new history.HistoryStore(createAsyncStorage());
+
+      const append = store.addElementAsync({name: 'Query', value: 'kept', time: '1'});
+      unrelatedStore.clear();
+      await append;
+
+      expect((await store.getHistoryAsync()).map((element) => element.value)).toEqual([
+        'kept',
+        'before',
+      ]);
     });
   });
 

@@ -1,15 +1,21 @@
 import type {WebStorage} from './storage';
-import {getAvailableStorage} from './storage';
+import {CookieAndLocalStorage, CookieStorage, getAvailableStorage} from './storage';
 
 export const STORE_KEY: string = '__coveo.analytics.history';
 export const MAX_NUMBER_OF_HISTORY_ELEMENTS: number = 20;
 export const MIN_THRESHOLD_FOR_DUPLICATE_VALUE: number = 1000 * 60;
 export const MAX_VALUE_SIZE = 75;
 
-// Shared by every HistoryStore, since they all read and write the same STORE_KEY:
-// CoveoAnalyticsClient.clear() and Headless use separate instances over the same storage.
-let pendingWrite: Promise<void> = Promise.resolve();
-let clearCount = 0;
+// One queue per storage backend, so every HistoryStore over the same backend (such as the one
+// CoveoAnalyticsClient.clear() creates) appends and clears in order, and unrelated backends don't wait
+// on each other.
+const queues = new WeakMap<object, Promise<void>>();
+
+// Cookie wrappers are created per call but read and write the same cookies, so they share a queue.
+const queueKey = (storage: WebStorage): object =>
+  storage instanceof CookieStorage || storage instanceof CookieAndLocalStorage
+    ? storage.constructor
+    : storage;
 
 export class HistoryStore {
   private store: WebStorage;
@@ -18,29 +24,36 @@ export class HistoryStore {
   }
 
   /**
-   * Adds an element to the history. Calls run one after the other, each one reading the history
-   * the previous one wrote, so overlapping calls don't drop elements. An element still waiting
-   * when `clear()` is called is dropped with the rest of the history.
+   * Adds an element to the history. Appends and clears on the same storage run one after the
+   * other, so overlapping calls don't drop elements and a clear erases every element added
+   * before it.
    */
   addElementAsync(elem: HistoryElement): Promise<void> {
-    const clearCountWhenAdded = clearCount;
-    const write = pendingWrite.then(() => this.appendElement(elem, clearCountWhenAdded));
-    pendingWrite = write.catch(() => {});
-    return write;
+    return this.enqueue(() => this.appendElement(elem));
   }
 
   async getHistoryAsync(): Promise<HistoryElement[]> {
-    await pendingWrite;
+    await queues.get(queueKey(this.store));
     const history = await this.getHistoryWithInternalTimeAsync();
     return this.stripEmptyQueries(this.stripInternalTime(history));
   }
 
-  private async appendElement(elem: HistoryElement, clearCountWhenAdded: number) {
+  private enqueue(task: () => Promise<void>): Promise<void> {
+    const key = queueKey(this.store);
+    const run = (queues.get(key) ?? Promise.resolve()).then(task);
+    queues.set(
+      key,
+      run.catch(() => {})
+    );
+    return run;
+  }
+
+  private async appendElement(elem: HistoryElement) {
     elem.internalTime = new Date().getTime();
     elem = this.cropQueryElement(this.stripEmptyQuery(elem));
     const storedHistory = await this.getHistoryWithInternalTimeAsync();
     const currentHistory = Array.isArray(storedHistory) ? storedHistory : [];
-    if (clearCountWhenAdded === clearCount && this.isValidEntry(elem, currentHistory)) {
+    if (this.isValidEntry(elem, currentHistory)) {
       await this.writeHistory([elem].concat(currentHistory));
     }
   }
@@ -99,12 +112,20 @@ export class HistoryStore {
     }
   }
 
-  clear() {
-    clearCount++;
+  /**
+   * Removes the history right away, then again once the appends already started on this storage
+   * have finished, so they can't write the erased elements back.
+   */
+  clear(): void {
+    this.removeHistory();
+    void this.enqueue(async () => this.removeHistory());
+  }
+
+  private removeHistory() {
     try {
       this.store.removeItem(STORE_KEY);
     } catch (e) {
-      /* refer to this.getHistoryAsync() */
+      /* refer to this.getHistoryWithInternalTimeAsync() */
     }
   }
 
