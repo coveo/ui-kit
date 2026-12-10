@@ -647,6 +647,14 @@ const parameters = controller.getSearchParameters(value);
 
 Render each controller by its `type`, `'regular'` or `'hierarchical'`, and call `updateQuery` instead of `updateText` and `search`. Call `select` from the search page's search box; from a standalone search box, redirect with the parameters that `getSearchParameters` returns.
 
+### Insight
+
+Headless never uses the `loading` property of the attached results, so version 4 removes it.
+
+| Removed                                                                                                                             | Replacement                                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 --> |
+
 ### Search
 
 | Removed                                                                                                                                                                                                     | Replacement                                                                                                                                                               |
