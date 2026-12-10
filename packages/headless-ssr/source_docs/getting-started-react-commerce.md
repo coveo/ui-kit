@@ -76,7 +76,7 @@ export const {
 ```
 
 Each hook is named after its controller, capitalized and prefixed with `use` (for example, `productList` gives `useProductList`).
-The built-in `cart`, `parameterManager` and `context` controllers get the `useCart`, `useParameterManager` and `useCommerceContext` hooks.
+The built-in `cart` and `context` controllers get the `useCart` and `useCommerceContext` hooks, which work on every kind of page. The built-in `parameterManager` controller gets the `useParameterManager` hook, which works on listing and search pages, not on standalone ones.
 
 ## Create the providers
 
@@ -119,7 +119,7 @@ export default function ProductList() {
       {state.products.map((product) => (
         <li key={product.ec_product_id}>
           <button onClick={() => methods?.interactiveProduct({options: {product}}).select()}>
-            {product.ec_name}
+            {product.ec_name ?? product.ec_product_id}
           </button>
         </li>
       ))}

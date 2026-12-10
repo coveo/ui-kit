@@ -63,10 +63,14 @@ You don't have to pass the token again.
 >
 > Because the static state carries the per-request token, don't cache a response whose static state carries a per-user token, or one user's token would be served to another.
 
-## Renew the token in the browser
+## Renew an expiring token
 
-After hydration, the engine keeps running in the browser, so its token eventually expires.
+An engine's token eventually expires: in the browser, the hydrated engine keeps running for the rest of the visit, and on the server, the token of the configuration can expire while the server runs.
 Configure `renewAccessToken` in the engine configuration: the engine calls it to get a new token when the current one is expired or about to expire, and retries a request once with a new token when the request is rejected as unauthorized.
+
+The engine definition is shared by the server and the browser, so `renewAccessToken` runs in both places: on the server during `fetchStaticState()`, and in the browser after hydration.
+A relative URL such as `fetch('/api/coveo-token')` only works in the browser: on the server there is no page origin to resolve it against, and the call fails.
+Renew the token in a way that works in each place, for example:
 
 ```ts
 // lib/engine.ts
@@ -76,6 +80,12 @@ export const {searchEngineDefinition} = defineSearchEngine({
     organizationId: '<ORGANIZATION_ID>',
     accessToken: '<ACCESS_TOKEN>',
     renewAccessToken: async () => {
+      if (typeof window === 'undefined') {
+        // On the server: generate the token directly, without an HTTP round trip.
+        const {generateSearchToken} = await import('./search-token.server.js');
+        return generateSearchToken();
+      }
+      // In the browser: ask your own endpoint, which generates the token on the server.
       const response = await fetch('/api/coveo-token');
       const {token} = await response.json();
       return token;
@@ -87,12 +97,16 @@ export const {searchEngineDefinition} = defineSearchEngine({
 });
 ```
 
-`renewAccessToken` is part of the configuration, so every engine built from the definition, on the server and in the browser, can renew its token without changing anything shared between requests.
+`generateSearchToken()` stands for your server-side token generation, which uses an API key that must never reach the browser.
+The dynamic `import()` keeps that module out of the browser bundle; with Next.js, you can also mark it with `import 'server-only'`.
+Alternatively, call your token endpoint with an absolute URL on the server.
+
+`renewAccessToken` is part of the configuration, so every engine built from the definition renews its own token without changing anything shared between requests.
 
 ## Summary
 
-| What you want to do               | How                                                         |
-| --------------------------------- | ----------------------------------------------------------- |
-| Use one token for every request   | Set `accessToken` in the engine definition `configuration`. |
-| Use a different token per request | Pass `accessToken` to `fetchStaticState()`.                 |
-| Renew an expiring token           | Set `renewAccessToken` in the engine `configuration`.       |
+| What you want to do               | How                                                          |
+| --------------------------------- | ------------------------------------------------------------ |
+| Use one token for every request   | Set `accessToken` in the engine definition `configuration`.  |
+| Use a different token per request | Pass `accessToken` to `fetchStaticState()`.                  |
+| Renew an expiring token           | Set a server-safe `renewAccessToken` in the `configuration`. |

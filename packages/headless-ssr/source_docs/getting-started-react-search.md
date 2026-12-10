@@ -103,6 +103,8 @@ export function SearchBox() {
 
   return (
     <input
+      type="search"
+      aria-label="Search"
       value={state.value}
       onChange={(e) => methods?.updateText(e.target.value)}
       onKeyDown={(e) => e.key === 'Enter' && methods?.submit()}
