@@ -202,6 +202,23 @@ describe('did you mean slice', () => {
     });
   });
 
+  it('should keep the corrected query and set #wordCorrections to an empty array if mode is next and the correction has no #corrections', () => {
+    state.queryCorrectionMode = 'next';
+    const searchAction = executeSearch.fulfilled(
+      buildMockSearch({
+        response: buildMockSearchResponse({
+          queryCorrection: {originalQuery: 'foo', correctedQuery: 'bar'} as never,
+        }),
+      }),
+      '',
+      {legacy: logSearchEvent({evt: 'foo'})}
+    );
+    const resultingState = didYouMeanReducer(state, searchAction);
+
+    expect(resultingState.queryCorrection.correctedQuery).toBe('bar');
+    expect(resultingState.queryCorrection.wordCorrections).toEqual([]);
+  });
+
   it('should set #wordCorrections to an empty array if mode is next and the API returns no correction', () => {
     state.queryCorrectionMode = 'next';
     const searchAction = executeSearch.fulfilled(
