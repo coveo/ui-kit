@@ -1,10 +1,7 @@
 import type {CommerceFacetSearchRequest} from '../../../../../api/commerce/facet-search/facet-search-request.js';
 import type {NavigatorContext} from '../../../../../app/navigator-context-provider.js';
 import {buildFilterableCommerceAPIRequest} from '../../../common/filterable-commerce-api-request-builder.js';
-import {
-  getFacetIdWithoutCommerceFieldSuggestionNamespace,
-  getFacetSearchField,
-} from '../commerce-facet-search-actions.js';
+import {getFacetSearchField} from '../commerce-facet-search-actions.js';
 import type {StateNeededForRegularFacetSearch} from './commerce-regular-facet-search-state.js';
 
 export const buildFacetSearchRequest = (
@@ -36,8 +33,7 @@ export const buildFacetSearchRequest = (
     url,
     accessToken,
     organizationId,
-    facetId: getFacetIdWithoutCommerceFieldSuggestionNamespace(facetId),
-    ...(!!field && {field}),
+    field,
     facetQuery: isFieldSuggestionsRequest ? '*' : facetQuery,
     numberOfValues,
     trackingId,

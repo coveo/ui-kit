@@ -174,8 +174,7 @@ export class CommerceAPIClient implements CommerceFacetSearchAPIClient {
       url: `${requestOptions.url}?type=${type}`,
       requestParams: {
         ...requestOptions.requestParams,
-        facetId: req?.facetId,
-        ...(!!req?.field && {field: req.field}),
+        field: req?.field,
         facetQuery: req?.facetQuery,
         query: req?.query,
         numberOfValues: req?.numberOfValues,
