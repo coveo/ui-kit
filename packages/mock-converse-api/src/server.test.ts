@@ -614,7 +614,7 @@ describe('createMockConverseServer', () => {
         .filter((create) => create?.components.some((node) => node.component === component))
         .map((create) => create!.surfaceId);
 
-    it('announces productClick and documentClick as log-only on the surfaces that show items (ADR-021)', async () => {
+    it('announces productClick, updateCart and documentClick as log-only on the surfaces that show items (ADR-021)', async () => {
       await startServer();
       const keys = sessionKeys(await initialize());
 
@@ -640,11 +640,15 @@ describe('createMockConverseServer', () => {
       expect(productListSurfaceIds.length).toBeGreaterThan(0);
       expect(concurrentAnnouncements(search)).toEqual(
         Object.fromEntries(
-          productListSurfaceIds.map((surfaceId) => [surfaceId, {productClick: {logOnly: true}}])
+          productListSurfaceIds.map((surfaceId) => [
+            surfaceId,
+            {productClick: {logOnly: true}, updateCart: {logOnly: true}},
+          ])
         )
       );
       expect(Object.values(concurrentAnnouncements(research))).toContainEqual({
         productClick: {logOnly: true},
+        updateCart: {logOnly: true},
         documentClick: {logOnly: true},
       });
       const comparisonSurfaceIds = surfacesWith(comparison, 'ComparisonTable');

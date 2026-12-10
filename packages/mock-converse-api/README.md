@@ -38,12 +38,13 @@ surface, and the next action is answered as usual.
 
 ## Log-only actions
 
-As Agent Gateway does under Thermidor ADR-021, the mock announces `productClick` as log-only on
-each surface with a `ProductList`, `ProductCarousel`, `ProductSummary` or `ProductResearchCard`,
-and `documentClick` on each surface with a `ProductResearchCard` or a `ComparisonTable`:
+As Agent Gateway does under Thermidor ADR-021, the mock announces `productClick` and `updateCart` as
+log-only on each surface with a `ProductList`, `ProductCarousel`, `ProductSummary` or
+`ProductResearchCard`, and `documentClick` on each surface with a `ProductResearchCard` or a
+`ComparisonTable`:
 
 ```json
-"metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}}}}
+"metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}, "updateCart": {"logOnly": true}}}}
 ```
 
 It answers a log-only action at once, even while a turn streams, with an empty run

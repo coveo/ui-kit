@@ -168,10 +168,10 @@ const NEXT_ACTIONS_BAR_TURN_OPENING_ACTIONS = ['selectAction', 'selectSearchOpti
 // Agent Gateway only logs these (Thermidor ADR-021): it answers them with an empty run, beside the
 // turn, and announces them as log-only on each surface whose components dispatch them.
 const LOG_ONLY_ACTIONS_BY_COMPONENT: Readonly<Record<string, readonly string[]>> = {
-  ProductList: ['productClick'],
-  ProductCarousel: ['productClick'],
-  ProductSummary: ['productClick'],
-  ProductResearchCard: ['productClick', 'documentClick'],
+  ProductList: ['productClick', 'updateCart'],
+  ProductCarousel: ['productClick', 'updateCart'],
+  ProductSummary: ['productClick', 'updateCart'],
+  ProductResearchCard: ['productClick', 'updateCart', 'documentClick'],
   ComparisonTable: ['documentClick'],
 };
 
