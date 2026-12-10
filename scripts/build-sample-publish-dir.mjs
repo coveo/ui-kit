@@ -49,7 +49,7 @@ const TEST_ONLY_DEV_DEPENDENCIES = [
   'express',
   'msw',
 ];
-const TEST_ONLY_SCRIPTS = ['build:e2e', 'build:mocks', 'e2e'];
+const TEST_ONLY_SCRIPTS = ['build:e2e', 'build:mocks', 'check:package', 'e2e'];
 
 const isTestFile = (path) => /\.(test|spec)\.[jt]sx?$/.test(path);
 

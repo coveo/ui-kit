@@ -32,6 +32,15 @@ describe('stripMonorepoFields', () => {
     expect(result.foo).toBe('bar');
   });
 
+  it('strips the license so scaffolded projects do not inherit the sample license', () => {
+    const result = stripMonorepoFields(
+      {name: '@coveo/ui-kit-sample-headless-search-react', license: 'Apache-2.0', foo: 'bar'},
+      'my-app'
+    );
+    expect(result.license).toBeUndefined();
+    expect(result.foo).toBe('bar');
+  });
+
   it('strips the repository so scaffolded projects do not inherit the monorepo repo', () => {
     const result = stripMonorepoFields(
       {

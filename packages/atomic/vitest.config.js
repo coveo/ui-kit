@@ -184,6 +184,7 @@ const atomicNode = defineConfig({
       'scripts/fully-specified-imports.spec.mjs',
       'scripts/npm-build.spec.mjs',
       'scripts/package-entry-points.spec.mjs',
+      'scripts/side-effects.spec.mjs',
     ],
     environment: 'node',
   },

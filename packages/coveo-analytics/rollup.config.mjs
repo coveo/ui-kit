@@ -4,8 +4,8 @@ import serve from 'rollup-plugin-serve';
 import {nodeResolve} from '@rollup/plugin-node-resolve';
 import replace from '@rollup/plugin-replace';
 import copy from 'rollup-plugin-copy';
-import {existsSync, readFileSync, writeFileSync} from 'fs';
-import {parse, resolve} from 'path';
+import {existsSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'fs';
+import {dirname, join, parse, resolve} from 'path';
 import packageJson from './package.json' with {type: 'json'};
 import * as url from 'url';
 
@@ -59,18 +59,41 @@ const versionReplaceInDeclaration = () => ({
 });
 
 /**
- * The package is `"type": "module"`, but `tsc` emits the declarations with extensionless relative
- * imports, which TypeScript only resolves under `node16`/`nodenext` when it reads them as
- * CommonJS. Scope `dist/definitions` back to CommonJS so the published types keep resolving the
- * way they did before the package switched to ES modules.
+ * The package is `"type": "module"`, so TypeScript reads `dist/definitions` as ES modules, which
+ * need full relative specifiers under `node16`/`nodenext`. `tsc` emits them extensionless, because
+ * the sources use them that way, so append `.js` or `/index.js` to every relative specifier. Also
+ * delete the `{"type": "commonjs"}` stub that earlier builds wrote there, since `build` doesn't
+ * clean `dist` and the stub would make TypeScript read these declarations as CommonJS again.
  */
-const definitionsModuleType = () => ({
-  name: 'definitions-module-type',
+const declarationImportExtensions = () => ({
+  name: 'declaration-import-extensions',
   writeBundle() {
-    writeFileSync(
-      resolve(__dirname, './dist/definitions/package.json'),
-      `${JSON.stringify({type: 'commonjs'}, null, 2)}\n`
-    );
+    const definitions = resolve(__dirname, './dist/definitions');
+    rmSync(join(definitions, 'package.json'), {force: true});
+    const relativeSpecifier = /(\bfrom\s*|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]*)\2/g;
+    for (const file of readdirSync(definitions, {recursive: true})) {
+      if (!file.endsWith('.d.ts')) {
+        continue;
+      }
+      const path = join(definitions, file);
+      const contents = readFileSync(path, 'utf8');
+      const rewritten = contents.replace(relativeSpecifier, (match, prefix, quote, specifier) => {
+        if (specifier.endsWith('.js')) {
+          return match;
+        }
+        const target = resolve(dirname(path), specifier);
+        if (existsSync(`${target}.d.ts`)) {
+          return `${prefix}${quote}${specifier}.js${quote}`;
+        }
+        if (existsSync(join(target, 'index.d.ts'))) {
+          return `${prefix}${quote}${specifier}/index.js${quote}`;
+        }
+        this.error(`Cannot resolve '${specifier}' from ${path}.`);
+      });
+      if (rewritten !== contents) {
+        writeFileSync(path, rewritten);
+      }
+    }
   },
 });
 
@@ -191,20 +214,9 @@ const declarationShims = (moduleNames) => ({
         );
       }
       const content = readFileSync(declaration, 'utf8');
-      const defaultExport = /^export default (\w+);/m.exec(content);
-      if (!defaultExport && /\bexport default\b/.test(content)) {
-        this.warn(
-          `'${moduleName}.d.ts' has a default export the regex didn't capture. ` +
-            `The generated .d.ts will be missing it.`
-        );
-      }
       const lines = [`export * from '../definitions/${moduleName}.js';`];
-      if (defaultExport) {
-        // `dist/definitions` is CJS, so `export {default} from` would resolve to the module
-        // namespace under interop rather than the declared default. Alias the named binding.
-        lines.push(
-          `export {${defaultExport[1]} as default} from '../definitions/${moduleName}.js';`
-        );
+      if (/\bexport default\b/.test(content)) {
+        lines.push(`export {default} from '../definitions/${moduleName}.js';`);
       }
       writeFileSync(resolve(__dirname, `./dist/esm/${moduleName}.d.ts`), `${lines.join('\n')}\n`);
     }
@@ -284,7 +296,7 @@ const reactNativeConfig = {
       target: 'es6',
     }),
     versionReplaceInDeclaration(),
-    definitionsModuleType(),
+    declarationImportExtensions(),
   ],
 };
 

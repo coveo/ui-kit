@@ -5,7 +5,7 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "dist-mocks/**"]
     },
-    "publint": {
+    "check:package": {
       "outputs": ["publish/**"]
     }
   }
