@@ -501,7 +501,7 @@ Create the `content` of each suggestion as an `Element`, for example with `docum
 
 #### Position of the clear recent searches option <!-- KIT-6945 -->
 
-In `atomic-search-box` and `atomic-commerce-search-box`, the option to clear the recent queries is now a button below the suggestions, under a "Recent searches" title, because `clear-recent-button-position` defaults to `bottom` instead of `top`. The arrow keys only move through the suggestions, and the Tab key reaches the button. The button uses the `recent-query-clear-button` part, and the title uses the `recent-query-title` part, so styles on the `recent-query-title-item`, `recent-query-title-content` and `recent-query-clear` parts no longer apply.
+In `atomic-search-box` and `atomic-commerce-search-box`, the option to clear the recent queries is now a button below the suggestions, under a "Recent searches" title when the recent queries are listed first, because `clear-recent-button-position` defaults to `bottom` instead of `top`. The arrow keys only move through the suggestions, and the Tab key reaches the button. The button uses the `recent-query-clear-button` part, and the title uses the `recent-query-title` part, so styles on the `recent-query-title-item`, `recent-query-title-content` and `recent-query-clear` parts no longer apply.
 
 **Atomic Version 3**
 
