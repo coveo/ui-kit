@@ -94,7 +94,7 @@ import '@/src/components/search/atomic-search-box-recent-queries/atomic-search-b
  * @part recent-query-title-content - The contents of the clear button above suggestions from the `atomic-search-box-recent-queries` component, when `clear-recent-button-position` is `top`.
  * @part recent-query-title - The "recent searches" title above the recent queries from the `atomic-search-box-recent-queries` component.
  * @part recent-query-clear - The "clear" text of the clear button above suggestions from the `atomic-search-box-recent-queries` component, when `clear-recent-button-position` is `top`.
- * @part recent-query-clear-button - The button below suggestions to clear the recent queries from the `atomic-search-box-recent-queries` component, when `clear-recent-button-position` is `bottom`.
+ * @part recent-query-clear-button - The button below suggestions to clear the recent queries from the `atomic-search-box-recent-queries` component, when `clear-recent-button-position` is `bottom` (the default).
  *
  * @part instant-results-item - An instant result rendered by an `atomic-search-box-instant-results` component.
  * @part instant-results-show-all - The clickable suggestion to show all items for the current instant results search rendered by an `atomic-search-box-instant-results` component.
@@ -223,17 +223,14 @@ export class AtomicSearchBox extends LitElement implements InitializableComponen
   })
   public enableQuerySyntax = false;
 
-  // TODO - (v4) KIT-4365: Remove and always render the clear recent queries button.
   /**
    * The position of the option to clear the recent queries.
    *
-   * - `top`: The option is the first suggestion, next to the "Recent searches" title.
-   * - `bottom`: The option is a button below the suggestions, so the arrow keys only navigate through the suggestions and the button is reached with the Tab key.
-   *
-   * In the next major version of Atomic (v4), `bottom` will become the default behavior. To adopt it ahead of time, set this property to `bottom`.
+   * - `bottom` (default): The option is a button below the suggestions, so the arrow keys only navigate through the suggestions and the button is reached with the Tab key.
+   * - `top`: The option is the first suggestion, next to the "Recent searches" title. This is the layout of Atomic v3.
    */
   @property({type: String, attribute: 'clear-recent-button-position', reflect: true})
-  public clearRecentButtonPosition: 'top' | 'bottom' = 'top';
+  public clearRecentButtonPosition: 'top' | 'bottom' = 'bottom';
 
   constructor() {
     super();
