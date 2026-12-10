@@ -1,5 +1,5 @@
 import type {WebStorage} from './storage';
-import {CookieAndLocalStorage, CookieStorage, getAvailableStorage} from './storage';
+import {CookieStorage, getAvailableStorage} from './storage';
 
 export const STORE_KEY: string = '__coveo.analytics.history';
 export const MAX_NUMBER_OF_HISTORY_ELEMENTS: number = 20;
@@ -11,11 +11,13 @@ export const MAX_VALUE_SIZE = 75;
 // on each other.
 const queues = new WeakMap<object, Promise<void>>();
 
-// Cookie wrappers are created per call but read and write the same cookies, so they share a queue.
+// getAvailableStorage() creates a CookieStorage per call, over the same cookies, so they share a queue.
 const queueKey = (storage: WebStorage): object =>
-  storage instanceof CookieStorage || storage instanceof CookieAndLocalStorage
-    ? storage.constructor
-    : storage;
+  storage instanceof CookieStorage ? CookieStorage : storage;
+
+// Storage calls can throw: Safari reports localStorage as available but throws when it's used.
+const parseHistory = (elements: unknown): HistoryElement[] =>
+  elements && typeof elements === 'string' ? (JSON.parse(elements) as HistoryElement[]) : [];
 
 const serializeHistory = (history: HistoryElement[]) =>
   JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS));
@@ -69,8 +71,6 @@ export class HistoryStore {
     });
   }
 
-  // Storage calls can throw or reject, for example when Safari reports localStorage as available
-  // but throws when it's used; the history then stays as it was.
   private async callStorage(call: () => void | Promise<void>): Promise<void> {
     try {
       await call();
@@ -92,32 +92,16 @@ export class HistoryStore {
 
   private getHistoryWithInternalTime(): HistoryElement[] {
     try {
-      const elements = this.store.getItem(STORE_KEY);
-      if (elements && typeof elements === 'string') {
-        return JSON.parse(elements) as HistoryElement[];
-      } else {
-        return [];
-      }
+      return parseHistory(this.store.getItem(STORE_KEY));
     } catch (e) {
-      // When using the Storage APIs (localStorage/sessionStorage)
-      // Safari says that those APIs are available but throws when making
-      // a call to them.
       return [];
     }
   }
 
   private async getHistoryWithInternalTimeAsync(): Promise<HistoryElement[]> {
     try {
-      const elements = await this.store.getItem(STORE_KEY);
-      if (elements) {
-        return JSON.parse(elements) as HistoryElement[];
-      } else {
-        return [];
-      }
+      return parseHistory(await this.store.getItem(STORE_KEY));
     } catch (e) {
-      // When using the Storage APIs (localStorage/sessionStorage)
-      // Safari says that those APIs are available but throws when making
-      // a call to them.
       return [];
     }
   }
