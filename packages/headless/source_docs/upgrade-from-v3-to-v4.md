@@ -161,6 +161,8 @@ const didYouMean = buildDidYouMean(insightEngine, {
 
 To keep the index-based corrections, pass `queryCorrectionMode: 'legacy'` to the controller, call `updateQueryCorrectionMode('legacy')`, or dispatch `setCorrectionMode('legacy')` of `loadDidYouMeanActions`. To use `next`, make sure your organization has a query suggestion model.
 
+Under `next`, the controller state exposes the correction the same way as under `legacy` and in the commerce `DidYouMean` controller: `queryCorrection.correctedQuery` holds the corrected query and `queryCorrection.wordCorrections` the corrected words, taken from the first correction that the Search API returns, or an empty array when there's none. In v3, `next` left `wordCorrections` undefined, so a UI that highlights the corrected words showed none; it works unchanged in v4.
+
 ### Server-side rendering
 
 Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.

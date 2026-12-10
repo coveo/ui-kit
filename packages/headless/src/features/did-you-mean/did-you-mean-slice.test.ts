@@ -1,6 +1,8 @@
 import {buildMockSearch} from '../../test/mock-search.js';
 import {buildMockSearchResponse} from '../../test/mock-search-response.js';
 import {logSearchEvent} from '../analytics/analytics-actions.js';
+import {logSearchboxSubmit} from '../query/query-insight-analytics-actions.js';
+import {executeSearch as executeInsightSearch} from '../insight-search/insight-search-actions.js';
 import {executeSearch} from '../search/search-actions.js';
 import {
   disableAutomaticQueryCorrection,
@@ -163,5 +165,51 @@ describe('did you mean slice', () => {
 
     expect(resultingState.queryCorrection.correctedQuery).toBe('bar');
     expect(resultingState.wasCorrectedTo).toBe('bar');
+  });
+
+  describe('when mode is next and the API returns word corrections', () => {
+    const wordCorrections = [{offset: 0, length: 3, originalWord: 'foo', correctedWord: 'bar'}];
+    const response = buildMockSearchResponse({
+      queryCorrection: {
+        originalQuery: 'foo',
+        correctedQuery: 'bar',
+        corrections: [{correctedQuery: 'bar', wordCorrections}],
+      },
+    });
+
+    beforeEach(() => {
+      state.queryCorrectionMode = 'next';
+    });
+
+    it('should expose #wordCorrections at the top level of #queryCorrection on search fulfilled', () => {
+      const searchAction = executeSearch.fulfilled(buildMockSearch({response}), '', {
+        legacy: logSearchEvent({evt: 'foo'}),
+      });
+
+      expect(didYouMeanReducer(state, searchAction).queryCorrection.wordCorrections).toEqual(
+        wordCorrections
+      );
+    });
+
+    it('should expose #wordCorrections at the top level of #queryCorrection on insight search fulfilled', () => {
+      const searchAction = executeInsightSearch.fulfilled(buildMockSearch({response}), '', {
+        legacy: logSearchboxSubmit(),
+      });
+
+      expect(didYouMeanReducer(state, searchAction).queryCorrection.wordCorrections).toEqual(
+        wordCorrections
+      );
+    });
+  });
+
+  it('should set #wordCorrections to an empty array if mode is next and the API returns no correction', () => {
+    state.queryCorrectionMode = 'next';
+    const searchAction = executeSearch.fulfilled(
+      buildMockSearch({response: buildMockSearchResponse({queryCorrection: undefined})}),
+      '',
+      {legacy: logSearchEvent({evt: 'foo'})}
+    );
+
+    expect(didYouMeanReducer(state, searchAction).queryCorrection.wordCorrections).toEqual([]);
   });
 });
