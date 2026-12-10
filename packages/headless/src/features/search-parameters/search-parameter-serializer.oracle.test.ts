@@ -31,10 +31,13 @@ range"), and the `UrlManager` contract of restoring a search from its URL. A bre
 reload or a shared link that selects a different facet, or none.
 
 Invalid parts are left out: for every valid parameter set mixed with unknown keys, a string facet
-holding a non-string, or a range without an end, the restored parameters are the valid set, minus
-each facet kind that held an invalid entry, as the unit tests "does not include invalid keys",
-"when the #f parameter contains invalid values, it does not include it", the #nf and #df tests for
-ranges without start or end, and "removes keys that are invalid" state.
+holding a non-string, or a range without a start or an end, the URL holds one pair per valid basic
+key and per facet id of a kind with no invalid entry, and nothing else; read back, with unknown
+pairs and invalid range pairs appended, it gives the valid set, and a facet id whose appended
+ranges are all invalid holds an empty list. The unit tests state each part: "does not include
+invalid keys", "when the #f parameter contains invalid values, it does not include it", the #nf and
+#df tests for ranges without start or end, "removes keys that are invalid", and the deserializer
+tests for a range with a non-numeric value, an invalid date format, or one bound.
 
 Serialize returns: for every SearchParameters value, lone surrogates and empty lists included,
 `serialize` returns a string, since its contract returns one.
@@ -388,11 +391,14 @@ oracleProperty({
 // Invalid parts are left out
 // ---------------------------------------------------------------------------------------------
 
+type BadRange = {kind: 'nf' | 'df'; id: string; ranges: string[]};
 type PoisonHistory = {
   params: Params;
   poisoned: Array<'f' | 'nf' | 'df'>;
+  missing: 'start' | 'end';
   unknownKeys: Record<string, string>;
   unknownPairs: Array<[string, string]>;
+  badRanges: BadRange[];
 };
 
 // An unknown key starts with '~', which no valid key or facet prefix does, and holds no '&' or '='.
@@ -406,19 +412,53 @@ const unknownKey = fc
     }
   );
 
+// Range text a fragment can carry that is no range: a bound that is not a number, a lone number,
+// a date that is not a Search API date or a relative date, a date before 1401 (absolute or relative), or a relative date
+// with no amount.
+const badNumericRange = fc.constantFrom('0..a', 'a..1', '0', '', '1...b', '..2');
+const badDateRange = fc.constantFrom(
+  '2010/01/01@05:00:00..a',
+  '2010/01/01@05:00:00',
+  'a...now',
+  '1400/12/31@23:59:59..now',
+  'past-0-year..now',
+  'now..next-0-day',
+  'past-1-eon..now',
+  'past-700-year..now'
+);
+const badRange: fc.Arbitrary<BadRange> = fc.oneof(
+  fc.record({
+    kind: fc.constant('nf' as const),
+    id: fc.string({unit: fc.constantFrom(...'abcxyz'), minLength: 1, maxLength: 3}),
+    ranges: fc.array(badNumericRange, {minLength: 1, maxLength: 2}),
+  }),
+  fc.record({
+    kind: fc.constant('df' as const),
+    id: fc.string({unit: fc.constantFrom(...'abcxyz'), minLength: 1, maxLength: 3}),
+    ranges: fc.array(badDateRange, {minLength: 1, maxLength: 2}),
+  })
+);
+
 const poisonHistory: fc.Arbitrary<PoisonHistory> = fc.record({
   params: validParams,
   poisoned: fc.subarray(['f', 'nf', 'df'] as Array<'f' | 'nf' | 'df'>),
+  missing: fc.constantFrom('start' as const, 'end' as const),
   unknownKeys: fc.dictionary(unknownKey, text, {maxKeys: 2}),
   unknownPairs: fc.array(fc.tuple(unknownKey, unknownKey), {maxLength: 2}),
+  badRanges: fc.array(badRange, {maxLength: 2}),
 });
 
-// The invalid entry the unit tests name for each kind: a non-string facet value, a range with no end.
-const poisonOf = {
-  f: [1],
-  nf: [{start: 10}],
-  df: [{start: '2010/01/01@05:00:00'}],
-} as const;
+// The invalid entry the unit tests name for each kind: a non-string facet value, or a range that
+// lacks its start or its end.
+const poisonOf = (kind: 'f' | 'nf' | 'df', missing: 'start' | 'end') => {
+  if (kind === 'f') return [1];
+  const bound = kind === 'nf' ? 10 : '2010/01/01@05:00:00';
+  return [missing === 'end' ? {start: bound} : {end: bound}];
+};
+
+/** The kind of each pair in a fragment: the text before its first `-` or `=`. */
+const pairKinds = (fragment: string) =>
+  fragment === '' ? [] : fragment.split('&').map((pair) => pair.split('=')[0].split('-')[0]);
 
 oracleProperty({
   id: 'search-url-invalid-parts-left-out',
@@ -427,51 +467,101 @@ oracleProperty({
   ],
   law: {
     statement:
-      'For every valid SearchParameters mixed with unknown keys, a string facet holding a non-string value, or a range facet holding a range without an end, and every fragment with unknown pairs appended, the restored parameters are the valid ones minus each facet kind that held an invalid entry.',
+      'For every valid SearchParameters mixed with unknown keys, a string facet holding a non-string value, or a range facet holding a range without a start or an end, serialize writes one pair for each valid basic key and each facet id of a kind with no invalid entry, and nothing else. For every such fragment with unknown pairs and invalid range pairs appended, deserialize returns those valid parameters, and each facet id whose appended ranges are all invalid holds an empty list.',
     authority:
-      'search-parameter-serializer.test.ts:36 "does not include invalid keys", :63 "when the #f parameter contains invalid values, it does not include it", :79-128 the #nf and #df ranges without start or end, :158 "removes keys that are invalid".',
+      'search-parameter-serializer.test.ts:36 "does not include invalid keys", :63 "when the #f parameter contains invalid values, it does not include it", :79-128 the #nf and #df ranges without start or end, :158 "removes keys that are invalid", :327-431 "when a numeric (date) facet range contains a non-numeric value (an invalid format, one number), the deserializer sets the values for the facetId to an empty array".',
     limits:
-      "Only f, nf, and df are poisoned: the unit tests state the rule for those kinds. The valid part has the round trip law's domain and limits.",
+      "Only f, nf, and df are poisoned: the unit tests state the rule for those kinds. An appended range pair holds only invalid ranges; a pair that mixes valid and invalid ranges is not generated. A date before 1401 and a relative date with an amount of 0 are invalid as the Search API's limits make them. The valid part has the round trip law's domain and limits.",
   },
   histories: {
     arbitrary: poisonHistory,
     runs: 100,
     fixedSeeds: [20261210],
-    states: ['string facet poisoned', 'range facet poisoned', 'unknown key and unknown pair'],
+    states: [
+      'string facet poisoned',
+      'range missing its end',
+      'range missing its start',
+      'unknown key and unknown pair',
+      'invalid numeric range in a fragment',
+      'invalid date range in a fragment',
+    ],
     constructed: [
       {
-        name: 'every kind poisoned, unknown keys and pairs',
-        enters: ['string facet poisoned', 'range facet poisoned', 'unknown key and unknown pair'],
+        name: 'every kind poisoned, unknown keys and pairs, invalid ranges',
+        enters: [
+          'string facet poisoned',
+          'range missing its end',
+          'unknown key and unknown pair',
+          'invalid numeric range in a fragment',
+          'invalid date range in a fragment',
+        ],
         build: (g): PoisonHistory => ({
           params: g.params,
           poisoned: ['f', 'nf', 'df'],
+          missing: 'end',
           unknownKeys: {...withFacet(g.unknownKeys, '~invalid', 'b')} as Record<string, string>,
           unknownPairs: [...g.unknownPairs.slice(0, 1), ['~x', '~y']],
+          badRanges: [
+            {kind: 'nf', id: 'a', ranges: ['0..a']},
+            {kind: 'df', id: 'b', ranges: ['past-0-year..now', '1400/12/31@23:59:59..now']},
+          ],
         }),
+      },
+      {
+        name: 'a numeric range missing its start',
+        enters: ['range missing its start'],
+        build: (g): PoisonHistory => ({...g, poisoned: ['nf'], missing: 'start'}),
       },
     ],
   },
   reached: (h) => [
     ...(h.poisoned.includes('f') ? ['string facet poisoned'] : []),
-    ...(h.poisoned.some((k) => k !== 'f') ? ['range facet poisoned'] : []),
+    ...(h.poisoned.some((k) => k !== 'f')
+      ? [h.missing === 'end' ? 'range missing its end' : 'range missing its start']
+      : []),
     ...(Object.keys(h.unknownKeys).length > 0 && h.unknownPairs.length > 0
       ? ['unknown key and unknown pair']
       : []),
+    ...(h.badRanges.some((r) => r.kind === 'nf') ? ['invalid numeric range in a fragment'] : []),
+    ...(h.badRanges.some((r) => r.kind === 'df') ? ['invalid date range in a fragment'] : []),
   ],
+  // The fragment holds one pair per valid basic key and per facet id of a kind left in; the
+  // restored parameters are that valid part, and an appended invalid range pair, read last,
+  // leaves its facet id with no ranges.
   model: (h) => {
     const kept = Object.entries(h.params).filter(([k]) => !h.poisoned.includes(k as 'f'));
-    return toData(Object.fromEntries(kept));
+    const fragment = kept
+      .flatMap(([k, v]) =>
+        (stringFacetKinds as ReadonlyArray<string>).includes(k) ||
+        k === 'nf' ||
+        k === 'df' ||
+        k === 'mnf'
+          ? Object.keys(v as Params).map(() => k)
+          : [k]
+      )
+      .sort();
+    const restored = toData(Object.fromEntries(kept)) as Record<string, Params>;
+    for (const {kind, id} of h.badRanges) {
+      restored[kind] = {...restored[kind], [id]: []};
+    }
+    return {fragment, restored};
   },
   driver: (h, observe) => {
     const mixed: Params = {...h.params, ...h.unknownKeys};
     for (const kind of h.poisoned) {
-      mixed[kind] = {...((h.params[kind] as Params | undefined) ?? {}), poisoned: poisonOf[kind]};
+      mixed[kind] = {
+        ...((h.params[kind] as Params | undefined) ?? {}),
+        poisoned: poisonOf(kind, h.missing),
+      };
     }
     const {serialize, deserialize} = buildSearchParameterSerializer();
     try {
+      const written = serialize(mixed as SearchParameters);
+      observe('fragment', pairKinds(written).sort());
       const fragment = [
-        serialize(mixed as SearchParameters),
+        written,
         ...h.unknownPairs.map(([k, v]) => `${k}=${v}`),
+        ...h.badRanges.map(({kind, id, ranges}) => `${kind}-${id}=${ranges.join(',')}`),
       ]
         .filter((part) => part !== '')
         .join('&');
@@ -480,27 +570,54 @@ oracleProperty({
       observe('restored', errorOf(error));
     }
   },
-  check: (_h, observations, expected) =>
-    differs(
-      'restored',
-      'invalid parts left out',
-      observations.find((o) => o.checkpoint === 'restored')?.value,
-      expected
-    ) ?? pass,
+  check: (_h, observations, expected) => {
+    const seen = (checkpoint: string) =>
+      observations.find((o) => o.checkpoint === checkpoint)?.value;
+    return (
+      differs('fragment', 'invalid parts left out', seen('fragment'), expected.fragment) ??
+      differs('restored', 'invalid parts left out', seen('restored'), expected.restored) ??
+      pass
+    );
+  },
   calibrations: [
+    {
+      name: 'an unknown key written into the URL',
+      law: 'invalid parts left out',
+      history: {constructed: 'every kind poisoned, unknown keys and pairs, invalid ranges'},
+      corrupt: (trace) =>
+        trace.map((o) =>
+          o.checkpoint === 'fragment'
+            ? {...o, value: [...(o.value as string[]), '~invalid'].sort()}
+            : o
+        ),
+    },
     {
       name: 'an unknown key that came back',
       law: 'invalid parts left out',
-      history: {constructed: 'every kind poisoned, unknown keys and pairs'},
+      history: {constructed: 'every kind poisoned, unknown keys and pairs, invalid ranges'},
       corrupt: (trace) =>
-        trace.map((o) => ({...o, value: {...(o.value as Params), '~invalid': 'b'}})),
+        trace.map((o) =>
+          o.checkpoint === 'restored' ? {...o, value: {...(o.value as Params), '~invalid': 'b'}} : o
+        ),
     },
     {
-      name: 'a poisoned kind that kept its valid facets',
+      name: 'an invalid date range read as a range',
       law: 'invalid parts left out',
-      history: {constructed: 'every kind poisoned, unknown keys and pairs'},
+      history: {constructed: 'every kind poisoned, unknown keys and pairs, invalid ranges'},
       corrupt: (trace) =>
-        trace.map((o) => ({...o, value: {...(o.value as Params), f: {author: ['a']}}})),
+        trace.map((o) =>
+          o.checkpoint === 'restored'
+            ? {
+                ...o,
+                value: {
+                  ...(o.value as Params),
+                  df: {
+                    b: [{start: 'past-0-year', end: 'now', endInclusive: false, state: 'selected'}],
+                  },
+                },
+              }
+            : o
+        ),
     },
   ],
 });
