@@ -38,7 +38,8 @@ export class HistoryStore {
    * before it, and a read returns the history as it is at its turn.
    */
   addElementAsync(elem: HistoryElement): Promise<void> {
-    return enqueue(() => this.appendElement(elem));
+    const timedElement = {...elem, internalTime: new Date().getTime()};
+    return enqueue(() => this.appendElement(timedElement));
   }
 
   getHistoryAsync(): Promise<HistoryElement[]> {
@@ -70,7 +71,6 @@ export class HistoryStore {
   }
 
   private async appendElement(elem: HistoryElement) {
-    elem.internalTime = new Date().getTime();
     elem = this.cropQueryElement(this.stripEmptyQuery(elem));
     const storedHistory = await this.getHistoryWithInternalTimeAsync();
     const currentHistory = Array.isArray(storedHistory) ? storedHistory : [];

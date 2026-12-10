@@ -383,6 +383,26 @@ describe('history', () => {
         expect(storage.stored()).toEqual(['second', 'first', 'before']);
       });
 
+      it('should time an element when it is added, not when its turn in the queue comes', async () => {
+        vi.useFakeTimers({toFake: ['Date']});
+        try {
+          vi.setSystemTime(1000);
+          const storage = createStorage();
+          const store = new history.HistoryStore(storage);
+          const element = {...added};
+          const read = store.getHistoryAsync();
+          const append = store.addElementAsync(element);
+          vi.setSystemTime(999_999);
+          await Promise.all([read, append]);
+
+          const written = vi.mocked(storage.setItem).mock.lastCall?.[1] ?? '[]';
+          expect(JSON.parse(written)[0]).toMatchObject({value: 'added', internalTime: 1000});
+          expect(element).toEqual(added);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+
       it('should erase an element queued before a clear from another store over the same storage', async () => {
         const storage = createStorage();
         const store = new history.HistoryStore(storage);

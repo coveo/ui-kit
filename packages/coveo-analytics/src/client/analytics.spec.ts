@@ -583,7 +583,7 @@ describe('Analytics', () => {
     await historyStore.addElementAsync(history);
 
     expect(await storage.getItem('visitorId')).toBe('foo');
-    expect(historyStore.getMostRecentElement()).toEqual(history);
+    expect(historyStore.getMostRecentElement()).toMatchObject(history);
 
     client.clear();
     expect(storage.getItem('visitorId')).toBeNull();
