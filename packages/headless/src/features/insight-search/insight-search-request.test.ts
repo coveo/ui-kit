@@ -205,8 +205,9 @@ describe('insight search request', () => {
       expect(params.caseContext).toEqual(state.insightCaseContext.caseContext);
     });
 
-    it('#buildInsightSearchRequest returns the state #didYouMean', async () => {
+    it('#buildInsightSearchRequest returns the state #didYouMean when #queryCorrectionMode is `legacy`', async () => {
       state.didYouMean.enableDidYouMean = true;
+      state.didYouMean.queryCorrectionMode = 'legacy';
       const params = (await buildInsightSearchRequest(state)).request;
 
       expect(params.enableDidYouMean).toBe(state.didYouMean.enableDidYouMean);

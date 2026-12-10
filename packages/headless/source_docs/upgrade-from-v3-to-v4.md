@@ -139,6 +139,28 @@ const showMoreButton = categoryFacet.state.canShowMoreValues;
 
 `canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
 
+### Search and Insight
+
+#### `next` is the default query correction mode <!-- KIT-6944 -->
+
+The did-you-mean state and the Insight `DidYouMean` controller default to the `next` query correction mode, like the search `DidYouMean` controller already did in v3. In v3, they defaulted to `legacy`, so an Insight interface, or an engine that enabled did you mean through `loadDidYouMeanActions` without setting a mode, used the index-based corrections. The `next` mode relies on machine learning and needs a query suggestion model in your Coveo organization; without one, no corrections are returned.
+
+**Headless Version 3**
+
+```ts
+const didYouMean = buildDidYouMean(insightEngine);
+```
+
+**Headless Version 4**
+
+```ts
+const didYouMean = buildDidYouMean(insightEngine, {
+  options: {queryCorrectionMode: 'legacy'},
+});
+```
+
+To keep the index-based corrections, pass `queryCorrectionMode: 'legacy'` to the controller, call `updateQueryCorrectionMode('legacy')`, or dispatch `setCorrectionMode('legacy')` of `loadDidYouMeanActions`. To use `next`, make sure your organization has a query suggestion model.
+
 ### Server-side rendering
 
 Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.

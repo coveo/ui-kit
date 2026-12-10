@@ -17,6 +17,38 @@ describe('did you mean slice', () => {
   beforeEach(() => {
     state = getDidYouMeanInitialState();
   });
+  it('should use the #next query correction mode by default', () => {
+    expect(state.queryCorrectionMode).toBe('next');
+  });
+
+  it('should start with an empty #next correction by default', () => {
+    expect(state.queryCorrection).toEqual({
+      correctedQuery: '',
+      corrections: [],
+      originalQuery: '',
+    });
+  });
+
+  it('should reset to an empty #next correction on new search if mode is next', () => {
+    state.queryCorrectionMode = 'next';
+    state.queryCorrection = {correctedQuery: 'foo', wordCorrections: []};
+    expect(didYouMeanReducer(state, {type: executeSearch.pending.type}).queryCorrection).toEqual({
+      correctedQuery: '',
+      corrections: [],
+      originalQuery: '',
+    });
+  });
+
+  it('should reset to an empty #legacy correction on new search if mode is legacy', () => {
+    state.queryCorrectionMode = 'legacy';
+    state.queryCorrection = {correctedQuery: 'foo', wordCorrections: []};
+    expect(didYouMeanReducer(state, {type: executeSearch.pending.type}).queryCorrection).toEqual({
+      correctedQuery: '',
+      wordCorrections: [],
+      originalQuery: '',
+    });
+  });
+
   it('should not enable did you mean by default', () => {
     expect(didYouMeanReducer(state, {type: ''}).enableDidYouMean).toBe(false);
   });
@@ -48,7 +80,8 @@ describe('did you mean slice', () => {
     expect(newState.wasCorrectedTo).toBe('');
   });
 
-  it('should set new query correction on search fulfilled', () => {
+  it('should set new query correction on search fulfilled if mode is legacy', () => {
+    state.queryCorrectionMode = 'legacy';
     const searchAction = executeSearch.fulfilled(
       buildMockSearch({
         response: buildMockSearchResponse({
@@ -62,7 +95,8 @@ describe('did you mean slice', () => {
     expect(didYouMeanReducer(state, searchAction).queryCorrection.correctedQuery).toBe('foo');
   });
 
-  it('should set new query correction to empty if none are returned by the API on search fulfilled', () => {
+  it('should set new query correction to empty if none are returned by the API on search fulfilled if mode is legacy', () => {
+    state.queryCorrectionMode = 'legacy';
     const searchAction = executeSearch.fulfilled(
       buildMockSearch({
         response: buildMockSearchResponse({
