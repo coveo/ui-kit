@@ -2,9 +2,9 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-014-annex-schema-typing.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0014-annex-schema-typing.md
 ---
 
 # Consumer-supplied endpoint & injected schema
@@ -12,9 +12,9 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 > Part of the unified-endpoint session-client family (core:
-> [ADR-010](./ADR-010-unified-endpoint-session-client.md)), governed by the charter
-> [ADR-009](./ADR-009-architecture-decision-charter-v2.md).
-> Type-system detail lives in the [schema-typing annex](./ADR-014-annex-schema-typing.md).
+> [ADR-010](./0010-unified-endpoint-session-client.md)), governed by the charter
+> [ADR-009](./0009-architecture-decision-charter-v2.md).
+> Type-system detail lives in the [schema-typing annex](./0014-annex-schema-typing.md).
 
 ## Context and Problem Statement
 
@@ -100,7 +100,7 @@ the API. This was prototyped against the real `typeof ComponentContractsSchema`
 concrete schema is pinned at `createSession(...)`. The mechanism, the load-bearing
 design rule that preserves it, the failure mode that collapses action typing to
 `never`, and the exact Zod-v4 constraint spelling are recorded in the
-[schema-typing annex](./ADR-014-annex-schema-typing.md).
+[schema-typing annex](./0014-annex-schema-typing.md).
 
 ## Options Considered
 

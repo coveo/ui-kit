@@ -6,7 +6,7 @@ This document describes how `@coveo/converse` keeps its public type surface clea
 
 Consumers see only what `src/index.ts` exports: `createSession` and types, each in a [reference group](#typedoc-reference-groups) (see [architecture.md](./architecture.md#public-surface)). Every action goes through `session.dispatchAction`; there is no controller type to vend.
 
-If an internal seam (like the session store or the request builder) or a raw transport DTO (the AG-UI SSE event shapes, the converse request/response bodies) leaks into the public `.d.ts`, consumers become coupled to implementation details they cannot control, and a refactor of that seam becomes a breaking change. The charter ([ADR-009](adr/ADR-009-architecture-decision-charter-v2.md)) makes public-API independence a MUST, and dropping the engine/interface/Redux layers ([ADR-010](adr/ADR-010-unified-endpoint-session-client.md)) makes most of that independence structural — there is no state library or facade type left to leak. The checks below guard against reintroducing leakage as the package evolves.
+If an internal seam (like the session store or the request builder) or a raw transport DTO (the AG-UI SSE event shapes, the converse request/response bodies) leaks into the public `.d.ts`, consumers become coupled to implementation details they cannot control, and a refactor of that seam becomes a breaking change. The charter ([ADR-009](adr/0009-architecture-decision-charter-v2.md)) makes public-API independence a MUST, and dropping the engine/interface/Redux layers ([ADR-010](adr/0010-unified-endpoint-session-client.md)) makes most of that independence structural — there is no state library or facade type left to leak. The checks below guard against reintroducing leakage as the package evolves.
 
 ## Versioning and changesets
 
@@ -43,7 +43,7 @@ The report is the leak check. Neither leak below fails a run on its own: each ch
 
 ### Why this catches what lint cannot
 
-There is no lint rule policing the public surface for state-library or transport imports — the collapse to the session client removed the layers that made such a rule meaningful, and non-leakage is now largely structural. What remains worth guarding is the _transitive_ case: exporting a domain type that happens to reference an internal or third-party type in its definition. A direct-import lint rule would never catch that; api-extractor does, because it walks every type reachable from the entry point rather than inspecting import statements. (The one structural import rule the package still keeps is the `zod` peer-only, type-only ban in `.oxlintrc.json`, per [ADR-014](adr/ADR-014-consumer-supplied-endpoint-and-schema.md) — that guards the runtime dependency boundary, not the `.d.ts` surface.)
+There is no lint rule policing the public surface for state-library or transport imports — the collapse to the session client removed the layers that made such a rule meaningful, and non-leakage is now largely structural. What remains worth guarding is the _transitive_ case: exporting a domain type that happens to reference an internal or third-party type in its definition. A direct-import lint rule would never catch that; api-extractor does, because it walks every type reachable from the entry point rather than inspecting import statements. (The one structural import rule the package still keeps is the `zod` peer-only, type-only ban in `.oxlintrc.json`, per [ADR-014](adr/0014-consumer-supplied-endpoint-and-schema.md) — that guards the runtime dependency boundary, not the `.d.ts` surface.)
 
 ### Commands
 

@@ -2,11 +2,11 @@
 status: Accepted
 date: 2026-12-08
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-011-session-serialization.md
-  - ./ADR-015-surface-and-route-derivation.md
-  - ./ADR-018-session-scoped-surfaces-and-initialize.md
-  - ./ADR-020-cached-and-concurrent-actions.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0011-session-serialization.md
+  - ./0015-surface-and-route-derivation.md
+  - ./0018-session-scoped-surfaces-and-initialize.md
+  - ./0020-cached-and-concurrent-actions.md
   - https://a2ui.org/specification/v1_0/json/
   - https://coveord.atlassian.net/browse/KIT-6690
 ---
@@ -16,9 +16,9 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 > Part of the unified-endpoint session-client family (core:
-> [ADR-010](./ADR-010-unified-endpoint-session-client.md)), governed by the charter
-> [ADR-009](./ADR-009-architecture-decision-charter-v2.md). Retires the
-> [ADR-015 addendum on the v0.9 renderer projection](./ADR-015-surface-and-route-derivation.md#addendum-2026-09-24-the-a2-ui-v09-renderer-projection).
+> [ADR-010](./0010-unified-endpoint-session-client.md)), governed by the charter
+> [ADR-009](./0009-architecture-decision-charter-v2.md). Retires the
+> [ADR-015 addendum on the v0.9 renderer projection](./0015-surface-and-route-derivation.md#addendum-2026-09-24-the-a2-ui-v09-renderer-projection).
 
 ## Context and Problem Statement
 

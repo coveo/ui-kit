@@ -2,14 +2,14 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
 ---
 
 # ADR-014 — Annex: schema typing (injected contracts)
 
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
-Type-system detail supporting [ADR-014](./ADR-014-consumer-supplied-endpoint-and-schema.md).
+Type-system detail supporting [ADR-014](./0014-consumer-supplied-endpoint-and-schema.md).
 This is implementation-level material, not a separate decision.
 
 ## Verified result

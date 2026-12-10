@@ -2,9 +2,9 @@
 status: Accepted
 date: 2026-09-15
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-011-session-serialization.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0011-session-serialization.md
 ---
 
 # Surface & route derivation: interim client-side, target server-surfaced
@@ -12,8 +12,8 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 > Part of the unified-endpoint session-client family (core:
-> [ADR-010](./ADR-010-unified-endpoint-session-client.md)), governed by the charter
-> [ADR-009](./ADR-009-architecture-decision-charter-v2.md).
+> [ADR-010](./0010-unified-endpoint-session-client.md)), governed by the charter
+> [ADR-009](./0009-architecture-decision-charter-v2.md).
 
 ## Context and Problem Statement
 
@@ -40,7 +40,7 @@ the server's routing/structure decision from transport artifacts**:
   wire format underneath it and hardcode a magic `componentType` string to recover
   a fact the schema/server already knows.
 - The question it answers is really **route determination** — the same open problem
-  flagged for conditional SSR ([ADR-009](./ADR-009-architecture-decision-charter-v2.md)
+  flagged for conditional SSR ([ADR-009](./0009-architecture-decision-charter-v2.md)
   §SHOULD). Inferring the route from output artifacts is inherently fragile.
 
 ## Decision Drivers
@@ -114,7 +114,7 @@ successor) is populated from the server's typed data instead of derived from
 - **Negative / debt:** The `'commerce-search'` magic string and wire-shape
   assumptions persist in the fold until Option C. Recorded here so the debt is
   visible and owned, not silently permanent.
-- **Coupling to serialization ([ADR-011](./ADR-011-session-serialization.md)):**
+- **Coupling to serialization ([ADR-011](./0011-session-serialization.md)):**
   `response.surfaces` is a **derived** projection of `activities`. Since `activities`
   is already persisted for all turns, `surfaces` should be re-derived on restore
   (or persisted as a pure cache), not treated as an independent source of truth —
@@ -126,7 +126,7 @@ successor) is populated from the server's typed data instead of derived from
 
 ## Addendum (2026-09-24): the A2-UI v0.9 renderer projection
 
-> **Retired (2026-11-19)** by [ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md): its retirement
+> **Retired (2026-11-19)** by [ADR-023](./0023-a2ui-1-0-renderer-stream.md): its retirement
 > condition holds, the projection is deleted, and `session.a2uiMessages` carries Agent Gateway's
 > v1.0 messages unchanged. Kept for the record. Before the retirement, an interim release let the
 > projection read both the v1.0 candidate and the final v1.0
@@ -247,7 +247,7 @@ goes with the rest of the projection under the retirement condition above;
 [coveo/ui-kit#9017](https://github.com/coveo/ui-kit/pull/9017) is that retirement, for
 `@a2ui/react` 0.16.
 
-### Coupling to serialization ([ADR-011](./ADR-011-session-serialization.md))
+### Coupling to serialization ([ADR-011](./0011-session-serialization.md))
 
 `a2uiMessages` follows the same rule as `surfaces`: never persisted, re-derived from
 persisted `activities` on restore. A property test asserts the projection is a pure,
@@ -276,7 +276,7 @@ Surface derivation follows the stream in order rather than collecting every `cre
   duplicate `createSurface` without a delete (a spec error) is collapsed into its
   latest creation at the end of `surfaces`, while the v0.9 projection forwards both. Both errors
   log a development-only warning (`devWarn`) once, when the snapshot carrying them is folded, not
-  on every re-derivation. Since [ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), a
+  on every re-derivation. Since [ADR-023](./0023-a2ui-1-0-renderer-stream.md), a
   `createSurface` without a `catalogId` is valid A2-UI v1.0 and is a surface like any other, and
   only the duplicate creation is warned about;
 - `isLoading` reads the effective data model: `createSurface.dataModel`, then any
@@ -291,7 +291,7 @@ data-model slices and topology it does not rewrite, except for a surface it crea
 that surface's earlier slices and components end with it.
 
 The v0.9 projection followed the same lifecycle (retired by
-[ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), whose session-wide stream forwards a
+[ADR-023](./0023-a2ui-1-0-renderer-stream.md), whose session-wide stream forwards a
 `deleteSurface` for a surface that is not live):
 
 - a plain inline data-model key seeds its root JSON Pointer (`isLoading` → `/isLoading`), since

@@ -2,13 +2,13 @@
 status: Accepted
 date: 2026-10-23
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-011-session-serialization.md
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
-  - ./ADR-015-surface-and-route-derivation.md
-  - ./ADR-016-inline-state-consumption-remove-remote-controller.md
-  - ./ADR-018-annex-session-shell-in-code.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0011-session-serialization.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
+  - ./0015-surface-and-route-derivation.md
+  - ./0016-inline-state-consumption-remove-remote-controller.md
+  - ./0018-annex-session-shell-in-code.md
   - thermidor-schema ADR-021 (session shell)
 ---
 
@@ -16,12 +16,12 @@ related:
 
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
-This ADR amends [ADR-015](./ADR-015-surface-and-route-derivation.md) (a surface lives in the
+This ADR amends [ADR-015](./0015-surface-and-route-derivation.md) (a surface lives in the
 session, not in the turn that created it),
-[ADR-016](./ADR-016-inline-state-consumption-remove-remote-controller.md) (dispatch resolves a
+[ADR-016](./0016-inline-state-consumption-remove-remote-controller.md) (dispatch resolves a
 component across the session's live surfaces) and
-[ADR-011](./ADR-011-session-serialization.md) (live state is persisted per session).
-[The annex](./ADR-018-annex-session-shell-in-code.md) shows the effect in code.
+[ADR-011](./0011-session-serialization.md) (live state is persisted per session).
+[The annex](./0018-annex-session-shell-in-code.md) shows the effect in code.
 
 ## Context and Problem Statement
 
@@ -137,7 +137,7 @@ is the order in which the operations arrived.
 An application finds the shell in `session.surfaces` by its root component type, `SessionShell`, as
 ADR-015's interim projection already allows, and renders it with
 `<A2UIRenderer surfaceId={shell.surfaceId} />`. Since
-[ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), it renders the shell's surface with whichever
+[ADR-023](./0023-a2ui-1-0-renderer-stream.md), it renders the shell's surface with whichever
 A2-UI 1.0 renderer it uses.
 
 ### Query suggestions in the renderer
@@ -244,7 +244,7 @@ shell and its search box stayed disabled. The Agent Gateway now resumes a sessio
   latest `createSurface` came from a restored turn before the last one that created a surface is
   listed with `readOnly: true`, and `dispatchAction` and `retry` refuse its actions without a
   request, except the ones its producer announces as log-only
-  ([ADR-021](./ADR-021-delivered-log-actions.md)). The surfaces of the last restored turn that
+  ([ADR-021](./0021-delivered-log-actions.md)). The surfaces of the last restored turn that
   created any stay live, whatever kind of turn it is and however it ended, because the gateway
   keeps the session's latest search state and a text-only answer replaces nothing, so the shopper
   keeps paginating or faceting from the last results. The restored initialization's surfaces stay

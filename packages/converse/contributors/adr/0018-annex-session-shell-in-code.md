@@ -2,7 +2,7 @@
 status: Accepted
 date: 2026-10-23
 related:
-  - ./ADR-018-session-scoped-surfaces-and-initialize.md
+  - ./0018-session-scoped-surfaces-and-initialize.md
 ---
 
 # ADR-018 annex: the session shell in code
@@ -10,7 +10,7 @@ related:
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
 This annex shows the effect of
-[ADR-018](./ADR-018-session-scoped-surfaces-and-initialize.md) on an application, with
+[ADR-018](./0018-session-scoped-surfaces-and-initialize.md) on an application, with
 demo-schema-react as the example. The snippets are trimmed for reading and show the intended API,
 not a final implementation. Where they and the ADR disagree, the ADR decides.
 
@@ -59,7 +59,7 @@ const messages = useSyncExternalStore(subscribe, () => session.a2uiMessages);
 <ThermidorA2UIStream messages={messages} onAction={session.dispatchAction} />;
 ```
 
-Since [ADR-023](./ADR-023-a2ui-1-0-renderer-stream.md), the stream carries A2-UI v1.0 messages for
+Since [ADR-023](./0023-a2ui-1-0-renderer-stream.md), the stream carries A2-UI v1.0 messages for
 any A2-UI 1.0 renderer, fed each new message of `session.a2uiMessages` once, with
 `session.dispatchAction` as its action handler. A renderer may take that handler elsewhere than as
 a prop: `@a2ui/web_core`'s processor, for example, takes it in its constructor,

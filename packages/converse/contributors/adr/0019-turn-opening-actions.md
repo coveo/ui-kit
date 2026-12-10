@@ -2,12 +2,12 @@
 status: Accepted
 date: 2026-10-26
 related:
-  - ./ADR-009-architecture-decision-charter-v2.md
-  - ./ADR-010-unified-endpoint-session-client.md
-  - ./ADR-010-annex-model.md
-  - ./ADR-011-session-serialization.md
-  - ./ADR-014-consumer-supplied-endpoint-and-schema.md
-  - ./ADR-018-session-scoped-surfaces-and-initialize.md
+  - ./0009-architecture-decision-charter-v2.md
+  - ./0010-unified-endpoint-session-client.md
+  - ./0010-annex-model.md
+  - ./0011-session-serialization.md
+  - ./0014-consumer-supplied-endpoint-and-schema.md
+  - ./0018-session-scoped-surfaces-and-initialize.md
   - https://github.com/coveo-platform/agent-gateway/blob/main/docs/adr/adr-008-clickable-agent-answers-search-options.md
   - https://github.com/coveo-platform/agent-gateway/blob/main/docs/commerce-protocol.md
   - https://coveord.atlassian.net/browse/KIT-6433
@@ -17,17 +17,17 @@ related:
 
 > Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
 
-This ADR complements [ADR-018](./ADR-018-session-scoped-surfaces-and-initialize.md) on a case it
+This ADR complements [ADR-018](./0018-session-scoped-surfaces-and-initialize.md) on a case it
 leaves open (which dispatches open a turn), amends its failure rule for that case, and amends the
-[model annex](./ADR-010-annex-model.md) of [ADR-010](./ADR-010-unified-endpoint-session-client.md)
+[model annex](./0010-annex-model.md) of [ADR-010](./0010-unified-endpoint-session-client.md)
 (a turn's input is a prompt or the action that opened it), and
-[ADR-011](./ADR-011-session-serialization.md) (a persisted turn may carry that action). See
+[ADR-011](./0011-session-serialization.md) (a persisted turn may carry that action). See
 [Relation to earlier ADRs](#relation-to-earlier-adrs).
 
 ## Context and Problem Statement
 
 The session opens a turn for each prompt only, and records every component action's run with the
-active turn. [ADR-018](./ADR-018-session-scoped-surfaces-and-initialize.md) notes this as the state
+active turn. [ADR-018](./0018-session-scoped-surfaces-and-initialize.md) notes this as the state
 of the session (`submitPrompt` "always opens a turn", in its context) and keeps the recording rule,
 but its options weigh how to initialize the session, not which dispatches open a turn: that question
 is left open. For most actions the rule is right: a facet selection, a sort or a page change updates
