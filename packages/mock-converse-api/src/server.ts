@@ -178,7 +178,7 @@ const handleConversePost = async ({request}: {request: Request}) => {
   return withCors(converseResponses.baseResponse(body));
 };
 
-// Prints what Agent Gateway would log for a log-only action (Thermidor ADR-021), so a developer can
+// Prints what Agent Gateway would log for a log-only action (Converse ADR-021), so a developer can
 // check the consent and the analyticsRef a client sends. Agent Gateway logs nothing when `capture`
 // is `false`.
 const reportLogOnlyAction = (

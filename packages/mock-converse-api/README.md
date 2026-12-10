@@ -38,7 +38,7 @@ surface, and the next action is answered as usual.
 
 ## Log-only actions
 
-As Agent Gateway does under Thermidor ADR-021, the mock announces `productClick` and `updateCart` as
+As Agent Gateway does under Converse ADR-021, the mock announces `productClick` and `updateCart` as
 log-only on each surface with a `ProductList`, `ProductCarousel`, `ProductSummary` or
 `ProductResearchCard`, and `documentClick` on each surface with a `ProductResearchCard` or a
 `ComparisonTable`:
