@@ -339,7 +339,7 @@ See [`contributors/`](./contributors) for the architecture, the public API rules
 ```sh
 pnpm --filter @coveo/converse build
 pnpm --filter @coveo/converse test
-pnpm --filter @coveo/converse test:dts
+pnpm --filter @coveo/converse update:api
 ```
 
-`test:dts` updates the API reports in `api-report/`. Commit them when the public API changes; CI fails otherwise.
+`update:api` updates the API reports in `api-report/`. Commit them when the public API changes; CI fails otherwise.

@@ -1,0 +1,58 @@
+const DECLARATION_FILE = /\.d\.[cm]?ts$/;
+
+/**
+ * Lists the entry points of a published `package.json` whose `exports` resolve to a declaration
+ * file. Wildcard subpaths (assets, themes, raw `dist/*` access) and `./package.json` are skipped:
+ * they expose files, not a typed module API.
+ *
+ * @param {{exports?: unknown}} packageJson
+ * @returns {{subpath: string, types: string}[]}
+ */
+export function typedEntryPoints(packageJson) {
+  const {exports} = packageJson;
+  if (exports === undefined || exports === null) {
+    return [];
+  }
+  const subpaths =
+    typeof exports === 'string' ||
+    Array.isArray(exports) ||
+    !Object.keys(exports).some((key) => key.startsWith('.'))
+      ? {'.': exports}
+      : exports;
+
+  return Object.entries(subpaths)
+    .filter(([subpath]) => !subpath.includes('*') && subpath !== './package.json')
+    .map(([subpath, target]) => ({subpath, types: findTypes(target)}))
+    .filter(({types}) => types !== undefined);
+}
+
+/**
+ * Names the report of an entry point: `<unscoped name>.api.md` for the root entry and
+ * `<unscoped name>-<subpath>.api.md` for the others, with `/` in the subpath replaced by `-`.
+ *
+ * @param {string} packageName
+ * @param {string} subpath
+ */
+export function reportFileName(packageName, subpath) {
+  const unscoped = packageName.replace(/^@[^/]+\//, '');
+  const suffix = subpath === '.' ? '' : `-${subpath.replace(/^\.\//, '').replaceAll('/', '-')}`;
+  return `${unscoped}${suffix}.api.md`;
+}
+
+function findTypes(target) {
+  if (typeof target === 'string') {
+    return DECLARATION_FILE.test(target) ? target : undefined;
+  }
+  if (Array.isArray(target)) {
+    return target.map(findTypes).find((types) => types !== undefined);
+  }
+  if (target && typeof target === 'object') {
+    if (typeof target.types === 'string') {
+      return target.types;
+    }
+    return Object.values(target)
+      .map(findTypes)
+      .find((types) => types !== undefined);
+  }
+  return undefined;
+}
