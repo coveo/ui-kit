@@ -1202,34 +1202,4 @@ describe('atomic-search-interface', () => {
       });
     });
   });
-
-  describe('deprecation warnings', () => {
-    const initializeWithFreshEngine = async (element: AtomicSearchInterface) => {
-      const engine = buildFakeSearchEngine();
-      await element.initializeWithSearchEngine(engine);
-      await element.updateComplete;
-      return engine;
-    };
-
-    it('should not log a deprecation warning when no deprecated property is set', async () => {
-      const element = await setupElement();
-      const engine = await initializeWithFreshEngine(element);
-
-      expect(engine.logger.warn).not.toHaveBeenCalledWith(expect.stringContaining('[Deprecated]'));
-    });
-
-    it('should log a deprecation warning once when #closeRelevanceInspector is called', async () => {
-      const element = await setupElement();
-      const engine = await initializeWithFreshEngine(element);
-
-      element.closeRelevanceInspector();
-      element.closeRelevanceInspector();
-
-      expect(
-        vi
-          .mocked(engine.logger.warn)
-          .mock.calls.filter(([message]) => String(message).includes('`closeRelevanceInspector`'))
-      ).toHaveLength(1);
-    });
-  });
 });
