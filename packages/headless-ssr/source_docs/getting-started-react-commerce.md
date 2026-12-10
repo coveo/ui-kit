@@ -146,7 +146,11 @@ import ProductList from '../../../components/product-list';
 import {ListingProvider} from '../../../components/providers';
 import {listingEngineDefinition} from '../../../lib/commerce-engine';
 
-export default async function Listing({searchParams}: {searchParams: Promise<URLSearchParams>}) {
+export default async function Listing({
+  searchParams,
+}: {
+  searchParams: Promise<{[key: string]: string | string[] | undefined}>;
+}) {
   const requestHeaders = await headers();
   const {deserialize} = buildParameterSerializer();
 

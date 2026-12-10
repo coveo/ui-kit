@@ -40,6 +40,7 @@
     "guides": ["Server-side rendering", "*"],
     "reference search": [
       "Engine",
+      "Definers",
       "Controllers",
       "Buildable controllers",
       "Sub-controllers",
@@ -48,6 +49,7 @@
     ],
     "reference commerce": [
       "Engine",
+      "Definers",
       "Controllers",
       "Buildable controllers",
       "Sub-controllers",
@@ -56,6 +58,7 @@
     ],
     "reference react search": [
       "Engine",
+      "Definers",
       "Providers",
       "Hooks",
       "Controllers",
@@ -66,6 +69,7 @@
     ],
     "reference react commerce": [
       "Engine",
+      "Definers",
       "Providers",
       "Hooks",
       "Controllers",
