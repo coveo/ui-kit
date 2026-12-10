@@ -72,7 +72,8 @@ Configure `renewAccessToken` in the engine configuration. The engine calls it in
   It then sends the request with the new token. An API key has no expiry, so it isn't renewed this way.
 - When the Coveo API rejects a request as unauthorized (HTTP 401 or 419).
   The engine then sends the request again with the new token.
-  If renewing keeps failing, the engine stops after five attempts in a row and reports the error in its state.
+  Each renewal after a rejected request counts as an attempt. After five attempts in quick succession, the engine stops resending the rejected request and reports the unauthorized error in its state.
+  The count starts over once 500 milliseconds pass without a new attempt, so a later rejected request gets five new attempts: there is no overall limit on renewals.
 
 The server and the browser renew the token differently:
 
