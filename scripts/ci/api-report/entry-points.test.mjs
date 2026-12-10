@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {reportFileName, typedEntryPoints} from './entry-points.mjs';
+import {
+  duplicateReportFileNames,
+  entryPointManifest,
+  reportFileName,
+  typedEntryPoints,
+} from './entry-points.mjs';
 
 describe('typedEntryPoints', () => {
   it('lists every subpath with a types condition', () => {
@@ -64,5 +69,54 @@ describe('reportFileName', () => {
       reportFileName('@coveo/headless-ssr', './react/commerce'),
       'headless-ssr-react-commerce.api.md'
     );
+  });
+});
+
+describe('entryPointManifest', () => {
+  const packageJson = {
+    name: '@coveo/shopify',
+    exports: {
+      '.': {types: './dist/headless/index.d.ts', default: './dist/headless/index.js'},
+      './headless': {types: './dist/headless/index.d.ts', default: './dist/headless/index.js'},
+      './themes/*': './dist/themes/*',
+      './package.json': './package.json',
+    },
+  };
+
+  it('maps every subpath, sorted, to its report or null', () => {
+    assert.deepEqual(entryPointManifest(packageJson), {
+      '.': 'shopify.api.md',
+      './headless': 'shopify-headless.api.md',
+      './package.json': null,
+      './themes/*': null,
+    });
+  });
+
+  it('changes when a subpath is renamed, even if its declarations are identical', () => {
+    const {'./headless': headless, ...rest} = packageJson.exports;
+    const renamed = {...packageJson, exports: {...rest, './storefront': headless}};
+    assert.notDeepEqual(entryPointManifest(renamed), entryPointManifest(packageJson));
+  });
+
+  it('changes when an untyped subpath is removed', () => {
+    const {'./themes/*': _themes, ...rest} = packageJson.exports;
+    assert.notDeepEqual(
+      entryPointManifest({...packageJson, exports: rest}),
+      entryPointManifest(packageJson)
+    );
+  });
+});
+
+describe('duplicateReportFileNames', () => {
+  it('finds subpaths whose report names collide', () => {
+    const manifest = entryPointManifest({
+      name: '@coveo/x',
+      exports: {'./a/b': {types: './ab.d.ts'}, './a-b': {types: './a-b.d.ts'}},
+    });
+    assert.deepEqual(duplicateReportFileNames(manifest), ['x-a-b.api.md']);
+  });
+
+  it('ignores untyped subpaths', () => {
+    assert.deepEqual(duplicateReportFileNames({'./a/*': null, './b/*': null}), []);
   });
 });
