@@ -9,21 +9,44 @@ const DECLARATION_FILE = /\.d\.[cm]?ts$/;
  * @returns {{subpath: string, types: string}[]}
  */
 export function typedEntryPoints(packageJson) {
-  const {exports} = packageJson;
-  if (exports === undefined || exports === null) {
-    return [];
-  }
-  const subpaths =
-    typeof exports === 'string' ||
-    Array.isArray(exports) ||
-    !Object.keys(exports).some((key) => key.startsWith('.'))
-      ? {'.': exports}
-      : exports;
-
-  return Object.entries(subpaths)
+  return Object.entries(exportedSubpaths(packageJson))
     .filter(([subpath]) => !subpath.includes('*') && subpath !== './package.json')
     .map(([subpath, target]) => ({subpath, types: findTypes(target)}))
     .filter(({types}) => types !== undefined);
+}
+
+/**
+ * Maps every subpath of `exports`, sorted, to the report of its entry point, or to `null` when it
+ * has no declaration file (wildcards, assets, `./package.json`). Committed as
+ * `api-report/entry-points.json`, it makes renaming or removing any subpath a reviewable diff,
+ * even when two subpaths share the same declarations and so the same report content.
+ *
+ * @param {{name: string, exports?: unknown}} packageJson
+ * @returns {Record<string, string | null>}
+ */
+export function entryPointManifest(packageJson) {
+  const reports = new Map(
+    typedEntryPoints(packageJson).map(({subpath}) => [
+      subpath,
+      reportFileName(packageJson.name, subpath),
+    ])
+  );
+  return Object.fromEntries(
+    Object.keys(exportedSubpaths(packageJson))
+      .sort()
+      .map((subpath) => [subpath, reports.get(subpath) ?? null])
+  );
+}
+
+/**
+ * Lists report file names that more than one subpath maps to, such as `./a/b` and `./a-b`.
+ *
+ * @param {Record<string, string | null>} manifest
+ * @returns {string[]}
+ */
+export function duplicateReportFileNames(manifest) {
+  const names = Object.values(manifest).filter((name) => name !== null);
+  return [...new Set(names.filter((name, index) => names.indexOf(name) !== index))];
 }
 
 /**
@@ -37,6 +60,17 @@ export function reportFileName(packageName, subpath) {
   const unscoped = packageName.replace(/^@[^/]+\//, '');
   const suffix = subpath === '.' ? '' : `-${subpath.replace(/^\.\//, '').replaceAll('/', '-')}`;
   return `${unscoped}${suffix}.api.md`;
+}
+
+function exportedSubpaths({exports}) {
+  if (exports === undefined || exports === null) {
+    return {};
+  }
+  return typeof exports === 'string' ||
+    Array.isArray(exports) ||
+    !Object.keys(exports).some((key) => key.startsWith('.'))
+    ? {'.': exports}
+    : exports;
 }
 
 function findTypes(target) {

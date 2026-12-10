@@ -1,0 +1,8 @@
+{
+  ".": "shopify.api.md",
+  "./constants": "shopify-constants.api.md",
+  "./headless": "shopify-headless.api.md",
+  "./headless/commerce": "shopify-headless-commerce.api.md",
+  "./headless/search": "shopify-headless-search.api.md",
+  "./utilities": "shopify-utilities.api.md"
+}

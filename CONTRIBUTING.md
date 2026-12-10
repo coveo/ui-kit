@@ -91,13 +91,13 @@ The README of a published package is what npm shows, so it stays short: what the
 
 ## Public API reports
 
-Every published library (except Quantic, the Stencil `create-atomic*` scaffolders and the `@coveo/create-ui` command line) commits an API report for each of its typed entry points, in its `api-report/` folder. A report is the public type surface that [api-extractor](https://api-extractor.com/) reads from the built `.d.ts` of that entry point, so a pull request that changes the public API shows the change as a diff of the report. The entry points come from the `exports` field of the published `package.json`, so a new entry point needs no configuration, only its new report.
+Every published library (except Quantic, the Stencil `create-atomic*` scaffolders and the `@coveo/create-ui` command line) commits an API report for each of its typed entry points, in its `api-report/` folder. A report is the public type surface that [api-extractor](https://api-extractor.com/) reads from the built `.d.ts` of that entry point, so a pull request that changes the public API shows the change as a diff of the report. The entry points come from the `exports` field of the published `package.json`, so a new entry point needs no configuration, only its new report. `api-report/entry-points.json` lists every subpath of `exports`, typed or not, and the report it maps to, so renaming or removing a subpath also changes a committed file, even when two subpaths share the same types.
 
 CI's "Validate DTS API surface" job runs `pnpm run check:api` in every affected package and fails when a report differs from the build. When you change a public API on purpose:
 
 1. Build the package: `pnpm exec turbo run build --filter=<package name>`.
 2. Run `pnpm run update:api` in the package folder.
-3. Review the diff of `api-report/*.api.md` and commit it with your change.
+3. Review the diff of `api-report/` and commit it with your change.
 
 The report also flags what review should question, next to the declaration concerned:
 
