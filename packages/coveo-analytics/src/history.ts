@@ -12,22 +12,42 @@ export class HistoryStore {
     this.store = store || getAvailableStorage();
   }
 
-  async addElementAsync(elem: HistoryElement) {
-    elem.internalTime = new Date().getTime();
-    elem = this.cropQueryElement(this.stripEmptyQuery(elem));
-    let currentHistory = await this.getHistoryWithInternalTimeAsync();
-    if (currentHistory != null) {
-      if (this.isValidEntry(elem)) {
-        this.setHistory([elem].concat(currentHistory));
-      }
-    } else {
-      this.setHistory([elem]);
-    }
+  private pendingWrite: Promise<void> = Promise.resolve();
+
+  /**
+   * Adds an element to the history. Calls on the same store run one after the other, each one
+   * reading the history the previous one wrote, so overlapping calls don't drop elements.
+   */
+  addElementAsync(elem: HistoryElement): Promise<void> {
+    const write = this.pendingWrite.then(() => this.appendElement(elem));
+    this.pendingWrite = write.catch(() => {});
+    return write;
   }
 
   async getHistoryAsync(): Promise<HistoryElement[]> {
+    await this.pendingWrite;
     const history = await this.getHistoryWithInternalTimeAsync();
     return this.stripEmptyQueries(this.stripInternalTime(history));
+  }
+
+  private async appendElement(elem: HistoryElement) {
+    elem.internalTime = new Date().getTime();
+    elem = this.cropQueryElement(this.stripEmptyQuery(elem));
+    const currentHistory = await this.getHistoryWithInternalTimeAsync();
+    if (this.isValidEntry(elem, currentHistory)) {
+      await this.writeHistory([elem].concat(currentHistory));
+    }
+  }
+
+  private async writeHistory(history: HistoryElement[]) {
+    try {
+      await this.store.setItem(
+        STORE_KEY,
+        JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS))
+      );
+    } catch (e) {
+      /* refer to this.getHistoryWithInternalTimeAsync() */
+    }
   }
 
   private getHistoryWithInternalTime(): HistoryElement[] {
@@ -82,9 +102,12 @@ export class HistoryStore {
   }
 
   getMostRecentElement(): HistoryElement | null {
-    let currentHistory = this.getHistoryWithInternalTime();
+    return this.mostRecentElement(this.getHistoryWithInternalTime());
+  }
+
+  private mostRecentElement(currentHistory: HistoryElement[]): HistoryElement | null {
     if (Array.isArray(currentHistory)) {
-      const sorted = currentHistory.sort((first: HistoryElement, second: HistoryElement) => {
+      const sorted = [...currentHistory].sort((first: HistoryElement, second: HistoryElement) => {
         // Internal time might not be set for all history element (on upgrade).
         // Ensure to return the most recent element for which we have a value for internalTime.
         return (second.internalTime || 0) - (first.internalTime || 0);
@@ -102,8 +125,8 @@ export class HistoryStore {
     return part;
   }
 
-  private isValidEntry(elem: HistoryElement): boolean {
-    let lastEntry = this.getMostRecentElement();
+  private isValidEntry(elem: HistoryElement, currentHistory: HistoryElement[]): boolean {
+    const lastEntry = this.mostRecentElement(currentHistory);
 
     if (lastEntry && lastEntry.value == elem.value) {
       return (

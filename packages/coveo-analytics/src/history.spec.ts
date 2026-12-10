@@ -156,6 +156,46 @@ describe('history', () => {
     expect(storageMock.setItem).toHaveBeenCalledTimes(2);
   });
 
+  it('should keep every element when appends overlap on an async storage', async () => {
+    let stored: string | null = null;
+    const asyncStorage: WebStorage = {
+      getItem: vi.fn(async () => stored),
+      setItem: vi.fn(async (_key: string, value: string) => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        stored = value;
+      }),
+      removeItem: vi.fn(),
+    };
+    const store = new history.HistoryStore(asyncStorage);
+
+    await Promise.all([
+      store.addElementAsync({name: 'Query', value: 'first', time: '1'}),
+      store.addElementAsync({name: 'PageView', value: 'second', time: '2'}),
+      store.addElementAsync({name: 'Query', value: 'third', time: '3'}),
+    ]);
+
+    const elements = await store.getHistoryAsync();
+    expect(elements.map((element) => element.value)).toEqual(['third', 'second', 'first']);
+  });
+
+  it('should include an append still in progress when reading the history', async () => {
+    let stored: string | null = null;
+    const asyncStorage: WebStorage = {
+      getItem: vi.fn(async () => stored),
+      setItem: vi.fn(async (_key: string, value: string) => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        stored = value;
+      }),
+      removeItem: vi.fn(),
+    };
+    const store = new history.HistoryStore(asyncStorage);
+
+    void store.addElementAsync({name: 'PageView', value: 'pending', time: '1'});
+    const elements = await store.getHistoryAsync();
+
+    expect(elements.map((element) => element.value)).toEqual(['pending']);
+  });
+
   it('should not throw when the content of localStorage is not an array', async () => {
     storageMock.setItem(history.STORE_KEY, '{"foo":"bar"}');
     let ex: any;
