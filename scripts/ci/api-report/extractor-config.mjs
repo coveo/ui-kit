@@ -26,6 +26,7 @@ export function extractorConfig({
   return {
     projectFolder,
     mainEntryPointFilePath: typesPath,
+    newlineKind: 'lf',
     bundledPackages: [],
     compiler: {
       overrideTsconfig: {

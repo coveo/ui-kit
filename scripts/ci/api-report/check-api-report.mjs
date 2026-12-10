@@ -28,7 +28,9 @@ import {Extractor, ExtractorConfig, ExtractorLogLevel} from '@microsoft/api-extr
 import {
   duplicateReportFileNames,
   entryPointManifest,
+  isManifestUpToDate,
   reportFileName,
+  serializeManifest,
   typedEntryPoints,
 } from './entry-points.mjs';
 import {extractorConfig} from './extractor-config.mjs';
@@ -130,11 +132,10 @@ for (const file of readdirSync(reportFolder)) {
 }
 
 const manifestPath = join(reportFolder, MANIFEST_FILE_NAME);
-const expectedManifest = `${JSON.stringify(manifest, null, 2)}\n`;
 const committedManifest = existsSync(manifestPath) ? readFileSync(manifestPath, 'utf8') : undefined;
-if (committedManifest !== expectedManifest) {
+if (!isManifestUpToDate(committedManifest, manifest)) {
   if (update) {
-    writeFileSync(manifestPath, expectedManifest);
+    writeFileSync(manifestPath, serializeManifest(manifest));
     console.info(`updated  api-report/${MANIFEST_FILE_NAME}`);
   } else {
     failures.push(
