@@ -45,6 +45,24 @@ describe('concurrentAction', () => {
     expect(concurrentAction(activities, 'shell', 'updateCart')).toEqual({cache: ONE_MINUTE});
   });
 
+  it('ignores a malformed cache policy beside a log-only action, and keeps the announcement', () => {
+    const activities = [
+      concurrent({
+        shell: {
+          productClick: {logOnly: true, cache: null},
+          documentClick: {logOnly: true, cache: {ttlMs: 0}},
+          ...CACHED_PRODUCTS,
+        },
+      }),
+    ];
+
+    expect(concurrentAction(activities, 'shell', 'productClick')).toEqual({logOnly: true});
+    expect(concurrentAction(activities, 'shell', 'documentClick')).toEqual({logOnly: true});
+    expect(concurrentAction(activities, 'shell', 'fetchInstantProducts')).toEqual({
+      cache: ONE_MINUTE,
+    });
+  });
+
   it('ignores an announcement whose logOnly is not a boolean', () => {
     const activities = [
       concurrent({shell: {productClick: {logOnly: true}}}),
@@ -98,6 +116,7 @@ describe('concurrentAction', () => {
       {shell: {fetchInstantProducts: {cache: {ttlMs: -1}}}},
       {shell: {fetchInstantProducts: {cache: {ttlMs: 0}}}},
       {shell: {fetchInstantProducts: {cache: {ttlMs: Infinity}}}},
+      {shell: {fetchInstantProducts: {logOnly: false, cache: {ttlMs: 0}}}},
       {shell: {...CACHED_PRODUCTS, other: null}},
     ]) {
       const activities = [concurrent({shell: CACHED_PRODUCTS}), concurrent(malformed)];

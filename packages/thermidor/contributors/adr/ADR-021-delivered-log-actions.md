@@ -77,7 +77,7 @@ Converse endpoint requires.
 ```
 
 ADR-020's rules for the announcement hold. A log-only action is never cached: a `cache` beside
-`logOnly` is ignored.
+`logOnly` is ignored, even a malformed one.
 
 ### What the session does
 

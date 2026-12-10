@@ -189,7 +189,7 @@ The endpoint can answer some actions beside the conversation, such as instant pr
 
 #### Log-only actions
 
-Some actions only log, such as a product click: they change nothing the shopper sees. The producer announces them as concurrent actions with `"logOnly": true`; a `cache` beside it is ignored:
+Some actions only log, such as a product click: they change nothing the shopper sees. The producer announces them as concurrent actions with `"logOnly": true`; a `cache` beside it is ignored, even a malformed one:
 
 ```json
 "metadata": {

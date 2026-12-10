@@ -13,7 +13,7 @@
  * ```
  *
  * A producer announces an action that only logs, such as a product click, with `"logOnly": true`
- * (ADR-021); a `cache` beside it is ignored.
+ * (ADR-021); a `cache` beside it is ignored, even a malformed one.
  *
  * They are read as turn-opening actions are (ADR-019): the latest announcement for a surface wins,
  * an empty entry revokes it, and an announcement that does not have this shape is ignored.
@@ -71,8 +71,9 @@ function isCachePolicy(policy: unknown): policy is CachePolicy {
 function isConcurrentActionEntry(action: unknown): action is Record<string, unknown> {
   return (
     isRecord(action) &&
-    (action['cache'] === undefined || isCachePolicy(action['cache'])) &&
-    (action['logOnly'] === undefined || typeof action['logOnly'] === 'boolean')
+    (action['logOnly'] === undefined || typeof action['logOnly'] === 'boolean') &&
+    // A log-only action ignores its cache (ADR-021), well-formed or not.
+    (action['logOnly'] === true || action['cache'] === undefined || isCachePolicy(action['cache']))
   );
 }
 
