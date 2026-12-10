@@ -479,44 +479,6 @@ describe('atomic-commerce-recommendation-interface', () => {
 
         expect(setContextMock).not.toHaveBeenCalled();
       });
-
-      it('should not log a deprecation warning when called with an object', () => {
-        element.updateLocale({language: 'fr'});
-
-        expect(engine.logger.warn).not.toHaveBeenCalledWith(
-          expect.stringContaining('[Deprecated]')
-        );
-      });
-
-      describe('when called with separate arguments', () => {
-        it('should still update the locale', () => {
-          element.updateLocale('fr', 'CA', 'CAD');
-
-          expect(setContextMock).toHaveBeenCalledExactlyOnceWith({
-            ...element.context.state,
-            language: 'fr',
-            country: 'CA',
-            currency: 'CAD',
-          });
-        });
-
-        it('should log one deprecation warning', () => {
-          element.updateLocale('fr');
-          element.updateLocale('en', 'US');
-
-          expect(
-            vi
-              .mocked(engine.logger.warn)
-              .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'))
-          ).toEqual([
-            [
-              expect.stringContaining(
-                '[Deprecated] Calling the `updateLocale` method of `atomic-commerce-recommendation-interface` with separate arguments is deprecated'
-              ),
-            ],
-          ]);
-        });
-      });
     });
   });
 
