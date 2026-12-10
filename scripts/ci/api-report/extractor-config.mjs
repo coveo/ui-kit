@@ -2,12 +2,14 @@
  * The api-extractor configuration shared by every package. Each run reads one entry point's
  * declaration file and writes one report; no doc model, rollup or TSDoc metadata is produced.
  *
- * Two kinds of problems are written into the report, next to the declaration they concern, so
+ * Problems are written into the report, next to the declaration they concern, so
  * that review sees them and a fix shows up as a diff:
  * - `ae-forgotten-export`: a public signature references a type the entry point doesn't export
  *   (an internal type leaking through the public surface). `includeForgottenExports` also writes
  *   that type's declaration into the report, so a change to it shows up as a diff.
  * - `ae-undocumented`: an exported declaration has no TSDoc comment.
+ * - Every other api-extractor finding, such as `ae-incompatible-release-tags` (a public signature
+ *   references an `@internal` or `@alpha` type).
  *
  * `ae-unresolved-link` is off: Typedoc checks `{@link}` targets, and api-extractor can't resolve
  * links to members.
@@ -54,7 +56,7 @@ export function extractorConfig({
         default: {logLevel: 'warning'},
       },
       extractorMessageReporting: {
-        default: {logLevel: 'warning'},
+        default: {logLevel: 'warning', addToApiReportFile: true},
         'ae-forgotten-export': {logLevel: 'error', addToApiReportFile: true},
         'ae-undocumented': {logLevel: 'warning', addToApiReportFile: true},
         'ae-incompatible-release-tags': {logLevel: 'error', addToApiReportFile: true},
