@@ -278,6 +278,7 @@ describe('generated answer', () => {
     const mockState = {
       generatedAnswer: {
         answerConfigurationId: 'test-config-id',
+        generationSteps: [],
       },
       search: {requestId: 'search-1'},
       searchHub: 'default',
@@ -310,12 +311,29 @@ describe('generated answer', () => {
       it('should not fetch the answer when the answer was reset', async () => {
         const getState = delayParamsUntil({
           ...mockState,
-          generatedAnswer: {...mockState.generatedAnswer},
+          generatedAnswer: {...mockState.generatedAnswer, generationSteps: []},
         });
 
         await generateAnswer()(mockDispatch, getState, mockExtra);
 
         expect(answerDispatches()).toEqual([]);
+      });
+
+      it.each([
+        {change: 'shown or hidden', update: {isVisible: false}},
+        {change: 'expanded or collapsed', update: {expanded: true}},
+      ])('should still fetch the answer when it was $change', async ({update}) => {
+        const getState = delayParamsUntil({
+          ...mockState,
+          generatedAnswer: {...mockState.generatedAnswer, ...update},
+        });
+
+        await generateAnswer()(mockDispatch, getState, mockExtra);
+
+        expect(answerDispatches().map(([action]) => action.type)).toEqual([
+          'generatedAnswer/setAnswerApiQueryParams',
+          'mocked/fetchAnswer',
+        ]);
       });
 
       it('should not fetch the answer when a newer search started', async () => {
