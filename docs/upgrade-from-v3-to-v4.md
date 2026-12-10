@@ -112,6 +112,26 @@ import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-na
 
 Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-crypto` to `globalThis.crypto.getRandomValues`. Without a polyfill, creating a visitor ID throws an error that names both options. See the README, "Using React Native".
 
+### `@coveo/quantic`
+
+#### `name` of `c-quantic-tab` <!-- SFINT-7075 -->
+
+`name` is required on `c-quantic-tab`. A tab without it no longer falls back to its `label`, which changed the `#tab=` URL parameter and the `originLevel2` of analytics with the language of the page: it logs an error and displays the component error instead of the tab.
+
+**Version released with UI-Kit 3**
+
+```html
+<c-quantic-tab label="Tab 1" engine-id="example-search" is-active></c-quantic-tab>
+```
+
+**Version released with UI-Kit 4**
+
+```html
+<c-quantic-tab name="Tab 1" label="Tab 1" engine-id="example-search" is-active></c-quantic-tab>
+```
+
+Set `name` on every `c-quantic-tab`. To keep the URLs that are already shared and the `originLevel2` of your analytics reports, use the value that `label` had in the default language of your page.
+
 ## Removals
 
 ### Quantic APIs and labels <!-- SFINT-7083 -->

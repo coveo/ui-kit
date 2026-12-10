@@ -2,6 +2,4 @@
 '@coveo/quantic': major
 ---
 
-`QuanticTab` now requires the `name` property. A tab without `name` no longer falls back to its `label` as its identifier: it logs an error and displays the component error instead of the tab. Set `name` on every `c-quantic-tab`. To keep the same tab identifier and `originLevel2` as before, use the value of its `label`.
-
-See the upgrade guide, "Quantic APIs and labels".
+The `name` property of `c-quantic-tab` is now required, and a tab no longer uses its `label` as its identifier. On a localized page, that fallback changed the `#tab=` URL parameter and the `originLevel2` with the language, which broke shared links. A tab without `name` now logs an error and displays the component error. Set `name` on every `c-quantic-tab`, using the value of its `label` in your default language to keep the same identifier. See the upgrade guide, "`name` of `c-quantic-tab`".
