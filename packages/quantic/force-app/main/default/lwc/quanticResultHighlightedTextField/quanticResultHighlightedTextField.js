@@ -108,7 +108,10 @@ export default class QuanticResultHighlightedTextField extends LightningElement 
         `${this.field}Highlights`
       );
 
-    if (typeof fieldValue !== 'string') {
+    if (
+      typeof fieldValue !== 'string' ||
+      !this.headless.HighlightUtils?.highlightString
+    ) {
       this.resultTextValueElement.textContent = fieldValue;
       return;
     }
