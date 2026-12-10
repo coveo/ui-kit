@@ -11,6 +11,8 @@ related:
 
 # Architecture Decision Charter (v2) — unified-endpoint session client
 
+> Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
+
 ## 1. Purpose
 
 This charter defines the criteria used to evaluate architecture and design

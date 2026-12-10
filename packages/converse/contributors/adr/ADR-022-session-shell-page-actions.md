@@ -15,6 +15,8 @@ related:
 
 # The app's own pages dispatch `SessionShell` actions, with no surface, as log-only actions
 
+> Formerly Thermidor: this record predates the rename of `@coveo/thermidor` to the Converse SDK, `@coveo/converse`, and keeps the names of its time.
+
 This ADR lets the app's own pages send actions the way `initialize` is sent
 ([converse-sdk/ADR-018](./ADR-018-session-scoped-surfaces-and-initialize.md)), with the delivery of
 [converse-sdk/ADR-021](./ADR-021-delivered-log-actions.md).

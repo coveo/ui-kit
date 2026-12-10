@@ -1,6 +1,6 @@
 # Public API Governance
 
-This document describes how `@coveo/thermidor` keeps its public type surface clean — no internal seams, no transport DTOs, and no third-party library types leaking into what consumers see — documented, and versioned.
+This document describes how `@coveo/converse` keeps its public type surface clean — no internal seams, no transport DTOs, and no third-party library types leaking into what consumers see — documented, and versioned.
 
 ## Why it matters
 
@@ -10,10 +10,10 @@ If an internal seam (like the session store or the request builder) or a raw tra
 
 ## Versioning and changesets
 
-`@coveo/thermidor` is a public beta, published from `main` as `0.x`.
+`@coveo/converse` is a public beta, published from `main` as `0.x`.
 
 - Add a changeset (`pnpm changeset`) to every PR that changes the package's source code under `src/`, as for any public package ([`CONTRIBUTING.md`](../../../CONTRIBUTING.md#changeset)). That includes a TSDoc-only change: it changes the generated reference (the `docs` PR template asks for a changeset when one does). A change outside the published code, such as this file or the ADRs, needs none.
-- While the package is `0.x`, a breaking change is a `minor` bump. Its changeset summary starts with `**Breaking:**` and says what consumers do instead, and the PR title takes `!` after the scope, as in `feat(thermidor)!: …` ([`CONTRIBUTING.md`](../../../CONTRIBUTING.md#pr-title)).
+- While the package is `0.x`, a breaking change is a `minor` bump. Its changeset summary starts with `**Breaking:**` and says what consumers do instead, and the PR title takes `!` after the scope, as in `feat(converse)!: …` ([`CONTRIBUTING.md`](../../../CONTRIBUTING.md#pr-title)).
 - Ask before introducing a potentially breaking change, as anywhere in the repository (root `AGENTS.md`).
 - A change to the persisted shape bumps `SERIALIZED_SESSION_VERSION` in `src/session/serialize.ts`. It is a breaking change: a restore rejects every other version (see [Serialization and restoration](./architecture.md#serialization-and-restoration)).
 
@@ -23,7 +23,7 @@ If an internal seam (like the session store or the request builder) or a raw tra
 
 ### API report
 
-The reports are committed under `api-report/`: `thermidor.api.md` for the root entry and `thermidor-private.api.md` for `@coveo/thermidor/private`. A run compares the current surface against the committed report, so every public API change (new export, changed signature, removed type) shows up as a reviewable diff, and `test:dts:ci` fails until the regenerated report is committed.
+The reports are committed under `api-report/`: `converse.api.md` for the root entry and `converse-private.api.md` for `@coveo/converse/private`. A run compares the current surface against the committed report, so every public API change (new export, changed signature, removed type) shows up as a reviewable diff, and `test:dts:ci` fails until the regenerated report is committed.
 
 The report is the leak check. Neither leak below fails a run on its own: each changes the report, and the reviewer rejects that change.
 
@@ -47,18 +47,18 @@ There is no lint rule policing the public surface for state-library or transport
 
 ### Commands
 
-- `pnpm run test:dts` — local validation with the `--local` flag: it rewrites the reports instead of failing when they differ. It reads `dist/` without building, so run `pnpm run build && pnpm run test:dts`, or `pnpm turbo run test:dts --filter=@coveo/thermidor`, whose Turbo task builds first.
+- `pnpm run test:dts` — local validation with the `--local` flag: it rewrites the reports instead of failing when they differ. It reads `dist/` without building, so run `pnpm run build && pnpm run test:dts`, or `pnpm turbo run test:dts --filter=@coveo/converse`, whose Turbo task builds first.
 - `pnpm run test:dts:ci` — CI validation without `--local`: it fails while a report differs from the committed one. CI runs it through Turbo when the package is affected.
 
 ## TSDoc
 
-Every public declaration has TSDoc, since the reference on docs.coveo.com is generated from these comments. The API report marks a declaration without it as `(undocumented)`, and the public report must have none. `typedoc.json` turns on `validation.notDocumented`, which reports each undocumented member as a TypeDoc warning, and `pnpm run test` (the CI unit-test job) fails on those warnings with two TypeDoc passes that write no output: `check:typedoc` over `src/index.ts`, and `check:typedoc:private` over `src/private.ts` (`typedoc.private.json`), which holds `@coveo/thermidor/private` to the same rule while the published reference stays public-only. Both pass `--treatWarningsAsErrors` on the command line instead of setting it in `typedoc.json`: the docs federation builds the reference from `typedoc.json`, and a TypeDoc warning must not block a release's publish. So `pnpm run build:typedoc` only warns about an undocumented member; run `pnpm run check:typedoc` to see it fail.
+Every public declaration has TSDoc, since the reference on docs.coveo.com is generated from these comments. The API report marks a declaration without it as `(undocumented)`, and the public report must have none. `typedoc.json` turns on `validation.notDocumented`, which reports each undocumented member as a TypeDoc warning, and `pnpm run test` (the CI unit-test job) fails on those warnings with two TypeDoc passes that write no output: `check:typedoc` over `src/index.ts`, and `check:typedoc:private` over `src/private.ts` (`typedoc.private.json`), which holds `@coveo/converse/private` to the same rule while the published reference stays public-only. Both pass `--treatWarningsAsErrors` on the command line instead of setting it in `typedoc.json`: the docs federation builds the reference from `typedoc.json`, and a TypeDoc warning must not block a release's publish. So `pnpm run build:typedoc` only warns about an undocumented member; run `pnpm run check:typedoc` to see it fail.
 
 TypeDoc never compiles the `ts` code blocks of `@example` tags, so `src/tsdoc-examples.test-d.ts` holds a type-checked copy of each one, and `src/tsdoc-examples.test.ts` fails when an example in the public modules no longer matches its copy. Update both together.
 
 ## Keeping internal seams out of the surface
 
-The internal-only `createPrivateSession` factory is the one deliberate exception to the narrow surface, and it lives in its own entry point, `@coveo/thermidor/private`, never in `src/index.ts`. Its api-extractor config (`api-extractor.private.json`) validates that entry and its own report separately, and `src/private.test-d.ts` type-checks it. The root entry stays free of it because the root report (`thermidor.api.md`) would show any leak, and because the negative `@ts-expect-error` imports in `src/index.test-d.ts` fail `pnpm run test` if `createPrivateSession`, `PrivateSessionConfig` or `PrivateTurn` becomes reachable from the root. Vitest type-checks the `*.test-d.ts` files with `tsconfig.typecheck.json`, which turns off `noUnusedLocals`: otherwise the unused-import error alone would satisfy every `@ts-expect-error`, leak or not. The same file asserts that the retired names (`Engine`, the facades, `RemoteController` and its helpers, and the Redux store, slice, reducer, selector and thunk) stay unreachable. When adding a new public type, thread only domain-level concepts through the entry point and run `pnpm run build && pnpm run test:dts` to confirm nothing internal came along for the ride: read the report diff for the two signs above.
+The internal-only `createPrivateSession` factory is the one deliberate exception to the narrow surface, and it lives in its own entry point, `@coveo/converse/private`, never in `src/index.ts`. Its api-extractor config (`api-extractor.private.json`) validates that entry and its own report separately, and `src/private.test-d.ts` type-checks it. The root entry stays free of it because the root report (`converse.api.md`) would show any leak, and because the negative `@ts-expect-error` imports in `src/index.test-d.ts` fail `pnpm run test` if `createPrivateSession`, `PrivateSessionConfig` or `PrivateTurn` becomes reachable from the root. Vitest type-checks the `*.test-d.ts` files with `tsconfig.typecheck.json`, which turns off `noUnusedLocals`: otherwise the unused-import error alone would satisfy every `@ts-expect-error`, leak or not. The same file asserts that the retired names (`Engine`, the facades, `RemoteController` and its helpers, and the Redux store, slice, reducer, selector and thunk) stay unreachable. When adding a new public type, thread only domain-level concepts through the entry point and run `pnpm run build && pnpm run test:dts` to confirm nothing internal came along for the ride: read the report diff for the two signs above.
 
 ## TypeDoc reference groups
 
