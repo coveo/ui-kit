@@ -401,6 +401,15 @@ export const generateAnswer = createAsyncThunk<
 
     if (state.generatedAnswer.answerConfigurationId) {
       const answerApiQueryParams = await constructAnswerAPIQueryParams(state, navigatorContext);
+      // Reading the actions history is asynchronous: a reset or a newer search that happened in
+      // the meantime makes this answer obsolete.
+      const currentState = getState() as StreamAnswerAPIState;
+      if (
+        currentState.generatedAnswer !== state.generatedAnswer ||
+        currentState.search?.requestId !== state.search?.requestId
+      ) {
+        return;
+      }
       // TODO: SVCC-5178 Refactor multiple sequential dispatches into single action
       dispatch(setAnswerApiQueryParams(answerApiQueryParams));
       await dispatch(fetchAnswer(answerApiQueryParams));
