@@ -47,7 +47,7 @@ If your project parses or re-bundles `@coveo/headless-ssr`, make sure that its t
 
 ### React 19 <!-- KIT-6127 -->
 
-The React bindings of `@coveo/headless-ssr` require React 19 and no longer supports React 18, which hasn't had a release since April 2024. The optional `@types/react` and `@types/react-dom` peers move to 19 too.
+The React bindings of `@coveo/headless-ssr` require React 19 and no longer support React 18, which hasn't had a release since April 2024. Its optional `react` and `@types/react` peers declare `^19`. React DOM isn't a peer of `@coveo/headless-ssr`, but your app's `react-dom` must match React 19.
 
 **Headless Version 3**
 
