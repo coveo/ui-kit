@@ -2,9 +2,10 @@
   "name": "@coveo/ui-kit-sample-headless-ssr-commerce-express",
   "version": "3.59.0",
   "description": "Commerce server-side rendering (SSR) with @coveo/headless/ssr-commerce and an Express server",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/coveo/ui-kit",
+    "url": "git+https://github.com/coveo/ui-kit.git",
     "directory": "samples/headless-ssr/commerce-express"
   },
   "type": "module",
@@ -14,7 +15,7 @@
     "linkDirectory": false
   },
   "scripts": {
-    "publint": "pnpm run prepack && publint publish --pack=false",
+    "check:package": "node ../../../scripts/ci/package-check/check-package.mjs",
     "dev": "pnpm build:client --watch=forever & pnpm build:server --watch & node --watch ./dist/server.js",
     "build": "pnpm build:server && pnpm build:client",
     "build:e2e": "pnpm build && pnpm build:mocks",
@@ -38,7 +39,6 @@
     "@types/node": "catalog:",
     "esbuild": "catalog:",
     "msw": "catalog:",
-    "publint": "catalog:",
     "typescript": "catalog:"
   }
 }

@@ -1,6 +1,6 @@
 import type {i18n} from 'i18next';
 import {html} from 'lit';
-import {when} from 'lit-html/directives/when.js';
+import {when} from 'lit/directives/when.js';
 import type {FunctionalComponent} from '@/src/utils/functional-component-utils';
 
 export interface RenderGeneratingAnswerLabelProps {
