@@ -35,10 +35,6 @@ The components of `@coveo/atomic-react` and `@coveo/atomic-angular` register the
 
 Each entry point also exports its component class, for example `import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';`.
 
-If you build with esbuild, as Angular CLI's default `application` builder does, register the components you use this way rather than importing their classes from `@coveo/atomic/components`: through that barrel, esbuild also bundles components your app doesn't use, which Rollup, Rolldown (Vite), webpack and Rspack leave out. This only shrinks apps that register Atomic components themselves, since `@coveo/atomic-react` and `@coveo/atomic-angular` import every class from the barrel.
-
-With `@coveo/atomic-react`, use its ES module build, which an `import` loads: it shares the component modules with these entry points. Its CommonJS build, which `require` loads, bundles its own copy of the components, so the same tags get defined twice, which throws.
-
 ## Bundlers
 
 When you install Atomic from npm, your bundler decides which components end up in your app. We no longer recommend [esbuild](https://esbuild.github.io/), or tools built on it such as Angular CLI's default builder (`@angular/build:application`). With Atomic Angular or Atomic React, an app built with esbuild loads and registers Atomic components that it doesn't use: about 0.7 MB more JavaScript on a small page.
