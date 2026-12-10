@@ -85,6 +85,10 @@ The cycles that already existed are listed in each package's `circular-imports.b
 - When you fix a cycle, or remove a file from a group, run `pnpm run circular-imports:prune` and commit the updated baseline. The check fails until you do.
 - When you rename or move a file of a group, or revert a fix, the group no longer matches the baseline, and CI won't accept the baseline entry. Break the cycle in the same pull request.
 
+## Package READMEs
+
+The README of a published package is what npm shows, so it stays short: what the package is, how to install it, one usage example, and links to [docs.coveo.com](https://docs.coveo.com/), the upgrade guide and the samples. Start a new package's README from [README.template.md](./README.template.md), and keep its sections in the same order. Use absolute links, because npm doesn't resolve relative ones. Keep reference documentation on docs.coveo.com, and build, test or release notes in the package's `CONTRIBUTING.md`.
+
 ## Contribution Workflow
 
 1. **Create a branch** from the base branch of your change (see [Where does my PR go?](#where-does-my-pr-go)) — no naming convention enforced.
