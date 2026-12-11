@@ -1,7 +1,7 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {useContext} from 'react';
-import type {Product} from '@coveo/thermidor-schema';
-import {ProductListPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {Product} from '@coveo/converse-schema';
+import {ProductListPropsSchema} from '@coveo/converse-schema/zod3';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
 import {ProductBadges} from '../ProductBadges/ProductBadges.js';
 import {ProductChildren} from '../ProductChildren/ProductChildren.js';

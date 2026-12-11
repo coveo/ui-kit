@@ -1,5 +1,5 @@
 import {useOptimistic} from 'react';
-import type {CategoryFacetAction, CategoryFacetProps} from '@coveo/thermidor-schema/zod3';
+import type {CategoryFacetAction, CategoryFacetProps} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 
 type CategoryFacetValues = NonNullable<CategoryFacetProps['values']>;

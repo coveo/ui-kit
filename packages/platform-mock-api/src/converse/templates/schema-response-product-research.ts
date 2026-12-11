@@ -87,7 +87,7 @@ const nextActionsSurfaceActivity: ConverseEvent = ActivitySnapshot({
 const THERMOFLEX_IMAGE =
   'https://cdn.shopify.com/s/files/1/0910/6502/4786/files/8c6d80ac5b9b_bottom_left_852e0a5c-9b08-43bd-a6e5-67ec90d5d6f2.webp?v=1766164226';
 
-// Conforms to the thermidor-schema ProductResearchCardState: a schema `Product`, a non-empty
+// Conforms to the converse-schema ProductResearchCardState: a schema `Product`, a non-empty
 // summary, a non-empty list of non-empty bullets, and the product's related documents. The agent
 // sends each document with all four fields, in ranking order; clients choose how many to show.
 const productResearchCardState = {

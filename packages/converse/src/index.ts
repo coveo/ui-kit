@@ -15,13 +15,13 @@
  *
  * @example
  * Create a session, render its state and submit prompts. The component contracts come from an
- * A2-UI contract package, such as `@coveo/thermidor-schema`. Call `submitPrompt` from your own UI,
+ * A2-UI contract package, such as `@coveo/converse-schema`. Call `submitPrompt` from your own UI,
  * such as a search box's submit handler: a prompt dispatched in the same task as `createSession`
  * opens the session in place of `initialize`, and the session's shell doesn't arrive.
  *
  * ```ts
  * import {createSession} from '@coveo/converse';
- * import {ComponentContractsSchema} from '@coveo/thermidor-schema';
+ * import {ComponentContractsSchema} from '@coveo/converse-schema';
  *
  * const session = createSession({
  *   contracts: ComponentContractsSchema,

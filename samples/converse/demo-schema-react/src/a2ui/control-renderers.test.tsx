@@ -1,6 +1,6 @@
 import {describe, it, expect, afterEach, beforeEach, vi, type Mock} from 'vitest';
 import {screen, fireEvent, cleanup, waitFor, act, within} from '@testing-library/react';
-import type {PageSizeProps, PaginationProps, Product, SortProps} from '@coveo/thermidor-schema';
+import type {PageSizeProps, PaginationProps, Product, SortProps} from '@coveo/converse-schema';
 import type {PropsWithChildren} from 'react';
 import {mountSurface} from './mount-surface.harness.js';
 import {turnStartTarget, turnSurfacesTarget} from './results-focus.js';
@@ -147,6 +147,7 @@ describe('Page change focus', () => {
   function products(page: number): Product[] {
     return [1, 2].map((n) => ({
       permanentid: `p${page}-${n}`,
+      analyticsRef: '',
       ec_name: `Page ${page} product ${n}`,
       ec_price: 10 * n,
       additionalFields: {},

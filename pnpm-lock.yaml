@@ -48,12 +48,12 @@ catalogs:
     '@coveo/atomic-component-health-check':
       specifier: 2.2.20
       version: 2.2.20
+    '@coveo/converse-schema':
+      specifier: 1.0.0-beta.66
+      version: 1.0.0-beta.66
     '@coveo/relay-event-types':
       specifier: 23.1.0
       version: 23.1.0
-    '@coveo/thermidor-schema':
-      specifier: 1.0.0-beta.63
-      version: 1.0.0-beta.63
     '@msw/playwright':
       specifier: 0.6.7
       version: 0.6.7
@@ -1337,9 +1337,9 @@ importers:
         specifier: 'catalog:'
         version: 2.15.0(@types/node@24.19.4)(typescript@6.0.3)
     devDependencies:
-      '@coveo/thermidor-schema':
+      '@coveo/converse-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.63(zod@3.25.76)
+        version: 1.0.0-beta.66(zod@3.25.76)
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
@@ -1982,9 +1982,9 @@ importers:
       '@coveo/converse':
         specifier: workspace:*
         version: link:../../../packages/converse
-      '@coveo/thermidor-schema':
+      '@coveo/converse-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.63(zod@3.25.76)
+        version: 1.0.0-beta.66(zod@3.25.76)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -2031,9 +2031,9 @@ importers:
       '@coveo/converse':
         specifier: workspace:*
         version: link:../../../packages/converse
-      '@coveo/thermidor-schema':
+      '@coveo/converse-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.63(zod@3.25.76)
+        version: 1.0.0-beta.66(zod@3.25.76)
       dompurify:
         specifier: 'catalog:'
         version: 3.5.0
@@ -3897,6 +3897,12 @@ packages:
     resolution: {integrity: sha512-tvSP/LLWcbQ2lh6qJ3X91MZ0EbpGjUl96w+PkUbbcA1M0dXPPxPKlrbtV5mtKUU3p1l+WnpigE0DhVk4x+Q8hQ==}
     hasBin: true
 
+  '@coveo/converse-schema@1.0.0-beta.66':
+    resolution: {integrity: sha512-dlitlzgL+j45oyiaVqVS1Km3/0n0B9gwXHGk7s2jNklRCtXV4NEGBe6EHWo/FAxTmf63TC5sb7G+XkzEiemjSA==}
+    engines: {node: '>=22.14.0'}
+    peerDependencies:
+      zod: ^3.25 || ^4.4.3
+
   '@coveo/explorer-messenger@0.5.0':
     resolution: {integrity: sha512-cO5/KbFWJql2vU5bfZv6VIWkkoAuPzNnnMEedAClwN9vZ8LqaZB6HchAxSIEnVic5Bf2poUYaxbP7+UtYTgS3w==}
 
@@ -3908,12 +3914,6 @@ packages:
 
   '@coveo/semantic-monorepo-tools@2.7.1':
     resolution: {integrity: sha512-yPUdpPgoZWxX/lyhQWaskwGXS4ZFLsOK4QVUyD+1BtOk/827vqw93Q7UD4aumuYMVKTDnGjjHOEmHl07nzUvYw==}
-
-  '@coveo/thermidor-schema@1.0.0-beta.63':
-    resolution: {integrity: sha512-urrHu7TMgjP8uUX+OhyI/93+OY/5vV8mtPEdJUJsym7wda+YTYkBIZSk6lrRXpAnwXBe4r+0Yckt2/dSbH9kHA==}
-    engines: {node: '>=22.14.0'}
-    peerDependencies:
-      zod: ^3.25 || ^4.4.3
 
   '@cspell/cspell-bundled-dicts@10.6.0':
     resolution: {integrity: sha512-UTXEbjBjrT42xaLOzDEsy5yC2lPg/76vKXr1c2jKAlFPZm4ypHb/vLtAe7o7FRA12Uf9E/CruCFi24+Nl5BF0A==}
@@ -18571,6 +18571,10 @@ snapshots:
       chalk: 4.1.2
       zod: 3.22.4
 
+  '@coveo/converse-schema@1.0.0-beta.66(zod@3.25.76)':
+    dependencies:
+      zod: 3.25.76
+
   '@coveo/explorer-messenger@0.5.0': {}
 
   '@coveo/platform-client@69.8.0':
@@ -18592,10 +18596,6 @@ snapshots:
       tempfile: 5.0.0
     transitivePeerDependencies:
       - supports-color
-
-  '@coveo/thermidor-schema@1.0.0-beta.63(zod@3.25.76)':
-    dependencies:
-      zod: 3.25.76
 
   '@cspell/cspell-bundled-dicts@10.6.0':
     dependencies:

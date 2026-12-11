@@ -1,5 +1,5 @@
 import {useContext, useEffect, useRef, useState} from 'react';
-import type {CommerceSearchAction, RestoreStatePayload} from '@coveo/thermidor-schema';
+import type {CommerceSearchAction, RestoreStatePayload} from '@coveo/converse-schema';
 import {
   useActionError,
   useLatestWhenFree,

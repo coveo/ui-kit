@@ -63,9 +63,9 @@ Server-side rendering with Headless controllers for improved performance and SEO
 
 Samples using `@coveo/converse` for upcoming conversational and search experiences.
 
-| Sample                                             | Description                                                                                   | Framework    | Use Case     |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------ | ------------ |
-| [demo-schema-react](./converse/demo-schema-react/) | React + Vite conversational commerce demo driven by `@coveo/thermidor-schema` A2-UI contracts | React + Vite | Conversation |
+| Sample                                             | Description                                                                                  | Framework    | Use Case     |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------ | ------------ |
+| [demo-schema-react](./converse/demo-schema-react/) | React + Vite conversational commerce demo driven by `@coveo/converse-schema` A2-UI contracts | React + Vite | Conversation |
 
 `demo-schema-react` and `demo-multi-surface-react` are also published as
 [pkg.pr.new](https://pkg.pr.new) StackBlitz templates, so every pull request affecting

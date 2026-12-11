@@ -8,7 +8,7 @@ const RESEARCH_PROMPT = 'tell me more about the thermoflex winter wetsuit';
 const RESEARCH_SURFACE_ID = 'product-research-surface';
 const STATE_PREFIX = '/state/';
 
-// The property set of the thermidor-schema `Product` definition, which is closed
+// The property set of the converse-schema `Product` definition, which is closed
 // (`additionalProperties: false`).
 const PRODUCT_PROPERTIES = new Set([
   'permanentid',
@@ -31,7 +31,7 @@ const PRODUCT_PROPERTIES = new Set([
   'children',
 ]);
 
-// The property set of the thermidor-schema `ProductResearchRelatedDocument` definition, which is
+// The property set of the converse-schema `ProductResearchRelatedDocument` definition, which is
 // closed (`additionalProperties: false`).
 const RELATED_DOCUMENT_PROPERTIES = ['clickUri', 'filetype', 'size', 'title'];
 

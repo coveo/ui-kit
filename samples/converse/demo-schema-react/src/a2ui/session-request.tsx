@@ -15,7 +15,7 @@ import type {
   SessionRequest,
   SessionSnapshot,
 } from '@coveo/converse';
-import type {ComponentContractsSchema} from '@coveo/thermidor-schema/zod3';
+import type {ComponentContractsSchema} from '@coveo/converse-schema/zod3';
 
 /**
  * What the surfaces read from the session: its request and concurrent actions in flight, why the

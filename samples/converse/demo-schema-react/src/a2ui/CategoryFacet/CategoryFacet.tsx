@@ -1,6 +1,6 @@
 import {useId} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import {type CategoryFacetAction, CategoryFacetPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {type CategoryFacetAction, CategoryFacetPropsSchema} from '@coveo/converse-schema/zod3';
 import {HighlightedText} from '../../components/HighlightedText/HighlightedText.js';
 import {FacetSearchMoreMatches} from '../FacetSearchMoreMatches/FacetSearchMoreMatches.js';
 import {ChevronLeftIcon, SearchIcon} from '../icons/index.js';

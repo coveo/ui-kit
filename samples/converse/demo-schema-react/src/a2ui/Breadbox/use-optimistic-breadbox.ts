@@ -4,7 +4,7 @@ import type {
   BreadboxDeselectPayload,
   BreadboxFacet,
   BreadboxProps,
-} from '@coveo/thermidor-schema/zod3';
+} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 
 const NO_FACETS: BreadboxFacet[] = [];

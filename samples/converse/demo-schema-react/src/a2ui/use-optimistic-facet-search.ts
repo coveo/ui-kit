@@ -1,5 +1,5 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
-import type {CategoryFacetAction, RegularFacetAction} from '@coveo/thermidor-schema/zod3';
+import type {CategoryFacetAction, RegularFacetAction} from '@coveo/converse-schema/zod3';
 import {useLatestWhenFree} from './session-request.js';
 
 /** Derived from the schema so the payload cannot drift from what it accepts. */

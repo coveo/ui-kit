@@ -8,7 +8,7 @@ import type {
   RestoreStatePayload,
   SortCriterion,
   SortState,
-} from '@coveo/thermidor-schema/zod3';
+} from '@coveo/converse-schema/zod3';
 
 /** A node of a commerce-search surface: its id and its component type. */
 export interface SurfaceNode {

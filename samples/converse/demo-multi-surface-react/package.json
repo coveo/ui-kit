@@ -16,7 +16,7 @@
     "@a2ui/react": "0.16.1",
     "@a2ui/web_core": "0.16.1",
     "@coveo/converse": "workspace:*",
-    "@coveo/thermidor-schema": "catalog:",
+    "@coveo/converse-schema": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"

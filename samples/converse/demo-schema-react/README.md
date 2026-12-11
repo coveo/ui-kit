@@ -1,8 +1,8 @@
 # Converse Demo Schema React
 
-A React sample demonstrating contract-driven A2-UI rendering using `@coveo/thermidor-schema`.
+A React sample demonstrating contract-driven A2-UI rendering using `@coveo/converse-schema`.
 
-This sample uses catalog-based A2-UI resolution with validated component contracts from `@coveo/thermidor-schema`.
+This sample uses catalog-based A2-UI resolution with validated component contracts from `@coveo/converse-schema`.
 
 ## Running locally with the Mock API
 

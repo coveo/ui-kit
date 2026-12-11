@@ -1,6 +1,6 @@
 // The component contracts are injected through `SessionConfig.contracts`, never imported from a
 // schema package, so the runtime works with any A2-UI contract schema of this shape.
-// `@coveo/thermidor-schema`'s `ComponentContractsSchema` is one: a
+// `@coveo/converse-schema`'s `ComponentContractsSchema` is one: a
 // `z.discriminatedUnion('component', [...])` of `z.object({component: z.literal(...), state?,
 // actions?})` members.
 //
@@ -112,7 +112,7 @@ export interface ComponentContractSchema {
  * whose `options` list one {@link ComponentContractSchema} per component.
  *
  * @remarks
- * The `ComponentContractsSchema` of an A2-UI contract package, such as `@coveo/thermidor-schema`,
+ * The `ComponentContractsSchema` of an A2-UI contract package, such as `@coveo/converse-schema`,
  * is assignable to it, whether it was built with Zod 3 or Zod 4.
  *
  * @group Contracts

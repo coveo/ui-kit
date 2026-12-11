@@ -1,5 +1,5 @@
 import {formatFieldNumber} from '../../context/format-configured-price.js';
-import type {BreadboxDeselectPayload, BreadboxFacet} from '@coveo/thermidor-schema/zod3';
+import type {BreadboxDeselectPayload, BreadboxFacet} from '@coveo/converse-schema/zod3';
 
 export interface BreadboxValue {
   key: string;
