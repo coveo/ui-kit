@@ -67,12 +67,6 @@ export * from "@coveo/headless/ssr";
 
 // Warnings were encountered during analysis:
 //
-// dist/errors.d.ts:1:1 - (ae-undocumented) Missing documentation for "MissingEngineProviderError".
-// dist/errors.d.ts:2:5 - (ae-undocumented) Missing documentation for "message".
-// dist/ssr/search-engine.d.ts:3:1 - (ae-undocumented) Missing documentation for "ReactSearchEngineDefinition".
-// dist/ssr/types.d.ts:11:1 - (ae-undocumented) Missing documentation for "ControllerHook".
-// dist/ssr/types.d.ts:15:1 - (ae-undocumented) Missing documentation for "InferControllerHooksMapFromDefinition".
-// dist/ssr/types.d.ts:18:1 - (ae-undocumented) Missing documentation for "ReactEngineDefinition".
 // dist/ssr/types.d.ts:19:5 - (ae-forgotten-export) The symbol "InferControllerHooksMapFromDefinition" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)

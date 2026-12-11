@@ -1923,69 +1923,7 @@ export { WordCorrection }
 
 // Warnings were encountered during analysis:
 //
-// dist/common/types/controllers.d.ts:1:1 - (ae-undocumented) Missing documentation for "AnyFunction".
-// dist/common/types/controllers.d.ts:30:1 - (ae-undocumented) Missing documentation for "ControllerStaticStateMap".
-// dist/common/types/controllers.d.ts:31:5 - (ae-undocumented) Missing documentation for "__index".
-// dist/react/common/providers.d.ts:19:5 - (ae-undocumented) Missing documentation for "StateProvider".
-// dist/react/common/types.d.ts:58:5 - (ae-undocumented) Missing documentation for "engine".
-// dist/react/common/types.d.ts:59:5 - (ae-undocumented) Missing documentation for "controllers".
-// dist/react/errors.d.ts:1:1 - (ae-undocumented) Missing documentation for "MissingEngineProviderError".
-// dist/react/errors.d.ts:2:5 - (ae-undocumented) Missing documentation for "message".
-// dist/react/errors.d.ts:5:1 - (ae-undocumented) Missing documentation for "UndefinedControllerError".
-// dist/react/errors.d.ts:6:5 - (ae-undocumented) Missing documentation for "createEngineSupportMessage".
-// dist/react/search/types.d.ts:5:1 - (ae-undocumented) Missing documentation for "SearchControllerDefinitionsMap".
-// dist/search/controllers/breadcrumb-manager/headless-breadcrumb-manager.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "BreadcrumbManagerDefinition".
-// dist/search/controllers/context/headless-context.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "ContextDefinition".
-// dist/search/controllers/dictionary-field-context/headless-dictionary-field-context.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "DictionaryFieldContextDefinition".
-// dist/search/controllers/did-you-mean/headless-did-you-mean.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "DidYouMeanDefinition".
-// dist/search/controllers/facet-manager/headless-facet-manager.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "FacetManagerDefinition".
-// dist/search/controllers/facets/automatic-facet-generator/headless-automatic-facet-generator.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "AutomaticFacetGeneratorDefinition".
-// dist/search/controllers/facets/category-facet/headless-category-facet.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "CategoryFacetDefinition".
-// dist/search/controllers/facets/facet/headless-facet.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "FacetDefinition".
-// dist/search/controllers/facets/range-facet/date-facet/headless-date-facet.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "DateFacetDefinition".
-// dist/search/controllers/facets/range-facet/date-facet/headless-date-filter.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "DateFilterDefinition".
-// dist/search/controllers/facets/range-facet/numeric-facet/headless-numeric-facet.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "NumericFacetDefinition".
-// dist/search/controllers/facets/range-facet/numeric-facet/headless-numeric-filter.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "NumericFilterDefinition".
-// dist/search/controllers/field-suggestions/category-facet/headless-category-field-suggestions.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "CategoryFieldSuggestionsDefinition".
-// dist/search/controllers/field-suggestions/facet/headless-field-suggestions.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "FieldSuggestionsDefinition".
-// dist/search/controllers/folded-result-list/headless-folded-result-list.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "FoldedResultListDefinition".
-// dist/search/controllers/history-manager/headless-history-manager.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "HistoryManagerDefinition".
-// dist/search/controllers/instant-results/instant-results.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "InstantResultsDefinition".
-// dist/search/controllers/pager/headless-pager.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "PagerDefinition".
-// dist/search/controllers/query-error/headless-query-error.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "QueryErrorDefinition".
-// dist/search/controllers/query-summary/headless-query-summary.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "QuerySummaryDefinition".
-// dist/search/controllers/quickview/headless-quickview.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "QuickviewDefinition".
-// dist/search/controllers/recent-queries-list/headless-recent-queries-list.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "RecentQueriesListDefinition".
-// dist/search/controllers/recent-results-list/headless-recent-results-list.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "RecentResultsListDefinition".
-// dist/search/controllers/relevance-inspector/headless-relevance-inspector.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "RelevanceInspectorDefinition".
-// dist/search/controllers/result-list/headless-result-list.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "ResultListDefinition".
-// dist/search/controllers/results-per-page/headless-results-per-page.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "ResultsPerPageDefinition".
-// dist/search/controllers/search-box/headless-search-box.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "SearchBoxDefinition".
-// dist/search/controllers/search-parameter-manager/headless-search-parameter-manager.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "SearchParameterManagerDefinition".
-// dist/search/controllers/search-status/headless-search-status.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "SearchStatusDefinition".
-// dist/search/controllers/smart-snippet-questions-list/headless-smart-snippet-questions-list.ssr.d.ts:6:1 - (ae-undocumented) Missing documentation for "SmartSnippetQuestionsListDefinition".
-// dist/search/controllers/smart-snippet/headless-smart-snippet.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "SmartSnippetDefinition".
-// dist/search/controllers/sort/headless-sort.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "SortDefinition".
-// dist/search/controllers/standalone-search-box/headless-standalone-search-box.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "StandaloneSearchBoxDefinition".
-// dist/search/controllers/static-filter/headless-static-filter.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "StaticFilterDefinition".
-// dist/search/controllers/tab-manager/headless-tab-manager.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "TabManagerDefinition".
-// dist/search/controllers/tab/headless-tab.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "TabDefinition".
-// dist/search/controllers/triggers/headless-execute-trigger.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "ExecuteTriggerDefinition".
-// dist/search/controllers/triggers/headless-notify-trigger.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "NotifyTriggerDefinition".
-// dist/search/controllers/triggers/headless-query-trigger.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "QueryTriggerDefinition".
-// dist/search/controllers/triggers/headless-redirection-trigger.ssr.d.ts:5:1 - (ae-undocumented) Missing documentation for "RedirectionTriggerDefinition".
-// dist/search/types/build.d.ts:25:1 - (ae-undocumented) Missing documentation for "SearchCompletedAction".
-// dist/search/types/build.d.ts:31:5 - (ae-undocumented) Missing documentation for "buildConfig".
-// dist/search/types/build.d.ts:33:1 - (ae-undocumented) Missing documentation for "BuildConfig".
-// dist/search/types/controller-definition.d.ts:22:1 - (ae-undocumented) Missing documentation for "ControllerDefinitionsMap".
-// dist/search/types/controller-definition.d.ts:23:5 - (ae-undocumented) Missing documentation for "__index".
-// dist/search/types/controller-definition.d.ts:25:1 - (ae-undocumented) Missing documentation for "BakedInControllerDefinitions".
-// dist/search/types/controller-inference.d.ts:5:1 - (ae-undocumented) Missing documentation for "InferControllerFromDefinition".
-// dist/search/types/engine.d.ts:7:1 - (ae-undocumented) Missing documentation for "ReservedControllerNames".
-// dist/search/types/engine.d.ts:8:1 - (ae-undocumented) Missing documentation for "ValidateControllerNames".
 // dist/search/types/engine.d.ts:23:5 - (ae-forgotten-export) The symbol "ValidateControllerNames" needs to be exported by the entry point index.d.ts
-// dist/search/types/engine.d.ts:54:1 - (ae-undocumented) Missing documentation for "SearchControllerDefinitionsMap".
-// dist/search/types/hydrate-static-state.d.ts:11:5 - (ae-undocumented) Missing documentation for "engine".
 
 // (No @packageDocumentation comment for this package)
 
