@@ -19,6 +19,7 @@
   "sideEffects": [
     "./dist/esm/components/*/atomic-*/atomic-*.js",
     "./dist/esm/components/common/context/bindings-context.js",
+    "./dist/esm/entry-points/*.js",
     "./dist/esm/utils/date-utils.js",
     "./dist/esm/cdn.js",
     "./dist/themes/*.css"
@@ -40,6 +41,10 @@
     "./components": {
       "types": "./dist/types/components/index.d.ts",
       "default": "./dist/esm/components/index.js"
+    },
+    "./components/*": {
+      "types": "./dist/types/entry-points/*.d.ts",
+      "default": "./dist/esm/entry-points/*.js"
     },
     "./custom-elements-manifest": "./custom-elements.json"
   },

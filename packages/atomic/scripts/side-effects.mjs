@@ -14,6 +14,12 @@ import ts from 'typescript';
 const SOURCE_DIR = 'src';
 const SKIPPED = /(\.spec\.ts|\.stories\.ts|\.mdx|\.d\.ts)$|\/(e2e|storybook-[a-z-]+)\//;
 
+/**
+ * The per-component entry points only re-export a component, but apps import them for the
+ * component they register, as in `import '@coveo/atomic/components/atomic-facet'`.
+ */
+const ENTRY_POINT = /^src\/entry-points\/[^/]+\.ts$/;
+
 /** Globals whose properties a module can write when it loads. */
 const GLOBALS = new Set(['window', 'globalThis', 'self', 'document']);
 
@@ -224,12 +230,11 @@ export function listBuiltModules(packageRoot) {
     if (!sourcePath.endsWith('.ts')) {
       return [];
     }
-    return [
-      {
-        builtPath: sourcePath.replace(/^src\//, 'dist/esm/').replace(/\.ts$/, '.js'),
-        effects: moduleSideEffects(file, readFileSync(file, 'utf8')),
-      },
-    ];
+    const builtPath = sourcePath.replace(/^src\//, 'dist/esm/').replace(/\.ts$/, '.js');
+    if (ENTRY_POINT.test(sourcePath)) {
+      return [{builtPath, effects: ['component entry point']}];
+    }
+    return [{builtPath, effects: moduleSideEffects(file, readFileSync(file, 'utf8'))}];
   });
 }
 
