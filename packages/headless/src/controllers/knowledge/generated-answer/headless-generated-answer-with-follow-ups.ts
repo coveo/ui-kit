@@ -126,11 +126,18 @@ export function buildGeneratedAnswerWithFollowUps(
     },
 
     retry() {
+      const {requestId} = getState().search;
       // Dispatched as a thunk, so the renew access token middleware renews an access token that
       // expires before the runner reads it from the state.
-      engine.dispatch((dispatch, getState) =>
-        answerRunner.run(getState(), dispatch, () => engine.navigatorContext)
-      );
+      engine.dispatch((dispatch, getState) => {
+        const state = getState();
+        // A search that waits on the same renewal runs first and starts its own answer.
+        if (state.search.requestId !== requestId) {
+          return;
+        }
+
+        return answerRunner.run(state, dispatch, () => engine.navigatorContext);
+      });
     },
 
     like(answerId?: string) {
