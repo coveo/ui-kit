@@ -126,7 +126,11 @@ export function buildGeneratedAnswerWithFollowUps(
     },
 
     retry() {
-      answerRunner.run(engine.state, engine.dispatch, () => engine.navigatorContext);
+      // Dispatched as a thunk, so the renew access token middleware renews an access token that
+      // expires before the runner reads it from the state.
+      engine.dispatch((dispatch, getState) =>
+        answerRunner.run(getState(), dispatch, () => engine.navigatorContext)
+      );
     },
 
     like(answerId?: string) {
@@ -219,12 +223,27 @@ export function buildGeneratedAnswerWithFollowUps(
         return;
       }
 
-      await followUpRunner.run(
-        {question, conversationId, conversationToken},
-        getState(),
-        engine.dispatch,
-        () => engine.navigatorContext
-      );
+      // Dispatched as a thunk, so the renew access token middleware renews an access token that
+      // expires before the runner reads it from the state.
+      await engine.dispatch((dispatch, getState) => {
+        const state = getState();
+        // A search that waits on the same renewal runs first and can start a new conversation.
+        const {followUpAnswers} = state;
+        if (
+          !followUpAnswers.isEnabled ||
+          followUpAnswers.conversationId !== conversationId ||
+          followUpAnswers.conversationToken !== conversationToken
+        ) {
+          return;
+        }
+
+        return followUpRunner.run(
+          {question, conversationId, conversationToken},
+          state,
+          dispatch,
+          () => engine.navigatorContext
+        );
+      });
     },
   };
 }

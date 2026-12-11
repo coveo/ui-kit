@@ -1,5 +1,6 @@
 import type {Dispatch} from '@reduxjs/toolkit';
 import type {NavigatorContext} from '../../../../../app/navigator-context-provider.js';
+import {renewAccessToken} from '../../../../../app/renew-access-token-middleware.js';
 import {fromAnalyticsStateToAnalyticsParams} from '../../../../../features/configuration/analytics-params.js';
 import {
   selectAccessToken,
@@ -27,6 +28,8 @@ export interface FollowUpRunParams {
  *
  * Each run resolves the endpoint, organization, environment and access token
  * from the state it receives, so it follows configuration and token updates.
+ * When the API rejects the access token, the agent renews it through the engine
+ * and sends the follow-up request once more.
  * The runner ensures that only one agent runs at a time.
  * If a new run is triggered, any currently running agent is aborted.
  */
@@ -60,7 +63,8 @@ export const createFollowUpRunner = (agentId: string) => {
         agentId,
         selectOrganizationId(state),
         selectEnvironment(state),
-        selectSearchApiBaseUrl(state)
+        selectSearchApiBaseUrl(state),
+        () => renewAccessToken(dispatch)
       );
       currentAgent = agent;
 
