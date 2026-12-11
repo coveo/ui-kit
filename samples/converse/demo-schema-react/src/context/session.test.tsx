@@ -16,14 +16,22 @@ import {
   sseResponse,
   type ConverseHandler,
 } from '../test/session.js';
+import {CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
 import {
   getClientId,
   SessionProvider,
+  storageScope,
   useConversations,
   useSession,
   type Conversations,
   type DemoSession,
 } from './session.js';
+
+describe('storageScope', () => {
+  it('keeps saved conversations apart by the catalog ID the sample renders', () => {
+    expect(storageScope().endsWith(`:${CONVERSE_CATALOG_ID}`)).toBe(true);
+  });
+});
 
 interface RequestBody {
   action: {name: string} | null;
