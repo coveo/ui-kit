@@ -1,11 +1,17 @@
 import {createAction, createReducer, type StateFromReducersMapObject} from '@reduxjs/toolkit';
+import type {AnalyticsClientSendEventHook} from 'coveo.analytics';
 import * as Store from '../app/store.js';
 import {updateAnalyticsConfiguration} from '../features/configuration/configuration-actions.js';
 import {buildMockNavigatorContextProvider} from '../test/mock-navigator-context-provider.js';
 import {buildMockThunkExtraArguments} from '../test/mock-thunk-extra-arguments.js';
 import {configuration} from './common-reducers.js';
-import {buildEngine, type CoreEngine, type EngineOptions} from './engine.js';
-import {getSampleEngineConfiguration} from './engine-configuration.js';
+import {
+  buildEngine,
+  type CoreEngine,
+  type EngineOptions,
+  linkAnalyticsConfigurationCopy,
+} from './engine.js';
+import {type EngineConfiguration, getSampleEngineConfiguration} from './engine-configuration.js';
 
 vi.mock(import('pino'), async (importOriginal) => {
   const mod = await importOriginal(); // type is inferred
@@ -350,6 +356,109 @@ describe('engine', () => {
 
         expect(warn).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('when a Coveo UA-only analytics option is set', () => {
+    const middleware: AnalyticsClientSendEventHook = (_, payload) => payload;
+
+    function initEngineWithAnalytics(analytics: EngineConfiguration['analytics']) {
+      const thunkArguments = buildMockThunkExtraArguments();
+      const warn = vi.spyOn(thunkArguments.logger, 'warn');
+      buildEngine(
+        {...options, configuration: {...options.configuration, analytics}},
+        thunkArguments
+      );
+      return warn;
+    }
+
+    it.each([
+      {
+        title: '#analyticsMode is next and both options are set',
+        analytics: {
+          analyticsMode: 'next' as const,
+          analyticsClientMiddleware: middleware,
+          anonymous: false,
+        },
+        message:
+          "[Warning] Event Protocol ignores the analytics.analyticsClientMiddleware and analytics.anonymous options, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove them.",
+      },
+      {
+        title: '#analyticsMode is missing and only #anonymous is set',
+        analytics: {anonymous: true},
+        message:
+          "[Warning] Event Protocol ignores the analytics.anonymous option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it.",
+      },
+      {
+        title: '#analyticsMode is missing and only #disableBrowserPrivacySignals is set',
+        analytics: {disableBrowserPrivacySignals: true},
+        message:
+          "[Warning] Event Protocol ignores the analytics.disableBrowserPrivacySignals option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it.",
+      },
+      {
+        title: '#analyticsMode is next and only #disableBrowserPrivacySignals is set',
+        analytics: {analyticsMode: 'next' as const, disableBrowserPrivacySignals: true},
+        message:
+          "[Warning] Event Protocol ignores the analytics.disableBrowserPrivacySignals option, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove it.",
+      },
+      {
+        title: '#analyticsMode is missing and all three options are set',
+        analytics: {
+          analyticsClientMiddleware: middleware,
+          anonymous: true,
+          disableBrowserPrivacySignals: true,
+        },
+        message:
+          "[Warning] Event Protocol ignores the analytics.analyticsClientMiddleware, analytics.anonymous and analytics.disableBrowserPrivacySignals options, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove them.",
+      },
+    ])('when $title, warns once and names the options', ({analytics, message}) => {
+      const warn = initEngineWithAnalytics(analytics);
+
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn).toHaveBeenCalledWith(message);
+    });
+
+    it('when #analyticsMode is legacy, does not warn', () => {
+      const warn = initEngineWithAnalytics({
+        analyticsMode: 'legacy',
+        analyticsClientMiddleware: middleware,
+        anonymous: true,
+        disableBrowserPrivacySignals: true,
+      });
+
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      {mode: 'next', analyticsMode: 'next' as const},
+      {mode: 'missing', analyticsMode: undefined},
+    ])(
+      'when #analyticsMode is $mode and no such option is set, does not warn',
+      ({analyticsMode}) => {
+        const warn = initEngineWithAnalytics({analyticsMode, trackingId: 'my-tracking-id'});
+
+        expect(warn).not.toHaveBeenCalled();
+      }
+    );
+
+    it('when several engines share an analytics configuration, warns only for the first', () => {
+      const analytics = {anonymous: true};
+      const firstWarn = initEngineWithAnalytics(analytics);
+      const secondWarn = initEngineWithAnalytics(analytics);
+
+      expect(firstWarn).toHaveBeenCalledTimes(1);
+      expect(secondWarn).not.toHaveBeenCalled();
+    });
+
+    it('when a copy linked to a configuration is used first, warns once for both', () => {
+      const analytics = {anonymous: true};
+      const copyWarn = initEngineWithAnalytics(
+        linkAnalyticsConfigurationCopy({...analytics, enabled: false}, analytics)
+      );
+      const originalWarn = initEngineWithAnalytics(analytics);
+
+      expect(copyWarn).toHaveBeenCalledTimes(1);
+      expect(originalWarn).not.toHaveBeenCalled();
     });
   });
 });

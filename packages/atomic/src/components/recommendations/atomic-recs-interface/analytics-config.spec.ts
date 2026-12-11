@@ -21,7 +21,7 @@ describe('#getAnalyticsConfig', () => {
       })
     );
     expect(config).not.toHaveProperty('trackingId');
-    expect(config.analyticsClientMiddleware).toBeInstanceOf(Function);
+    expect(config.analyticsClientMiddleware).toBeUndefined();
 
     if (config.originLevel3) {
       expect(config.originLevel3).toEqual(expect.any(String));
@@ -46,11 +46,21 @@ describe('#getAnalyticsConfig', () => {
         documentLocation: expect.any(String),
       })
     );
-    expect(config.analyticsClientMiddleware).toBeInstanceOf(Function);
+    expect(config.analyticsClientMiddleware).toBeUndefined();
 
     if (config.originLevel3) {
       expect(config.originLevel3).toEqual(expect.any(String));
     }
+  });
+
+  it('should add the Atomic analytics middleware when analyticsMode is "legacy"', () => {
+    const recommendationEngineConfig: RecommendationEngineConfiguration = {
+      ...getSampleRecommendationEngineConfiguration(),
+      analytics: {analyticsMode: 'legacy'},
+    };
+    const config = getAnalyticsConfig(recommendationEngineConfig, true);
+
+    expect(config.analyticsClientMiddleware).toBeInstanceOf(Function);
   });
 
   it('should use next analytics config when analyticsMode is "next"', () => {

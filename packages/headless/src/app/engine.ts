@@ -232,6 +232,65 @@ function getUpdateAnalyticsConfigurationPayload(
   return payloadWithURL;
 }
 
+const coveoUAOnlyAnalyticsOptions = [
+  'analyticsClientMiddleware',
+  'anonymous',
+  'disableBrowserPrivacySignals',
+] as const;
+const checkedAnalyticsConfigurations = new WeakSet<object>();
+const analyticsConfigurationSources = new WeakMap<object, object>();
+
+/**
+ * Links a copy of an analytics configuration to the configuration it was made from, so that the Coveo UA-only
+ * analytics options check treats both as one. Server-side rendering code uses it for the per-request copies it derives
+ * from an engine definition's configuration.
+ */
+export function linkAnalyticsConfigurationCopy<T extends object>(
+  copy: T,
+  source: object | undefined
+): T {
+  if (source) {
+    analyticsConfigurationSources.set(copy, source);
+  }
+  return copy;
+}
+
+/**
+ * Warns once per analytics configuration object, so that server-side rendering code, which builds an engine per
+ * request from the same engine definition, logs the warning once per definition.
+ */
+function warnIfCoveoUAOnlyAnalyticsOptionsAreIgnored(
+  configuration: EngineConfiguration,
+  logger: Logger
+) {
+  const {analytics} = configuration;
+  if (!analytics) {
+    return;
+  }
+  const key = analyticsConfigurationSources.get(analytics) ?? analytics;
+  if (checkedAnalyticsConfigurations.has(key)) {
+    return;
+  }
+  checkedAnalyticsConfigurations.add(key);
+  if (analytics.analyticsMode === 'legacy') {
+    return;
+  }
+
+  const ignoredOptions = coveoUAOnlyAnalyticsOptions
+    .filter((option) => analytics[option] !== undefined)
+    .map((option) => `analytics.${option}`);
+  if (!ignoredOptions.length) {
+    return;
+  }
+
+  const lastOption = ignoredOptions.pop();
+  const isPlural = ignoredOptions.length > 0;
+  const optionList = isPlural ? `${ignoredOptions.join(', ')} and ${lastOption}` : lastOption;
+  logger.warn(
+    `[Warning] Event Protocol ignores the ${optionList} option${isPlural ? 's' : ''}, which only Coveo UA uses. If you use Coveo UA, set analytics.analyticsMode to 'legacy'; otherwise, remove ${isPlural ? 'them' : 'it'}.`
+  );
+}
+
 export function buildEngine<
   Reducers extends ReducersMapObject,
   ExtraArguments extends ThunkExtraArguments,
@@ -249,6 +308,7 @@ export function buildEngine<
     version,
   };
   const engine = buildCoreEngine({...options, reducers}, thunkExtraArguments, configuration);
+  warnIfCoveoUAOnlyAnalyticsOptionsAreIgnored(options.configuration, engine.logger);
   const {accessToken, environment, organizationId} = options.configuration;
 
   engine.dispatch(

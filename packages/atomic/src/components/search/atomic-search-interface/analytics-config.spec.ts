@@ -1,5 +1,9 @@
 /* oxlint-disable @typescript-eslint/no-explicit-any -- <> */
-import {getSampleSearchEngineConfiguration, type SearchEngineConfiguration} from '@coveo/headless';
+import {
+  buildSearchEngine,
+  getSampleSearchEngineConfiguration,
+  type SearchEngineConfiguration,
+} from '@coveo/headless';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {getAnalyticsConfig} from './analytics-config';
 import {createSearchStore} from './store';
@@ -16,25 +20,76 @@ describe('analyticsConfig', () => {
     Object.defineProperty(document, 'referrer', {value, configurable: true});
   };
 
+  const customAnalyticsClientMiddleware = (_: string, payload: any) => {
+    payload.foo = 'bar';
+    return payload;
+  };
+
+  const getLegacyConfig = (): SearchEngineConfiguration => ({
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {analyticsMode: 'legacy'},
+  });
+
   const getConfigWithCustomAnalyticsClientMiddleware = () => {
-    const config = getSampleSearchEngineConfiguration();
+    const config = getLegacyConfig();
     config.analytics = {
       ...config.analytics,
-      analyticsClientMiddleware: (_: string, payload: any) => {
-        payload.foo = 'bar';
-        return payload;
-      },
+      analyticsClientMiddleware: customAnalyticsClientMiddleware,
     };
     return config;
   };
 
+  describe('when #analyticsMode is not set', () => {
+    beforeEach(() => {
+      store = createSearchStore();
+    });
+
+    it('does not add the Atomic analytics middleware, and keeps the other out of the box values', () => {
+      const resultingConfig = getAnalyticsConfig(getSampleSearchEngineConfiguration(), true, store);
+
+      expect(resultingConfig.analyticsClientMiddleware).toBeUndefined();
+      expect(resultingConfig.documentLocation).toBe(document.location.href);
+      expect(resultingConfig.source?.['@coveo/atomic']).toBe('0.0.0');
+    });
+
+    it('keeps the custom analytics middleware as is', () => {
+      const resultingConfig = getAnalyticsConfig(
+        {
+          ...getSampleSearchEngineConfiguration(),
+          analytics: {analyticsClientMiddleware: customAnalyticsClientMiddleware},
+        },
+        true,
+        store
+      );
+
+      expect(resultingConfig.analyticsClientMiddleware).toBe(customAnalyticsClientMiddleware);
+    });
+
+    it('builds a search engine that logs no Coveo UA-only analytics option warning', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const engineConfig = getSampleSearchEngineConfiguration();
+
+      buildSearchEngine({
+        configuration: {...engineConfig, analytics: getAnalyticsConfig(engineConfig, true, store)},
+      });
+
+      expect(
+        warn.mock.calls
+          .flat()
+          .filter((arg) => JSON.stringify(arg)?.includes('Event Protocol ignores'))
+      ).toEqual([]);
+      warn.mockRestore();
+    });
+  });
+
   describe.each([
     {
-      describeName: 'when the searchEngineConfig does not have a custom analyticsClientMiddleware',
-      getSearchEngineConfig: getSampleSearchEngineConfiguration,
+      describeName:
+        'when #analyticsMode is legacy and there is no custom analyticsClientMiddleware',
+      getSearchEngineConfig: getLegacyConfig,
     },
     {
-      describeName: 'when the searchEngineConfig does have a custom analyticsClientMiddleware',
+      describeName: 'when #analyticsMode is legacy and there is a custom analyticsClientMiddleware',
       getSearchEngineConfig: getConfigWithCustomAnalyticsClientMiddleware,
     },
   ])('$describeName', ({getSearchEngineConfig}) => {

@@ -181,6 +181,21 @@ describe('SSR', () => {
       spy.mockRestore();
     });
 
+    it('logs the Coveo UA-only analytics option warning once per engine definition', async () => {
+      const definition = defineSearchEngine({
+        configuration: {...getSampleSearchEngineConfiguration(), analytics: {anonymous: true}},
+        navigatorContextProvider: mockNavigatorContextProvider,
+      });
+      await definition.fetchStaticState();
+      await definition.fetchStaticState();
+
+      expect(
+        mockedLoggerWarn.mock.calls.filter(([message]) =>
+          String(message).includes('Event Protocol ignores')
+        )
+      ).toHaveLength(1);
+    });
+
     describe('deprecation warnings', () => {
       const deprecationWarning = (api: string) =>
         expect.stringContaining(`[Deprecated] ${api} is deprecated`);

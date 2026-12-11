@@ -27,9 +27,11 @@ function getLegacyAnalyticsConfig(
 ): InsightAnalyticsConfiguration {
   const analyticsClientMiddleware = (event: string, payload: AnalyticsPayload) =>
     augmentAnalytics(event, payload, searchEngineConfig);
+  const atomicMiddleware: InsightAnalyticsConfiguration =
+    searchEngineConfig.analytics?.analyticsMode === 'legacy' ? {analyticsClientMiddleware} : {};
 
   const defaultConfiguration: InsightAnalyticsConfiguration = {
-    analyticsClientMiddleware,
+    ...atomicMiddleware,
     enabled,
     documentLocation: document.location.href,
     ...(document.referrer && {originLevel3: document.referrer}),
@@ -39,7 +41,7 @@ function getLegacyAnalyticsConfig(
     return {
       ...defaultConfiguration,
       ...searchEngineConfig.analytics,
-      analyticsClientMiddleware,
+      ...atomicMiddleware,
     };
   }
   return defaultConfiguration;
