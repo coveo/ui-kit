@@ -670,10 +670,10 @@ describe('GeneratedAnswerWithFollowUps', () => {
       );
     });
 
-    it('creates the follow-up agent with the search proxy base URL when one is configured', () => {
+    it('creates the follow-up agent with the search proxy base URL of the engine state when the follow-up is asked', () => {
       engine = buildEngineWithConversation();
-      engine.state.configuration.search.apiBaseUrl = 'https://search-proxy.example.com';
       const controller = createGeneratedAnswerWithFollowUps({agentId: 'agent-xyz'});
+      engine.state.configuration.search.apiBaseUrl = 'https://search-proxy.example.com';
 
       controller.askFollowUp(question);
 
