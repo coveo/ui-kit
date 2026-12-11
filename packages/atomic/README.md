@@ -35,11 +35,9 @@ The components of `@coveo/atomic-react` and `@coveo/atomic-angular` register the
 
 Each entry point also exports its component class, for example `import {AtomicFacet} from '@coveo/atomic/components/atomic-facet';`.
 
-If you build with esbuild, as Angular CLI's default `application` builder does, register the components you use this way rather than importing their classes from `@coveo/atomic/components`: through that barrel, esbuild also bundles components your app doesn't use, which Rollup, Rolldown (Vite), webpack and Rspack leave out. This only shrinks apps that register Atomic components themselves, since `@coveo/atomic-react` and `@coveo/atomic-angular` import every class from the barrel.
-
 ## Bundlers
 
-When you install Atomic from npm, your bundler decides which components end up in your app. We no longer recommend [esbuild](https://esbuild.github.io/), or tools built on it such as Angular CLI's default builder (`@angular/build:application`). With Atomic Angular or Atomic React, an app built with esbuild loads and registers Atomic components that it doesn't use: about 0.7 MB more JavaScript on a small page.
+When you install Atomic from npm, your bundler decides which components end up in your app. We no longer recommend [esbuild](https://esbuild.github.io/), or tools built on it such as Angular CLI's default builder (`@angular/build:application`). With Atomic Angular, Atomic React or classes imported from `@coveo/atomic/components`, an app built with esbuild that imports a value from `@coveo/atomic`, such as `initializeBindings`, loads and registers Atomic components that it doesn't use: about 1.3 MB more JavaScript on a small Atomic Angular page, 0.8 MB on an Atomic React one, and 0.7 MB on one without a wrapper.
 
 | Your app                 | Recommended bundler                                                                                                                                                                                                                |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +45,7 @@ When you install Atomic from npm, your bundler decides which components end up i
 | Atomic React             | Vite or Rsbuild                                                                                                                                                                                                                    |
 | Atomic Angular           | [Nx's Angular Rspack builder](https://www.npmjs.com/package/@nx/angular-rspack) (`@nx/angular-rspack`), with Angular 20 or later and Atomic 3.67.0 or later. See the [Atomic Angular README](../atomic-angular/README.md#bundlers) |
 
-Starting with Atomic v4, `@coveo/atomic` also exports `defineCustomElements`, which holds one dynamic `import()` per component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when the code holding that `import()` never runs ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). In an app built with esbuild that imports a value from `@coveo/atomic`, such as `initializeBindings`, the build then holds a file for every component. With Atomic Angular or Atomic React, which import those same files, the page also loads and registers components it doesn't use. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+Starting with Atomic v4, `@coveo/atomic` also exports `defineCustomElements`, which holds one dynamic `import()` per component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when the code holding that `import()` never runs ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). In an app built with esbuild that imports a value from `@coveo/atomic`, such as `initializeBindings`, the build then holds a file for every component. When the app also imports classes from `@coveo/atomic/components`, as Atomic Angular and Atomic React do, the page also loads and registers components it doesn't use. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
 
 ## Getting Started
 

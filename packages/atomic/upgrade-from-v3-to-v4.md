@@ -409,12 +409,35 @@ import {defineCustomElements} from '@coveo/atomic/loader';
 import {defineCustomElements, initializeBindings} from '@coveo/atomic';
 ```
 
-`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular and Atomic React import those same files, and once esbuild keeps a file, it keeps their import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.20 MB to 2.59 MB and the registered components from 26 to 203. In an app without a wrapper, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular and Atomic React import those same files, and once esbuild keeps a file, it keeps their import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.16 MB to 2.47 MB and the registered components from 25 to 199. In an app without a wrapper that imports each component from its own entry point, such as `@coveo/atomic/components/atomic-facet`, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Importing classes from `@coveo/atomic/components` instead also registers components the page doesn't use. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
 
 Build your app with a bundler that drops the unused imports:
 
 - **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. Angular CLI's default builder (`@angular/build:application`) avoids the cost only when your app imports nothing but types from `@coveo/atomic`. An app that needs a value, such as `initializeBindings` in a custom component, has two choices: move to Nx's builder, or keep Angular CLI's builder and its larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
+
+#### Classes imported from `@coveo/atomic/components` with esbuild <!-- KIT-6159 -->
+
+With esbuild, which Angular CLI's default builder runs, importing one class from `@coveo/atomic/components`, as Atomic Angular does, also bundled and registered many components that the app didn't use. esbuild now keeps only the components your app uses, so a component that your app inserts only as HTML, such as through `innerHTML`, is no longer registered unless you import it. This doesn't apply to an app that also imports a value from `@coveo/atomic`: see "`defineCustomElements` and esbuild".
+
+**Atomic Version 3**
+
+```ts
+import {AtomicSearchInterface} from '@coveo/atomic/components';
+
+container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+```
+
+**Atomic Version 4**
+
+```ts
+import {AtomicSearchInterface} from '@coveo/atomic/components';
+import '@coveo/atomic/components/atomic-text';
+
+container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+```
+
+Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it.
 
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
 
