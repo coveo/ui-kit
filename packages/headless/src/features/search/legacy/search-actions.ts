@@ -126,9 +126,9 @@ const buildFetchFacetValuesRequest = async (
   return mappedRequest;
 };
 
-const addEntryInActionsHistory = (state: StateNeededByExecuteSearch) => {
+const addEntryInActionsHistory = async (state: StateNeededByExecuteSearch) => {
   if (state.configuration.analytics.enabled) {
-    HistoryStore.getInstance().addElement({
+    await HistoryStore.getInstance().addElementAsync({
       name: 'Query',
       ...(state.query?.q && {
         value: state.query.q,
@@ -187,7 +187,7 @@ export async function legacyFetchPage(
   config: any,
   searchAction: LegacySearchAction
 ) {
-  addEntryInActionsHistory(state);
+  await addEntryInActionsHistory(state);
 
   const {analyticsClientMiddleware, preprocessRequest, logger} = config.extra;
   const {description: eventDescription} = await searchAction.prepare({
@@ -265,7 +265,7 @@ export async function legacyExecuteSearch(
   config: any,
   searchAction: LegacySearchAction
 ) {
-  addEntryInActionsHistory(state);
+  await addEntryInActionsHistory(state);
 
   const {analyticsClientMiddleware, preprocessRequest, logger} = config.extra;
   const {description: eventDescription} = await searchAction.prepare({

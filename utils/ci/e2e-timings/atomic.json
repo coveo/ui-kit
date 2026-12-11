@@ -3190,7 +3190,7 @@
               ]
             },
             {
-              "title": "with clear-recent-button-position=bottom and recent queries",
+              "title": "with recent queries and the default clear-recent-button-position",
               "type": "suite",
               "tests": [
                 {

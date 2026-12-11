@@ -105,9 +105,7 @@ describe('buildProviderWithDefinition', () => {
 
     expect(getByTestId('status').textContent).toBe('static:none');
 
-    await waitForAsyncUpdates();
-
-    expect(getByTestId('status').textContent).toBe('hydrated:hydrated');
+    await waitFor(() => expect(getByTestId('status').textContent).toBe('hydrated:hydrated'));
   });
 
   it('should rethrow a hydration failure during render so that an error boundary reports it', async () => {
@@ -200,9 +198,7 @@ describe('buildProviderWithDefinition', () => {
         <Status />
       </Provider>
     );
-    await waitForAsyncUpdates();
-
-    expect(getByTestId('status').textContent).toBe('hydrated:hydrated');
+    await waitFor(() => expect(getByTestId('status').textContent).toBe('hydrated:hydrated'));
   });
 
   it('should clear the hydration error of a static state that hydrates when it comes back', async () => {
@@ -230,9 +226,7 @@ describe('buildProviderWithDefinition', () => {
         <Status />
       </Provider>
     );
-    await waitForAsyncUpdates();
-
-    expect(getByTestId('status').textContent).toBe('hydrated:hydrated');
+    await waitFor(() => expect(getByTestId('status').textContent).toBe('hydrated:hydrated'));
   });
 
   it('should drop the previous engine when a newer static state fails to hydrate', async () => {

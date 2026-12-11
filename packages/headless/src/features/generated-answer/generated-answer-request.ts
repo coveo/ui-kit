@@ -68,10 +68,10 @@ export const buildStreamingRequest = async (
   streamId: state.search.extendedResults?.generativeQuestionAnsweringId,
 });
 
-export const constructAnswerAPIQueryParams = (
+export const constructAnswerAPIQueryParams = async (
   state: StreamAnswerAPIState,
   navigatorContext: NavigatorContext
-): AnswerApiQueryParams => {
+): Promise<AnswerApiQueryParams> => {
   const q = selectQuery(state)?.q;
 
   const {aq, cq, dq, lq} = buildAdvancedSearchQueryParams(state);
@@ -94,7 +94,7 @@ export const constructAnswerAPIQueryParams = (
   const referrer = navigatorContext.referrer || '';
   const facetOptions = selectFacetOptions(state);
   const sortCriteria = selectSortCriteria(state);
-  const actionsHistory = getActionsHistory(state);
+  const actionsHistory = await getActionsHistory(state);
   const excerptLength = selectExcerptLength(state);
   const foldingParams = selectFoldingQueryParams(state);
   const dictionaryFieldContext = selectDictionaryFieldContext(state);
@@ -220,9 +220,11 @@ const getGeneratedFacetParams = (state: Partial<SearchAppState>): AnyFacetReques
     ?.map((facetRequest) => mapFacetRequest(facetRequest, initialSearchMappings()))
     .sort((a, b) => (a.facetId > b.facetId ? 1 : b.facetId > a.facetId ? -1 : 0));
 
-const getActionsHistory = (state: StreamAnswerAPIState): {actionsHistory: HistoryElement[]} => ({
+const getActionsHistory = async (
+  state: StreamAnswerAPIState
+): Promise<{actionsHistory: HistoryElement[]}> => ({
   actionsHistory: state.configuration.analytics.enabled
-    ? HistoryStore.getInstance().getHistory()
+    ? await HistoryStore.getInstance().getHistoryAsync()
     : [],
 });
 

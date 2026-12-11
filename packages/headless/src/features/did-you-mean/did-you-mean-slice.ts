@@ -12,6 +12,7 @@ import {setToNonEmptyQueryCorrection} from './did-you-mean-slice-functions.js';
 import {
   type CorrectionMode,
   emptyLegacyCorrection,
+  emptyNextCorrection,
   getDidYouMeanInitialState,
 } from './did-you-mean-state.js';
 
@@ -30,7 +31,8 @@ export const didYouMeanReducer = createReducer(getDidYouMeanInitialState(), (bui
       state.automaticallyCorrectQuery = false;
     })
     .addCase(executeSearch.pending, (state) => {
-      state.queryCorrection = emptyLegacyCorrection();
+      state.queryCorrection =
+        state.queryCorrectionMode === 'next' ? emptyNextCorrection() : emptyLegacyCorrection();
       state.wasAutomaticallyCorrected = false;
       state.wasCorrectedTo = '';
     })

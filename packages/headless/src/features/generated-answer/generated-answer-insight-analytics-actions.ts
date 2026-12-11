@@ -238,56 +238,6 @@ export const logGeneratedAnswerResponseLinked = (): InsightAction =>
     },
   });
 
-export const logGeneratedAnswerShowAnswers = (): InsightAction =>
-  makeInsightAnalyticsActionFactory(SearchPageEvents.generatedAnswerShowAnswers)({
-    prefix: 'analytics/generatedAnswer/show',
-    __legacy__getBuilder: (client, state) => {
-      const generativeQuestionAnsweringId = generativeQuestionAnsweringIdSelector(state);
-      if (!generativeQuestionAnsweringId) {
-        return null;
-      }
-      return client.logGeneratedAnswerShowAnswers(
-        {
-          generativeQuestionAnsweringId,
-        },
-        getCaseContextAnalyticsMetadata(state.insightCaseContext)
-      );
-    },
-    analyticsType: 'Rga.AnswerAction',
-    analyticsPayloadBuilder: (state): Rga.AnswerAction | undefined => {
-      const generativeQuestionAnsweringId = generativeQuestionAnsweringIdSelector(state);
-      return {
-        answerId: generativeQuestionAnsweringId ?? '',
-        action: 'show',
-      };
-    },
-  });
-
-export const logGeneratedAnswerHideAnswers = (): InsightAction =>
-  makeInsightAnalyticsActionFactory(SearchPageEvents.generatedAnswerHideAnswers)({
-    prefix: 'analytics/generatedAnswer/hide',
-    __legacy__getBuilder: (client, state) => {
-      const generativeQuestionAnsweringId = generativeQuestionAnsweringIdSelector(state);
-      if (!generativeQuestionAnsweringId) {
-        return null;
-      }
-      return client.logGeneratedAnswerHideAnswers(
-        {
-          generativeQuestionAnsweringId,
-        },
-        getCaseContextAnalyticsMetadata(state.insightCaseContext)
-      );
-    },
-    analyticsType: 'Rga.AnswerAction',
-    analyticsPayloadBuilder: (state): Rga.AnswerAction | undefined => {
-      const generativeQuestionAnsweringId = generativeQuestionAnsweringIdSelector(state);
-      return {
-        answerId: generativeQuestionAnsweringId ?? '',
-        action: 'hide',
-      };
-    },
-  });
-
 export const logGeneratedAnswerExpand = (): InsightAction =>
   makeInsightAnalyticsActionFactory(SearchPageEvents.generatedAnswerExpand)({
     prefix: 'analytics/generatedAnswer/expand',
@@ -365,8 +315,6 @@ export const logCopyGeneratedAnswer = (): InsightAction =>
 
 export const generatedAnswerInsightAnalyticsClient = {
   logCopyGeneratedAnswer,
-  logGeneratedAnswerHideAnswers,
-  logGeneratedAnswerShowAnswers,
   logGeneratedAnswerStreamEnd,
   logGeneratedAnswerFeedback,
   logDislikeGeneratedAnswer,

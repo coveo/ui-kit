@@ -23,7 +23,6 @@ import {
   setIsEnabled,
   setIsLoading,
   setIsStreaming,
-  setIsVisible,
   startStep,
   startToolCall,
   toolCallArgs,
@@ -38,9 +37,6 @@ import {filterOutDuplicatedCitations} from './utils/generated-answer-citation-ut
 
 export const generatedAnswerReducer = createReducer(getGeneratedAnswerInitialState(), (builder) =>
   builder
-    .addCase(setIsVisible, (state, {payload}) => {
-      state.isVisible = payload;
-    })
     .addCase(setIsEnabled, (state, {payload}) => {
       state.isEnabled = payload;
     })
@@ -103,7 +99,6 @@ export const generatedAnswerReducer = createReducer(getGeneratedAnswerInitialSta
           : {}),
         responseFormat: state.responseFormat,
         fieldsToIncludeInCitations: state.fieldsToIncludeInCitations,
-        isVisible: state.isVisible,
         id: state.id,
         answerGenerationMode: state.answerGenerationMode,
       };

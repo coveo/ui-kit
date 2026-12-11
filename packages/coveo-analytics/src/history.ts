@@ -6,6 +6,25 @@ export const MAX_NUMBER_OF_HISTORY_ELEMENTS: number = 20;
 export const MIN_THRESHOLD_FOR_DUPLICATE_VALUE: number = 1000 * 60;
 export const MAX_VALUE_SIZE = 75;
 
+// Every history operation, whatever HistoryStore or storage adapter it comes from (such as the store
+// CoveoAnalyticsClient.clear() creates), runs in this one queue, in call order.
+let queue: Promise<unknown> = Promise.resolve();
+let queuedOperations = 0;
+
+// Storage calls can throw: Safari reports localStorage as available but throws when it's used.
+const parseHistory = (elements: unknown): HistoryElement[] =>
+  elements && typeof elements === 'string' ? (JSON.parse(elements) as HistoryElement[]) : [];
+
+const enqueue = <T>(operation: () => Promise<T>): Promise<T> => {
+  queuedOperations++;
+  const run = queue.then(operation).finally(() => queuedOperations--);
+  queue = run.catch(() => {});
+  return run;
+};
+
+const serializeHistory = (history: HistoryElement[]) =>
+  JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS));
+
 export class HistoryStore {
   private store: WebStorage;
   constructor(store?: WebStorage) {
@@ -13,102 +32,86 @@ export class HistoryStore {
   }
 
   /**
-   * @deprecated Synchronous method is deprecated, use addElementAsync instead. This method will NOT work with react-native.
+   * Adds an element to the history. Every history operation (`addElementAsync`, `setHistory`,
+   * `clear` and `getHistoryAsync`) runs in call order, each one after the storage finished the
+   * previous one, so overlapping calls don't drop elements, a clear erases every element added
+   * before it, and a read returns the history as it is at its turn.
    */
-  addElement(elem: HistoryElement) {
-    elem.internalTime = new Date().getTime();
-    elem = this.cropQueryElement(this.stripEmptyQuery(elem));
-    let currentHistory = this.getHistoryWithInternalTime();
-    if (currentHistory != null) {
-      if (this.isValidEntry(elem)) {
-        this.setHistory([elem].concat(currentHistory));
-      }
-    } else {
-      this.setHistory([elem]);
-    }
+  addElementAsync(elem: HistoryElement): Promise<void> {
+    const timedElement = {...elem, internalTime: new Date().getTime()};
+    return enqueue(() => this.appendElement(timedElement));
   }
 
-  async addElementAsync(elem: HistoryElement) {
-    elem.internalTime = new Date().getTime();
-    elem = this.cropQueryElement(this.stripEmptyQuery(elem));
-    let currentHistory = await this.getHistoryWithInternalTimeAsync();
-    if (currentHistory != null) {
-      if (this.isValidEntry(elem)) {
-        this.setHistory([elem].concat(currentHistory));
-      }
-    } else {
-      this.setHistory([elem]);
-    }
+  getHistoryAsync(): Promise<HistoryElement[]> {
+    return enqueue(async () =>
+      this.stripEmptyQueries(this.stripInternalTime(await this.getHistoryWithInternalTimeAsync()))
+    );
   }
 
   /**
-   * @deprecated Synchronous method is deprecated, use getHistoryAsync instead. This method will NOT work with react-native.
+   * Runs a change right away when no other history operation is waiting, which keeps
+   * `setHistory()` and `clear()` synchronous for synchronous storage; otherwise, runs it at its
+   * turn in the queue. Later operations wait for it either way.
    */
-  getHistory(): HistoryElement[] {
-    const history = this.getHistoryWithInternalTime();
-    return this.stripEmptyQueries(this.stripInternalTime(history));
+  private change(call: () => void | Promise<void>) {
+    if (queuedOperations) {
+      void enqueue(() => this.callStorage(call));
+    } else {
+      const done = this.callStorage(call);
+      void enqueue(() => done);
+    }
   }
 
-  async getHistoryAsync(): Promise<HistoryElement[]> {
-    const history = await this.getHistoryWithInternalTimeAsync();
-    return this.stripEmptyQueries(this.stripInternalTime(history));
+  private async callStorage(call: () => void | Promise<void>): Promise<void> {
+    try {
+      await call();
+    } catch (e) {
+      /* keep the history as it was */
+    }
+  }
+
+  private async appendElement(elem: HistoryElement) {
+    elem = this.cropQueryElement(this.stripEmptyQuery(elem));
+    const storedHistory = await this.getHistoryWithInternalTimeAsync();
+    const currentHistory = Array.isArray(storedHistory) ? storedHistory : [];
+    if (this.isValidEntry(elem, currentHistory)) {
+      const value = serializeHistory([elem].concat(currentHistory));
+      await this.callStorage(() => this.store.setItem(STORE_KEY, value));
+    }
   }
 
   private getHistoryWithInternalTime(): HistoryElement[] {
     try {
-      const elements = this.store.getItem(STORE_KEY);
-      if (elements && typeof elements === 'string') {
-        return JSON.parse(elements) as HistoryElement[];
-      } else {
-        return [];
-      }
+      return parseHistory(this.store.getItem(STORE_KEY));
     } catch (e) {
-      // When using the Storage APIs (localStorage/sessionStorage)
-      // Safari says that those APIs are available but throws when making
-      // a call to them.
       return [];
     }
   }
 
   private async getHistoryWithInternalTimeAsync(): Promise<HistoryElement[]> {
     try {
-      const elements = await this.store.getItem(STORE_KEY);
-      if (elements) {
-        return JSON.parse(elements) as HistoryElement[];
-      } else {
-        return [];
-      }
+      return parseHistory(await this.store.getItem(STORE_KEY));
     } catch (e) {
-      // When using the Storage APIs (localStorage/sessionStorage)
-      // Safari says that those APIs are available but throws when making
-      // a call to them.
       return [];
     }
   }
 
   setHistory(history: HistoryElement[]) {
-    try {
-      this.store.setItem(
-        STORE_KEY,
-        JSON.stringify(history.slice(0, MAX_NUMBER_OF_HISTORY_ELEMENTS))
-      );
-    } catch (e) {
-      /* refer to this.getHistory() */
-    }
+    const value = serializeHistory(history);
+    this.change(() => this.store.setItem(STORE_KEY, value));
   }
 
-  clear() {
-    try {
-      this.store.removeItem(STORE_KEY);
-    } catch (e) {
-      /* refer to this.getHistory() */
-    }
+  clear(): void {
+    this.change(() => this.store.removeItem(STORE_KEY));
   }
 
   getMostRecentElement(): HistoryElement | null {
-    let currentHistory = this.getHistoryWithInternalTime();
+    return this.mostRecentElement(this.getHistoryWithInternalTime());
+  }
+
+  private mostRecentElement(currentHistory: HistoryElement[]): HistoryElement | null {
     if (Array.isArray(currentHistory)) {
-      const sorted = currentHistory.sort((first: HistoryElement, second: HistoryElement) => {
+      const sorted = [...currentHistory].sort((first: HistoryElement, second: HistoryElement) => {
         // Internal time might not be set for all history element (on upgrade).
         // Ensure to return the most recent element for which we have a value for internalTime.
         return (second.internalTime || 0) - (first.internalTime || 0);
@@ -126,8 +129,8 @@ export class HistoryStore {
     return part;
   }
 
-  private isValidEntry(elem: HistoryElement): boolean {
-    let lastEntry = this.getMostRecentElement();
+  private isValidEntry(elem: HistoryElement, currentHistory: HistoryElement[]): boolean {
+    const lastEntry = this.mostRecentElement(currentHistory);
 
     if (lastEntry && lastEntry.value == elem.value) {
       return (

@@ -1,6 +1,7 @@
 import {
   applyDidYouMeanCorrection,
   enableDidYouMean,
+  setCorrectionMode,
 } from '../../../features/did-you-mean/did-you-mean-actions.js';
 import {executeSearch} from '../../../features/insight-search/insight-search-actions.js';
 import {buildMockInsightEngine, type MockedInsightEngine} from '../../../test/mock-engine-v2.js';
@@ -25,6 +26,15 @@ describe('did you mean', () => {
 
   it('should enable did you mean', () => {
     expect(enableDidYouMean).toHaveBeenCalled();
+  });
+
+  it('should set the query correction mode to #next by default', () => {
+    expect(setCorrectionMode).toHaveBeenCalledWith('next');
+  });
+
+  it('should set the query correction mode to #legacy when specified in the options', () => {
+    dym = buildDidYouMean(engine, {options: {queryCorrectionMode: 'legacy'}});
+    expect(setCorrectionMode).toHaveBeenLastCalledWith('legacy');
   });
 
   it('should allow to update query correction', () => {

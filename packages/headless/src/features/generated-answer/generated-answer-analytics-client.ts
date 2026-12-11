@@ -31,8 +31,6 @@ export interface GeneratedAnswerAnalyticsClient {
     citationHoverTimeMs: number,
     answerId?: string
   ): CustomAction;
-  logGeneratedAnswerShowAnswers: () => CustomAction;
-  logGeneratedAnswerHideAnswers: () => CustomAction;
   /** @deprecated */
   logCopyGeneratedAnswer(): CustomAction;
   logCopyGeneratedAnswer(answerId?: string): CustomAction;

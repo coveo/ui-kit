@@ -85,10 +85,6 @@ export interface GeneratedAnswerErrorPayload {
   code?: number;
 }
 
-export const setIsVisible = createAction('generatedAnswer/setIsVisible', (payload: boolean) =>
-  validatePayload(payload, booleanValue)
-);
-
 export const setAnswerId = createAction('generatedAnswer/setAnswerId', (payload: string) =>
   validatePayload(payload, requiredNonEmptyString)
 );
@@ -404,7 +400,18 @@ export const generateAnswer = createAsyncThunk<
     }
 
     if (state.generatedAnswer.answerConfigurationId) {
-      const answerApiQueryParams = constructAnswerAPIQueryParams(state, navigatorContext);
+      const answerApiQueryParams = await constructAnswerAPIQueryParams(state, navigatorContext);
+      // Reading the actions history is asynchronous: disabling the answer, a reset or a newer
+      // search that happened in the meantime makes this answer obsolete. Every resetAnswer creates
+      // a new generationSteps array, which display changes such as expand(), collapse() or a like keep.
+      const currentState = getState() as StreamAnswerAPIState;
+      if (
+        currentState.generatedAnswer.isEnabled === false ||
+        currentState.generatedAnswer.generationSteps !== state.generatedAnswer.generationSteps ||
+        currentState.search?.requestId !== state.search?.requestId
+      ) {
+        return;
+      }
       // TODO: SVCC-5178 Refactor multiple sequential dispatches into single action
       dispatch(setAnswerApiQueryParams(answerApiQueryParams));
       await dispatch(fetchAnswer(answerApiQueryParams));

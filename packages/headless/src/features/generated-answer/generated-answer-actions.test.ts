@@ -6,7 +6,6 @@ import {
   setAnswerContentFormat,
   setIsEnabled,
   setIsLoading,
-  setIsVisible,
   streamAnswer,
   updateCitations,
   updateError,
@@ -14,6 +13,7 @@ import {
   updateResponseFormat,
 } from './generated-answer-actions.js';
 import {generatedAnswerAnalyticsClient} from './generated-answer-analytics-actions.js';
+import {constructAnswerAPIQueryParams} from './generated-answer-request.js';
 import {type GeneratedContentFormat, generatedContentFormat} from './generated-response-format.js';
 
 vi.mock('./generated-answer-request.js', () => ({
@@ -129,12 +129,6 @@ describe('generated answer', () => {
       expect(() =>
         registerFieldsToIncludeInCitations(exampleFieldsToIncludeInCitations)
       ).not.toThrow();
-    });
-  });
-
-  describe('#setIsVisible', () => {
-    it('should accept a valid payload', () => {
-      expect(() => setIsVisible(true)).not.toThrow();
     });
   });
 
@@ -281,19 +275,85 @@ describe('generated answer', () => {
       navigatorContext: mockNavigatorContext,
       logger: mockLogger,
     } as any;
-    const mockGetState = vi.fn(
-      () =>
-        ({
-          generatedAnswer: {
-            answerConfigurationId: 'test-config-id',
-          },
-          searchHub: 'default',
-          pipeline: 'default',
-        }) as any
-    );
+    const mockState = {
+      generatedAnswer: {
+        answerConfigurationId: 'test-config-id',
+        generationSteps: [],
+      },
+      search: {requestId: 'search-1'},
+      searchHub: 'default',
+      pipeline: 'default',
+    } as any;
+    const mockGetState = vi.fn(() => mockState);
 
     beforeEach(() => {
       vi.clearAllMocks();
+    });
+
+    describe('when the state changes while the actions history is read', () => {
+      const delayParamsUntil = (stateDuringRead: any) => {
+        let currentState = mockState;
+        vi.mocked(constructAnswerAPIQueryParams).mockImplementationOnce(async () => {
+          await Promise.resolve();
+          currentState = stateDuringRead;
+          return {q: 'test query'} as any;
+        });
+        return vi.fn(() => currentState);
+      };
+
+      const answerDispatches = () =>
+        mockDispatch.mock.calls.filter(
+          ([action]) =>
+            action?.type === 'generatedAnswer/setAnswerApiQueryParams' ||
+            action?.type === 'mocked/fetchAnswer'
+        );
+
+      it('should not fetch the answer when the answer was reset', async () => {
+        const getState = delayParamsUntil({
+          ...mockState,
+          generatedAnswer: {...mockState.generatedAnswer, generationSteps: []},
+        });
+
+        await generateAnswer()(mockDispatch, getState, mockExtra);
+
+        expect(answerDispatches()).toEqual([]);
+      });
+
+      it.each([
+        {change: 'liked', update: {liked: true}},
+        {change: 'expanded or collapsed', update: {expanded: true}},
+      ])('should still fetch the answer when it was $change', async ({update}) => {
+        const getState = delayParamsUntil({
+          ...mockState,
+          generatedAnswer: {...mockState.generatedAnswer, ...update},
+        });
+
+        await generateAnswer()(mockDispatch, getState, mockExtra);
+
+        expect(answerDispatches().map(([action]) => action.type)).toEqual([
+          'generatedAnswer/setAnswerApiQueryParams',
+          'mocked/fetchAnswer',
+        ]);
+      });
+
+      it('should not fetch the answer when the answer was disabled', async () => {
+        const getState = delayParamsUntil({
+          ...mockState,
+          generatedAnswer: {...mockState.generatedAnswer, isEnabled: false},
+        });
+
+        await generateAnswer()(mockDispatch, getState, mockExtra);
+
+        expect(answerDispatches()).toEqual([]);
+      });
+
+      it('should not fetch the answer when a newer search started', async () => {
+        const getState = delayParamsUntil({...mockState, search: {requestId: 'search-2'}});
+
+        await generateAnswer()(mockDispatch, getState, mockExtra);
+
+        expect(answerDispatches()).toEqual([]);
+      });
     });
 
     it('should dispatch resetAnswer', async () => {

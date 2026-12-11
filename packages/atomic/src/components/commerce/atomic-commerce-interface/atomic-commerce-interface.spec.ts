@@ -1153,15 +1153,30 @@ describe('atomic-commerce-interface', () => {
         expect(setContextMock).not.toHaveBeenCalled();
       });
 
-      it('should still update the locale when called with separate arguments', () => {
+      it('should log an error and do nothing when called with separate arguments', () => {
+        // @ts-expect-error: the positional form was removed in v4.
         element.updateLocale('fr', 'CA', 'CAD');
 
-        expect(setContextMock).toHaveBeenCalledExactlyOnceWith({
-          ...element.context.state,
-          language: 'fr',
-          country: 'CA',
-          currency: 'CAD',
-        });
+        expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
+          expect.stringContaining(
+            'The `updateLocale` method of `atomic-commerce-interface` only accepts an object since Atomic v4.'
+          )
+        );
+        expect(onLanguageChangeSpy).not.toHaveBeenCalled();
+        expect(setContextMock).not.toHaveBeenCalled();
+      });
+
+      it('should log an error and do nothing when called without an argument', () => {
+        // @ts-expect-error: the locale argument is required.
+        element.updateLocale();
+
+        expect(engine.logger.error).toHaveBeenCalledExactlyOnceWith(
+          expect.stringContaining(
+            'The `updateLocale` method of `atomic-commerce-interface` only accepts an object since Atomic v4.'
+          )
+        );
+        expect(onLanguageChangeSpy).not.toHaveBeenCalled();
+        expect(setContextMock).not.toHaveBeenCalled();
       });
     });
   });
@@ -1366,40 +1381,6 @@ describe('atomic-commerce-interface', () => {
       await addChildElement(element);
 
       expect(within(element).queryByShadowText('test-element')).toBeTruthy();
-    });
-  });
-
-  describe('deprecation warnings', () => {
-    const deprecationWarnings = (engine: {logger: {warn: unknown}}) =>
-      vi
-        .mocked(engine.logger.warn as (message: string) => void)
-        .mock.calls.filter(([message]) => String(message).startsWith('[Deprecated]'));
-
-    it('should log one deprecation warning when #updateLocale is called with separate arguments', async () => {
-      const element = await setupElement();
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-
-      element.updateLocale('fr');
-      element.updateLocale('en', 'US');
-
-      expect(deprecationWarnings(engine)).toEqual([
-        [
-          expect.stringContaining(
-            '[Deprecated] Calling the `updateLocale` method of `atomic-commerce-interface` with separate arguments is deprecated'
-          ),
-        ],
-      ]);
-    });
-
-    it('should not log a deprecation warning when #updateLocale is called with an object', async () => {
-      const element = await setupElement();
-      const engine = buildFakeCommerceEngine();
-      await element.initializeWithEngine(engine);
-
-      element.updateLocale({language: 'fr'});
-
-      expect(deprecationWarnings(engine)).toEqual([]);
     });
   });
 });

@@ -31,6 +31,20 @@ Node.js 24 (24.11.0 or later).
 
 Run the build, the tests and any server-side code that uses these packages on Node.js 24.11.0 or later.
 
+### ECMAScript 2024 output <!-- KIT-6950 -->
+
+`@coveo/atomic-hosted-page`, `@coveo/auth`, `@coveo/bueno`, `@coveo/relay` and `@coveo/shopify` are now compiled to ECMAScript 2024, the baseline that Headless and Atomic already use. They move from ES2022, so their code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and these packages use neither.
+
+**Version released with UI-Kit 3**
+
+ES2022.
+
+**Version released with UI-Kit 4**
+
+ES2024.
+
+If your project parses or re-bundles these packages, make sure that its tools accept ES2024. If you transpile `node_modules` for older browsers or for React Native, make sure that your transpiler handles ES2024 syntax.
+
 ## Modified behaviors
 
 ### Quantic query correction default <!-- SFINT-5828 -->
@@ -112,6 +126,26 @@ import {CoveoAnalyticsClient, ReactNativeRuntime} from 'coveo.analytics/react-na
 
 Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-crypto` to `globalThis.crypto.getRandomValues`. Without a polyfill, creating a visitor ID throws an error that names both options. See the README, "Using React Native".
 
+### `@coveo/quantic`
+
+#### `name` of `c-quantic-tab` <!-- SFINT-7075 -->
+
+`name` is required on `c-quantic-tab`. A tab without it no longer falls back to its `label`, which changed the `#tab=` URL parameter and the `originLevel2` of analytics with the language of the page: it logs an error and displays the component error instead of the tab.
+
+**Version released with UI-Kit 3**
+
+```html
+<c-quantic-tab label="Tab 1" engine-id="example-search" is-active></c-quantic-tab>
+```
+
+**Version released with UI-Kit 4**
+
+```html
+<c-quantic-tab name="Tab 1" label="Tab 1" engine-id="example-search" is-active></c-quantic-tab>
+```
+
+Set `name` on every `c-quantic-tab`. To keep the URLs that are already shared and the `originLevel2` of your analytics reports, use the value that `label` had in the default language of your page.
+
 ## Removals
 
 ### Quantic APIs and labels <!-- SFINT-7083 -->
@@ -190,15 +224,16 @@ With `"module": "node16"` or `"node18"`, or `"nodenext"` before TypeScript 5.8, 
 
 ### `coveo.analytics`
 
-| Removed                                                                                                                          | Replacement                                                                                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The CommonJS build `dist/library.cjs` <!-- KIT-6877 -->                                                                          | The package root, which `require()` loads on Node.js 24                                                                                                                                         |
-| `dist/library.mjs`, `dist/library.js` and `dist/library.es.js` <!-- KIT-6877 -->                                                 | The package root (`dist/library.js` is no longer exported)                                                                                                                                      |
-| `dist/browser.mjs`, `dist/esm/history.mjs` and `dist/esm/storage.mjs` <!-- KIT-6899 -->                                          | `coveo.analytics/headless`, `coveo.analytics/history` and `coveo.analytics/storage`                                                                                                             |
-| `dist/esm/cookieutils.mjs` and `dist/esm/detector.mjs` <!-- KIT-6899 -->                                                         | None: they're internal modules of `coveo.analytics/history` and `coveo.analytics/storage`                                                                                                       |
-| `coveo.analytics/modules` <!-- KIT-6899 -->                                                                                      | The package root, `coveo.analytics`, which also loads an ES module in bundlers; `coveo.analytics/headless` for the smaller build that browser bundlers loaded through `coveo.analytics/modules` |
-| The `module` and `browser` fields, and every path outside the `exports` map, such as `coveo.analytics/src/...` <!-- KIT-6877 --> | The paths listed under "CommonJS build of `coveo.analytics`"                                                                                                                                    |
-| `dist/react-native.es.js` and the `react-native/` folder <!-- KIT-6877 -->                                                       | `coveo.analytics/react-native`, an `exports` entry that loads `dist/react-native.js`                                                                                                            |
+| Removed                                                                                                                                                                                   | Replacement                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The CommonJS build `dist/library.cjs` <!-- KIT-6877 -->                                                                                                                                   | The package root, which `require()` loads on Node.js 24                                                                                                                                         |
+| `dist/library.mjs`, `dist/library.js` and `dist/library.es.js` <!-- KIT-6877 -->                                                                                                          | The package root (`dist/library.js` is no longer exported)                                                                                                                                      |
+| `dist/browser.mjs`, `dist/esm/history.mjs` and `dist/esm/storage.mjs` <!-- KIT-6899 -->                                                                                                   | `coveo.analytics/headless`, `coveo.analytics/history` and `coveo.analytics/storage`                                                                                                             |
+| `dist/esm/cookieutils.mjs` and `dist/esm/detector.mjs` <!-- KIT-6899 -->                                                                                                                  | None: they're internal modules of `coveo.analytics/history` and `coveo.analytics/storage`                                                                                                       |
+| `coveo.analytics/modules` <!-- KIT-6899 -->                                                                                                                                               | The package root, `coveo.analytics`, which also loads an ES module in bundlers; `coveo.analytics/headless` for the smaller build that browser bundlers loaded through `coveo.analytics/modules` |
+| The `module` and `browser` fields, and every path outside the `exports` map, such as `coveo.analytics/src/...` <!-- KIT-6877 -->                                                          | The paths listed under "CommonJS build of `coveo.analytics`"                                                                                                                                    |
+| `dist/react-native.es.js` and the `react-native/` folder <!-- KIT-6877 -->                                                                                                                | `coveo.analytics/react-native`, an `exports` entry that loads `dist/react-native.js`                                                                                                            |
+| The `currentVisitorId` getter and setter of `CoveoAnalyticsClient` and the `AnalyticsClient` interface, and the `addElement` and `getHistory` methods of `HistoryStore` <!-- KIT-6949 --> | `getCurrentVisitorId()`, `setCurrentVisitorId()`, `addElementAsync()` and `getHistoryAsync()`, which return promises. See "Synchronous visitor ID and history methods"                          |
 
 #### CommonJS build of `coveo.analytics` <!-- KIT-6877 -->
 
@@ -245,6 +280,42 @@ Named imports and `require()` calls of the package root need no change on Node.j
 The subpaths resolve only through `exports`: the `modules/` and `react-native/` folders that served tools ignoring `exports` are removed, so TypeScript projects need `moduleResolution` set to `node16`, `nodenext` or `bundler`, and React Native apps need Metro to read `exports`: it does by default from React Native 0.79, and earlier versions need `resolver.unstable_enablePackageExports`. The CDN files (`coveoua.js`, `coveoua.browser.js`, `coveoua.debug.js`) don't change. Browser bundlers used the `browser` field to load the `coveoua.browser.js` script for the package root; they now load `dist/library.js`, so `import 'coveo.analytics'` no longer defines `window.coveoua`: import `coveo.analytics/dist/coveoua.browser.js` or load the CDN snippet instead.
 
 With `node16`, `nodenext` or `bundler` resolution, TypeScript types the package as ES modules, like its code. <!-- KIT-6128 --> With `"module": "node16"` or `"node18"`, or `"nodenext"` before TypeScript 5.8, a static import of `coveo.analytics` in a CommonJS file fails type-checking with TS1479: use `"nodenext"` (TypeScript 5.8 or later), `"node20"` (TypeScript 5.9 or later) or a dynamic `import()`. `"module": "commonjs"` and `"bundler"` resolution need no change.
+
+#### Synchronous visitor ID and history methods <!-- KIT-6949 -->
+
+The synchronous visitor ID and history methods, deprecated because they don't work in React Native, are removed: `coveo.analytics` reads and writes the visitor ID and the action history only through methods that return promises. `getCurrentVisitorId()` is now required on the `AnalyticsClient` interface, so a custom implementation of that interface must provide it.
+
+**Version released with UI-Kit 3**
+
+```js
+import {CoveoAnalyticsClient} from 'coveo.analytics';
+import {HistoryStore} from 'coveo.analytics/history';
+
+const client = new CoveoAnalyticsClient({token, endpoint});
+const visitorId = client.currentVisitorId;
+client.currentVisitorId = 'my-visitor-id';
+
+const store = new HistoryStore();
+store.addElement({name: 'Query', value: 'shoes', time: JSON.stringify(new Date())});
+const history = store.getHistory();
+```
+
+**Version released with UI-Kit 4**
+
+```js
+import {CoveoAnalyticsClient} from 'coveo.analytics';
+import {HistoryStore} from 'coveo.analytics/history';
+
+const client = new CoveoAnalyticsClient({token, endpoint});
+const visitorId = await client.getCurrentVisitorId();
+await client.setCurrentVisitorId('my-visitor-id');
+
+const store = new HistoryStore();
+await store.addElementAsync({name: 'Query', value: 'shoes', time: JSON.stringify(new Date())});
+const history = await store.getHistoryAsync();
+```
+
+Replace each synchronous call with its async counterpart and `await` it. `getCurrentVisitorId()` creates and stores a visitor ID when none exists, as the `currentVisitorId` getter did.
 
 ### `@coveo/shopify`
 

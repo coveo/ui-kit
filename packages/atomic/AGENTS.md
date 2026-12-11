@@ -47,3 +47,4 @@ In addition to the boundaries listed in the root `AGENTS.md` file, the following
   - Fixing a bug in an existing feature or behavior
 - Use relative paths (e.g., `./local-helper`) for same-directory imports
 - Use path aliases (e.g., `@/src/components/common/button`) for imports outside of the current file's directory
+- Treat esbuild, Angular CLI's default builder included, as a broken toolchain for apps that use Atomic until an esbuild release fixes [issue 3252](https://github.com/evanw/esbuild/issues/3252): recommend and measure their builds with Vite, Rsbuild or Nx's Angular Rspack builder, and propose no change aimed at their esbuild builds

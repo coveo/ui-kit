@@ -284,7 +284,7 @@ describe('createMockConverseServer', () => {
         .map((create: {surfaceId: string}) => create.surfaceId)
     );
     const announced = snapshots
-      .filter((event) => event.metadata)
+      .filter((event) => event.metadata?.turnOpeningActions)
       .map((event) => event.metadata.turnOpeningActions);
 
     expect(nextActionsSurfaceIds.length).toBeGreaterThan(0);
@@ -590,6 +590,326 @@ describe('createMockConverseServer', () => {
         req.on('error', reject);
         req.end(JSON.stringify(body));
       });
+
+    const concurrentAnnouncements = (events: SseEvent[]) =>
+      Object.assign(
+        {},
+        ...events
+          .filter(({event}) => event === 'ACTIVITY_SNAPSHOT')
+          .map(
+            ({data}) =>
+              (data as {metadata?: {concurrentActions?: Record<string, unknown>}}).metadata
+                ?.concurrentActions ?? {}
+          )
+      ) as Record<string, Record<string, unknown>>;
+
+    const surfacesWith = (events: SseEvent[], component: string) =>
+      surfaceMessages(events)
+        .map(
+          (message) =>
+            message.createSurface as
+              | {surfaceId: string; components: {component: string}[]}
+              | undefined
+        )
+        .filter((create) => create?.components.some((node) => node.component === component))
+        .map((create) => create!.surfaceId);
+
+    it('announces productClick, updateCart and documentClick as log-only on the surfaces that show items (ADR-021)', async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+
+      const search = parseEvents((await postSchema({message: 'water sports', ...keys})).body);
+      const research = parseEvents(
+        (
+          await postSchema({
+            message: 'tell me more about the thermoflex winter wetsuit',
+            ...keys,
+          })
+        ).body
+      );
+      const comparison = parseEvents(
+        (
+          await postSchema({
+            message: 'i like cold-water surfing. compare wetsuits for it',
+            ...keys,
+          })
+        ).body
+      );
+
+      const productListSurfaceIds = surfacesWith(search, 'ProductList');
+      expect(productListSurfaceIds.length).toBeGreaterThan(0);
+      expect(concurrentAnnouncements(search)).toEqual(
+        Object.fromEntries(
+          productListSurfaceIds.map((surfaceId) => [
+            surfaceId,
+            {productClick: {logOnly: true}, updateCart: {logOnly: true}},
+          ])
+        )
+      );
+      expect(Object.values(concurrentAnnouncements(research))).toContainEqual({
+        productClick: {logOnly: true},
+        updateCart: {logOnly: true},
+        documentClick: {logOnly: true},
+      });
+      const comparisonSurfaceIds = surfacesWith(comparison, 'ComparisonTable');
+      expect(comparisonSurfaceIds.length).toBeGreaterThan(0);
+      expect(concurrentAnnouncements(comparison)).toEqual(
+        Object.fromEntries(
+          comparisonSurfaceIds.map((surfaceId) => [surfaceId, {documentClick: {logOnly: true}}])
+        )
+      );
+    }, 30_000);
+
+    const decodeAnalyticsRef = (ref: string) => {
+      const [version, content] = ref.split('.');
+      const json = Buffer.from(content, 'base64url').toString();
+      return {
+        version: Buffer.from(version, 'base64url').toString(),
+        json,
+        content: JSON.parse(json),
+      };
+    };
+
+    // Every object of a data-model write that holds an analyticsRef, in stream order.
+    const itemsWithAnalyticsRef = (events: SseEvent[]) => {
+      const items: Record<string, unknown>[] = [];
+      const walk = (value: unknown) => {
+        if (Array.isArray(value)) {
+          value.forEach(walk);
+        } else if (value && typeof value === 'object') {
+          const record = value as Record<string, unknown>;
+          if (typeof record.analyticsRef === 'string') {
+            items.push(record);
+          }
+          Object.values(record).forEach(walk);
+        }
+      };
+      surfaceMessages(events).forEach((message) =>
+        walk((message.updateDataModel as {value?: unknown} | undefined)?.value)
+      );
+      return items;
+    };
+
+    it('writes a v1 analyticsRef with the turn and the position on each product and related document', async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+
+      const search = parseEvents((await postSchema({message: 'water sports', ...keys})).body);
+      const research = parseEvents(
+        (
+          await postSchema({
+            message: 'tell me more about the thermoflex winter wetsuit',
+            ...keys,
+          })
+        ).body
+      );
+
+      const listed = itemsWithAnalyticsRef(search)
+        .filter((item) => typeof item.permanentid === 'string')
+        .map((item) => decodeAnalyticsRef(item.analyticsRef as string));
+      expect(listed.length).toBeGreaterThan(1);
+      expect(new Set(listed.map(({version}) => version))).toEqual(new Set(['v1']));
+      const [{content: first}] = listed;
+      expect(first).toEqual({turnId: expect.any(String), position: 1});
+      for (const {content} of listed) {
+        expect(content.turnId).toBe(first.turnId);
+      }
+
+      const researched = itemsWithAnalyticsRef(research).map((item) => ({
+        document: typeof item.title === 'string',
+        ...decodeAnalyticsRef(item.analyticsRef as string).content,
+      }));
+      const documents = researched.filter(({document}) => document);
+      expect(documents.map(({position}) => position)).toEqual(
+        documents.map((_, index) => index + 1)
+      );
+      expect(documents[0].turnId).not.toBe(first.turnId);
+      expect(researched.find(({document}) => !document)).toMatchObject({position: 1});
+    }, 30_000);
+
+    it("writes agent-smith's content, with sorted keys and a related document's permanentid", async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+
+      const research = parseEvents(
+        (
+          await postSchema({
+            message: 'tell me more about the thermoflex winter wetsuit',
+            ...keys,
+          })
+        ).body
+      );
+      const comparison = parseEvents(
+        (
+          await postSchema({
+            message: 'i like cold-water surfing. compare wetsuits for it',
+            ...keys,
+          })
+        ).body
+      );
+
+      const product = itemsWithAnalyticsRef(research).find(
+        (item) => typeof item.permanentid === 'string'
+      )!;
+      expect(decodeAnalyticsRef(product.analyticsRef as string).json).toMatch(
+        /^\{"position":1,"turnId":"[^"]+"\}$/
+      );
+
+      // Only the related documents of a comparison carry one, not its product columns.
+      const compared = itemsWithAnalyticsRef(comparison);
+      expect(compared.length).toBeGreaterThan(1);
+      const decoded = compared.map((item) => ({
+        item,
+        ...decodeAnalyticsRef(item.analyticsRef as string),
+      }));
+      for (const {item, json, content} of decoded) {
+        expect(typeof item.title).toBe('string');
+        expect(json).toMatch(/^\{"permanentid":"[^"]+","position":\d+,"turnId":"[^"]+"\}$/);
+        expect(content.permanentid).toBe(item.clickUri);
+      }
+      expect(decoded.map(({content}) => content.position)).toEqual(
+        decoded.map((_, index) => index + 1)
+      );
+    }, 30_000);
+
+    it('announces the product actions of carousels and bundles, and counts positions across them', async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+
+      const discovery = parseEvents((await postSchema({message: 'boating safety', ...keys})).body);
+      const bundle = parseEvents(
+        (
+          await postSchema({
+            message: 'build a beginner surfing kit with budget, mid-range, and premium options',
+            ...keys,
+          })
+        ).body
+      );
+
+      const productActions = {productClick: {logOnly: true}, updateCart: {logOnly: true}};
+      for (const [events, component] of [
+        [discovery, 'ProductCarousel'],
+        [bundle, 'ProductSummary'],
+      ] as const) {
+        const surfaceIds = surfacesWith(events, component);
+        expect(surfaceIds.length).toBeGreaterThan(0);
+        for (const surfaceId of surfaceIds) {
+          expect(concurrentAnnouncements(events)[surfaceId]).toEqual(productActions);
+        }
+      }
+
+      // The turn's two carousels share one sequence: the second one continues the first.
+      const positionsPerWrite = surfaceMessages(discovery)
+        .filter((message) => message.updateDataModel !== undefined)
+        .map((message) =>
+          itemsWithAnalyticsRef([
+            {event: 'ACTIVITY_SNAPSHOT', data: {content: {messages: [message]}}},
+          ]).map((item) => decodeAnalyticsRef(item.analyticsRef as string).content.position)
+        )
+        .filter((positions) => positions.length > 0);
+      const positions = positionsPerWrite.flat();
+      expect(positionsPerWrite.length).toBeGreaterThan(1);
+      expect(positions).toEqual(positions.map((_, index) => index + 1));
+    }, 30_000);
+
+    it("writes a child's analyticsRef with its parent's position", async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+
+      const search = parseEvents((await postSchema({message: 'water sports', ...keys})).body);
+
+      const parents = itemsWithAnalyticsRef(search).filter(
+        (item) => Array.isArray(item.children) && item.children.length > 0
+      );
+      expect(parents.length).toBeGreaterThan(0);
+      for (const parent of parents) {
+        const {position} = decodeAnalyticsRef(parent.analyticsRef as string).content;
+        for (const child of parent.children as Record<string, unknown>[]) {
+          expect(decodeAnalyticsRef(child.analyticsRef as string).content.position).toBe(position);
+        }
+      }
+    }, 30_000);
+
+    it("attributes an action's answer to the turn that created its surface, and counts its page's positions after the previous pages", async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+
+      const search = parseEvents((await postSchema({message: 'water sports', ...keys})).body);
+      const [surfaceId] = surfacesWith(search, 'ProductList');
+      // A later prompt opens another turn, which the search's next page must not be attributed to.
+      const research = parseEvents(
+        (
+          await postSchema({
+            message: 'tell me more about the thermoflex winter wetsuit',
+            ...keys,
+          })
+        ).body
+      );
+      const paged = parseEvents(
+        (
+          await postSchema({
+            message: null,
+            ...keys,
+            action: {
+              name: 'selectPage',
+              surfaceId,
+              sourceComponentId: 'pagination_2',
+              context: {page: 1},
+            },
+          })
+        ).body
+      );
+
+      const refsOf = (events: SseEvent[]) =>
+        itemsWithAnalyticsRef(events)
+          .filter((item) => typeof item.permanentid === 'string')
+          .map((item) => decodeAnalyticsRef(item.analyticsRef as string).content);
+      const [searchTurnId] = new Set(refsOf(search).map(({turnId}) => turnId));
+      const [researchTurnId] = new Set(refsOf(research).map(({turnId}) => turnId));
+      const acted = refsOf(paged);
+      expect(searchTurnId).not.toBe(researchTurnId);
+      expect(acted.length).toBeGreaterThan(0);
+      expect(new Set(acted.map(({turnId}) => turnId))).toEqual(new Set([searchTurnId]));
+
+      const pagination = surfaceMessages(paged)
+        .map((message) => message.updateDataModel as {path?: string; value?: unknown} | undefined)
+        .find((update) => update?.path?.endsWith('/pagination_2'))?.value as {
+        page: number;
+        pageSize: number;
+      };
+      expect(pagination.page).toBe(1);
+      expect(Math.min(...acted.map(({position}) => position))).toBe(pagination.pageSize + 1);
+    }, 30_000);
+
+    it('answers a log-only action with an empty run, beside a turn in flight', async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+      const prompt = await streamingSchemaRequest({message: 'hello', ...keys});
+
+      const click = await postSchema({
+        message: null,
+        ...keys,
+        clientId: 'client-1',
+        action: {
+          name: 'productClick',
+          surfaceId: 'search-1',
+          sourceComponentId: 'product-list',
+          context: {productId: 'wetsuit-1', analyticsRef: 'djE.eyJwb3NpdGlvbiI6MX0'},
+        },
+        context: {capture: true},
+      });
+
+      expect(click.statusCode).toBe(200);
+      const events = parseEvents(click.body);
+      expect(events.map(({event}) => event)).toEqual([
+        'turn_started',
+        'RUN_STARTED',
+        'RUN_FINISHED',
+        'turn_complete',
+      ]);
+      expect(sessionKeys(events)).toEqual(keys);
+      expect((await prompt.completed).statusCode).toBe(200);
+    });
 
     it('answers fetchSuggestions beside another request, and another request beside it', async () => {
       await startServer();

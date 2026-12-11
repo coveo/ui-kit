@@ -338,6 +338,22 @@ jobs:
         env:
           BASE_SHA: ${{ needs.affected.outputs.base-sha }}
         run: pnpm run circular-imports:check --base "$BASE_SHA"
+  dependency-consistency:
+    name: 'Check dependency version consistency'
+    # Reads only package.json files and pnpm-workspace.yaml, so it runs on every PR without a build.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      - run: pnpm exec syncpack lint
   validate-light-dom-styles:
     name: 'Validate Light DOM styles'
     needs: affected
@@ -417,7 +433,7 @@ jobs:
   validate-dts:
     name: 'Validate DTS API surface'
     needs: [affected, build]
-    if: ${{ contains(needs.affected.outputs.tasks, '"@coveo/thermidor#test:dts:ci"') }}
+    if: ${{ contains(needs.affected.outputs.tasks, '"@coveo/converse#test:dts:ci"') }}
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
@@ -430,7 +446,7 @@ jobs:
           fetch-depth: 1
           filter: blob:none
       - uses: ./.github/actions/setup
-      - run: pnpm exec turbo run test:dts:ci --filter=@coveo/thermidor
+      - run: pnpm exec turbo run test:dts:ci --filter=@coveo/converse
   package-compatibility:
     name: 'Verify compatibility of packages'
     needs: [affected, build]
@@ -955,6 +971,7 @@ jobs:
       - 'build'
       - 'lint-check'
       - 'circular-imports'
+      - 'dependency-consistency'
       - 'knip'
       - 'unit-test'
       - 'chromatic'
@@ -992,6 +1009,7 @@ jobs:
       - 'build'
       - 'lint-check'
       - 'circular-imports'
+      - 'dependency-consistency'
       - 'knip'
       - 'unit-test'
       - 'chromatic'

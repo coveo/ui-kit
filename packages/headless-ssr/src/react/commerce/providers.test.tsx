@@ -103,9 +103,7 @@ describe('buildProviderWithDefinition', () => {
 
     expect(getByTestId('engine').textContent).toBe('static');
 
-    await waitForAsyncUpdates();
-
-    expect(getByTestId('engine').textContent).toBe('hydrated');
+    await waitFor(() => expect(getByTestId('engine').textContent).toBe('hydrated'));
   });
 
   it('should ignore the result of a hydration that a newer static state superseded', async () => {

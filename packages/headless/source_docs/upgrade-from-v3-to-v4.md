@@ -173,6 +173,30 @@ const showMoreButton = categoryFacet.state.canShowMoreValues;
 
 `canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
 
+### Search and Insight
+
+#### `next` is the default query correction mode <!-- KIT-6944 -->
+
+The did-you-mean state and the Insight `DidYouMean` controller default to the `next` query correction mode, like the search `DidYouMean` controller already did in v3. In v3, they defaulted to `legacy`, so an Insight interface, or an engine that enabled did you mean through `loadDidYouMeanActions` without setting a mode, used the index-based corrections. The `next` mode relies on machine learning and needs a query suggestion model in your Coveo organization; without one, no corrections are returned.
+
+**Headless Version 3**
+
+```ts
+const didYouMean = buildDidYouMean(insightEngine);
+```
+
+**Headless Version 4**
+
+```ts
+const didYouMean = buildDidYouMean(insightEngine, {
+  options: {queryCorrectionMode: 'legacy'},
+});
+```
+
+To keep the index-based corrections, pass `queryCorrectionMode: 'legacy'` to the controller, call `updateQueryCorrectionMode('legacy')`, or dispatch `setCorrectionMode('legacy')` of `loadDidYouMeanActions`. To use `next`, make sure your organization has a query suggestion model.
+
+Under `next`, the controller state exposes the correction the same way as under `legacy` and in the commerce `DidYouMean` controller: `queryCorrection.correctedQuery` holds the corrected query and `queryCorrection.wordCorrections` the corrected words, taken from the first correction that the Search API returns, or an empty array when there's none. In v3, `next` left `wordCorrections` undefined, so a UI that highlights the corrected words showed none; it works unchanged in v4.
+
 ### Server-side rendering
 
 Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.
@@ -633,7 +657,7 @@ Commerce location facets were a retired experimental feature. A v3 patch already
 
 The Commerce API removes date range facets in June 2027, with no replacement, so version 4 also removes the commerce date facet members that v3 deprecated. The facet generator no longer builds date range facets, and the `df` and `dfExcluded` URL parameters are ignored and removed from the URL, like the `lf` parameters of the retired location facets.
 
-In June 2027, the Commerce API also stops returning the `isAutoSelected` and `isSuggested` facet value properties, and `moreValuesAvailable` on regular and numeric facet values. It already ignores the request properties that two core facet action creators set. Version 4 removes these members as well. It also stops reading `retrieveCount` on hierarchical facets and counts the child values of a selected category with `numberOfValues`, so version 4 no longer sends `retrieveCount`.
+In June 2027, the Commerce API also stops returning the `isAutoSelected` and `isSuggested` facet value properties, and `moreValuesAvailable` on regular and numeric facet values. It already ignores the request properties that two core facet action creators set. Version 4 removes these members as well. It also stops reading `retrieveCount` on hierarchical facets and counts the child values of a selected category with `numberOfValues`, so version 4 no longer sends `retrieveCount`. The Commerce API's facet value search identifies the facet by `field` alone, so version 4 no longer sends `facetId` in that request.
 
 The Commerce API doesn't support facet value exclusion: it ignores an excluded facet value and returns it as `idle`, so exclusion has no effect, and version 4 removes the commerce exclusion members. The regular and numeric facet actions reject an `'excluded'` state, and the `fExcluded`, `nfExcluded` and `mnfExcluded` URL parameters are ignored and removed from the URL, like the `df` and `lf` parameters.
 
@@ -647,6 +671,7 @@ The Commerce API doesn't support facet value exclusion: it ignores an excluded f
 | `updateAutoSelectionForAllCoreFacets` of `loadCoreFacetActions`, and `UpdateAutoSelectionForAllCoreFacetsPayload`                                                                                                                                                                                                                                                                                                                                            | None: the Commerce API has never used `preventAutoSelect` <!-- KIT-6840 -->                                                                                                                                              |
 | `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                     | `numberOfValues`, which a facet search pick after a show more now resets to the initial count <!-- KIT-4347 -->                                                                                                          |
 | `isFieldExpanded` on every facet in the commerce requests that a `preprocessRequest` hook receives, on the commerce facet requests of the engine state, and in the commerce facet response types                                                                                                                                                                                                                                                             | None: the Commerce API only copies it back to the response, and removes it in June 2027 <!-- KIT-6924 -->                                                                                                                |
+| `facetId` in the commerce facet value search requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                                                                               | `field`, which identifies the same facet <!-- KIT-6923 -->                                                                                                                                                               |
 | `toggleExclude`, `toggleSingleExclude` and `isValueExcluded` on commerce regular and numeric facets, `exclude` and `singleExclude` on the commerce regular facet's `facetSearch`, `toggleExcludeFacetValue` of `loadRegularFacetActions`, `ToggleExcludeFacetValuePayload`, `toggleExcludeNumericFacetValue` of `loadNumericFacetActions`, `ToggleExcludeNumericFacetValuePayload`, and the `fExcluded`, `nfExcluded` and `mnfExcluded` keys of `Parameters` | None: the Commerce API has never supported facet value exclusion <!-- KIT-6895 -->                                                                                                                                       |
 | `excludeDefaultParameters` of `ParameterManagerProps` and `UrlManagerProps`                                                                                                                                                                                                                                                                                                                                                                                  | None: the commerce parameter and URL managers always leave out the default parameters <!-- KIT-6893 -->                                                                                                                  |
 | `buildFieldSuggestionsGenerator`, `FieldSuggestionsGenerator`, `GeneratedFieldSuggestionsControllers`, `CategoryFieldSuggestions` and `CategoryFieldSuggestionsState` of the commerce sub-package                                                                                                                                                                                                                                                            | `buildFilterSuggestionsGenerator` and its `filterSuggestions`, `FilterSuggestionsGenerator`, `GeneratedFilterSuggestionsControllers`, `CategoryFilterSuggestions` and `CategoryFilterSuggestionsState` <!-- KIT-6383 --> |
@@ -680,12 +705,28 @@ const parameters = controller.getSearchParameters(value);
 
 Render each controller by its `type`, `'regular'` or `'hierarchical'`, and call `updateQuery` instead of `updateText` and `search`. Call `select` from the search page's search box; from a standalone search box, redirect with the parameters that `getSearchParameters` returns.
 
+### Insight
+
+Headless never uses the `loading` property of the attached results, so version 4 removes it.
+
+| Removed                                                                                                                             | Replacement                                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 --> |
+
 ### Search
 
 | Removed                                                                                                                                                                                                     | Replacement                                                                                                                                                               |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `activeTab` of the `registerFacet`, `registerCategoryFacet`, `registerDateFacet` and `registerNumericFacet` payloads, and on the facets of the Search API requests that a `preprocessRequest` hook receives | None: Headless reads the active tab from the engine state, and the `TabManager` controller exposes it <!-- KIT-6383 -->                                                   |
 | `restoreTab` of `loadSearchParameterActions`                                                                                                                                                                | `updateActiveTab` of `loadTabSetActions`, which also resets pagination and deselects the facets hidden on the tab, so dispatch it before restoring them <!-- KIT-6383 --> |
+
+### Generated answer
+
+| Removed                                                                                                                                                                                                                                            | Replacement                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `show()`, `hide()` and the `isVisible` state property of the `GeneratedAnswer` controller (search and insight)                                                                                                                                     | None: the answer is always shown. To save space, use `collapse()` and `expand()` <!-- SFINT-7087 --> |
+| The `isVisible` option of `initialState` in `buildGeneratedAnswer` (search and insight)                                                                                                                                                            | None: remove the option <!-- SFINT-7087 -->                                                          |
+| The `generatedAnswerShowAnswers` and `generatedAnswerHideAnswers` Coveo Usage Analytics events, the `Rga.AnswerAction` events with the `show` and `hide` actions, and the `showGeneratedAnswer` custom data on Coveo Usage Analytics search events | None: these are no longer sent. Update any report or dimension built on them <!-- SFINT-7087 -->     |
 
 ### Server-side rendering
 

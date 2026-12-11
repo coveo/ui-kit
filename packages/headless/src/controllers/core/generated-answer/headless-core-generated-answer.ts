@@ -9,7 +9,6 @@ import {
   registerFieldsToIncludeInCitations,
   sendGeneratedAnswerFeedback,
   setIsEnabled,
-  setIsVisible,
   updateResponseFormat,
 } from '../../../features/generated-answer/generated-answer-actions.js';
 import type {GeneratedAnswerFeedback} from '../../../features/generated-answer/generated-answer-analytics-actions.js';
@@ -63,14 +62,6 @@ export interface GeneratedAnswer extends Controller {
    * @param feedback - The feedback that the end user wishes to send.
    */
   sendFeedback(feedback: GeneratedAnswerFeedback): void;
-  /**
-   * Displays the generated answer.
-   */
-  show(): void;
-  /**
-   * Hides the generated answer.
-   */
-  hide(): void;
   /**
    * Expands the generated answer.
    */
@@ -128,10 +119,6 @@ export interface GeneratedAnswer extends Controller {
 export interface GeneratedAnswerPropsInitialState {
   initialState?: {
     /**
-     * Sets the component visibility state on load.
-     */
-    isVisible?: boolean;
-    /**
      * Sets the component enabled state on load.
      */
     isEnabled?: boolean;
@@ -184,10 +171,6 @@ export function buildCoreGeneratedAnswer(
   const controller = buildController(engine);
   const getState = () => engine.state;
 
-  const isVisible = props.initialState?.isVisible;
-  if (isVisible !== undefined) {
-    dispatch(setIsVisible(isVisible));
-  }
   const isEnabled = props.initialState?.isEnabled;
   if (isEnabled !== undefined) {
     dispatch(setIsEnabled(isEnabled));
@@ -260,20 +243,6 @@ export function buildCoreGeneratedAnswer(
     // TODO: SFINT-6665
     logCitationHover(citationId: string, citationHoverTimeMs: number, answerId?: string) {
       dispatch(analyticsClient.logHoverCitation(citationId, citationHoverTimeMs, answerId));
-    },
-
-    show() {
-      if (!this.state.isVisible) {
-        dispatch(setIsVisible(true));
-        dispatch(analyticsClient.logGeneratedAnswerShowAnswers());
-      }
-    },
-
-    hide() {
-      if (this.state.isVisible) {
-        dispatch(setIsVisible(false));
-        dispatch(analyticsClient.logGeneratedAnswerHideAnswers());
-      }
     },
 
     expand() {

@@ -21,6 +21,7 @@ export const PRODUCT_PROPERTIES = new Set([
   'ec_item_group_name',
   'clickUri',
   'additionalFields',
+  'analyticsRef',
   'badgePlacements',
   'children',
   'totalNumberOfChildren',

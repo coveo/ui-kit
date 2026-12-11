@@ -42,7 +42,9 @@ test.describe('atomic-commerce-recommendation-interface', () => {
 
     commerceRecommendationInterface
       .interface()
-      .evaluate((el: AtomicCommerceRecommendationInterface) => el.updateLocale('fr', 'CA', 'CAD'));
+      .evaluate((el: AtomicCommerceRecommendationInterface) =>
+        el.updateLocale({language: 'fr', country: 'CA', currency: 'CAD'})
+      );
 
     await commerceRecommendationInterface.previousButton().waitFor({state: 'visible'});
 

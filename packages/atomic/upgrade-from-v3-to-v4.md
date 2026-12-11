@@ -499,6 +499,24 @@ renderItems: () =>
 
 Create the `content` of each suggestion as an `Element`, for example with `document.createElement`.
 
+#### Position of the clear recent searches option <!-- KIT-6945 -->
+
+In `atomic-search-box` and `atomic-commerce-search-box`, the option to clear the recent queries is now a button below the suggestions, under a "Recent searches" title when the recent queries are listed first, because `clear-recent-button-position` defaults to `bottom` instead of `top`. The arrow keys only move through the suggestions, and the Tab key reaches the button. The button uses the `recent-query-clear-button` part, and the title uses the `recent-query-title` part, so styles on the `recent-query-title-item`, `recent-query-title-content` and `recent-query-clear` parts no longer apply.
+
+**Atomic Version 3**
+
+```html
+<atomic-search-box></atomic-search-box>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-search-box clear-recent-button-position="top"></atomic-search-box>
+```
+
+To keep the clear option as the first suggestion, set `clear-recent-button-position` to `top`. Otherwise, move your styles to the `recent-query-clear-button` and `recent-query-title` parts.
+
 ### Analytics
 
 #### Coveo UA-only analytics options <!-- KIT-6961 -->
@@ -575,16 +593,16 @@ Links that carry `perPage` or `sortCriteria` still restore them, and an explicit
 
 ### Interface components
 
-| Removed                                                                                                                                                                  | Replacement                                                                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                                                                   | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                          |
-| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                                                                 | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                   |
-| `store` and `registerFieldsToInclude()` on `atomic-insight-interface`                                                                                                    | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight` <!-- decided 2026-10-31, not yet built --> |
-| The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                       | `updateLocale({language, country, currency})`, where each property is optional <!-- decided 2026-10-31, not yet built -->                                                                       |
-| The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                      | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
-| The `localize-with-country` attribute and `localizeWithCountry` property on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 --> | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                     |
-| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                                                                  | None: nothing sets it, so it never holds an error                                                                                                                                               |
-| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                                                                | None: nothing sets it, so it never holds an error                                                                                                                                               |
+| Removed                                                                                                                                                                  | Replacement                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                                                                   | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                                                 |
+| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                                                                 | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                                          |
+| `store` and `registerFieldsToInclude()` on `atomic-insight-interface` <!-- KIT-5008 -->                                                                                  | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight`. The interface still registers its `fields-to-include` on its own |
+| The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6943 -->                     | `updateLocale({language, country, currency})`, where each property is optional. A call with separate arguments, or with none, logs an error and changes nothing                                                        |
+| The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                      | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                                                   |
+| The `localize-with-country` attribute and `localizeWithCountry` property on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 --> | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                                            |
+| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                                                                  | None: nothing sets it, so it never holds an error                                                                                                                                                                      |
+| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                                                                | None: nothing sets it, so it never holds an error                                                                                                                                                                      |
 
 ### Boolean attributes that default to `true` <!-- KIT-4412 -->
 
@@ -620,6 +638,12 @@ searchInterface.disableAnalytics = !consentGiven;
 | `atomic-popover` <!-- KIT-4958 -->                                          | `atomic-facet-popover`, which takes the same slotted facet and exposes the same parts                                                                                               |
 | `atomic-commerce-timeframe-facet` <!-- KIT-6654 -->                         | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
 | The `atomic/dateInputApply` event of the timeframe facets <!-- KIT-6386 --> | The `atomic-date-input-apply` event, which has the same detail                                                                                                                      |
+
+### Generated answer
+
+| Removed                                                                                                | Replacement                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `with-toggle` and the `toggle` part on `atomic-generated-answer` and `atomic-insight-generated-answer` | None: the answer is always shown, and the visibility saved in the local storage under `coveo-generated-answer-data` is no longer read, so end users who had hidden the answer now see it. To save space, set `collapsible`, which has no effect on `atomic-generated-answer` when follow-up questions are enabled <!-- SFINT-7087 --> |
 
 ### Search box suggestions
 

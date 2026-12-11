@@ -105,7 +105,7 @@ export const executeSearch = createAsyncThunk<
   if (state.configuration.analytics.analyticsMode === 'legacy') {
     return legacyExecuteSearch(state, config, searchAction.legacy);
   }
-  addEntryInActionsHistory(state);
+  await addEntryInActionsHistory(state);
   const analyticsAction = searchAction.next ? buildSearchReduxAction(searchAction.next) : undefined;
 
   const request = await buildSearchRequest(state, config.extra.navigatorContext, analyticsAction);
@@ -128,7 +128,7 @@ export const fetchPage = createAsyncThunk<
   AsyncThunkSearchOptions<StateNeededByExecuteSearch>
 >('search/fetchPage', async (searchAction: TransitiveSearchAction, config) => {
   const state = config.getState();
-  addEntryInActionsHistory(state);
+  await addEntryInActionsHistory(state);
 
   if (state.configuration.analytics.analyticsMode === 'legacy' || !searchAction.next) {
     return legacyFetchPage(state, config, searchAction.legacy);
@@ -302,9 +302,9 @@ const buildFetchFacetValuesRequest = async (
   return mappedRequest;
 };
 
-const addEntryInActionsHistory = (state: StateNeededByExecuteSearch) => {
+const addEntryInActionsHistory = async (state: StateNeededByExecuteSearch) => {
   if (state.configuration.analytics.enabled) {
-    HistoryStore.getInstance().addElement({
+    await HistoryStore.getInstance().addElementAsync({
       name: 'Query',
       ...(state.query?.q && {
         value: state.query.q,
