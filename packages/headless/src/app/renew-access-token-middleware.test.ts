@@ -1,10 +1,13 @@
-import type {Middleware, MiddlewareAPI} from '@reduxjs/toolkit';
+import type {Dispatch, Middleware, MiddlewareAPI} from '@reduxjs/toolkit';
 import {type Logger, pino} from 'pino';
 import type {Mock} from 'vitest';
 import {updateBasicConfiguration} from '../features/configuration/configuration-actions.js';
 import {setError} from '../features/error/error-actions.js';
 import {UnauthorizedTokenError} from '../utils/errors.js';
-import {createRenewAccessTokenMiddleware} from './renew-access-token-middleware.js';
+import {
+  createRenewAccessTokenMiddleware,
+  renewAccessToken,
+} from './renew-access-token-middleware.js';
 
 vi.mock('../utils/jwt-utils.js', () => ({
   shouldRenewJWT: vi.fn(),
@@ -414,5 +417,88 @@ describe('createRenewAccessTokenMiddleware', () => {
     rejectRenewal(new Error('renewal service down'));
 
     await expect(Promise.all([callA, callB])).resolves.not.toThrow();
+  });
+
+  describe('#renewAccessToken', () => {
+    let next: ReturnType<typeof buildDispatch>;
+
+    function buildEngineDispatch(middleware: Middleware) {
+      next = buildDispatch();
+      return ((action: unknown) => middleware(store)(next)(action)) as Dispatch;
+    }
+
+    it('resolves with the renewed token and saves it in the configuration', async () => {
+      const renewFn = vi.fn().mockResolvedValue('new-token');
+      const dispatch = buildEngineDispatch(createRenewAccessTokenMiddleware(logger, renewFn));
+
+      await expect(renewAccessToken(dispatch)).resolves.toBe('new-token');
+
+      expect(renewFn).toHaveBeenCalledTimes(1);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        updateBasicConfiguration({accessToken: 'new-token'})
+      );
+    });
+
+    it('does not pass the renewal request to the next middleware', async () => {
+      const renewFn = vi.fn().mockResolvedValue('new-token');
+      const dispatch = buildEngineDispatch(createRenewAccessTokenMiddleware(logger, renewFn));
+
+      await renewAccessToken(dispatch);
+
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('shares a renewal in progress', async () => {
+      const renewFn = vi.fn().mockResolvedValue('new-token');
+      const dispatch = buildEngineDispatch(createRenewAccessTokenMiddleware(logger, renewFn));
+
+      const tokens = await Promise.all([renewAccessToken(dispatch), renewAccessToken(dispatch)]);
+
+      expect(tokens).toEqual(['new-token', 'new-token']);
+      expect(renewFn).toHaveBeenCalledTimes(1);
+      expect(store.dispatch).toHaveBeenCalledTimes(1);
+    });
+
+    it('resolves with null and logs a warning when no renew function is configured', async () => {
+      logger.warn = vi.fn();
+      const dispatch = buildEngineDispatch(createRenewAccessTokenMiddleware(logger));
+
+      await expect(renewAccessToken(dispatch)).resolves.toBeNull();
+
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('Please specify the #renewAccessToken option')
+      );
+      expect(store.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('resolves with null, without dispatching an error, and logs the error when the renew function rejects', async () => {
+      logger.warn = vi.fn();
+      const renewalError = new Error('renewal service down');
+      const renewFn = vi.fn().mockRejectedValue(renewalError);
+      const dispatch = buildEngineDispatch(createRenewAccessTokenMiddleware(logger, renewFn));
+
+      await expect(renewAccessToken(dispatch)).resolves.toBeNull();
+
+      expect(logger.warn).toHaveBeenCalledWith(
+        renewalError,
+        expect.stringContaining('Please check the #renewAccessToken function')
+      );
+      expect(store.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('resolves with null when the renew function returns an empty token', async () => {
+      const renewFn = vi.fn().mockResolvedValue('');
+      const dispatch = buildEngineDispatch(createRenewAccessTokenMiddleware(logger, renewFn));
+
+      await expect(renewAccessToken(dispatch)).resolves.toBeNull();
+
+      expect(store.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('resolves with null when the dispatch function does not include the middleware', async () => {
+      const dispatch = buildDispatch() as unknown as Dispatch;
+
+      await expect(renewAccessToken(dispatch)).resolves.toBeNull();
+    });
   });
 });

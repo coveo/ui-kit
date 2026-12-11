@@ -1,4 +1,10 @@
-import type {Dispatch, Middleware, MiddlewareAPI, UnknownAction} from '@reduxjs/toolkit';
+import {
+  createAction,
+  type Dispatch,
+  type Middleware,
+  type MiddlewareAPI,
+  type UnknownAction,
+} from '@reduxjs/toolkit';
 import type {Logger} from 'pino';
 import {updateBasicConfiguration} from '../features/configuration/configuration-actions.js';
 import {setError} from '../features/error/error-actions.js';
@@ -6,6 +12,24 @@ import type {CommerceConfigurationSection, ConfigurationSection} from '../state/
 import {UnauthorizedTokenError} from '../utils/errors.js';
 import {shouldRenewJWT as shouldRenewAccessToken} from '../utils/jwt-utils.js';
 import {debounce} from '../utils/utils.js';
+
+const accessTokenRenewalRequested = createAction('app/accessTokenRenewalRequested');
+
+/**
+ * Renews the access token with the engine's `renewAccessToken` function, for a request that does
+ * not run in a thunk and that the API rejected because of its access token. A renewal already in
+ * progress is shared, and the renewed token is saved in the configuration.
+ *
+ * @param dispatch - The dispatch function of an engine that includes the renew access token middleware.
+ * @returns The renewed access token, or `null` when the engine has no `renewAccessToken` function, or
+ * when the renewal fails or returns an empty token.
+ */
+export async function renewAccessToken(dispatch: Dispatch): Promise<string | null> {
+  const renewedAccessToken: unknown = await (dispatch(accessTokenRenewalRequested()) as unknown);
+  return typeof renewedAccessToken === 'string' && renewedAccessToken !== ''
+    ? renewedAccessToken
+    : null;
+}
 
 export function createRenewAccessTokenMiddleware(
   logger: Logger,
@@ -66,6 +90,31 @@ export function createRenewAccessTokenMiddleware(
       }
     } catch (error) {
       logger.warn(error, 'Access token renewal failed. A retry will occur if necessary.');
+    }
+  };
+
+  const handleRequestedTokenRenewal = async (store: MiddlewareAPI): Promise<string | null> => {
+    if (!renewToken) {
+      logger.warn(
+        'Unable to renew the expired token because a renew function was not provided. Please specify the #renewAccessToken option when initializing the engine.'
+      );
+      return null;
+    }
+
+    try {
+      const accessToken = await handleTokenRenewal(store);
+      if (!accessToken) {
+        logger.warn(
+          'Access token renewal failed or returned an empty token. Please check the #renewAccessToken function.'
+        );
+      }
+      return accessToken;
+    } catch (error) {
+      logger.warn(
+        error,
+        'Access token renewal failed. Please check the #renewAccessToken function.'
+      );
+      return null;
     }
   };
 
@@ -144,6 +193,10 @@ export function createRenewAccessTokenMiddleware(
   };
 
   return (store) => (next) => (action) => {
+    if (accessTokenRenewalRequested.match(action)) {
+      return handleRequestedTokenRenewal(store);
+    }
+
     const isThunk = typeof action === 'function';
     if (!isThunk) {
       return next(action);
