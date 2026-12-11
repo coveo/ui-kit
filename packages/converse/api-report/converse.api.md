@@ -252,6 +252,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
 export interface SessionConfig<TContracts extends ContractsSchema = ContractsSchema> {
     accessToken: string;
     agentConfigurationId: string;
+    catalogId?: string;
     commerceContextProvider?: CommerceContextProvider;
     contracts: TContracts;
     endpoint?: string;

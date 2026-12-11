@@ -359,6 +359,46 @@ describe('UnifiedEndpointClient', () => {
     });
   });
 
+  describe('400 AGENT:CATALOG_NOT_SUPPORTED', () => {
+    const callFailing = async (response: Response) => {
+      mockedFetch.mockResolvedValue(response);
+      const result = await client.call(request, {
+        organizationId: 'test-org-id',
+        accessToken: 'test-token',
+      });
+      if (result.success) {
+        throw new Error('Expected unified endpoint call to fail');
+      }
+      return result;
+    };
+
+    const gatewayError = {
+      errorCode: 'AGENT:CATALOG_NOT_SUPPORTED',
+      message: 'Schema version not supported. This service serves schema versions up to 1.3.',
+      requestId: 'request-1',
+    };
+
+    it("reports the refused catalog ID with the endpoint's message", async () => {
+      const result = await callFailing(new Response(JSON.stringify(gatewayError), {status: 400}));
+
+      expect(result.error).toBe(
+        'Catalog not supported: the endpoint refused the declared catalogId. Schema version not supported. This service serves schema versions up to 1.3.'
+      );
+      expect(result.status).toBe(400);
+      expect(result.transient).toBeUndefined();
+    });
+
+    it.each([
+      ['no body', null],
+      ['a non-JSON body', 'bad'],
+      ['another error code', JSON.stringify({...gatewayError, errorCode: 'INVALID_PARAMETER'})],
+    ])('is a plain bad request with %s', async (_label, body) => {
+      const result = await callFailing(new Response(body, {status: 400}));
+
+      expect(result.error).toContain('Bad request');
+    });
+  });
+
   it('transforms thrown errors into failures', async () => {
     mockedFetch.mockRejectedValue(new Error('network down'));
 

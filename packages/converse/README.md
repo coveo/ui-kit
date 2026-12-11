@@ -23,10 +23,11 @@ Create a session and feed its renderer stream to your A2-UI renderer. The sessio
 
 ```typescript
 import {createSession} from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/thermidor-schema';
+import {CONVERSE_CATALOG_ID, ComponentContractsSchema} from '@coveo/thermidor-schema';
 
 const session = createSession({
   contracts: ComponentContractsSchema,
+  catalogId: CONVERSE_CATALOG_ID,
   organizationId: 'my-org',
   accessToken: 'my-access-token',
   agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -83,6 +84,7 @@ By default, the session sends every request to `https://<organizationId>.org.cov
 | `agentConfigurationId`      | Yes      | The ID of the agent configuration, in your organization, that answers the session. Sent with every request. `createSession` throws when it is blank.                                                               |
 | `trackingId`                | Yes      | The tracking ID of your site or storefront in your organization. Sent with every request. `createSession` throws when it is blank.                                                                                 |
 | `navigatorContextProvider`  | Yes      | Returns the browser context: `clientId`, `location`, `referrer`, `userAgent`, the `language`, `country` and `currency` of the experience, which must not be blank, and the optional [`capture`](#consent) consent. |
+| `catalogId`                 | No       | The catalog ID your contract package exports, such as `CONVERSE_CATALOG_ID`. Sent with every request. The endpoint refuses one it doesn't serve with a `400`.                                                      |
 | `commerceContextProvider`   | No       | Returns the commerce context: the shopper's `cart`, and optional `pinnedProducts`, `source` and `custom` values. Without it, requests carry an empty context the endpoint can tell from an empty cart.             |
 | `endpoint`                  | No       | The full URL to send requests to, instead of the default endpoint URL.                                                                                                                                             |
 | `initialize`                | No       | Whether the session opens itself with `initialize`. Defaults to `true`. See [Opening the session](#opening-the-session).                                                                                           |

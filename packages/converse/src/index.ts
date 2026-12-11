@@ -14,17 +14,19 @@
  * given, so the consumer never runs Zod and writes no adapter code.
  *
  * @example
- * Create a session, render its state and submit prompts. The component contracts come from an
- * A2-UI contract package, such as `@coveo/thermidor-schema`. Call `submitPrompt` from your own UI,
- * such as a search box's submit handler: a prompt dispatched in the same task as `createSession`
- * opens the session in place of `initialize`, and the session's shell doesn't arrive.
+ * Create a session, render its state and submit prompts. The component contracts and the catalog
+ * ID come from an A2-UI contract package, such as `@coveo/thermidor-schema`. Call `submitPrompt`
+ * from your own UI, such as a search box's submit handler: a prompt dispatched in the same task as
+ * `createSession` opens the session in place of `initialize`, and the session's shell doesn't
+ * arrive.
  *
  * ```ts
  * import {createSession} from '@coveo/converse';
- * import {ComponentContractsSchema} from '@coveo/thermidor-schema';
+ * import {CONVERSE_CATALOG_ID, ComponentContractsSchema} from '@coveo/thermidor-schema';
  *
  * const session = createSession({
  *   contracts: ComponentContractsSchema,
+ *   catalogId: CONVERSE_CATALOG_ID,
  *   organizationId: 'my-org',
  *   accessToken: 'xx-token',
  *   agentConfigurationId: '00000000-0000-0000-0000-000000000000',
