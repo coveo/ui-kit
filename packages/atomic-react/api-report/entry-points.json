@@ -1,0 +1,5 @@
+{
+  ".": "atomic-react.api.md",
+  "./commerce": "atomic-react-commerce.api.md",
+  "./recommendation": "atomic-react-recommendation.api.md"
+}
