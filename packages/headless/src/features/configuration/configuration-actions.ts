@@ -150,6 +150,8 @@ export interface UpdateAnalyticsConfigurationActionCreatorPayload {
   /**
    * Whether analytics events should be logged anonymously.
    * If set to true, the Usage Analytics Write API will not extract the name and userDisplayName, if present, from the search token
+   *
+   * Applies only to Coveo UA (`analyticsMode: 'legacy'`). Event Protocol ignores it.
    */
   anonymous?: boolean;
   /**
@@ -166,6 +168,8 @@ export interface UpdateAnalyticsConfigurationActionCreatorPayload {
   documentLocation?: string;
   /**
    * The unique identifier of the tracking target.
+   *
+   * Applies only to Event Protocol (`analyticsMode: 'next'`). Coveo UA ignores it.
    */
   trackingId?: string;
   /**

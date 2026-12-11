@@ -1,3 +1,4 @@
+import {linkAnalyticsConfigurationCopy} from '../../../app/engine.js';
 import {buildLogger, type LoggerOptions} from '../../../app/logger.js';
 import type {SearchEngineOptions} from '../../../app/search-engine/search-engine.js';
 import {augmentPreprocessRequestWithForwardedFor} from '../../common/augment-preprocess-request.js';
@@ -37,7 +38,10 @@ export function augmentSearchEngineOptions<
       // A visitor without a client ID is not tracked: the engine built for the request, and the one
       // hydrated from its static state in the browser, send no analytics and capture nothing.
       ...(!isTrackedRequest(buildConfig.navigatorContext) && {
-        analytics: {...engineOptions.configuration.analytics, enabled: false},
+        analytics: linkAnalyticsConfigurationCopy(
+          {...engineOptions.configuration.analytics, enabled: false},
+          engineOptions.configuration.analytics
+        ),
       }),
       preprocessRequest: augmentPreprocessRequestWithForwardedFor({
         preprocessRequest: engineOptions.configuration.preprocessRequest,
