@@ -168,8 +168,20 @@ describe('GeneratedAnswerWithFollowUps', () => {
   it('creates a follow-up agent with the configuration context', () => {
     createGeneratedAnswerWithFollowUps({agentId: 'agent-xyz'});
 
-    expect(mockCreateFollowUpAgent).toHaveBeenCalledWith('agent-xyz', 'org-123', 'prod');
+    expect(mockCreateFollowUpAgent).toHaveBeenCalledWith('agent-xyz', 'org-123', 'prod', undefined);
     expect(mockCreateFollowUpStrategy).toHaveBeenCalledWith(engine.dispatch);
+  });
+
+  it('creates a follow-up agent with the search proxy base URL when one is configured', () => {
+    engine.state.configuration.search.apiBaseUrl = 'https://search-proxy.example.com';
+    createGeneratedAnswerWithFollowUps({agentId: 'agent-xyz'});
+
+    expect(mockCreateFollowUpAgent).toHaveBeenCalledWith(
+      'agent-xyz',
+      'org-123',
+      'prod',
+      'https://search-proxy.example.com'
+    );
   });
 
   describe('state getter', () => {

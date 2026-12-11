@@ -32,8 +32,9 @@ export class FollowUpAgent extends HttpAgent {
 export const createFollowUpAgent = (
   agentId: string,
   organizationId: string,
-  env: PlatformEnvironment
+  env: PlatformEnvironment,
+  apiBaseUrl?: string
 ) =>
   new FollowUpAgent({
-    url: `${buildBaseAnswerGenerationUrl(agentId, organizationId, env)}/follow-up`,
+    url: `${buildBaseAnswerGenerationUrl(agentId, organizationId, env, apiBaseUrl)}/follow-up`,
   });

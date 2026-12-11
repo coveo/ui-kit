@@ -9,6 +9,7 @@ import {
   selectAccessToken,
   selectEnvironment,
   selectOrganizationId,
+  selectSearchApiBaseUrl,
 } from '../../../features/configuration/configuration-selectors.js';
 import {
   activeFollowUpStartFailed,
@@ -115,8 +116,9 @@ export function buildGeneratedAnswerWithFollowUps(
   const organizationId = selectOrganizationId(getState());
   const accessToken = selectAccessToken(getState());
   const environment = selectEnvironment(getState());
+  const apiBaseUrl = selectSearchApiBaseUrl(getState());
 
-  const followUpAgent = createFollowUpAgent(props.agentId, organizationId, environment);
+  const followUpAgent = createFollowUpAgent(props.agentId, organizationId, environment, apiBaseUrl);
   const followUpStrategy = createFollowUpStrategy(engine.dispatch);
   const answerRunner = createAnswerRunner();
 
