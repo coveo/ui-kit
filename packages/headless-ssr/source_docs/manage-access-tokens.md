@@ -113,8 +113,6 @@ The token module keeps the token it generated until it nears its expiry, so the 
 ```ts
 // lib/search-token.server.ts (server only)
 
-import 'server-only';
-
 const TOKEN_LIFETIME_MS = 60 * 60 * 1000; // The validity you request for each token.
 const RENEWAL_MARGIN_MS = 5 * 60 * 1000;
 
@@ -145,7 +143,6 @@ This cache holds one token for every visitor; if your tokens are per user, cache
 ```ts
 // lib/engine.server.ts (server only)
 
-import 'server-only';
 import {defineSearchEngine} from '@coveo/headless-ssr';
 import {config} from './engine-config';
 import {getSearchToken} from './search-token.server';
@@ -203,9 +200,13 @@ With React, build the hooks and the provider from the browser module's definitio
 > [!IMPORTANT]
 >
 > Never import `lib/search-token.server.ts`, `lib/engine.server.ts` or `server.ts` from code that runs in the browser, directly or through another module, and never import them from `lib/engine-config.ts`.
-> The `import 'server-only'` line, from the [`server-only`](https://www.npmjs.com/package/server-only) package, makes a Next.js build fail when a browser module imports them.
-> Other frameworks have their own boundary: for example, React Router refuses to bundle `.server.ts` modules for the browser.
-> Without such a boundary, keep these modules out of every file your browser bundle starts from.
+> React Router refuses to bundle `.server.ts` modules for the browser. With other frameworks, keep these modules out of every file your browser bundle starts from.
+
+> [!TIP]
+>
+> With Next.js, add `import 'server-only';` at the top of `lib/search-token.server.ts` and `lib/engine.server.ts`.
+> The [`server-only`](https://www.npmjs.com/package/server-only) package then makes the build fail when a browser module imports them.
+> Only add it with Next.js: outside Next.js, importing `server-only` throws, so the server would crash at startup.
 
 `renewAccessToken` is part of each engine configuration, so every engine renews its own token without changing anything shared between requests.
 

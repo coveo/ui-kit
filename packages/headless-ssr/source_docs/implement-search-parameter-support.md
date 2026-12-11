@@ -105,3 +105,4 @@ Without React, follow the same steps with the `parameterManager` controller of t
 
 - [Search with Next.js](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr/search-nextjs-v4): see `hooks/use-sync-url.ts` and the `parameter-manager.tsx` components.
 - [Commerce with Next.js](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr/commerce-nextjs-v4): see `components/parameter-manager.tsx`.
+- [Commerce with Express](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr/commerce-express-v4): see `src/components/ParameterManager.ts`, which keeps the URL in sync without React.
