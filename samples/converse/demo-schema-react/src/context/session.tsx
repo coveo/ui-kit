@@ -13,7 +13,7 @@ import {
   type SerializedSession,
   type Session,
 } from '@coveo/converse';
-import {ComponentContractsSchema, THERMIDOR_CATALOG_ID} from '@coveo/converse-schema/zod3';
+import {ComponentContractsSchema, CONVERSE_CATALOG_ID} from '@coveo/converse-schema/zod3';
 import {getSampleConfiguration} from '../env.js';
 import {CartStoreContext} from '../cart/CartProvider.js';
 import type {CartStore} from '../cart/cart-store.js';
@@ -322,8 +322,7 @@ function createConverseSession(
 
   return createSession({
     contracts: ComponentContractsSchema,
-    // The ID of the catalog in src/a2ui/components.tsx: the endpoint writes it on every surface.
-    catalogId: THERMIDOR_CATALOG_ID,
+    catalogId: CONVERSE_CATALOG_ID,
     organizationId,
     accessToken,
     endpoint,

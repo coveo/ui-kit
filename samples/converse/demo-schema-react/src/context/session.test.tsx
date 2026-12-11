@@ -4,6 +4,7 @@ import type {Cart, CartLine} from '../cart/cart-api.js';
 import {CartProvider} from '../cart/CartProvider.js';
 import {createCartStore, EMPTY_CART, type CartClient} from '../cart/cart-store.js';
 import {createConversationStorage} from '../conversations/conversation-storage.js';
+import {createConverseCatalog} from '../a2ui/components.js';
 import {submitQuery} from '../a2ui/session-request.js';
 import {memoryStorage} from '../test/memory-storage.js';
 import {
@@ -27,6 +28,7 @@ import {
 interface RequestBody {
   action: {name: string} | null;
   context: {cart: unknown[]};
+  a2uiRendererCapabilities?: unknown;
 }
 
 function line(productId: string, unitPrice: number, quantity: number): CartLine {
@@ -110,6 +112,27 @@ describe('SessionProvider', () => {
       {productId: board.productId, name: board.name, price: 199.99, quantity: 1},
       {productId: 'wax', name: 'wax name', price: 4.5, quantity: 2},
     ]);
+  });
+
+  it('declares the catalog it renders with every request', async () => {
+    const bodies = stubConverse();
+    const client: CartClient = {
+      getCart: vi.fn(async () => EMPTY_CART),
+      addItem: vi.fn(),
+      removeItem: vi.fn(),
+      purchase: vi.fn(),
+    };
+    const {store, session} = renderSession(client);
+    await store.load();
+    await waitFor(() => expect(bodies.map(({action}) => action?.name)).toContain('initialize'));
+
+    await session().dispatchAction({name: 'submitPrompt', payload: {prompt: 'wetsuits'}});
+
+    const declared = {'1.0': {supportedCatalogIds: [createConverseCatalog().id]}};
+    expect(bodies.length).toBeGreaterThan(1);
+    for (const body of bodies) {
+      expect(body.a2uiRendererCapabilities).toEqual(declared);
+    }
   });
 
   it('sends the cart the page embedded with its first request, initialize', async () => {

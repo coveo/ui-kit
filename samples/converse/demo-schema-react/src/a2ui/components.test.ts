@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {createConverseCatalog, THERMIDOR_CATALOG_ID} from './components.js';
+import {createConverseCatalog, CONVERSE_CATALOG_ID} from './components.js';
 import {
   ProductCarouselSchema,
   ProductCarouselPropsSchema,
@@ -51,8 +51,11 @@ describe('createConverseCatalog (catalog build smoke)', () => {
     }
   });
 
-  it('exports the correct catalog ID', () => {
-    expect(THERMIDOR_CATALOG_ID).toBe('https://schema.thermidor.coveo.com/a2-ui/catalog.json');
+  it('registers the catalog under the catalog ID of the schema version', () => {
+    expect(createConverseCatalog().id).toBe(CONVERSE_CATALOG_ID);
+    expect(CONVERSE_CATALOG_ID).toMatch(
+      /^https:\/\/schema\.converse\.coveo\.com\/a2-ui\/v[^/]+\/catalog\.json$/
+    );
   });
 });
 
