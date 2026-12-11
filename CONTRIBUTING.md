@@ -95,15 +95,16 @@ Every published library (except Quantic, the Stencil `create-atomic*` scaffolder
 
 CI's "Validate DTS API surface" job runs `pnpm run check:api` in every affected package and fails when a report differs from the build. When you change a public API on purpose:
 
-1. Build the package: `pnpm exec turbo run build --filter=<package name>`.
-2. Run `pnpm run update:api` in the package folder.
-3. Review the diff of `api-report/` and commit it with your change.
+1. From the repository root, run `pnpm exec turbo run update:api --filter=...<package name>`, for example `--filter=...@coveo/atomic`. Turbo builds first, and the `...` prefix also updates every package that depends on yours, since a change often shows in their reports too: a new Atomic component prop changes `atomic.api.md`, `atomic-components.api.md` and Atomic Angular's report. To update one package only, build it and run `pnpm run update:api` in its folder (`packages/atomic-angular/projects/atomic-angular` for Atomic Angular).
+2. Review the diff of every `api-report/` folder and commit it with your change.
 
 The report also flags what review should question, next to the declaration concerned:
 
 - `(undocumented)`: an export or member with no TSDoc comment.
 - `Warning: (ae-forgotten-export)`: a public signature references a type that the entry point doesn't export, such as an internal type.
 - `Warning: (ae-incompatible-release-tags)`: a public signature references a type marked `@internal` or `@alpha`.
+
+The reports cover the TypeScript surface only. For Atomic, that means the component classes and their properties (`numberOfQueries`), not the HTML attributes (`number-of-queries`), CSS parts, slots or events that the custom elements manifest describes, so review those changes by hand.
 
 The shared script and configuration live in `scripts/ci/api-report/`.
 
