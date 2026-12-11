@@ -42,6 +42,7 @@
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.1.0",
     "@cspell/dict-fr-fr": "2.3.2",
+    "@microsoft/api-extractor": "7.60.2",
     "@playwright/mcp": "catalog:",
     "@tsconfig/node22": "22.0.7",
     "@types/jest": "catalog:",

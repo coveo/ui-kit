@@ -309,6 +309,9 @@ importers:
       '@cspell/dict-fr-fr':
         specifier: 2.3.2
         version: 2.3.2
+      '@microsoft/api-extractor':
+        specifier: 7.60.2
+        version: 7.60.2(@types/node@24.19.4)
       '@playwright/mcp':
         specifier: 'catalog:'
         version: 0.0.86
@@ -829,9 +832,6 @@ importers:
       '@coveo/documentation':
         specifier: workspace:*
         version: link:../documentation
-      '@microsoft/api-extractor':
-        specifier: 7.60.2
-        version: 7.60.2(@types/node@24.19.4)
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)

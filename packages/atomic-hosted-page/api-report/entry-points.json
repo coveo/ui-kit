@@ -1,0 +1,5 @@
+{
+  ".": "atomic-hosted-page.api.md",
+  "./dist/*": null,
+  "./loader": "atomic-hosted-page-loader.api.md"
+}

@@ -19,11 +19,11 @@ If an internal seam (like the session store or the request builder) or a raw tra
 
 ## DTS validation: api-extractor
 
-[api-extractor](https://api-extractor.com/) analyzes the compiled entry points: `api-extractor.json` reads `dist/index.d.ts`, and `api-extractor.private.json` extends it for `dist/private.d.ts`. Each resolves every type reachable from its entry point and writes the result to an API report.
+[api-extractor](https://api-extractor.com/) analyzes the compiled entry points, `dist/index.d.ts` and `dist/private.d.ts`, through the repository's shared `check:api` script (see [Public API reports](../../../CONTRIBUTING.md#public-api-reports)), which every published library uses. It runs once per entry point of the `exports` field, resolves every type reachable from it and writes the result to an API report.
 
 ### API report
 
-The reports are committed under `api-report/`: `converse.api.md` for the root entry and `converse-private.api.md` for `@coveo/converse/private`. A run compares the current surface against the committed report, so every public API change (new export, changed signature, removed type) shows up as a reviewable diff, and `test:dts:ci` fails until the regenerated report is committed.
+The reports are committed under `api-report/`: `converse.api.md` for the root entry and `converse-private.api.md` for `@coveo/converse/private`. A run compares the current surface against the committed report, so every public API change (new export, changed signature, removed type) shows up as a reviewable diff, and `check:api` fails until the regenerated report is committed.
 
 The report is the leak check. Neither leak below fails a run on its own: each changes the report, and the reviewer rejects that change.
 
@@ -34,12 +34,12 @@ The report is the leak check. Neither leak below fails a run on its own: each ch
 
 ### Key configuration choices
 
-| Setting                  | Value                                                             | Reason                                                                                                                                  |
-| ------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `mainEntryPointFilePath` | `./dist/index.d.ts` (`./dist/private.d.ts` in the private config) | Validates the compiled entry point, the exact surface consumers resolve.                                                                |
-| `bundledPackages`        | `[]` (empty)                                                      | No third-party type is treated as the package's own: one in a public signature stays an import from its package, visible in the report. |
-| `ae-forgotten-export`    | `"logLevel": "error"`, `"addToApiReportFile": true`               | The message is written into the report instead of the console, so it doesn't fail the run: the report diff carries it.                  |
-| `apiReport.enabled`      | `true`                                                            | Commits the snapshot described above.                                                                                                   |
+| Setting                  | Value                                               | Reason                                                                                                                                  |
+| ------------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `mainEntryPointFilePath` | The `types` of each entry point in `exports`        | Validates the compiled entry point, the exact surface consumers resolve.                                                                |
+| `bundledPackages`        | `[]` (empty)                                        | No third-party type is treated as the package's own: one in a public signature stays an import from its package, visible in the report. |
+| `ae-forgotten-export`    | `"logLevel": "error"`, `"addToApiReportFile": true` | The message is written into the report instead of the console, so it doesn't fail the run: the report diff carries it.                  |
+| `apiReport.enabled`      | `true`                                              | Commits the snapshot described above.                                                                                                   |
 
 ### Why this catches what lint cannot
 
@@ -47,8 +47,8 @@ There is no lint rule policing the public surface for state-library or transport
 
 ### Commands
 
-- `pnpm run test:dts` — local validation with the `--local` flag: it rewrites the reports instead of failing when they differ. It reads `dist/` without building, so run `pnpm run build && pnpm run test:dts`, or `pnpm turbo run test:dts --filter=@coveo/converse`, whose Turbo task builds first.
-- `pnpm run test:dts:ci` — CI validation without `--local`: it fails while a report differs from the committed one. CI runs it through Turbo when the package is affected.
+- `pnpm run update:api` — rewrites the reports instead of failing when they differ. It reads `dist/` without building, so run `pnpm run build && pnpm run update:api`.
+- `pnpm run check:api` — fails while a report differs from the committed one. CI runs it through Turbo, which builds first, when the package is affected.
 
 ## TSDoc
 
@@ -58,7 +58,7 @@ TypeDoc never compiles the `ts` code blocks of `@example` tags, so `src/tsdoc-ex
 
 ## Keeping internal seams out of the surface
 
-The internal-only `createPrivateSession` factory is the one deliberate exception to the narrow surface, and it lives in its own entry point, `@coveo/converse/private`, never in `src/index.ts`. Its api-extractor config (`api-extractor.private.json`) validates that entry and its own report separately, and `src/private.test-d.ts` type-checks it. The root entry stays free of it because the root report (`converse.api.md`) would show any leak, and because the negative `@ts-expect-error` imports in `src/index.test-d.ts` fail `pnpm run test` if `createPrivateSession`, `PrivateSessionConfig` or `PrivateTurn` becomes reachable from the root. Vitest type-checks the `*.test-d.ts` files with `tsconfig.typecheck.json`, which turns off `noUnusedLocals`: otherwise the unused-import error alone would satisfy every `@ts-expect-error`, leak or not. The same file asserts that the retired names (`Engine`, the facades, `RemoteController` and its helpers, and the Redux store, slice, reducer, selector and thunk) stay unreachable. When adding a new public type, thread only domain-level concepts through the entry point and run `pnpm run build && pnpm run test:dts` to confirm nothing internal came along for the ride: read the report diff for the two signs above.
+The internal-only `createPrivateSession` factory is the one deliberate exception to the narrow surface, and it lives in its own entry point, `@coveo/converse/private`, never in `src/index.ts`. Its own api-extractor run validates that entry against its own report, and `src/private.test-d.ts` type-checks it. The root entry stays free of it because the root report (`converse.api.md`) would show any leak, and because the negative `@ts-expect-error` imports in `src/index.test-d.ts` fail `pnpm run test` if `createPrivateSession`, `PrivateSessionConfig` or `PrivateTurn` becomes reachable from the root. Vitest type-checks the `*.test-d.ts` files with `tsconfig.typecheck.json`, which turns off `noUnusedLocals`: otherwise the unused-import error alone would satisfy every `@ts-expect-error`, leak or not. The same file asserts that the retired names (`Engine`, the facades, `RemoteController` and its helpers, and the Redux store, slice, reducer, selector and thunk) stay unreachable. When adding a new public type, thread only domain-level concepts through the entry point and run `pnpm run build && pnpm run update:api` to confirm nothing internal came along for the ride: read the report diff for the two signs above.
 
 ## TypeDoc reference groups
 

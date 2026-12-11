@@ -89,6 +89,25 @@ The cycles that already existed are listed in each package's `circular-imports.b
 
 The README of a published package is what npm shows, so it stays short: what the package is, how to install it, one usage example, and links to [docs.coveo.com](https://docs.coveo.com/), the upgrade guide and the samples. Start a new package's README from [README.template.md](./README.template.md), and keep its sections in the same order. Use absolute links, because npm doesn't resolve relative ones. Keep reference documentation on docs.coveo.com, and build, test or release notes in the package's `CONTRIBUTING.md`.
 
+## Public API reports
+
+Every published library (except Quantic, the Stencil `create-atomic*` scaffolders and the `@coveo/create-ui` command line) commits an API report for each of its typed entry points, in its `api-report/` folder. A report is the public type surface that [api-extractor](https://api-extractor.com/) reads from the built `.d.ts` of that entry point, so a pull request that changes the public API shows the change as a diff of the report. The entry points come from the `exports` field of the published `package.json`, so a new entry point needs no configuration, only its new report. `api-report/entry-points.json` lists every subpath of `exports`, typed or not, and the report it maps to, so renaming or removing a subpath also changes a committed file, even when two subpaths share the same types.
+
+CI's "Validate DTS API surface" job runs `pnpm run check:api` in every affected package and fails when a report differs from the build. When you change a public API on purpose:
+
+1. From the repository root, run `pnpm exec turbo run update:api --filter=...<package name>`, for example `--filter=...@coveo/atomic`. Turbo builds first, and the `...` prefix also updates every package that depends on yours, since a change often shows in their reports too: a new Atomic component prop changes `atomic.api.md`, `atomic-components.api.md` and Atomic Angular's report. To update one package only, build it and run `pnpm run update:api` in its folder (`packages/atomic-angular/projects/atomic-angular` for Atomic Angular).
+2. Review the diff of every `api-report/` folder and commit it with your change.
+
+The report also flags what review should question, next to the declaration concerned:
+
+- `(undocumented)`: an export or member with no TSDoc comment.
+- `Warning: (ae-forgotten-export)`: a public signature references a type that the entry point doesn't export, such as an internal type.
+- `Warning: (ae-incompatible-release-tags)`: a public signature references a type marked `@internal` or `@alpha`.
+
+The reports cover the TypeScript surface only. For Atomic, that means the component classes and their properties (`numberOfQueries`), not the HTML attributes (`number-of-queries`), CSS parts, slots or events that the custom elements manifest describes, so review those changes by hand.
+
+The shared script and configuration live in `scripts/ci/api-report/`.
+
 ## Contribution Workflow
 
 1. **Create a branch** from the base branch of your change (see [Where does my PR go?](#where-does-my-pr-go)) — no naming convention enforced.
