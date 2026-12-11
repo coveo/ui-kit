@@ -18,12 +18,6 @@ export function defineCustomElements(root?: AutoloaderRoot | Document | null): P
 // @public (undocumented)
 export const headlessVersion: string;
 
-// Warnings were encountered during analysis:
-//
-// dist/types/loader.d.ts:1:1 - (ae-undocumented) Missing documentation for "AutoloaderRoot".
-// dist/types/versions.d.ts:1:22 - (ae-undocumented) Missing documentation for "atomicVersion".
-// dist/types/versions.d.ts:2:22 - (ae-undocumented) Missing documentation for "headlessVersion".
-
 // (No @packageDocumentation comment for this package)
 
 ```
