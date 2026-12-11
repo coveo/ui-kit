@@ -20,7 +20,6 @@ spec:
     - ./packages/create-atomic-rollup-plugin/catalog-info.yaml
     - ./packages/create-atomic/catalog-info.yaml
     - ./packages/create-ui/catalog-info.yaml
-    - ./packages/headless-react/catalog-info.yaml
     - ./packages/headless-ssr/catalog-info.yaml
     - ./packages/headless/catalog-info.yaml
     - ./packages/quantic/catalog-info.yaml

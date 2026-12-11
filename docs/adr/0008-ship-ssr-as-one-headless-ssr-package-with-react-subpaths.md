@@ -1,6 +1,6 @@
 ---
-status: Proposed
-date: 2026-12-02
+status: Accepted
+date: 2026-12-11
 related:
   - https://coveord.atlassian.net/browse/KIT-6672
   - https://github.com/coveo/ui-kit/blob/3b96e9fdc9ce1370e95370145dc3210091c1222c/FINDINGS.md

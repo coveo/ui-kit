@@ -2,11 +2,12 @@
 
 These are the v4 breaking changes of the UI-Kit packages that have no upgrade guide of their own: `@coveo/atomic-hosted-page`, `@coveo/auth`, `@coveo/bueno`, `coveo.analytics`, `@coveo/create-ui`, `@coveo/quantic`, `@coveo/relay` and `@coveo/shopify`. This page also covers `@coveo/atomic-legacy`, which has no v4 version.
 
-Headless, Headless React and Atomic (with Atomic React and Atomic Angular) have their own guides:
+Headless (with Headless SSR) and Atomic (with Atomic React and Atomic Angular) have their own guides:
 
 - [Headless](../packages/headless/source_docs/upgrade-from-v3-to-v4.md)
-- [Headless React](../packages/headless-react/source_docs/upgrade-from-v3-to-v4.md)
 - [Atomic](../packages/atomic/upgrade-from-v3-to-v4.md)
+
+`@coveo/headless-react` is retired: it has no v4 version, and its React bindings of server-side rendering move to `@coveo/headless-ssr`. To move, see [Upgrade from Headless React 2.x](../packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md).
 
 > [!IMPORTANT]
 >
