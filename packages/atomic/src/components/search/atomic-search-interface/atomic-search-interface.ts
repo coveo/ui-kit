@@ -18,7 +18,7 @@ import {
 import {provide} from '@lit/context';
 import i18next, {type i18n} from 'i18next';
 import {type CSSResultGroup, css, html, LitElement} from 'lit';
-import {customElement, property, query, state} from 'lit/decorators.js';
+import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {bindingsContext} from '@/src/components/common/context/bindings-context';
 import type {CommonBindings} from '@/src/components/common/interface/bindings';
@@ -36,7 +36,6 @@ import {errorGuard} from '@/src/decorators/error-guard';
 import {watch} from '@/src/decorators/watch';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles.js';
 import {ChildrenUpdateCompleteMixin} from '@/src/mixins/children-update-complete-mixin';
-import {warnDeprecatedOnce} from '@/src/utils/deprecation-utils';
 import {type InitializeEvent, markParentAsReady} from '@/src/utils/init-queue';
 import {waitForAtomicChildrenToBeDefined} from '@/src/utils/initialization-common-utils';
 import {
@@ -46,7 +45,6 @@ import {
 } from '@/src/utils/local-storage-utils';
 import '@/src/components/search/atomic-relevance-inspector/atomic-relevance-inspector';
 import {augmentAnalyticsConfigWithAtomicVersion} from '@/src/components/common/interface/analytics-config';
-import type {AtomicRelevanceInspector} from '@/src/components/search/atomic-relevance-inspector/atomic-relevance-inspector';
 import {arrayConverter} from '@/src/converters/array-converter';
 import {getAnalyticsConfig} from './analytics-config';
 import {createSearchStore, type SearchStore} from './store';
@@ -85,9 +83,6 @@ export class AtomicSearchInterface
     'CoveoAtomic',
     HEADLESS_VERSION
   );
-
-  @query('atomic-relevance-inspector')
-  private relevanceInspector?: AtomicRelevanceInspector;
 
   static styles: CSSResultGroup = [
     css`
@@ -263,22 +258,6 @@ export class AtomicSearchInterface
       this.handleInitialization as EventListener
     );
     this.removeEventListener('atomic/scrollToTop', this.#scrollToTop);
-  }
-
-  /**
-   * @deprecated Remove the call: the relevance inspector closes from its own dialog.
-   */
-  public closeRelevanceInspector() {
-    if (this.engine) {
-      warnDeprecatedOnce(
-        this.engine.logger,
-        'The `closeRelevanceInspector` method of `atomic-search-interface`',
-        'Remove the call: the relevance inspector closes from its own dialog.'
-      );
-    }
-    if (this.relevanceInspector) {
-      this.relevanceInspector.open = false;
-    }
   }
 
   /**

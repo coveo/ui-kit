@@ -627,6 +627,7 @@ Links that carry `perPage` or `sortCriteria` still restore them, and an explicit
 | The `localize-with-country` attribute and `localizeWithCountry` property on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 --> | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                                            |
 | `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                                                                  | None: nothing sets it, so it never holds an error                                                                                                                                                                      |
 | `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                                                                | None: nothing sets it, so it never holds an error                                                                                                                                                                      |
+| `closeRelevanceInspector()` on `atomic-search-interface`, its Angular wrapper and its React components <!-- KIT-6385 -->                                                 | None: the relevance inspector closes from its own dialog. Delete the call                                                                                                                                              |
 
 ### Boolean attributes that default to `true` <!-- KIT-4412 -->
 
@@ -702,9 +703,10 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Other components
 
-| Removed                               | Replacement                                                                                                                                                                                                           |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-focus-trap` <!-- KIT-6750 --> | The native `<dialog>` element opened with `showModal()`, the `inert` attribute on the content to hide, or a focus trap library such as `focus-trap`. Atomic's own modals and facet popovers trap the focus without it |
+| Removed                                                                                                                                                         | Replacement                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-focus-trap` <!-- KIT-6750 -->                                                                                                                           | The native `<dialog>` element opened with `showModal()`, the `inert` attribute on the content to hide, or a focus trap library such as `focus-trap`. Atomic's own modals and facet popovers trap the focus without it |
+| The `onSelectSource`, `onBeginDelayedSelectSource` and `onCancelPendingSelectSource` properties of the internal `atomic-smart-snippet-source` <!-- KIT-6385 --> | The `select-source`, `begin-delayed-select-source` and `cancel-pending-select-source` events of the same component                                                                                                    |
 
 ### Atomic Angular
 
