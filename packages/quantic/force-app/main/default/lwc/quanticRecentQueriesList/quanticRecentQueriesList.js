@@ -9,6 +9,7 @@ import {
 } from 'c/quanticHeadlessLoader';
 import {
   I18nUtils,
+  RECENT_QUERIES_STORAGE_LIMIT,
   getItemFromLocalStorage,
   setItemInLocalStorage,
 } from 'c/quanticUtils';
@@ -39,7 +40,7 @@ export default class QuanticRecentQueriesList extends LightningElement {
    */
   @api engineId;
   /**
-   * The maximum number of queries to keep in the list.
+   * The maximum number of queries to display in the list.
    * @api
    * @type {number}
    */
@@ -99,13 +100,20 @@ export default class QuanticRecentQueriesList extends LightningElement {
    * @param {SearchEngine} engine
    */
   initialize = (engine) => {
+    if (!this.hasValidMaxLength) {
+      console.error(
+        `The ${this.template.host.localName} requires maxLength to be a number greater than or equal to 1.`
+      );
+      this.setInitializationError();
+      return;
+    }
     this.headless = getHeadlessBundle(this.engineId);
     this.recentQueriesList = this.headless.buildRecentQueriesList(engine, {
       initialState: {
         queries: getItemFromLocalStorage(this.localStorageKey) ?? [],
       },
       options: {
-        maxLength: Number(this.maxLength),
+        maxLength: RECENT_QUERIES_STORAGE_LIMIT,
       },
     });
     this.unsubscribe = this.recentQueriesList.subscribe(() =>
@@ -137,7 +145,11 @@ export default class QuanticRecentQueriesList extends LightningElement {
   }
 
   get queries() {
-    return this.state?.queries ?? [];
+    return this.state?.queries?.slice(0, Number(this.maxLength)) ?? [];
+  }
+
+  get hasValidMaxLength() {
+    return Number(this.maxLength) >= 1;
   }
 
   get hasQueries() {
