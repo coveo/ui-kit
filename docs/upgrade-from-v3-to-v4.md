@@ -7,7 +7,7 @@ Headless (with Headless SSR) and Atomic (with Atomic React and Atomic Angular) h
 - [Headless](../packages/headless/source_docs/upgrade-from-v3-to-v4.md)
 - [Atomic](../packages/atomic/upgrade-from-v3-to-v4.md)
 
-`@coveo/headless-react` is retired: it has no v4 version, and its React bindings of server-side rendering move to `@coveo/headless-ssr`. To move, see [Upgrade from Headless React v3](../packages/headless-ssr/source_docs/upgrade-from-headless-react-v3.md).
+`@coveo/headless-react` is retired: it has no v4 version, and its React bindings of server-side rendering move to `@coveo/headless-ssr`. To move, see [Upgrade from Headless React 2.x](../packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md).
 
 > [!IMPORTANT]
 >

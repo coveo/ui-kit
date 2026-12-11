@@ -64,7 +64,7 @@
 
 ## Retired packages
 
-- `@coveo/headless-react`: retired in v4, with no v4 version. Its React bindings of server-side rendering are in [`@coveo/headless-ssr`](packages/headless-ssr/) (`@coveo/headless-ssr/react` and `@coveo/headless-ssr/react/commerce`). The move is in [Upgrade from Headless React v3](packages/headless-ssr/source_docs/upgrade-from-headless-react-v3.md). Don't add a package or a changeset for it.
+- `@coveo/headless-react`: retired in v4, with no v4 version. Its React bindings of server-side rendering are in [`@coveo/headless-ssr`](packages/headless-ssr/) (`@coveo/headless-ssr/react` and `@coveo/headless-ssr/react/commerce`). The move is in [Upgrade from Headless React 2.x](packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md). Don't add a package or a changeset for it.
 
 ## Technology
 
