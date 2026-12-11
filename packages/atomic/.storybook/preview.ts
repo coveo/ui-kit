@@ -1,12 +1,15 @@
 import '@/src/themes/coveo.css';
 import type {Preview} from '@storybook/web-components-vite';
 import {setCustomElementsManifest} from '@storybook/web-components-vite';
+import {FORCE_REMOUNT, STORY_FINISHED} from 'storybook/internal/core-events';
+import {addons} from 'storybook/preview-api';
 import {setStorybookHelpersConfig} from '@wc-toolkit/storybook-helpers';
 import {setupWorker} from 'msw/browser';
 import {mswLoader} from 'msw-storybook-addon/csf3';
 import {within} from 'shadow-dom-testing-library';
 import {create} from 'storybook/theming';
 import customElements from '../custom-elements.json';
+import {createMswToggleLoader, mswToggleGlobals} from '@/storybook-utils/common/msw-toggle';
 import {COVEO_PRIMARY, FONT_BASE, FONT_CODE} from './theme';
 import isChromatic from 'chromatic/isChromatic';
 
@@ -38,7 +41,15 @@ setStorybookHelpersConfig({
 });
 
 const preview: Preview = {
-  loaders: [mswLoader(startWorker)],
+  loaders: [
+    createMswToggleLoader({
+      baseLoader: mswLoader(startWorker),
+      channel: addons.getChannel(),
+      events: {forceRemount: FORCE_REMOUNT, storyFinished: STORY_FINISHED},
+    }),
+  ],
+  // The switch is for local development: live data can look broken in the deployed Storybook.
+  ...mswToggleGlobals(import.meta.env.DEV),
   parameters: {
     options: {
       storySort: {
