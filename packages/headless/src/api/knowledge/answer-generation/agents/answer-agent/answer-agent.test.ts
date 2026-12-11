@@ -2,7 +2,7 @@
 
 import type {RunAgentInput} from '@ag-ui/client';
 import {describe, expect, it} from 'vitest';
-import {AnswerAgent} from './answer-agent.js';
+import {AnswerAgent, createAnswerAgent} from './answer-agent.js';
 
 describe('AnswerAgent', () => {
   const buildRequest = (forwardedProps: RunAgentInput['forwardedProps']) => {
@@ -48,5 +48,28 @@ describe('AnswerAgent', () => {
       query: 'hello',
       context: {userRole: 'admin', locale: ['en', 'fr']},
     });
+  });
+});
+
+describe('createAnswerAgent', () => {
+  it('targets the answer endpoint of the organization when no API base URL is provided', () => {
+    const agent = createAnswerAgent('agent-123', 'my-org', 'prod');
+
+    expect(agent.url).toBe(
+      'https://my-org.org.coveo.com/api/v1/organizations/my-org/agents/agent-123/answer'
+    );
+  });
+
+  it('targets the answer endpoint through the API base URL (proxy) when one is provided', () => {
+    const agent = createAnswerAgent(
+      'agent-123',
+      'my-org',
+      'prod',
+      'https://search-proxy.example.com'
+    );
+
+    expect(agent.url).toBe(
+      'https://search-proxy.example.com/api/v1/organizations/my-org/agents/agent-123/answer'
+    );
   });
 });

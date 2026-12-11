@@ -1,18 +1,9 @@
 import {createAnswerRunner} from '../../../api/knowledge/answer-generation/agents/answer-agent/answer-agent-runner.js';
-import {createFollowUpAgent} from '../../../api/knowledge/answer-generation/agents/follow-up-agent/follow-up-agent.js';
-import {createFollowUpStrategy} from '../../../api/knowledge/answer-generation/agents/follow-up-agent/follow-up-answer-strategy.js';
+import {createFollowUpRunner} from '../../../api/knowledge/answer-generation/agents/follow-up-agent/follow-up-agent-runner.js';
 import type {InsightEngine} from '../../../app/insight-engine/insight-engine.js';
 import type {SearchEngine} from '../../../app/search-engine/search-engine.js';
-import {fromAnalyticsStateToAnalyticsParams} from '../../../features/configuration/analytics-params.js';
 import {setAgentId} from '../../../features/configuration/configuration-actions.js';
 import {
-  selectAccessToken,
-  selectEnvironment,
-  selectOrganizationId,
-} from '../../../features/configuration/configuration-selectors.js';
-import {
-  activeFollowUpStartFailed,
-  createFollowUpAnswer,
   dislikeFollowUp,
   likeFollowUp,
 } from '../../../features/follow-up-answers/follow-up-answers-actions.js';
@@ -112,12 +103,7 @@ export function buildGeneratedAnswerWithFollowUps(
   const getState = () => engine.state;
   engine.dispatch(setAgentId(props.agentId));
 
-  const organizationId = selectOrganizationId(getState());
-  const accessToken = selectAccessToken(getState());
-  const environment = selectEnvironment(getState());
-
-  const followUpAgent = createFollowUpAgent(props.agentId, organizationId, environment);
-  const followUpStrategy = createFollowUpStrategy(engine.dispatch);
+  const followUpRunner = createFollowUpRunner(props.agentId);
   const answerRunner = createAnswerRunner();
 
   return {
@@ -233,33 +219,12 @@ export function buildGeneratedAnswerWithFollowUps(
         return;
       }
 
-      followUpAgent.abortRun();
-      engine.dispatch(createFollowUpAnswer({question}));
-      const analyticsParams = fromAnalyticsStateToAnalyticsParams(
-        getState().configuration.analytics,
-        engine.navigatorContext
+      await followUpRunner.run(
+        {question, conversationId, conversationToken},
+        getState(),
+        engine.dispatch,
+        () => engine.navigatorContext
       );
-      try {
-        await followUpAgent.runAgent(
-          {
-            forwardedProps: {
-              q: question,
-              analytics: analyticsParams.analytics,
-              conversationId,
-              conversationToken,
-              accessToken,
-            },
-          },
-          followUpStrategy
-        );
-      } catch (error) {
-        engine.dispatch(
-          activeFollowUpStartFailed({
-            message: 'An error occurred while starting the follow-up answer generation.',
-          })
-        );
-        console.error('Error running the follow-up agent:', error);
-      }
     },
   };
 }

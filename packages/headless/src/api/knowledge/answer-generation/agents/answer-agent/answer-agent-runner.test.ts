@@ -9,6 +9,7 @@ import {
   selectDebugAgentSession,
   selectEnvironment,
   selectOrganizationId,
+  selectSearchApiBaseUrl,
 } from '../../../../../features/configuration/configuration-selectors.js';
 import {
   setIsLoading,
@@ -29,6 +30,7 @@ vi.mock('../../../../../features/configuration/configuration-selectors.js', () =
   selectEnvironment: vi.fn(),
   selectAccessToken: vi.fn(),
   selectDebugAgentSession: vi.fn(),
+  selectSearchApiBaseUrl: vi.fn(),
 }));
 
 vi.mock('../../../../../features/generated-answer/generated-answer-request.js', () => ({
@@ -65,6 +67,7 @@ describe('createAnswerRunner', () => {
     vi.mocked(selectAgentId).mockReturnValue('agent-123');
     vi.mocked(selectOrganizationId).mockReturnValue('org-123');
     vi.mocked(selectEnvironment).mockReturnValue('prod');
+    vi.mocked(selectSearchApiBaseUrl).mockReturnValue(undefined);
     vi.mocked(selectAccessToken).mockReturnValue('abc');
     vi.mocked(selectDebugAgentSession).mockReturnValue(undefined);
     vi.mocked(constructGenerateHeadAnswerParams).mockReturnValue({
@@ -92,7 +95,22 @@ describe('createAnswerRunner', () => {
 
     await runner.run(state, dispatch, navigatorProvider);
 
-    expect(createAnswerAgent).toHaveBeenCalledWith('agent-123', 'org-123', 'prod');
+    expect(createAnswerAgent).toHaveBeenCalledWith('agent-123', 'org-123', 'prod', undefined);
+  });
+
+  it('creates the agent with the search API base URL (proxy) when one is configured', async () => {
+    vi.mocked(selectSearchApiBaseUrl).mockReturnValue('https://search-proxy.example.com');
+    const runner = buildRunner();
+
+    await runner.run(state, dispatch, navigatorProvider);
+
+    expect(selectSearchApiBaseUrl).toHaveBeenCalledWith(state);
+    expect(createAnswerAgent).toHaveBeenCalledWith(
+      'agent-123',
+      'org-123',
+      'prod',
+      'https://search-proxy.example.com'
+    );
   });
 
   it('builds the strategy and executes the agent with forwarded props', async () => {

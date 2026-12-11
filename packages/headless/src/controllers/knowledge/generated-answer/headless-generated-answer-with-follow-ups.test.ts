@@ -165,11 +165,11 @@ describe('GeneratedAnswerWithFollowUps', () => {
     expect(setAgentId).toHaveBeenCalledWith('test-agent-id');
   });
 
-  it('creates a follow-up agent with the configuration context', () => {
+  it('does not create a follow-up agent before a follow-up is asked', () => {
     createGeneratedAnswerWithFollowUps({agentId: 'agent-xyz'});
 
-    expect(mockCreateFollowUpAgent).toHaveBeenCalledWith('agent-xyz', 'org-123', 'prod');
-    expect(mockCreateFollowUpStrategy).toHaveBeenCalledWith(engine.dispatch);
+    expect(mockCreateFollowUpAgent).not.toHaveBeenCalled();
+    expect(mockCreateFollowUpStrategy).not.toHaveBeenCalled();
   });
 
   describe('state getter', () => {
@@ -617,8 +617,8 @@ describe('GeneratedAnswerWithFollowUps', () => {
     const conversationId = 'conversation-123';
     const conversationToken = 'token-123';
 
-    it('dispatches createFollowUpAnswer and runs the follow-up agent', () => {
-      engine = buildEngineWithGeneratedAnswer({
+    const buildEngineWithConversation = () =>
+      buildEngineWithGeneratedAnswer({
         followUpAnswers: {
           ...getFollowUpAnswersInitialState(),
           conversationId,
@@ -626,12 +626,16 @@ describe('GeneratedAnswerWithFollowUps', () => {
           isEnabled: true,
         },
       });
+
+    it('dispatches createFollowUpAnswer and runs the follow-up agent', () => {
+      engine = buildEngineWithConversation();
       const controller = createGeneratedAnswerWithFollowUps();
 
       controller.askFollowUp(question);
 
-      expect(mockFollowUpAgent.abortRun).toHaveBeenCalledTimes(1);
+      expect(mockFollowUpAgent.abortRun).not.toHaveBeenCalled();
       expect(mockCreateFollowUpAnswer).toHaveBeenCalledWith({question});
+      expect(mockCreateFollowUpStrategy).toHaveBeenCalledWith(engine.dispatch);
       expect(mockFollowUpAgent.runAgent).toHaveBeenCalledWith(
         {
           forwardedProps: {
@@ -650,6 +654,61 @@ describe('GeneratedAnswerWithFollowUps', () => {
         },
         mockFollowUpStrategy
       );
+    });
+
+    it('creates the follow-up agent on the organization endpoint when no proxy is configured', () => {
+      engine = buildEngineWithConversation();
+      const controller = createGeneratedAnswerWithFollowUps({agentId: 'agent-xyz'});
+
+      controller.askFollowUp(question);
+
+      expect(mockCreateFollowUpAgent).toHaveBeenCalledWith(
+        'agent-xyz',
+        'org-123',
+        'prod',
+        undefined
+      );
+    });
+
+    it('creates the follow-up agent with the search proxy base URL when one is configured', () => {
+      engine = buildEngineWithConversation();
+      engine.state.configuration.search.apiBaseUrl = 'https://search-proxy.example.com';
+      const controller = createGeneratedAnswerWithFollowUps({agentId: 'agent-xyz'});
+
+      controller.askFollowUp(question);
+
+      expect(mockCreateFollowUpAgent).toHaveBeenCalledWith(
+        'agent-xyz',
+        'org-123',
+        'prod',
+        'https://search-proxy.example.com'
+      );
+    });
+
+    it('sends the access token of the engine state when the follow-up is asked', () => {
+      engine = buildEngineWithConversation();
+      const controller = createGeneratedAnswerWithFollowUps();
+      engine.state.configuration.accessToken = 'renewed-token';
+
+      controller.askFollowUp(question);
+
+      expect(mockFollowUpAgent.runAgent).toHaveBeenCalledWith(
+        {
+          forwardedProps: expect.objectContaining({accessToken: 'renewed-token'}),
+        },
+        mockFollowUpStrategy
+      );
+    });
+
+    it('aborts the running follow-up before asking another one', () => {
+      engine = buildEngineWithConversation();
+      const controller = createGeneratedAnswerWithFollowUps();
+
+      controller.askFollowUp(question);
+      controller.askFollowUp('And what about Y?');
+
+      expect(mockFollowUpAgent.abortRun).toHaveBeenCalledTimes(1);
+      expect(mockFollowUpAgent.runAgent).toHaveBeenCalledTimes(2);
     });
 
     it('does not run the agent when the question is empty', () => {
