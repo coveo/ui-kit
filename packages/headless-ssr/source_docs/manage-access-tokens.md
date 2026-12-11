@@ -119,16 +119,25 @@ const TOKEN_LIFETIME_MS = 60 * 60 * 1000; // The validity you request for each t
 const RENEWAL_MARGIN_MS = 5 * 60 * 1000;
 
 let cached: {token: string; expiresAt: number} | undefined;
+let pending: Promise<string> | undefined;
 
-export async function getSearchToken({refresh = false} = {}): Promise<string> {
+export function getSearchToken({refresh = false} = {}): Promise<string> {
   if (!refresh && cached && cached.expiresAt - RENEWAL_MARGIN_MS > Date.now()) {
-    return cached.token;
+    return Promise.resolve(cached.token);
   }
-  const token = await requestSearchToken(process.env.COVEO_API_KEY!, TOKEN_LIFETIME_MS);
-  cached = {token, expiresAt: Date.now() + TOKEN_LIFETIME_MS};
-  return token;
+  pending ??= requestSearchToken(process.env.COVEO_API_KEY!, TOKEN_LIFETIME_MS)
+    .then((token) => {
+      cached = {token, expiresAt: Date.now() + TOKEN_LIFETIME_MS};
+      return token;
+    })
+    .finally(() => {
+      pending = undefined;
+    });
+  return pending;
 }
 ```
+
+Requests that arrive while a token is being generated share that call (`pending`), so a burst of requests generates one token, not one each.
 
 `requestSearchToken()` stands for your call to the [search token API](https://docs.coveo.com/en/56/), authenticated with an API key read from the server's environment.
 This cache holds one token for every visitor; if your tokens are per user, cache them per user, or not at all.
