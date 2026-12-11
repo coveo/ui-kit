@@ -1,4 +1,8 @@
-import type {AnalyticsConfiguration, SearchEngineConfiguration} from '@coveo/headless';
+import type {
+  AnalyticsConfiguration,
+  LegacyAnalytics,
+  SearchEngineConfiguration,
+} from '@coveo/headless';
 import {
   type AnalyticsPayload,
   augmentAnalyticsConfigWithAtomicVersion,
@@ -14,44 +18,27 @@ export function getAnalyticsConfig(
   enabled: boolean,
   store: ReturnType<typeof createSearchStore>
 ): AnalyticsConfiguration {
-  switch (searchEngineConfig.analytics?.analyticsMode) {
-    case 'next':
-      return getNextAnalyticsConfig(searchEngineConfig, enabled);
+  const {analytics} = searchEngineConfig;
+  switch (analytics?.analyticsMode) {
+    case 'legacy':
+      return getLegacyAnalyticsConfig(analytics, enabled, store);
     default:
-      return getLegacyAnalyticsConfig(searchEngineConfig, enabled, store);
+      return getNextAnalyticsConfig(searchEngineConfig, enabled);
   }
 }
 
 function getLegacyAnalyticsConfig(
-  searchEngineConfig: SearchEngineConfiguration,
+  analytics: LegacyAnalytics,
   enabled: boolean,
   store: ReturnType<typeof createSearchStore>
-): AnalyticsConfiguration {
-  const analyticsClientMiddleware = (event: string, payload: AnalyticsPayload) =>
-    augmentAnalytics(event, payload, store, searchEngineConfig);
-
-  const defaultConfiguration: AnalyticsConfiguration = {
-    analyticsClientMiddleware,
+): LegacyAnalytics {
+  return {
     enabled,
     ...augmentAnalyticsConfigWithDocument(),
-  };
-
-  const immutableConfiguration: AnalyticsConfiguration = {
+    ...analytics,
     ...augmentAnalyticsConfigWithAtomicVersion(),
-  };
-
-  if (searchEngineConfig.analytics) {
-    return {
-      ...defaultConfiguration,
-      ...searchEngineConfig.analytics,
-      analyticsClientMiddleware,
-      ...immutableConfiguration,
-    };
-  }
-
-  return {
-    ...defaultConfiguration,
-    ...immutableConfiguration,
+    analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
+      augmentAnalytics(event, payload, store, analytics),
   };
 }
 
@@ -59,9 +46,9 @@ function augmentAnalytics(
   event: string,
   payload: AnalyticsPayload,
   store: ReturnType<typeof createSearchStore>,
-  config: SearchEngineConfiguration
+  analytics: LegacyAnalytics
 ) {
-  let result = augmentWithExternalMiddleware(event, payload, config);
+  let result = augmentWithExternalMiddleware(event, payload, analytics);
   result = augmentAnalyticsWithAtomicVersion(result);
   result = augmentAnalyticsWithFacetTitles(result, store);
   return result;

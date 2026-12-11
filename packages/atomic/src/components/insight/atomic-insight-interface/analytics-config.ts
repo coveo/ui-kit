@@ -1,9 +1,11 @@
 import type {
   AnalyticsConfiguration as InsightAnalyticsConfiguration,
   EngineConfiguration as InsightEngineConfiguration,
+  LegacyAnalytics,
 } from '@coveo/headless/insight';
 import {
   type AnalyticsPayload,
+  augmentAnalyticsConfigWithDocument,
   augmentAnalyticsWithAtomicVersion,
   augmentWithExternalMiddleware,
   getNextAnalyticsConfig,
@@ -13,44 +15,27 @@ export function getAnalyticsConfig(
   searchEngineConfig: InsightEngineConfiguration,
   enabled: boolean
 ): InsightAnalyticsConfiguration {
-  switch (searchEngineConfig.analytics?.analyticsMode) {
-    case 'next':
-      return getNextAnalyticsConfig(searchEngineConfig, enabled);
+  const {analytics} = searchEngineConfig;
+  switch (analytics?.analyticsMode) {
+    case 'legacy':
+      return getLegacyAnalyticsConfig(analytics, enabled);
     default:
-      return getLegacyAnalyticsConfig(searchEngineConfig, enabled);
+      return getNextAnalyticsConfig(searchEngineConfig, enabled);
   }
 }
 
-function getLegacyAnalyticsConfig(
-  searchEngineConfig: InsightEngineConfiguration,
-  enabled: boolean
-): InsightAnalyticsConfiguration {
-  const analyticsClientMiddleware = (event: string, payload: AnalyticsPayload) =>
-    augmentAnalytics(event, payload, searchEngineConfig);
-
-  const defaultConfiguration: InsightAnalyticsConfiguration = {
-    analyticsClientMiddleware,
+function getLegacyAnalyticsConfig(analytics: LegacyAnalytics, enabled: boolean): LegacyAnalytics {
+  return {
     enabled,
-    documentLocation: document.location.href,
-    ...(document.referrer && {originLevel3: document.referrer}),
+    ...augmentAnalyticsConfigWithDocument(),
+    ...analytics,
+    analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
+      augmentAnalytics(event, payload, analytics),
   };
-
-  if (searchEngineConfig.analytics) {
-    return {
-      ...defaultConfiguration,
-      ...searchEngineConfig.analytics,
-      analyticsClientMiddleware,
-    };
-  }
-  return defaultConfiguration;
 }
 
-function augmentAnalytics(
-  event: string,
-  payload: AnalyticsPayload,
-  config: InsightEngineConfiguration
-) {
-  let result = augmentWithExternalMiddleware(event, payload, config);
+function augmentAnalytics(event: string, payload: AnalyticsPayload, analytics: LegacyAnalytics) {
+  let result = augmentWithExternalMiddleware(event, payload, analytics);
   result = augmentAnalyticsWithAtomicVersion(result);
   return result;
 }

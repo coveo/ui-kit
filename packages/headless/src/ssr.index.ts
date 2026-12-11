@@ -56,6 +56,9 @@ export type {
   AnalyticsConfiguration,
   AnalyticsRuntimeEnvironment,
   EngineConfiguration,
+  EventProtocolAnalytics,
+  LegacyAnalytics,
+  SharedAnalytics,
 } from './app/engine-configuration.js';
 export type {LoggerOptions, LogLevel} from './app/logger.js';
 export type {NavigatorContext, NavigatorContextProvider} from './app/navigator-context-provider.js';

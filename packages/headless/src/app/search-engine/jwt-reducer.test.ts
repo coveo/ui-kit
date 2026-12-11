@@ -261,6 +261,7 @@ describe('jwt-reducer', () => {
       it('should not warn when userDisplayName is not set', () => {
         reducer(
           initialState,
+          // @ts-expect-error JavaScript callers can still pass it without analyticsMode
           updateAnalyticsConfiguration({
             anonymous: true,
           })

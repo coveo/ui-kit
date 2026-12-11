@@ -61,8 +61,8 @@ describe('engine', () => {
   });
 
   it('registers the analytics configuration if specified', () => {
-    options.configuration.analytics = {
-      analyticsMode: 'next',
+    const analyticsConfiguration = {
+      analyticsMode: 'next' as const,
       anonymous: true,
       deviceId: 'deviceId',
       documentLocation: 'https://example.com/documentLocation',
@@ -78,11 +78,13 @@ describe('engine', () => {
       },
       userDisplayName: 'userDisplayName',
     };
+    // @ts-expect-error JavaScript callers can still pass anonymous in next mode
+    options.configuration.analytics = analyticsConfiguration;
 
     const engine = initEngine();
 
     const {analytics} = engine.state.configuration;
-    const {proxyBaseUrl, ...restOfAnalyticsConfiguration} = options.configuration.analytics;
+    const {proxyBaseUrl, ...restOfAnalyticsConfiguration} = analyticsConfiguration;
 
     expect(analytics).toEqual({
       ...restOfAnalyticsConfiguration,

@@ -541,6 +541,38 @@ searchInterface.i18n.addResourceBundle('en', 'translation', {
 
 If you register your own translation for this link, rename its key to `coveo-documentation`. A translation still registered under `coveo-online-help` is ignored, without an error, and the link shows the default text. Otherwise, there's nothing to do.
 
+### Analytics
+
+#### Coveo UA-only analytics options <!-- KIT-6961 -->
+
+The `initialize` method of `atomic-search-interface`, `atomic-recs-interface` and `atomic-insight-interface` takes the Headless engine configuration, whose `analytics` option is now typed by protocol: `analyticsClientMiddleware`, `anonymous` and `disableBrowserPrivacySignals` are TypeScript errors unless `analyticsMode` is `'legacy'`.
+
+**Atomic Version 3**
+
+```ts
+await searchInterface.initialize({
+  accessToken: '<ACCESS_TOKEN>',
+  organizationId: '<ORGANIZATION_ID>',
+  analytics: {anonymous: true},
+});
+```
+
+**Atomic Version 4**
+
+```ts
+await searchInterface.initialize({
+  accessToken: '<ACCESS_TOKEN>',
+  organizationId: '<ORGANIZATION_ID>',
+  analytics: {analyticsMode: 'legacy', anonymous: true},
+});
+```
+
+If you use Coveo UA, set `analyticsMode: 'legacy'` in `initialize`; otherwise, remove these options. The same applies to the `initialize` method of the Atomic Angular wrappers.
+
+Without `analyticsMode`, the interfaces now build the same analytics configuration as with `analyticsMode: 'next'`, the Headless default. They no longer add their Coveo UA analytics client middleware, and `atomic-insight-interface` now reports the `@coveo/atomic` version in the analytics `source` of its Insight API requests and Event Protocol events, as it already did with `'next'`. Apart from that, the requests that Atomic's components send don't change.
+
+Atomic adds its Coveo UA augmentation (the Atomic version and, in `atomic-search-interface`, the facet titles) only when `initialize` gets `analyticsMode: 'legacy'`. An engine that starts on Event Protocol and switches to Coveo UA later with `updateAnalyticsConfiguration` sends Coveo UA events without it.
+
 ### Commerce interfaces
 
 #### Regional formatting in commerce interfaces <!-- KIT-6282 -->

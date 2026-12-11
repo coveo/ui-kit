@@ -65,6 +65,9 @@ export type {
   AnalyticsConfiguration,
   AnalyticsRuntimeEnvironment,
   EngineConfiguration,
+  EventProtocolAnalytics,
+  LegacyAnalytics,
+  SharedAnalytics,
 } from '@coveo/headless/commerce';
 export type {LoggerOptions, LogLevel} from '@coveo/headless/commerce';
 export type {NavigatorContext} from '@coveo/headless/commerce';

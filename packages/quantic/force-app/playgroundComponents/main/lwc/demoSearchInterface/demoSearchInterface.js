@@ -60,18 +60,22 @@ export default class DemoSearchInterface extends QuanticSearchInterface {
                 timezone: TIMEZONE,
               },
               analytics: {
-                analyticsMode: this.analyticsMode,
                 ...(document.referrer && {
                   originLevel3: document.referrer.substring(0, 256),
                 }),
-                analyticsClientMiddleware: (_event, payload) => {
-                  if (!payload.customData) {
-                    payload.customData = {};
-                  }
-                  payload.customData.coveoQuanticVersion =
-                    window.coveoQuanticVersion;
-                  return payload;
-                },
+                ...(this.analyticsMode === 'legacy'
+                  ? {
+                      analyticsMode: 'legacy',
+                      analyticsClientMiddleware: (_event, payload) => {
+                        if (!payload.customData) {
+                          payload.customData = {};
+                        }
+                        payload.customData.coveoQuanticVersion =
+                          window.coveoQuanticVersion;
+                        return payload;
+                      },
+                    }
+                  : {analyticsMode: this.analyticsMode}),
               },
             },
           };

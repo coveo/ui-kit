@@ -81,6 +81,40 @@ import {buildSearchEngine} from '@coveo/headless'; // dist/esm/index.js
 
 Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
+### Analytics
+
+#### Coveo UA-only analytics options <!-- KIT-6961 -->
+
+`AnalyticsConfiguration` is a union on `analyticsMode`, so `analyticsClientMiddleware`, `anonymous` and `disableBrowserPrivacySignals`, which only Coveo UA reads, are TypeScript errors unless `analyticsMode` is `'legacy'`. Only the types change: Headless reads these options as in v3.
+
+**Headless Version 3**
+
+```ts
+const engine = buildSearchEngine({
+  configuration: {
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {anonymous: true, analyticsClientMiddleware: (_event, payload) => payload},
+  },
+});
+```
+
+**Headless Version 4**
+
+```ts
+const engine = buildSearchEngine({
+  configuration: {
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {
+      analyticsMode: 'legacy',
+      anonymous: true,
+      analyticsClientMiddleware: (_event, payload) => payload,
+    },
+  },
+});
+```
+
+If you use Coveo UA, set `analyticsMode: 'legacy'`, also in the payload of `updateAnalyticsConfiguration` when it sets `anonymous`; otherwise, remove these options. Every other option works in both modes, and the new `EventProtocolAnalytics`, `LegacyAnalytics` and `SharedAnalytics` types name the members of the union.
+
 ### Commerce
 
 #### Default parameters in commerce URLs <!-- KIT-6893 -->
