@@ -61,7 +61,7 @@ type HydrationOutcome<TStaticState, THydratedState> =
  * A hydration failure is thrown during render, so the nearest React error boundary reports it,
  * unless the `onHydrationError` prop handles it.
  *
- * See [Create providers](https://docs.coveo.com/en/obif0156/#create-providers).
+ * See [Getting started with React commerce](../../../source_docs/getting-started-react-commerce.md#create-the-providers) and [Getting started with React search](../../../source_docs/getting-started-react-search.md#create-the-provider).
  *
  * @example
  * ```tsx
