@@ -40,24 +40,15 @@ describe('atomic-smart-snippet-source', () => {
   const renderComponent = async ({
     source = mockResult,
     anchorAttributes,
-    onBeginDelayedSelectSource,
-    onCancelPendingSelectSource,
-    onSelectSource,
   }: {
     source?: Result;
     anchorAttributes?: Attr[];
-    onBeginDelayedSelectSource?: () => void;
-    onCancelPendingSelectSource?: () => void;
-    onSelectSource?: () => void;
   } = {}) => {
     const {element, atomicResult, atomicInterface} =
       await renderInAtomicResult<AtomicSmartSnippetSourceType>({
         template: html`<atomic-smart-snippet-source
           .source=${source}
           .anchorAttributes=${anchorAttributes}
-          @begin-delayed-select-source=${onBeginDelayedSelectSource}
-          @cancel-pending-select-source=${onCancelPendingSelectSource}
-          @select-source=${onSelectSource}
         ></atomic-smart-snippet-source>`,
         selector: 'atomic-smart-snippet-source',
         result: source,
@@ -267,25 +258,23 @@ describe('atomic-smart-snippet-source', () => {
 
   describe('with delayed selection', () => {
     it('should dispatch begin-delayed-select-source event on touchstart', async () => {
-      const onBeginDelayedSelectSource = vi.fn();
-      const {sourceUrlLink} = await renderComponent({
-        onBeginDelayedSelectSource,
-      });
+      const {element, sourceUrlLink} = await renderComponent();
+      const eventSpy = vi.fn();
+      element.addEventListener('begin-delayed-select-source', eventSpy);
 
       sourceUrlLink.query()?.dispatchEvent(new Event('touchstart'));
 
-      expect(onBeginDelayedSelectSource).toHaveBeenCalled();
+      expect(eventSpy).toHaveBeenCalled();
     });
 
     it('should dispatch cancel-pending-select-source event on touchend', async () => {
-      const onCancelPendingSelectSource = vi.fn();
-      const {sourceUrlLink} = await renderComponent({
-        onCancelPendingSelectSource,
-      });
+      const {element, sourceUrlLink} = await renderComponent();
+      const eventSpy = vi.fn();
+      element.addEventListener('cancel-pending-select-source', eventSpy);
 
       sourceUrlLink.query()?.dispatchEvent(new Event('touchend'));
 
-      expect(onCancelPendingSelectSource).toHaveBeenCalled();
+      expect(eventSpy).toHaveBeenCalled();
     });
   });
 });
