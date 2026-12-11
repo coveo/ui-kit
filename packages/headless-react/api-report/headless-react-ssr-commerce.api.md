@@ -85,14 +85,8 @@ export * from "@coveo/headless/ssr-commerce";
 
 // Warnings were encountered during analysis:
 //
-// dist/errors.d.ts:1:1 - (ae-undocumented) Missing documentation for "MissingEngineProviderError".
-// dist/errors.d.ts:2:5 - (ae-undocumented) Missing documentation for "message".
 // dist/ssr-commerce/commerce-engine.d.ts:18:5 - (ae-forgotten-export) The symbol "InferControllerHooksMapFromDefinition" needs to be exported by the entry point index.d.ts
-// dist/ssr-commerce/providers.d.ts:4:1 - (ae-undocumented) Missing documentation for "UnknownAction".
 // dist/ssr-commerce/providers.d.ts:17:5 - (ae-forgotten-export) The symbol "UnknownAction" needs to be exported by the entry point index.d.ts
-// dist/ssr-commerce/types.d.ts:13:1 - (ae-undocumented) Missing documentation for "ControllerHook".
-// dist/ssr-commerce/types.d.ts:17:1 - (ae-undocumented) Missing documentation for "InferControllerHooksMapFromDefinition".
-// dist/ssr-commerce/types.d.ts:20:1 - (ae-undocumented) Missing documentation for "ReactEngineDefinition".
 
 // (No @packageDocumentation comment for this package)
 
