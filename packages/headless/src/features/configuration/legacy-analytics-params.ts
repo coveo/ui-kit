@@ -10,6 +10,7 @@ export const fromAnalyticsStateToAnalyticsParams = async (
   eventDescription?: EventDescription
 ): Promise<AnalyticsParam> => {
   const isNextAnalytics = s.analyticsMode === 'next';
+  const pageId = await getPageID();
   return {
     analytics: {
       clientId: await getVisitorID(s),
@@ -27,7 +28,7 @@ export const fromAnalyticsStateToAnalyticsParams = async (
       ...(s.userDisplayName && {userDisplayName: s.userDisplayName}),
       ...(s.documentLocation && {documentLocation: s.documentLocation}),
       ...(s.deviceId && {deviceId: s.deviceId}),
-      ...(getPageID() && {pageId: getPageID()}),
+      ...(pageId && {pageId}),
       ...(isNextAnalytics && s.trackingId && {trackingId: s.trackingId}),
       ...{capture: isNextAnalytics},
       ...(isNextAnalytics && {source: getAnalyticsSource(s)}),

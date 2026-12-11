@@ -151,7 +151,7 @@ export const buildQuerySuggestRequest = async (
     locale: s.configuration.search.locale,
     timezone: s.configuration.search.timezone,
     actionsHistory: s.configuration.analytics.enabled
-      ? HistoryStore.getInstance().getHistory()
+      ? await HistoryStore.getInstance().getHistoryAsync()
       : [],
     ...(s.context && {context: s.context.contextValues}),
     ...(s.pipeline && {pipeline: s.pipeline}),

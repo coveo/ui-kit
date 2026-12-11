@@ -53,7 +53,7 @@ vi.mock('./coveo.analytics/history-store.js', async () => {
     default: {
       getInstance: () => {
         return {
-          getHistory: mockGetHistory,
+          getHistoryAsync: mockGetHistory,
         };
       },
     },
@@ -133,8 +133,8 @@ describe('#configureLegacyAnalytics', () => {
     expect(options.disableBrowserPrivacySignals).toBeUndefined();
   });
 
-  it('should extract pageId from last page view in action history', () => {
-    [
+  it('should extract pageId from last page view in action history', async () => {
+    for (const expectation of [
       {
         in: [
           {name: 'PageView', value: 'foo'},
@@ -169,10 +169,10 @@ describe('#configureLegacyAnalytics', () => {
         ],
         out: '',
       },
-    ].forEach((expectation) => {
-      mockGetHistory.mockReturnValueOnce(expectation.in);
-      expect(getPageID()).toEqual(expectation.out);
-    });
+    ]) {
+      mockGetHistory.mockResolvedValueOnce(expectation.in);
+      expect(await getPageID()).toEqual(expectation.out);
+    }
   });
 
   describe('search analytics provider', () => {
