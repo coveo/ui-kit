@@ -202,6 +202,20 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * from a provided one, even one whose cart is empty.
    */
   commerceContextProvider?: CommerceContextProvider;
+  /**
+   * The catalog ID that the app's A2-UI contract package exports, such as `CONVERSE_CATALOG_ID`.
+   * Sent with every request, as `a2uiRendererCapabilities`.
+   *
+   * @remarks
+   * - The catalog ID carries the schema version the app is built on. The endpoint writes it on
+   *   every surface it sends.
+   * - The endpoint refuses a catalog ID it doesn't serve, such as one of a later schema version
+   *   than its own, with a `400` before the turn starts. The request fails, and its error starts
+   *   with `Catalog not supported` and names the schema version the endpoint serves.
+   * - Without it, requests declare no catalog, and the endpoint answers with the catalog ID
+   *   without a version.
+   */
+  catalogId?: string;
   /** The identifier of the configured agent that answers the session. Sent with every request. */
   agentConfigurationId: string;
   /** The tracking identifier of the experience. Sent with every request. */
@@ -703,6 +717,7 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * - `navigatorContextProvider` isn't a function.
  * - `sessionId` isn't a UUID, `sessionToken` is blank or set without `sessionId`, or `sessionId`
  *   and `sessionToRestore` are both set.
+ * - `catalogId` is set and blank.
  * - `sessionToRestore` has a `version` this client doesn't support.
  * - `initialize` isn't `false`, and the contracts don't accept `SessionShell`'s `initialize` with
  *   an empty payload.
@@ -820,6 +835,9 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     throw new Error('A session requires a navigatorContextProvider.');
   }
   validateSessionKeys(config);
+  if (config.catalogId !== undefined) {
+    requireNonBlank(config, ['catalogId'], 'A session');
+  }
   if (config.initialize !== false) {
     requireInitializeContract(
       config.contracts,
@@ -1238,6 +1256,10 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
     if (commerceContext !== undefined) {
       base.pinnedProducts = commerceContext.pinnedProducts ?? [];
+    }
+
+    if (config.catalogId !== undefined) {
+      base.a2uiRendererCapabilities = {'1.0': {supportedCatalogIds: [config.catalogId]}};
     }
 
     return base;

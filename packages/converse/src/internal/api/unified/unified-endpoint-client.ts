@@ -2,6 +2,7 @@ import type {ConverseRequestModel} from './unified-endpoint-types.js';
 import {
   isSuccessResponse,
   readActionInFlightConflict,
+  readCatalogNotSupported,
   isTransientStatus,
   transformError,
   type ActionInFlightConflict,
@@ -82,6 +83,10 @@ const createCallUnifiedEndpoint = (): UnifiedEndpointClient['call'] => {
         const conflict = await readActionInFlightConflict(response);
         if (conflict) {
           return {success: false, error: ACTION_IN_FLIGHT_ERROR, conflict, status: response.status};
+        }
+        const catalogNotSupported = await readCatalogNotSupported(response);
+        if (catalogNotSupported) {
+          return {success: false, error: catalogNotSupported, status: response.status};
         }
         return {
           success: false,

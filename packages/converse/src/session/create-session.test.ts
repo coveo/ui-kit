@@ -291,6 +291,27 @@ describe('createSession lifecycle', () => {
       ).toThrow('navigatorContextProvider');
     });
 
+    it.each(['', '  '])('throws when the catalogId is %j', (catalogId) => {
+      expect(() => createSession({...baseConfig, catalogId})).toThrow('catalogId');
+    });
+
+    it('sends the catalog ID as the renderer capabilities with the request', async () => {
+      const catalogId = 'https://schema.converse.coveo.com/a2-ui/v1.3/catalog.json';
+      const session = createSession({...baseConfig, catalogId});
+
+      const stream = queueStream();
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+      await stream.opened;
+
+      expect(callMock.mock.calls[0][0]).toMatchObject({
+        a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [catalogId]}},
+      });
+
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await turn;
+    });
+
     it('sends the agent configuration and tracking id, and the navigator locale, with the request', async () => {
       const session = createSession(baseConfig);
 
