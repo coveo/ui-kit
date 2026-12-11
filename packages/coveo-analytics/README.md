@@ -12,6 +12,8 @@ npm install coveo.analytics
 
 `coveo.analytics` ships ES modules only and requires Node.js 24.11 or a later 24.x release. Coveo's UI libraries (Headless, Atomic and Quantic) already log their own events, so you only need this package to log events from a UI that doesn't use them.
 
+The package is compiled to ECMAScript 2024, so it runs in the browsers of the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/): current versions of Chrome, Firefox, Safari and Edge. Internet Explorer 11 isn't supported.
+
 ## Usage
 
 ```ts
@@ -27,8 +29,6 @@ await client.sendCustomEvent({
 ```
 
 The API key needs the **Push** privilege on the [Analytics Data domain](https://docs.coveo.com/en/1707/). To load the library with a `<script>` snippet and log events through the global `coveoua` function instead, see the [usage guide](https://github.com/coveo/ui-kit/blob/main/packages/coveo-analytics/docs/usage.md).
-
-The package is compiled to ECMAScript 2024, so it runs in the browsers of the [Coveo browser support policy](https://docs.coveo.com/en/oc2f2377/): current versions of Chrome, Firefox, Safari and Edge. Internet Explorer 11 isn't supported.
 
 ## Entry points
 
