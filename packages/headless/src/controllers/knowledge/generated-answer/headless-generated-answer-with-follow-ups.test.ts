@@ -309,6 +309,23 @@ describe('GeneratedAnswerWithFollowUps', () => {
         expect.any(Function)
       );
     });
+
+    it('drops the retry when a search starts before the thunk runs', () => {
+      engine.dispatch.mockImplementation((action) => action);
+      const controller = createGeneratedAnswerWithFollowUps();
+
+      controller.retry();
+      getDispatchedThunk()(
+        engine.dispatch,
+        () => ({
+          ...engine.state,
+          search: {...engine.state.search, requestId: 'new-search-request-id'},
+        }),
+        {}
+      );
+
+      expect(mockAnswerRunner.run).not.toHaveBeenCalled();
+    });
   });
 
   describe('like', () => {

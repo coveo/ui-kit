@@ -11,6 +11,8 @@ import {
   setIsEnabled,
 } from '../../../features/follow-up-answers/follow-up-answers-actions.js';
 import {generatedAnswerAnalyticsClient} from '../../../features/generated-answer/generated-answer-analytics-actions.js';
+import {updateQuery} from '../../../features/query/query-actions.js';
+import {queryReducer as query} from '../../../features/query/query-slice.js';
 import {buildGeneratedAnswerWithFollowUps} from './headless-generated-answer-with-follow-ups.js';
 
 describe('generated answer with follow-ups, when the access token expires', () => {
@@ -152,6 +154,20 @@ describe('generated answer with follow-ups, when the access token expires', () =
     expect(renewAccessToken).toHaveBeenCalledTimes(1);
     expect(getAgentRequestAuthorizations('follow-up')).toEqual([]);
     expect(controller.state.followUpAnswers.followUpAnswers).toEqual([]);
+  });
+
+  it('drops a retry when a search that waits on the same renewal starts its own answer', async () => {
+    const {engine, controller} = buildController(buildJwt(-60));
+    engine.addReducers({query});
+    engine.dispatch(updateQuery({q: 'How do I renew a token?'}));
+
+    engine.executeFirstSearch();
+    controller.retry();
+
+    await vi.waitFor(() => expect(getAgentRequestAuthorizations('answer')).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(renewAccessToken).toHaveBeenCalledTimes(1);
+    expect(getAgentRequestAuthorizations('answer')).toEqual([`Bearer ${renewedAccessToken}`]);
   });
 
   it('renews an expired token before it retries the answer', async () => {
