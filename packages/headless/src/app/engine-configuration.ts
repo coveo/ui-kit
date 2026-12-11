@@ -89,6 +89,8 @@ export interface AnalyticsConfiguration {
   originLevel3?: string;
   /**
    * analyticsClientMiddleware allows to hook into an analytics event payload before it is sent to the Coveo platform.
+   *
+   * Applies only to Coveo UA (`analyticsMode: 'legacy'`). Event Protocol ignores it, and the engine logs a warning when it is set without `analyticsMode: 'legacy'`.
    */
   analyticsClientMiddleware?: AnalyticsClientSendEventHook;
   /**
@@ -99,6 +101,8 @@ export interface AnalyticsConfiguration {
   /**
    * Whether analytics events should be logged anonymously.
    * If set to true, the Usage Analytics Write API will not extract the name and userDisplayName, if present, from the search token
+   *
+   * Applies only to Coveo UA (`analyticsMode: 'legacy'`). Event Protocol ignores it, and the engine logs a warning when it is set without `analyticsMode: 'legacy'`.
    */
   anonymous?: boolean;
   /**
@@ -115,6 +119,8 @@ export interface AnalyticsConfiguration {
   documentLocation?: string;
   /**
    * The unique identifier of the tracking target.
+   *
+   * Applies only to Event Protocol (`analyticsMode: 'next'`). Coveo UA ignores it.
    */
   trackingId?: string;
   /**
@@ -163,6 +169,7 @@ export interface AnalyticsConfiguration {
    * This option:
    * - applies only when `analyticsMode` is explicitly set to `'legacy'`;
    * - has no effect with `analyticsMode: 'next'`, which does not honor these signals;
+   * - makes the engine log a warning when it is set without `analyticsMode: 'legacy'`;
    * - does not override an explicit `enabled: false` or a runtime
    *   `disableAnalytics()` call, which always disable analytics.
    *
