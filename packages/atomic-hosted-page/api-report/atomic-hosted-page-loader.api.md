@@ -7,10 +7,6 @@
 // @public (undocumented)
 export function defineCustomElements(): Promise<unknown>;
 
-// Warnings were encountered during analysis:
-//
-// loader/index.d.ts:1:1 - (ae-undocumented) Missing documentation for "defineCustomElements".
-
 // (No @packageDocumentation comment for this package)
 
 ```

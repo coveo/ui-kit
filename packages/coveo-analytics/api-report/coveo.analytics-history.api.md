@@ -66,32 +66,6 @@ interface WebStorage {
     setItem(key: string, data: string): void | Promise<void>;
 }
 
-// Warnings were encountered during analysis:
-//
-// dist/definitions/history.d.ts:2:22 - (ae-undocumented) Missing documentation for "STORE_KEY".
-// dist/definitions/history.d.ts:3:22 - (ae-undocumented) Missing documentation for "MAX_NUMBER_OF_HISTORY_ELEMENTS".
-// dist/definitions/history.d.ts:4:22 - (ae-undocumented) Missing documentation for "MIN_THRESHOLD_FOR_DUPLICATE_VALUE".
-// dist/definitions/history.d.ts:5:22 - (ae-undocumented) Missing documentation for "MAX_VALUE_SIZE".
-// dist/definitions/history.d.ts:6:1 - (ae-undocumented) Missing documentation for "HistoryStore".
-// dist/definitions/history.d.ts:9:5 - (ae-undocumented) Missing documentation for "addElement".
-// dist/definitions/history.d.ts:10:5 - (ae-undocumented) Missing documentation for "addElementAsync".
-// dist/definitions/history.d.ts:11:5 - (ae-undocumented) Missing documentation for "getHistory".
-// dist/definitions/history.d.ts:12:5 - (ae-undocumented) Missing documentation for "getHistoryAsync".
-// dist/definitions/history.d.ts:15:5 - (ae-undocumented) Missing documentation for "setHistory".
-// dist/definitions/history.d.ts:16:5 - (ae-undocumented) Missing documentation for "clear".
-// dist/definitions/history.d.ts:17:5 - (ae-undocumented) Missing documentation for "getMostRecentElement".
-// dist/definitions/history.d.ts:24:1 - (ae-undocumented) Missing documentation for "HistoryElement".
-// dist/definitions/history.d.ts:25:5 - (ae-undocumented) Missing documentation for "name".
-// dist/definitions/history.d.ts:26:5 - (ae-undocumented) Missing documentation for "value".
-// dist/definitions/history.d.ts:27:5 - (ae-undocumented) Missing documentation for "time".
-// dist/definitions/history.d.ts:28:5 - (ae-undocumented) Missing documentation for "internalTime".
-// dist/definitions/history.d.ts:30:1 - (ae-undocumented) Missing documentation for "HistoryViewElement".
-// dist/definitions/history.d.ts:31:5 - (ae-undocumented) Missing documentation for "title".
-// dist/definitions/storage.d.ts:2:1 - (ae-undocumented) Missing documentation for "WebStorage".
-// dist/definitions/storage.d.ts:3:5 - (ae-undocumented) Missing documentation for "getItem".
-// dist/definitions/storage.d.ts:4:5 - (ae-undocumented) Missing documentation for "removeItem".
-// dist/definitions/storage.d.ts:5:5 - (ae-undocumented) Missing documentation for "setItem".
-
 // (No @packageDocumentation comment for this package)
 
 ```

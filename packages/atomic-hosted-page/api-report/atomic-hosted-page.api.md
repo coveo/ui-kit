@@ -25,12 +25,6 @@ export interface InitializationOptions {
     pageId: string;
 }
 
-// Warnings were encountered during analysis:
-//
-// dist/components/atomic-hosted-ui/atomic-hosted-ui.d.ts:8:1 - (ae-undocumented) Missing documentation for "InitializationOptions".
-// dist/components/atomic-hosted-ui/atomic-hosted-ui.d.ts:36:5 - (ae-undocumented) Missing documentation for "initialize".
-// dist/components/atomic-hosted-ui/atomic-hosted-ui.d.ts:37:5 - (ae-undocumented) Missing documentation for "render".
-
 // (No @packageDocumentation comment for this package)
 
 ```

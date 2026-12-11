@@ -19,11 +19,6 @@ export interface SamlClientOptions {
     provider: string;
 }
 
-// Warnings were encountered during analysis:
-//
-// dist/definitions/saml/saml-client.d.ts:1:1 - (ae-undocumented) Missing documentation for "SamlClientOptions".
-// dist/definitions/saml/saml-client.d.ts:17:1 - (ae-undocumented) Missing documentation for "SamlClient".
-
 // (No @packageDocumentation comment for this package)
 
 ```

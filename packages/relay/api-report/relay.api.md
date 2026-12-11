@@ -77,11 +77,6 @@ export interface RelayEvent extends RelayPayload {
 // @public
 export type RelayPayload = Record<string, any>;
 
-// Warnings were encountered during analysis:
-//
-// src/constants.ts:1:14 - (ae-undocumented) Missing documentation for "clientIdKey".
-// src/environment/browser/browser.ts:22:1 - (ae-undocumented) Missing documentation for "buildBrowserEnvironment".
-
 // (No @packageDocumentation comment for this package)
 
 ```

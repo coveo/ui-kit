@@ -7,9 +7,12 @@
  * - `ae-forgotten-export`: a public signature references a type the entry point doesn't export
  *   (an internal type leaking through the public surface). `includeForgottenExports` also writes
  *   that type's declaration into the report, so a change to it shows up as a diff.
- * - `ae-undocumented`: an exported declaration has no TSDoc comment.
  * - Every other api-extractor finding, such as `ae-incompatible-release-tags` (a public signature
  *   references an `@internal` or `@alpha` type).
+ *
+ * An exported declaration without TSDoc is marked `(undocumented)` in the report by api-extractor
+ * itself, so `ae-undocumented` stays out of it: its messages would add a `file.d.ts:line` footer
+ * line per member, which shifts with every unrelated edit to the declaration file.
  *
  * `ae-unresolved-link` is off: Typedoc checks `{@link}` targets, and api-extractor can't resolve
  * links to members.
@@ -59,7 +62,7 @@ export function extractorConfig({
       extractorMessageReporting: {
         default: {logLevel: 'warning', addToApiReportFile: true},
         'ae-forgotten-export': {logLevel: 'error', addToApiReportFile: true},
-        'ae-undocumented': {logLevel: 'warning', addToApiReportFile: true},
+        'ae-undocumented': {logLevel: 'none'},
         'ae-incompatible-release-tags': {logLevel: 'error', addToApiReportFile: true},
         'ae-internal-missing-underscore': {logLevel: 'none'},
         'ae-missing-release-tag': {logLevel: 'none'},
