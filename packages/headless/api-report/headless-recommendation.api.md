@@ -1346,10 +1346,6 @@ interface GeneratedAnswerAnalyticsClient {
     // (undocumented)
     logGeneratedAnswerFeedback: (feedback: GeneratedAnswerFeedback) => CustomAction;
     // (undocumented)
-    logGeneratedAnswerHideAnswers: () => CustomAction;
-    // (undocumented)
-    logGeneratedAnswerShowAnswers: () => CustomAction;
-    // (undocumented)
     logGeneratedAnswerStreamEnd(answerGenerated: boolean, answerId?: string, answerTextIsEmpty?: boolean): CustomAction;
     // @deprecated (undocumented)
     logHoverCitation(citationId: string, citationHoverTimeMs: number): CustomAction;
@@ -1491,7 +1487,6 @@ interface GeneratedAnswerState extends GeneratedAnswerBase {
     id: string;
     isAnswerGenerated: boolean;
     isEnabled: boolean;
-    isVisible: boolean;
     // Warning: (ae-forgotten-export) The symbol "GeneratedResponseFormat" needs to be exported by the entry point recommendation.index.d.ts
     responseFormat: GeneratedResponseFormat;
 }
@@ -3722,14 +3717,12 @@ interface WordCorrection {
 // dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:25:5 - (ae-undocumented) Missing documentation for "logOpenGeneratedAnswerFollowUpSource".
 // dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:27:5 - (ae-undocumented) Missing documentation for "logHoverCitation".
 // dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:28:5 - (ae-undocumented) Missing documentation for "logHoverCitation".
-// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:29:5 - (ae-undocumented) Missing documentation for "logGeneratedAnswerShowAnswers".
-// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:30:5 - (ae-undocumented) Missing documentation for "logGeneratedAnswerHideAnswers".
-// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:32:5 - (ae-undocumented) Missing documentation for "logCopyGeneratedAnswer".
-// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:33:5 - (ae-undocumented) Missing documentation for "logCopyGeneratedAnswer".
-// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:34:5 - (ae-undocumented) Missing documentation for "logRetryGeneratedAnswer".
-// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:35:5 - (ae-undocumented) Missing documentation for "logGeneratedAnswerExpand".
-// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:36:5 - (ae-undocumented) Missing documentation for "logGeneratedAnswerCollapse".
-// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:37:5 - (ae-undocumented) Missing documentation for "logGeneratedAnswerStreamEnd".
+// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:30:5 - (ae-undocumented) Missing documentation for "logCopyGeneratedAnswer".
+// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:31:5 - (ae-undocumented) Missing documentation for "logCopyGeneratedAnswer".
+// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:32:5 - (ae-undocumented) Missing documentation for "logRetryGeneratedAnswer".
+// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:33:5 - (ae-undocumented) Missing documentation for "logGeneratedAnswerExpand".
+// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:34:5 - (ae-undocumented) Missing documentation for "logGeneratedAnswerCollapse".
+// dist/definitions/features/generated-answer/generated-answer-analytics-client.d.ts:35:5 - (ae-undocumented) Missing documentation for "logGeneratedAnswerStreamEnd".
 // dist/definitions/features/generated-answer/generated-answer-request.d.ts:12:1 - (ae-undocumented) Missing documentation for "AnswerApiQueryParams".
 // dist/definitions/features/generated-answer/generated-answer-state.d.ts:4:1 - (ae-undocumented) Missing documentation for "GenerationStepStatus".
 // dist/definitions/features/generated-answer/generated-answer-state.d.ts:5:1 - (ae-undocumented) Missing documentation for "GenerationStepName".
