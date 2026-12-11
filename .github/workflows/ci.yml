@@ -988,6 +988,8 @@ jobs:
       - 'playwright-pkg-new-template-test'
       - 'publish-preview'
       - 'changeset-major-guard'
+      - 'validate-dts'
+      - 'package-compatibility'
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
@@ -1025,6 +1027,8 @@ jobs:
       - 'playwright-pkg-new-template-test'
       - 'changeset-merge-guard'
       - 'changeset-major-guard'
+      - 'validate-dts'
+      - 'package-compatibility'
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner

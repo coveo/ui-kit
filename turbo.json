@@ -202,6 +202,10 @@
       "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/ci/api-report/**"],
       "outputs": []
     },
+    "update:api": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
     "check:package": {
       "dependsOn": ["build"],
       "inputs": [
