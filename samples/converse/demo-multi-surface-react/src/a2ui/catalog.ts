@@ -1,6 +1,6 @@
 import type {ReactComponentImplementation} from '@a2ui/react';
 import {Catalog} from '@a2ui/web_core';
-import {THERMIDOR_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
+import {CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
 import {A2UI_PROTOCOL_VERSION} from '../../../demo-schema-react/src/a2ui/components.js';
 import {Breadbox} from '../../../demo-schema-react/src/a2ui/Breadbox/Breadbox.js';
 import {BundleDisplay} from '../../../demo-schema-react/src/a2ui/BundleDisplay/BundleDisplay.js';
@@ -32,7 +32,7 @@ import {StorefrontCommerceSearch} from './CommerceSearch/StorefrontCommerceSearc
  * root is the storefront's own `CommerceSearch`, restored on Back.
  */
 export function createStorefrontCatalog(): Catalog<ReactComponentImplementation> {
-  return new Catalog<ReactComponentImplementation>(THERMIDOR_CATALOG_ID, A2UI_PROTOCOL_VERSION, [
+  return new Catalog<ReactComponentImplementation>(CONVERSE_CATALOG_ID, A2UI_PROTOCOL_VERSION, [
     ProductCarousel,
     NextActionsBar,
     createComparisonTable(),
