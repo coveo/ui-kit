@@ -515,10 +515,10 @@ export default class QuanticCategoryFacet extends LightningElement {
   }
 
   /**
-   * @param {CustomEvent<{value: string}>} evt
+   * @param {CustomEvent<{item: CategoryFacetValue}>} evt
    */
   onSelectValue(evt) {
-    const item = this.getItemFromValue(evt.detail.value);
+    const item = this.findFacetValue(evt.detail.item);
 
     if (item && this.isFacetSearchActive) {
       this.facet.facetSearch.select({
@@ -535,12 +535,15 @@ export default class QuanticCategoryFacet extends LightningElement {
     this.keepFocusInFacet('facetValue');
   }
 
-  getItemFromValue(value) {
+  findFacetValue(selected) {
     const facetValues = [...this.values, ...this.nonActiveParents];
     return (
-      (this.isFacetSearchActive ? this.facetSearchResults : facetValues)
-        // @ts-ignore
-        .find((item) => this.remoteGetValueCaption(item) === value)
+      this.isFacetSearchActive ? this.facetSearchResults : facetValues
+    ).find(
+      (item) =>
+        item.value === selected.value &&
+        item.path.length === selected.path.length &&
+        item.path.every((segment, index) => segment === selected.path[index])
     );
   }
 

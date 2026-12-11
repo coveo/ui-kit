@@ -4,6 +4,8 @@ import QuanticFacet from 'c/quanticFacet';
 import * as mockHeadlessLoader from 'c/quanticHeadlessLoader';
 import {generateFacetDependencyConditions} from 'c/quanticUtils';
 import {cleanup, buildCreateTestComponent, flushPromises} from 'c/testUtils';
+import {createElement} from 'lwc';
+import FacetWithCaptions from '../../../../../test/jest-components/facetWithCaptions/facetWithCaptions';
 
 jest.mock('c/quanticUtils', () => ({
   generateFacetDependencyConditions: jest.fn(),
@@ -61,6 +63,7 @@ const selectors = {
   facetBody: '[data-testid="facet__body"]',
   searchboxInput: '[data-testid="facet__searchbox-input"]',
   facetValue: 'c-quantic-facet-value',
+  facetValueContainer: '.facet__value-container',
   facetValuesShowMore: '[data-testid="facet-values__show-more"]',
   facetValuesShowLess: '[data-testid="facet-values__show-less"]',
   facetSearchNoMatchMessage: '[data-testid="facet-search__no-match"]',
@@ -134,6 +137,25 @@ const createTestComponent = buildCreateTestComponent(
   'c-quantic-facet',
   defaultOptions
 );
+
+function createTestComponentWithCaptions(captions, options = {}) {
+  const wrapper = createElement('x-facet-with-captions', {
+    is: FacetWithCaptions,
+  });
+  Object.assign(wrapper, {
+    engineId: defaultOptions.engineId,
+    field: defaultOptions.field,
+    facetId: defaultOptions.facetId,
+    label: defaultOptions.label,
+    ...options,
+    captions: Object.entries(captions).map(([value, caption]) => ({
+      value,
+      caption,
+    })),
+  });
+  document.body.appendChild(wrapper);
+  return wrapper.shadowRoot.querySelector('c-quantic-facet');
+}
 
 function prepareHeadlessState() {
   // @ts-ignore
@@ -692,7 +714,7 @@ describe('c-quantic-facet', () => {
                     new CustomEvent('quantic__selectvalue', {
                       bubbles: true,
                       detail: {
-                        value: selection.rawValue,
+                        item: facetValueElement.item,
                       },
                     })
                   );
@@ -773,6 +795,89 @@ describe('c-quantic-facet', () => {
                 );
               expect(facetSearchMoreMatchMessage).not.toBeNull();
             });
+          });
+        });
+      });
+
+      describe('when two facet values have the same caption', () => {
+        const messageValue = {value: 'Message', numberOfResults: 26983};
+        const threadValue = {value: 'Thread', numberOfResults: 7141};
+
+        beforeEach(() => {
+          facetState = {
+            ...initialFacetState,
+            values: [messageValue, threadValue],
+          };
+        });
+
+        it('should select the clicked facet value', async () => {
+          const element = createTestComponentWithCaptions(
+            {Message: 'Community', Thread: 'Community'},
+            {noSearch: true}
+          );
+          await flushPromises();
+
+          const facetValueElements = element.shadowRoot.querySelectorAll(
+            selectors.facetValue
+          );
+          facetValueElements[1].shadowRoot
+            .querySelector(selectors.facetValueContainer)
+            .click();
+          await flushPromises();
+
+          expect(functionsMocks.toggleSelect).toHaveBeenCalledTimes(1);
+          expect(functionsMocks.toggleSelect).toHaveBeenCalledWith(
+            expect.objectContaining(threadValue)
+          );
+        });
+      });
+
+      describe('when two facet search values have the same caption', () => {
+        const messageSearchValue = {
+          displayValue: 'Message',
+          rawValue: 'Message',
+          count: 26983,
+        };
+        const threadSearchValue = {
+          displayValue: 'Thread',
+          rawValue: 'Thread',
+          count: 7141,
+        };
+
+        beforeEach(() => {
+          facetState = {
+            ...initialFacetState,
+            values: exampleFacetValues,
+            canShowMoreValues: true,
+            facetSearch: {
+              values: [messageSearchValue, threadSearchValue],
+            },
+          };
+        });
+
+        it('should select the clicked facet search value', async () => {
+          const element = createTestComponentWithCaptions({
+            Message: 'Community',
+            Thread: 'Community',
+          });
+          await flushPromises();
+          element.shadowRoot.querySelector(selectors.searchboxInput).value =
+            'Comm';
+          await flushPromises();
+
+          const facetValueElements = element.shadowRoot.querySelectorAll(
+            selectors.facetValue
+          );
+          facetValueElements[1].shadowRoot
+            .querySelector(selectors.facetValueContainer)
+            .click();
+          await flushPromises();
+
+          expect(functionsMocks.select).toHaveBeenCalledTimes(1);
+          expect(functionsMocks.select).toHaveBeenCalledWith({
+            displayValue: threadSearchValue.rawValue,
+            rawValue: threadSearchValue.rawValue,
+            count: threadSearchValue.count,
           });
         });
       });
@@ -943,7 +1048,7 @@ describe('c-quantic-facet', () => {
                 facetValueElement.dispatchEvent(
                   new CustomEvent('quantic__selectvalue', {
                     bubbles: true,
-                    detail: {value: exampleFacetValues[selectedIndex].value},
+                    detail: {item: facetValueElement.item},
                   })
                 );
                 await flushPromises();

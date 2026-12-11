@@ -115,7 +115,7 @@ export default class QuanticCategoryFacetValue extends LightningElement {
     this.dispatchEvent(
       new CustomEvent('quantic__selectvalue', {
         detail: {
-          value: this.facetValue,
+          item: this.item,
         },
       })
     );
@@ -130,7 +130,7 @@ export default class QuanticCategoryFacetValue extends LightningElement {
       this.dispatchEvent(
         new CustomEvent('quantic__selectvalue', {
           detail: {
-            value: this.facetValue,
+            item: this.item,
           },
         })
       );

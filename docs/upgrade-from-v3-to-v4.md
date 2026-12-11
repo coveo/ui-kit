@@ -146,6 +146,30 @@ Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-cry
 
 Set `name` on every `c-quantic-tab`. To keep the URLs that are already shared and the `originLevel2` of your analytics reports, use the value that `label` had in the default language of your page.
 
+#### `quantic__selectvalue` of the Quantic facet values <!-- SFINT-7071 -->
+
+`c-quantic-facet-value` and `c-quantic-category-facet-value` send the clicked facet value in `detail.item` instead of its displayed caption in `detail.value`. Two values that showed the same caption, such as two values mapped to the same custom caption, selected the same value.
+
+**Version released with UI-Kit 3**
+
+```js
+onSelectValue(evt) {
+  const item = this.values.find((value) => this.getCaption(value) === evt.detail.value);
+  this.facet.toggleSelect(item);
+}
+```
+
+**Version released with UI-Kit 4**
+
+```js
+onSelectValue(evt) {
+  const item = this.values.find((value) => value.value === evt.detail.item.value);
+  this.facet.toggleSelect(item);
+}
+```
+
+In a custom component that listens to `quantic__selectvalue`, read `evt.detail.item` and find the value by its own fields: `value` for a facet value, `value` and `path` for a category facet value, `start` and `end` for a numeric or date range.
+
 ## Removals
 
 ### Quantic APIs and labels <!-- SFINT-7083 -->
