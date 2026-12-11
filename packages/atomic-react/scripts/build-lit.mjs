@@ -1,12 +1,21 @@
-import {writeFileSync} from 'node:fs';
+import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import cem from '@coveo/atomic/custom-elements-manifest' with {type: 'json'};
+
+/**
+ * Writes one module per Atomic component in src/components/generated/, which imports the component
+ * from its own `@coveo/atomic/components/<tag>` entry point, and the components.ts files of the
+ * search and commerce entries, which re-export those modules by name. Since the package declares
+ * no side effects, bundlers drop the modules of the components that an app doesn't render, and
+ * with them the imports that would register those components.
+ */
+
+const generatedDir = 'src/components/generated';
 
 const isLitDeclaration = (declaration) => declaration?.superclass?.name === 'LitElement';
 
 const entries = [
   {
     path: 'src/components/search/components.ts',
-    content: '',
     excludedComponents: [
       'atomic-result-template',
       'atomic-recs-result-template',
@@ -18,11 +27,9 @@ const entries = [
       'src/components/insight',
       'src/components/ipx',
     ],
-    computedComponentImports: [],
   },
   {
     path: 'src/components/commerce/components.ts',
-    content: '',
     excludedComponents: [
       'atomic-product-template',
       'atomic-recs-result-template',
@@ -35,14 +42,14 @@ const entries = [
       'src/components/insight',
       'src/components/ipx',
     ],
-    computedComponentImports: [],
   },
 ];
 
-const declarationToLitImport = (declaration) => `${declaration.name} as Lit${declaration.name}`;
+const declarationToModule = (declaration) =>
+  `import {createComponent} from '@lit/react';
+import React from 'react';
+import {${declaration.name} as Lit${declaration.name}} from '@coveo/atomic/components/${declaration.tagName}';
 
-const declarationToComponent = (declaration) =>
-  `
 export const ${declaration.name} = /*@__PURE__*/ createComponent({
   tagName: '${declaration.tagName}',
   react: React,
@@ -71,35 +78,22 @@ for (const module of cem.modules) {
   }
 }
 
+rmSync(generatedDir, {recursive: true, force: true});
+mkdirSync(generatedDir, {recursive: true});
+
 for (const entry of entries) {
   if (entry.declarations.length === 0) {
+    writeFileSync(entry.path, 'export {}');
     continue;
   }
   entry.declarations.sort((a, b) => a.name.localeCompare(b.name, 'en-US', {sensitivity: 'base'}));
   for (const declaration of entry.declarations) {
-    entry.computedComponentImports.push(declarationToLitImport(declaration));
-    entry.content += declarationToComponent(declaration);
+    writeFileSync(`${generatedDir}/${declaration.tagName}.ts`, declarationToModule(declaration));
   }
-}
-
-for (const entry of entries) {
-  if (entry.computedComponentImports.length === 0) {
-    writeFileSync(entry.path, 'export {}');
-    continue;
-  }
-
-  // Sort imports deterministically to ensure consistent output across environments
-  const sortedImports = entry.computedComponentImports.toSorted((a, b) =>
-    a.localeCompare(b, 'en-US', {sensitivity: 'base'})
-  );
-
   writeFileSync(
     entry.path,
-    [
-      `import {createComponent} from '@lit/react';`,
-      `import React from 'react';`,
-      `import {${sortedImports.join(',')}} from '@coveo/atomic/components';`,
-      entry.content,
-    ].join('\n')
+    entry.declarations
+      .map(({name, tagName}) => `export {${name}} from '../generated/${tagName}.js';\n`)
+      .join('')
   );
 }

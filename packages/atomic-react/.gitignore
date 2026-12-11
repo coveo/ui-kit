@@ -4,3 +4,4 @@ dist
 # Generated files
 src/components/search/components.ts
 src/components/commerce/components.ts
+src/components/generated/
