@@ -1,7 +1,7 @@
 /* oxlint-disable @typescript-eslint/no-explicit-any -- unit test */
 
 import type {RunAgentInput} from '@ag-ui/client';
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {AnswerAgent, createAnswerAgent} from './answer-agent.js';
 
 describe('AnswerAgent', () => {
@@ -71,5 +71,43 @@ describe('createAnswerAgent', () => {
     expect(agent.url).toBe(
       'https://search-proxy.example.com/api/v1/organizations/my-org/agents/agent-123/answer'
     );
+  });
+
+  describe('when the API rejects the access token', () => {
+    const fetchMock = vi.fn();
+
+    const sendRejectedRequest = async (renewAccessToken?: () => Promise<string | null>) => {
+      vi.stubGlobal('fetch', fetchMock);
+      fetchMock
+        .mockResolvedValueOnce(new Response(null, {status: 419}))
+        .mockResolvedValueOnce(new Response(null, {status: 200}));
+      const agent = createAnswerAgent('agent-123', 'my-org', 'prod', undefined, renewAccessToken);
+
+      return agent.fetch(agent.url, {headers: {Authorization: 'Bearer expired-token'}});
+    };
+
+    afterEach(() => {
+      fetchMock.mockReset();
+      vi.unstubAllGlobals();
+    });
+
+    it('renews the token and sends the request once more with it when a renew function is provided', async () => {
+      const renewAccessToken = vi.fn().mockResolvedValue('renewed-token');
+
+      const response = await sendRejectedRequest(renewAccessToken);
+
+      expect(response.status).toBe(200);
+      expect(renewAccessToken).toHaveBeenCalledTimes(1);
+      expect(new Headers(fetchMock.mock.calls[1][1].headers).get('Authorization')).toBe(
+        'Bearer renewed-token'
+      );
+    });
+
+    it('returns the rejected response when no renew function is provided', async () => {
+      const response = await sendRejectedRequest();
+
+      expect(response.status).toBe(419);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
   });
 });

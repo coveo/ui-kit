@@ -1,6 +1,7 @@
 import type {Dispatch} from '@reduxjs/toolkit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {NavigatorContext} from '../../../../../app/navigator-context-provider.js';
+import {renewAccessToken} from '../../../../../app/renew-access-token-middleware.js';
 import {getConfigurationInitialState} from '../../../../../features/configuration/configuration-state.js';
 import {
   activeFollowUpStartFailed,
@@ -17,6 +18,10 @@ vi.mock('./follow-up-agent.js', () => ({
 
 vi.mock('./follow-up-answer-strategy.js', () => ({
   createFollowUpStrategy: vi.fn(),
+}));
+
+vi.mock('../../../../../app/renew-access-token-middleware.js', () => ({
+  renewAccessToken: vi.fn(),
 }));
 
 describe('createFollowUpRunner', () => {
@@ -74,7 +79,13 @@ describe('createFollowUpRunner', () => {
 
     await runner.run(runParams, buildState(), dispatch, navigatorProvider);
 
-    expect(createFollowUpAgent).toHaveBeenCalledWith(agentId, 'org-123', 'prod', undefined);
+    expect(createFollowUpAgent).toHaveBeenCalledWith(
+      agentId,
+      'org-123',
+      'prod',
+      undefined,
+      expect.any(Function)
+    );
   });
 
   it('creates the agent with the search API base URL (proxy) when one is configured', async () => {
@@ -82,7 +93,13 @@ describe('createFollowUpRunner', () => {
 
     await runner.run(runParams, buildState({}, proxyBaseUrl), dispatch, navigatorProvider);
 
-    expect(createFollowUpAgent).toHaveBeenCalledWith(agentId, 'org-123', 'prod', proxyBaseUrl);
+    expect(createFollowUpAgent).toHaveBeenCalledWith(
+      agentId,
+      'org-123',
+      'prod',
+      proxyBaseUrl,
+      expect.any(Function)
+    );
   });
 
   it('resolves the organization, environment and proxy from the state of each run', async () => {
@@ -101,7 +118,8 @@ describe('createFollowUpRunner', () => {
       agentId,
       'other-org',
       'hipaa',
-      proxyBaseUrl
+      proxyBaseUrl,
+      expect.any(Function)
     );
   });
 
@@ -118,6 +136,17 @@ describe('createFollowUpRunner', () => {
 
     expect(runAgentMock.mock.calls[0][0].forwardedProps.accessToken).toBe('initial-token');
     expect(runAgentMock.mock.calls[1][0].forwardedProps.accessToken).toBe('renewed-token');
+  });
+
+  it('gives the agent a function that renews the access token through the engine', async () => {
+    const runner = createFollowUpRunner(agentId);
+    vi.mocked(renewAccessToken).mockResolvedValueOnce('renewed-token');
+
+    await runner.run(runParams, buildState(), dispatch, navigatorProvider);
+    const renewAgentAccessToken = vi.mocked(createFollowUpAgent).mock.calls[0][4]!;
+
+    await expect(renewAgentAccessToken()).resolves.toBe('renewed-token');
+    expect(renewAccessToken).toHaveBeenCalledWith(dispatch);
   });
 
   it('creates the follow-up answer, then runs the agent with the forwarded props', async () => {

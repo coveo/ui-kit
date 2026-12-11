@@ -114,7 +114,23 @@ describe('GeneratedAnswerWithFollowUps', () => {
         },
       },
     });
-    return buildMockSearchEngine(state);
+    const mockEngine = buildMockSearchEngine(state);
+    // Runs the dispatched thunks, as the engine store does.
+    mockEngine.dispatch.mockImplementation((action: unknown) =>
+      typeof action === 'function'
+        ? action(mockEngine.dispatch, () => mockEngine.state, {})
+        : action
+    );
+    return mockEngine;
+  };
+
+  const getDispatchedThunk = () => {
+    const thunkCall = engine.dispatch.mock.calls.find(([action]) => typeof action === 'function');
+    return thunkCall![0] as unknown as (
+      dispatch: unknown,
+      getState: () => unknown,
+      extra: unknown
+    ) => unknown;
   };
 
   beforeEach(() => {
@@ -274,6 +290,24 @@ describe('GeneratedAnswerWithFollowUps', () => {
       );
       const navigatorContextProvider = mockAnswerRunner.run.mock.calls[0][2];
       expect(navigatorContextProvider()).toBe(engine.navigatorContext);
+    });
+
+    it('reruns the head answer generation in a thunk, with the state at the time the thunk runs', () => {
+      const controller = createGeneratedAnswerWithFollowUps();
+      controller.retry();
+      const thunkDispatch = vi.fn();
+      const stateWhenThunkRuns = {
+        ...engine.state,
+        configuration: {...engine.state.configuration, accessToken: 'renewed-token'},
+      };
+
+      getDispatchedThunk()(thunkDispatch, () => stateWhenThunkRuns, {});
+
+      expect(mockAnswerRunner.run).toHaveBeenLastCalledWith(
+        stateWhenThunkRuns,
+        thunkDispatch,
+        expect.any(Function)
+      );
     });
   });
 
@@ -666,7 +700,8 @@ describe('GeneratedAnswerWithFollowUps', () => {
         'agent-xyz',
         'org-123',
         'prod',
-        undefined
+        undefined,
+        expect.any(Function)
       );
     });
 
@@ -681,7 +716,8 @@ describe('GeneratedAnswerWithFollowUps', () => {
         'agent-xyz',
         'org-123',
         'prod',
-        'https://search-proxy.example.com'
+        'https://search-proxy.example.com',
+        expect.any(Function)
       );
     });
 
@@ -698,6 +734,55 @@ describe('GeneratedAnswerWithFollowUps', () => {
         },
         mockFollowUpStrategy
       );
+    });
+
+    it('runs the follow-up agent in a thunk, with the access token of the state at the time the thunk runs', () => {
+      engine = buildEngineWithConversation();
+      engine.dispatch.mockImplementation((action) => action);
+      const controller = createGeneratedAnswerWithFollowUps();
+
+      controller.askFollowUp(question);
+
+      expect(mockFollowUpAgent.runAgent).not.toHaveBeenCalled();
+
+      getDispatchedThunk()(
+        engine.dispatch,
+        () => ({
+          ...engine.state,
+          configuration: {...engine.state.configuration, accessToken: 'renewed-token'},
+        }),
+        {}
+      );
+
+      expect(mockFollowUpAgent.runAgent).toHaveBeenCalledWith(
+        {
+          forwardedProps: expect.objectContaining({accessToken: 'renewed-token'}),
+        },
+        mockFollowUpStrategy
+      );
+    });
+
+    it.each([
+      ['the follow-ups are disabled', {isEnabled: false}],
+      ['the conversation changed', {conversationId: 'other-conversation-id'}],
+      ['the conversation token changed', {conversationToken: 'other-conversation-token'}],
+    ])('drops the follow-up question when %s before the thunk runs', (_, followUpAnswersChange) => {
+      engine = buildEngineWithConversation();
+      engine.dispatch.mockImplementation((action) => action);
+      const controller = createGeneratedAnswerWithFollowUps();
+
+      controller.askFollowUp(question);
+      getDispatchedThunk()(
+        engine.dispatch,
+        () => ({
+          ...engine.state,
+          followUpAnswers: {...engine.state.followUpAnswers, ...followUpAnswersChange},
+        }),
+        {}
+      );
+
+      expect(mockCreateFollowUpAnswer).not.toHaveBeenCalled();
+      expect(mockFollowUpAgent.runAgent).not.toHaveBeenCalled();
     });
 
     it('aborts the running follow-up before asking another one', () => {

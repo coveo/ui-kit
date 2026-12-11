@@ -3,6 +3,7 @@
 import type {Dispatch} from '@reduxjs/toolkit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {NavigatorContext} from '../../../../../app/navigator-context-provider.js';
+import {renewAccessToken} from '../../../../../app/renew-access-token-middleware.js';
 import {
   selectAccessToken,
   selectAgentId,
@@ -39,6 +40,10 @@ vi.mock('../../../../../features/generated-answer/generated-answer-request.js', 
 
 vi.mock('./head-answer-strategy.js', () => ({
   createHeadAnswerStrategy: vi.fn(),
+}));
+
+vi.mock('../../../../../app/renew-access-token-middleware.js', () => ({
+  renewAccessToken: vi.fn(),
 }));
 
 describe('createAnswerRunner', () => {
@@ -95,7 +100,24 @@ describe('createAnswerRunner', () => {
 
     await runner.run(state, dispatch, navigatorProvider);
 
-    expect(createAnswerAgent).toHaveBeenCalledWith('agent-123', 'org-123', 'prod', undefined);
+    expect(createAnswerAgent).toHaveBeenCalledWith(
+      'agent-123',
+      'org-123',
+      'prod',
+      undefined,
+      expect.any(Function)
+    );
+  });
+
+  it('gives the agent a function that renews the access token through the engine', async () => {
+    const runner = buildRunner();
+    vi.mocked(renewAccessToken).mockResolvedValueOnce('renewed-token');
+
+    await runner.run(state, dispatch, navigatorProvider);
+    const renewAgentAccessToken = vi.mocked(createAnswerAgent).mock.calls[0][4]!;
+
+    await expect(renewAgentAccessToken()).resolves.toBe('renewed-token');
+    expect(renewAccessToken).toHaveBeenCalledWith(dispatch);
   });
 
   it('creates the agent with the search API base URL (proxy) when one is configured', async () => {
@@ -109,7 +131,8 @@ describe('createAnswerRunner', () => {
       'agent-123',
       'org-123',
       'prod',
-      'https://search-proxy.example.com'
+      'https://search-proxy.example.com',
+      expect.any(Function)
     );
   });
 
