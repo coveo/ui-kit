@@ -1,3 +1,18 @@
+## 3.69.0
+
+### Minor Changes
+
+- [#9374](https://github.com/coveo/ui-kit/pull/9374) [`04ccc7a`](https://github.com/coveo/ui-kit/commit/04ccc7a28252c76ebcc9ff21eb2541e7f38db083) - `atomic-search-interface`, `atomic-recs-interface` and `atomic-insight-interface` now add their Coveo UA analytics middleware only when `analyticsMode` is `'legacy'`. Without `'legacy'`, Headless sends Event Protocol events, which ignore the middleware, so analytics behave as before, and a default Atomic page no longer triggers the Headless warning about Coveo UA-only analytics options (`analyticsClientMiddleware`, `anonymous` and `disableBrowserPrivacySignals`). A custom `analyticsClientMiddleware` set without `analyticsMode: 'legacy'` is passed to Headless as is, so Headless warns about it. Atomic's Coveo UA augmentation (`customData.coveoAtomicVersion` and, on search, the Atomic facet labels) follows the `analyticsMode` given to `initialize`: an engine that starts in Event Protocol mode and switches to `'legacy'` later, for example through `updateAnalyticsConfiguration`, sends Coveo UA events without it.
+
+### Patch Changes
+
+- [#9389](https://github.com/coveo/ui-kit/pull/9389) [`5bbf9bb`](https://github.com/coveo/ui-kit/commit/5bbf9bb58a8a9ec8ac11dfe3083fd98fa3a9c5de) - Fix `atomic-search-interface`, `atomic-recs-interface` and `atomic-insight-interface` changing the `analytics` options passed to `initialize` when `analyticsMode` is `'next'`. The interface wrote the Atomic `source` into that object, so a frozen options object threw an error and an options object reused for another engine carried that `source` along. The interface now builds its own analytics configuration and leaves the options unchanged.
+
+- [#9302](https://github.com/coveo/ui-kit/pull/9302) [`d20513f`](https://github.com/coveo/ui-kit/commit/d20513f83c239540f711a2c5ad8eda8771f45d91) - Fix `atomic-sort-dropdown`, `atomic-commerce-sort-dropdown` and the sort sections of `atomic-refine-modal` and `atomic-commerce-refine-modal` showing a stale option after the browser Back or Forward button. Once the user had picked a sort in the dropdown, a later sort change from outside the dropdown, such as restoring it from the URL, updated the results but not the option shown. The dropdown now always shows the applied sort.
+- Updated dependencies [[`e33a469`](https://github.com/coveo/ui-kit/commit/e33a469bd2427282e0a93c211bcb35dac568e22a), [`f885121`](https://github.com/coveo/ui-kit/commit/f8851219348c2a03bc6cdab3c49ea2a59c5a22af), [`3dfacb5`](https://github.com/coveo/ui-kit/commit/3dfacb5bbdb6a01a195dc1ed3d63a2f79957cbeb), [`28e4828`](https://github.com/coveo/ui-kit/commit/28e4828d861daf139f39a2ab6146565e7d38905d), [`c30901d`](https://github.com/coveo/ui-kit/commit/c30901d5db5c4f6c91620ecfc9c3bb873ee28fb1), [`04ccc7a`](https://github.com/coveo/ui-kit/commit/04ccc7a28252c76ebcc9ff21eb2541e7f38db083)]:
+  - @coveo/headless@3.62.0
+  - @coveo/atomic-legacy@0.1.14
+
 ## 3.68.0
 
 ### Minor Changes

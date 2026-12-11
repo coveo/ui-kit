@@ -1,3 +1,19 @@
+## 3.47.0
+
+### Minor Changes
+
+- [#9362](https://github.com/coveo/ui-kit/pull/9362) [`8bebfa4`](https://github.com/coveo/ui-kit/commit/8bebfa45f6f6cc67189ce4beeb8847681c988350) - `c-quantic-sort` now checks the selected custom sort option and shows its label. It used to match each `c-quantic-sort-option` by its `value`, so unless `value` was exactly the sort expression that Headless returns, such as `date descending`, the dropdown showed that expression and no option was checked. `c-quantic-sort` now computes the value from the `criterion`, as it already did for its default options, so the `value` property of `c-quantic-sort-option` is ignored and deprecated, and setting it logs a deprecation warning once per page. Remove `value` from every `c-quantic-sort-option`: the next major version removes it.
+
+- [#9236](https://github.com/coveo/ui-kit/pull/9236) [`97ac08e`](https://github.com/coveo/ui-kit/commit/97ac08e7cc014f3727bc361a0ffca7359e058d86) - Added deprecation notices for three changes coming in the next major version. `c-quantic-did-you-mean` now warns when `query-correction-mode` isn't set, because its default changes from `legacy` to `next`: set it explicitly, `legacy` keeps the current behavior. `RecentQueryUtils.formatRecentQuery` from `c/quanticUtils` is deprecated and warns when called: use `getHeadlessBundle(engineId).HighlightUtils.highlightString()` from `c/quanticHeadlessLoader` instead. `c-quantic-tab` now warns when `name` isn't set, because `name` becomes required: set it on every tab, using the value of its `label` to keep the same identifier. Each warning is logged once per page.
+
+### Patch Changes
+
+- [#9342](https://github.com/coveo/ui-kit/pull/9342) [`d1cdc7d`](https://github.com/coveo/ui-kit/commit/d1cdc7ddaf468fc318e1f9024bc78f2e52554f8e) - In `docs/out/quantic-docs.json`, deprecated component properties are no longer marked as required, and each property now has a `deprecated` field that holds its deprecation message, or `false`. The deprecated `title` property of `quantic-refine-toggle` and `result` property of `quantic-result-action` were listed as required, so the reference told readers to set properties that log a deprecation warning.
+
+- [#9130](https://github.com/coveo/ui-kit/pull/9130) [`d17989c`](https://github.com/coveo/ui-kit/commit/d17989ce57c2fcb21baebe3aee9ff3cc236f4d11) - Always include the fields needed to open Salesforce records (`sfid`, `sfkbid`, `sfkavid`, `sfparentid` and `documenttype`) in `quantic-result-list`, `quantic-folded-result-list` and `quantic-recommendation-list`, whatever `fields-to-include` holds, so their result links open the Salesforce record. `quantic-result-label` now recognizes knowledge articles by `sfkbid` and `sfkavid`, the same way as `quantic-result-link`, instead of `sfknowledgearticleid`, so they keep their knowledge icon and label with a custom `fields-to-include`.
+- Updated dependencies [[`e33a469`](https://github.com/coveo/ui-kit/commit/e33a469bd2427282e0a93c211bcb35dac568e22a), [`f885121`](https://github.com/coveo/ui-kit/commit/f8851219348c2a03bc6cdab3c49ea2a59c5a22af), [`3dfacb5`](https://github.com/coveo/ui-kit/commit/3dfacb5bbdb6a01a195dc1ed3d63a2f79957cbeb), [`28e4828`](https://github.com/coveo/ui-kit/commit/28e4828d861daf139f39a2ab6146565e7d38905d), [`c30901d`](https://github.com/coveo/ui-kit/commit/c30901d5db5c4f6c91620ecfc9c3bb873ee28fb1), [`04ccc7a`](https://github.com/coveo/ui-kit/commit/04ccc7a28252c76ebcc9ff21eb2541e7f38db083)]:
+  - @coveo/headless@3.62.0
+
 ## 3.46.0
 
 ### Minor Changes

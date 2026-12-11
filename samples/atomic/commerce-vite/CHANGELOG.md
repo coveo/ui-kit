@@ -1,5 +1,13 @@
 # @coveo/ui-kit-sample-atomic-commerce-vite
 
+## 3.69.0
+
+### Patch Changes
+
+- Updated dependencies [[`04ccc7a`](https://github.com/coveo/ui-kit/commit/04ccc7a28252c76ebcc9ff21eb2541e7f38db083), [`5bbf9bb`](https://github.com/coveo/ui-kit/commit/5bbf9bb58a8a9ec8ac11dfe3083fd98fa3a9c5de), [`d20513f`](https://github.com/coveo/ui-kit/commit/d20513f83c239540f711a2c5ad8eda8771f45d91), [`e33a469`](https://github.com/coveo/ui-kit/commit/e33a469bd2427282e0a93c211bcb35dac568e22a), [`f885121`](https://github.com/coveo/ui-kit/commit/f8851219348c2a03bc6cdab3c49ea2a59c5a22af), [`3dfacb5`](https://github.com/coveo/ui-kit/commit/3dfacb5bbdb6a01a195dc1ed3d63a2f79957cbeb), [`28e4828`](https://github.com/coveo/ui-kit/commit/28e4828d861daf139f39a2ab6146565e7d38905d), [`c30901d`](https://github.com/coveo/ui-kit/commit/c30901d5db5c4f6c91620ecfc9c3bb873ee28fb1), [`04ccc7a`](https://github.com/coveo/ui-kit/commit/04ccc7a28252c76ebcc9ff21eb2541e7f38db083)]:
+  - @coveo/atomic@3.69.0
+  - @coveo/headless@3.62.0
+
 ## 3.68.0
 
 ### Patch Changes
