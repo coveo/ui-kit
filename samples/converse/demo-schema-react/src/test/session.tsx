@@ -2,7 +2,7 @@ import {useSyncExternalStore, type ReactElement, type ReactNode} from 'react';
 import {render, screen, waitFor} from '@testing-library/react';
 import {expect, vi} from 'vitest';
 import {createSession, type SerializedSession} from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/thermidor-schema/zod3';
+import {ComponentContractsSchema, CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
 import {SessionProvider, useSession, type DemoSession} from '../context/session.js';
 import {createConverseCatalog} from '../a2ui/components.js';
 import {SessionRequestProvider} from '../a2ui/session-request.js';
@@ -75,7 +75,7 @@ export function shellRun(
         version: '1.0',
         createSurface: {
           surfaceId,
-          catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
+          catalogId: CONVERSE_CATALOG_ID,
           components: [
             {id: 'root', component: 'SessionShell', children: ['search_box']},
             {id: 'search_box', component: 'SearchBox', suggestionsChild: 'query_suggestions'},
@@ -118,7 +118,7 @@ function instantProductsShellRun(
         version: '1.0',
         createSurface: {
           surfaceId,
-          catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
+          catalogId: CONVERSE_CATALOG_ID,
           components: [
             {id: 'root', component: 'SessionShell', children: ['search_box']},
             {

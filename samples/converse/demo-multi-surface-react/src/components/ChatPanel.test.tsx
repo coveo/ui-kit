@@ -1,5 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
+import {CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
 import App from '../App.js';
 
 /** A converse stream that completes its turn with no surface. */
@@ -14,7 +15,7 @@ function emptyTurnResponse() {
 function searchTurnResponse() {
   const createSurface = {
     surfaceId: 'ui-search',
-    catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
+    catalogId: CONVERSE_CATALOG_ID,
     components: [{id: 'root', component: 'CommerceSearch'}],
   };
   const events = [

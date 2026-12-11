@@ -13,7 +13,7 @@ import {
   type SerializedSession,
   type Session,
 } from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/thermidor-schema/zod3';
+import {ComponentContractsSchema, CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
 import {getSampleConfiguration} from '../env.js';
 import {CartStoreContext} from '../cart/CartProvider.js';
 import type {CartStore} from '../cart/cart-store.js';
@@ -322,6 +322,7 @@ function createConverseSession(
 
   return createSession({
     contracts: ComponentContractsSchema,
+    catalogId: CONVERSE_CATALOG_ID,
     organizationId,
     accessToken,
     endpoint,
@@ -334,9 +335,14 @@ function createConverseSession(
   });
 }
 
-function storageScope() {
+/**
+ * Saved conversations are kept per organization, agent configuration and catalog ID. A saved
+ * conversation replays its surfaces under the catalog ID they arrived with, and the renderer only
+ * draws the catalog it registers, so one saved under another schema version is not listed.
+ */
+export function storageScope() {
   const {organizationId, agentConfigurationId} = getSampleConfiguration();
-  return `${organizationId}:${agentConfigurationId}`;
+  return `${organizationId}:${agentConfigurationId}:${CONVERSE_CATALOG_ID}`;
 }
 
 // The tab keeps its client id in sessionStorage; when it can't, the page keeps it in memory.

@@ -52,8 +52,8 @@ catalogs:
       specifier: 23.1.0
       version: 23.1.0
     '@coveo/thermidor-schema':
-      specifier: 1.0.0-beta.63
-      version: 1.0.0-beta.63
+      specifier: 1.0.0-beta.64
+      version: 1.0.0-beta.64
     '@msw/playwright':
       specifier: 0.6.7
       version: 0.6.7
@@ -1339,7 +1339,7 @@ importers:
     devDependencies:
       '@coveo/thermidor-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.63(zod@3.25.76)
+        version: 1.0.0-beta.64(zod@3.25.76)
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
@@ -1984,7 +1984,7 @@ importers:
         version: link:../../../packages/converse
       '@coveo/thermidor-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.63(zod@3.25.76)
+        version: 1.0.0-beta.64(zod@3.25.76)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -2033,7 +2033,7 @@ importers:
         version: link:../../../packages/converse
       '@coveo/thermidor-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.63(zod@3.25.76)
+        version: 1.0.0-beta.64(zod@3.25.76)
       dompurify:
         specifier: 'catalog:'
         version: 3.5.0
@@ -3909,8 +3909,8 @@ packages:
   '@coveo/semantic-monorepo-tools@2.7.1':
     resolution: {integrity: sha512-yPUdpPgoZWxX/lyhQWaskwGXS4ZFLsOK4QVUyD+1BtOk/827vqw93Q7UD4aumuYMVKTDnGjjHOEmHl07nzUvYw==}
 
-  '@coveo/thermidor-schema@1.0.0-beta.63':
-    resolution: {integrity: sha512-urrHu7TMgjP8uUX+OhyI/93+OY/5vV8mtPEdJUJsym7wda+YTYkBIZSk6lrRXpAnwXBe4r+0Yckt2/dSbH9kHA==}
+  '@coveo/thermidor-schema@1.0.0-beta.64':
+    resolution: {integrity: sha512-apD1DTFwLCo3fp57YzE2TTqGZFxoNw2fkdzdg/FSLftpbCBnlqC0NpBdbQFM5VgVBRKE25fCQWByviv2+X+Dgw==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
       zod: ^3.25 || ^4.4.3
@@ -18593,7 +18593,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@coveo/thermidor-schema@1.0.0-beta.63(zod@3.25.76)':
+  '@coveo/thermidor-schema@1.0.0-beta.64(zod@3.25.76)':
     dependencies:
       zod: 3.25.76
 

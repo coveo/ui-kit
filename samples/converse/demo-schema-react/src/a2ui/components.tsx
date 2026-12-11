@@ -1,7 +1,12 @@
 import type {ReactComponentImplementation} from '@a2ui/react';
 import {Catalog} from '@a2ui/web_core';
-import {THERMIDOR_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
-export {THERMIDOR_CATALOG_ID};
+import {CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
+
+/**
+ * The catalog ID of the schema version this sample renders. The session declares it to the
+ * gateway, which sends every surface under it, so the catalog registers under the same ID.
+ */
+export {CONVERSE_CATALOG_ID};
 import {ProductCarousel} from './ProductCarousel/ProductCarousel.js';
 import {NextActionsBar} from './NextActionsBar/NextActionsBar.js';
 import {BundleDisplay} from './BundleDisplay/BundleDisplay.js';
@@ -48,7 +53,7 @@ export const A2UI_PROTOCOL_VERSION = '1.0';
 export function createConverseCatalog(
   options: ConverseCatalogOptions = {}
 ): Catalog<ReactComponentImplementation> {
-  return new Catalog<ReactComponentImplementation>(THERMIDOR_CATALOG_ID, A2UI_PROTOCOL_VERSION, [
+  return new Catalog<ReactComponentImplementation>(CONVERSE_CATALOG_ID, A2UI_PROTOCOL_VERSION, [
     ProductCarousel,
     actsOnSurface(NextActionsBar),
     BundleDisplay,

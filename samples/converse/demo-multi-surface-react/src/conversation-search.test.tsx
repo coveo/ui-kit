@@ -1,5 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {act, cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
 import App from './App.js';
 
 function stream(events: object[]) {
@@ -21,7 +22,7 @@ function emptyTurnResponse() {
 function searchTurnResponse() {
   const createSurface = {
     surfaceId: `ui-search-${Math.random()}`,
-    catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
+    catalogId: CONVERSE_CATALOG_ID,
     components: [{id: 'root', component: 'CommerceSearch'}],
   };
   return stream([
@@ -40,7 +41,7 @@ function searchTurnResponse() {
 function paginatedSearchResponse(surfaceId: string) {
   const createSurface = {
     surfaceId,
-    catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
+    catalogId: CONVERSE_CATALOG_ID,
     components: [
       {id: 'root', component: 'CommerceSearch', mainChild: 'pagination'},
       {
@@ -78,7 +79,7 @@ const SORTS = [
 function sortableSearchResponse(surfaceId: string) {
   const createSurface = {
     surfaceId,
-    catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
+    catalogId: CONVERSE_CATALOG_ID,
     components: [
       {id: 'root', component: 'CommerceSearch', mainChild: 'main'},
       {id: 'main', component: 'LayoutStack', children: ['sort', 'pagination']},
