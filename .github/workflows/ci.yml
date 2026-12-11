@@ -1098,7 +1098,7 @@ jobs:
           fetch-tags: false
 
       - name: Install Node
-        uses: step-security/mise-action@6e96d2ffbc65c037f23c78818f2a339d6cf830f7 # v4
+        uses: step-security/mise-action@1ea2c048e3d69e11e4febe8f344b9f2ee81da07a # v5.6.0
         # Same mise version as the setup action, so the key matches the cache cache-warmup.yml saves.
         with:
           version: 2026.9.2
