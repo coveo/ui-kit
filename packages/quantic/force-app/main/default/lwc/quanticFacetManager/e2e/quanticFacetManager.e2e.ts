@@ -1,6 +1,13 @@
 import {testSearch, testInsight, expect} from './fixture';
 import {useCaseTestCases} from '../../../../../../playwright/utils/useCase';
-import facetManagerData, {updatedFacetManagerData} from './data';
+import facetManagerData, {
+  reorderFacetManagerData,
+  updatedFacetManagerData,
+} from './data';
+import {
+  insightSearchRequestRegex,
+  searchRequestRegex,
+} from '../../../../../../playwright/utils/requests';
 
 const fixtures = {
   search: testSearch,
@@ -8,6 +15,17 @@ const fixtures = {
 };
 
 const exampleFacetsOrder = ['objecttype', 'date', 'language'];
+
+const successiveFacetsOrders = [
+  ['objecttype', 'date', 'language'],
+  ['date', 'language', 'objecttype'],
+  ['language', 'objecttype', 'date'],
+];
+
+const searchRequestRegexByUseCase = {
+  search: searchRequestRegex,
+  insight: insightSearchRequestRegex,
+};
 
 /**
  * Filters out any facetId which contains a filter input "_input" because they are not displayed in the facet manager.
@@ -64,6 +82,79 @@ useCaseTestCases.forEach((useCase) => {
             ).toHaveAttribute('data-facet-id', facetId)
           )
         );
+      });
+    });
+
+    // From LWC API version 61, moving a component in the DOM runs its
+    // disconnectedCallback and connectedCallback again. The facet manager
+    // moves the facets with appendChild, so each facet is disconnected and
+    // reconnected every time the order changes.
+    test.describe('when the facets are moved several times', () => {
+      test.use({
+        facetResponses: {
+          responses: [
+            facetManagerData,
+            ...successiveFacetsOrders.map(reorderFacetManagerData),
+          ],
+        },
+      });
+
+      test('should keep the facets working without errors or duplicate searches', async ({
+        facetManager,
+        baseFacet,
+        page,
+      }) => {
+        const pageErrors: Error[] = [];
+        page.on('pageerror', (error) => pageErrors.push(error));
+
+        const searchAndExpectFacetOrder = async (): Promise<string> => {
+          const searchResponsePromise = baseFacet.waitForSearchResponse();
+          await baseFacet.performSearch();
+          const {facets} = await (await searchResponsePromise).json();
+          const order = filterInputFacets(facets);
+          await Promise.all(
+            order.flatMap((facetId, index) => [
+              expect(
+                facetManager.getFacetManagerItemByIndex(index)
+              ).toHaveAttribute('data-facet-id', facetId),
+              expect(
+                facetManager.getFacetValuesByFacetId(facetId).first()
+              ).toBeVisible(),
+            ])
+          );
+          return order.join();
+        };
+
+        const seenOrders = new Set([
+          await searchAndExpectFacetOrder(),
+          await searchAndExpectFacetOrder(),
+          await searchAndExpectFacetOrder(),
+        ]);
+        expect(seenOrders.size).toBeGreaterThan(1);
+
+        const useCaseSearchRequestRegex =
+          searchRequestRegexByUseCase[useCase.value];
+        const searchRequests: Array<Record<string, any>> = [];
+        page.on('request', (request) => {
+          if (useCaseSearchRequestRegex.test(request.url())) {
+            searchRequests.push(request.postDataJSON());
+          }
+        });
+
+        const searchResponsePromise = baseFacet.waitForSearchResponse();
+        await facetManager.getFacetValuesByFacetId('language').first().click();
+        await searchResponsePromise;
+        // Leaves time for a duplicate request from a facet that subscribed twice.
+        await page.waitForTimeout(1000);
+
+        expect(searchRequests).toHaveLength(1);
+        const languageFacetRequest = searchRequests[0].facets.find(
+          (facet: {facetId: string}) => facet.facetId === 'language'
+        );
+        expect(languageFacetRequest.currentValues).toContainEqual(
+          expect.objectContaining({value: 'English', state: 'selected'})
+        );
+        expect(pageErrors).toEqual([]);
       });
     });
 

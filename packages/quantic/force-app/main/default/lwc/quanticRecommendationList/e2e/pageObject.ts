@@ -14,6 +14,18 @@ export class RecommendationListObject {
     return this.page.locator('c-quantic-result-link a');
   }
 
+  get carouselItems(): Locator {
+    return this.recommendationList.getByTestId('recommendations__item');
+  }
+
+  get carouselIndicators(): Locator {
+    return this.recommendationList.locator('.carousel__indicator');
+  }
+
+  get carouselNextButton(): Locator {
+    return this.recommendationList.locator('.carousel__next-navigation button');
+  }
+
   getRecommendationLinkByIndex(index: number): Locator {
     return this.recommendationLinks.nth(index);
   }

@@ -91,6 +91,10 @@ export class SortObject {
     return uaRequest;
   }
 
+  get addCustomSortOptionsButton(): Locator {
+    return this.page.getByRole('button', {name: 'Add Custom Sort Options'});
+  }
+
   async getSortLabelValue(): Promise<{label: string; value: string | null}[]> {
     const sortOptions = this.page.locator(
       'div[part="dropdown overlay"] [role="option"]'

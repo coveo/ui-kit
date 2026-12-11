@@ -65,3 +65,16 @@ export const updatedFacetManagerData = facetManagerData.map((facet) => ({
 }));
 
 export default facetManagerData;
+
+/**
+ * Returns the facet manager data with the facets in the given order, so that
+ * the facet manager moves the facets in the DOM when it receives it.
+ */
+export function reorderFacetManagerData(
+  facetIds: string[]
+): typeof facetManagerData {
+  return facetIds.map((facetId, index) => ({
+    ...facetManagerData.find((facet) => facet.facetId === facetId)!,
+    indexScore: 1 - index * 0.1,
+  }));
+}

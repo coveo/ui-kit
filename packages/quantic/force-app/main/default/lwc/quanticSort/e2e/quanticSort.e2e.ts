@@ -66,6 +66,35 @@ useCaseTestCases.forEach((useCase) => {
       });
     });
 
+    // From LWC API version 60, for:each blocks render empty comment nodes
+    // around their items. The sort reads the options from the nodes assigned
+    // to its sortOption slot.
+    test.describe('when custom sort options are slotted', () => {
+      test('should display exactly the slotted options', async ({
+        sort,
+        search,
+        page,
+      }) => {
+        const pageErrors: Error[] = [];
+        page.on('pageerror', (error) => pageErrors.push(error));
+
+        await sort.addCustomSortOptionsButton.click();
+        // Adding the options renders a new sort component, which needs a search to display.
+        const searchResponsePromise = search.waitForSearchResponse();
+        await search.performSearch();
+        await searchResponsePromise;
+        await sort.clickSortDropDown();
+
+        const options = await sort.getSortLabelValue();
+        expect(options.map(({label}) => label)).toEqual([
+          'Date ascending',
+          'Views Descending',
+          'No Sort',
+        ]);
+        expect(pageErrors).toEqual([]);
+      });
+    });
+
     if (useCase.value === 'search') {
       test.describe('when loading options from the url', () => {
         test('should reflect the options of url in the component', async ({
