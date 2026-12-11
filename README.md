@@ -25,7 +25,7 @@ See [.devcontainer/README.md](.devcontainer/README.md) for details on the devcon
 - [Bueno](packages/bueno): A simple schema validator.
 - [Auth](packages/auth): Functions to help authenticate with the Coveo platform.
 - [Relay](packages/relay): A library for sending analytics events using Coveo's Event Protocol.
-- [Headless SSR](packages/headless-ssr): Server-side rendering for Headless, with React bindings under `@coveo/headless-ssr/react`. It replaces `@coveo/headless-react`, which is retired in v4 (see [Upgrade from Headless React v3](packages/headless-ssr/source_docs/upgrade-from-headless-react-v3.md)).
+- [Headless SSR](packages/headless-ssr): Server-side rendering for Headless, with React bindings under `@coveo/headless-ssr/react`. It replaces `@coveo/headless-react`, which is retired in v4 (see [Upgrade from Headless React 2.x](packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md)).
 
 ## Documentation
 

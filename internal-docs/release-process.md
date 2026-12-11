@@ -102,7 +102,7 @@ The post-publish jobs run on `v3`. They are gated on `published == 'true'` from 
 At the v4 GA, after the last `v3` release of `@coveo/headless-react`, deprecate every version on npm. This is a manual step, run by someone with publish rights on the package:
 
 ```bash
-npm deprecate @coveo/headless-react "@coveo/headless-react is retired. Use @coveo/headless-ssr: import from @coveo/headless-ssr/react or @coveo/headless-ssr/react/commerce. See https://github.com/coveo/ui-kit/blob/main/packages/headless-ssr/source_docs/upgrade-from-headless-react-v3.md"
+npm deprecate @coveo/headless-react "@coveo/headless-react is retired. Use @coveo/headless-ssr: import from @coveo/headless-ssr/react or @coveo/headless-ssr/react/commerce. See https://github.com/coveo/ui-kit/blob/main/packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md"
 ```
 
 Check it with `npm view @coveo/headless-react deprecated`. A version published after this command is not deprecated, so run it again after any later `v3` release of the package.

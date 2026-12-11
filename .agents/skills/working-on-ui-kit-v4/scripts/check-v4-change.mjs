@@ -22,7 +22,7 @@ import {join} from 'node:path';
 import {parseArgs} from 'node:util';
 
 const HEADLESS_GUIDE = 'packages/headless/source_docs/upgrade-from-v3-to-v4.md';
-const HEADLESS_REACT_GUIDE = 'packages/headless-ssr/source_docs/upgrade-from-headless-react-v3.md';
+const HEADLESS_REACT_GUIDE = 'packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md';
 const ATOMIC_GUIDE = 'packages/atomic/upgrade-from-v3-to-v4.md';
 const OTHER_PACKAGES_GUIDE = 'docs/upgrade-from-v3-to-v4.md';
 const GUIDE_FILES = [HEADLESS_GUIDE, HEADLESS_REACT_GUIDE, ATOMIC_GUIDE, OTHER_PACKAGES_GUIDE];
