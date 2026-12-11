@@ -423,18 +423,21 @@ With esbuild, which Angular CLI's default builder runs, importing one class from
 **Atomic Version 3**
 
 ```ts
+import {AtomicSearchInterface} from '@coveo/atomic/components';
+
 container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
 ```
 
 **Atomic Version 4**
 
 ```ts
+import {AtomicSearchInterface} from '@coveo/atomic/components';
 import '@coveo/atomic/components/atomic-text';
 
 container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
 ```
 
-Import the entry point of each component that your app inserts outside its templates. Apps built with webpack, Rspack or Vite already needed it.
+Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it.
 
 #### Atomic React components with Next.js and webpack <!-- KIT-6160 -->
 
