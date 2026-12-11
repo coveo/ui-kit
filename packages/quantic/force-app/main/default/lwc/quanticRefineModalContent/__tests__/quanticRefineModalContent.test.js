@@ -573,11 +573,13 @@ describe('c-quantic-refine-modal-content', () => {
           );
 
           expect(quanticSortOption).not.toBeNull();
-          Object.entries(exampleSortOptionAttributes).forEach(
-            ([key, value]) => {
-              expect(quanticSortOption[key]).toEqual(value);
-            }
+          expect(quanticSortOption.label).toBe(
+            exampleSortOptionAttributes.label
           );
+          expect(quanticSortOption.criterion).toEqual(
+            exampleSortOptionAttributes.criterion
+          );
+          expect(quanticSortOption.value).toBeUndefined();
         });
       });
 

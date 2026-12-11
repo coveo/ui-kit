@@ -70,7 +70,7 @@ A type value must be specified for each public property. If the type is non-prim
 ### @defaultValue
 
 The default value should be defined in between back quote (\`) characters using the `@defaultValue` tag.
-If no `@defaultValue` tag is found the property is marked as required.
+If no `@defaultValue` tag is found, the property is marked as required, unless it has an `@optional` or `@deprecated` tag.
 
 example:
 
