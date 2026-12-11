@@ -60,24 +60,6 @@ export function publishCustomShopifyEvent(key: string, customData: CoveoShopifyC
 
 export * from "@coveo/headless/commerce";
 
-// Warnings were encountered during analysis:
-//
-// dist/headless/commerce.d.ts:6:1 - (ae-undocumented) Missing documentation for "BuildShopifyCommerceEngineOptions".
-// dist/headless/commerce.d.ts:7:5 - (ae-undocumented) Missing documentation for "commerceEngineOptions".
-// dist/types.d.ts:2:1 - (ae-undocumented) Missing documentation for "AppProxyOptions".
-// dist/types.d.ts:3:5 - (ae-undocumented) Missing documentation for "appProxyUrl".
-// dist/types.d.ts:4:5 - (ae-undocumented) Missing documentation for "marketId".
-// dist/types.d.ts:6:1 - (ae-undocumented) Missing documentation for "CoveoShopifyOptions".
-// dist/types.d.ts:7:5 - (ae-undocumented) Missing documentation for "accessToken".
-// dist/types.d.ts:8:5 - (ae-undocumented) Missing documentation for "organizationId".
-// dist/types.d.ts:9:5 - (ae-undocumented) Missing documentation for "environment".
-// dist/types.d.ts:10:5 - (ae-undocumented) Missing documentation for "trackingId".
-// dist/types.d.ts:12:1 - (ae-undocumented) Missing documentation for "CoveoShopifyCustomEvent".
-// dist/types.d.ts:13:5 - (ae-undocumented) Missing documentation for "clientId".
-// dist/utilities/app-proxy.d.ts:14:1 - (ae-undocumented) Missing documentation for "clearAppProxyCache".
-// dist/utilities/init.d.ts:2:1 - (ae-undocumented) Missing documentation for "init".
-// dist/utilities/shopify.d.ts:12:1 - (ae-undocumented) Missing documentation for "publishCustomShopifyEvent".
-
 // (No @packageDocumentation comment for this package)
 
 ```
