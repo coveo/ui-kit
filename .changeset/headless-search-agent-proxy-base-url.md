@@ -1,5 +1,6 @@
 ---
 '@coveo/headless': minor
+'@coveo/atomic': patch
 ---
 
 Search Agent requests now honor the existing `search.proxyBaseUrl` configuration, like Answer API requests:

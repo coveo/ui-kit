@@ -125,7 +125,13 @@ describe('createFollowUpRunner', () => {
 
     await runner.run(runParams, buildState(), dispatch, navigatorProvider);
 
-    expect(dispatch).toHaveBeenCalledWith(createFollowUpAnswer({question: runParams.question}));
+    expect(dispatch).toHaveBeenNthCalledWith(
+      1,
+      createFollowUpAnswer({question: runParams.question})
+    );
+    const createFollowUpAnswerCallOrder = vi.mocked(dispatch).mock.invocationCallOrder[0];
+    const runAgentCallOrder = runAgentMock.mock.invocationCallOrder[0];
+    expect(createFollowUpAnswerCallOrder).toBeLessThan(runAgentCallOrder);
     expect(createFollowUpStrategy).toHaveBeenCalledWith(dispatch);
     expect(navigatorProvider).toHaveBeenCalled();
     expect(runAgentMock).toHaveBeenCalledWith(
