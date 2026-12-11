@@ -4,6 +4,9 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**"]
+    },
+    "check:package": {
+      "outputs": ["publish/**"]
     }
   }
 }

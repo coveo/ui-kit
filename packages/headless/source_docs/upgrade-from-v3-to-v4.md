@@ -213,11 +213,9 @@ You pass the facts of the page (navigator context, context, cart, search paramet
 | Controller props   | Per request, through `controllers`                                                   | Static options in the definers; page facts in `fetchStaticState()`                                                                                                                                              |
 | `enableResults`    | On each definer                                                                      | Once, on the engine definition                                                                                                                                                                                  |
 
-#### Sub-package paths
+#### Sub-package paths <!-- KIT-6941 -->
 
-<!-- decided 2026-12-02, not yet built: the v3 API still ships under /ssr and /ssr-commerce -->
-
-The v3 API of `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` is removed. Server-side rendering moves to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import search from `@coveo/headless-ssr` and commerce from `@coveo/headless-ssr/commerce`.
+The v3 API of `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` is removed. Server-side rendering moves to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import search from `@coveo/headless-ssr` and commerce from `@coveo/headless-ssr/commerce`. The `ssr` and `ssr-commerce` CDN bundles, which set the `CoveoHeadlessSSR` and `CoveoHeadlessCommerceSSR` globals, are removed with no replacement: `@coveo/headless-ssr` ships on npm only, so a page that loads them from the CDN must install it from npm instead.
 
 **Headless Version 3**
 

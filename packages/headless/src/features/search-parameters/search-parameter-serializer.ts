@@ -10,7 +10,7 @@ import {
   type DateRangeRequest,
 } from '../../controllers/facets/range-facet/date-facet/headless-date-facet.js';
 import {buildNumericRange} from '../../controllers/facets/range-facet/numeric-facet/headless-numeric-facet.js';
-import type {FacetValueState} from '../../ssr.index.js';
+import type {FacetValueState} from '../../controllers/facets/facet/headless-facet.js';
 import type {RangeValueRequest} from '../facets/range-facets/generic/interfaces/range-facet.js';
 import type {SearchParameters} from './search-parameter-actions.js';
 

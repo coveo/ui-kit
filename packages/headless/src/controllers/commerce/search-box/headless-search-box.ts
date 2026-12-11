@@ -45,7 +45,7 @@ import {
   searchBoxOptionsSchema,
 } from './headless-search-box-options.js';
 
-export type {CoreSearchBox, SearchBoxOptions, SearchBoxState, Suggestion};
+export type {SearchBoxOptions, SearchBoxState, Suggestion};
 
 export interface SearchBoxProps {
   /**

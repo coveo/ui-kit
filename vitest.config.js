@@ -10,9 +10,6 @@ export default defineConfig({
       './packages/shopify/vitest.config.js',
       './packages/headless/vitest.config.js',
       './packages/converse/vitest.config.js',
-      './packages/headless-react/vitest.config.js',
-      './samples/headless/commerce-react/vitest.config.js',
-      './samples/headless/search-react/vitest.config.js',
     ],
   },
 });

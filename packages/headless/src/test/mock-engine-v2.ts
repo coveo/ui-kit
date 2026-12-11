@@ -9,8 +9,6 @@ import {defaultNodeJSNavigatorContextProvider} from '../app/navigator-context-pr
 import type {RecommendationEngine} from '../app/recommendation-engine/recommendation-engine.js';
 import type {SearchEngine} from '../app/search-engine/search-engine.js';
 import {stateKey} from '../app/state-key.js';
-import type {SSRCommerceEngine} from '../ssr/commerce/factories/build-factory.js';
-import type {SSRSearchEngine} from '../ssr/search/engine/search-engine.ssr.js';
 
 type SpyEverything<T> = {
   [K in keyof T]: T[K] extends (...args: infer A) => infer R
@@ -165,25 +163,5 @@ export function buildMockRecommendationEngine<State extends StateFromEngine<Reco
 ): RecommendationEngine {
   return {
     ...buildMockCoreEngine(initialState),
-  };
-}
-
-export function buildMockSSRSearchEngine(
-  initialState: StateFromEngine<SearchEngine>
-): SSRSearchEngine {
-  const engine = buildMockSearchEngine(initialState);
-  return {
-    ...engine,
-    waitForSearchCompletedAction: vi.fn(),
-  };
-}
-
-export function buildMockSSRCommerceEngine(
-  initialState: StateFromEngineNext<CommerceEngine>
-): SSRCommerceEngine {
-  const engine = buildMockCommerceEngine(initialState);
-  return {
-    ...engine,
-    waitForRequestCompletedAction: vi.fn(),
   };
 }

@@ -10,7 +10,7 @@ import {
 import {loadProductListingParametersActions} from '@coveo/headless-src/features/commerce/product-listing-parameters/product-listing-parameters-actions-loader.js';
 import {loadSearchParametersActions} from '@coveo/headless-src/features/commerce/search-parameters/search-parameters-actions-loader.js';
 import {buildMockCommerceState} from '@coveo/headless-src/test/mock-commerce-state.js';
-import {buildMockSSRCommerceEngine} from '@coveo/headless-src/test/mock-engine-v2.js';
+import {buildMockSSRCommerceEngine} from '../../../test/mock-ssr-engine.js';
 import {buildMockCommerceBuildContext} from '../../../test/mock-ssr-build-context.js';
 import type {SSRCommerceEngine} from '../../factories/build-factory.js';
 import type {SearchBuildConfig} from '../../types/build.js';

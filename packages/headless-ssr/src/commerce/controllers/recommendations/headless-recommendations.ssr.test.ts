@@ -4,7 +4,7 @@ import {
   type Recommendations,
 } from '@coveo/headless-src/controllers/commerce/recommendations/headless-recommendations.js';
 import {buildMockCommerceState} from '@coveo/headless-src/test/mock-commerce-state.js';
-import {buildMockSSRCommerceEngine} from '@coveo/headless-src/test/mock-engine-v2.js';
+import {buildMockSSRCommerceEngine} from '../../../test/mock-ssr-engine.js';
 import {buildMockCommerceBuildContext} from '../../../test/mock-ssr-build-context.js';
 import type {SSRCommerceEngine} from '../../factories/build-factory.js';
 import {recommendationInternalOptionKey, SolutionType} from '../../types/controller-constants.js';

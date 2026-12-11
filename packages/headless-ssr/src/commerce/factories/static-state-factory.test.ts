@@ -15,7 +15,7 @@ import {
   buildMockProductListingController,
   buildMockSearchController,
 } from '@coveo/headless-src/test/mock-controller.js';
-import {buildMockSSRCommerceEngine} from '@coveo/headless-src/test/mock-engine-v2.js';
+import {buildMockSSRCommerceEngine} from '../../test/mock-ssr-engine.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import {
   defineMockCommerceController,
