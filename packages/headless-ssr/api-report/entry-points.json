@@ -1,0 +1,7 @@
+{
+  ".": "headless-ssr.api.md",
+  "./commerce": "headless-ssr-commerce.api.md",
+  "./package.json": null,
+  "./react": "headless-ssr-react.api.md",
+  "./react/commerce": "headless-ssr-react-commerce.api.md"
+}
