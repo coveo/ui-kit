@@ -28,7 +28,7 @@ export type ClientOwnedRequestFields = {
  * The renderer's declaration of the catalogs it draws, in A2-UI v1.0's shape. `1.0` is the A2-UI
  * protocol version.
  */
-export type A2uiRendererCapabilities = {
+type A2uiRendererCapabilities = {
   '1.0': {supportedCatalogIds: string[]};
 };
 
