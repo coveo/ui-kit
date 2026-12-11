@@ -336,6 +336,17 @@ describe('generated answer', () => {
         ]);
       });
 
+      it('should not fetch the answer when the answer was disabled', async () => {
+        const getState = delayParamsUntil({
+          ...mockState,
+          generatedAnswer: {...mockState.generatedAnswer, isEnabled: false},
+        });
+
+        await generateAnswer()(mockDispatch, getState, mockExtra);
+
+        expect(answerDispatches()).toEqual([]);
+      });
+
       it('should not fetch the answer when a newer search started', async () => {
         const getState = delayParamsUntil({...mockState, search: {requestId: 'search-2'}});
 
