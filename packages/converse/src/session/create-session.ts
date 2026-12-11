@@ -1259,7 +1259,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     }
 
     if (config.catalogId !== undefined) {
-      base.a2uiRendererCapabilities = {'1.0': {supportedCatalogIds: [config.catalogId]}};
+      base.a2uiRendererCapabilities = {'1.0': {supportedCatalogIds: [config.catalogId.trim()]}};
     }
 
     return base;
