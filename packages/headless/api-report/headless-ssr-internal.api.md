@@ -1616,7 +1616,6 @@ interface GeneratedAnswerState extends GeneratedAnswerBase {
     id: string;
     isAnswerGenerated: boolean;
     isEnabled: boolean;
-    isVisible: boolean;
     // Warning: (ae-forgotten-export) The symbol "GeneratedResponseFormat" needs to be exported by the entry point ssr-internal.index.d.ts
     responseFormat: GeneratedResponseFormat;
 }
