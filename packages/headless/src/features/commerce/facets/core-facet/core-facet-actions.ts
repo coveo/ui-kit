@@ -5,7 +5,6 @@ import type {
   UpdateFacetNumberOfValuesActionCreatorPayload,
   UpdateFreezeCurrentValuesActionCreatorPayload,
 } from '../../../facets/facet-set/facet-set-actions.js';
-import type {UpdateFacetAutoSelectionActionCreatorPayload} from '../../../facets/generic/facet-actions.js';
 
 export type UpdateCoreFacetNumberOfValuesPayload = UpdateFacetNumberOfValuesActionCreatorPayload;
 
@@ -58,13 +57,5 @@ export const updateCoreFacetFreezeCurrentValues = createAction(
     validatePayload(payload, {
       facetId: requiredNonEmptyString,
       freezeCurrentValues: new BooleanValue({required: true}),
-    })
-);
-
-export const updateAutoSelectionForAllCoreFacets = createAction(
-  'commerce/facets/core/updateAutoSelectionForAll',
-  (payload: UpdateFacetAutoSelectionActionCreatorPayload) =>
-    validatePayload(payload, {
-      allow: new BooleanValue({required: true}),
     })
 );

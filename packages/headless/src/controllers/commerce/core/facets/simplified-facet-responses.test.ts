@@ -10,7 +10,6 @@ import type {
   CategoryFacetValueRequest,
 } from '../../../../features/commerce/facets/facet-set/interfaces/request.js';
 import type {
-  AnyFacetResponse,
   CategoryFacetResponse,
   CategoryFacetValue,
   NumericFacetResponse,
@@ -29,6 +28,10 @@ import type {
 // "Simplified" is the facet response shape of the Commerce API once it removes the legacy facet
 // properties (CCRE-4366 and CCRE-4367). "Current" is the shape it returns today.
 type ResponseShape = 'current' | 'simplified';
+
+// Today's responses also carry these properties, which the response types no longer declare.
+type CurrentNumericFacetResponse = NumericFacetResponse & {domain: {increment: number}};
+type CurrentCategoryFacetResponse = CategoryFacetResponse & {delimitingCharacter: string};
 
 const BRANDS = ['Aqua', 'Bolt', 'Coral', 'Drift', 'Echo', 'Flux'];
 const PRICE_RANGES = [
@@ -78,7 +81,7 @@ function buildBrandFacet(request: AnyFacetRequest | undefined): RegularFacetResp
   };
 }
 
-function buildPriceFacet(request: AnyFacetRequest | undefined): NumericFacetResponse {
+function buildPriceFacet(request: AnyFacetRequest | undefined): CurrentNumericFacetResponse {
   const selected = selectedValues(request) as NumericRangeRequest[];
   return {
     facetId: 'ec_price',
@@ -147,7 +150,7 @@ function findSelectedPath(
   return [];
 }
 
-function buildCategoryFacet(request: AnyFacetRequest | undefined): CategoryFacetResponse {
+function buildCategoryFacet(request: AnyFacetRequest | undefined): CurrentCategoryFacetResponse {
   const numberOfValues = request?.numberOfValues ?? CONFIGURED_NUMBER_OF_VALUES;
   const selectedPath = findSelectedPath((request?.values ?? []) as CategoryFacetValueRequest[]);
   const facet = {
@@ -189,7 +192,9 @@ function keepMoreValuesAvailableOnSelectedValue(value: CategoryFacetValue): Cate
   };
 }
 
-function simplify(facet: AnyFacetResponse) {
+function simplify(
+  facet: RegularFacetResponse | CurrentNumericFacetResponse | CurrentCategoryFacetResponse
+) {
   const legacyProperties = ['facetId', 'isFieldExpanded', 'fromAutoSelect'] as const;
   switch (facet.type) {
     case 'numericalRange':
@@ -229,7 +234,7 @@ function respond({url, requestParams}: PlatformClientCallOptions, shape: Respons
   }
 
   const requests = new Map(
-    ((requestParams.facets ?? []) as AnyFacetRequest[]).map((request) => [request.facetId, request])
+    ((requestParams.facets ?? []) as AnyFacetRequest[]).map((request) => [request.field, request])
   );
   const facets = [
     buildBrandFacet(requests.get('ec_brand')),

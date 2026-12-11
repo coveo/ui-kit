@@ -45,7 +45,6 @@ import {
   clearAllCoreFacets,
   deleteAllCoreFacets,
   deselectAllValuesInCoreFacet,
-  updateAutoSelectionForAllCoreFacets,
   updateCoreFacetFreezeCurrentValues,
   updateCoreFacetNumberOfValues,
 } from '../core-facet/core-facet-actions.js';
@@ -365,8 +364,9 @@ describe('commerceFacetSetReducer', () => {
             const action1 = buildQueryAction([facetResponse1]);
             const state1 = commerceFacetSetReducer(state, action1);
 
-            const expectedFacetValueRequests1 = convertToNumericRangeRequests([facetValue1]);
-            expect(state1[facetId]?.request.values).toEqual(expectedFacetValueRequests1);
+            expect(state1[facetId]?.request.values).toEqual([
+              {start: 0, end: 5, endInclusive: facetValue1.endInclusive, state: facetValue1.state},
+            ]);
 
             const facetValue2 = buildMockCommerceNumericFacetValue({
               start: 5,
@@ -380,8 +380,34 @@ describe('commerceFacetSetReducer', () => {
             const action2 = buildQueryAction([facetResponse2]);
             const state2 = commerceFacetSetReducer(state, action2);
 
-            const expectedFacetValueRequests2 = convertToNumericRangeRequests([facetValue2]);
-            expect(state2[facetId]?.request.values).toEqual(expectedFacetValueRequests2);
+            expect(state2[facetId]?.request.values).toEqual([
+              {start: 5, end: 10, endInclusive: facetValue2.endInclusive, state: facetValue2.state},
+            ]);
+          });
+
+          it('keeps only #start, #end, #endInclusive and #state of the values from response', () => {
+            const facetValue = {
+              ...buildMockCommerceNumericFacetValue({
+                start: 0,
+                end: 5,
+                endInclusive: true,
+                state: 'selected',
+                numberOfResults: 12,
+              }),
+              isAutoSelected: false,
+              isSuggested: false,
+              moreValuesAvailable: false,
+            };
+            const facetResponse = buildMockCommerceNumericFacetResponse({
+              facetId,
+              values: [facetValue],
+            });
+
+            const finalState = commerceFacetSetReducer(state, buildQueryAction([facetResponse]));
+
+            expect(finalState[facetId]?.request.values).toEqual([
+              {start: 0, end: 5, endInclusive: true, state: 'selected'},
+            ]);
           });
 
           it('sets/updates #interval in the facet state from response', () => {
@@ -406,72 +432,26 @@ describe('commerceFacetSetReducer', () => {
             expect(finalState[facetId]?.request.interval).toEqual('discrete');
           });
 
-          it('sets/updates #domain in the facet state from response', () => {
-            let facet = buildMockCommerceNumericFacetResponse({
+          it('sets no #domain in the facet request, and needs no #domain.increment in the response', () => {
+            const facet = buildMockCommerceNumericFacetResponse({
               facetId,
-              domain: {
-                min: 0,
-                max: 10,
-                increment: 1,
-              },
+              domain: {min: 0, max: 10},
             });
 
-            let action = buildQueryAction([facet]);
-            let finalState = commerceFacetSetReducer(state, action);
+            const finalState = commerceFacetSetReducer(state, buildQueryAction([facet]));
 
-            expect(finalState[facetId]?.request.domain).toEqual({
-              min: 0,
-              max: 10,
-              increment: 1,
-            });
-
-            facet = buildMockCommerceNumericFacetResponse({
-              facetId,
-              domain: {
-                min: 101,
-                max: 200,
-                increment: 5,
-              },
-            });
-
-            action = buildQueryAction([facet]);
-            finalState = commerceFacetSetReducer(state, action);
-
-            expect(finalState[facetId]?.request.domain).toEqual({
-              min: 101,
-              max: 200,
-              increment: 5,
-            });
+            expect(finalState[facetId]?.request).not.toHaveProperty('domain');
           });
         });
 
         describe('when found facet #type is "hierarchical"', () => {
-          it('sets/updates #delimitingCharacter in state from response', () => {
-            const delimitingCharacter1 = '>';
-            const facetResponse1 = buildMockCategoryFacetResponse({
-              facetId,
-              delimitingCharacter: delimitingCharacter1,
-            });
+          it('sets no #delimitingCharacter in the facet request, and needs none in the response', () => {
+            const facetResponse = buildMockCategoryFacetResponse({facetId});
 
-            const action1 = buildQueryAction([facetResponse1]);
-            const initialState = commerceFacetSetReducer(state, action1);
+            const finalState = commerceFacetSetReducer(state, buildQueryAction([facetResponse]));
 
-            expect(initialState[facetId]?.request.delimitingCharacter).toEqual(
-              delimitingCharacter1
-            );
-
-            const delimitingCharacter2 = '|';
-            const facetResponse2 = buildMockCategoryFacetResponse({
-              facetId,
-              delimitingCharacter: delimitingCharacter2,
-            });
-
-            const action2 = buildQueryAction([facetResponse2]);
-            const updatedState = commerceFacetSetReducer(state, action2);
-
-            expect(updatedState[facetId]?.request.delimitingCharacter).toEqual(
-              delimitingCharacter2
-            );
+            expect(finalState[facetId]?.request.type).toBe('hierarchical');
+            expect(finalState[facetId]?.request).not.toHaveProperty('delimitingCharacter');
           });
 
           it('sets/updates #values in state from response', () => {
@@ -536,23 +516,6 @@ describe('commerceFacetSetReducer', () => {
       ])(
         'for $type facets',
         ({type, facetResponseBuilder}: {type: FacetType; facetResponseBuilder: Function}) => {
-          it('sets #preventAutoSelect to false', () => {
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({
-                type,
-                preventAutoSelect: true,
-              }),
-            });
-
-            const facet = facetResponseBuilder({
-              facetId,
-            });
-            const action = buildQueryAction([facet]);
-
-            const finalState = commerceFacetSetReducer(state, action);
-            expect(finalState[facetId]?.request.preventAutoSelect).toBe(false);
-          });
-
           it('sets #freezeCurrentValues to false', () => {
             state[facetId] = buildMockCommerceFacetSlice({
               request: buildMockCommerceFacetRequest({
@@ -716,27 +679,6 @@ describe('commerceFacetSetReducer', () => {
           expect(targetValue?.state).toBe('idle');
         });
 
-        it('sets #preventAutoSelect to true', () => {
-          const facetValue = buildMockCommerceRegularFacetValue({
-            value: 'TED',
-          });
-          const facetValueRequest = convertFacetValueToRequest(facetValue);
-
-          state[facetId] = buildMockCommerceFacetSlice({
-            request: buildMockCommerceFacetRequest({
-              values: [facetValueRequest],
-            }),
-          });
-
-          const action = toggleAction({
-            facetId,
-            selection: facetValue,
-          });
-          const finalState = commerceFacetSetReducer(state, action);
-
-          expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
-        });
-
         it('sets #freezeCurrentValues to true', () => {
           const facetValue = buildMockCommerceRegularFacetValue({
             value: 'TED',
@@ -804,20 +746,6 @@ describe('commerceFacetSetReducer', () => {
             expect((finalState[facetId]?.request.values as FacetValueRequest[]).at(-1)?.value).toBe(
               'idle1'
             );
-          });
-
-          it('sets #preventAutoSelect to true', () => {
-            state[facetId] = buildMockCommerceFacetSlice({
-              request: buildMockCommerceFacetRequest({values: []}),
-            });
-
-            const action = toggleAction({
-              facetId,
-              selection: buildMockCommerceRegularFacetValue({value: 'TED'}),
-            });
-            const finalState = commerceFacetSetReducer(state, action);
-
-            expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
           });
         });
         describe('when there are no idle values', () => {
@@ -956,30 +884,6 @@ describe('commerceFacetSetReducer', () => {
           expect(targetValue?.state).toBe('idle');
         });
 
-        it('sets #preventAutoSelect to true', () => {
-          const facetValue = buildMockCommerceNumericFacetValue({
-            start: 0,
-            end: 5,
-            endInclusive: true,
-          });
-          const facetValueRequests = convertToNumericRangeRequests([facetValue]);
-
-          state[facetId] = buildMockCommerceFacetSlice({
-            request: buildMockCommerceFacetRequest({
-              type: 'numericalRange',
-              values: facetValueRequests,
-            }),
-          });
-
-          const action = toggleAction({
-            facetId,
-            selection: facetValue,
-          });
-          const finalState = commerceFacetSetReducer(state, action);
-
-          expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
-        });
-
         it('sets #numberOfValues to the #initialNumberOfValues', () => {
           const initialNumberOfValues = 10;
           const facetValue = buildMockCommerceNumericFacetValue({
@@ -1020,11 +924,6 @@ describe('commerceFacetSetReducer', () => {
             request: buildMockCommerceFacetRequest({
               type: 'numericalRange',
               values: facetValueRequests,
-              domain: {
-                min: 0,
-                max: 5,
-                increment: 0,
-              },
               interval: 'continuous',
             }),
           });
@@ -1150,27 +1049,6 @@ describe('commerceFacetSetReducer', () => {
             ).toBe(4);
             expect(finalState[facetId]?.request.values.length).toBe(5);
           });
-        });
-
-        it('sets #preventAutoSelect to true', () => {
-          state[facetId] = buildMockCommerceFacetSlice({
-            request: buildMockCommerceFacetRequest({
-              type: 'numericalRange',
-              values: [],
-            }),
-          });
-
-          const action = toggleAction({
-            facetId,
-            selection: buildMockCommerceNumericFacetValue({
-              start: 0,
-              end: 5,
-              endInclusive: true,
-            }),
-          });
-          const finalState = commerceFacetSetReducer(state, action);
-
-          expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
         });
       });
     });
@@ -1416,24 +1294,6 @@ describe('commerceFacetSetReducer', () => {
       });
 
       expect(() => commerceFacetSetReducer(state, action)).not.toThrow();
-    });
-
-    it('when facet is found is state, sets #preventAutoSelect to true', () => {
-      const facetId = 'regular_facet_id';
-      state[facetId] = buildMockCommerceFacetSlice({
-        request: buildMockCommerceFacetRequest({
-          type: 'regular',
-          values: [],
-        }),
-      });
-
-      const action = actionToDispatch({
-        facetId,
-        value: buildMockFacetSearchResult(),
-      });
-      const finalState = commerceFacetSetReducer(state, action);
-
-      expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
     });
 
     it('when facet is found is state, sets #freezeCurrentValues to true', () => {
@@ -1746,25 +1606,6 @@ describe('commerceFacetSetReducer', () => {
     });
   });
 
-  it('#updateGlobalFacetAutoSelection updates autoSelection for all facets', () => {
-    const facetId = '1';
-    const anotherFacetId = '2';
-    state[facetId] = buildMockCommerceFacetSlice({
-      request: buildMockCommerceFacetRequest({preventAutoSelect: true}),
-    });
-    state[anotherFacetId] = buildMockCommerceFacetSlice({
-      request: buildMockCommerceFacetRequest({preventAutoSelect: true}),
-    });
-
-    const finalState = commerceFacetSetReducer(
-      state,
-      updateAutoSelectionForAllCoreFacets({allow: true})
-    );
-
-    expect(finalState[facetId]!.request.preventAutoSelect).toBe(false);
-    expect(finalState[anotherFacetId]!.request.preventAutoSelect).toBe(false);
-  });
-
   it('#updateCoreFacetFreezeCurrentValues updates freezeCurrentValues for specified facet', () => {
     const facetId = '1';
     const anotherFacetId = '2';
@@ -1803,7 +1644,6 @@ describe('commerceFacetSetReducer', () => {
               }),
             ],
             numberOfValues: 1,
-            preventAutoSelect: false,
           }),
         });
 
@@ -1817,9 +1657,6 @@ describe('commerceFacetSetReducer', () => {
       });
       it('sets #request.values to an empty array', () => {
         expect(finalState[facetId]?.request.values).toEqual([]);
-      });
-      it('sets #request.preventAutoSelect to "true"', () => {
-        expect(finalState[facetId]?.request.preventAutoSelect).toBe(true);
       });
     });
 
@@ -2202,6 +2039,55 @@ describe('commerceFacetSetReducer', () => {
       for (const request of requests) {
         expect(request).not.toHaveProperty('isFieldExpanded');
       }
+    });
+
+    it('restores each facet request with its field, type and selected values only', () => {
+      const finalState = commerceFacetSetReducer(
+        state,
+        action({
+          f: {regular_facet: ['a']},
+          nf: {numeric_facet: [{start: 1, end: 10, endInclusive: false}]},
+          mnf: {manual_numeric_facet: [{start: 11, end: 20, endInclusive: true}]},
+          cf: {category_facet: ['Home']},
+        })
+      );
+
+      expect(finalState).toStrictEqual({
+        regular_facet: {
+          request: {
+            facetId: 'regular_facet',
+            field: 'regular_facet',
+            type: 'regular',
+            values: [{state: 'selected', value: 'a'}],
+          },
+        },
+        numeric_facet: {
+          request: {
+            facetId: 'numeric_facet',
+            field: 'numeric_facet',
+            type: 'numericalRange',
+            values: [{start: 1, end: 10, endInclusive: false, state: 'selected'}],
+          },
+        },
+        manual_numeric_facet: {
+          request: {
+            facetId: 'manual_numeric_facet',
+            field: 'manual_numeric_facet',
+            type: 'numericalRange',
+            interval: 'continuous',
+            values: [{start: 11, end: 20, endInclusive: true, state: 'selected'}],
+          },
+        },
+        category_facet: {
+          request: {
+            facetId: 'category_facet',
+            field: 'category_facet',
+            type: 'hierarchical',
+            numberOfValues: 8,
+            values: [{children: [], state: 'selected', value: 'Home'}],
+          },
+        },
+      });
     });
   });
 });

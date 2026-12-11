@@ -5,10 +5,6 @@ import {
 import {buildMockPaginatedCommerceAPIRequest} from '../../../test/mock-commerce-api-request.js';
 import {buildMockCommerceFacetRequest} from '../../../test/mock-commerce-facet-request.js';
 import {buildMockCommerceFacetSlice} from '../../../test/mock-commerce-facet-slice.js';
-import {
-  buildMockCommerceNumericFacetValue,
-  buildMockCommerceRegularFacetValue,
-} from '../../../test/mock-commerce-facet-value.js';
 import {getConfigurationInitialState} from '../configuration/configuration-state.js';
 import {getCartInitialState} from '../context/cart/cart-state.js';
 import {getContextInitialState} from '../context/context-state.js';
@@ -16,6 +12,7 @@ import {
   type CommerceFacetSlice,
   getCommerceFacetSetInitialState,
 } from '../facets/facet-set/facet-set-state.js';
+import type {AnyFacetRequest} from '../facets/facet-set/interfaces/request.js';
 import {getCommercePaginationInitialState} from '../pagination/pagination-state.js';
 import {SortBy, type SortCriterion, SortDirection} from '../sort/sort.js';
 import {getCommerceSortInitialState} from '../sort/sort-state.js';
@@ -98,21 +95,21 @@ describe('#buildFilterableCommerceAPIRequest', () => {
 
     beforeEach(() => {
       facet1 = buildMockCommerceFacetSlice({
-        request: {
-          ...buildMockCommerceFacetRequest({
-            facetId: facetId1,
-            values: [buildMockCommerceNumericFacetValue()],
-          }),
-        },
+        request: buildMockCommerceFacetRequest({
+          facetId: facetId1,
+          field: facetId1,
+          type: 'numericalRange',
+          interval: 'equiprobable',
+          values: [{start: 0, end: 10, endInclusive: false, state: 'idle'}],
+        }),
       });
 
       facet2 = buildMockCommerceFacetSlice({
-        request: {
-          ...buildMockCommerceFacetRequest({
-            facetId: facetId2,
-            values: [buildMockCommerceRegularFacetValue()],
-          }),
-        },
+        request: buildMockCommerceFacetRequest({
+          facetId: facetId2,
+          field: facetId2,
+          values: [{value: 'a', state: 'idle'}],
+        }),
       });
 
       state.facetOrder = [facetId1, facetId2];
@@ -126,7 +123,7 @@ describe('#buildFilterableCommerceAPIRequest', () => {
     it('when #state.commerceFacetSet[f].values is non-empty, includes #state.commerceFacetSet[f] in the facets array', () => {
       const request = buildFilterableCommerceAPIRequest(state, navigatorContext);
 
-      expect(request.facets).toEqual([facet1.request, facet2.request]);
+      expect(request.facets?.map(({field}) => field)).toEqual([facetId1, facetId2]);
     });
 
     it('when #state.commerceFacetSet[e].values is empty, does not include #state.commerceFacetSet[e] in the #facets array', () => {
@@ -147,7 +144,7 @@ describe('#buildFilterableCommerceAPIRequest', () => {
 
       const request = buildFilterableCommerceAPIRequest(state, navigatorContext);
 
-      expect(request.facets).toEqual([facet1.request, facet2.request]);
+      expect(request.facets?.map(({field}) => field)).toEqual([facetId1, facetId2]);
     });
 
     it('when #state.manualNumericFacetSet[f].values and #state.commerceFacetSet[f].values are both non-empty, uses #state.manualNumericFacetSet[e].values for the corresponding element in the #facets array', () => {
@@ -164,16 +161,20 @@ describe('#buildFilterableCommerceAPIRequest', () => {
 
       const request = buildFilterableCommerceAPIRequest(state, navigatorContext);
 
-      const facet1InRequest = request.facets?.find((facet) => facet.facetId === facetId1);
+      const facet1InRequest = request.facets?.find((facet) => facet.field === facetId1);
 
-      expect(facet1InRequest?.values).toEqual([
-        {
-          start: 11,
-          end: 20,
-          endInclusive: false,
-          state: 'selected',
-        },
-      ]);
+      expect(facet1InRequest).toStrictEqual({
+        field: facetId1,
+        type: 'numericalRange',
+        values: [
+          {
+            start: 11,
+            end: 20,
+            endInclusive: false,
+            state: 'selected',
+          },
+        ],
+      });
     });
 
     it('does not send #isFieldExpanded on the facets, including a manual range from #state.manualNumericFacetSet', () => {
@@ -194,6 +195,73 @@ describe('#buildFilterableCommerceAPIRequest', () => {
       for (const facet of facets) {
         expect(facet).not.toHaveProperty('isFieldExpanded');
       }
+    });
+  });
+
+  describe('sends only the facet properties that the Commerce API reads', () => {
+    const facetId = 'some-facet-id';
+    const sharedStateProperties = {
+      facetId,
+      field: 'some_field',
+      displayName: 'Some facet',
+      numberOfValues: 12,
+      initialNumberOfValues: 8,
+      freezeCurrentValues: true,
+    };
+
+    const sendFacet = (request: AnyFacetRequest) => {
+      state.facetOrder = [facetId];
+      state.commerceFacetSet = {
+        [facetId]: buildMockCommerceFacetSlice({request}),
+      };
+      return buildFilterableCommerceAPIRequest(state, navigatorContext).facets;
+    };
+
+    it('for a regular facet, sends #field, #type, #values, #numberOfValues and #freezeCurrentValues', () => {
+      const values = [{value: 'a', state: 'selected' as const}];
+
+      expect(sendFacet({...sharedStateProperties, type: 'regular', values})).toStrictEqual([
+        {
+          field: 'some_field',
+          type: 'regular',
+          values,
+          numberOfValues: 12,
+          freezeCurrentValues: true,
+        },
+      ]);
+    });
+
+    it('for a hierarchical facet, sends #field, #type, #values and #numberOfValues', () => {
+      const values = [{value: 'a', state: 'selected' as const, children: []}];
+
+      expect(sendFacet({...sharedStateProperties, type: 'hierarchical', values})).toStrictEqual([
+        {
+          field: 'some_field',
+          type: 'hierarchical',
+          values,
+          numberOfValues: 12,
+        },
+      ]);
+    });
+
+    it('for a numerical facet, sends #field, #type, #values and #interval', () => {
+      const values = [{start: 0, end: 10, endInclusive: true, state: 'selected' as const}];
+
+      expect(
+        sendFacet({
+          ...sharedStateProperties,
+          type: 'numericalRange',
+          interval: 'continuous',
+          values,
+        })
+      ).toStrictEqual([
+        {
+          field: 'some_field',
+          type: 'numericalRange',
+          values,
+          interval: 'continuous',
+        },
+      ]);
     });
   });
 

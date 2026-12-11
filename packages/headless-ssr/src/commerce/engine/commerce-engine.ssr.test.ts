@@ -386,13 +386,11 @@ describe('Commerce Engine SSR', () => {
         page: 2,
       };
 
+      const expectedFacets = [
+        {field: 'ec_brand', type: 'regular', values: [{value: 'Adidas', state: 'selected'}]},
+      ];
+
       const expectedRequestParameters = {
-        facets: [
-          expect.objectContaining({
-            facetId: 'ec_brand',
-            values: [expect.objectContaining({value: 'Adidas', state: 'selected'})],
-          }),
-        ],
         sort: {sortCriteria: 'fields', fields: [{field: 'ec_price', direction: 'asc'}]},
         page: 2,
       };
@@ -412,7 +410,7 @@ describe('Commerce Engine SSR', () => {
           query: 'shoes',
           ...expectedRequestParameters,
         });
-        expect(commerceRequests[0].body).not.toHaveProperty(['facets', 0, 'isFieldExpanded']);
+        expect(commerceRequests[0].body.facets).toStrictEqual(expectedFacets);
       });
 
       it('should send the facets, sort and page of the URL in the listing request', async () => {
@@ -427,7 +425,7 @@ describe('Commerce Engine SSR', () => {
         expect(commerceRequests).toHaveLength(1);
         expect(commerceRequests[0].url).toContain('/listing');
         expect(commerceRequests[0].body).toMatchObject(expectedRequestParameters);
-        expect(commerceRequests[0].body).not.toHaveProperty(['facets', 0, 'isFieldExpanded']);
+        expect(commerceRequests[0].body.facets).toStrictEqual(expectedFacets);
       });
     });
 
