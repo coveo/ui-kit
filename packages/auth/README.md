@@ -1,78 +1,57 @@
-[![npm version](https://badge.fury.io/js/@coveo%2Fauth.svg)](https://badge.fury.io/js/@coveo%2Fauth)
-
 # @coveo/auth
 
 Functions to help authenticate with the Coveo platform.
 
+[![npm version](https://img.shields.io/npm/v/@coveo/auth)](https://www.npmjs.com/package/@coveo/auth)
+
 ## Install
 
-```
-npm i @coveo/auth
-```
-
-## SAML
-
-1. Configure a [SAML authentication provider](https://docs.coveo.com/en/91/#creating-a-search-api-saml-authentication-provider) on your organization.
-
-2. Inside your web application, instantiate the SAML client in this package.
-
-### Example
-
-```
-import {buildSamlClient} from '@coveo/auth`;
-
-const organizationId = '<organization id>';
-const provider = '<configured SAML auth provider name>';
-
-async function main() {
-  const saml = buildSamlClient({organizationId, provider});
-  const accessToken = await saml.authenticate();
-  console.log(accessToken);
-}
-
-main();
+```sh
+npm install @coveo/auth @coveo/headless
 ```
 
-### Example with `@coveo/headless`
+`@coveo/auth` ships ES modules only and requires Node.js 24.11 or a later 24.x release.
 
+## Usage
+
+Configure a [SAML authentication provider](https://docs.coveo.com/en/91/) on your organization, then use the SAML client to get an access token, for example for a Headless engine:
+
+```ts
+import {buildSamlClient} from '@coveo/auth';
+import {buildSearchEngine} from '@coveo/headless';
+
+const organizationId = '<ORGANIZATION_ID>';
+const saml = buildSamlClient({organizationId, provider: '<PROVIDER_NAME>'});
+const accessToken = await saml.authenticate();
+
+const engine = buildSearchEngine({
+  configuration: {
+    organizationId,
+    accessToken,
+    renewAccessToken: saml.authenticate,
+  },
+});
 ```
-import {buildSamlClient} from '@coveo/auth`;
-import {buildSearchEngine} from '@coveo/headless`;
 
-async function main() {
-  const saml = buildSamlClient(...);
-  const accessToken = await saml.authenticate();
+## Options
 
-  const engine = buildSearchEngine({
-    configuration: {
-      organizationId,
-      accessToken,
-      renewAccessToken: saml.authenticate,
-    },
-  });
-}
+`buildSamlClient` takes:
 
-main()
-```
+| Option           | Description                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| `organizationId` | The ID of the Coveo organization.                                                                   |
+| `provider`       | The name of the SAML authentication provider configured on the organization.                        |
+| `platformOrigin` | Optional. The Coveo origin to authenticate through. Defaults to `https://platform.cloud.coveo.com`. |
 
-### Example with `@coveo/headless` and `React`
+## Documentation
 
-- Code example [available here](../samples/headless-react/src/pages/SamlPage.tsx).
+- [Configure a SAML identity provider using the Search API](https://docs.coveo.com/en/91/)
+- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/docs/upgrade-from-v3-to-v4.md)
 
-## Reference
+## Contributing
 
-### `SamlClientOptions`
+See the [contributing guide](https://github.com/coveo/ui-kit/blob/main/CONTRIBUTING.md).
 
-- `organizationId: string`
+## License
 
-  The unique identifier of the target Coveo Cloud organization (e.g., `mycoveoorganization8tp8wu3`).
-
-- `provider: string`
-
-  The [SAML authentication provider](https://docs.coveo.com/en/91/#creating-a-search-api-saml-authentication-provider) name (e.g., `oktaA323aab78b9f1-45b5-a095-a1f0fa09ddd5`).
-
-- `platformOrigin?: string`
-
-  The Coveo origin to authenticate through.
-
-  Default value is `https://platform.cloud.coveo.com`.
+Apache-2.0

@@ -1,37 +1,90 @@
-# AtomicAngular
+# @coveo/atomic-angular
 
-This library was generated with [Angular CLI](https://github.com/angular/angular-cli) version 13.1.0.
+Angular components that wrap the [Atomic](https://docs.coveo.com/en/atomic/latest/) web components, for building modern UIs interfacing with the Coveo platform.
+
+[![npm version](https://img.shields.io/npm/v/@coveo/atomic-angular)](https://www.npmjs.com/package/@coveo/atomic-angular)
+
+## Install
+
+```sh
+npm install @coveo/atomic-angular @coveo/atomic @coveo/headless
+```
+
+`@coveo/atomic-angular` ships ES modules only and requires Node.js 24.11 or a later 24.x release. For the supported Angular versions, see the package's `peerDependencies`. Install `@coveo/atomic` at the version `@coveo/atomic-angular` depends on: its theme is listed in `angular.json` below.
+
+## Usage
+
+Import `AtomicAngularModule` in the module that uses Atomic components:
+
+```ts
+import {NgModule} from '@angular/core';
+import {BrowserModule} from '@angular/platform-browser';
+import {AtomicAngularModule} from '@coveo/atomic-angular';
+import {AppComponent} from './app.component';
+
+@NgModule({
+  declarations: [AppComponent],
+  imports: [BrowserModule, AtomicAngularModule],
+  bootstrap: [AppComponent],
+})
+export class AppModule {}
+```
+
+Then add `<atomic-search-interface>` to the component's template and initialize it once the view exists:
+
+```ts
+import {AfterViewInit, Component} from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  standalone: false,
+  template: `
+    <atomic-search-interface>
+      <atomic-search-box></atomic-search-box>
+      <atomic-result-list></atomic-result-list>
+    </atomic-search-interface>
+  `,
+})
+export class AppComponent implements AfterViewInit {
+  async ngAfterViewInit() {
+    const searchInterface = document.querySelector('atomic-search-interface');
+    await searchInterface?.initialize({
+      accessToken: '<ACCESS_TOKEN>',
+      organizationId: '<ORGANIZATION_ID>',
+    });
+    searchInterface?.executeFirstSearch();
+  }
+}
+```
+
+Atomic Angular loads its languages and icons at runtime. Copy them into your app, keeping the `assets` and `lang` folder names, and list them, with the default theme, in `angular.json`:
+
+```sh
+cp -r node_modules/@coveo/atomic-angular/assets src/assets
+cp -r node_modules/@coveo/atomic-angular/lang src/lang
+```
+
+```json
+"options": {
+  "assets": ["src/assets", "src/lang"],
+  "styles": ["node_modules/@coveo/atomic/dist/themes/coveo.css", "src/styles.css"]
+}
+```
 
 ## Bundlers
 
-We recommend building Atomic Angular apps with [Nx's Angular Rspack builder](https://www.npmjs.com/package/@nx/angular-rspack) (`@nx/angular-rspack`). Its current version requires Angular 20 or later, and you need Atomic Angular 3.11.36 or later. Nx still labels it [experimental](https://nx.dev/docs/technologies/angular/angular-rspack/introduction).
+Build Atomic Angular apps with [Nx's Angular Rspack builder](https://www.npmjs.com/package/@nx/angular-rspack), which needs Angular 20 or later and doesn't need an Nx workspace (see [`createConfig`](https://nx.dev/docs/kb/create-config)). Angular CLI's default builder uses esbuild, which bundles Atomic components that your templates don't use: about 0.7 MB more JavaScript on a small page, and nearly every Atomic component when your app imports a value from `@coveo/atomic`, such as `initializeBindings`. Don't switch to Angular's deprecated webpack-based `browser` builder instead.
 
-The builder doesn't need an Nx workspace: it reads an `rspack.config` file that calls [`createConfig`](https://nx.dev/docs/kb/create-config) with the options of your `angular.json` build target, and `rspack build` runs it. Nx's [conversion generator](https://nx.dev/docs/kb/migrate-from-webpack) only converts apps that use Angular's webpack-based builder.
+## Documentation
 
-Angular CLI's default builder (`@angular/build:application`) uses esbuild, which bundles Atomic components that your templates don't use: about 0.7 MB more JavaScript on a small page.
+- [Atomic documentation](https://docs.coveo.com/en/atomic/latest/)
+- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/packages/atomic/upgrade-from-v3-to-v4.md)
+- [Samples](https://github.com/coveo/ui-kit/tree/main/samples/atomic/search-commerce-angular)
 
-Starting with Atomic v4, an app built with Angular CLI's default builder that imports a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, loads and registers nearly every Atomic component, whether or not your templates use it. Such an app has two choices: move to Nx's Angular Rspack builder, or keep that builder and its larger bundle.
+## Contributing
 
-Don't switch to Angular's webpack-based `browser` builder (`@angular-devkit/build-angular:browser`) instead: Angular CLI deprecates it.
+See the [contributing guide](https://github.com/coveo/ui-kit/blob/main/CONTRIBUTING.md).
 
-## Code scaffolding
+## License
 
-Run `ng generate component component-name --project atomic-angular` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module --project atomic-angular`.
-
-> Note: Don't forget to add `--project atomic-angular` or else it will be added to the default project in your `angular.json` file.
-
-## Build
-
-Run `ng build atomic-angular` to build the project. The build artifacts will be stored in the `dist/` directory.
-
-## Publishing
-
-After building your library with `ng build atomic-angular`, go to the dist folder `cd dist/atomic-angular` and run `npm publish`.
-
-## Running unit tests
-
-Run `ng test atomic-angular` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+Apache-2.0
