@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {createConverseCatalog, THERMIDOR_CATALOG_ID} from './components.js';
+import {createConverseCatalog, CONVERSE_CATALOG_ID} from './components.js';
 import {
   ProductCarouselSchema,
   ProductCarouselPropsSchema,
@@ -51,8 +51,11 @@ describe('createConverseCatalog (catalog build smoke)', () => {
     }
   });
 
-  it('exports the correct catalog ID', () => {
-    expect(THERMIDOR_CATALOG_ID).toBe('https://schema.thermidor.coveo.com/a2-ui/catalog.json');
+  it('registers the catalog under the catalog ID of the schema version', () => {
+    expect(createConverseCatalog().id).toBe(CONVERSE_CATALOG_ID);
+    expect(CONVERSE_CATALOG_ID).toMatch(
+      /^https:\/\/schema\.converse\.coveo\.com\/a2-ui\/v[^/]+\/catalog\.json$/
+    );
   });
 });
 
@@ -126,7 +129,9 @@ describe('component state contracts', () => {
     expect(stateSchema.safeParse({...validState, bullets: []}).success).toBe(false);
     expect(stateSchema.safeParse({...validState, bullets: ['']}).success).toBe(false);
     expect(stateSchema.safeParse({...validState, summary: ''}).success).toBe(false);
-    expect(stateSchema.safeParse({...validState, heading: 'Extra'}).success).toBe(false);
+    // Since schema 1.0.0-beta.64, state schemas drop a field they do not know instead of
+    // refusing the state.
+    expect(stateSchema.parse({...validState, heading: 'Extra'})).toEqual(validState);
   });
 
   it('validates comparison-table state with heading, summary, products and attributes', () => {
@@ -149,7 +154,7 @@ describe('component state contracts', () => {
 
   it('validates the layout-stack empty state contract', () => {
     expect(LayoutStackSchema.shape.state.safeParse({}).success).toBe(true);
-    expect(LayoutStackSchema.shape.state.safeParse({direction: 'row'}).success).toBe(false);
+    expect(LayoutStackSchema.shape.state.parse({direction: 'row'})).toEqual({});
   });
 
   it('validates the query-summary aggregate state contract', () => {

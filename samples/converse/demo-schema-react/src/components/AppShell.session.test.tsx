@@ -1,5 +1,6 @@
 import {cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
 import {AppShell} from './AppShell.js';
 import {SessionProvider, type DemoSession} from '../context/session.js';
 import {createConversationStorage} from '../conversations/conversation-storage.js';
@@ -36,7 +37,7 @@ function answerRun(surfaceId: string): object[] {
             version: '1.0',
             createSurface: {
               surfaceId,
-              catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
+              catalogId: CONVERSE_CATALOG_ID,
               components: [
                 {
                   id: 'root',
@@ -133,7 +134,7 @@ describe('AppShell with the session shell', () => {
               version: '1.0',
               createSurface: {
                 surfaceId: 'search-1',
-                catalogId: 'https://schema.thermidor.coveo.com/a2-ui/catalog.json',
+                catalogId: CONVERSE_CATALOG_ID,
                 components: [
                   {id: 'root', component: 'CommerceSearch', mainChild: 'pagination'},
                   {

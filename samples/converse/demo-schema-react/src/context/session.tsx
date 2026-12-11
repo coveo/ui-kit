@@ -13,7 +13,7 @@ import {
   type SerializedSession,
   type Session,
 } from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/thermidor-schema/zod3';
+import {ComponentContractsSchema, CONVERSE_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
 import {getSampleConfiguration} from '../env.js';
 import {CartStoreContext} from '../cart/CartProvider.js';
 import type {CartStore} from '../cart/cart-store.js';
@@ -322,6 +322,7 @@ function createConverseSession(
 
   return createSession({
     contracts: ComponentContractsSchema,
+    catalogId: CONVERSE_CATALOG_ID,
     organizationId,
     accessToken,
     endpoint,
