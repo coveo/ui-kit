@@ -20,6 +20,7 @@ import type {
 } from '@/src/index.js';
 
 declare const ComponentContractsSchema: ContractsSchema;
+declare const CONVERSE_CATALOG_ID: string;
 declare const session: Session;
 declare function useSyncExternalStore<T>(
   subscribe: (onStoreChange: () => void) => () => void,
@@ -35,6 +36,7 @@ test('@packageDocumentation example', () => {
 
   const session = createSession({
     contracts: ComponentContractsSchema,
+    catalogId: CONVERSE_CATALOG_ID,
     organizationId: 'my-org',
     accessToken: 'xx-token',
     agentConfigurationId: '00000000-0000-0000-0000-000000000000',

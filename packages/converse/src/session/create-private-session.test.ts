@@ -171,6 +171,25 @@ describe('createPrivateSession', () => {
     }
   });
 
+  it('sends the catalog ID as the renderer capabilities on initialize, prompt and action', async () => {
+    const catalogId = 'https://schema.converse.coveo.com/a2-ui/v1.3/catalog.json';
+    const {sent} = await sendEachRequestKind({catalogId});
+
+    for (const request of sent) {
+      expect(request.a2uiRendererCapabilities).toEqual({
+        '1.0': {supportedCatalogIds: [catalogId]},
+      });
+    }
+  });
+
+  it('declares no renderer capabilities without a catalog ID', async () => {
+    const {sent} = await sendEachRequestKind({});
+
+    for (const request of sent) {
+      expect(request).not.toHaveProperty('a2uiRendererCapabilities');
+    }
+  });
+
   it('throws when the navigatorContextProvider is missing', () => {
     expect(() =>
       createPrivateSession(config({navigatorContextProvider: undefined as never}))

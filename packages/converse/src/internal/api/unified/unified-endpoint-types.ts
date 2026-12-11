@@ -20,6 +20,16 @@ export type ClientOwnedRequestFields = {
    * "no commerce context" from a present-but-empty context.
    */
   pinnedProducts?: string[];
+  /** Present only when the consumer supplies a `catalogId`. */
+  a2uiRendererCapabilities?: A2uiRendererCapabilities;
+};
+
+/**
+ * The renderer's declaration of the catalogs it draws, in A2-UI v1.0's shape. `1.0` is the A2-UI
+ * protocol version.
+ */
+type A2uiRendererCapabilities = {
+  '1.0': {supportedCatalogIds: string[]};
 };
 
 /** The locale every request carries, read from the navigator context. */
