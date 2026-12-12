@@ -447,7 +447,7 @@ describe('c-quantic-category-facet', () => {
           new CustomEvent('quantic__selectvalue', {
             bubbles: true,
             detail: {
-              value: selection.value,
+              item: facetValueElement.item,
             },
           })
         );
@@ -550,7 +550,7 @@ describe('c-quantic-category-facet', () => {
               new CustomEvent('quantic__selectvalue', {
                 bubbles: true,
                 detail: {
-                  value: exampleNonActiveParent.value,
+                  item: nonActiveParents[0].item,
                 },
               })
             );
@@ -603,7 +603,7 @@ describe('c-quantic-category-facet', () => {
               new CustomEvent('quantic__selectvalue', {
                 bubbles: true,
                 detail: {
-                  value: exampleFacetValue.value,
+                  item: facetValues[0].item,
                 },
               })
             );
@@ -613,6 +613,63 @@ describe('c-quantic-category-facet', () => {
               exampleFacetValue
             );
           });
+        });
+      });
+
+      describe('when a non-active parent and a child have the same value', () => {
+        const childA = {
+          value: 'A',
+          state: 'idle',
+          numberOfResults: 1,
+          children: [],
+          path: ['A', 'B', 'A'],
+          isLeafValue: true,
+        };
+        const activeParentB = {
+          value: 'B',
+          state: 'selected',
+          numberOfResults: 5,
+          children: [childA],
+          moreValuesAvailable: false,
+          path: ['A', 'B'],
+          isLeafValue: false,
+        };
+        const nonActiveParentA = {
+          value: 'A',
+          state: 'idle',
+          numberOfResults: 20,
+          children: [activeParentB],
+          path: ['A'],
+          isLeafValue: false,
+        };
+
+        beforeEach(() => {
+          facetState = {
+            ...initialFacetState,
+            activeValue: activeParentB,
+            selectedValueAncestry: [nonActiveParentA, activeParentB],
+            valuesAsTrees: [nonActiveParentA],
+          };
+        });
+
+        it('should call the toggleSelect method of the controller with the clicked parent', async () => {
+          const element = createTestComponent();
+          await flushPromises();
+
+          const nonActiveParent = element.shadowRoot.querySelector(
+            selectors.facetValueNoActiveParent
+          );
+          nonActiveParent.dispatchEvent(
+            new CustomEvent('quantic__selectvalue', {
+              bubbles: true,
+              detail: {item: nonActiveParent.item},
+            })
+          );
+
+          expect(functionsMocks.toggleSelect).toHaveBeenCalledTimes(1);
+          expect(functionsMocks.toggleSelect).toHaveBeenCalledWith(
+            nonActiveParentA
+          );
         });
       });
 
@@ -747,7 +804,7 @@ describe('c-quantic-category-facet', () => {
                 new CustomEvent('quantic__selectvalue', {
                   bubbles: true,
                   detail: {
-                    value: selection.rawValue,
+                    item: facetSearchValueElements[selectedIndex].item,
                   },
                 })
               );
@@ -759,6 +816,62 @@ describe('c-quantic-category-facet', () => {
                 path: selection.path,
                 rawValue: selection.rawValue,
                 displayValue: selection.rawValue,
+              });
+            });
+
+            describe('when two facet search values have the same name', () => {
+              const parisInFrance = {
+                displayValue: 'Paris',
+                rawValue: 'Paris',
+                count: 3,
+                path: ['Europe', 'France'],
+              };
+              const parisInTexas = {
+                displayValue: 'Paris',
+                rawValue: 'Paris',
+                count: 1,
+                path: ['North America', 'Texas'],
+              };
+
+              beforeEach(() => {
+                facetState = {
+                  ...facetState,
+                  facetSearch: {
+                    values: [parisInFrance, parisInTexas],
+                  },
+                };
+              });
+
+              it('should select the clicked facet search value', async () => {
+                const element = createTestComponent({
+                  ...defaultOptions,
+                  withSearch: true,
+                });
+                await flushPromises();
+                element.shadowRoot.querySelector(
+                  selectors.facetSearchboxInput
+                ).value = 'Paris';
+                await flushPromises();
+
+                const facetSearchValueElements =
+                  element.shadowRoot.querySelectorAll(
+                    selectors.facetSearchValue
+                  );
+                facetSearchValueElements[1].dispatchEvent(
+                  new CustomEvent('quantic__selectvalue', {
+                    bubbles: true,
+                    detail: {item: facetSearchValueElements[1].item},
+                  })
+                );
+                await flushPromises();
+
+                expect(functionsMocks.select).toHaveBeenCalledTimes(1);
+                expect(functionsMocks.select).toHaveBeenCalledWith({
+                  count: parisInTexas.count,
+                  path: parisInTexas.path,
+                  rawValue: parisInTexas.rawValue,
+                  displayValue: parisInTexas.rawValue,
+                });
               });
             });
 

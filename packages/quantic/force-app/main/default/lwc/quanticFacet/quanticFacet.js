@@ -534,10 +534,10 @@ export default class QuanticFacet extends LightningElement {
     return this.facet?.state?.facetSearch?.values ?? [];
   }
 
-  getItemFromValue(value) {
+  findFacetValue(selected) {
     return (
       this.isFacetSearchActive ? this.facetSearchResults : this.values
-    ).find((item) => this.getValueCaption(item) === value);
+    ).find((item) => item.value === selected.value);
   }
 
   getValueCaption(item) {
@@ -552,10 +552,10 @@ export default class QuanticFacet extends LightningElement {
   }
 
   /**
-   * @param {CustomEvent<{value: string}>} evt
+   * @param {CustomEvent<{item: FacetValue}>} evt
    */
   onSelectValue(evt) {
-    const item = this.getItemFromValue(evt.detail.value);
+    const item = this.findFacetValue(evt.detail.item);
 
     if (item && this.isFacetSearchActive) {
       const specificSearchResult = {

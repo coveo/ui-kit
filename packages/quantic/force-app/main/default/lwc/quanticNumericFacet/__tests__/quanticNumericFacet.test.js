@@ -66,6 +66,7 @@ const selectors = {
   facetBody: '[data-testid="facet__body"]',
   searchForm: '[data-testid="facet__search-form"]',
   facetValue: 'c-quantic-facet-value',
+  facetValueContainer: '.facet__value-container',
   facetCollapseToggle: 'lightning-button-icon',
 };
 
@@ -134,6 +135,14 @@ const exampleEngine = {
 
 // @ts-ignore
 mockHeadlessLoader.registerToStore = functionsMocks.registerToStore;
+
+async function rerenderWithNewFacetState() {
+  const facetController =
+    functionsMocks.buildNumericFacet.mock.results[0].value;
+  facetController.state = {...facetController.state};
+  functionsMocks.facetStateSubscriber.mock.calls[0][0]();
+  await flushPromises();
+}
 
 function prepareHeadlessState() {
   // @ts-ignore
@@ -513,34 +522,50 @@ describe('c-quantic-numeric-facet', () => {
             });
           });
 
-          test(`should call the controller function ${expectedFunctionToBeCalled} when clicked`, async () => {
-            const element = createTestComponent({
-              ...defaultOptions,
-              displayValuesAs: propertyValue,
+          describe('when two facet values share the same label', () => {
+            const selectedIndex = 1;
+
+            async function clickSecondFacetValue() {
+              const element = createTestComponent({
+                ...defaultOptions,
+                displayValuesAs: propertyValue,
+                formattingFunction: () => 'Same label',
+              });
+              await flushPromises();
+              const facetValueElements = element.shadowRoot.querySelectorAll(
+                selectors.facetValue
+              );
+              facetValueElements[selectedIndex].shadowRoot
+                .querySelector(selectors.facetValueContainer)
+                .click();
+              await flushPromises();
+              return facetValueElements;
+            }
+
+            test(`should call the controller function ${expectedFunctionToBeCalled} with the clicked value`, async () => {
+              await clickSecondFacetValue();
+
+              expect(
+                functionsMocks[expectedFunctionToBeCalled]
+              ).toHaveBeenCalledTimes(1);
+              expect(
+                functionsMocks[expectedFunctionToBeCalled]
+              ).toHaveBeenCalledWith(
+                expect.objectContaining(exampleFacetValues[selectedIndex])
+              );
             });
-            const selectedIndex = 0;
-            await flushPromises();
 
-            const facetValueElement = element.shadowRoot.querySelector(
-              selectors.facetValue
-            );
-            const selection = exampleFacetValues[selectedIndex];
-            facetValueElement.dispatchEvent(
-              new CustomEvent('quantic__selectvalue', {
-                bubbles: true,
-                detail: {
-                  value: `${selection.start} - ${selection.end}`,
-                },
-              })
-            );
-            await flushPromises();
+            test('should set the focus back on the clicked value after the facet renders again', async () => {
+              const facetValueElements = await clickSecondFacetValue();
+              const setFocusSpies = Array.from(facetValueElements).map(
+                (facetValueElement) => jest.spyOn(facetValueElement, 'setFocus')
+              );
 
-            expect(
-              functionsMocks[expectedFunctionToBeCalled]
-            ).toHaveBeenCalledTimes(1);
-            expect(
-              functionsMocks[expectedFunctionToBeCalled]
-            ).toHaveBeenCalledWith(expect.objectContaining(selection));
+              await rerenderWithNewFacetState();
+
+              expect(setFocusSpies[selectedIndex]).toHaveBeenCalledTimes(1);
+              expect(setFocusSpies[0]).not.toHaveBeenCalled();
+            });
           });
         }
       );
