@@ -7,13 +7,29 @@ import type {
   FacetRequest,
   FacetValueRequest,
 } from '../../../../facets/facet-set/interfaces/request.js';
-import type {
-  CategoryFacetDelimitingCharacter,
-  FacetType,
-  NumericFacetExtraProperties,
-} from './common.js';
+import type {FacetType, NumericFacetExtraProperties} from './common.js';
+
+type CategoryFacetRequestDelimitingCharacter = {
+  /**
+   * @deprecated The Commerce API ignores this property, with no replacement. This property will be removed in the next
+   * major version.
+   */
+  delimitingCharacter: string;
+};
+
+type NumericFacetRequestExtraProperties = Pick<NumericFacetExtraProperties, 'interval'> & {
+  /**
+   * @deprecated The Commerce API ignores this property, with no replacement. This property will be removed in the next
+   * major version.
+   */
+  domain?: NumericFacetExtraProperties['domain'];
+};
 
 type FreezableFacetRequestProperties = {
+  /**
+   * @deprecated The Commerce API has never used this property, with no replacement. This property will be removed in
+   * the next major version.
+   */
   preventAutoSelect: boolean;
   freezeCurrentValues?: boolean;
 };
@@ -22,7 +38,7 @@ export type CategoryFacetRequest = BaseCommerceFacetRequest<
   CategoryFacetValueRequest,
   'hierarchical'
 > &
-  CategoryFacetDelimitingCharacter &
+  CategoryFacetRequestDelimitingCharacter &
   FreezableFacetRequestProperties & {
     retrieveCount?: number;
   };
@@ -36,7 +52,7 @@ export type DateFacetRequest = BaseCommerceFacetRequest<DateRangeRequest, 'dateR
   FreezableFacetRequestProperties;
 
 export type NumericFacetRequest = BaseCommerceFacetRequest<NumericRangeRequest, 'numericalRange'> &
-  NumericFacetExtraProperties &
+  NumericFacetRequestExtraProperties &
   FreezableFacetRequestProperties;
 
 export type RegularFacetRequest = BaseCommerceFacetRequest<FacetValueRequest, 'regular'> &
@@ -66,5 +82,7 @@ export type AnyFacetValueRequest =
 
 export type AnyFacetRequest = BaseCommerceFacetRequest<AnyFacetValueRequest, FacetType> &
   Partial<
-    CategoryFacetDelimitingCharacter & NumericFacetExtraProperties & FreezableFacetRequestProperties
+    CategoryFacetRequestDelimitingCharacter &
+      NumericFacetRequestExtraProperties &
+      FreezableFacetRequestProperties
   >;

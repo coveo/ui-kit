@@ -6,12 +6,20 @@ export type NumericFacetExtraProperties = {
 type NumericFacetDomain = {
   min: number;
   max: number;
+  /**
+   * @deprecated The Commerce API always returns `0` for this property, with no replacement. This property will be
+   * removed in the next major version.
+   */
   increment: number;
 };
 
 type NumericFacetInterval = 'continuous' | 'discrete' | 'even' | 'equiprobable';
 
 export type CategoryFacetDelimitingCharacter = {
+  /**
+   * @deprecated The Commerce API always returns `|` for this property, with no replacement. This property will be
+   * removed in the next major version.
+   */
   delimitingCharacter: string;
 };
 
