@@ -200,6 +200,26 @@ describe('engine', () => {
       });
     });
 
+    it('should use the configured environment over the preloaded one', () => {
+      const hipaaEngine = buildEngine(
+        {
+          configuration: {...getSampleEngineConfiguration(), environment: 'hipaa'},
+          reducers,
+        },
+        buildMockThunkExtraArguments()
+      );
+      const resumedEngine = buildEngine(
+        {
+          configuration: {...getSampleEngineConfiguration(), environment: undefined},
+          preloadedState: hipaaEngine.state,
+          reducers,
+        },
+        buildMockThunkExtraArguments()
+      );
+
+      expect(resumedEngine.state.configuration.environment).toBe('prod');
+    });
+
     describe('with a missing reducer', () => {
       let resumedEngine: CoreEngine<Partial<typeof preloadedState>>;
       beforeEach(() => {

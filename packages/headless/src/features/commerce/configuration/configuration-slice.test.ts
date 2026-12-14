@@ -65,6 +65,16 @@ describe('commerce configuration slice', () => {
         organizationId: 'my-new-org-id',
       });
     });
+
+    it('keeps the environment when the payload omits it', () => {
+      const finalState = configurationReducer(
+        {...existingState, environment: 'hipaa'},
+        updateBasicConfiguration({accessToken: 'my-new-access-token'})
+      );
+
+      expect(finalState.environment).toBe('hipaa');
+      expect(finalState.accessToken).toBe('my-new-access-token');
+    });
   });
 
   describe('updateBasicCommerceConfiguration', () => {

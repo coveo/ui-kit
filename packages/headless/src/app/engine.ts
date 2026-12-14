@@ -314,7 +314,7 @@ export function buildEngine<
   engine.dispatch(
     updateBasicConfiguration({
       accessToken,
-      environment,
+      environment: environment ?? 'prod',
       organizationId,
     })
   );

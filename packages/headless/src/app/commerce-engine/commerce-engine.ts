@@ -135,7 +135,7 @@ export function buildCommerceEngine(options: CommerceEngineOptions): CommerceEng
   engine.dispatch(
     updateBasicConfiguration({
       accessToken,
-      environment,
+      environment: environment ?? 'prod',
       organizationId,
     })
   );

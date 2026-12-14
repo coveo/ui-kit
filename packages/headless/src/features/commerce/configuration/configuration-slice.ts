@@ -55,7 +55,9 @@ function handleUpdateBasicConfiguration(
     state.accessToken = payload.accessToken;
   }
 
-  state.environment = payload.environment ?? 'prod';
+  if (!isNullOrUndefined(payload.environment)) {
+    state.environment = payload.environment;
+  }
 
   if (!isNullOrUndefined(payload.organizationId)) {
     state.organizationId = payload.organizationId;
