@@ -79,12 +79,14 @@ test('takes the public config with optional ids, and no locale fields', () => {
   });
   createPrivateSession({
     contracts,
+    catalogId: 'catalog-1',
     organizationId: 'org-1',
     accessToken: 'token-1',
     navigatorContextProvider,
   });
   createPrivateSession({
     contracts,
+    catalogId: 'catalog-1',
     organizationId: 'org-1',
     accessToken: 'token-1',
     trackingId: 'tracking-1',

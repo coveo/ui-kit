@@ -102,6 +102,7 @@ function restoredShell({
 
 const baseConfig: SessionConfig = {
   contracts,
+  catalogId: 'catalog-1',
   organizationId: 'org-1',
   accessToken: 'token-1',
   agentConfigurationId: 'agent-configuration-1',

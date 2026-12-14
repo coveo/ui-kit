@@ -20,8 +20,8 @@ export type ClientOwnedRequestFields = {
    * "no commerce context" from a present-but-empty context.
    */
   pinnedProducts?: string[];
-  /** Present only when the consumer supplies a `catalogId`. */
-  a2uiRendererCapabilities?: A2uiRendererCapabilities;
+  /** The session's `catalogId`. */
+  a2uiRendererCapabilities: A2uiRendererCapabilities;
 };
 
 /**

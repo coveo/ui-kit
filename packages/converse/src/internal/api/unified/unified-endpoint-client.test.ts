@@ -17,6 +17,7 @@ describe('UnifiedEndpointClient', () => {
     action: null,
     conversationSessionId: 'session-1',
     conversationToken: 'token-1',
+    a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: ['catalog-1']}},
     context: {
       view: {url: 'https://example.com/products', referrer: 'https://example.com'},
       user: {userAgent: 'Mozilla/5.0'},

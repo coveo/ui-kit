@@ -208,14 +208,12 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    *
    * @remarks
    * - The catalog ID carries the schema version the app is built on. The endpoint writes it on
-   *   every surface it sends.
+   *   every surface it sends, so register the renderer's catalog under the same ID.
    * - The endpoint refuses a catalog ID it doesn't serve, such as one of a later schema version
    *   than its own, with a `400` before the turn starts. The request fails, and its error starts
    *   with `Catalog not supported` and names the schema version the endpoint serves.
-   * - Without it, requests declare no catalog, and the endpoint answers with the catalog ID
-   *   without a version.
    */
-  catalogId?: string;
+  catalogId: string;
   /** The identifier of the configured agent that answers the session. Sent with every request. */
   agentConfigurationId: string;
   /** The tracking identifier of the experience. Sent with every request. */
@@ -713,11 +711,10 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * @returns The new session.
  * @throws An `Error` when the configuration is invalid:
  *
- * - `agentConfigurationId` or `trackingId` is missing or blank.
+ * - `agentConfigurationId`, `trackingId` or `catalogId` is missing or blank.
  * - `navigatorContextProvider` isn't a function.
  * - `sessionId` isn't a UUID, `sessionToken` is blank or set without `sessionId`, or `sessionId`
  *   and `sessionToRestore` are both set.
- * - `catalogId` is set and blank.
  * - `sessionToRestore` has a `version` this client doesn't support.
  * - `initialize` isn't `false`, and the contracts don't accept `SessionShell`'s `initialize` with
  *   an empty payload.
@@ -726,6 +723,7 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * ```ts
  * const session = createSession({
  *   contracts: ComponentContractsSchema,
+ *   catalogId: CONVERSE_CATALOG_ID,
  *   organizationId: 'my-org',
  *   accessToken: 'xx-token',
  *   agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -835,9 +833,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     throw new Error('A session requires a navigatorContextProvider.');
   }
   validateSessionKeys(config);
-  if (config.catalogId !== undefined) {
-    requireNonBlank(config, ['catalogId'], 'A session');
-  }
+  requireNonBlank(config, ['catalogId'], 'A session');
   if (config.initialize !== false) {
     requireInitializeContract(
       config.contracts,
@@ -1239,6 +1235,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       ...(capture && {clientId: navigatorContext.clientId}),
       conversationSessionId: sessionId,
       conversationToken: sessionToken,
+      a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [config.catalogId.trim()]}},
       context:
         commerceContext === undefined
           ? // "absent" encoding: cart only, no source/custom.
@@ -1256,10 +1253,6 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
     if (commerceContext !== undefined) {
       base.pinnedProducts = commerceContext.pinnedProducts ?? [];
-    }
-
-    if (config.catalogId !== undefined) {
-      base.a2uiRendererCapabilities = {'1.0': {supportedCatalogIds: [config.catalogId.trim()]}};
     }
 
     return base;

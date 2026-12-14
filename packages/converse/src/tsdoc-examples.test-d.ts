@@ -77,6 +77,7 @@ test('createSession examples', () => {
   {
     const session = createSession({
       contracts: ComponentContractsSchema,
+      catalogId: CONVERSE_CATALOG_ID,
       organizationId: 'my-org',
       accessToken: 'xx-token',
       agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -88,6 +89,7 @@ test('createSession examples', () => {
 
   const config: SessionConfig = {
     contracts: ComponentContractsSchema,
+    catalogId: CONVERSE_CATALOG_ID,
     organizationId: 'my-org',
     accessToken: 'xx-token',
     agentConfigurationId: '00000000-0000-0000-0000-000000000000',

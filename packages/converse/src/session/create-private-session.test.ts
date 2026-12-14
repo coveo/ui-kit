@@ -106,6 +106,7 @@ function requests(): Record<string, unknown>[] {
 function config(overrides: Partial<PrivateSessionConfig> = {}): PrivateSessionConfig {
   return {
     contracts,
+    catalogId: 'catalog-1',
     organizationId: 'org-1',
     accessToken: 'token-1',
     navigatorContextProvider,
@@ -182,12 +183,10 @@ describe('createPrivateSession', () => {
     }
   });
 
-  it('declares no renderer capabilities without a catalog ID', async () => {
-    const {sent} = await sendEachRequestKind({});
-
-    for (const request of sent) {
-      expect(request).not.toHaveProperty('a2uiRendererCapabilities');
-    }
+  it.each([undefined, '', '  '])('throws when the catalogId is %j', (catalogId) => {
+    expect(() => createPrivateSession(config({catalogId: catalogId as never}))).toThrow(
+      'catalogId'
+    );
   });
 
   it('throws when the navigatorContextProvider is missing', () => {
@@ -433,6 +432,7 @@ describe('createPrivateSession', () => {
   it('leaves the public createSession on its required ids and navigator locale', async () => {
     const session = createSession({
       contracts,
+      catalogId: 'catalog-1',
       organizationId: 'org-1',
       accessToken: 'token-1',
       agentConfigurationId: 'agent-configuration-1',
@@ -445,6 +445,7 @@ describe('createPrivateSession', () => {
 
     expect(Object.keys(requests()[0]).sort()).toEqual(
       [
+        'a2uiRendererCapabilities',
         'action',
         'agentConfigurationId',
         'context',
