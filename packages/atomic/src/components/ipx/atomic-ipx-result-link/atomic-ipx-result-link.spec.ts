@@ -475,11 +475,19 @@ describe('atomic-ipx-result-link', () => {
       expect(element.getAttribute('exportparts')).toBe('link, highlight');
     });
 
-    it('should hide the fallback title when the default slot holds only whitespace, as a native slot does', async () => {
-      const {element} = await renderComponent({slottedContent: '\n   \n'});
-      const slot = parts(element).link!.querySelector('slot')!;
+    it('should render the fallback when the default slot holds only whitespace', async () => {
+      await renderComponent({slottedContent: '\n   \n'});
 
-      expect(slot.assignedNodes()).not.toHaveLength(0);
+      await expect.element(page.getByRole('link', {name: 'Test Result Title'})).toBeInTheDocument();
+    });
+
+    it('should render the fallback next to an attributes slot written on several lines', async () => {
+      const {element} = await renderComponent({
+        slottedContent: '\n  <a slot="attributes" target="_blank"></a>\n',
+      });
+
+      await expect.element(page.getByRole('link', {name: 'Test Result Title'})).toBeInTheDocument();
+      expect(parts(element).link).toHaveAttribute('target', '_blank');
     });
 
     it('should render the fallback title next to an attributes slot written on one line', async () => {

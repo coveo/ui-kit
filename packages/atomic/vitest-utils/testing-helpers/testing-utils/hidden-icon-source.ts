@@ -1,5 +1,4 @@
 import {html} from 'lit';
-import {expect} from 'vitest';
 import {page} from 'vitest/browser';
 
 /**
@@ -23,17 +22,6 @@ export const gradientIconChild = html`<svg
   </defs>
   <rect width="10" height="10" fill="url(#icon-slot-test-gradient)"></rect>
 </svg>`;
-
-/**
- * Expects the icon `<svg>` child of a host to take no space, to be invisible and not focusable.
- */
-export const expectHiddenIconSource = (source: Element) => {
-  const {width, height} = source.getBoundingClientRect();
-  expect({width, height}).toEqual({width: 0, height: 0});
-  expect(getComputedStyle(source).visibility).toBe('hidden');
-  (source as SVGSVGElement).focus();
-  expect(document.activeElement).not.toBe(source);
-};
 
 /**
  * The color painted at the center of an element, read from a screenshot.

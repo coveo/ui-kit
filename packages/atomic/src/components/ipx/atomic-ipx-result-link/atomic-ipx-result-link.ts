@@ -8,6 +8,7 @@ import {when} from 'lit/directives/when.js';
 import {getAttributesFromLinkSlotContent} from '@/src/components/common/item-link/attributes-slot';
 import {
   clickItemLink,
+  isSlotOnlyWhitespace,
   renderLinkWithItemAnalytics,
 } from '@/src/components/common/item-link/item-link';
 import type {AnyUnfoldedItem} from '@/src/components/common/item-list/unfolded-item';
@@ -76,6 +77,11 @@ export class AtomicIpxResultLink
   @state() private actionsHistoryActions?: IPXActionsHistoryActionCreators;
   private removeLinkEventHandlers?: () => void;
   private anchorRef = createRef<HTMLAnchorElement>();
+  @state() private isDefaultSlotWhitespace = false;
+
+  private onDefaultSlotChange = (event: Event) => {
+    this.isDefaultSlotWhitespace = isSlotOnlyWhitespace(event);
+  };
 
   private resultContext = createResultContextController(this);
   private interactiveResultContext = createInteractiveResultContextController(this);
@@ -155,6 +161,11 @@ export class AtomicIpxResultLink
         ? result.clickUri
         : buildStringTemplateFromResult(this.hrefTemplate, result, this.bindings);
 
+      const fallback = html`<atomic-result-text
+        field="title"
+        default="no-title"
+      ></atomic-result-text>`;
+
       return renderLinkWithItemAnalytics({
         props: {
           href,
@@ -173,7 +184,8 @@ export class AtomicIpxResultLink
           },
         },
       })(html`
-        <slot><atomic-result-text field="title" default="no-title"></atomic-result-text></slot>
+        <slot @slotchange=${this.onDefaultSlotChange}>${fallback}</slot
+        >${when(this.isDefaultSlotWhitespace, () => fallback)}
       `);
     })}`;
   }
