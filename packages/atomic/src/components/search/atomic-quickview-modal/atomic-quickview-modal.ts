@@ -18,8 +18,8 @@ import {buildQuickviewPreviewBar} from '@/src/components/search/result-template-
 import {
   getWordsHighlights,
   HIGHLIGHT_PREFIX,
-  type QuickviewWordHighlight,
-} from '@/src/components/search/result-template-components/quickview-word-highlight/quickview-word-highlight';
+} from '@/src/components/search/result-template-components/quickview-word-highlight/iframe-parser';
+import type {QuickviewWordHighlight} from '@/src/components/search/result-template-components/quickview-word-highlight/quickview-word-highlight';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
