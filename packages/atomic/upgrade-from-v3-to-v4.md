@@ -437,11 +437,11 @@ import '@coveo/atomic/components/atomic-text';
 container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
 ```
 
-Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it.
+Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it. In an app that uses Atomic Angular or Atomic React, add `@coveo/atomic` to the app's dependencies at the exact version that the wrapper depends on, so that only one copy gets installed.
 
 #### Atomic React components with Next.js or esbuild <!-- KIT-6160 -->
 
-Atomic React now ships one module per component, each importing its component from `@coveo/atomic/components/<tag>`. With Next.js, whether it builds with Turbopack or webpack, and with esbuild in an app that imports a value from `@coveo/atomic`, such as `initializeBindings`, importing Atomic React components also bundled and registered many Atomic components that the app didn't render. Bundlers now keep only the components that your app renders, so a tag that your app writes only as HTML, such as a lowercase tag in JSX, is no longer registered unless you import it.
+Atomic React now ships one module per component, each importing its component from `@coveo/atomic/components/<tag>`. With Next.js, whether it builds with Turbopack or webpack, and with esbuild in an app that imports a value from `@coveo/atomic`, such as `initializeBindings`, importing Atomic React components also bundled and registered many Atomic components that the app didn't render. The page now registers only the components that your app renders, so a tag that your app writes only as HTML, such as a lowercase tag in JSX, is no longer registered unless you import it.
 
 **Atomic Version 3**
 
@@ -465,7 +465,7 @@ import {AtomicQuerySummary, AtomicSearchBox} from '@coveo/atomic-react';
 </>;
 ```
 
-Render the Atomic React component of each Atomic component. For a tag that your app inserts as HTML, such as through `innerHTML`, import its entry point, `@coveo/atomic/components/<tag>`. Apps built with Vite, Rspack or webpack outside Next.js already needed it.
+Render the Atomic React component of each Atomic component. For a tag that your app inserts as HTML, such as through `innerHTML`, import its entry point, `@coveo/atomic/components/<tag>`. Apps built with Vite, Rspack or webpack outside Next.js already needed it. To import an entry point, add `@coveo/atomic` to your app's dependencies at the exact version that Atomic React depends on, so that only one copy gets installed.
 
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
 
