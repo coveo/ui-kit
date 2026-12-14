@@ -110,6 +110,14 @@ export const validatePayload = <P>(
 
 const ignoredInvalidOptionsErrorName = 'IgnoredInvalidOptionsError';
 
+const validateOption = (schemaValue: SchemaValue<unknown>, value: unknown) => {
+  try {
+    return schemaValue.validate(value);
+  } catch (error) {
+    return (error as Error).message;
+  }
+};
+
 /**
  * Validates a configuration payload option by option. The payload keeps its valid options and
  * loses its invalid optional ones, so one invalid option does not discard the others. The returned
@@ -132,7 +140,7 @@ export const validatePayloadIgnoringInvalidOptions = <P extends object>(
 
   for (const key of Object.keys(definition) as (keyof P)[]) {
     const schemaValue = definition[key] as SchemaValue<unknown>;
-    const invalidMessage = schemaValue.validate(payload[key]);
+    const invalidMessage = validateOption(schemaValue, payload[key]);
     if (invalidMessage === null) {
       continue;
     }

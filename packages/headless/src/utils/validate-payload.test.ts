@@ -1,4 +1,4 @@
-import {NumberValue, Schema, SchemaValidationError} from '@coveo/bueno';
+import {NumberValue, RecordValue, Schema, SchemaValidationError} from '@coveo/bueno';
 import type {CoreEngine} from '../app/engine.js';
 import {buildMockSearchEngine} from '../test/mock-engine-v2.js';
 import {createMockState} from '../test/mock-state.js';
@@ -123,6 +123,20 @@ describe('validatePayloadIgnoringInvalidOptions', () => {
     const validated = validatePayloadIgnoringInvalidOptions({min: 1}, optionsDefinition);
 
     expect(validated.error?.name).toBe('SchemaValidationError');
+  });
+
+  it('when a validator throws on an optional option, ignores that option', () => {
+    const validated = validatePayloadIgnoringInvalidOptions(
+      {id: 1, record: null},
+      {
+        id: new NumberValue({required: true}),
+        record: new RecordValue({values: {key: new NumberValue()}}),
+      }
+    );
+
+    expect(validated.payload).toEqual({id: 1});
+    expect(validated.error?.name).toBe('IgnoredInvalidOptionsError');
+    expect(validated.error?.message).toContain('record: ');
   });
 
   it('does not change the given payload', () => {

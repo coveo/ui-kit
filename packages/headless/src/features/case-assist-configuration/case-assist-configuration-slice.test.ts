@@ -28,4 +28,15 @@ describe('case assist slice', () => {
     expect(modifiedState.caseAssistId).toEqual(testId);
     expect(modifiedState.locale).toEqual(testLocale);
   });
+
+  it('keeps the current proxy URL when the proxyBaseUrl option is invalid', () => {
+    state.apiBaseUrl = 'https://example.com/case-assist';
+    const modifiedState = caseAssistConfigurationReducer(
+      state,
+      setCaseAssistConfiguration({caseAssistId: 'foo', proxyBaseUrl: 'not-a-url'})
+    );
+
+    expect(modifiedState.caseAssistId).toBe('foo');
+    expect(modifiedState.apiBaseUrl).toBe('https://example.com/case-assist');
+  });
 });
