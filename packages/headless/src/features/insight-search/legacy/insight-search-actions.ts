@@ -2,10 +2,8 @@ import {createAsyncThunk} from '@reduxjs/toolkit';
 import type {AsyncThunkInsightOptions} from '../../../api/service/insight/insight-api-client.js';
 import type {InsightAction} from '../../analytics/analytics-utils.js';
 import type {ExecuteSearchThunkReturn} from '../../search/legacy/search-actions.js';
-import {
-  addEntryInActionsHistory,
-  type StateNeededByExecuteSearch,
-} from '../insight-search-actions.js';
+import {addEntryInActionsHistory} from '../insight-actions-history.js';
+import type {StateNeededByExecuteSearch} from '../insight-search-actions.js';
 import {logFetchMoreResults} from '../insight-search-analytics-actions.js';
 import {
   buildInsightFetchFacetValuesRequest,
