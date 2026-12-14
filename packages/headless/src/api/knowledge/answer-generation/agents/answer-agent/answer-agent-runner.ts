@@ -6,6 +6,7 @@ import {
   selectDebugAgentSession,
   selectEnvironment,
   selectOrganizationId,
+  selectSearchApiBaseUrl,
 } from '../../../../../features/configuration/configuration-selectors.js';
 import {
   setIsLoading,
@@ -46,10 +47,11 @@ export const createAnswerRunner = () => {
     const agentId = selectAgentId(state);
     const organizationId = selectOrganizationId(state);
     const environment = selectEnvironment(state);
+    const apiBaseUrl = selectSearchApiBaseUrl(state);
     const accessToken = selectAccessToken(state);
     const recordDebugSession = selectDebugAgentSession(state);
 
-    const agent = createAnswerAgent(agentId!, organizationId, environment);
+    const agent = createAnswerAgent(agentId!, organizationId, environment, apiBaseUrl);
 
     currentAgent = agent;
 

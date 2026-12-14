@@ -87,6 +87,13 @@ If you're using Answer API-based generated answers (CRGA with an `answerConfigur
 - `POST` `/rest/organizations/<ORGANIZATION_ID>/answer/v1/configs/<ANSWER_CONFIG_ID>/generate` to proxy requests to `POST` `<ORGANIZATION_ID>.org<ENVIRONMENT|>.coveo.com/rest/organizations/<ORGANIZATION_ID>/answer/v1/configs/<ANSWER_CONFIG_ID>/generate`
 - `POST` `/rest/organizations/<ORGANIZATION_ID>/answer/v1/configs/<ANSWER_CONFIG_ID>/evaluations` to proxy requests to `POST` `<ORGANIZATION_ID>.org<ENVIRONMENT|>.coveo.com/rest/organizations/<ORGANIZATION_ID>/answer/v1/configs/<ANSWER_CONFIG_ID>/evaluations`
 
+If you're using Search Agent-based generated answers (CRGA with an `agentId`, such as `atomic-generated-answer` with an `agent-id`), you must also implement:
+
+- `POST` `/api/v1/organizations/<ORGANIZATION_ID>/agents/<AGENT_ID>/answer` to proxy requests to `POST` `<ORGANIZATION_ID>.org<ENVIRONMENT|>.coveo.com/api/v1/organizations/<ORGANIZATION_ID>/agents/<AGENT_ID>/answer`
+- `POST` `/api/v1/organizations/<ORGANIZATION_ID>/agents/<AGENT_ID>/follow-up` to proxy requests to `POST` `<ORGANIZATION_ID>.org<ENVIRONMENT|>.coveo.com/api/v1/organizations/<ORGANIZATION_ID>/agents/<AGENT_ID>/follow-up`
+
+Both endpoints stream their response as server-sent events (`text/event-stream`), so your proxy must relay the response as it arrives instead of buffering it.
+
 ## Case Assist
 
 **Example**

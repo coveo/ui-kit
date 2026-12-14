@@ -29,8 +29,9 @@ export class AnswerAgent extends HttpAgent {
 export const createAnswerAgent = (
   agentId: string,
   organizationId: string,
-  env: PlatformEnvironment
+  env: PlatformEnvironment,
+  apiBaseUrl?: string
 ) =>
   new AnswerAgent({
-    url: `${buildBaseAnswerGenerationUrl(agentId, organizationId, env)}/answer`,
+    url: `${buildBaseAnswerGenerationUrl(agentId, organizationId, env, apiBaseUrl)}/answer`,
   });
