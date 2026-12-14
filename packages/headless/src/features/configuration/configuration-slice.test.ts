@@ -119,6 +119,18 @@ describe('configuration slice', () => {
         )
       ).toEqual(expectedState);
     });
+
+    it('keeps the environment when the payload omits it', () => {
+      const state: ConfigurationState = {...existingState, environment: 'hipaa'};
+
+      const finalState = configurationReducer(
+        state,
+        updateBasicConfiguration({accessToken: 'mynewtoken'})
+      );
+
+      expect(finalState.environment).toBe('hipaa');
+      expect(finalState.accessToken).toBe('mynewtoken');
+    });
   });
 
   describe('updateAnalyticsConfiguration', () => {
