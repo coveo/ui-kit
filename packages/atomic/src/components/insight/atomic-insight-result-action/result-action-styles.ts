@@ -1,13 +1,5 @@
 import {css} from 'lit';
 
-const actionButtonRules = `
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--atomic-insight-result-action-size, 2rem);
-  height: var(--atomic-insight-result-action-size, 2rem);
-`;
-
 /**
  * Styles of the button rendered by `atomic-insight-result-action`.
  */
@@ -33,15 +25,18 @@ export const insightResultSiblingActionStyles = css`
   }
 `;
 
-const siblingActionSizingSheet = new CSSStyleSheet();
-siblingActionSizingSheet.replaceSync(`
+const siblingActionSizingStyles = css`
   @layer atomic-insight-result-action {
     atomic-insight-result-attach-to-case-action::part(result-action-button),
     atomic-insight-result-quickview-action::part(result-action-button) {
-      ${actionButtonRules}
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--atomic-insight-result-action-size, 2rem);
+      height: var(--atomic-insight-result-action-size, 2rem);
     }
   }
-`);
+`;
 
 /**
  * Gives the attach-to-case and quickview actions of the result that holds `host` the size of an
@@ -55,7 +50,8 @@ export function adoptSiblingActionSizing(host: HTMLElement) {
   if (!(root instanceof Document || root instanceof ShadowRoot)) {
     return;
   }
-  if (!root.adoptedStyleSheets.includes(siblingActionSizingSheet)) {
+  const siblingActionSizingSheet = siblingActionSizingStyles.styleSheet;
+  if (siblingActionSizingSheet && !root.adoptedStyleSheets.includes(siblingActionSizingSheet)) {
     root.adoptedStyleSheets = [...root.adoptedStyleSheets, siblingActionSizingSheet];
   }
 }
