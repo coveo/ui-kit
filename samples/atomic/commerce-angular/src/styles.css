@@ -74,7 +74,7 @@ body {
 
 .app-nav a:hover {
   background: var(--sample-accent-soft);
-  color: var(--sample-accent);
+  color: var(--sample-text);
 }
 
 .app-nav a[aria-current='page'] {
