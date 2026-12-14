@@ -12,7 +12,7 @@ import {buildMockNavigatorContextProvider} from '../../../../../test/mock-naviga
 import {
   getFacetIdWithCommerceFieldSuggestionNamespace,
   getFacetIdWithoutCommerceFieldSuggestionNamespace,
-} from '../commerce-facet-search-actions.js';
+} from '../commerce-facet-search-field.js';
 import {buildCategoryFacetSearchRequest} from './commerce-category-facet-search-request-builder.js';
 
 describe('#buildCategoryFacetSearchRequest', () => {

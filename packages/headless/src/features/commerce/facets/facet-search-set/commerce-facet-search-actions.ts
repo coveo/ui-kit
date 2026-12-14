@@ -8,16 +8,18 @@ import type {CategoryFacetSearchResponse} from '../../../../api/search/facet-sea
 import type {SpecificFacetSearchResponse} from '../../../../api/search/facet-search/specific-facet-search/specific-facet-search-response.js';
 import type {AsyncThunkOptions} from '../../../../app/async-thunk-options.js';
 import type {ClientThunkExtraArguments} from '../../../../app/thunk-extra-arguments.js';
-import type {FieldSuggestionsOrderSection} from '../../../../state/state-sections.js';
 import {requiredNonEmptyString} from '../../../../utils/validate-payload.js';
 import type {FieldSuggestionsOrderState} from '../field-suggestions-order/field-suggestions-order-state.js';
 import {buildCategoryFacetSearchRequest} from './category/commerce-category-facet-search-request-builder.js';
-import type {
-  CoreStateNeededForFacetSearch,
-  StateNeededForAnyFacetSearch,
-} from './commerce-facet-search-state.js';
+import type {StateNeededForAnyFacetSearch} from './commerce-facet-search-state.js';
 import {buildFacetSearchRequest} from './regular/commerce-regular-facet-search-request-builder.js';
 import type {StateNeededForRegularFacetSearch} from './regular/commerce-regular-facet-search-state.js';
+
+export {
+  getFacetIdWithCommerceFieldSuggestionNamespace,
+  getFacetIdWithoutCommerceFieldSuggestionNamespace,
+  getFacetSearchField,
+} from './commerce-facet-search-field.js';
 
 type ExecuteCommerceFacetSearchThunkReturn = {
   facetId: string;
@@ -104,32 +106,3 @@ const isRegularFieldSuggestionsState = (
     (facet) => facet.facetId === facetId && facet.type === 'regular'
   );
 };
-
-const commerceFieldSuggestionNamespace = 'field_suggestion:';
-
-export function getFacetIdWithoutCommerceFieldSuggestionNamespace(facetId: string) {
-  return facetId.startsWith(commerceFieldSuggestionNamespace)
-    ? facetId.slice(commerceFieldSuggestionNamespace.length)
-    : facetId;
-}
-
-export function getFacetIdWithCommerceFieldSuggestionNamespace(facetId: string): string {
-  return facetId.startsWith(commerceFieldSuggestionNamespace)
-    ? facetId
-    : `${commerceFieldSuggestionNamespace}${facetId}`;
-}
-
-export function getFacetSearchField(
-  facetId: string,
-  state: CoreStateNeededForFacetSearch & Partial<FieldSuggestionsOrderSection>
-): string {
-  const facetIdWithoutNamespace = getFacetIdWithoutCommerceFieldSuggestionNamespace(facetId);
-  // The Commerce API's facet value search has always read `facetId` as the field name
-  // (CCRE-4358), so the ID stands in for the field once the facet has left the state.
-  return (
-    state.commerceFacetSet[facetIdWithoutNamespace]?.request.field ||
-    state.fieldSuggestionsOrder?.find((facet) => facet.facetId === facetIdWithoutNamespace)
-      ?.field ||
-    facetIdWithoutNamespace
-  );
-}

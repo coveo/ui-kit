@@ -239,12 +239,6 @@ export function buildCart(engine: CommerceEngine, props: CartProps = {}): Cart {
   };
 }
 
-export type CartKey = string;
-
-export function createCartKey(item: CartItem): CartKey {
-  return `${item.productId},${item.name},${item.price}`;
-}
-
 function loadBaseCartReducers(engine: CommerceEngine): engine is CommerceEngine<CartSection> {
   engine.addReducers({cart});
   return true;
