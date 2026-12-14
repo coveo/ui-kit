@@ -188,12 +188,4 @@ describe('buildInsightEngine', () => {
 
     expect(thunkAnalyticsClient).toBe(generatedAnswerInsightAnalyticsClient);
   });
-
-  it('applies the search locale when the search proxyBaseUrl is not a URL', () => {
-    options.configuration.search = {locale: 'fr-CA', proxyBaseUrl: 'not-a-url'};
-    initEngine();
-
-    expect(engine.state.configuration.search.locale).toBe('fr-CA');
-    expect(engine.state.configuration.search.apiBaseUrl).not.toBe('not-a-url');
-  });
 });

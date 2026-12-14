@@ -79,21 +79,6 @@ describe('searchEngine', () => {
         };
         expect(initEngine).toThrow();
       });
-
-      it('applies the valid analytics options when one of them is invalid', () => {
-        options.configuration.analytics = {
-          enabled: false,
-          analyticsMode: 'legacy',
-          userDisplayName: '',
-        };
-        initEngine();
-
-        expect(engine.state.configuration.analytics).toMatchObject({
-          enabled: false,
-          analyticsMode: 'legacy',
-          userDisplayName: '',
-        });
-      });
     });
 
     describe('validating the search configuration', () => {

@@ -8,7 +8,7 @@ import {
   validateOptions,
   validatePayload,
   validatePayloadAndThrow,
-  validatePayloadIgnoringInvalidOptions,
+  validateConfigurationPayload,
 } from './validate-payload.js';
 
 const definition = {
@@ -68,7 +68,7 @@ describe('validatePayloadAndThrow', () => {
   });
 });
 
-describe('validatePayloadIgnoringInvalidOptions', () => {
+describe('validateConfigurationPayload', () => {
   const optionsDefinition = {
     id: new NumberValue({required: true, max: 10}),
     min: new NumberValue({min: 0}),
@@ -76,57 +76,31 @@ describe('validatePayloadIgnoringInvalidOptions', () => {
   };
 
   it('when every option is valid, returns the payload without error', () => {
-    const validated = validatePayloadIgnoringInvalidOptions(
-      {id: 1, min: 1, max: 1},
-      optionsDefinition
-    );
+    const validated = validateConfigurationPayload({id: 1, min: 1, max: 1}, optionsDefinition);
 
     expect(validated).toEqual({payload: {id: 1, min: 1, max: 1}});
   });
 
-  it('when an optional option is invalid, returns the payload without it and an error naming it', () => {
-    const validated = validatePayloadIgnoringInvalidOptions(
-      {id: 1, min: -1, max: 1},
-      optionsDefinition
-    );
+  it('when options are invalid, returns the whole payload and a SchemaValidationError naming each of them', () => {
+    const validated = validateConfigurationPayload({id: 1, min: -1, max: 11}, optionsDefinition);
 
-    expect(validated.payload).toEqual({id: 1, max: 1});
-    expect(validated.error?.name).toBe('IgnoredInvalidOptionsError');
-    expect(validated.error?.message).toContain('min: ');
-    expect(validated.error?.message).not.toContain('max: ');
-  });
-
-  it('when several optional options are invalid, names each of them', () => {
-    const validated = validatePayloadIgnoringInvalidOptions(
-      {id: 1, min: -1, max: 11},
-      optionsDefinition
-    );
-
-    expect(validated.payload).toEqual({id: 1});
+    expect(validated.payload).toEqual({id: 1, min: -1, max: 11});
+    expect(validated.error?.name).toBe('SchemaValidationError');
     expect(validated.error?.message).toContain('min: ');
     expect(validated.error?.message).toContain('max: ');
+    expect(validated.error?.message).not.toContain('id: ');
+    expect(validated.error?.message).toContain('From Headless v4');
   });
 
-  it('when a required option is invalid, returns the whole payload and a SchemaValidationError naming it', () => {
-    const validated = validatePayloadIgnoringInvalidOptions(
-      {id: 11, min: -1, max: 1},
-      optionsDefinition
-    );
+  it('when a required option is missing, names it', () => {
+    const validated = validateConfigurationPayload({min: 1}, optionsDefinition);
 
-    expect(validated.payload).toEqual({id: 11, min: -1, max: 1});
     expect(validated.error?.name).toBe('SchemaValidationError');
     expect(validated.error?.message).toContain('id: ');
-    expect(validated.error?.message).toContain('min: ');
   });
 
-  it('when a required option is missing, returns a SchemaValidationError', () => {
-    const validated = validatePayloadIgnoringInvalidOptions({min: 1}, optionsDefinition);
-
-    expect(validated.error?.name).toBe('SchemaValidationError');
-  });
-
-  it('when a validator throws on an optional option, ignores that option', () => {
-    const validated = validatePayloadIgnoringInvalidOptions(
+  it('when a validator throws, names the option instead of throwing', () => {
+    const validated = validateConfigurationPayload(
       {id: 1, record: null},
       {
         id: new NumberValue({required: true}),
@@ -134,16 +108,8 @@ describe('validatePayloadIgnoringInvalidOptions', () => {
       }
     );
 
-    expect(validated.payload).toEqual({id: 1});
-    expect(validated.error?.name).toBe('IgnoredInvalidOptionsError');
+    expect(validated.error?.name).toBe('SchemaValidationError');
     expect(validated.error?.message).toContain('record: ');
-  });
-
-  it('does not change the given payload', () => {
-    const payload = {id: 1, min: -1};
-    validatePayloadIgnoringInvalidOptions(payload, optionsDefinition);
-
-    expect(payload).toEqual({id: 1, min: -1});
   });
 });
 

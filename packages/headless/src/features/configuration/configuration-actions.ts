@@ -15,7 +15,7 @@ import {
   optionalTrackingId,
   requiredNonEmptyString,
   validatePayload,
-  validatePayloadIgnoringInvalidOptions,
+  validateConfigurationPayload,
 } from '../../utils/validate-payload.js';
 import {COVEO_FRAMEWORK, type CoveoFramework} from '../../utils/version.js';
 
@@ -96,7 +96,7 @@ export interface UpdateSearchConfigurationActionCreatorPayload {
 export const updateSearchConfiguration = createAction(
   'configuration/updateSearchConfiguration',
   (payload: UpdateSearchConfigurationActionCreatorPayload) => {
-    return validatePayloadIgnoringInvalidOptions(payload, {
+    return validateConfigurationPayload(payload, {
       proxyBaseUrl: new StringValue({required: false, url: true}),
       pipeline: new StringValue({required: false, emptyAllowed: true}),
       searchHub: nonEmptyString,
@@ -224,7 +224,7 @@ export const analyticsConfigurationSchema: SchemaDefinition<
 export const updateAnalyticsConfiguration = createAction(
   'configuration/updateAnalyticsConfiguration',
   (payload: UpdateAnalyticsConfigurationActionCreatorPayload) => {
-    return validatePayloadIgnoringInvalidOptions(payload, analyticsConfigurationSchema);
+    return validateConfigurationPayload(payload, analyticsConfigurationSchema);
   }
 );
 
