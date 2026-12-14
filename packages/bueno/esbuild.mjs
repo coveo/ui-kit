@@ -24,7 +24,7 @@ function nodeCjs() {
     ...base,
     platform: 'node',
     packages: 'external',
-    outfile: 'dist/bueno.js',
+    outfile: 'dist/bueno.cjs',
     format: 'cjs',
   });
 }

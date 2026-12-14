@@ -74,7 +74,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "publint": "publint",
+    "publint": "publint && node ../../scripts/ci/verify-cjs-require.mjs buildSearchEngine",
     "dev": "concurrently \"pnpm run build:definitions -w\" \"pnpm run build:bundles dev\"",
     "build": "pnpm run build:definitions && pnpm run build:bundles && pnpm run build:esm",
     "build:bundles": "node esbuild.mjs",

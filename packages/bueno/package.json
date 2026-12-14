@@ -19,12 +19,12 @@
     ".": {
       "types": "./dist/definitions/index.d.ts",
       "import": "./dist/bueno.esm.js",
-      "require": "./dist/bueno.js",
+      "require": "./dist/bueno.cjs",
       "default": "./dist/bueno.esm.js"
     }
   },
   "scripts": {
-    "publint": "publint",
+    "publint": "publint && node ../../scripts/ci/verify-cjs-require.mjs StringValue",
     "dev": "concurrently \"pnpm run build:definitions -- -w\" \"pnpm run build:bundles -- dev\"",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "build:bundles": "node esbuild.mjs",
