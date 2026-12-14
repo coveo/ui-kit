@@ -2,13 +2,7 @@ import type {SchemaDefinition, SchemaValue} from '../schema.js';
 import {type BooleanValue, isBoolean} from './boolean-value.js';
 import {isNumber, type NumberValue} from './number-value.js';
 import {isString, type StringValue} from './string-value.js';
-import {
-  isNullOrUndefined,
-  isUndefined,
-  type PrimitivesValues,
-  Value,
-  type ValueConfig,
-} from './value.js';
+import {isNullOrUndefined, type PrimitivesValues, Value, type ValueConfig} from './value.js';
 
 type RecordWithPrimitiveValues = Record<string, PrimitivesValues>;
 type ComplexRecord = Record<string, PrimitivesValues | RecordWithPrimitiveValues | ArrayValue>;
@@ -29,8 +23,8 @@ export class RecordValue implements SchemaValue<ComplexRecord> {
   }
 
   public validate(input: unknown): string | null {
-    if (isUndefined(input)) {
-      return this.config.options.required ? 'value is required and is currently undefined' : null;
+    if (isNullOrUndefined(input)) {
+      return this.config.options.required ? `value is required and is currently ${input}` : null;
     }
 
     if (!isRecord(input)) {

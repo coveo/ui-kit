@@ -50,6 +50,11 @@ describe('searchEngine', () => {
         expect(() => initEngine()).toThrow();
       });
 
+      it('passing a null analytics does not throw', () => {
+        options.configuration.analytics = null as never;
+        expect(() => initEngine()).not.toThrow();
+      });
+
       it('passing a URL proxyBaseUrl does not throw', () => {
         options.configuration.analytics = {
           proxyBaseUrl: 'https://example.com/analytics',

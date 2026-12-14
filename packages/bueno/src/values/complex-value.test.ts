@@ -88,7 +88,8 @@ describe('complex value', () => {
           },
         });
         expect(v.validate({})).toBeNull();
-        expect(v.validate(undefined)).not.toBeNull();
+        expect(v.validate(undefined)).toBe('value is required and is currently undefined');
+        expect(v.validate(null)).toBe('value is required and is currently null');
         expect(v.validate({foo: 'bar'})).toBeNull();
         expect(v.validate({foo: 'bar', bar: 10})).toBeNull();
       });
@@ -103,6 +104,7 @@ describe('complex value', () => {
         });
         expect(v.validate({})).not.toBeNull();
         expect(v.validate(undefined)).toBeNull();
+        expect(v.validate(null)).toBeNull();
         expect(v.validate({foo: 'bar'})).toBeNull();
         expect(v.validate({foo: 'bar', bar: 10})).toBeNull();
       });
@@ -125,6 +127,13 @@ describe('complex value', () => {
         });
 
         expect(v.validate({})).not.toBeNull();
+      });
+
+      it('required without values', () => {
+        const v = new RecordValue({options: {required: true}});
+
+        expect(v.validate(null)).toBe('value is required and is currently null');
+        expect(v.validate({})).toBeNull();
       });
 
       it('not a record', () => {
@@ -218,6 +227,17 @@ describe('complex value', () => {
         expect(v.validate(null)).toBeNull();
         expect(v.validate(undefined)).toBeNull();
         expect(v.validate([0, 1, 2, 3, 4, 5])).toBeNull();
+      });
+
+      it('each RecordValue with null items', () => {
+        const values = {foo: new NumberValue({required: true})};
+
+        expect(new ArrayValue({each: new RecordValue({values})}).validate([null])).toBeNull();
+        expect(
+          new ArrayValue({each: new RecordValue({options: {required: true}, values})}).validate([
+            null,
+          ])
+        ).not.toBeNull();
       });
 
       it('each RecordValue', () => {
