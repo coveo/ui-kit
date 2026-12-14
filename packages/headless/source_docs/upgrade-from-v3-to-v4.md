@@ -707,9 +707,38 @@ Render each controller by its `type`, `'regular'` or `'hierarchical'`, and call 
 
 Headless never uses the `loading` property of the attached results, so version 4 removes it.
 
-| Removed                                                                                                                             | Replacement                                                                           |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 --> |
+The `AttachedResults` controller replaces the `AttachToCase` controller, which v3 deprecated. One `AttachedResults` controller covers every result of a case, so version 4 removes `AttachToCase`.
+
+| Removed                                                                                                                             | Replacement                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 -->                              |
+| `buildAttachToCase`, `AttachToCase`, `AttachToCaseOptions` and `AttachToCaseProps`                                                  | `buildAttachedResults`, `AttachedResults`, `AttachedResultsOptions` and `AttachedResultsProps` <!-- SFINT-6395 --> |
+
+#### `AttachToCase` controller <!-- KIT-6953 -->
+
+The `AttachToCase` controller, built for one result, is removed. Build one `AttachedResults` controller for the case instead, and pass the result to each of its methods.
+
+**Headless Version 3**
+
+```ts
+const attachToCase = buildAttachToCase(engine, {options: {result, caseId}});
+
+attachToCase.isAttached();
+attachToCase.attach();
+attachToCase.detach();
+```
+
+**Headless Version 4**
+
+```ts
+const attachedResults = buildAttachedResults(engine, {options: {caseId}});
+
+attachedResults.isAttached(result);
+attachedResults.attach(result);
+attachedResults.detach(result);
+```
+
+The `AttachedResults` state lists the attached results of the case in `results`.
 
 ### Search
 

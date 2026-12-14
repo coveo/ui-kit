@@ -1,6 +1,7 @@
 import {
-  type AttachToCase,
-  buildAttachToCase,
+  type AttachedResults,
+  type AttachedResultsState,
+  buildAttachedResults,
   type Result as InsightResult,
 } from '@coveo/headless/insight';
 import {html, LitElement, nothing} from 'lit';
@@ -31,11 +32,11 @@ export class AtomicInsightResultAttachToCaseIndicator
   @state() public bindings!: InsightBindings;
   @state() public error?: Error;
 
-  public attachToCase!: AttachToCase;
+  public attachedResults!: AttachedResults;
 
-  @bindStateToController('attachToCase')
+  @bindStateToController('attachedResults')
   @state()
-  public attachToCaseState!: Record<string, never>;
+  public attachedResultsState!: AttachedResultsState;
 
   private itemContextController: ItemContextController<InsightResult>;
 
@@ -47,15 +48,9 @@ export class AtomicInsightResultAttachToCaseIndicator
   }
 
   public initialize() {
-    const result = this.itemContextController.item;
-    if (!result) {
-      return;
-    }
-
     const caseId: string = this.bindings.engine.state.insightCaseContext?.caseId || '';
-    this.attachToCase = buildAttachToCase(this.bindings.engine, {
+    this.attachedResults = buildAttachedResults(this.bindings.engine, {
       options: {
-        result,
         caseId,
       },
     });
@@ -64,7 +59,8 @@ export class AtomicInsightResultAttachToCaseIndicator
   @bindingGuard()
   @errorGuard()
   public render() {
-    if (!this.attachToCase?.isAttached()) {
+    const result = this.itemContextController.item;
+    if (!result || !this.attachedResults?.isAttached(result)) {
       return nothing;
     }
 
