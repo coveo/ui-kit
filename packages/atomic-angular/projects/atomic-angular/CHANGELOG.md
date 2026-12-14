@@ -1,3 +1,10 @@
+## 3.11.38
+
+### Patch Changes
+
+- Updated dependencies [[`04ccc7a`](https://github.com/coveo/ui-kit/commit/04ccc7a28252c76ebcc9ff21eb2541e7f38db083), [`5bbf9bb`](https://github.com/coveo/ui-kit/commit/5bbf9bb58a8a9ec8ac11dfe3083fd98fa3a9c5de), [`d20513f`](https://github.com/coveo/ui-kit/commit/d20513f83c239540f711a2c5ad8eda8771f45d91), [`e9d3046`](https://github.com/coveo/ui-kit/commit/e9d3046e1a5f8a46d184c5619da23fe97167bbd1), [`984c2b4`](https://github.com/coveo/ui-kit/commit/984c2b435613ae3b3186e0026421eac0882648a9), [`874534b`](https://github.com/coveo/ui-kit/commit/874534b42670da6a7029befa68062252e856eff4)]:
+  - @coveo/atomic@3.69.0
+
 ## 3.11.37
 
 ### Patch Changes
