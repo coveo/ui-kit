@@ -11,24 +11,24 @@ import type {FacetType, NumericFacetExtraProperties} from './common.js';
 
 type CategoryFacetRequestDelimitingCharacter = {
   /**
-   * @deprecated The Commerce API ignores this property, with no replacement. This property will be removed in the next
-   * major version.
+   * @deprecated The Commerce API ignores this property. It will be removed in the next major version, with no
+   * replacement.
    */
   delimitingCharacter: string;
 };
 
 type NumericFacetRequestExtraProperties = Pick<NumericFacetExtraProperties, 'interval'> & {
   /**
-   * @deprecated The Commerce API ignores this property, with no replacement. This property will be removed in the next
-   * major version.
+   * @deprecated The Commerce API ignores this property. It will be removed in the next major version, with no
+   * replacement.
    */
-  domain?: NumericFacetExtraProperties['domain'];
+  domain?: Exclude<NumericFacetExtraProperties['domain'], undefined>;
 };
 
 type FreezableFacetRequestProperties = {
   /**
-   * @deprecated The Commerce API has never used this property, with no replacement. This property will be removed in
-   * the next major version.
+   * @deprecated The Commerce API has never used this property. It will be removed in the next major version, with no
+   * replacement.
    */
   preventAutoSelect: boolean;
   freezeCurrentValues?: boolean;
