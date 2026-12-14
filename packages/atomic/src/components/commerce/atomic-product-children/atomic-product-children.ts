@@ -1,6 +1,6 @@
 import type {ChildProduct} from '@coveo/headless/commerce';
 import {ProductTemplatesHelpers} from '@coveo/headless/commerce';
-import {html, LitElement, nothing} from 'lit';
+import {css, html, LitElement, nothing} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller';
 import {bindings} from '@/src/decorators/bindings';
@@ -14,9 +14,11 @@ import type {SelectChildProductEventArgs} from './select-child-product-event';
 import '../atomic-commerce-text/atomic-commerce-text';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {multiClassMap, tw} from '@/src/directives/multi-class-map';
-import {LightDomMixin} from '@/src/mixins/light-dom';
 import {closest} from '@/src/utils/dom-utils';
 import type {AtomicProduct} from '../atomic-product/atomic-product';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * Maximum number of child products to display before showing a "+N" button.
@@ -31,11 +33,23 @@ const AMOUNT_OF_VISIBLE_CHILDREN = 5;
  *
  * The component displays up to 5 child products before showing a "+N" button for additional variants.
  * This limit ensures consistent UI layout while preventing performance issues with large product variant collections.
+ *
+ * @part label - The label above the child products.
+ * @part child - Each child product button, and the "+N" button.
+ * @part active-child - The button of the active child product.
+ * @part child-image - The image of each child product.
+ * @part more-button - The "+N" button that shows how many child products are not displayed.
+ *
+ * @cssprop --atomic-product-child-width - The width of each child product button. In grid display, `atomic-product` sets it from the image size.
+ * @cssprop --atomic-product-child-height - The height of each child product button.
+ * @cssprop --atomic-product-child-max-width - The maximum width of each child product button.
+ * @cssprop --atomic-product-child-aspect-ratio - The aspect ratio of each child product button.
  */
 @customElement('atomic-product-children')
 @bindings()
+@withTailwindStyles
 export class AtomicProductChildren
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<CommerceBindings>
 {
   @state() bindings!: CommerceBindings;
@@ -46,6 +60,23 @@ export class AtomicProductChildren
   @state() private activeChildId: string = '';
 
   @state() public error?: Error;
+
+  static styles = [
+    itemFieldStyles,
+    css`
+      .product-child {
+        width: var(--atomic-product-child-width, auto);
+        height: var(--atomic-product-child-height, auto);
+        max-width: var(--atomic-product-child-max-width, none);
+        aspect-ratio: var(--atomic-product-child-aspect-ratio, auto);
+      }
+    `,
+  ];
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['label', 'child', 'active-child', 'child-image', 'more-button']);
+  }
 
   initialize() {
     const product = this.productController.item;
@@ -98,8 +129,12 @@ export class AtomicProductChildren
     return filterProtocol(this.fallback);
   }
 
+  private get isInsideLink() {
+    return this.parentElement?.tagName === 'A' || !!this.assignedSlot?.closest('a');
+  }
+
   private handleClick = (event: MouseEvent) => {
-    if (this.parentElement?.tagName !== 'A') {
+    if (!this.isInsideLink) {
       closest<AtomicProduct>(this, 'atomic-product')!.clickLinkContainer();
     } else {
       event.stopPropagation();
@@ -116,6 +151,7 @@ export class AtomicProductChildren
 
     return html`
       <button
+        part=${child.permanentid === this.activeChildId ? 'child active-child' : 'child'}
         class="${multiClassMap(buttonClasses)}"
         title=${childName}
         @keypress=${(event: KeyboardEvent) => event.key === 'Enter' && this.onSelectChild(child)}
@@ -128,6 +164,7 @@ export class AtomicProductChildren
         @click=${this.handleClick}
       >
         <img
+          part="child-image"
           class="aspect-square p-1"
           src=${this.getImageUrl(child)}
           alt=${childName}
@@ -139,7 +176,7 @@ export class AtomicProductChildren
 
   private renderLabel() {
     return html`
-      <div class="text-neutral-dark my-2 font-semibold">
+      <div part="label" class="text-neutral-dark my-2 font-semibold">
         <atomic-commerce-text .value=${this.bindings.i18n.t(this.label)}></atomic-commerce-text>
       </div>
     `;
@@ -183,6 +220,7 @@ export class AtomicProductChildren
             ? renderButton({
                 props: {
                   style: 'text-primary',
+                  part: 'child more-button',
                   class: 'product-child',
                   onClick: this.handleClick,
                 },

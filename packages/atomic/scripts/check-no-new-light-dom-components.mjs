@@ -46,15 +46,7 @@ const ALLOWED_LIGHT_DOM_COMPONENTS = new Set([
   'src/components/commerce/atomic-commerce-facet-number-input/atomic-commerce-facet-number-input.ts',
   'src/components/commerce/atomic-commerce-facets/atomic-commerce-facets.ts',
   'src/components/commerce/atomic-commerce-layout/atomic-commerce-layout.ts',
-  'src/components/commerce/atomic-product-children/atomic-product-children.ts',
-  'src/components/commerce/atomic-product-description/atomic-product-description.ts',
-  'src/components/commerce/atomic-product-excerpt/atomic-product-excerpt.ts',
   'src/components/commerce/atomic-product-field-condition/atomic-product-field-condition.ts',
-  'src/components/commerce/atomic-product-link/atomic-product-link.ts',
-  'src/components/commerce/atomic-product-numeric-field-value/atomic-product-numeric-field-value.ts',
-  'src/components/commerce/atomic-product-price/atomic-product-price.ts',
-  'src/components/commerce/atomic-product-rating/atomic-product-rating.ts',
-  'src/components/commerce/atomic-product-text/atomic-product-text.ts',
 
   // Commerce product section components
   'src/components/commerce/atomic-product-section-actions/atomic-product-section-actions.ts',

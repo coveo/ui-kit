@@ -19,23 +19,33 @@ import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerc
 import {buildStringTemplateFromProduct} from '../product-template-component-utils/product-utils';
 import '../atomic-product-text/atomic-product-text';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller';
-import {LightDomMixin} from '@/src/mixins/light-dom';
-import {SlotsForNoShadowDOMMixin} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
-import styles from './atomic-product-link.tw.css';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {DefaultSlotController} from '@/src/utils/default-slot-controller';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
+import {itemLinkStyles} from '@/src/components/common/item-field/item-link-styles';
 
 /**
  * The `atomic-product-link` component automatically transforms a product `ec_name` into a clickable link that points to the original item.
  *
  * @slot default - The content to display inside the link.
  * @slot attributes - Use `<a slot="attributes" target="_blank"></a>` to pass custom attributes to the generated link.
+ *
+ * @part link - The link element.
+ * @part highlight - The highlighted keywords in the default product name.
+ *
+ * @cssprop --atomic-product-link-color - The color of the link. Defaults to `--atomic-on-background`.
+ * @cssprop --atomic-product-link-hover-color - The color of the link on hover and keyboard focus. Defaults to `--atomic-primary`.
+ * @cssprop --atomic-product-link-visited-color - The color of a visited link. Defaults to `--atomic-visited`.
  */
 @customElement('atomic-product-link')
 @bindings()
+@withTailwindStyles
 export class AtomicProductLink
-  extends LightDomMixin(SlotsForNoShadowDOMMixin(LitElement))
+  extends LitElement
   implements InitializableComponent<CommerceBindings>
 {
-  static styles: CSSResultGroup = styles;
+  static styles: CSSResultGroup = [itemFieldStyles, itemLinkStyles('atomic-product-link')];
 
   /**
    * The [template literal](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Template_literals) from which to generate the `href` attribute value
@@ -63,6 +73,7 @@ export class AtomicProductLink
   private stopPropagation?: boolean;
   private removeLinkEventHandlers?: () => void;
   private anchorRef = createRef<HTMLAnchorElement>();
+  private defaultSlot = new DefaultSlotController(this);
 
   private logWarningIfNeeded(warning?: string) {
     if (warning) {
@@ -99,6 +110,11 @@ export class AtomicProductLink
     clickItemLink(this.anchorRef.value, options);
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['link', 'highlight']);
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.removeLinkEventHandlers) {
@@ -128,6 +144,7 @@ export class AtomicProductLink
       return renderLinkWithItemAnalytics({
         props: {
           href,
+          part: 'link',
           ref: this.anchorRef,
           onSelect: () => {
             this.logWarningIfNeeded(warningMessage);
@@ -151,7 +168,7 @@ export class AtomicProductLink
           },
         },
       })(html`
-        ${this.renderDefaultSlotContent(
+        ${this.defaultSlot.renderDefaultSlot(
           html`<atomic-product-text field="ec_name" default="no-title"></atomic-product-text>`
         )}
       `);

@@ -73,6 +73,7 @@ export const renderExpandableText: FunctionalComponentWithChildren<ExpandableTex
       ${renderButton({
         props: {
           style: 'text-primary',
+          part: 'expandable-text-button',
           class: buttonClassString,
           title: buttonLabel,
           ...(isCollapsible && {

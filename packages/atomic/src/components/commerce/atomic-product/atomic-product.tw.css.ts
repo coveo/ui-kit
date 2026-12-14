@@ -33,39 +33,43 @@ const styles = css`
         }
 
         @media (width >= theme(--breakpoint-desktop)) {
-          &.image-large atomic-product-section-children .product-child {
-            @apply aspect-square-[auto];
-            width: 16.65%;
+          &.image-large atomic-product-section-children {
+            --atomic-product-child-aspect-ratio: 1 / 1;
+            --atomic-product-child-height: auto;
+            --atomic-product-child-width: 16.65%;
           }
 
-          &.image-small atomic-product-section-children .product-child {
-            @apply aspect-square-[auto];
-            width: 16.65%;
+          &.image-small atomic-product-section-children {
+            --atomic-product-child-aspect-ratio: 1 / 1;
+            --atomic-product-child-height: auto;
+            --atomic-product-child-width: 16.65%;
           }
 
-          &.image-icon atomic-product-section-children .product-child,
-          &.image-none atomic-product-section-children .product-child {
-            width: 2rem;
-            height: 2rem;
+          &.image-icon atomic-product-section-children,
+          &.image-none atomic-product-section-children {
+            --atomic-product-child-width: 2rem;
+            --atomic-product-child-height: 2rem;
           }
         }
 
         @media not all and (width >= theme(--breakpoint-desktop)) {
-          &.image-large atomic-product-section-children .product-child {
-            @apply aspect-square-[auto];
-            width: 16.65%;
+          &.image-large atomic-product-section-children {
+            --atomic-product-child-aspect-ratio: 1 / 1;
+            --atomic-product-child-height: auto;
+            --atomic-product-child-width: 16.65%;
           }
 
-          &.image-small atomic-product-section-children .product-child {
-            @apply aspect-square-[auto];
-            width: 16.65%;
-            max-width: 4.75rem;
+          &.image-small atomic-product-section-children {
+            --atomic-product-child-aspect-ratio: 1 / 1;
+            --atomic-product-child-height: auto;
+            --atomic-product-child-width: 16.65%;
+            --atomic-product-child-max-width: 4.75rem;
           }
 
-          &.image-icon atomic-product-section-children .product-child,
-          &.image-none atomic-product-section-children .product-child {
-            width: 2rem;
-            height: 2rem;
+          &.image-icon atomic-product-section-children,
+          &.image-none atomic-product-section-children {
+            --atomic-product-child-width: 2rem;
+            --atomic-product-child-height: 2rem;
           }
         }
 
@@ -101,39 +105,43 @@ const styles = css`
             }
           }
           @media (width >= theme(--breakpoint-desktop)) {
-            &.image-large atomic-product-section-children .product-child {
-              @apply aspect-square-[auto];
-              width: 16.65%;
+            &.image-large atomic-product-section-children {
+              --atomic-product-child-aspect-ratio: 1 / 1;
+              --atomic-product-child-height: auto;
+              --atomic-product-child-width: 16.65%;
             }
 
-            &.image-small atomic-product-section-children .product-child {
-              @apply aspect-square-[auto];
-              width: 16.65%;
+            &.image-small atomic-product-section-children {
+              --atomic-product-child-aspect-ratio: 1 / 1;
+              --atomic-product-child-height: auto;
+              --atomic-product-child-width: 16.65%;
             }
 
-            &.image-icon atomic-product-section-children .product-child,
-            &.image-none atomic-product-section-children .product-child {
-              width: 2rem;
-              height: 2rem;
+            &.image-icon atomic-product-section-children,
+            &.image-none atomic-product-section-children {
+              --atomic-product-child-width: 2rem;
+              --atomic-product-child-height: 2rem;
             }
           }
 
           @media not all and (width >= theme(--breakpoint-desktop)) {
-            &.image-large atomic-product-section-children .product-child {
-              @apply aspect-square-[auto];
-              width: 16.65%;
+            &.image-large atomic-product-section-children {
+              --atomic-product-child-aspect-ratio: 1 / 1;
+              --atomic-product-child-height: auto;
+              --atomic-product-child-width: 16.65%;
             }
 
-            &.image-small atomic-product-section-children .product-child {
-              @apply aspect-square-[auto];
-              width: 16.65%;
-              max-width: 4.75rem;
+            &.image-small atomic-product-section-children {
+              --atomic-product-child-aspect-ratio: 1 / 1;
+              --atomic-product-child-height: auto;
+              --atomic-product-child-width: 16.65%;
+              --atomic-product-child-max-width: 4.75rem;
             }
 
-            &.image-icon atomic-product-section-children .product-child,
-            &.image-none atomic-product-section-children .product-child {
-              width: 2rem;
-              height: 2rem;
+            &.image-icon atomic-product-section-children,
+            &.image-none atomic-product-section-children {
+              --atomic-product-child-width: 2rem;
+              --atomic-product-child-height: 2rem;
             }
           }
         }

@@ -5,7 +5,6 @@ import {ifDefined} from 'lit/directives/if-defined.js';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderInAtomicProduct} from '@/vitest-utils/testing-helpers/fixtures/atomic/commerce/atomic-product-fixture';
 import {
-  expectHiddenIconSource,
   gradientIconChild,
   paintedCenterColor,
 } from '@/vitest-utils/testing-helpers/testing-utils/hidden-icon-source';
@@ -13,6 +12,7 @@ import {buildFakeProduct} from '@/vitest-utils/testing-helpers/fixtures/headless
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {AtomicProductRating} from './atomic-product-rating';
 import './atomic-product-rating';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
 
@@ -22,11 +22,13 @@ describe('atomic-product-rating', () => {
 
   const locators = {
     getRatingContainer: (element: AtomicProductRating) =>
-      element?.querySelector('[part="value-rating"]'),
+      element?.shadowRoot?.querySelector('[part="value-rating"]') ?? null,
     getRatingIcons: (element: AtomicProductRating) =>
-      element?.querySelectorAll('atomic-icon[part="value-rating-icon"]'),
-    getRatingDetails: (element: AtomicProductRating) => element?.querySelector('.rating-details'),
-    getFilledIconsContainer: (element: AtomicProductRating) => element?.querySelector('.z-1'),
+      element?.shadowRoot?.querySelectorAll('atomic-icon[part="value-rating-icon"]') ?? [],
+    getRatingDetails: (element: AtomicProductRating) =>
+      element?.shadowRoot?.querySelector('[part="rating-details"]') ?? null,
+    getFilledIconsContainer: (element: AtomicProductRating) =>
+      element?.shadowRoot?.querySelector('.z-1') ?? null,
   };
 
   beforeEach(async () => {
@@ -129,7 +131,7 @@ describe('atomic-product-rating', () => {
       const ratingContainer = locators.getRatingContainer(element);
 
       expect(ratingContainer).toBeNull();
-      expect(element.textContent?.trim()).toBe('');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('');
     });
 
     it('should handle zero rating', async () => {
@@ -229,7 +231,7 @@ describe('atomic-product-rating', () => {
       const ratingContainer = locators.getRatingContainer(element);
 
       expect(ratingContainer).toBeNull();
-      expect(element.textContent?.trim()).toBe('');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('');
     });
   });
 
@@ -304,7 +306,7 @@ describe('atomic-product-rating', () => {
         element.style.setProperty(variable, 'rgb(255, 0, 0)');
 
         for (const state of ['active', 'inactive'] as const) {
-          const path = await getIconPath(element, state);
+          const path = await getIconPath(element.shadowRoot!, state);
           expect(getComputedStyle(path).stroke).toBe('rgb(255, 0, 0)');
         }
       }
@@ -315,14 +317,14 @@ describe('atomic-product-rating', () => {
       element.style.setProperty('--atomic-rating-icon-outline', 'rgb(255, 0, 0)');
       element.style.setProperty('--atomic-rating-icon-outline-color', 'rgb(0, 0, 255)');
 
-      const path = await getIconPath(element, 'active');
+      const path = await getIconPath(element.shadowRoot!, 'active');
       expect(getComputedStyle(path).stroke).toBe('rgb(0, 0, 255)');
     });
 
     it('should not outline the icons when no outline variable is set', async () => {
       const element = await renderComponent();
 
-      const path = await getIconPath(element, 'active');
+      const path = await getIconPath(element.shadowRoot!, 'active');
       expect(getComputedStyle(path).stroke).toBe('none');
     });
   });
@@ -355,7 +357,13 @@ describe('atomic-product-rating', () => {
     it('should hide a focusable, labelled and inline-sized svg from view, focus and assistive technologies', async () => {
       const element = await renderComponent({iconChild: gradientIconChild});
 
-      expectHiddenIconSource(element.querySelector(':scope > [data-testid="custom"]')!);
+      const source = element.querySelector<SVGSVGElement>(':scope > [data-testid="custom"]')!;
+      const {width, height} = source.getBoundingClientRect();
+
+      expect(source.assignedSlot).toBeNull();
+      expect({width, height}).toEqual({width: 0, height: 0});
+      source.focus();
+      expect(document.activeElement).not.toBe(source);
     });
 
     it('should not make the copies of a focusable svg focusable', async () => {
@@ -405,5 +413,23 @@ describe('atomic-product-rating', () => {
     const element = await renderComponent();
 
     expect(element.bindings.engine.logger.error).not.toHaveBeenCalled();
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should export its parts', async () => {
+      const element = await renderComponent();
+
+      expect(element.querySelector('[part="value-rating"]')).toBeNull();
+      expect(element.getAttribute('exportparts')).toBe(
+        'value-rating, value-rating-icon, rating-details'
+      );
+    });
+
+    it('should let the item style the rating details part', async () => {
+      addPageStyle('atomic-product::part(rating-details) { color: rgb(255, 0, 0); }');
+      const element = await renderComponent({ratingDetailsField: 'ec_rating'});
+
+      expect(getComputedStyle(locators.getRatingDetails(element)!).color).toBe('rgb(255, 0, 0)');
+    });
   });
 });

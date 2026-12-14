@@ -7,6 +7,7 @@ import {buildFakeCommerceEngine} from '@/vitest-utils/testing-helpers/fixtures/h
 import {buildFakeProduct} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/product';
 import type {AtomicProductPrice} from './atomic-product-price';
 import './atomic-product-price';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
 
@@ -23,7 +24,7 @@ describe('atomic-product-price', () => {
 
     vi.mocked(buildContext).mockReturnValue(props.context ?? mockedContext);
 
-    const {element} = await renderInAtomicProduct<AtomicProductPrice>({
+    const {element, atomicProduct} = await renderInAtomicProduct<AtomicProductPrice>({
       template: html`<atomic-product-price></atomic-product-price>`,
       selector: 'atomic-product-price',
       product: mockedProduct,
@@ -35,8 +36,9 @@ describe('atomic-product-price', () => {
 
     return {
       element,
-      firstPrice: element.querySelector('.truncate.break-keep'),
-      originalPrice: element.querySelector('.original-price'),
+      atomicProduct,
+      firstPrice: element.shadowRoot!.querySelector<HTMLElement>('[part="price"]'),
+      originalPrice: element.shadowRoot!.querySelector<HTMLElement>('[part="original-price"]'),
     };
   };
 
@@ -105,7 +107,7 @@ describe('atomic-product-price', () => {
     const {element, firstPrice} = await renderProductPrice({ecPrice: null});
     expect(element.error).toBeUndefined();
     expect(firstPrice).toBeInTheDocument();
-    expect(firstPrice).toHaveTextContent('');
+    expect(firstPrice!.textContent?.trim()).toBe('');
   });
 
   it('should set an error and render the raw price when the currency is invalid', async () => {
@@ -118,5 +120,38 @@ describe('atomic-product-price', () => {
     expect(element.error).toBeInstanceOf(RangeError);
     expect(firstPrice).toHaveTextContent('100');
     expect(firstPrice).not.toHaveTextContent('$');
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the prices in its shadow root with their parts', async () => {
+      const {element, firstPrice, originalPrice} = await renderProductPrice({
+        ecPrice: 100,
+        ecPromoPrice: 80,
+      });
+
+      expect(element.querySelector('div')).toBeNull();
+      expect(firstPrice).not.toBeNull();
+      expect(originalPrice).not.toBeNull();
+      expect(element.getAttribute('exportparts')).toBe('price, original-price');
+    });
+
+    it('should let the item style the original price part', async () => {
+      addPageStyle('atomic-product::part(original-price) { color: rgb(255, 0, 0); }');
+      const {originalPrice} = await renderProductPrice({ecPrice: 100, ecPromoPrice: 80});
+
+      expect(getComputedStyle(originalPrice!).color).toBe('rgb(255, 0, 0)');
+    });
+
+    it('should keep the prices on one row, and stack them in grid display', async () => {
+      const {element, firstPrice} = await renderProductPrice({ecPrice: 100, ecPromoPrice: 80});
+      const container = firstPrice!.parentElement!;
+
+      expect(getComputedStyle(element).display).toBe('inline');
+      expect(getComputedStyle(container).flexDirection).toBe('row');
+
+      element.classList.add('display-grid');
+
+      expect(getComputedStyle(container).flexDirection).toBe('column');
+    });
   });
 });
