@@ -10,7 +10,8 @@
  * 4. The bundle's `fetch` prints each request; this script sends it to the mock Converse API and
  *    writes the response back through the REPL's stdin, chunk by chunk as it streams.
  *
- * The test passes when the turn completes with A2UI messages, over more than one session update.
+ * The test passes when the turn completes with A2UI messages, and the session showed a
+ * still-streaming turn with content before the last piece of the response reached it.
  */
 import {transformFileAsync} from '@babel/core';
 import {execFileSync, spawn} from 'node:child_process';
@@ -27,6 +28,9 @@ const repoRoot = resolve(sampleDir, '../../..');
 const buildDir = join(sampleDir, 'build');
 const require = createRequire(join(sampleDir, 'package.json'));
 const TIMEOUT_MS = 120_000;
+// The bridge cuts each response into pieces this size, whatever the network's chunks, and waits for
+// Hermes to process each one before it sends the next.
+const PIECE_BYTES = 512;
 
 // The last Hermes release with a CLI binary (https://github.com/facebook/hermes/releases/tag/v0.13.0).
 const HERMES_VERSION = 'v0.13.0';
@@ -207,6 +211,11 @@ function runInHermes(hermes, bundle, mockOrigin) {
   log(`Running the bundle in the Hermes ${HERMES_VERSION} REPL`);
   const child = spawn(hermes, [], {stdio: ['pipe', 'pipe', 'pipe']});
   const requests = new Map();
+  const acks = new Map();
+  let nextAck = 1;
+  // Whether the session showed content in a still-streaming turn: set by each `update` message.
+  let streamingProgress = false;
+  let progressBeforeLastPiece = false;
   let writes = Promise.resolve();
   const send = (message) => {
     writes = writes.then(
@@ -220,6 +229,15 @@ function runInHermes(hermes, bundle, mockOrigin) {
         )
     );
     return writes;
+  };
+  // The REPL drains its job queue after each line, so the ack comes once Hermes has processed
+  // everything the previous messages triggered.
+  const sendAndWait = async (message) => {
+    const seq = nextAck++;
+    const acked = new Promise((resolvePromise) => acks.set(seq, resolvePromise));
+    await send(message);
+    await send({type: 'ping', id: message.id, seq});
+    await acked;
   };
 
   const forward = async ({id, url, method, headers, body}) => {
@@ -241,12 +259,26 @@ function runInHermes(hermes, bundle, mockOrigin) {
         statusText: response.statusText,
         headers: [...response.headers],
       });
-      let chunks = 0;
+      // One piece stays held back, so the last one is known before it is sent: the session must
+      // show a still-streaming turn with content before the response ends.
+      let pieces = 0;
+      let heldBack;
       for await (const chunk of response.body ?? []) {
-        chunks++;
-        await send({type: 'chunk', id, bytes: Buffer.from(chunk).toString('base64')});
+        const bytes = Buffer.from(chunk);
+        for (let offset = 0; offset < bytes.length; offset += PIECE_BYTES) {
+          if (heldBack) {
+            pieces++;
+            await sendAndWait({type: 'chunk', id, bytes: heldBack.toString('base64')});
+          }
+          heldBack = bytes.subarray(offset, offset + PIECE_BYTES);
+        }
       }
-      log(`Streamed ${chunks} chunks for request ${id}`);
+      progressBeforeLastPiece ||= streamingProgress;
+      if (heldBack) {
+        pieces++;
+        await sendAndWait({type: 'chunk', id, bytes: heldBack.toString('base64')});
+      }
+      log(`Streamed ${pieces} pieces of ${PIECE_BYTES} bytes for request ${id}`);
       await send({type: 'end', id});
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -299,8 +331,20 @@ function runInHermes(hermes, bundle, mockOrigin) {
         case 'abort':
           requests.get(message.id)?.abort();
           break;
+        case 'ack':
+          acks.get(message.seq)?.();
+          acks.delete(message.seq);
+          break;
+        case 'update':
+          if (
+            message.status === 'streaming' &&
+            (message.a2uiMessageCount > 0 || message.textLength > 0)
+          ) {
+            streamingProgress = true;
+          }
+          break;
         case 'result':
-          finish(undefined, message);
+          finish(undefined, {...message, progressBeforeLastPiece});
           break;
         case 'fail':
           finish(new Error(`The turn failed in Hermes: ${message.message}`));
@@ -318,11 +362,17 @@ function check(result) {
   const problems = [];
   if (result.status !== 'complete') problems.push(`the turn ended as "${result.status}"`);
   if (!(result.a2uiMessageCount > 0)) problems.push('the session holds no A2UI message');
-  if (!(result.updates > 1)) problems.push('the session updated only once, so nothing streamed');
+  if (!result.progressBeforeLastPiece) {
+    problems.push(
+      'the session showed no content before the last piece of the response, so it did not stream'
+    );
+  }
   if (problems.length > 0) {
     throw new Error(`Smoke test failed: ${problems.join('; ')}.`);
   }
-  log(`Passed: ${result.a2uiMessageCount} A2UI messages over ${result.updates} session updates.`);
+  log(
+    `Passed: ${result.a2uiMessageCount} A2UI messages over ${result.updates} session updates, the first before the response ended.`
+  );
 }
 
 main().catch((error) => {

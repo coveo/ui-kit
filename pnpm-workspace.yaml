@@ -181,6 +181,9 @@ shellEmulator: true
 
 overrides:
   braces: 3.0.3
+  # React Native bundles its own renderer, so the React Native sample takes the React version that
+  # renderer was built from, not the catalog's.
+  '@samples/converse-react-native>react': 19.3.0
   react: 'catalog:'
   react-dom: 'catalog:'
   typescript: 'catalog:'

@@ -26,11 +26,14 @@ export function App() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Converse on React Native</Text>
+      <Text nativeID="prompt-label">Prompt</Text>
       <TextInput
         style={styles.input}
         value={prompt}
         onChangeText={setPrompt}
         autoCapitalize="none"
+        accessibilityLabel="Prompt"
+        accessibilityLabelledBy="prompt-label"
       />
       <Button title={running ? 'Streaming…' : 'Run one turn'} onPress={run} disabled={running} />
       {result && (

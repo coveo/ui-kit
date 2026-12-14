@@ -38,6 +38,14 @@ export default {
       pinVersion: 'catalog:peer-compatibility',
     },
     {
+      label:
+        "The React Native sample takes the React version of React Native's bundled renderer, which pnpm-workspace.yaml overrides for it.",
+      packages: ['@samples/converse-react-native'],
+      dependencies: ['react'],
+      dependencyTypes: ['prod'],
+      pinVersion: '19.3.0',
+    },
+    {
       label: 'A dependency in the default catalog uses it, even with a single consumer.',
       dependencies: defaultCatalogEntries,
       dependencyTypes: ['dev', 'prod'],

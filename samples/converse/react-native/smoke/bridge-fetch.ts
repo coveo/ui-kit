@@ -10,6 +10,7 @@ type HostMessage =
   | {type: 'head'; id: number; status: number; statusText: string; headers: [string, string][]}
   | {type: 'chunk'; id: number; bytes: string}
   | {type: 'end'; id: number}
+  | {type: 'ping'; id: number; seq: number}
   | {type: 'error'; id: number; message: string};
 
 interface PendingRequest {
@@ -67,6 +68,10 @@ export function receive(encoded: string): void {
 }
 
 function deliver(message: HostMessage): void {
+  if (message.type === 'ping') {
+    toHost({type: 'ack', seq: message.seq});
+    return;
+  }
   const request = requests.get(message.id);
   if (!request) return;
   switch (message.type) {

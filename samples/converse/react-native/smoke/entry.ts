@@ -29,8 +29,14 @@ if (missing.length > 0) {
   runTurn({
     endpoint: MOCK_ENDPOINT,
     prompt: 'water sports',
-    onUpdate: () => {
+    onUpdate: (update) => {
       updates++;
+      toHost({
+        type: 'update',
+        status: update.status,
+        a2uiMessageCount: update.a2uiMessageCount,
+        textLength: update.text.length,
+      });
     },
   }).then(
     (result) => toHost({type: 'result', updates, ...result}),
