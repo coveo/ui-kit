@@ -46,7 +46,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
+          MERGE_GROUP_BASE_REF: ${{ github.event.merge_group.base_ref }}
         run: |
           set -euo pipefail
 
@@ -61,9 +61,12 @@ jobs:
                 echo "::warning::Expected ${TURBO_SCM_HEAD} to be a two-parent test merge commit. Falling back to pull_request.base.sha ${base_sha}."
               fi
               ;;
+            # merge_group.base_sha is the head of the group queued ahead, not the target branch.
+            # When a group passes, the queue also merges every pull request ahead of it, so compare against the target branch.
             merge_group)
-              base_sha="$MERGE_GROUP_BASE_SHA"
-              echo "Using merge group base ${base_sha}"
+              target_ref="origin/${MERGE_GROUP_BASE_REF#refs/heads/}"
+              base_sha="$(GIT_NO_LAZY_FETCH=1 git merge-base "$TURBO_SCM_HEAD" "$target_ref")"
+              echo "Using ${target_ref} merge base ${base_sha}"
               ;;
             *)
               echo "::error::Cannot resolve a comparison base for the ${EVENT_NAME} event."
