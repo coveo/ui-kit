@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Accepted, amended by converse-schema ADR-033 (`initialize` is declared by no component)
 date: 2026-10-23
 related:
   - ./0009-architecture-decision-charter-v2.md
@@ -10,6 +10,7 @@ related:
   - ./0016-inline-state-consumption-remove-remote-controller.md
   - ./0018-annex-session-shell-in-code.md
   - thermidor-schema ADR-021 (session shell)
+  - converse-schema ADR-033 (`initialize` outside `SessionShell`)
 ---
 
 # Session-scoped surfaces and automatic initialization

@@ -3289,7 +3289,7 @@ describe('createSession lifecycle', () => {
         expect(session.initialization?.status).toBe('complete');
       });
 
-      describe('with contracts that do not accept initialize', () => {
+      describe('which contracts open the session (converse-schema ADR-033)', () => {
         const contractsWith = (...members: z.ZodObject[]) =>
           z.discriminatedUnion('component', [
             PaginationSchema,
@@ -3297,12 +3297,22 @@ describe('createSession lifecycle', () => {
           ]) as unknown as ContractsSchema;
         const shellWithActions = (actions: z.ZodObject) =>
           z.strictObject({component: z.literal('SessionShell'), actions: actions.optional()});
+        const productView = z.strictObject({
+          payload: z.strictObject({productId: z.string()}),
+        });
 
-        it.each([
-          ['no SessionShell', contractsWith()],
-          ['no initialize', contractsWith(shellWithActions(z.strictObject({})))],
+        const withSessionShell: [string, ContractsSchema][] = [
+          ['a SessionShell that declares initialize', contractsWith(SessionShellSchema)],
           [
-            'an initialize that rejects an empty payload',
+            'a SessionShell that declares page actions only',
+            contractsWith(shellWithActions(z.strictObject({productView}))),
+          ],
+          [
+            'a SessionShell that declares no actions',
+            contractsWith(z.strictObject({component: z.literal('SessionShell')})),
+          ],
+          [
+            "a SessionShell whose initialize doesn't accept an empty payload",
             contractsWith(
               shellWithActions(
                 z.strictObject({
@@ -3311,15 +3321,59 @@ describe('createSession lifecycle', () => {
               )
             ),
           ],
-        ])('throws with %s, unless initialize is false', (_, contracts) => {
+        ];
+
+        it.each(withSessionShell)(
+          'sends initialize with %s, and nothing with initialize: false',
+          async (_, contracts) => {
+            createSession({...baseConfig, contracts, initialize: false});
+            await vi.advanceTimersByTimeAsync(0);
+            expect(callMock).not.toHaveBeenCalled();
+
+            queueStream();
+            const session = createSession({...baseConfig, contracts, initialize: undefined});
+            await vi.advanceTimersByTimeAsync(0);
+
+            expect(callMock).toHaveBeenCalledTimes(1);
+            expect(sentActionName(0)).toBe('initialize');
+            expect(session.request).toEqual({kind: 'initialize'});
+          }
+        );
+
+        it.each(withSessionShell)(
+          'retryInitialization sends initialize with %s',
+          async (_, contracts) => {
+            queueStream();
+            const interrupted = createSession(shellConfig);
+            await vi.advanceTimersByTimeAsync(0);
+            const session = createSession({
+              ...baseConfig,
+              contracts,
+              sessionToRestore: interrupted.serialize(),
+            });
+            expect(session.initialization?.status).toBe('error');
+            const stream = queueStream();
+
+            session.retryInitialization();
+
+            expect(sentActionName(1)).toBe('initialize');
+            finishShell(stream);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(session.initialization?.status).toBe('complete');
+          }
+        );
+
+        it('throws with no SessionShell, unless initialize is false', () => {
+          const contracts = contractsWith();
+
           expect(() => createSession({...baseConfig, contracts, initialize: undefined})).toThrow(
-            /declare SessionShell's initialize with an empty payload .*Pass initialize: false/
+            /^Sending initialize requires contracts that declare SessionShell\. Pass initialize: false/
           );
           expect(() => createSession({...baseConfig, contracts, initialize: false})).not.toThrow();
           expect(callMock).not.toHaveBeenCalled();
         });
 
-        it('throws from retryInitialization', async () => {
+        it('throws from retryInitialization with no SessionShell', async () => {
           queueStream();
           const interrupted = createSession(shellConfig);
           await vi.advanceTimersByTimeAsync(0);
@@ -3331,7 +3385,7 @@ describe('createSession lifecycle', () => {
           expect(session.initialization?.status).toBe('error');
 
           expect(() => session.retryInitialization()).toThrow(
-            /^Sending initialize requires contracts that declare SessionShell's initialize with an empty payload \(.*\)\.$/
+            /^Sending initialize requires contracts that declare SessionShell\.$/
           );
           expect(session.initialization?.status).toBe('error');
           expect(callMock).toHaveBeenCalledTimes(1);

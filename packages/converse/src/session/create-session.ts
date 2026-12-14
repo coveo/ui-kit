@@ -264,8 +264,8 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * starts a request in the same task opens the session instead; a concurrent action or a
    * withheld dispatch does not suppress `initialize`. Pass `false` for tests, or for a server that
    * creates a session while rendering; the session keys then go out with the first prompt or
-   * action. Unless `false`, {@link createSession} throws when the contracts don't accept
-   * `SessionShell`'s `initialize` with an empty payload.
+   * action. Unless `false`, {@link createSession} throws when the contracts don't declare
+   * `SessionShell`.
    *
    * @defaultValue `true`
    */
@@ -585,8 +585,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * - Does nothing when the initialization is `undefined`, streaming or complete, or while a
    *   request is in flight.
    *
-   * @throws An `Error`, and sends nothing, when the contracts don't accept `SessionShell`'s
-   * `initialize` with an empty payload.
+   * @throws An `Error`, and sends nothing, when the contracts don't declare `SessionShell`.
    */
   retryInitialization(): void;
   /**
@@ -718,8 +717,7 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  *   and `sessionToRestore` are both set.
  * - `sessionToRestore` has a `version` this client doesn't support, or a `catalogId` other than
  *   the session's.
- * - `initialize` isn't `false`, and the contracts don't accept `SessionShell`'s `initialize` with
- *   an empty payload.
+ * - `initialize` isn't `false`, and the contracts don't declare `SessionShell`.
  *
  * @example
  * ```ts
@@ -807,11 +805,15 @@ function validateSessionKeys({sessionId, sessionToken, sessionToRestore}: Sessio
 const SESSION_SHELL = 'SessionShell';
 const INITIALIZE = 'initialize';
 
-function requireInitializeContract(contracts: ContractsSchema, hint = ''): void {
-  const validation = validateActionPayload(SESSION_SHELL, INITIALIZE, {}, contracts);
-  if (!validation.valid) {
+/**
+ * Contracts that declare `SessionShell` open their session with `initialize`. The check reads the
+ * component only, never `initialize`'s payload: converse-schema declares `initialize` on
+ * `SessionShell` before its ADR-033 and on no component from it, and both behave the same.
+ */
+function requireSessionShellContract(contracts: ContractsSchema, hint = ''): void {
+  if (!contracts.options.some((member) => member.shape.component.value === SESSION_SHELL)) {
     throw new Error(
-      `Sending ${INITIALIZE} requires contracts that declare ${SESSION_SHELL}'s ${INITIALIZE} with an empty payload (${validation.reason}).${hint}`
+      `Sending ${INITIALIZE} requires contracts that declare ${SESSION_SHELL}.${hint}`
     );
   }
 }
@@ -838,7 +840,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   requireNonBlank(config, ['catalogId'], 'A session');
   const catalogId = config.catalogId.trim();
   if (config.initialize !== false) {
-    requireInitializeContract(
+    requireSessionShellContract(
       config.contracts,
       ' Pass initialize: false for a session that never sends it by itself.'
     );
@@ -1906,7 +1908,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     if (initialization?.status !== 'error' || request) {
       return;
     }
-    requireInitializeContract(config.contracts);
+    requireSessionShellContract(config.contracts);
     void initialize(false);
   }
 

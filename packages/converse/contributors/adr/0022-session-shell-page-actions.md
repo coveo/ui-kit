@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Accepted, amended by converse-schema/ADR-033 (every action of `SessionShell` is a page action, and `initialize` is declared by no component)
 date: 2026-11-30
 related:
   - ./0009-architecture-decision-charter-v2.md
@@ -9,6 +9,7 @@ related:
   - ./0020-cached-and-concurrent-actions.md
   - ./0021-delivered-log-actions.md
   - thermidor-schema/ADR-021 (session shell)
+  - converse-schema/ADR-033 (`initialize` outside `SessionShell`)
   - https://coveord.atlassian.net/wiki/spaces/RD/pages/7176880290/Thermidor+Analytics
   - https://coveord.atlassian.net/browse/KIT-6813
 ---
@@ -88,8 +89,9 @@ The page actions; the last row is the components' `updateCart`, for comparison:
 | `updateCart`  | `SessionShell`                    | As `Cart`'s today: the product, `quantity` and `operation` | None           |
 | `updateCart`  | The four product components (RFC) | The same cart fields                                       | Optional       |
 
-- **The page actions are the actions of `SessionShell` other than `initialize`.** Its description
-  states the rule: they are sent with no surface and only log.
+- **The page actions are the actions of `SessionShell`**, as amended by converse-schema/ADR-033,
+  which declares `initialize` on no component; this ADR excluded `initialize` from them. Its
+  description states the rule: they are sent with no surface and only log.
 - **No page action has an `analyticsRef`**, since a page never has one. Payloads are closed, so one
   that carries it is withheld.
 - **The RFC's other actions**, `productClick` and `documentClick`, are dispatched only from
@@ -111,15 +113,21 @@ const productViewAction: SessionShellAction = {
     context: {productId: 'prod-hiking-boot-1', name: 'Waterproof Hiking Boot', price: 149.99},
   },
 };
-void session.dispatchAction(productViewAction);
+
+function onProductPageLoad() {
+  void session.dispatchAction(productViewAction);
+}
 ```
 
 - `dispatchAction` accepts an action of the `SessionShell` member of the injected contracts,
   `initialize` excluded, with its `context` typed as that action's payload. A constant typed
-  `SessionShellAction` passes, narrowed to the action it holds. With contracts that declare no
-  `SessionShell`, no page action type-checks.
+  `SessionShellAction` passes wherever it is used, a function declaration included, since
+  `SessionShellAction` holds the page actions only (as amended by converse-schema/ADR-033: with
+  `initialize` among them, it passed only where TypeScript kept it narrowed to the action it
+  holds). With contracts that declare no `SessionShell`, no page action type-checks.
 - The context is validated against `SessionShell`'s contract before it is sent, as `initialize`'s
-  is. An unknown name or an invalid context is withheld with a development warning.
+  was until converse-schema/ADR-033. An unknown name or an invalid context is withheld with a
+  development warning.
 - `initialize` stays the package's: dispatched as a page action, it does not type-check, and is
   withheld at runtime with a development warning.
 - An `analyticsRef` in a page action is a type error, unless the constant is typed with a product
