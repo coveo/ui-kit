@@ -58,7 +58,8 @@ test.describe('atomic-commerce-products-per-page', () => {
     await productsPerPage.choice(25).click();
     await expect(page).toHaveURL(/#perPage=25$/);
     // Going back before the perPage=25 search settles lets its stale response overwrite the restored page size.
-    await perPage25Response;
+    await (await perPage25Response).finished();
+    await expect(productsPerPage.choice(25)).toHaveAttribute('aria-current', 'true');
 
     await page.goBack();
 
