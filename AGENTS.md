@@ -35,11 +35,6 @@
 - [`@coveo/bueno`](packages/bueno/): A simple validator
 - [`@coveo/converse`](packages/converse/): Framework-agnostic client for the Coveo converse endpoint, with an observable session of conversation turns and A2-UI surfaces
 - [`coveo.analytics`](packages/coveo-analytics/): 📈 Coveo analytics client (node and browser compatible) 
-- [`@coveo/create-atomic`](packages/create-atomic/): Coveo Atomic Generator
-- [`@coveo/create-atomic-component`](packages/create-atomic-component/): Initialize a Coveo Atomic Component
-- [`@coveo/create-atomic-component-project`](packages/create-atomic-component-project/): Initialize a Coveo Atomic Library Project
-- [`@coveo/create-atomic-result-component`](packages/create-atomic-result-component/): Initialize a Coveo Atomic Result Component
-- [`@coveo/create-atomic-rollup-plugin`](packages/create-atomic-rollup-plugin/): Rollup plugin for resolving Coveo Atomic dependencies from CDN or npm
 - [`@coveo/create-ui`](packages/create-ui/): Scaffold a Coveo UI project (Atomic or Headless) from the official samples.
 - [`@coveo/headless`](packages/headless/): A headless library for building search experiences on the Coveo platform
 - [`@coveo/headless-react`](packages/headless-react/): The React utilities for server-side rendering with Headless moved to @coveo/headless-ssr
@@ -55,7 +50,6 @@
 - [`@coveo/atomic-cdn-smoke`](packages/atomic-cdn-smoke/): CDN visual smoke tests for Atomic components using Playwright + Chromatic
 - [`@coveo/atomic-playground`](packages/atomic-playground/): Local playground for developing Atomic components against a real interface, with hot reload for Atomic and Headless changes
 - [`@coveo/atomic-theming-e2e`](packages/atomic-theming-e2e/): End-to-end tests validating Atomic theme customization and shadow DOM style encapsulation
-- [`@coveo/create-atomic-template`](packages/create-atomic-template/): Template project scaffolded by @coveo/create-atomic when generating a new Atomic search page
 - [`@coveo/documentation`](packages/documentation/): Typedoc plugin enforcing Coveo's documentation styling and navigation conventions across the monorepo
 - [`@coveo/mock-converse-api`](packages/mock-converse-api/): HTTP server exposing mock Converse API endpoints, built on @coveo/platform-mock-api, for local development and testing
 - [`@coveo/pkg-new-template`](packages/pkg-new-template/): Preview app used by pkg.pr.new to let reviewers try out Atomic and Headless builds from a pull request

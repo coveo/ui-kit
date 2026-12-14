@@ -36,8 +36,6 @@ import {fileURLToPath} from 'node:url';
 
 const BASELINE_FILE = 'circular-imports.baseline.json';
 const DEFAULT_SOURCES = ['src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'];
-// Published from a build output, with no `src/` and no source entry in package.json.
-const EXTRA_SOURCES = {'@coveo/create-atomic-rollup-plugin': ['index.ts']};
 // Quantic's Salesforce `c/<name>` imports can't be resolved by dpdm. Headless React ships no code.
 const NOT_CHECKED = new Set(['@coveo/headless-react', '@coveo/quantic']);
 // Matched against the path relative to the package root, with either separator.
@@ -141,19 +139,14 @@ export function newCycleChain(graph, group, baseline) {
  * `main`, such as a CLI entry point at the package root.
  *
  * @param {string} packagePath
- * @param {string} name
  */
-export function sourcesFor(packagePath, name) {
+export function sourcesFor(packagePath) {
   const {bin, main} = JSON.parse(readFileSync(join(packagePath, 'package.json'), 'utf8'));
   const entries = [...(typeof bin === 'string' ? [bin] : Object.values(bin ?? {})), main]
     .filter(Boolean)
     .map((entry) => entry.replace(/^\.\//, ''))
     .filter((entry) => !entry.startsWith('dist/') && existsSync(join(packagePath, entry)));
-  return [
-    ...(existsSync(join(packagePath, 'src')) ? DEFAULT_SOURCES : []),
-    ...new Set(entries),
-    ...(EXTRA_SOURCES[name] ?? []),
-  ];
+  return [...(existsSync(join(packagePath, 'src')) ? DEFAULT_SOURCES : []), ...new Set(entries)];
 }
 
 /**
@@ -283,7 +276,7 @@ function main() {
     const baseline = existsSync(baselinePath)
       ? JSON.parse(readFileSync(baselinePath, 'utf8')).cycles
       : [];
-    const graph = buildGraph(path, sourcesFor(path, name));
+    const graph = buildGraph(path, sourcesFor(path));
     const groups = findLoopGroups(graph);
     const baseFile = compareWithBase ? readAtRef(baseRef, `${dir}/${BASELINE_FILE}`) : null;
     const {added, outdated, pruned, addedToBaseline} = compareWithBaseline({
