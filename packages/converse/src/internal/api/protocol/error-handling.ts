@@ -115,6 +115,33 @@ export async function readActionInFlightConflict(
   return conflict;
 }
 
+/**
+ * The error of a `400` that refuses the declared catalog ID, with the endpoint's message, which
+ * names the schema version it serves. Never throws: any other answer is `undefined`.
+ */
+export async function readCatalogNotSupported(response: Response): Promise<string | undefined> {
+  if (response.status !== 400) {
+    return undefined;
+  }
+
+  let body: unknown;
+  try {
+    body = JSON.parse(await response.text());
+  } catch {
+    return undefined;
+  }
+  if (typeof body !== 'object' || body === null) {
+    return undefined;
+  }
+
+  const {errorCode, message} = body as Record<string, unknown>;
+  if (errorCode !== 'AGENT:CATALOG_NOT_SUPPORTED') {
+    return undefined;
+  }
+  const detail = typeof message === 'string' && message.trim() ? ` ${message.trim()}` : '';
+  return `Catalog not supported: the endpoint refused the declared catalogId.${detail}`;
+}
+
 const TRANSIENT_STATUSES = new Set([429, 502, 503, 504]);
 
 /** A `429`, `502`, `503` or `504`: a request worth retrying shortly. */

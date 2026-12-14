@@ -93,6 +93,7 @@ function restoredShell({
 } = {}): SerializedSession {
   return {
     version: SERIALIZED_SESSION_VERSION,
+    catalogId: 'catalog-1',
     sessionId: 'gateway-session',
     ...(sessionToken && {sessionToken}),
     initialization: {activities: [shellActivity(metadata)], status: 'complete'},
@@ -102,6 +103,7 @@ function restoredShell({
 
 const baseConfig: SessionConfig = {
   contracts,
+  catalogId: 'catalog-1',
   organizationId: 'org-1',
   accessToken: 'token-1',
   agentConfigurationId: 'agent-configuration-1',

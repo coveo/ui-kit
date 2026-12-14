@@ -6,6 +6,8 @@ import {
   type SerializedSession,
 } from './serialize.js';
 
+const CATALOG_ID = 'catalog-1';
+
 /**
  * Focused coverage for restoring a serialized session whose `version` is
  * unsupported: it SHALL reject with an unsupported-version error and SHALL NOT
@@ -35,8 +37,8 @@ describe('restoreSession unsupported version', () => {
   const unsupportedVersions: Array<{label: string; version: unknown}> = [
     {label: 'zero', version: 0},
     {label: 'a past integer', version: 5},
-    {label: 'the previous integer', version: 6},
-    {label: 'a future integer', version: 8},
+    {label: 'the previous integer', version: 7},
+    {label: 'a future integer', version: 9},
     {label: 'a far-future integer', version: 999},
     {label: 'a non-integer', version: 1.5},
   ];
@@ -49,7 +51,7 @@ describe('restoreSession unsupported version', () => {
 
   for (const {label, version} of unsupportedVersions) {
     it(`rejects ${label} (${String(version)}) with an unsupported-version error`, () => {
-      expect(() => restoreSession(serializedWith(version))).toThrow(
+      expect(() => restoreSession(serializedWith(version), {catalogId: CATALOG_ID})).toThrow(
         UnsupportedSerializedSessionVersionError
       );
     });
@@ -57,7 +59,7 @@ describe('restoreSession unsupported version', () => {
     it(`does not partially populate a session for ${label} (${String(version)})`, () => {
       let produced: unknown;
       expect(() => {
-        produced = restoreSession(serializedWith(version));
+        produced = restoreSession(serializedWith(version), {catalogId: CATALOG_ID});
       }).toThrow(UnsupportedSerializedSessionVersionError);
 
       // The throw is the guarantee: no store state object is ever produced, so
@@ -68,7 +70,7 @@ describe('restoreSession unsupported version', () => {
     it(`surfaces the offending version on the error for ${label} (${String(version)})`, () => {
       let caught: unknown;
       try {
-        restoreSession(serializedWith(version));
+        restoreSession(serializedWith(version), {catalogId: CATALOG_ID});
       } catch (error) {
         caught = error;
       }

@@ -6,6 +6,8 @@ import {restoreSession, serializeSession} from './serialize.js';
 import type {SessionStoreState} from './store.js';
 import type {Turn} from './types.js';
 
+const CATALOG_ID = 'catalog-1';
+
 /**
  * Surfaces are derivable.
  *
@@ -180,7 +182,9 @@ describe('surfaces are derivable', () => {
             activeTurnId: ids[0],
           };
 
-          const restored = restoreSession(serializeSession(original));
+          const restored = restoreSession(serializeSession(original, CATALOG_ID), {
+            catalogId: CATALOG_ID,
+          });
 
           expect(restored.turns).toHaveLength(turns.length);
           restored.turns.forEach((restoredTurn, index) => {

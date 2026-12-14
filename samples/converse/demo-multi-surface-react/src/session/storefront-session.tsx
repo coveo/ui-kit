@@ -13,7 +13,7 @@ import {
   type Session,
   type SessionSnapshot,
 } from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/converse-schema/zod3';
+import {ComponentContractsSchema, THERMIDOR_CATALOG_ID} from '@coveo/converse-schema/zod3';
 import {SessionRequestProvider} from '../../../demo-schema-react/src/a2ui/session-request.js';
 import {buildViewSurfaces, type ViewSurfaces} from '../views/view-surfaces.js';
 import {getSampleConfiguration} from '../env.js';
@@ -75,6 +75,8 @@ function createStorefront(): StorefrontValue {
   const {language, country, currency, ...sampleConfiguration} = getSampleConfiguration();
   const session = createSession({
     contracts: ComponentContractsSchema,
+    // The ID of the catalog in src/a2ui/catalog.ts: the endpoint writes it on every surface.
+    catalogId: THERMIDOR_CATALOG_ID,
     // The organization, its agent configuration and the endpoint (see src/env.ts and the README).
     ...sampleConfiguration,
     // The session opens on the first search: the home page sends nothing (see the README).

@@ -4,6 +4,8 @@ import {restoreSession, serializeSession} from './serialize.js';
 import type {SessionStoreState} from './store.js';
 import type {Activity, AgentMessage, ToolCall, Turn, TurnStatus} from './types.js';
 
+const CATALOG_ID = 'catalog-1';
+
 /**
  * Serialize/restore round-trip.
  *
@@ -133,7 +135,9 @@ describe('serialize/restore round-trip', () => {
   it('preserves every turn id/input/status/error/reason/errorCode across a round-trip', () => {
     fc.assert(
       fc.property(sessionStateArbitrary, (original) => {
-        const restored = restoreSession(serializeSession(original));
+        const restored = restoreSession(serializeSession(original, CATALOG_ID), {
+          catalogId: CATALOG_ID,
+        });
 
         expect(restored.turns).toHaveLength(original.turns.length);
         original.turns.forEach((turn, index) => {
@@ -153,7 +157,9 @@ describe('serialize/restore round-trip', () => {
   it('preserves every turn activities and agent facet across a round-trip', () => {
     fc.assert(
       fc.property(sessionStateArbitrary, (original) => {
-        const restored = restoreSession(serializeSession(original));
+        const restored = restoreSession(serializeSession(original, CATALOG_ID), {
+          catalogId: CATALOG_ID,
+        });
 
         original.turns.forEach((turn, index) => {
           const roundTripped = restored.turns[index];
@@ -168,7 +174,9 @@ describe('serialize/restore round-trip', () => {
   it('reproduces the session state', () => {
     fc.assert(
       fc.property(sessionStateArbitrary, (original) => {
-        const restored = restoreSession(serializeSession(original));
+        const restored = restoreSession(serializeSession(original, CATALOG_ID), {
+          catalogId: CATALOG_ID,
+        });
 
         expect(restored.state).toEqual(original.state);
       }),
@@ -179,7 +187,9 @@ describe('serialize/restore round-trip', () => {
   it('preserves session-level continuity keys across a round-trip', () => {
     fc.assert(
       fc.property(sessionStateArbitrary, (original) => {
-        const restored = restoreSession(serializeSession(original));
+        const restored = restoreSession(serializeSession(original, CATALOG_ID), {
+          catalogId: CATALOG_ID,
+        });
 
         expect(restored.activeTurnId).toBe(original.activeTurnId);
         expect(restored.sessionId).toBe(original.sessionId);

@@ -15,6 +15,7 @@
  *   | initialization (activities, status, error,  | yes     | session-level    |
  *   |   reason, errorCode)                        |         |                  |
  *   | sessionId, sessionToken, activeTurnId       | yes     | session-level    |
+ *   | catalogId                                   | yes     | session-level    |
  *   | response.activities                         | yes     | all turns        |
  *   | response.agent.{messages,toolCalls}         | yes     | all turns        |
  *   | state (validated data model)                | yes     | session-level    |
@@ -29,8 +30,8 @@
  *     downgraded to `status: 'error'` (`'Stream was interrupted'`,
  *     `reason: 'failed'`), preserving
  *     whatever partial `response` had streamed in.
- *   - an unsupported `version` is rejected without partially populating a
- *     session.
+ *   - an unsupported `version`, or a `catalogId` other than the restoring
+ *     session's, is rejected without partially populating a session.
  */
 
 import {deriveSurfaces, runOutcome, SURFACE_ACTIVITY_KIND} from './fold.js';
@@ -57,13 +58,11 @@ import type {
  * The current serialized-session shape version. Bumped whenever the persisted
  * shape changes. Restoration rejects any `version` that is not this value.
  *
- * Version 7 persists A2-UI messages of the final 1.0 protocol: `version: '1.0'` envelopes,
- * `{"@path": ...}` bindings and snake_case component ids. Version 6 sessions hold candidate
- * `v1.0` messages, which the renderer stream drops and the endpoint no longer recognizes, and
- * telling their bindings from literal values takes the component catalog, so they are rejected
- * rather than migrated.
+ * Version 8 records the `catalogId` the session declared, which the endpoint wrote on every
+ * surface the session holds. Version 7 sessions don't record it, so they are rejected rather than
+ * migrated.
  */
-export const SERIALIZED_SESSION_VERSION = 7;
+export const SERIALIZED_SESSION_VERSION = 8;
 
 /**
  * The error message used when a mid-stream turn is restored.
@@ -165,6 +164,12 @@ export interface SerializedSession {
    * other.
    */
   version: number;
+  /**
+   * The {@link SessionConfig.catalogId} of the session that was serialized, which the endpoint
+   * wrote on every surface it holds. A session restores only a session serialized with its own
+   * `catalogId`: {@link createSession} throws on any other.
+   */
+  catalogId: string;
   /** The conversation session id, so a restored session continues the same conversation. */
   sessionId?: string;
   /** The session token the restored session's requests carry with `sessionId`. */
@@ -213,15 +218,38 @@ export class UnsupportedSerializedSessionVersionError extends Error {
 }
 
 /**
+ * Thrown when {@link restoreSession} is given a serialized session whose `catalogId` is not the
+ * restoring session's: its surfaces carry a catalog ID the session's renderer has no catalog for.
+ * No session is partially populated when this is thrown.
+ */
+export class SerializedSessionCatalogIdMismatchError extends Error {
+  constructor(
+    readonly serializedCatalogId: unknown,
+    readonly catalogId: string
+  ) {
+    super(
+      `Serialized-session catalog ID mismatch: ${String(
+        serializedCatalogId
+      )}. This session declares ${catalogId}.`
+    );
+    this.name = 'SerializedSessionCatalogIdMismatchError';
+  }
+}
+
+/**
  * Serializes a session's runtime store state into a versioned, persistable
  * {@link SerializedSession}.
  *
  * Persists `id`/`input`/`status`/`error`/`reason`/`errorCode` and `response.activities` for every
  * turn, `serverTurnId` for turns that have one, `response.agent.{messages,toolCalls}` for turns
  * that have an agent, and session-level `initialization`, `sessionId`/`sessionToken`/`activeTurnId`
- * and `state`. Never persists the derived `response.surfaces` or renderer stream.
+ * and `state`, with the `catalogId` the session declares. Never persists the derived
+ * `response.surfaces` or renderer stream.
  */
-export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSerializedSession {
+export function serializeSession(
+  state: SessionStoreState<StoredTurn>,
+  catalogId: string
+): StoredSerializedSession {
   const {turns, initialization, activeTurnId, sessionId, sessionToken, state: sessionState} = state;
 
   const serializedTurns: StoredSerializedTurn[] = turns.map((turn) => {
@@ -248,6 +276,7 @@ export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSe
 
   const session: StoredSerializedSession = {
     version: SERIALIZED_SESSION_VERSION,
+    catalogId,
     turns: serializedTurns,
   };
   if (sessionId !== undefined) {
@@ -276,7 +305,8 @@ export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSe
  * Restores a runtime store state from a versioned {@link SerializedSession}.
  *
  * Rejects an unsupported `version` (throwing
- * {@link UnsupportedSerializedSessionVersionError}) before building any turns,
+ * {@link UnsupportedSerializedSessionVersionError}), then a `catalogId` other than the restoring
+ * session's (throwing {@link SerializedSessionCatalogIdMismatchError}), before building any turns,
  * so no session is partially populated. Otherwise reproduces every persisted
  * turn, the initialization and the session's `state`, re-derives `surfaces` and
  * the renderer stream from the persisted `activities`, and downgrades any
@@ -285,10 +315,13 @@ export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSe
  */
 export function restoreSession(
   serialized: StoredSerializedSession,
-  {keepServerTurnIds = false}: {keepServerTurnIds?: boolean} = {}
+  {catalogId, keepServerTurnIds = false}: {catalogId: string; keepServerTurnIds?: boolean}
 ): SessionStoreState<StoredTurn> {
   if (serialized.version !== SERIALIZED_SESSION_VERSION) {
     throw new UnsupportedSerializedSessionVersionError(serialized.version);
+  }
+  if (serialized.catalogId !== catalogId) {
+    throw new SerializedSessionCatalogIdMismatchError(serialized.catalogId, catalogId);
   }
 
   const {turns, activeTurnId, sessionId, sessionToken} = serialized;

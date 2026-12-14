@@ -2,7 +2,7 @@ import {useSyncExternalStore, type ReactElement, type ReactNode} from 'react';
 import {render, screen, waitFor} from '@testing-library/react';
 import {expect, vi} from 'vitest';
 import {createSession, type SerializedSession} from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/converse-schema/zod3';
+import {ComponentContractsSchema, THERMIDOR_CATALOG_ID} from '@coveo/converse-schema/zod3';
 import {SessionProvider, useSession, type DemoSession} from '../context/session.js';
 import {createConverseCatalog} from '../a2ui/components.js';
 import {SessionRequestProvider} from '../a2ui/session-request.js';
@@ -278,6 +278,7 @@ export function createTestSessionFactory(handler: ConverseHandler = answerShell)
   ): DemoSession =>
     createSession({
       contracts: ComponentContractsSchema,
+      catalogId: THERMIDOR_CATALOG_ID,
       organizationId: 'test-org',
       accessToken: 'test-token',
       endpoint: 'https://converse.test',

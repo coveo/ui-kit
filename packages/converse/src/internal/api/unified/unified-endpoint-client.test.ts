@@ -17,6 +17,7 @@ describe('UnifiedEndpointClient', () => {
     action: null,
     conversationSessionId: 'session-1',
     conversationToken: 'token-1',
+    a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: ['catalog-1']}},
     context: {
       view: {url: 'https://example.com/products', referrer: 'https://example.com'},
       user: {userAgent: 'Mozilla/5.0'},
@@ -71,7 +72,7 @@ describe('UnifiedEndpointClient', () => {
 
     expect(response.data.stream).toBe(stream);
     expect(mockedFetch).toHaveBeenCalledWith(
-      'https://test-org-id.org.coveo.com/api/preview/organizations/test-org-id/agents/commerce/agui/converse',
+      'https://test-org-id.org.coveo.com/api/preview/organizations/test-org-id/converse',
       {
         method: 'POST',
         signal: undefined,
@@ -202,7 +203,7 @@ describe('UnifiedEndpointClient', () => {
 
     const [calledUrl] = mockedFetch.mock.calls[0];
     expect(calledUrl).toBe(
-      'https://test-org-id.org.coveo.com/api/preview/organizations/test-org-id/agents/commerce/agui/converse'
+      'https://test-org-id.org.coveo.com/api/preview/organizations/test-org-id/converse'
     );
   });
 
@@ -356,6 +357,46 @@ describe('UnifiedEndpointClient', () => {
       const result = await callFailing(new Response(conflictBody(gatewayError), {status: 503}));
 
       expect(result.conflict).toBeUndefined();
+    });
+  });
+
+  describe('400 AGENT:CATALOG_NOT_SUPPORTED', () => {
+    const callFailing = async (response: Response) => {
+      mockedFetch.mockResolvedValue(response);
+      const result = await client.call(request, {
+        organizationId: 'test-org-id',
+        accessToken: 'test-token',
+      });
+      if (result.success) {
+        throw new Error('Expected unified endpoint call to fail');
+      }
+      return result;
+    };
+
+    const gatewayError = {
+      errorCode: 'AGENT:CATALOG_NOT_SUPPORTED',
+      message: 'Schema version not supported. This service serves schema versions up to 1.3.',
+      requestId: 'request-1',
+    };
+
+    it("reports the refused catalog ID with the endpoint's message", async () => {
+      const result = await callFailing(new Response(JSON.stringify(gatewayError), {status: 400}));
+
+      expect(result.error).toBe(
+        'Catalog not supported: the endpoint refused the declared catalogId. Schema version not supported. This service serves schema versions up to 1.3.'
+      );
+      expect(result.status).toBe(400);
+      expect(result.transient).toBeUndefined();
+    });
+
+    it.each([
+      ['no body', null],
+      ['a non-JSON body', 'bad'],
+      ['another error code', JSON.stringify({...gatewayError, errorCode: 'INVALID_PARAMETER'})],
+    ])('is a plain bad request with %s', async (_label, body) => {
+      const result = await callFailing(new Response(body, {status: 400}));
+
+      expect(result.error).toContain('Bad request');
     });
   });
 

@@ -47,7 +47,11 @@ import {z} from 'zod/v4';
 import type {ContractsSchema} from './contracts.js';
 import type {NavigatorContext} from '@/src/internal/context/index.js';
 import {createSession, type A2uiRendererAction, type SessionConfig} from './create-session.js';
-import {type SerializedSession, UnsupportedSerializedSessionVersionError} from './serialize.js';
+import {
+  type SerializedSession,
+  SerializedSessionCatalogIdMismatchError,
+  UnsupportedSerializedSessionVersionError,
+} from './serialize.js';
 
 /**
  * A locally-built A2-UI contract, INJECTED as test data exactly as a real
@@ -253,6 +257,7 @@ const navigatorContext: NavigatorContext = {
 
 const baseConfig: SessionConfig = {
   contracts,
+  catalogId: 'catalog-1',
   organizationId: 'org-1',
   accessToken: 'token-1',
   agentConfigurationId: 'agent-configuration-1',
@@ -281,6 +286,9 @@ describe('createSession lifecycle', () => {
       ['trackingId', undefined],
       ['trackingId', ''],
       ['trackingId', '  '],
+      ['catalogId', undefined],
+      ['catalogId', ''],
+      ['catalogId', '  '],
     ])('throws when %s is %j', (key, value) => {
       expect(() => createSession({...baseConfig, [key]: value})).toThrow(key);
     });
@@ -289,6 +297,23 @@ describe('createSession lifecycle', () => {
       expect(() =>
         createSession({...baseConfig, navigatorContextProvider: undefined as never})
       ).toThrow('navigatorContextProvider');
+    });
+
+    it('sends the catalog ID, trimmed, as the renderer capabilities with the request', async () => {
+      const catalogId = 'https://schema.converse.coveo.com/a2-ui/v1.3/catalog.json';
+      const session = createSession({...baseConfig, catalogId: ` ${catalogId}\n`});
+
+      const stream = queueStream();
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+      await stream.opened;
+
+      expect(callMock.mock.calls[0][0]).toMatchObject({
+        a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [catalogId]}},
+      });
+
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await turn;
     });
 
     it('sends the agent configuration and tracking id, and the navigator locale, with the request', async () => {
@@ -3588,14 +3613,35 @@ describe('createSession lifecycle', () => {
       expect(callMock).not.toHaveBeenCalled();
     });
 
-    it('round-trips the initialization, the turns and the session state through serialized format 7', async () => {
+    it('refuses to restore a session serialized with another catalogId, and sends nothing', async () => {
+      const session = await initializedSession();
+      await completePrompt(session, 'first', [shellPageUpdate('shell-page')]);
+      const serialized = session.serialize();
+      callMock.mockClear();
+
+      expect(() =>
+        createSession({...shellConfig, catalogId: 'catalog-2', sessionToRestore: serialized})
+      ).toThrow(SerializedSessionCatalogIdMismatchError);
+      await Promise.resolve();
+      expect(callMock).not.toHaveBeenCalled();
+    });
+
+    it('serializes the trimmed catalogId, and restores it in a session that declares the same one', () => {
+      const untrimmed = {...baseConfig, catalogId: ' catalog-1\n'};
+      const serialized = createSession(untrimmed).serialize();
+
+      expect(serialized.catalogId).toBe('catalog-1');
+      expect(() => createSession({...untrimmed, sessionToRestore: serialized})).not.toThrow();
+    });
+
+    it('round-trips the initialization, the turns and the session state through serialized format 8', async () => {
       const session = await initializedSession();
       await completePrompt(session, 'first', [shellPageUpdate('shell-page')]);
 
       const serialized = session.serialize();
       const restored = createSession({...shellConfig, sessionToRestore: serialized});
 
-      expect(serialized.version).toBe(7);
+      expect(serialized.version).toBe(8);
       expect(serialized.initialization).toEqual({
         activities: session.initialization?.activities,
         status: 'complete',

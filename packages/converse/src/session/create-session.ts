@@ -202,6 +202,18 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * from a provided one, even one whose cart is empty.
    */
   commerceContextProvider?: CommerceContextProvider;
+  /**
+   * The catalog ID that the app's A2-UI contract package exports, such as `CONVERSE_CATALOG_ID`.
+   * Sent with every request, as `a2uiRendererCapabilities`.
+   *
+   * @remarks
+   * - The catalog ID carries the schema version the app is built on. The endpoint writes it on
+   *   every surface it sends, so register the renderer's catalog under the same ID.
+   * - The endpoint refuses a catalog ID it doesn't serve, such as one of a later schema version
+   *   than its own, with a `400` before the turn starts. The request fails, and its error starts
+   *   with `Catalog not supported` and names the schema version the endpoint serves.
+   */
+  catalogId: string;
   /** The identifier of the configured agent that answers the session. Sent with every request. */
   agentConfigurationId: string;
   /** The tracking identifier of the experience. Sent with every request. */
@@ -220,6 +232,7 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * - Without a token, the session doesn't send `initialize` by itself.
    * - If the endpoint answers with another session instead, the restored turns are dropped, and
    *   `a2uiMessages` deletes their surfaces.
+   * - It must have been serialized with the session's {@link SessionConfig.catalogId}.
    * - It can't be combined with `sessionId`.
    */
   sessionToRestore?: SerializedSession;
@@ -699,11 +712,12 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * @returns The new session.
  * @throws An `Error` when the configuration is invalid:
  *
- * - `agentConfigurationId` or `trackingId` is missing or blank.
+ * - `agentConfigurationId`, `trackingId` or `catalogId` is missing or blank.
  * - `navigatorContextProvider` isn't a function.
  * - `sessionId` isn't a UUID, `sessionToken` is blank or set without `sessionId`, or `sessionId`
  *   and `sessionToRestore` are both set.
- * - `sessionToRestore` has a `version` this client doesn't support.
+ * - `sessionToRestore` has a `version` this client doesn't support, or a `catalogId` other than
+ *   the session's.
  * - `initialize` isn't `false`, and the contracts don't accept `SessionShell`'s `initialize` with
  *   an empty payload.
  *
@@ -711,6 +725,7 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * ```ts
  * const session = createSession({
  *   contracts: ComponentContractsSchema,
+ *   catalogId: CONVERSE_CATALOG_ID,
  *   organizationId: 'my-org',
  *   accessToken: 'xx-token',
  *   agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -820,6 +835,8 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     throw new Error('A session requires a navigatorContextProvider.');
   }
   validateSessionKeys(config);
+  requireNonBlank(config, ['catalogId'], 'A session');
+  const catalogId = config.catalogId.trim();
   if (config.initialize !== false) {
     requireInitializeContract(
       config.contracts,
@@ -831,7 +848,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   const seed = config.sessionToRestore ?? config;
   let unconfirmedSessionId = seed.sessionToken === undefined ? seed.sessionId : undefined;
   const initialState: SessionStoreState<Turn> = config.sessionToRestore
-    ? restoreSession(config.sessionToRestore, {keepServerTurnIds})
+    ? restoreSession(config.sessionToRestore, {catalogId, keepServerTurnIds})
     : {
         turns: [],
         activeTurnId: undefined,
@@ -1221,6 +1238,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       ...(capture && {clientId: navigatorContext.clientId}),
       conversationSessionId: sessionId,
       conversationToken: sessionToken,
+      a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [catalogId]}},
       context:
         commerceContext === undefined
           ? // "absent" encoding: cart only, no source/custom.
@@ -1893,7 +1911,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   function serialize(): SerializedSession {
-    return serializeSession(store.getState());
+    return serializeSession(store.getState(), catalogId);
   }
 
   let snapshot: SessionSnapshot | undefined;

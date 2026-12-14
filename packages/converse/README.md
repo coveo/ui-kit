@@ -11,11 +11,13 @@ The package is in public beta. It is published as `0.x`: breaking changes ship i
 ## Install
 
 ```sh
-npm i @coveo/converse @coveo/converse-schema@beta zod
+npm i @coveo/converse zod
+npm i --save-exact @coveo/converse-schema@1.0.0-beta.66
 ```
 
 - `zod` is a peer dependency, in the range `3.25.76 || ^4`. `@coveo/converse-schema` declares its own `zod` peer range, so install a version both accept.
-- `@coveo/converse-schema` provides the component contracts the session validates against. Its releases are published under the `beta` dist-tag.
+- `@coveo/converse-schema` provides the component contracts the session validates against, and the catalog ID the session sends. Its releases are published under the `beta` dist-tag.
+- Install a `@coveo/converse-schema` version the endpoint serves, and pin it exactly: a `^` range on a beta release also accepts later ones. After a schema release, the endpoint refuses the new version until it serves it, and the request's error names the latest version it does serve.
 
 ## Getting started
 
@@ -23,10 +25,11 @@ Create a session and feed its renderer stream to your A2-UI renderer. The sessio
 
 ```typescript
 import {createSession} from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/converse-schema';
+import {CONVERSE_CATALOG_ID, ComponentContractsSchema} from '@coveo/converse-schema';
 
 const session = createSession({
   contracts: ComponentContractsSchema,
+  catalogId: CONVERSE_CATALOG_ID,
   organizationId: 'my-org',
   accessToken: 'my-access-token',
   agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -63,6 +66,8 @@ Call `submitPrompt` from your own UI, such as a search box's submit handler. A p
 const processor = new MessageProcessor(catalogs, session.dispatchAction, {version: '1.0'});
 ```
 
+Register your renderer's catalog under the same ID as `catalogId`: the endpoint writes it on every surface.
+
 `subscribe` and `getSnapshot` don't rely on `this`, so you can pass them by reference to any store that compares snapshots by reference, such as React's `useSyncExternalStore(session.subscribe, session.getSnapshot)`. The package itself depends on no framework.
 
 ## Configuration
@@ -71,7 +76,7 @@ const processor = new MessageProcessor(catalogs, session.dispatchAction, {versio
 
 A session talks to one Coveo endpoint. The endpoint receives each prompt or UI action with the session's context, routes it to an agent, and streams the answer back as server-sent events: agent messages, tool calls and A2-UI messages. It also keeps the conversation on its side, under a session id and token that the session sends with every request.
 
-By default, the session sends every request to `https://<organizationId>.org.coveo.com/api/preview/organizations/<organizationId>/agents/commerce/agui/converse`. This is a preview API path, and it can change during the beta. Set `endpoint` to send requests elsewhere, such as through your own proxy: the session uses it as is.
+By default, the session sends every request to `https://<organizationId>.org.coveo.com/api/preview/organizations/<organizationId>/converse`. This is a preview API path, and it can change during the beta. Set `endpoint` to send requests elsewhere, such as through your own proxy: the session uses it as is.
 
 ### Options
 
@@ -83,6 +88,7 @@ By default, the session sends every request to `https://<organizationId>.org.cov
 | `agentConfigurationId`      | Yes      | The ID of the agent configuration, in your organization, that answers the session. Sent with every request. `createSession` throws when it is blank.                                                               |
 | `trackingId`                | Yes      | The tracking ID of your site or storefront in your organization. Sent with every request. `createSession` throws when it is blank.                                                                                 |
 | `navigatorContextProvider`  | Yes      | Returns the browser context: `clientId`, `location`, `referrer`, `userAgent`, the `language`, `country` and `currency` of the experience, which must not be blank, and the optional [`capture`](#consent) consent. |
+| `catalogId`                 | Yes      | The catalog ID your contract package exports, such as `CONVERSE_CATALOG_ID`. Sent with every request. `createSession` throws when it is blank. The endpoint refuses one it doesn't serve with a `400`.             |
 | `commerceContextProvider`   | No       | Returns the commerce context: the shopper's `cart`, and optional `pinnedProducts`, `source` and `custom` values. Without it, requests carry an empty context the endpoint can tell from an empty cart.             |
 | `endpoint`                  | No       | The full URL to send requests to, instead of the default endpoint URL.                                                                                                                                             |
 | `initialize`                | No       | Whether the session opens itself with `initialize`. Defaults to `true`. See [Opening the session](#opening-the-session).                                                                                           |
@@ -318,7 +324,7 @@ The session reads the contracts through public Zod API only, so it works with Zo
 - It holds the session's `sessionId` and `sessionToken`, which let anyone who has them continue the conversation, so store it as you would a credential.
 - It holds the initialization, the turns and the recorded `state`. It leaves out `request`, `actionError`, the concurrent action lists, the answers to concurrent actions and their cache, so a restored session starts idle. The surfaces and the renderer stream are derived again from the stored runs.
 - A turn or initialization serialized while streaming is restored as `'error'`, with `error: 'Stream was interrupted'` and `reason: 'failed'`. An action that opens no turn and is in flight keeps the part of its answer that had arrived, with nothing to mark it unfinished, so serialize while `session.request` is `undefined`.
-- `createSession` throws when `sessionToRestore` has a `version` that this release doesn't support. A new release can change the version, so start a new session when restoring fails.
+- `createSession` throws when `sessionToRestore` has a `version` that this release doesn't support, or a `catalogId` other than the session's. A new release can change the version, and a new schema version changes the catalog ID, so start a new session when restoring fails.
 - A restored session with a token resumes through `initialize`. A prompt dispatched in the same task as `createSession` goes out instead of it, and fails if the session expired, so let `initialize` go first.
 - The surfaces of the restored turns are `readOnly`, except those of the last turn that created any. Draw read-only surfaces without their controls: their actions are refused, except the ones the producer announces as [log-only](#log-only-actions), so keep their product links. `a2uiMessages` carries no such flag, so look a surface up in `session.surfaces`.
 

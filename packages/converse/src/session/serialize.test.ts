@@ -4,11 +4,14 @@ import {
   serializeSession,
   SERIALIZED_SESSION_VERSION,
   STREAM_INTERRUPTED_ERROR,
+  SerializedSessionCatalogIdMismatchError,
   UnsupportedSerializedSessionVersionError,
   type SerializedSession,
 } from './serialize.js';
 import type {SessionStoreState} from './store.js';
 import type {Turn, TurnResponse} from './types.js';
+
+const CATALOG_ID = 'catalog-1';
 
 function turn(
   overrides: Omit<Partial<Turn>, 'response'> & Pick<Turn, 'id'> & {response?: Partial<TurnResponse>}
@@ -34,10 +37,14 @@ function state(overrides: Partial<SessionStoreState<Turn>> = {}): SessionStoreSt
 
 describe('serializeSession', () => {
   it('stamps the current integer version >= 1', () => {
-    const result = serializeSession(state());
+    const result = serializeSession(state(), CATALOG_ID);
     expect(result.version).toBe(SERIALIZED_SESSION_VERSION);
     expect(Number.isInteger(result.version)).toBe(true);
     expect(result.version).toBeGreaterThanOrEqual(1);
+  });
+
+  it('records the catalog ID the session declares', () => {
+    expect(serializeSession(state(), CATALOG_ID).catalogId).toBe(CATALOG_ID);
   });
 
   it('persists id/input/status/error and activities for every turn', () => {
@@ -53,7 +60,7 @@ describe('serializeSession', () => {
     });
     const t2 = turn({id: 't2', input: {}, status: 'complete'});
 
-    const result = serializeSession(state({turns: [t1, t2], activeTurnId: 't2'}));
+    const result = serializeSession(state({turns: [t1, t2], activeTurnId: 't2'}), CATALOG_ID);
 
     expect(result.turns[0]).toMatchObject({
       id: 't1',
@@ -78,7 +85,10 @@ describe('serializeSession', () => {
     });
     const withoutAgent = turn({id: 't2'});
 
-    const result = serializeSession(state({turns: [withAgent, withoutAgent], activeTurnId: 't2'}));
+    const result = serializeSession(
+      state({turns: [withAgent, withoutAgent], activeTurnId: 't2'}),
+      CATALOG_ID
+    );
 
     expect(result.turns[0].response.agent).toEqual({
       messages: [{content: 'hi', role: 'assistant'}],
@@ -89,7 +99,8 @@ describe('serializeSession', () => {
 
   it('persists the session state, keyed by surface', () => {
     const result = serializeSession(
-      state({turns: [turn({id: 'old'}), turn({id: 'active'})], state: {s1: {a: 1}, s2: {b: 2}}})
+      state({turns: [turn({id: 'old'}), turn({id: 'active'})], state: {s1: {a: 1}, s2: {b: 2}}}),
+      CATALOG_ID
     );
 
     expect(result.state).toEqual({s1: {a: 1}, s2: {b: 2}});
@@ -105,14 +116,15 @@ describe('serializeSession', () => {
       },
     });
 
-    const result = serializeSession(state({turns: [t], activeTurnId: 't1'}));
+    const result = serializeSession(state({turns: [t], activeTurnId: 't1'}), CATALOG_ID);
 
     expect('surfaces' in result.turns[0].response).toBe(false);
   });
 
   it('persists session-level continuity keys', () => {
     const result = serializeSession(
-      state({sessionId: 'sid', sessionToken: 'tok', activeTurnId: undefined})
+      state({sessionId: 'sid', sessionToken: 'tok', activeTurnId: undefined}),
+      CATALOG_ID
     );
     expect(result.sessionId).toBe('sid');
     expect(result.sessionToken).toBe('tok');
@@ -122,7 +134,42 @@ describe('serializeSession', () => {
 describe('restoreSession', () => {
   it('rejects an unsupported version without partially populating a session', () => {
     const bad = {version: 999, turns: []} as unknown as SerializedSession;
-    expect(() => restoreSession(bad)).toThrow(UnsupportedSerializedSessionVersionError);
+    expect(() => restoreSession(bad, {catalogId: CATALOG_ID})).toThrow(
+      UnsupportedSerializedSessionVersionError
+    );
+  });
+
+  it.each([
+    ['another catalog ID', 'catalog-2'],
+    ['no catalog ID', undefined],
+  ])(
+    'rejects a session serialized with %s without partially populating a session',
+    (_label, id) => {
+      const serialized = {
+        ...serializeSession(state({turns: [turn({id: 't1'})], sessionId: 'sid'}), CATALOG_ID),
+        catalogId: id,
+      } as unknown as SerializedSession;
+      let produced: unknown;
+      let caught: unknown;
+
+      try {
+        produced = restoreSession(serialized, {catalogId: CATALOG_ID});
+      } catch (error) {
+        caught = error;
+      }
+
+      expect(caught).toBeInstanceOf(SerializedSessionCatalogIdMismatchError);
+      expect(caught).toMatchObject({serializedCatalogId: id, catalogId: CATALOG_ID});
+      expect(produced).toBeUndefined();
+    }
+  );
+
+  it('rejects an unsupported version before it compares the catalog IDs', () => {
+    const bad = {version: 7, catalogId: 'catalog-2', turns: []} as unknown as SerializedSession;
+
+    expect(() => restoreSession(bad, {catalogId: CATALOG_ID})).toThrow(
+      UnsupportedSerializedSessionVersionError
+    );
   });
 
   it('rejects a version 6 session holding candidate v1.0 surface messages', () => {
@@ -166,7 +213,7 @@ describe('restoreSession', () => {
     let caught: unknown;
 
     try {
-      produced = restoreSession(v6);
+      produced = restoreSession(v6, {catalogId: CATALOG_ID});
     } catch (error) {
       caught = error;
     }
@@ -185,7 +232,9 @@ describe('restoreSession', () => {
       state: {s1: {a: 1}},
     });
 
-    const restored = restoreSession(serializeSession(original));
+    const restored = restoreSession(serializeSession(original, CATALOG_ID), {
+      catalogId: CATALOG_ID,
+    });
 
     expect(restored.activeTurnId).toBe('active');
     expect(restored.sessionId).toBe('sid');
@@ -223,8 +272,10 @@ describe('restoreSession', () => {
               },
             }),
           ],
-        })
-      )
+        }),
+        CATALOG_ID
+      ),
+      {catalogId: CATALOG_ID}
     );
 
     expect(restored.rendererStream?.messages).toEqual([
@@ -250,8 +301,11 @@ describe('restoreSession', () => {
       errorCode: 'AGENT:UPSTREAM_TIMEOUT',
     };
 
-    const serialized = serializeSession(state({turns: [failed, cancelled], initialization}));
-    const restored = restoreSession(serialized);
+    const serialized = serializeSession(
+      state({turns: [failed, cancelled], initialization}),
+      CATALOG_ID
+    );
+    const restored = restoreSession(serialized, {catalogId: CATALOG_ID});
 
     expect(serialized.turns[0]).toMatchObject({
       reason: 'failed',
@@ -275,7 +329,8 @@ describe('restoreSession', () => {
     });
 
     const restored = restoreSession(
-      serializeSession(state({turns: [streaming], activeTurnId: 't1'}))
+      serializeSession(state({turns: [streaming], activeTurnId: 't1'}), CATALOG_ID),
+      {catalogId: CATALOG_ID}
     );
 
     expect(restored.turns[0].status).toBe('error');
@@ -299,7 +354,10 @@ describe('restoreSession', () => {
       },
     });
 
-    const restored = restoreSession(serializeSession(state({turns: [t], activeTurnId: 't1'})));
+    const restored = restoreSession(
+      serializeSession(state({turns: [t], activeTurnId: 't1'}), CATALOG_ID),
+      {catalogId: CATALOG_ID}
+    );
 
     // Surfaces are re-derived from `activities` via the fold's derivation, not
     // read from the (never-persisted) input value: empty activities → [].

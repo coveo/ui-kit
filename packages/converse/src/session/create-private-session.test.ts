@@ -106,6 +106,7 @@ function requests(): Record<string, unknown>[] {
 function config(overrides: Partial<PrivateSessionConfig> = {}): PrivateSessionConfig {
   return {
     contracts,
+    catalogId: 'catalog-1',
     organizationId: 'org-1',
     accessToken: 'token-1',
     navigatorContextProvider,
@@ -169,6 +170,23 @@ describe('createPrivateSession', () => {
       expect(request).toMatchObject({...LOCALE, trackingId: 'tracking-1'});
       expect(request).not.toHaveProperty('agentConfigurationId');
     }
+  });
+
+  it('sends the catalog ID as the renderer capabilities on initialize, prompt and action', async () => {
+    const catalogId = 'https://schema.converse.coveo.com/a2-ui/v1.3/catalog.json';
+    const {sent} = await sendEachRequestKind({catalogId});
+
+    for (const request of sent) {
+      expect(request.a2uiRendererCapabilities).toEqual({
+        '1.0': {supportedCatalogIds: [catalogId]},
+      });
+    }
+  });
+
+  it.each([undefined, '', '  '])('throws when the catalogId is %j', (catalogId) => {
+    expect(() => createPrivateSession(config({catalogId: catalogId as never}))).toThrow(
+      'catalogId'
+    );
   });
 
   it('throws when the navigatorContextProvider is missing', () => {
@@ -414,6 +432,7 @@ describe('createPrivateSession', () => {
   it('leaves the public createSession on its required ids and navigator locale', async () => {
     const session = createSession({
       contracts,
+      catalogId: 'catalog-1',
       organizationId: 'org-1',
       accessToken: 'token-1',
       agentConfigurationId: 'agent-configuration-1',
@@ -426,6 +445,7 @@ describe('createPrivateSession', () => {
 
     expect(Object.keys(requests()[0]).sort()).toEqual(
       [
+        'a2uiRendererCapabilities',
         'action',
         'agentConfigurationId',
         'context',
