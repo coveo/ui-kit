@@ -2,6 +2,8 @@ import {buildTab as buildInsightTab} from '@coveo/headless/insight';
 import {html} from 'lit';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 import {renderInAtomicInsightInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/insight/atomic-insight-interface-fixture';
+import type {AtomicInsightTab} from '@/src/components/insight/atomic-insight-tab/atomic-insight-tab';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 import type {AtomicInsightTabs} from './atomic-insight-tabs';
 import '@/src/components/insight/atomic-insight-tab/atomic-insight-tab';
 import './atomic-insight-tabs';
@@ -152,6 +154,64 @@ describe('atomic-insight-tabs', () => {
       second.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
 
       expect(document.activeElement).toBe(first);
+    });
+  });
+
+  describe('when the slotted tabs overflow the tab bar', () => {
+    const renderNarrowTabs = async () => {
+      vi.mocked(buildInsightTab).mockImplementation(
+        () =>
+          ({
+            state: {isActive: false},
+            subscribe: () => () => {},
+            select: vi.fn(),
+          }) as unknown as ReturnType<typeof buildInsightTab>
+      );
+      addPageStyle(`
+        atomic-insight-tabs { display: block; width: 290px; }
+        atomic-insight-tab { display: inline-block; flex: none; width: 100px; }
+      `);
+      const {element} = await renderInsightTabs({
+        slottedContent: html`
+          <atomic-insight-tab label="All" expression="" active></atomic-insight-tab>
+          <atomic-insight-tab label="Cases" expression="@objecttype==Case"></atomic-insight-tab>
+          <atomic-insight-tab
+            label="Knowledge"
+            expression="@objecttype==Knowledge"
+          ></atomic-insight-tab>
+        `,
+      });
+      const tabs = Array.from(element.querySelectorAll<AtomicInsightTab>('atomic-insight-tab'));
+      const tabBar = element.shadowRoot!.querySelector('atomic-tab-bar')!;
+      const popoverEntries = () =>
+        Array.from(
+          tabBar.shadowRoot?.querySelectorAll<HTMLButtonElement>(
+            'atomic-tab-popover [part="popover-tab"]'
+          ) ?? []
+        );
+      return {tabs, popoverEntries};
+    };
+
+    it("should hide the tab that doesn't fit and list it in the popover", async () => {
+      const {tabs, popoverEntries} = await renderNarrowTabs();
+      const [all, cases, knowledge] = tabs;
+
+      await vi.waitFor(() => {
+        expect(knowledge.style.visibility).toBe('hidden');
+        expect(popoverEntries().map((entry) => entry.title)).toEqual(['Knowledge']);
+      });
+      expect(all.style.visibility).toBe('visible');
+      expect(cases.style.visibility).toBe('visible');
+    });
+
+    it('should select the overflowing tab from its popover entry', async () => {
+      const {tabs, popoverEntries} = await renderNarrowTabs();
+      const knowledge = tabs[2];
+
+      await vi.waitFor(() => expect(popoverEntries()).toHaveLength(1));
+      popoverEntries()[0].click();
+
+      expect(knowledge.tab.select).toHaveBeenCalledOnce();
     });
   });
 });
