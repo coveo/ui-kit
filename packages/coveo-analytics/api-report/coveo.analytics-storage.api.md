@@ -47,7 +47,7 @@ export interface WebStorage {
     // (undocumented)
     getItem(key: string): string | null | Promise<string | null>;
     // (undocumented)
-    removeItem(key: string): void;
+    removeItem(key: string): void | Promise<void>;
     // (undocumented)
     setItem(key: string, data: string): void | Promise<void>;
 }

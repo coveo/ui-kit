@@ -21,13 +21,9 @@ class HistoryStore {
     // Warning: (ae-forgotten-export) The symbol "WebStorage" needs to be exported by the entry point history.d.ts
     constructor(store?: WebStorage);
     // (undocumented)
-    addElement(elem: HistoryElement): void;
-    // (undocumented)
     addElementAsync(elem: HistoryElement): Promise<void>;
     // (undocumented)
     clear(): void;
-    // (undocumented)
-    getHistory(): HistoryElement[];
     // (undocumented)
     getHistoryAsync(): Promise<HistoryElement[]>;
     // (undocumented)
@@ -61,7 +57,7 @@ interface WebStorage {
     // (undocumented)
     getItem(key: string): string | null | Promise<string | null>;
     // (undocumented)
-    removeItem(key: string): void;
+    removeItem(key: string): void | Promise<void>;
     // (undocumented)
     setItem(key: string, data: string): void | Promise<void>;
 }

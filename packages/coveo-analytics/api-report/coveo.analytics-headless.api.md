@@ -11,9 +11,7 @@ interface AnalyticsClient {
     // (undocumented)
     addEventTypeMapping(eventType: string, eventConfig: EventTypeConfig): void;
     // (undocumented)
-    readonly currentVisitorId: string;
-    // (undocumented)
-    getCurrentVisitorId?(): Promise<string>;
+    getCurrentVisitorId(): Promise<string>;
     // Warning: (ae-forgotten-export) The symbol "HealthResponse" needs to be exported by the entry point headless.d.ts
     //
     // (undocumented)
@@ -304,9 +302,6 @@ export class CoveoAnalyticsClient implements AnalyticsClient, VisitorIdProvider 
     addEventTypeMapping(eventType: string, eventConfig: EventTypeConfig): void;
     // (undocumented)
     clear(): void;
-    // (undocumented)
-    get currentVisitorId(): string;
-    set currentVisitorId(visitorId: string);
     // (undocumented)
     deleteHttpOnlyVisitorId(): void;
     // (undocumented)
@@ -1374,13 +1369,9 @@ class HistoryStore {
     // Warning: (ae-forgotten-export) The symbol "WebStorage" needs to be exported by the entry point headless.d.ts
     constructor(store?: WebStorage);
     // (undocumented)
-    addElement(elem: HistoryElement): void;
-    // (undocumented)
     addElementAsync(elem: HistoryElement): Promise<void>;
     // (undocumented)
     clear(): void;
-    // (undocumented)
-    getHistory(): HistoryElement[];
     // (undocumented)
     getHistoryAsync(): Promise<HistoryElement[]>;
     // (undocumented)
@@ -2095,7 +2086,7 @@ interface WebStorage {
     // (undocumented)
     getItem(key: string): string | null | Promise<string | null>;
     // (undocumented)
-    removeItem(key: string): void;
+    removeItem(key: string): void | Promise<void>;
     // (undocumented)
     setItem(key: string, data: string): void | Promise<void>;
 }
