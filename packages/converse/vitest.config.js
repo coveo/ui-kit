@@ -8,6 +8,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Node, not jsdom: the SDK must not depend on the DOM (see README, Platform requirements).
+    environment: 'node',
     include: ['src/**/*.test.ts'],
     typecheck: {
       enabled: true,

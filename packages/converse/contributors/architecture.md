@@ -10,6 +10,8 @@ The decisions of record are the ADRs in [`adr/`](./adr): the charter, [ADR-009](
 
 Everything the previous revision described (an `Engine` class, a library-agnostic `interface/` layer, Redux Toolkit slices, per-endpoint facades) has been **removed wholesale** ([ADR-010](./adr/0010-unified-endpoint-session-client.md)). The current package has no engine, no interface layer, no Redux/RTK, and no facades.
 
+The package stays platform-agnostic: it runs in browsers, Node and React Native, so `src/` uses no browser-only or Node-only global, only the platform APIs the [README](../README.md#platform-requirements) lists. The package's `.oxlintrc.json` (`no-restricted-globals`) and its `lib` without `DOM` enforce it, and Vitest runs the tests in Node.
+
 ## Public surface
 
 The package entry (`src/index.ts`) exports one value, `createSession`, and types, each in one TypeDoc reference group:

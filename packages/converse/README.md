@@ -17,6 +17,18 @@ npm i @coveo/converse @coveo/converse-schema@beta zod
 - `zod` is a peer dependency, in the range `3.25.76 || ^4`. `@coveo/converse-schema` declares its own `zod` peer range, so install a version both accept.
 - `@coveo/converse-schema` provides the component contracts the session validates against. Its releases are published under the `beta` dist-tag.
 
+## Platform requirements
+
+The SDK has no DOM dependency and uses no browser-only or Node-only global, so it runs in browsers, Node and React Native alike. It needs these standard APIs from the runtime:
+
+- `fetch`, with a response `body` readable as a stream (`ReadableStream`), for the endpoint's server-sent events.
+- `TextDecoder`, to decode the streamed bytes as UTF-8.
+- `AbortController` and `AbortSignal`, to cancel a request.
+- `setTimeout` and `clearTimeout`, to wait between retries.
+- `crypto.randomUUID`, when present. Without it, the SDK falls back to a time-based random id.
+
+Provide any your runtime lacks with a polyfill before you call `createSession`.
+
 ## Getting started
 
 Create a session and feed its renderer stream to your A2-UI renderer. The session opens itself, and the endpoint answers with the session's shell, such as its search box. Then submit the shopper's prompts as they come:

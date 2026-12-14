@@ -21,6 +21,9 @@ import type {
 
 declare const ComponentContractsSchema: ContractsSchema;
 declare const session: Session;
+// The browser globals the examples read: the package's `lib` has no DOM (see README, Platform requirements).
+declare const window: {location: {href: string}};
+declare const document: {referrer: string};
 declare function useSyncExternalStore<T>(
   subscribe: (onStoreChange: () => void) => () => void,
   getSnapshot: () => T

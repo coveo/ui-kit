@@ -14,6 +14,7 @@
  */
 export function devWarn(message: string): void {
   try {
+    // oxlint-disable-next-line no-restricted-globals -- bundlers replace `process.env.NODE_ENV` at build time, and the `try` covers runtimes without `process`.
     if (process.env.NODE_ENV !== 'production') {
       console.warn(`[converse] ${message}`);
     }

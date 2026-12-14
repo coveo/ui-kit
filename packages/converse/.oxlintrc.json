@@ -21,6 +21,246 @@
               }
             ]
           }
+        ],
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "window",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "document",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "self",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "localStorage",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "sessionStorage",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "indexedDB",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "navigator",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "location",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "history",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "EventSource",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "HTMLElement",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "Element",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "Node",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "CustomEvent",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "MutationObserver",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "requestAnimationFrame",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "cancelAnimationFrame",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use browser-only globals in src/. Take what you need as an option or rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "process",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use Node-only globals in src/. Rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "Buffer",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use Node-only globals in src/. Rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "__dirname",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use Node-only globals in src/. Rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "__filename",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use Node-only globals in src/. Rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "require",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use Node-only globals in src/. Rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "module",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use Node-only globals in src/. Rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "global",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use Node-only globals in src/. Rely on the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "name": "setImmediate",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): don't use Node-only globals in src/. Rely on the platform APIs listed in the README's Platform requirements."
+          }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "globalThis",
+            "property": "window",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "document",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "self",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "localStorage",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "sessionStorage",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "indexedDB",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "navigator",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "location",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "history",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "XMLHttpRequest",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "EventSource",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "HTMLElement",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "Element",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "Node",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "CustomEvent",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "MutationObserver",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "requestAnimationFrame",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "cancelAnimationFrame",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "process",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "Buffer",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "__dirname",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "__filename",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "require",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "module",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "global",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          },
+          {
+            "object": "globalThis",
+            "property": "setImmediate",
+            "message": "@coveo/converse must stay platform-agnostic (browsers, Node, React Native): reaching a browser-only or Node-only global through globalThis is still a platform dependency. Use the platform APIs listed in the README's Platform requirements."
+          }
         ]
       }
     }

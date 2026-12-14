@@ -27,4 +27,5 @@ Run from `packages/converse`:
 
 **Never**:
 
+- Use a browser-only or Node-only global (`window`, `document`, `localStorage`, `process`, `Buffer`...) in `src/` outside tests: the package runs in browsers, Node and React Native, and oxlint fails on one. Add a platform API the SDK needs to the README's Platform requirements.
 - Export `createPrivateSession` or another internal-only API from `src/index.ts`: it belongs to `@coveo/converse/private` (`src/private.ts`), and `src/index.test-d.ts` fails if it reaches the root entry.

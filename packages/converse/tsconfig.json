@@ -16,7 +16,7 @@
     "moduleResolution": "NodeNext",
     "module": "NodeNext",
     "target": "ES2022",
-    "lib": ["DOM", "ES2023"],
+    "lib": ["ES2023"],
     "types": ["node"],
     "paths": {
       "@/*": ["./*"]
