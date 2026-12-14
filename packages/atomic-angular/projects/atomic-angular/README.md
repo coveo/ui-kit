@@ -6,6 +6,14 @@ Angular components that wrap the [Atomic](https://docs.coveo.com/en/atomic/lates
 
 ## Install
 
+To start a new app, scaffold an Angular template, `atomic-search-angular` or `atomic-commerce-angular`:
+
+```sh
+npm create @coveo/ui@latest my-app -- --template atomic-search-angular
+```
+
+To add Atomic Angular to an existing app:
+
 ```sh
 npm install @coveo/atomic-angular @coveo/atomic @coveo/headless
 ```

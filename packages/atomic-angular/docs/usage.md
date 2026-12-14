@@ -2,6 +2,16 @@
 
 These notes complement the [Atomic documentation](https://docs.coveo.com/en/atomic/latest/) for Angular apps. Most of what the Atomic documentation says also applies to Atomic Angular; these notes cover what is specific to Angular.
 
+## Start from a template
+
+To start a new app, scaffold one of the Angular templates:
+
+```sh
+npm create @coveo/ui@latest my-app -- --template atomic-search-angular
+```
+
+Use `atomic-commerce-angular` for a commerce app. With npm, put `--` before the options; pnpm and yarn don't need it. The templates are standalone, zoneless Angular apps built with Angular CLI's default builder, and exist for Atomic Angular 4.0.0 and later. To scaffold a given version, pass the `@coveo/atomic-angular` version to `--template-version`. For every option, see the [`@coveo/create-ui` README](https://github.com/coveo/ui-kit/blob/main/packages/create-ui/README.md).
+
 ## Standalone and NgModule apps
 
 `AtomicAngularModule` declares an Angular component for every Atomic element. In a standalone component, Angular's default, add it to the component's `imports`:
