@@ -11,8 +11,7 @@ import '../atomic-result-text/atomic-result-text';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {errorGuard} from '@/src/decorators/error-guard';
 
-const dividerStyleSheet = new CSSStyleSheet();
-dividerStyleSheet.replaceSync(`
+const dividerStyles = css`
   atomic-result-fields-list > *::after {
     display: block;
     content: ' ';
@@ -26,7 +25,7 @@ dividerStyleSheet.replaceSync(`
   atomic-result-fields-list > *.hide-divider::after {
     visibility: hidden;
   }
-`);
+`;
 
 /**
  * The `atomic-result-fields-list` component selectively renders its children to ensure they fit the parent element and adds dividers between them.
@@ -85,7 +84,8 @@ export class AtomicResultFieldsList extends LitElement implements InitializableC
     if (!(root instanceof Document || root instanceof ShadowRoot)) {
       return;
     }
-    if (!root.adoptedStyleSheets.includes(dividerStyleSheet)) {
+    const dividerStyleSheet = dividerStyles.styleSheet;
+    if (dividerStyleSheet && !root.adoptedStyleSheets.includes(dividerStyleSheet)) {
       root.adoptedStyleSheets = [...root.adoptedStyleSheets, dividerStyleSheet];
     }
   }
