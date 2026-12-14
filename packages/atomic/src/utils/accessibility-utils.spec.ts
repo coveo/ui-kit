@@ -6,6 +6,7 @@ import {
   describe,
   expect,
   it,
+  onTestFinished,
   type Mock,
   type MockInstance,
   vi,
@@ -15,7 +16,11 @@ import type {InitializableComponent} from '@/src/decorators/types';
 import {fixture} from '@/vitest-utils/testing-helpers/fixture';
 import {renderInAtomicCommerceInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/commerce/atomic-commerce-interface-fixture';
 import type {CommerceBindings} from '../components/commerce/atomic-commerce-interface/atomic-commerce-interface';
-import {AriaLiveRegionController, FocusTargetController} from './accessibility-utils';
+import {
+  AriaLiveRegionController,
+  FocusTargetController,
+  getFirstFocusableDescendant,
+} from './accessibility-utils';
 import {defer} from './utils';
 
 vi.mock('./utils', () => ({
@@ -566,6 +571,38 @@ describe('accessibility-utils', () => {
           expect(internalCallback).resolves.toBeUndefined();
         });
       });
+    });
+  });
+
+  describe('#getFirstFocusableDescendant', () => {
+    const renderHost = (lightHtml: string, shadowHtml: string) => {
+      const host = document.createElement('div');
+      host.innerHTML = lightHtml;
+      host.attachShadow({mode: 'open'}).innerHTML = shadowHtml;
+      document.body.append(host);
+      onTestFinished(() => host.remove());
+      return host;
+    };
+
+    it('should skip the light children of a shadow host that are not assigned to a slot', () => {
+      const host = renderHost('<svg slot="icon" tabindex="0"></svg>', '<button>Action</button>');
+
+      expect(getFirstFocusableDescendant(host)).toBe(host.shadowRoot!.querySelector('button'));
+    });
+
+    it('should find a slotted element in the order of the rendered tree', () => {
+      const host = renderHost(
+        '<a href="#slotted">Slotted</a>',
+        '<div><slot></slot></div><button>After</button>'
+      );
+
+      expect(getFirstFocusableDescendant(host)).toBe(host.querySelector('a'));
+    });
+
+    it('should find the fallback content of a slot that has nothing assigned', () => {
+      const host = renderHost('', '<slot><button>Fallback</button></slot>');
+
+      expect(getFirstFocusableDescendant(host)).toBe(host.shadowRoot!.querySelector('button'));
     });
   });
 });

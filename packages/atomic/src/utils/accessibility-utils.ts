@@ -180,9 +180,9 @@ function* getFocusableDescendants(element: Element): Generator<HTMLElement> {
   }
   let children = Array.from(element.children);
   if (element instanceof HTMLSlotElement) {
-    children = element.assignedElements();
+    children = element.assignedElements({flatten: true});
   } else if (element.shadowRoot) {
-    children.push(...Array.from(element.shadowRoot.children));
+    children = Array.from(element.shadowRoot.children);
   }
   for (const child of children) {
     yield* getFocusableDescendants(child);
