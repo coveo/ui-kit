@@ -16,8 +16,9 @@
         if (deploymentEnvironment === 'CDN') {
           const script = document.createElement('script');
           script.type = 'module';
-          script.src =
-            'http://localhost:3000/atomic-hosted-page/v1/atomic-hosted-page/atomic-hosted-page.esm.js';
+          // Written by scripts/start.js: the local CDN folder follows the package's major.
+          const {src} = await (await fetch('./cdn-entry.json')).json();
+          script.src = src;
           document.head.appendChild(script);
         } else {
           await import('@coveo/atomic-hosted-page/dist/components/atomic-hosted-ui/atomic-hosted-ui.js');
