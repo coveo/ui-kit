@@ -107,11 +107,6 @@ export class AtomicResultLink extends LitElement implements InitializableCompone
   connectedCallback() {
     super.connectedCallback();
     exportItemFieldParts(this, ['link', 'highlight']);
-    for (const node of Array.from(this.childNodes)) {
-      if (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()) {
-        node.remove();
-      }
-    }
   }
 
   disconnectedCallback() {

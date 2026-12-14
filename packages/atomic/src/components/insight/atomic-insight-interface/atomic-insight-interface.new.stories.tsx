@@ -306,9 +306,9 @@ export const Default: Story = {
                   </atomic-field-condition>
                 </atomic-result-section-badges>
                 <atomic-result-section-title>
-                  <atomic-result-link data-testid="video-insight-result-link">
-                    <a slot="attributes" target="_self"></a>
-                  </atomic-result-link>
+                  <atomic-result-link data-testid="video-insight-result-link"
+                    ><a slot="attributes" target="_self"></a
+                  ></atomic-result-link>
                 </atomic-result-section-title>
                 <atomic-result-section-title-metadata> </atomic-result-section-title-metadata>
                 <atomic-result-section-excerpt>
@@ -483,11 +483,11 @@ export const Default: Story = {
                             ></atomic-result-badge>
                           </atomic-field-condition> </atomic-result-section-badges
                         ><atomic-result-section-title>
-                          <atomic-result-link>
-                            <a
+                          <atomic-result-link
+                            ><a
                               slot="attributes"
                               target="_self"
-                            ></a> </atomic-result-link></atomic-result-section-title
+                            ></a></atomic-result-link></atomic-result-section-title
                         ><atomic-result-section-title-metadata></atomic-result-section-title-metadata
                         ><atomic-result-section-excerpt>
                           <atomic-result-text
@@ -671,9 +671,7 @@ export const Default: Story = {
                   </atomic-field-condition>
                 </atomic-result-section-badges>
                 <atomic-result-section-title>
-                  <atomic-result-link>
-                    <a slot="attributes" target="_self"></a>
-                  </atomic-result-link>
+                  <atomic-result-link><a slot="attributes" target="_self"></a></atomic-result-link>
                 </atomic-result-section-title>
                 <atomic-result-section-title-metadata> </atomic-result-section-title-metadata>
                 <atomic-result-section-excerpt>
@@ -839,11 +837,11 @@ export const Default: Story = {
                             ></atomic-result-badge>
                           </atomic-field-condition> </atomic-result-section-badges
                         ><atomic-result-section-title>
-                          <atomic-result-link>
-                            <a
+                          <atomic-result-link
+                            ><a
                               slot="attributes"
                               target="_self"
-                            ></a> </atomic-result-link></atomic-result-section-title
+                            ></a></atomic-result-link></atomic-result-section-title
                         ><atomic-result-section-title-metadata></atomic-result-section-title-metadata
                         ><atomic-result-section-excerpt>
                           <atomic-result-text

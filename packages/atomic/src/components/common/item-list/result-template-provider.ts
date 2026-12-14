@@ -19,11 +19,7 @@ export class ResultTemplateProvider extends TemplateProvider<Result> {
     content.appendChild(linkEl);
 
     const linkContent = document.createDocumentFragment();
-    const linkMarkup = `
-      <atomic-result-link>
-      ${this.gridCellLinkTarget ? `<a slot="attributes" target="${this.gridCellLinkTarget}"></a>` : ''}
-      </atomic-result-link>
-    `;
+    const linkMarkup = `<atomic-result-link>${this.gridCellLinkTarget ? `<a slot="attributes" target="${this.gridCellLinkTarget}"></a>` : ''}</atomic-result-link>`;
     const linkTemplate = document.createElement('template');
     linkTemplate.innerHTML = linkMarkup.trim();
     linkContent.appendChild(linkTemplate.content);
