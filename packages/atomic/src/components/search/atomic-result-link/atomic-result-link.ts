@@ -10,6 +10,7 @@ import {itemLinkStyles} from '@/src/components/common/item-field/item-link-style
 import {getAttributesFromLinkSlotContent} from '@/src/components/common/item-link/attributes-slot';
 import {
   clickItemLink,
+  isSlotOnlyWhitespace,
   renderLinkWithItemAnalytics,
 } from '@/src/components/common/item-link/item-link';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/interfaces';
@@ -62,6 +63,11 @@ export class AtomicResultLink extends LitElement implements InitializableCompone
   @state() private interactiveResult!: InteractiveResult;
   private removeLinkEventHandlers?: () => void;
   private anchorRef = createRef<HTMLAnchorElement>();
+  @state() private isDefaultSlotWhitespace = false;
+
+  private onDefaultSlotChange = (event: Event) => {
+    this.isDefaultSlotWhitespace = isSlotOnlyWhitespace(event);
+  };
 
   private resultContext = createResultContextController(this);
   private interactiveResultContext = createInteractiveResultContextController(this);
@@ -133,6 +139,11 @@ export class AtomicResultLink extends LitElement implements InitializableCompone
         ? result.clickUri
         : buildStringTemplateFromResult(this.hrefTemplate, result, this.bindings);
 
+      const fallback = html`<atomic-result-text
+        field="title"
+        default="no-title"
+      ></atomic-result-text>`;
+
       return renderLinkWithItemAnalytics({
         props: {
           href,
@@ -151,7 +162,8 @@ export class AtomicResultLink extends LitElement implements InitializableCompone
           },
         },
       })(html`
-        <slot><atomic-result-text field="title" default="no-title"></atomic-result-text></slot>
+        <slot @slotchange=${this.onDefaultSlotChange}>${fallback}</slot
+        >${when(this.isDefaultSlotWhitespace, () => fallback)}
       `);
     })}`;
   }
