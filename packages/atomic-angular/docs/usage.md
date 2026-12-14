@@ -103,7 +103,7 @@ Import Headless functions and types, such as `buildSearchEngine` or `Result`, fr
 
 ## Inputs, methods and events
 
-Each wrapper component exposes the Atomic element's properties as Angular inputs and its methods as component methods. Bind inputs like any Angular input, signals included. Arrays and objects reach the element as they are:
+Each wrapper component exposes the Atomic element's methods as component methods, and every property that has an HTML attribute as an Angular input. Bind inputs like any Angular input, signals included. Arrays and objects reach the element as they are:
 
 ```html
 <atomic-facet
@@ -112,6 +112,42 @@ Each wrapper component exposes the Atomic element's properties as Angular inputs
   [allowedValues]="['Docs', 'Blog']"
 ></atomic-facet>
 ```
+
+A few properties have no attribute, so the wrapper has no input for them and a template binding to them doesn't compile. The interfaces' `engine` and `i18n` are set by the initialization methods. To set another one, such as `conditions` on `atomic-result-template` or `atomic-product-template`, query the element with `read: ElementRef` and assign the property before you initialize the interface:
+
+```ts
+import {type AfterViewInit, Component, ElementRef, viewChild} from '@angular/core';
+import {AtomicAngularModule, AtomicSearchInterface} from '@coveo/atomic-angular';
+import type {ResultTemplateCondition} from '@coveo/headless';
+import {engine} from './engine';
+
+@Component({
+  selector: 'app-search-page',
+  imports: [AtomicAngularModule],
+  template: `
+    <atomic-search-interface>
+      <atomic-result-list>
+        <atomic-result-template #videoTemplate>
+          <template><!-- ... --></template>
+        </atomic-result-template>
+      </atomic-result-list>
+    </atomic-search-interface>
+  `,
+})
+export class SearchPage implements AfterViewInit {
+  private readonly searchInterface = viewChild.required(AtomicSearchInterface);
+  private readonly videoTemplate = viewChild.required('videoTemplate', {read: ElementRef});
+
+  async ngAfterViewInit() {
+    const template: {conditions: ResultTemplateCondition[]} = this.videoTemplate().nativeElement;
+    template.conditions = [(result) => result.raw['filetype'] === 'YouTubeVideo'];
+    await this.searchInterface().initializeWithSearchEngine(engine);
+    await this.searchInterface().executeFirstSearch();
+  }
+}
+```
+
+Each component's reference documentation lists its properties and attributes.
 
 To build your own component on top of Atomic elements, declare Angular inputs and bind them in its template:
 
