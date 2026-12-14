@@ -119,7 +119,7 @@ const validateOption = (schemaValue: SchemaValue<unknown>, value: unknown) => {
 /**
  * Validates a configuration payload like `validatePayload` and returns the same result, so an
  * invalid option still discards the whole payload, but a `SchemaValidationError` names each
- * invalid option and announces the Headless v4 behavior.
+ * invalid option.
  * @param payload the action payload
  * @param definition the Bueno SchemaDefinition of the payload
  */
@@ -148,7 +148,7 @@ export const validateConfigurationPayload = <P extends object>(
       message: [
         'The following options are invalid:',
         ...invalidOptions,
-        'None of the options of this configuration apply: each one keeps its default or current value. From Headless v4, when every required option is valid, only the invalid options will be ignored and the valid ones will apply.',
+        'None of the options of this configuration apply: each one keeps its default or current value.',
       ].join('\n'),
     },
   };

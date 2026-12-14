@@ -89,7 +89,7 @@ describe('validateConfigurationPayload', () => {
     expect(validated.error?.message).toContain('min: ');
     expect(validated.error?.message).toContain('max: ');
     expect(validated.error?.message).not.toContain('id: ');
-    expect(validated.error?.message).toContain('From Headless v4');
+    expect(validated.error?.message).toContain('None of the options of this configuration apply');
   });
 
   it('when a required option is missing, names it', () => {
