@@ -24,6 +24,6 @@ export function renderWithHighlights(
     highlights,
   });
   return highlightedValue
-    .replace(new RegExp(openingDelimiter, 'g'), '<b>')
+    .replace(new RegExp(openingDelimiter, 'g'), '<b part="highlight">')
     .replace(new RegExp(closingDelimiter, 'g'), '</b>');
 }

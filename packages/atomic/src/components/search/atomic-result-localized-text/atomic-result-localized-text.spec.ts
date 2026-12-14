@@ -89,14 +89,13 @@ describe('atomic-result-localized-text', () => {
   });
 
   describe('when used outside a result template', () => {
-    it('should render error component when result is not available', async () => {
+    it('should render nothing when result is not available', async () => {
       const element = await renderComponent({
         result: null,
         localeKey: 'classic_book_advert',
       });
 
-      const errorComponent = element?.querySelector('atomic-component-error');
-      expect(errorComponent).toBeDefined();
+      expect(element.shadowRoot?.textContent?.trim()).toBe('');
     });
   });
 
@@ -107,7 +106,7 @@ describe('atomic-result-localized-text', () => {
       });
 
       expect(element).toBeDefined();
-      expect(element.textContent?.trim()).toBe('this_does_not_exist');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('this_does_not_exist');
     });
   });
 
@@ -121,7 +120,7 @@ describe('atomic-result-localized-text', () => {
       await element.updateComplete;
 
       expect(element).toBeDefined();
-      expect(element.textContent?.trim()).toBe('Classic book from Test Author');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('Classic book from Test Author');
     });
 
     it('should render the localized text with multiple field values', async () => {
@@ -133,7 +132,9 @@ describe('atomic-result-localized-text', () => {
       await element.updateComplete;
 
       expect(element).toBeDefined();
-      expect(element.textContent?.trim()).toBe('Author: Test Author, Title: Advanced Testing');
+      expect(element.shadowRoot?.textContent?.trim()).toBe(
+        'Author: Test Author, Title: Advanced Testing'
+      );
     });
 
     describe('when field-count is provided', () => {
@@ -144,7 +145,7 @@ describe('atomic-result-localized-text', () => {
         });
 
         expect(element).toBeDefined();
-        expect(element.textContent?.trim()).toBe('You have 1 book');
+        expect(element.shadowRoot?.textContent?.trim()).toBe('You have 1 book');
       });
 
       it('should render plural form when count is greater than 1', async () => {
@@ -154,7 +155,7 @@ describe('atomic-result-localized-text', () => {
         });
 
         expect(element).toBeDefined();
-        expect(element.textContent?.trim()).toBe('You have 5 books');
+        expect(element.shadowRoot?.textContent?.trim()).toBe('You have 5 books');
       });
 
       it('should use count 1 as default when field does not exist', async () => {
@@ -164,7 +165,7 @@ describe('atomic-result-localized-text', () => {
         });
 
         expect(element).toBeDefined();
-        expect(element.textContent?.trim()).toBe('You have 1 book');
+        expect(element.shadowRoot?.textContent?.trim()).toBe('You have 1 book');
       });
     });
 
@@ -178,7 +179,7 @@ describe('atomic-result-localized-text', () => {
         await element.updateComplete;
 
         expect(element).toBeDefined();
-        expect(element.textContent?.trim()).toBe('Classic book from {{name}}');
+        expect(element.shadowRoot?.textContent?.trim()).toBe('Classic book from {{name}}');
       });
     });
 
@@ -189,7 +190,7 @@ describe('atomic-result-localized-text', () => {
         });
 
         expect(element).toBeDefined();
-        expect(element.textContent?.trim()).toBe('Classic book from {{name}}');
+        expect(element.shadowRoot?.textContent?.trim()).toBe('Classic book from {{name}}');
       });
     });
   });

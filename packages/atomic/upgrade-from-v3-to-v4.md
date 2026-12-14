@@ -372,6 +372,66 @@ The `fields-to-include-in-citations` attribute of `atomic-generated-answer` and 
 
 Write the attribute as a JSON array, or set the `fieldsToIncludeInCitations` property to an array of strings in JavaScript, React or Angular. A string property value is ignored.
 
+### Result and product templates
+
+#### Field components in shadow DOM <!-- KIT-6954 -->
+
+The field components that you put in a result template now render their markup in their own shadow root, so a `<style>` element in the template, or page CSS, no longer reaches the elements inside them. Style them through the parts and CSS custom properties listed below: each field exports its parts, so `atomic-result::part(<part>)` works from the page as well as `atomic-result-text::part(<part>)` from the template. The layout of the fields doesn't change.
+
+**Atomic Version 3**
+
+```html
+<atomic-result-template>
+  <template>
+    <style>
+      atomic-result-text b {
+        background-color: yellow;
+      }
+      atomic-result-link a {
+        color: darkblue;
+      }
+    </style>
+    <atomic-result-section-title
+      ><atomic-result-link></atomic-result-link
+    ></atomic-result-section-title>
+  </template>
+</atomic-result-template>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-result-template>
+  <template>
+    <style>
+      atomic-result-link::part(highlight) {
+        background-color: yellow;
+      }
+      atomic-result-link {
+        --atomic-result-link-color: darkblue;
+      }
+    </style>
+    <atomic-result-section-title
+      ><atomic-result-link></atomic-result-link
+    ></atomic-result-section-title>
+  </template>
+</atomic-result-template>
+```
+
+Replace each selector that reaches inside a field with its part or custom property:
+
+| Atomic Version 3 selector                                     | Atomic Version 4 replacement                                                                                                                                               |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-result-text b`                                        | `atomic-result-text::part(highlight)`                                                                                                                                      |
+| `atomic-result-link a`                                        | `atomic-result-link::part(link)`, or `--atomic-result-link-color`, `--atomic-result-link-hover-color` and `--atomic-result-link-visited-color`                             |
+| `atomic-result-link atomic-result-text b`                     | `atomic-result-link::part(highlight)`                                                                                                                                      |
+| `atomic-result-printable-uri ul`, `li`, `a`, `button`         | `atomic-result-printable-uri::part(list)`, `::part(list-item)`, `::part(link)`, `::part(ellipsis-button)`                                                                  |
+| `atomic-result-printable-uri .result-printable-uri-separator` | `atomic-result-printable-uri::part(separator)`                                                                                                                             |
+| `atomic-result-image img`                                     | `atomic-result-image::part(image)`, or `--atomic-result-image-object-fit`                                                                                                  |
+| `atomic-result-fields-list > *::after` (the dividers)         | `--atomic-result-fields-list-divider-color`, `-width`, `-height` and `-spacing`; the children stay in the template, so `atomic-result-fields-list > .my-field` still works |
+
+Content that you slot into `atomic-result-link` or `atomic-result-fields-list` stays in the template, and the template's `<style>` element still styles it, but it's no longer a descendant of the field's `<a>` element. The `textContent` and `innerHTML` of a field host no longer hold the rendered value, and `:empty` matches a field host that renders a value: read the value from the result instead. `atomic-result-text`, `atomic-result-date`, `atomic-result-number`, `atomic-result-localized-text`, `atomic-result-timespan` and `atomic-result-html` have no part, since they render text, or `atomic-html`, which already had its own shadow root.
+
 ### Entry points
 
 #### CommonJS build <!-- KIT-6872 KIT-6873 -->

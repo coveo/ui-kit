@@ -4,6 +4,9 @@ import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {createRef} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
+import {itemLinkStyles} from '@/src/components/common/item-field/item-link-styles';
 import {getAttributesFromLinkSlotContent} from '@/src/components/common/item-link/attributes-slot';
 import {
   clickItemLink,
@@ -16,25 +19,29 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
-import {SlotsForNoShadowDOMMixin} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {DefaultSlotController} from '@/src/utils/default-slot-controller';
 import {buildCustomEvent} from '@/src/utils/event-utils';
 import {buildStringTemplateFromResult} from '@/src/utils/result-utils';
 import '@/src/components/search/atomic-result-text/atomic-result-text';
-import styles from './atomic-result-link.tw.css';
 
 /**
  * The `atomic-result-link` component automatically converts a search result title into a clickable link to the original item. When users click the link, the component logs a click analytics event.
  * @slot default - Lets you display alternative content inside the link
  * @slot attributes - Lets you pass [attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#attributes) down to the link element, overriding other attributes, to be used exclusively with an "a" tag such as `<a slot="attributes" target="_blank" download></a>`.
+ *
+ * @part link - The link element.
+ * @part highlight - The highlighted keywords in the default title.
+ *
+ * @cssprop --atomic-result-link-color - The color of the link. Defaults to `--atomic-on-background`.
+ * @cssprop --atomic-result-link-hover-color - The color of the link on hover and keyboard focus. Defaults to `--atomic-primary`.
+ * @cssprop --atomic-result-link-visited-color - The color of a visited link. Defaults to `--atomic-visited`.
  */
 @customElement('atomic-result-link')
 @bindings()
-export class AtomicResultLink
-  extends LightDomMixin(SlotsForNoShadowDOMMixin(LitElement))
-  implements InitializableComponent<Bindings>
-{
-  static styles: CSSResultGroup = styles;
+@withTailwindStyles
+export class AtomicResultLink extends LitElement implements InitializableComponent<Bindings> {
+  static styles: CSSResultGroup = [itemFieldStyles, itemLinkStyles('atomic-result-link')];
 
   /**
    * A template literal from which to generate the `href` attribute value (see
@@ -56,6 +63,7 @@ export class AtomicResultLink
   @state() private interactiveResult!: InteractiveResult;
   private removeLinkEventHandlers?: () => void;
   private anchorRef = createRef<HTMLAnchorElement>();
+  private defaultSlot = new DefaultSlotController(this);
 
   private resultContext = createResultContextController(this);
   private interactiveResultContext = createInteractiveResultContextController(this);
@@ -98,6 +106,11 @@ export class AtomicResultLink
     clickItemLink(this.anchorRef.value, options);
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['link', 'highlight']);
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback();
     if (this.removeLinkEventHandlers) {
@@ -125,6 +138,7 @@ export class AtomicResultLink
       return renderLinkWithItemAnalytics({
         props: {
           href,
+          part: 'link',
           ref: this.anchorRef,
           onSelect: () => interactiveResult.select(),
           onBeginDelayedSelect: () => interactiveResult.beginDelayedSelect(),
@@ -139,7 +153,7 @@ export class AtomicResultLink
           },
         },
       })(html`
-        ${this.renderDefaultSlotContent(
+        ${this.defaultSlot.renderDefaultSlot(
           html`<atomic-result-text field="title" default="no-title"></atomic-result-text>`
         )}
       `);

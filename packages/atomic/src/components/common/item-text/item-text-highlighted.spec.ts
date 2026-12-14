@@ -21,7 +21,7 @@ describe('#renderItemTextHighlighted', () => {
   });
 
   it('should return highlighted HTML when renderWithHighlights succeeds', () => {
-    const expectedHighlightedValue = 'Hello <b>world</b>';
+    const expectedHighlightedValue = 'Hello <b part="highlight">world</b>';
     mockRenderWithHighlights.mockReturnValue(expectedHighlightedValue);
 
     const result = renderItemTextHighlighted({props});

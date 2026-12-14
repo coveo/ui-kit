@@ -12,26 +12,36 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
 import {parseXML} from '@/src/utils/utils';
 import Arrow from '../../../images/arrow-right.svg';
 import '../atomic-result-text/atomic-result-text';
 import '../../common/atomic-icon/atomic-icon';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
 import styles from './atomic-result-printable-uri.tw.css';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-result-printable-uri` component displays the URI, or path, to access a result.
  *
  * @slot attributes - Lets you pass [attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#attributes) down to anchor elements, overriding other attributes.
  * To be used exclusively in anchor elements, such as: `<a slot="attributes" target="_blank" download></a>`.
+ *
+ * @part list - The list of URI parts, when the result has parents.
+ * @part list-item - Each URI part in the list.
+ * @part link - Each link to a URI part, or the link to the result when it has no parents.
+ * @part ellipsis-button - The button that shows the collapsed URI parts.
+ * @part separator - The separator icon between URI parts.
+ * @part highlight - The highlighted keywords in the URI, when the result has no parents.
  */
 @customElement('atomic-result-printable-uri')
 @bindings()
+@withTailwindStyles
 export class AtomicResultPrintableUri
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<Bindings>
 {
-  static styles = styles;
+  static styles = [itemFieldStyles, styles];
 
   private static readonly propsSchema = new Schema({
     maxNumberOfParts: new NumberValue({min: 3}),
@@ -68,6 +78,14 @@ export class AtomicResultPrintableUri
     super.connectedCallback();
     const slotName = 'attributes';
     this.linkAttributes = getAttributesFromLinkSlotContent(this, slotName);
+    exportItemFieldParts(this, [
+      'list',
+      'list-item',
+      'link',
+      'ellipsis-button',
+      'separator',
+      'highlight',
+    ]);
   }
 
   disconnectedCallback() {
@@ -115,8 +133,9 @@ export class AtomicResultPrintableUri
 
   private renderEllipsis() {
     return html`
-      <li>
+      <li part="list-item">
         <button
+          part="ellipsis-button"
           aria-label=${this.bindings.i18n.t('collapsed-uri-parts')}
           aria-expanded=${this.listExpanded}
           @click=${(e: Event) => {
@@ -154,6 +173,7 @@ export class AtomicResultPrintableUri
   private renderSeparator() {
     return html`
       <atomic-icon
+        part="separator"
         class="result-printable-uri-separator"
         .internalIcon=${Arrow}
         role="separator"
@@ -182,7 +202,7 @@ export class AtomicResultPrintableUri
     isLast: boolean;
   }) {
     return html`
-      <li>
+      <li part="list-item">
         ${this.renderLink(parent.name, parent.uri, parent.isEllipsisTarget)}
         ${parent.isLast ? nothing : this.renderSeparator()}
       </li>
@@ -197,6 +217,7 @@ export class AtomicResultPrintableUri
     return renderLinkWithItemAnalytics({
       props: {
         href: uri,
+        part: 'link',
         title: content ?? undefined,
         onSelect: () => this.interactiveResult.select(),
         onBeginDelayedSelect: () => this.interactiveResult.beginDelayedSelect(),
@@ -218,7 +239,7 @@ export class AtomicResultPrintableUri
     const parents = this.allParents;
     if (parents.length) {
       return html`
-        <ul aria-label=${this.bindings.i18n.t('printable-uri')}>
+        <ul part="list" aria-label=${this.bindings.i18n.t('printable-uri')}>
           ${this.renderParents()}
         </ul>
       `;
@@ -227,6 +248,7 @@ export class AtomicResultPrintableUri
     return renderLinkWithItemAnalytics({
       props: {
         href: this.result.clickUri,
+        part: 'link',
         ariaLabel: this.result.printableUri || this.result.clickUri,
         onSelect: () => this.interactiveResult.select(),
         onBeginDelayedSelect: () => this.interactiveResult.beginDelayedSelect(),

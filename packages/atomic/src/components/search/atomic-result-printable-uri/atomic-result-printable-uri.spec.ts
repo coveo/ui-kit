@@ -8,6 +8,7 @@ import {buildFakeResult} from '@/vitest-utils/testing-helpers/fixtures/headless/
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {AtomicResultPrintableUri} from './atomic-result-printable-uri';
 import './atomic-result-printable-uri';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless', {spy: true});
 
@@ -84,10 +85,10 @@ describe('atomic-result-printable-uri', () => {
     return {
       element,
       locators: {
-        list: () => element?.querySelector('ul'),
-        listItems: () => element?.querySelectorAll('li'),
-        links: () => element?.querySelectorAll('a'),
-        ellipsisButton: () => element?.querySelector('button'),
+        list: () => element?.shadowRoot?.querySelector('ul'),
+        listItems: () => element?.shadowRoot?.querySelectorAll('li'),
+        links: () => element?.shadowRoot?.querySelectorAll('a'),
+        ellipsisButton: () => element?.shadowRoot?.querySelector('button'),
       },
     };
   };
@@ -106,7 +107,7 @@ describe('atomic-result-printable-uri', () => {
     const link = links?.[0];
     expect(link?.getAttribute('href')).toBe('https://example.com/click');
 
-    const resultText = element?.querySelector('atomic-result-text');
+    const resultText = element?.shadowRoot?.querySelector('atomic-result-text');
     expect(resultText).toBeTruthy();
     expect(resultText?.getAttribute('field')).toBe('printableUri');
   });
@@ -249,5 +250,30 @@ describe('atomic-result-printable-uri', () => {
         }),
       })
     );
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the list in its shadow root with its parts', async () => {
+      const {element, locators} = await renderComponent({
+        result: buildFakeResult({raw: {urihash: 'hash', parents: createParentsXml(7)}}),
+      });
+
+      expect(element.querySelector('ul')).toBeNull();
+      expect(locators.list()).toHaveAttribute('part', 'list');
+      expect(locators.listItems()?.[0]).toHaveAttribute('part', 'list-item');
+      expect(locators.links()?.[0]).toHaveAttribute('part', 'link');
+      expect(locators.ellipsisButton()).toHaveAttribute('part', 'ellipsis-button');
+      expect(element.shadowRoot?.querySelector('atomic-icon')).toHaveAttribute('part', 'separator');
+      expect(element.getAttribute('exportparts')).toBe(
+        'list, list-item, link, ellipsis-button, separator, highlight'
+      );
+    });
+
+    it('should let the item style the link part', async () => {
+      addPageStyle('atomic-result::part(link) { color: rgb(255, 0, 0); }');
+      const {locators} = await renderComponent();
+
+      expect(getComputedStyle(locators.links()![0]).color).toBe('rgb(255, 0, 0)');
+    });
   });
 });

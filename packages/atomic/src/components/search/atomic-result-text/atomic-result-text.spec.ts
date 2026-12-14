@@ -8,6 +8,7 @@ import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderInAtomicResult} from '@/vitest-utils/testing-helpers/fixtures/atomic/search/atomic-result-fixture';
 import {buildFakeResult} from '@/vitest-utils/testing-helpers/fixtures/headless/search/result';
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 import {AtomicResultText} from './atomic-result-text';
 import './atomic-result-text';
 
@@ -18,7 +19,9 @@ describe('atomic-result-text', () => {
   let mockResult: Result;
 
   const locators = {
-    getText: (element: AtomicResultText) => element?.querySelector('atomic-text'),
+    getText: (element: AtomicResultText) => element?.shadowRoot?.querySelector('atomic-text'),
+    getHighlights: (element: AtomicResultText) =>
+      element?.shadowRoot?.querySelectorAll('b[part="highlight"]') ?? [],
   };
 
   const assertTextContent = (text: Element | null, expectedContent: string) => {
@@ -179,7 +182,7 @@ describe('atomic-result-text', () => {
     const text = locators.getText(element);
     expect(element).toBeDefined();
     expect(text).toBeNull();
-    expect(element.textContent?.trim()).toBe('');
+    expect(element.shadowRoot?.textContent?.trim()).toBe('');
   });
 
   describe('when field has no value', () => {
@@ -207,7 +210,7 @@ describe('atomic-result-text', () => {
 
       expect(text).toBeNull();
       expect(element).toBeDefined();
-      expect(element.textContent?.trim()).toBe('');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('');
     });
   });
 
@@ -215,13 +218,14 @@ describe('atomic-result-text', () => {
     it.each([
       {result: null, description: '#result is null'},
       {result: undefined, description: '#result is undefined'},
-    ])('should render error component when $description', async ({result}) => {
+    ])('should render nothing when $description', async ({result}) => {
       const element = await renderComponent({
+        field: 'author',
         result: result as unknown as Result,
       });
 
-      const errorComponent = element?.querySelector('atomic-component-error');
-      expect(errorComponent).toBeDefined();
+      expect(locators.getText(element)).toBeNull();
+      expect(element.shadowRoot?.textContent?.trim()).toBe('');
     });
   });
 
@@ -267,7 +271,8 @@ describe('atomic-result-text', () => {
 
         const text = locators.getText(element);
         expect(text).toBeNull();
-        expect(element.innerHTML).not.toContain('<atomic-text');
+        expect(locators.getHighlights(element)).toHaveLength(1);
+        expect(locators.getHighlights(element)[0].textContent).toBe(value.slice(5, 11));
       }
     );
 
@@ -291,8 +296,8 @@ describe('atomic-result-text', () => {
 
       const text = locators.getText(element);
       expect(text).toBeNull();
-
-      expect(element.innerHTML).not.toContain('<atomic-text');
+      expect(locators.getHighlights(element)).toHaveLength(1);
+      expect(locators.getHighlights(element)[0].textContent).toBe('summary');
     });
 
     it('should render plain text when #field is not supported for highlighting', async () => {
@@ -360,6 +365,44 @@ describe('atomic-result-text', () => {
 
       const text = locators.getText(element);
       assertTextContent(text, value);
+    });
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the value in its shadow root, not in the light DOM', async () => {
+      const element = await renderComponent({field: 'author'});
+
+      expect(element.shadowRoot).not.toBeNull();
+      expect(element.querySelector('atomic-text')).toBeNull();
+      assertTextContent(locators.getText(element), 'Test Author');
+    });
+
+    it('should export the highlight part', async () => {
+      const element = await renderComponent({field: 'author'});
+
+      expect(element.getAttribute('exportparts')).toBe('highlight');
+    });
+
+    it('should let the item style the highlight part', async () => {
+      addPageStyle('atomic-result::part(highlight) { color: rgb(255, 0, 0); }');
+      const element = await renderComponent({
+        field: 'title',
+        result: buildFakeResult({
+          title: 'Test Result Name',
+          titleHighlights: [{offset: 5, length: 6}],
+        }),
+      });
+
+      const [highlight] = locators.getHighlights(element);
+      expect(getComputedStyle(highlight).color).toBe('rgb(255, 0, 0)');
+    });
+
+    it('should stay inline and inherit the font of its parent', async () => {
+      const element = await renderComponent({field: 'author'});
+      ((element.getRootNode() as ShadowRoot).host as HTMLElement).style.fontSize = '27px';
+
+      expect(getComputedStyle(element).display).toBe('inline');
+      expect(getComputedStyle(element).fontSize).toBe('27px');
     });
   });
 });

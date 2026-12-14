@@ -31,7 +31,7 @@ describe('render-highlights', () => {
       const highlights: HighlightKeywords[] = [{offset: 0, length: 5}];
 
       const result = renderWithHighlights(value, highlights, mockHighlightString);
-      expect(result).toBe('<b>Hello</b> world');
+      expect(result).toBe('<b part="highlight">Hello</b> world');
     });
 
     it('should handle multiple highlights', () => {
@@ -42,7 +42,7 @@ describe('render-highlights', () => {
       ];
 
       const result = renderWithHighlights(value, highlights, mockHighlightString);
-      expect(result).toBe('<b>Hello</b> beautiful <b>world</b>');
+      expect(result).toBe('<b part="highlight">Hello</b> beautiful <b part="highlight">world</b>');
     });
 
     it('should handle adjacent highlights', () => {
@@ -54,7 +54,7 @@ describe('render-highlights', () => {
 
       const result = renderWithHighlights(value, highlights, mockHighlightString);
 
-      expect(result).toBe('<b>Hello</b><b>World</b>');
+      expect(result).toBe('<b part="highlight">Hello</b><b part="highlight">World</b>');
     });
 
     it('should return original text when no highlights are provided', () => {
@@ -81,7 +81,7 @@ describe('render-highlights', () => {
 
       const result = renderWithHighlights(value, highlights, mockHighlightString);
 
-      expect(result).toBe('<b>Hello</b>');
+      expect(result).toBe('<b part="highlight">Hello</b>');
     });
 
     it('should handle single character highlight', () => {
@@ -91,7 +91,7 @@ describe('render-highlights', () => {
       const result = renderWithHighlights(value, highlights, mockHighlightString);
 
       // eslint-disable-next-line @cspell/spellchecker
-      expect(result).toBe('Hello <b>w</b>orld');
+      expect(result).toBe('Hello <b part="highlight">w</b>orld');
     });
 
     it('should handle highlight at the end of string', () => {
@@ -100,7 +100,7 @@ describe('render-highlights', () => {
 
       const result = renderWithHighlights(value, highlights, mockHighlightString);
 
-      expect(result).toBe('Hello <b>world</b>');
+      expect(result).toBe('Hello <b part="highlight">world</b>');
     });
 
     it('should handle multiple non-overlapping highlights in random order', () => {
@@ -113,7 +113,9 @@ describe('render-highlights', () => {
 
       const result = renderWithHighlights(value, highlights, mockHighlightString);
 
-      expect(result).toBe('<b>The</b> <b>quick</b> brown <b>fox</b> jumps');
+      expect(result).toBe(
+        '<b part="highlight">The</b> <b part="highlight">quick</b> brown <b part="highlight">fox</b> jumps'
+      );
     });
 
     describe('when dealing with special characters in text', () => {
@@ -126,7 +128,7 @@ describe('render-highlights', () => {
 
         const result = renderWithHighlights(value, highlights, mockHighlightString);
 
-        expect(result).toBe('Hello <b>(world)</b> <b>[test]</b>');
+        expect(result).toBe('Hello <b part="highlight">(world)</b> <b part="highlight">[test]</b>');
       });
 
       it('should handle text with existing HTML-like tags', () => {
@@ -135,7 +137,7 @@ describe('render-highlights', () => {
 
         const result = renderWithHighlights(value, highlights, mockHighlightString);
 
-        expect(result).toBe('Hello <b><span</b>>world</span>');
+        expect(result).toBe('Hello <b part="highlight"><span</b>>world</span>');
       });
     });
 
@@ -146,7 +148,7 @@ describe('render-highlights', () => {
 
         const result = renderWithHighlights(value, highlights, mockHighlightString);
 
-        expect(result).toBe('Hello<b></b> world');
+        expect(result).toBe('Hello<b part="highlight"></b> world');
       });
     });
 
@@ -183,7 +185,7 @@ describe('render-highlights', () => {
 
         const result = renderWithHighlights(value, highlights, customHighlightString);
 
-        expect(result).toBe('[START]<b>Hello</b>[END] world');
+        expect(result).toBe('[START]<b part="highlight">Hello</b>[END] world');
       });
     });
   });

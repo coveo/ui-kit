@@ -87,7 +87,12 @@ describe('atomic-result-badge', () => {
       iconPart: () => element?.shadowRoot?.querySelector('[part="result-badge-icon"]'),
       labelPart: () => element?.shadowRoot?.querySelector('[part="result-badge-label"]'),
       icon: () => element?.shadowRoot?.querySelector('atomic-icon'),
-      text: () => element?.shadowRoot?.querySelector('atomic-text'),
+      text: () =>
+        element?.shadowRoot?.querySelector('atomic-text') ??
+        element?.shadowRoot
+          ?.querySelector('atomic-result-text')
+          ?.shadowRoot?.querySelector('atomic-text') ??
+        null,
       resultText: () => element?.shadowRoot?.querySelector('atomic-result-text'),
       slot: () => element?.shadowRoot?.querySelector('slot'),
     };
@@ -102,7 +107,7 @@ describe('atomic-result-badge', () => {
     it('should render atomic-result-text with the specified field', async () => {
       const {resultText} = await renderComponent({field: 'filetype'});
 
-      expect(resultText()).toBeDefined();
+      expect(resultText()).not.toBeNull();
       expect(resultText()?.getAttribute('field')).toBe('filetype');
     });
 
@@ -112,7 +117,7 @@ describe('atomic-result-badge', () => {
       });
 
       expect(element).toBeDefined();
-      expect(resultText()).toBeDefined();
+      expect(resultText()).not.toBeNull();
       expect(text()).toHaveAttribute('value', 'pdf');
     });
 
@@ -215,7 +220,7 @@ describe('atomic-result-badge', () => {
         slottedContent: '<span>Custom content</span>',
       });
 
-      expect(slot()).toBeDefined();
+      expect(slot()).not.toBeNull();
       expect(text()).toBeNull();
       expect(resultText()).toBeNull();
     });
@@ -226,7 +231,7 @@ describe('atomic-result-badge', () => {
         slottedContent: '<span>Deal ends soon</span>',
       });
 
-      expect(slot()).toBeDefined();
+      expect(slot()).not.toBeNull();
       expect(icon()).toBeDefined();
     });
   });

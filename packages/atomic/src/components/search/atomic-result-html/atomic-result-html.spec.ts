@@ -16,7 +16,7 @@ describe('atomic-result-html', () => {
   const mockedEngine = buildFakeSearchEngine();
 
   const locators = {
-    getHtml: (element: AtomicResultHtml) => element?.querySelector('atomic-html'),
+    getHtml: (element: AtomicResultHtml) => element?.shadowRoot?.querySelector('atomic-html'),
   };
 
   beforeEach(async () => {
@@ -118,7 +118,7 @@ describe('atomic-result-html', () => {
         });
         const htmlElement = locators.getHtml(element);
 
-        expect(htmlElement).toBeDefined();
+        expect(htmlElement).not.toBeNull();
         expect(htmlElement?.getAttribute('value')).toBe('<p>Custom <em>HTML</em> content</p>');
       });
 
@@ -126,7 +126,7 @@ describe('atomic-result-html', () => {
         const {element} = await renderResultHtml({props: {field: 'title'}});
         const htmlElement = locators.getHtml(element);
 
-        expect(htmlElement).toBeDefined();
+        expect(htmlElement).not.toBeNull();
         expect(htmlElement?.getAttribute('value')).toBe('Test <b>HTML</b> Title');
       });
 

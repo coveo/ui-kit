@@ -9,6 +9,7 @@ import {buildFakeResult} from '@/vitest-utils/testing-helpers/fixtures/headless/
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import type {AtomicResultImage} from './atomic-result-image';
 import './atomic-result-image';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless', {spy: true});
 vi.mock('@/src/utils/xss-utils', () => ({
@@ -80,7 +81,7 @@ describe('atomic-result-image', () => {
 
     return {
       element,
-      image: element?.querySelector('img'),
+      image: element?.shadowRoot?.querySelector('img'),
     };
   };
 
@@ -92,7 +93,7 @@ describe('atomic-result-image', () => {
   it('should render image with correct src when field is valid', async () => {
     const {image} = await renderResultImage({field: 'imageUrl'});
 
-    expect(image).toBeDefined();
+    expect(image).not.toBeNull();
     expect(image).toHaveAttribute('src', DEFAULT_IMAGE);
   });
 
@@ -225,7 +226,7 @@ describe('atomic-result-image', () => {
 
       await element?.updateComplete;
 
-      const newImage = element?.querySelector('img');
+      const newImage = element?.shadowRoot?.querySelector('img');
       expect(newImage).toHaveAttribute('src', FALLBACK_IMAGE);
     });
 
@@ -332,6 +333,37 @@ describe('atomic-result-image', () => {
       const {element} = await renderResultImage({field: ''});
 
       expect(element.error?.message).toContain('field');
+    });
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the image in its shadow root with the image part', async () => {
+      const {element, image} = await renderResultImage({field: 'imageUrl'});
+
+      expect(element.querySelector('img')).toBeNull();
+      expect(image).toHaveAttribute('part', 'image');
+      expect(element.getAttribute('exportparts')).toBe('image');
+    });
+
+    it('should let the item style the image part', async () => {
+      addPageStyle('atomic-result::part(image) { opacity: 0.5; }');
+      const {image} = await renderResultImage({field: 'imageUrl'});
+
+      expect(getComputedStyle(image!).opacity).toBe('0.5');
+    });
+
+    it('should apply --atomic-result-image-object-fit to the image', async () => {
+      addPageStyle('atomic-result { --atomic-result-image-object-fit: cover; }');
+      const {image} = await renderResultImage({field: 'imageUrl'});
+
+      expect(getComputedStyle(image!).objectFit).toBe('cover');
+    });
+
+    it('should keep the image contained by default', async () => {
+      const {element, image} = await renderResultImage({field: 'imageUrl'});
+
+      expect(getComputedStyle(element).display).toBe('grid');
+      expect(getComputedStyle(image!).objectFit).toBe('contain');
     });
   });
 });

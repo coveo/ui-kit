@@ -5,44 +5,56 @@ import type {Bindings} from '@/src/components/search/atomic-search-interface/int
 import {createResultContextController} from '@/src/components/search/result-template-component-utils/context/result-context-controller';
 import {bindings} from '@/src/decorators/bindings';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
-import {SlotsForNoShadowDOMMixin} from '../../../mixins/slots-for-no-shadow-dom-mixin';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 import '../atomic-result-text/atomic-result-text';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {errorGuard} from '@/src/decorators/error-guard';
 
+const dividerStyleSheet = new CSSStyleSheet();
+dividerStyleSheet.replaceSync(`
+  atomic-result-fields-list > *::after {
+    display: block;
+    content: ' ';
+    width: var(--atomic-result-fields-list-divider-width, 1px);
+    height: var(--atomic-result-fields-list-divider-height, 1rem);
+    margin: 0 var(--atomic-result-fields-list-divider-spacing, 1rem);
+    background-color: var(--atomic-result-fields-list-divider-color, var(--atomic-neutral));
+    vertical-align: middle;
+  }
+
+  atomic-result-fields-list > *.hide-divider::after {
+    visibility: hidden;
+  }
+`);
+
 /**
  * The `atomic-result-fields-list` component selectively renders its children to ensure they fit the parent element and adds dividers between them.
+ *
+ * The children stay in the result template, so the template's `<style>` element styles them. Each divider is an `::after` pseudo-element of a child.
+ *
  * @slot default - The children to render.
+ *
+ * @cssprop --atomic-result-fields-list-divider-color - The color of the dividers between the children. Defaults to `--atomic-neutral`.
+ * @cssprop --atomic-result-fields-list-divider-width - The width of the dividers. Defaults to `1px`.
+ * @cssprop --atomic-result-fields-list-divider-height - The height of the dividers. Defaults to `1rem`.
+ * @cssprop --atomic-result-fields-list-divider-spacing - The space on each side of the dividers. Defaults to `1rem`.
  */
 @customElement('atomic-result-fields-list')
 @bindings()
-export class AtomicResultFieldsList
-  extends LightDomMixin(SlotsForNoShadowDOMMixin(LitElement))
-  implements InitializableComponent<Bindings>
-{
-  static styles = css`
-    atomic-result-fields-list {
-      display: flex;
-      flex-wrap: wrap;
-      width: 100%;
-      height: 100%;
-    }
-
-    atomic-result-fields-list > *::after {
-      display: block;
-      content: ' ';
-      width: 1px;
-      height: 1rem;
-      margin: 0 1rem;
-      background-color: var(--atomic-neutral);
-      vertical-align: middle;
-    }
-
-    atomic-result-fields-list > *.hide-divider::after {
-      visibility: hidden;
-    }
-  `;
+@withTailwindStyles
+export class AtomicResultFieldsList extends LitElement implements InitializableComponent<Bindings> {
+  static styles = [
+    itemFieldStyles,
+    css`
+      :host {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        height: 100%;
+      }
+    `,
+  ];
 
   @state() public bindings!: Bindings;
   @state() public error?: Error;
@@ -56,6 +68,7 @@ export class AtomicResultFieldsList
 
   connectedCallback() {
     super.connectedCallback();
+    this.adoptDividerStyles();
     if (window.ResizeObserver && this.parentElement) {
       this.resizeObserver = new ResizeObserver(() => this.updateLayout());
       this.resizeObserver.observe(this.parentElement);
@@ -65,6 +78,16 @@ export class AtomicResultFieldsList
   disconnectedCallback() {
     super.disconnectedCallback();
     this.resizeObserver?.disconnect();
+  }
+
+  private adoptDividerStyles() {
+    const root = this.getRootNode();
+    if (!(root instanceof Document || root instanceof ShadowRoot)) {
+      return;
+    }
+    if (!root.adoptedStyleSheets.includes(dividerStyleSheet)) {
+      root.adoptedStyleSheets = [...root.adoptedStyleSheets, dividerStyleSheet];
+    }
   }
 
   public initialize() {
@@ -161,7 +184,7 @@ export class AtomicResultFieldsList
   @bindingGuard()
   @errorGuard()
   render() {
-    return html`${this.renderDefaultSlotContent()}`;
+    return html`<slot @slotchange=${() => this.updateLayout()}></slot>`;
   }
 }
 
