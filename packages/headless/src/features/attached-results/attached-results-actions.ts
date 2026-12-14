@@ -43,9 +43,8 @@ const RequiredAttachedResultRecord = new RecordValue({
   values: attachedResultPayloadDefinition,
 });
 
-//TODO: SFINT-6621 - Change type from insight/attachToCase... to insight/attachedResults...
 export const setAttachedResults = createAction(
-  'insight/attachToCase/setAttachedResults',
+  'insight/attachedResults/setAttachedResults',
   (payload: SetAttachedResultsActionCreatorPayload) =>
     validatePayload(payload, {
       results: new ArrayValue({
@@ -54,14 +53,14 @@ export const setAttachedResults = createAction(
     })
 );
 
-//TODO: SFINT-6621 - Change type from insight/attachToCase/ to insight/attachedResults/
-export const attachResult = createAction('insight/attachToCase/attach', (payload: AttachedResult) =>
-  validatePayloadAndPermanentIdOrUriHash(payload)
+export const attachResult = createAction(
+  'insight/attachedResults/attach',
+  (payload: AttachedResult) => validatePayloadAndPermanentIdOrUriHash(payload)
 );
 
-//TODO: SFINT-6621 - Change type from insight/attachToCase/ to insight/attachedResults/
-export const detachResult = createAction('insight/attachToCase/detach', (payload: AttachedResult) =>
-  validatePayloadAndPermanentIdOrUriHash(payload)
+export const detachResult = createAction(
+  'insight/attachedResults/detach',
+  (payload: AttachedResult) => validatePayloadAndPermanentIdOrUriHash(payload)
 );
 
 const validatePayloadAndPermanentIdOrUriHash = (payload: AttachedResult) => {

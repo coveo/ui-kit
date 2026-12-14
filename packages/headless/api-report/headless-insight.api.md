@@ -282,24 +282,6 @@ interface AttachedResultsState_2 {
     results: AttachedResult[];
 }
 
-// @public @deprecated
-export interface AttachToCase extends Controller {
-    attach(): void;
-    detach(): void;
-    isAttached(): boolean;
-}
-
-// @public (undocumented)
-export interface AttachToCaseOptions {
-    caseId: string;
-    result: Result;
-}
-
-// @public (undocumented)
-export interface AttachToCaseProps {
-    options: AttachToCaseOptions;
-}
-
 // @public (undocumented)
 interface AuthenticationParam {
     // (undocumented)
@@ -492,9 +474,6 @@ export interface BreadcrumbValue<T> extends DeselectableValue {
 
 // @public
 export function buildAttachedResults(engine: InsightEngine, props: AttachedResultsProps): AttachedResults;
-
-// @public @deprecated (undocumented)
-export function buildAttachToCase(engine: InsightEngine, props: AttachToCaseProps): AttachToCase;
 
 // @public
 export function buildBreadcrumbManager(engine: InsightEngine): BreadcrumbManager;
