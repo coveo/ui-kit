@@ -20,7 +20,6 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
-import {DefaultSlotController} from '@/src/utils/default-slot-controller';
 import {buildCustomEvent} from '@/src/utils/event-utils';
 import {buildStringTemplateFromResult} from '@/src/utils/result-utils';
 import '@/src/components/search/atomic-result-text/atomic-result-text';
@@ -63,7 +62,6 @@ export class AtomicResultLink extends LitElement implements InitializableCompone
   @state() private interactiveResult!: InteractiveResult;
   private removeLinkEventHandlers?: () => void;
   private anchorRef = createRef<HTMLAnchorElement>();
-  private defaultSlot = new DefaultSlotController(this);
 
   private resultContext = createResultContextController(this);
   private interactiveResultContext = createInteractiveResultContextController(this);
@@ -109,6 +107,11 @@ export class AtomicResultLink extends LitElement implements InitializableCompone
   connectedCallback() {
     super.connectedCallback();
     exportItemFieldParts(this, ['link', 'highlight']);
+    for (const node of Array.from(this.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()) {
+        node.remove();
+      }
+    }
   }
 
   disconnectedCallback() {
@@ -153,9 +156,7 @@ export class AtomicResultLink extends LitElement implements InitializableCompone
           },
         },
       })(html`
-        ${this.defaultSlot.renderDefaultSlot(
-          html`<atomic-result-text field="title" default="no-title"></atomic-result-text>`
-        )}
+        <slot><atomic-result-text field="title" default="no-title"></atomic-result-text></slot>
       `);
     })}`;
   }

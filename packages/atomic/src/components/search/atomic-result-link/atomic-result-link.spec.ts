@@ -224,8 +224,8 @@ describe('atomic-result-link', () => {
 
       await element.updateComplete;
 
-      expect(parts(element).link).not.toBeNull();
-      expect(locators.getText(element)).toBeNull();
+      const slot = parts(element).link!.querySelector('slot')!;
+      expect(slot.assignedNodes()).not.toHaveLength(0);
       expect(element.textContent?.trim()).toBe('Custom Link Text');
     });
 
@@ -410,9 +410,20 @@ describe('atomic-result-link', () => {
 
     it('should render the fallback title when the default slot holds only whitespace', async () => {
       const {element} = await renderComponent({slottedContent: '\n   \n'});
+      const slot = parts(element).link!.querySelector('slot')!;
 
-      expect(parts(element).link?.querySelector('slot')).toBeNull();
-      expect(locators.getText(element)).not.toBeNull();
+      expect(slot.assignedNodes()).toHaveLength(0);
+      expect(slot.querySelector('atomic-result-text')).not.toBeNull();
+    });
+
+    it('should render the fallback title next to an attributes slot written on several lines', async () => {
+      const {element} = await renderComponent({
+        slottedContent: '\n  <a slot="attributes" target="_blank"></a>\n',
+      });
+      const slot = parts(element).link!.querySelector('slot')!;
+
+      expect(slot.assignedNodes()).toHaveLength(0);
+      expect(parts(element).link).toHaveAttribute('target', '_blank');
     });
 
     it('should keep slotted content in the item tree', async () => {
@@ -429,7 +440,9 @@ describe('atomic-result-link', () => {
       const {element} = await renderComponent({slottedContent: '<span>Custom</span>'});
 
       element.querySelector('span')!.remove();
-      await vi.waitFor(() => expect(locators.getText(element)).not.toBeNull());
+      await vi.waitFor(() =>
+        expect(parts(element).link!.querySelector('slot')!.assignedNodes()).toHaveLength(0)
+      );
     });
 
     it('should let the item style the link part', async () => {
