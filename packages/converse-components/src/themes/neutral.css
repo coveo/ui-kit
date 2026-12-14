@@ -1,0 +1,15 @@
+/*
+ * Neutral preset: a monochrome look that sits on any page. Reassigns the seeds only:
+ *   import '@coveo/converse-components/themes/neutral.css';
+ */
+@layer converse.theme {
+  :where(:root) {
+    --converse-color-accent: light-dark(#18181b, #fafafa);
+    --converse-color-background: light-dark(#ffffff, #09090b);
+    --converse-color-text: light-dark(#18181b, #fafafa);
+    --converse-radius: 8px;
+    --converse-density: 1;
+    --converse-font-family: ui-sans-serif, system-ui, sans-serif;
+    --converse-font-size: 14px;
+  }
+}

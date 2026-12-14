@@ -4,6 +4,7 @@ packages:
   - packages/mock-converse-api
   - packages/headless
   - packages/converse
+  - packages/converse-components
   - packages/quantic
   - packages/headless-react
   - packages/headless-ssr

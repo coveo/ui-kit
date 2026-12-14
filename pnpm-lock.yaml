@@ -854,6 +854,55 @@ importers:
         specifier: npm:zod@4.6.7
         version: zod@4.6.7
 
+  packages/converse-components:
+    dependencies:
+      '@a2ui/lit':
+        specifier: 0.17.0
+        version: 0.17.0(@a2ui/markdown-it@0.2.5(@a2ui/web_core@0.17.0))(signal-polyfill@0.2.3)
+      '@a2ui/web_core':
+        specifier: 0.17.0
+        version: 0.17.0
+      '@coveo/converse':
+        specifier: workspace:*
+        version: link:../converse
+      '@coveo/converse-schema':
+        specifier: 'catalog:'
+        version: 1.0.0-beta.66(zod@3.25.76)
+      '@lit/context':
+        specifier: 1.1.6
+        version: 1.1.6
+      zod:
+        specifier: 'catalog:'
+        version: 3.25.76
+    devDependencies:
+      '@custom-elements-manifest/analyzer':
+        specifier: 0.11.0
+        version: 0.11.0
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@wc-toolkit/jsx-types':
+        specifier: 1.8.5
+        version: 1.8.5(prettier@3.10.1)
+      custom-element-vuejs-integration:
+        specifier: 1.4.0
+        version: 1.4.0(prettier@3.10.1)
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.1.3(@noble/hashes@1.8.0)
+      lit:
+        specifier: 'catalog:'
+        version: 3.3.3
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/browser-playwright@4.1.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.4)(typescript@6.0.3))(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+      vue:
+        specifier: 3.5.46
+        version: 3.5.46(typescript@6.0.3)
+
   packages/coveo-analytics:
     dependencies:
       uuid:
@@ -2505,6 +2554,14 @@ packages:
       '@75lb/nature':
         optional: true
 
+  '@a2ui/lit@0.17.0':
+    resolution: {integrity: sha512-NcpYfxG3qezZC7gC4eMx88aVO08ZHu8F9K2lv8UL2Qz7P7vvY8myRuM3ATgTPvLE0CC/Kd5fJ2NmPLgJWmuTxA==}
+    peerDependencies:
+      '@a2ui/markdown-it': ^0.2.5
+    peerDependenciesMeta:
+      '@a2ui/markdown-it':
+        optional: true
+
   '@a2ui/markdown-it@0.2.5':
     resolution: {integrity: sha512-BXB9JRgRBj+EGXdKF+2R+DpTUMBdoV8PfXHpu+ET6aYe7nrq02ds7ynXmVCLLgFsy1BQwDm+LMU1A2zuPHv4sw==}
     peerDependencies:
@@ -2520,6 +2577,9 @@ packages:
 
   '@a2ui/web_core@0.16.1':
     resolution: {integrity: sha512-sdQ8q4RNAaKla18AAXIGdAvfbzpE8+qay2vXMSPmgnBVUMZmi7ZwguzVsoCeRQSzvyAgNMjde/CcclARv7SzQw==}
+
+  '@a2ui/web_core@0.17.0':
+    resolution: {integrity: sha512-L6csYlyQk5G3JKaYzA1nppDkEk98t0JItB+cHZ6JcQP6+TXpY4nArxXN9i7DMxS1EGeOUx8cgbdjMbWePbCehw==}
 
   '@actions/github@9.1.1':
     resolution: {integrity: sha512-tL5JbYOBZHc0ngEnCsaDcryUizIUIlQyIMwy1Wkx93H5HzbBJ7TbiPx2PnFjBwZW0Vh05JmfFZhecE6gglYegA==}
@@ -5030,6 +5090,9 @@ packages:
       '@inquirer/prompts': '>= 3 < 9'
       listr2: ^11.0.0
 
+  '@lit-labs/signals@0.3.0':
+    resolution: {integrity: sha512-PfB5FLtorVfkhwTWXOPNT/rvrVdSDY8siwPyR17ztrViRbMqxy1TQBcHqJoA4303QT8yXPGxYtGKJGj7fEfEwg==}
+
   '@lit-labs/ssr-dom-shim@1.6.0':
     resolution: {integrity: sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ==}
 
@@ -6847,6 +6910,16 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@prettier/sync@0.5.5':
+    resolution: {integrity: sha512-6BMtNr7aQhyNcGzmumkL0tgr1YQGfm9d7ZdmRpWqWuqpc9vZBind4xMe5NMiRECOhjuSiWHfBWLBnXkpeE90bw==}
+    peerDependencies:
+      prettier: '*'
+
+  '@prettier/sync@0.6.1':
+    resolution: {integrity: sha512-yF9G8vK/LYUTF3Cijd7VC9La3b20F20/J/fgoR4H0B8JGOWnZVZX6+I6+vODPosjmMcpdlUV+gUqJQZp3kLOcw==}
+    peerDependencies:
+      prettier: '*'
+
   '@protobuf-ts/protoc@2.11.1':
     resolution: {integrity: sha512-mUZJaV0daGO6HUX90o/atzQ6A7bbN2RSuHtdwo8SSF2Qoe3zHwa4IHyCN1evftTeHfLmdz+45qo47sL+5P8nyg==}
     hasBin: true
@@ -8618,6 +8691,10 @@ packages:
     resolution: {integrity: sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
+  '@typescript/typescript6@6.0.2':
+    resolution: {integrity: sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==}
+    hasBin: true
+
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
@@ -8854,6 +8931,15 @@ packages:
 
   '@vue/shared@3.5.46':
     resolution: {integrity: sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g==}
+
+  '@wc-toolkit/cem-generator-utils@0.1.4':
+    resolution: {integrity: sha512-G+JzbuF/Dl7Qf19MODLh3s8J3BW/g3B6AtjEze8M2fLrtaektgzWssOMdnMMnP7XaFjmdhFULcBGImjr5/QqFQ==}
+
+  '@wc-toolkit/cem-generator@0.1.12':
+    resolution: {integrity: sha512-vzE/TClcDnZx9ZdpD4h+Ltwi3DQWfou71vS6bzt6RpoZCoUzWtFnBqGhiZwcXMlCvnNzEUJAyhS2Gad81U6jGQ==}
+
+  '@wc-toolkit/jsx-types@1.8.5':
+    resolution: {integrity: sha512-pN4rSiDqA007BPV7MztEH2ZPN/Ry+MTS6kL4rjPr8s2aL437iwX/VRS+DwWSL3jx23YFffKvpbbI5upt9EWfwA==}
 
   '@wc-toolkit/storybook-helpers@10.7.7':
     resolution: {integrity: sha512-0gxZELLBYUw2o6hoYihOWhyi5U1NUprJrt7hpyx2z91ZHb2NKGOq6pYUsDws+JfHF33CdnLiIVwDZK79+cAiGw==}
@@ -10138,6 +10224,9 @@ packages:
   current-module-paths@1.1.3:
     resolution: {integrity: sha512-7AH+ZTRKikdK4s1RmY0l6067UD/NZc7p3zZVZxvmnH80G31kr0y0W0E6ibYM4IS01MEm8DiC5FnTcgcgkbFHoA==}
     engines: {node: '>=12.17'}
+
+  custom-element-vuejs-integration@1.4.0:
+    resolution: {integrity: sha512-ibhQrO7MI6pX+dQRMHOHb6BfYcazvLAvVYPUufrAySpZ1pD5g53PcACUd96Zj08TqmqwRqQCqOP9mKglsdaK8g==}
 
   custom-elements-manifest@1.0.0:
     resolution: {integrity: sha512-j59k0ExGCKA8T6Mzaq+7axc+KVHwpEphEERU7VZ99260npu/p/9kd+Db+I3cGKxHkM5y6q5gnlXn00mzRQkX2A==}
@@ -12873,6 +12962,12 @@ packages:
     resolution: {integrity: sha512-IUlTXyoHTIWxcy4ZoQEyWzPwyE5GX9At5NcJTWzlW+5JXhvWDjDOj0F0qYIgoREKRR8csah8wNpxRuDeiGlEGQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
+  make-synchronized@0.4.2:
+    resolution: {integrity: sha512-EwEJSg8gSGLicKXp/VzNi1tvzhdmNBxOzslkkJSoNUCQFZKH/NIUIp7xlfN+noaHrz4BJDN73gne8IHnjl/F/A==}
+
+  make-synchronized@0.8.0:
+    resolution: {integrity: sha512-DZu4lwc0ffoFz581BSQa/BJl+1ZqIkoRQ+VejMlH0VrP4E86StAODnZujZ4sepumQj8rcP7wUnUBGM8Gu+zKUA==}
+
   makeerror@1.0.12:
     resolution: {integrity: sha512-JmqCvUhmt43madlpFzG4BQzG2Z3m6tvQDNKdClZnO3VbIudJYmxsT0FNJMeiB2+JTSlTQTSbU8QdesVmwJcmLg==}
 
@@ -15170,6 +15265,14 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
+  signal-polyfill@0.2.3:
+    resolution: {integrity: sha512-9lnybFqkhtuH5xJ0IoRMs+k0HhiNEHAqcedRL2gKGI9bLyPWqlhrNSXTi8PRTwx5XiMktQh954gR5q3dBimwXA==}
+
+  signal-utils@0.21.1:
+    resolution: {integrity: sha512-i9cdLSvVH4j8ql8mz2lyrA93xL499P8wEbIev3ldSriXeUwqh+wM4Q5VPhIZ19gPtIS4BOopJuKB8l1+wH9LCg==}
+    peerDependencies:
+      signal-polyfill: ^0.2.0
+
   sigstore@5.0.1:
     resolution: {integrity: sha512-LNdyRQ9ex5Nola93z1Xfm9WewHiy1v3XDH8SVizrWzPcGTuHpi3C5U6EQuCNH7Oo7G3j+16cnNf9Vd3VZxpafA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -16782,11 +16885,31 @@ snapshots:
       lodash: 4.18.1
       typical: 7.3.0
 
+  '@a2ui/lit@0.17.0(@a2ui/markdown-it@0.2.5(@a2ui/web_core@0.17.0))(signal-polyfill@0.2.3)':
+    dependencies:
+      '@a2ui/web_core': 0.17.0
+      '@lit-labs/signals': 0.3.0
+      '@lit/context': 1.1.6
+      lit: 3.3.3
+      signal-utils: 0.21.1(signal-polyfill@0.2.3)
+      zod: 3.25.76
+    optionalDependencies:
+      '@a2ui/markdown-it': 0.2.5(@a2ui/web_core@0.17.0)
+    transitivePeerDependencies:
+      - signal-polyfill
+
   '@a2ui/markdown-it@0.2.5(@a2ui/web_core@0.16.1)':
     dependencies:
       '@a2ui/web_core': 0.16.1
       dompurify: 3.5.0
       markdown-it: 14.3.3
+
+  '@a2ui/markdown-it@0.2.5(@a2ui/web_core@0.17.0)':
+    dependencies:
+      '@a2ui/web_core': 0.17.0
+      dompurify: 3.5.0
+      markdown-it: 14.3.3
+    optional: true
 
   '@a2ui/react@0.16.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@3.25.76)':
     dependencies:
@@ -16799,6 +16922,15 @@ snapshots:
       zod: 3.25.76
 
   '@a2ui/web_core@0.16.1':
+    dependencies:
+      '@lit/context': 1.1.6
+      '@preact/signals-core': 1.14.5
+      lit: 3.3.3
+      validate-color: 2.2.4
+      zod: 3.25.76
+      zod-to-json-schema: 3.25.2(zod@3.25.76)
+
+  '@a2ui/web_core@0.17.0':
     dependencies:
       '@lit/context': 1.1.6
       '@preact/signals-core': 1.14.5
@@ -19990,6 +20122,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
+  '@lit-labs/signals@0.3.0':
+    dependencies:
+      lit: 3.3.3
+      signal-polyfill: 0.2.3
+
   '@lit-labs/ssr-dom-shim@1.6.0': {}
 
   '@lit/context@1.1.6':
@@ -21427,6 +21564,16 @@ snapshots:
 
   '@prettier-apex/apex-ast-serializer-win32-x64@2.4.0':
     optional: true
+
+  '@prettier/sync@0.5.5(prettier@3.10.1)':
+    dependencies:
+      make-synchronized: 0.4.2
+      prettier: 3.10.1
+
+  '@prettier/sync@0.6.1(prettier@3.10.1)':
+    dependencies:
+      make-synchronized: 0.8.0
+      prettier: 3.10.1
 
   '@protobuf-ts/protoc@2.11.1': {}
 
@@ -22949,6 +23096,10 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       eslint-visitor-keys: 5.0.1
 
+  '@typescript/typescript6@6.0.2':
+    dependencies:
+      '@typescript/old': typescript@6.0.3
+
   '@ungap/structured-clone@1.4.0': {}
 
   '@unrs/resolver-binding-android-arm-eabi@1.13.0':
@@ -23232,6 +23383,23 @@ snapshots:
       '@vue/shared': 3.5.46
 
   '@vue/shared@3.5.46': {}
+
+  '@wc-toolkit/cem-generator-utils@0.1.4':
+    dependencies:
+      '@typescript/typescript6': 6.0.2
+
+  '@wc-toolkit/cem-generator@0.1.12':
+    dependencies:
+      '@typescript/typescript6': 6.0.2
+      '@wc-toolkit/cem-generator-utils': 0.1.4
+      postcss: 8.5.34
+
+  '@wc-toolkit/jsx-types@1.8.5(prettier@3.10.1)':
+    dependencies:
+      '@prettier/sync': 0.6.1(prettier@3.10.1)
+      '@wc-toolkit/cem-generator': 0.1.12
+    transitivePeerDependencies:
+      - prettier
 
   '@wc-toolkit/storybook-helpers@10.7.7(patch_hash=b78f00b2faefe3ea2625ce5fea02f1bad0e89bbdec9279c3dd6c661d189d90db)(lit@3.3.3)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))':
     dependencies:
@@ -24657,6 +24825,12 @@ snapshots:
   csstype@3.2.4: {}
 
   current-module-paths@1.1.3: {}
+
+  custom-element-vuejs-integration@1.4.0(prettier@3.10.1):
+    dependencies:
+      '@prettier/sync': 0.5.5(prettier@3.10.1)
+    transitivePeerDependencies:
+      - prettier
 
   custom-elements-manifest@1.0.0: {}
 
@@ -28179,6 +28353,10 @@ snapshots:
       - kerberos
       - supports-color
 
+  make-synchronized@0.4.2: {}
+
+  make-synchronized@0.8.0: {}
+
   makeerror@1.0.12:
     dependencies:
       tmpl: 1.0.5
@@ -31222,6 +31400,12 @@ snapshots:
   signal-exit@3.0.7: {}
 
   signal-exit@4.1.0: {}
+
+  signal-polyfill@0.2.3: {}
+
+  signal-utils@0.21.1(signal-polyfill@0.2.3):
+    dependencies:
+      signal-polyfill: 0.2.3
 
   sigstore@5.0.1(supports-color@10.2.2):
     dependencies:
