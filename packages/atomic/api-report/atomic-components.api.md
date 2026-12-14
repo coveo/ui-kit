@@ -4573,8 +4573,6 @@ export class AtomicSearchInterface extends AtomicSearchInterface_base implements
     constructor();
     // (undocumented)
     bindings: Bindings;
-    // @deprecated (undocumented)
-    closeRelevanceInspector(): void;
     // (undocumented)
     connectedCallback(): void;
     disableAnalytics: boolean;
@@ -4844,12 +4842,6 @@ export class AtomicSmartSnippetSource extends AtomicSmartSnippetSource_base impl
     error?: Error;
     // (undocumented)
     initialize(): void;
-    // @deprecated (undocumented)
-    onBeginDelayedSelectSource?: () => void;
-    // @deprecated (undocumented)
-    onCancelPendingSelectSource?: () => void;
-    // @deprecated (undocumented)
-    onSelectSource?: () => void;
     // (undocumented)
     render(): TemplateResult<1>;
     source: Result;
@@ -5640,9 +5632,9 @@ type TruncateAfter = 'none' | '1' | '2' | '3' | '4';
 
 // Warnings were encountered during analysis:
 //
-// dist/types/components/insight/atomic-insight-interface/store.d.ts:23:5 - (ae-forgotten-export) The symbol "FacetType" needs to be exported by the entry point index.d.ts
-// dist/types/components/insight/atomic-insight-interface/store.d.ts:30:5 - (ae-forgotten-export) The symbol "FacetInfoMap" needs to be exported by the entry point index.d.ts
-// dist/types/components/search/atomic-search-interface/store.d.ts:41:5 - (ae-forgotten-export) The symbol "FacetInfoMap_2" needs to be exported by the entry point index.d.ts
+// (ae-forgotten-export) The symbol "FacetType" needs to be exported by the entry point index.d.ts
+// (ae-forgotten-export) The symbol "FacetInfoMap" needs to be exported by the entry point index.d.ts
+// (ae-forgotten-export) The symbol "FacetInfoMap_2" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
