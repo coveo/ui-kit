@@ -258,6 +258,25 @@ describe('flat tree helpers', () => {
       ]);
     });
 
+    it('should not list the fallback content of a slot that has assigned elements', () => {
+      list.querySelector('slot')!.innerHTML = '<u>fallback</u>';
+
+      expect(getFlatTreeDescendants(list).map((element) => element.tagName)).toEqual([
+        'I',
+        'SPAN',
+        'SPAN',
+        'B',
+      ]);
+    });
+
+    it('should list the fallback content of a slot that has no assigned element, once', () => {
+      first.remove();
+      second.remove();
+      list.querySelector('slot')!.innerHTML = '<u>fallback</u>';
+
+      expect(getFlatTreeDescendants(list).map((element) => element.tagName)).toEqual(['I', 'U']);
+    });
+
     it('should match querySelectorAll when there is no slot', () => {
       expect(getFlatTreeDescendants(host)).toEqual(Array.from(host.querySelectorAll('*')));
     });
