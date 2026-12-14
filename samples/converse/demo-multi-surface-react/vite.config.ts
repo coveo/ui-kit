@@ -121,7 +121,7 @@ export default defineConfig(({mode}) => {
       ...(useProxy && targets
         ? {
             proxy: {
-              [`/api/preview/organizations/${orgId}/agents/commerce/agui`]: {
+              [`/api/preview/organizations/${orgId}/converse`]: {
                 target: targets.agentGateway,
                 changeOrigin: true,
                 secure: true,

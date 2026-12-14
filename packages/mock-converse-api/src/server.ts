@@ -1,6 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {createServer as createHttpMiddlewareServer} from '@mswjs/http-middleware';
 import {converseResponses, converseSchemaResponses} from '@coveo/platform-mock-api/converse';
+import {CONVERSE_CATALOG_ID_PATTERN, THERMIDOR_CATALOG_ID} from '@coveo/converse-schema';
 import {http, HttpResponse} from 'msw';
 
 export interface ServerOptions {
@@ -15,11 +16,15 @@ const CORS_HEADERS = {
 
 const SHORT_CONVERSE_ROUTE = '/converse';
 const FULL_CONVERSE_ROUTE = '/rest/organizations/:orgId/commerce/unstable/agentic/converse';
-const PREVIEW_CONVERSE_ROUTE = '/api/preview/organizations/:orgId/agents/commerce/agui/converse';
+const PREVIEW_CONVERSE_ROUTE = '/api/preview/organizations/:orgId/converse';
+/** The former path of the preview route. Agent Gateway still answers it. */
+const FORMER_PREVIEW_CONVERSE_ROUTE =
+  '/api/preview/organizations/:orgId/agents/commerce/agui/converse';
 const SHORT_SCHEMA_CONVERSE_ROUTE = '/converse-schema';
 const FULL_SCHEMA_CONVERSE_ROUTE =
   '/schema/rest/organizations/:orgId/commerce/unstable/agentic/converse';
-const PREVIEW_SCHEMA_CONVERSE_ROUTE =
+const PREVIEW_SCHEMA_CONVERSE_ROUTE = '/schema/api/preview/organizations/:orgId/converse';
+const FORMER_PREVIEW_SCHEMA_CONVERSE_ROUTE =
   '/schema/api/preview/organizations/:orgId/agents/commerce/agui/converse';
 
 const withCors = <T extends Response>(response: T): T => {
@@ -88,6 +93,95 @@ const actionInFlightResponse = () =>
     },
     {status: 409}
   );
+
+const catalogNotSupportedResponse = () =>
+  HttpResponse.json(
+    {
+      errorCode: 'AGENT:CATALOG_NOT_SUPPORTED',
+      message:
+        'Schema version not supported. This mock serves any catalog ID that matches CONVERSE_CATALOG_ID_PATTERN.',
+    },
+    {status: 400}
+  );
+
+// The catalog ID a client declares in `a2uiRendererCapabilities`, read as Agent Gateway reads it:
+// no list, an empty one, or only the catalog ID without a version is no declaration, and the first
+// versioned catalog ID is the declared one. `null` is a declaration that names no versioned catalog
+// ID, which Agent Gateway refuses. Unlike Agent Gateway, this mock serves every schema version.
+const declaredCatalogId = (
+  body: Record<string, unknown> | undefined
+): string | undefined | null => {
+  const capabilities = body?.a2uiRendererCapabilities as
+    | {'1.0'?: {supportedCatalogIds?: unknown}}
+    | undefined;
+  const ids = capabilities?.['1.0']?.supportedCatalogIds;
+  if (!Array.isArray(ids)) {
+    return undefined;
+  }
+  const declared = ids.filter((id) => id !== THERMIDOR_CATALOG_ID);
+  if (declared.length === 0) {
+    return undefined;
+  }
+  return (
+    declared.find(
+      (id): id is string => typeof id === 'string' && CONVERSE_CATALOG_ID_PATTERN.test(id)
+    ) ?? null
+  );
+};
+
+const replaceCatalogIds = (value: unknown, catalogId: string): unknown => {
+  if (Array.isArray(value)) {
+    return value.map((item) => replaceCatalogIds(item, catalogId));
+  }
+  if (typeof value !== 'object' || value === null) {
+    return value;
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      key === 'catalogId' && typeof item === 'string'
+        ? catalogId
+        : replaceCatalogIds(item, catalogId),
+    ])
+  );
+};
+
+// As Agent Gateway does, writes the catalog ID the client declared on every surface of the stream.
+const withDeclaredCatalogId = (response: Response, catalogId: string | undefined): Response => {
+  if (catalogId === undefined || !response.body) {
+    return response;
+  }
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let pending = '';
+  const rewriteEvent = (event: string) =>
+    event.replace(/^data:(.*)$/m, (line, json: string) => {
+      try {
+        return `data:${JSON.stringify(replaceCatalogIds(JSON.parse(json), catalogId))}`;
+      } catch {
+        return line;
+      }
+    });
+  const body = response.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        pending += decoder.decode(chunk, {stream: true});
+        const events = pending.split('\n\n');
+        pending = events.pop() ?? '';
+        for (const event of events) {
+          controller.enqueue(encoder.encode(`${rewriteEvent(event)}\n\n`));
+        }
+      },
+      flush(controller) {
+        pending += decoder.decode();
+        if (pending) {
+          controller.enqueue(encoder.encode(rewriteEvent(pending)));
+        }
+      },
+    })
+  );
+  return new HttpResponse(body, {status: response.status, headers: response.headers});
+};
 
 // Holds the session's turn slot until the response stream ends, even when the client cancels it,
 // as Agent Gateway keeps the slot until the turn commits.
@@ -237,6 +331,12 @@ const handleSchemaConversePost = async ({request}: {request: Request}) => {
     );
   }
 
+  // Agent Gateway refuses a catalog ID it doesn't serve before it reads the session.
+  const catalogId = declaredCatalogId(bodyRecord);
+  if (catalogId === null) {
+    return withCors(catalogNotSupportedResponse());
+  }
+
   const schemaAction = hasAction ? (action as converseSchemaResponses.SchemaAction) : undefined;
   const sessionId = stringField(bodyRecord, 'conversationSessionId');
   const sessionToken = stringField(bodyRecord, 'conversationToken');
@@ -260,7 +360,12 @@ const handleSchemaConversePost = async ({request}: {request: Request}) => {
   // Agent Gateway answers a concurrent action beside the turn, a log-only one included: it neither
   // waits for nor takes the session's turn slot.
   if (schemaAction && converseSchemaResponses.isConcurrentAction(schemaAction)) {
-    return withCors(converseSchemaResponses.buildSchemaActionResponse(schemaAction, session));
+    return withCors(
+      withDeclaredCatalogId(
+        converseSchemaResponses.buildSchemaActionResponse(schemaAction, session),
+        catalogId
+      )
+    );
   }
 
   if (sessionsInFlight.has(session.conversationSessionId)) {
@@ -271,7 +376,12 @@ const handleSchemaConversePost = async ({request}: {request: Request}) => {
     ? converseSchemaResponses.buildSchemaActionResponse(schemaAction, session)
     : converseSchemaResponses.schemaBaseResponse(body, session);
 
-  return withCors(holdSessionUntilStreamEnds(session.conversationSessionId, response));
+  return withCors(
+    holdSessionUntilStreamEnds(
+      session.conversationSessionId,
+      withDeclaredCatalogId(response, catalogId)
+    )
+  );
 };
 
 const preflightResponse = () => withCors(new HttpResponse(null, {status: 204}));
@@ -306,15 +416,21 @@ const handlers = [
   http.options(PREVIEW_CONVERSE_ROUTE, preflightResponse),
   http.post(PREVIEW_CONVERSE_ROUTE, handleConversePost),
   http.all(PREVIEW_CONVERSE_ROUTE, methodNotAllowedResponse),
+  http.options(FORMER_PREVIEW_CONVERSE_ROUTE, preflightResponse),
+  http.post(FORMER_PREVIEW_CONVERSE_ROUTE, handleConversePost),
+  http.all(FORMER_PREVIEW_CONVERSE_ROUTE, methodNotAllowedResponse),
   http.options(SHORT_SCHEMA_CONVERSE_ROUTE, preflightResponse),
   http.options(FULL_SCHEMA_CONVERSE_ROUTE, preflightResponse),
   http.options(PREVIEW_SCHEMA_CONVERSE_ROUTE, preflightResponse),
+  http.options(FORMER_PREVIEW_SCHEMA_CONVERSE_ROUTE, preflightResponse),
   http.post(SHORT_SCHEMA_CONVERSE_ROUTE, handleSchemaConversePost),
   http.post(FULL_SCHEMA_CONVERSE_ROUTE, handleSchemaConversePost),
   http.post(PREVIEW_SCHEMA_CONVERSE_ROUTE, handleSchemaConversePost),
+  http.post(FORMER_PREVIEW_SCHEMA_CONVERSE_ROUTE, handleSchemaConversePost),
   http.all(SHORT_SCHEMA_CONVERSE_ROUTE, methodNotAllowedResponse),
   http.all(FULL_SCHEMA_CONVERSE_ROUTE, methodNotAllowedResponse),
   http.all(PREVIEW_SCHEMA_CONVERSE_ROUTE, methodNotAllowedResponse),
+  http.all(FORMER_PREVIEW_SCHEMA_CONVERSE_ROUTE, methodNotAllowedResponse),
   http.all(/.*/, notFoundResponse),
 ] as unknown as Parameters<typeof createHttpMiddlewareServer>;
 
