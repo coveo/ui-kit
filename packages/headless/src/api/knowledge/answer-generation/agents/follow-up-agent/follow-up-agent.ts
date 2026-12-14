@@ -1,5 +1,6 @@
 import {HttpAgent, type RunAgentInput} from '@ag-ui/client';
 import type {PlatformEnvironment} from '../../../../../utils/url-utils.js';
+import {createAgentFetch} from '../agent-fetch.js';
 import {buildBaseAnswerGenerationUrl} from '../endpoint-url-builder.js';
 
 /**
@@ -29,12 +30,18 @@ export class FollowUpAgent extends HttpAgent {
   }
 }
 
+/**
+ * @param renewAccessToken - When provided, a request that the API rejects because of its access
+ * token is sent once more with the token it resolves.
+ */
 export const createFollowUpAgent = (
   agentId: string,
   organizationId: string,
   env: PlatformEnvironment,
-  apiBaseUrl?: string
+  apiBaseUrl?: string,
+  renewAccessToken?: () => Promise<string | null>
 ) =>
   new FollowUpAgent({
     url: `${buildBaseAnswerGenerationUrl(agentId, organizationId, env, apiBaseUrl)}/follow-up`,
+    ...(renewAccessToken && {fetch: createAgentFetch(renewAccessToken)}),
   });

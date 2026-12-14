@@ -1,5 +1,6 @@
 import type {Dispatch} from '@reduxjs/toolkit';
 import type {NavigatorContext} from '../../../../../app/navigator-context-provider.js';
+import {renewAccessToken} from '../../../../../app/renew-access-token-middleware.js';
 import {
   selectAccessToken,
   selectAgentId,
@@ -23,6 +24,8 @@ import {createHeadAnswerStrategy} from './head-answer-strategy.js';
  * Creates an AnswerRunner responsible for executing and managing
  * the lifecycle of an AnswerAgent.
  *
+ * When the API rejects the access token, the agent renews it through the engine
+ * and sends the answer request once more.
  * The runner ensures that only one agent runs at a time.
  * If a new run is triggered, any currently running agent is aborted.
  */
@@ -51,7 +54,9 @@ export const createAnswerRunner = () => {
     const accessToken = selectAccessToken(state);
     const recordDebugSession = selectDebugAgentSession(state);
 
-    const agent = createAnswerAgent(agentId!, organizationId, environment, apiBaseUrl);
+    const agent = createAnswerAgent(agentId!, organizationId, environment, apiBaseUrl, () =>
+      renewAccessToken(dispatch)
+    );
 
     currentAgent = agent;
 
