@@ -85,7 +85,7 @@ Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bun
 
 #### Invalid configuration options <!-- KIT-6596 -->
 
-An invalid option no longer discards every option of its block: Headless ignores only the invalid options and applies the valid ones. In v3, one invalid option in the analytics configuration, the search configuration of the search, recommendation and insight engines, or the Case Assist configuration made every option of that block keep its default.
+When an engine configuration passes the engine's own validation but an option is rejected by its configuration action, Headless now ignores only the invalid options and applies the valid ones, as long as every required option is valid. Options that the engine validates itself, such as `analytics.proxyBaseUrl` on the search engine, still make the engine builder throw. In v3, one invalid option in the analytics configuration, the search configuration of the search, recommendation and insight engines, or the Case Assist configuration made every option of that block keep its default.
 
 **Headless Version 3**
 
