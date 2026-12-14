@@ -36,6 +36,22 @@ words fails, so a client can show a failed action. Search a facet of the `water 
 The words match whole and ignore case and surrounding spaces. Neither failure changes the search
 surface, and the next action is answered as usual.
 
+## Declaring a catalog ID
+
+As Agent Gateway does, the mock reads the catalog ID a request declares:
+
+```json
+"a2uiRendererCapabilities": {"1.0": {"supportedCatalogIds": ["https://schema.converse.coveo.com/a2-ui/v<version>/catalog.json"]}}
+```
+
+| The request declares                                                                          | What the mock answers                                              |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Nothing, an empty list, or only `THERMIDOR_CATALOG_ID`, the catalog ID without a version      | Every surface keeps the catalog ID without a version               |
+| A list with at least one versioned catalog ID, one that matches `CONVERSE_CATALOG_ID_PATTERN` | Every surface carries the first versioned catalog ID of the list   |
+| Any other list, such as one malformed ID                                                      | HTTP `400` `AGENT:CATALOG_NOT_SUPPORTED`, before the stream starts |
+
+Agent Gateway refuses a schema version above its own. The mock serves every schema version.
+
 ## Log-only actions
 
 As Agent Gateway does under Converse ADR-021, the mock announces `productClick` and `updateCart` as
