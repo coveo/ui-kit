@@ -29,3 +29,14 @@ for (const listing of ['surf-accessories', 'toys']) {
     await expect(querySummary).not.toContainText('showing-products-of');
   });
 }
+
+for (const path of ['/search', '/listing/surf-accessories']) {
+  test(`${path} offers a refine toggle when the facets are hidden on narrow screens`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({width: 800, height: 900});
+    await page.goto(path);
+
+    await expect(page.locator('atomic-commerce-refine-toggle')).toBeVisible();
+  });
+}
