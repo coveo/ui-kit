@@ -19,7 +19,10 @@ On the server, turn the parameters of the URL into search parameters with `build
 ```tsx
 // app/search/page.tsx
 
-import {buildSSRSearchParameterSerializer} from '@coveo/headless-ssr/react';
+import {buildNavigatorContext, buildSSRSearchParameterSerializer} from '@coveo/headless-ssr/react';
+import {headers} from 'next/headers';
+import ParameterManager from '../../components/parameter-manager';
+import {SearchProvider} from '../../components/providers';
 import {searchEngineDefinition} from '../../lib/engine';
 
 export default async function SearchPage({
@@ -27,10 +30,15 @@ export default async function SearchPage({
 }: {
   searchParams: Promise<{[key: string]: string | string[] | undefined}>;
 }) {
+  const requestHeaders = await headers();
   const {toSearchParameters} = buildSSRSearchParameterSerializer();
 
   const staticState = await searchEngineDefinition.fetchStaticState({
-    navigatorContext: await getNavigatorContext(),
+    navigatorContext: buildNavigatorContext({
+      headers: requestHeaders,
+      location: requestHeaders.get('x-href'),
+      clientId: requestHeaders.get('x-coveo-client-id'),
+    }),
     searchParams: toSearchParameters(await searchParams),
   });
 
@@ -46,6 +54,7 @@ export const dynamic = 'force-dynamic';
 ```
 
 The first search, executed on the server, uses these parameters, and the rendered page matches the URL.
+`lib/engine.ts`, `SearchProvider` and the `x-href` and `x-coveo-client-id` headers come from [Getting started with React search](./getting-started-react-search.md), and `ParameterManager` is the component of the next section.
 
 ## Keep the URL in sync in the browser
 

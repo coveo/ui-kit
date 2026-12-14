@@ -169,6 +169,8 @@ form.addEventListener('submit', (event) => {
 });
 ```
 
+`renderResultsInto()` stands for your own code that renders the results into the page, as `renderResults()` did on the server.
+
 ## Samples
 
 - [Search with Next.js](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr/search-nextjs-v4): the `/generic` route hydrates the static state by hand, as an Angular, Vue or plain Node.js application does.

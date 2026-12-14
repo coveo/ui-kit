@@ -200,7 +200,8 @@ With React, build the hooks and the provider from the browser module's definitio
 > [!IMPORTANT]
 >
 > Never import `lib/search-token.server.ts`, `lib/engine.server.ts` or `server.ts` from code that runs in the browser, directly or through another module, and never import them from `lib/engine-config.ts`.
-> React Router refuses to bundle `.server.ts` modules for the browser. With other frameworks, keep these modules out of every file your browser bundle starts from.
+> React Router refuses to bundle modules whose name ends in `.server.ts` for the browser, which protects `lib/search-token.server.ts` and `lib/engine.server.ts`, but not `server.ts`.
+> Keep `server.ts`, and with other frameworks all three modules, out of every file your browser bundle starts from.
 
 > [!TIP]
 >

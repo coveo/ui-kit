@@ -26,6 +26,10 @@ npm install @coveo/headless-ssr@{{packageVersion}}
 >
 > We recommend pinning your `@coveo/headless-ssr` dependency to a specific version to avoid unexpected changes.
 
+> [!NOTE]
+>
+> If you use TypeScript, note that Headless doesn't support the `classic` or `node10`/`node` `moduleResolution` options.
+
 ## Define the commerce engine
 
 Create and export an engine definition in a file shared by the server and the browser.
@@ -105,6 +109,7 @@ app.get('/browse/:category', async (req, res) => {
 ```
 
 - `context.view.url` defaults to the page URL of the navigator context. Set it when your merchandising rules target another URL.
+- `cart` restores the visitor's cart from your own cart system. `getCartItems()` stands for that code.
 - `recommendations` lists the recommendation controllers to fetch with the page, by their name in the controllers map.
 
 `renderPage()` stands for your own rendering code.
@@ -133,6 +138,8 @@ document.getElementById('next-page')?.addEventListener('click', () => {
   controllers.pagination.nextPage();
 });
 ```
+
+`renderProductsInto()` stands for your own code that renders the products into the page, as `renderPage()` did on the server.
 
 The static state carries the facts it was fetched with (navigator context, context, cart and search parameters), so the hydrated engine matches the page rendered on the server.
 
