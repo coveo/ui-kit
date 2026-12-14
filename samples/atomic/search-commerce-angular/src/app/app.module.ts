@@ -1,4 +1,4 @@
-import {NgModule} from '@angular/core';
+import {NgModule, provideZonelessChangeDetection} from '@angular/core';
 import {BrowserModule} from '@angular/platform-browser';
 import {AtomicAngularModule} from '@coveo/atomic-angular';
 import {AppComponent} from './app.component';
@@ -21,7 +21,7 @@ import {LabelAndFieldValueComponent} from './label-and-field-value/label-and-fie
     LabelAndFieldValueComponent,
   ],
   imports: [BrowserModule, AppRoutingModule, AtomicAngularModule],
-  providers: [],
+  providers: [provideZonelessChangeDetection()],
   bootstrap: [AppComponent],
 })
 export class AppModule {}

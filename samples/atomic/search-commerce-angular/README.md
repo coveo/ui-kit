@@ -7,7 +7,7 @@ This sample demonstrates how to integrate Coveo Atomic components into an Angula
 - Integration of `@coveo/atomic` web components in Angular
 - Search and commerce interface examples
 - Angular component wrappers for Atomic elements
-- Proper integration with Angular's change detection
+- Zoneless change detection (Angular's default since v21): the app doesn't load zone.js
 
 ## Technology Stack
 

@@ -11,6 +11,10 @@ test.describe('smoke test', () => {
       // Visit the specified URL
       await page.goto('http://localhost:4200/atomic-search-angular');
 
+      // The sample runs with zoneless change detection: the query below only updates the
+      // results through the wrapper if that works without zone.js.
+      expect(await page.evaluate(() => 'Zone' in window)).toBe(false);
+
       // Check if the search box exists and interact with it
       const searchBox = page.locator('atomic-search-box');
       await expect(searchBox).toBeVisible();
@@ -45,6 +49,7 @@ test.describe('smoke test', () => {
     test('should load', async ({page}) => {
       // Visit the specified URL
       await page.goto('http://localhost:4200/atomic-commerce-angular');
+      expect(await page.evaluate(() => 'Zone' in window)).toBe(false);
 
       // Check if the search box exists and interact with it
       const searchBox = page.locator('atomic-commerce-search-box');
