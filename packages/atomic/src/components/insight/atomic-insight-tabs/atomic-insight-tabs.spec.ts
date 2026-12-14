@@ -1,10 +1,13 @@
+import {buildTab as buildInsightTab} from '@coveo/headless/insight';
 import {html} from 'lit';
 import {beforeAll, describe, expect, it, vi} from 'vitest';
 import {renderInAtomicInsightInterface} from '@/vitest-utils/testing-helpers/fixtures/atomic/insight/atomic-insight-interface-fixture';
 import type {AtomicInsightTabs} from './atomic-insight-tabs';
+import '@/src/components/insight/atomic-insight-tab/atomic-insight-tab';
 import './atomic-insight-tabs';
 
 vi.mock('@/src/components/common/atomic-tab-bar/atomic-tab-bar', {spy: true});
+vi.mock('@coveo/headless/insight', {spy: true});
 
 // Mock atomic-tab-popover to prevent errors
 class MockTabPopover extends HTMLElement {
@@ -32,11 +35,15 @@ describe('atomic-insight-tabs', () => {
         </atomic-insight-tabs>
       `,
       selector: 'atomic-insight-tabs',
+      bindings: (bindings) => ({
+        ...bindings,
+        store: {...bindings.store, onChange: vi.fn(), state: {...bindings.store?.state}},
+      }),
     });
 
     return {
       element,
-      tabBar: element.querySelector('atomic-tab-bar'),
+      tabBar: element.shadowRoot!.querySelector('atomic-tab-bar'),
     };
   };
 
@@ -53,7 +60,7 @@ describe('atomic-insight-tabs', () => {
 
     it('should render atomic-tab-bar', async () => {
       const {tabBar} = await renderInsightTabs();
-      expect(tabBar).toBeDefined();
+      expect(tabBar).not.toBeNull();
       expect(tabBar?.tagName.toLowerCase()).toBe('atomic-tab-bar');
     });
 
@@ -66,6 +73,8 @@ describe('atomic-insight-tabs', () => {
       expect(customTab).toBeTruthy();
       expect(customTab?.textContent).toBe('Custom Tab');
       expect(customTab?.classList.contains('custom-tab')).toBe(true);
+      expect(customTab?.assignedSlot?.closest('[role="tablist"]')).not.toBeNull();
+      expect(customTab?.assignedSlot?.getRootNode()).toBe(element.shadowRoot);
     });
   });
 
@@ -78,6 +87,71 @@ describe('atomic-insight-tabs', () => {
     it('should have bindings after initialization', async () => {
       const {element} = await renderInsightTabs();
       expect(element.bindings).toBeDefined();
+    });
+  });
+
+  describe('with atomic-insight-tab elements', () => {
+    const renderWithTabs = async () => {
+      vi.mocked(buildInsightTab).mockImplementation(
+        () =>
+          ({
+            state: {isActive: false},
+            subscribe: () => () => {},
+            select: vi.fn(),
+          }) as unknown as ReturnType<typeof buildInsightTab>
+      );
+      const {element} = await renderInsightTabs({
+        slottedContent: html`
+          <atomic-insight-tab label="All" expression="" active></atomic-insight-tab>
+          <atomic-insight-tab label="Cases" expression="@objecttype==Case"></atomic-insight-tab>
+        `,
+      });
+      const tabs = () => Array.from(element.querySelectorAll<HTMLElement>('atomic-insight-tab'));
+      await Promise.all(
+        tabs().map(
+          (tab) => (tab as HTMLElement & {updateComplete: Promise<unknown>}).updateComplete
+        )
+      );
+      return {element, tabs};
+    };
+
+    it('should let atomic-tab-bar lay out the slotted tabs', async () => {
+      const {tabs} = await renderWithTabs();
+
+      await vi.waitFor(() => {
+        for (const tab of tabs()) {
+          expect(tab.style.order).not.toBe('');
+        }
+      });
+    });
+
+    it('should lay out a tab added after the first render', async () => {
+      const {element, tabs} = await renderWithTabs();
+      const added = document.createElement('atomic-insight-tab');
+      added.setAttribute('label', 'Knowledge');
+      added.setAttribute('expression', '@objecttype==Knowledge');
+      element.append(added);
+
+      await vi.waitFor(() => {
+        expect(tabs()).toHaveLength(3);
+        expect(added.style.order).not.toBe('');
+      });
+    });
+
+    it('should move the focus between the slotted tabs with the arrow keys', async () => {
+      const {tabs} = await renderWithTabs();
+      const [first, second] = tabs();
+      first.focus();
+
+      first.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
+
+      expect(document.activeElement).toBe(second);
+      expect(second.tabIndex).toBe(0);
+      expect(first.tabIndex).toBe(-1);
+
+      second.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}));
+
+      expect(document.activeElement).toBe(first);
     });
   });
 });

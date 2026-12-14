@@ -1,6 +1,11 @@
-import {beforeEach, describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import type {LightDOMWithSlots} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
-import {getDefaultSlotContent, getNamedSlotContent} from './slot-utils';
+import {
+  closestInFlatTree,
+  getDefaultSlotContent,
+  getFlatTreeDescendants,
+  getNamedSlotContent,
+} from './slot-utils';
 
 class MockLightDOMElement extends HTMLElement implements LightDOMWithSlots {
   slotContent: {[name: string]: ChildNode[] | undefined} = {};
@@ -206,5 +211,55 @@ describe('#getDefaultSlotContent', () => {
     const result = getDefaultSlotContent(host);
 
     expect(result).toEqual([element1, element2]);
+  });
+});
+
+describe('flat tree helpers', () => {
+  let host: HTMLElement;
+  let list: HTMLElement;
+  let first: HTMLElement;
+  let second: HTMLElement;
+
+  beforeEach(() => {
+    host = document.createElement('div');
+    host.innerHTML = '<span class="tab">first</span><span class="tab"><b>second</b></span>';
+    [first, second] = Array.from(host.querySelectorAll<HTMLElement>('.tab'));
+    const shadowRoot = host.attachShadow({mode: 'open'});
+    shadowRoot.innerHTML = '<div role="tablist"><i></i><slot></slot></div>';
+    list = shadowRoot.querySelector('[role="tablist"]')!;
+    document.body.append(host);
+  });
+
+  afterEach(() => {
+    host.remove();
+  });
+
+  describe('#closestInFlatTree', () => {
+    it('should find an ancestor through the slot an element is assigned to', () => {
+      expect(closestInFlatTree(second.querySelector('b')!, '[role="tablist"]')).toBe(list);
+    });
+
+    it('should find an ancestor across a shadow root', () => {
+      expect(closestInFlatTree(list, 'div:not([role])')).toBe(host);
+    });
+
+    it('should return null when no ancestor matches', () => {
+      expect(closestInFlatTree(first, 'table')).toBeNull();
+    });
+  });
+
+  describe('#getFlatTreeDescendants', () => {
+    it('should replace each slot with its assigned elements and their descendants', () => {
+      expect(getFlatTreeDescendants(list).map((element) => element.tagName)).toEqual([
+        'I',
+        'SPAN',
+        'SPAN',
+        'B',
+      ]);
+    });
+
+    it('should match querySelectorAll when there is no slot', () => {
+      expect(getFlatTreeDescendants(host)).toEqual(Array.from(host.querySelectorAll('*')));
+    });
   });
 });

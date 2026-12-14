@@ -11,6 +11,7 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {closestInFlatTree, getFlatTreeDescendants} from '@/src/utils/slot-utils';
 
 /**
  * The `atomic-ipx-tab` component represents an individual tab within the IPX interface.
@@ -133,11 +134,14 @@ export class AtomicIpxTab
       return;
     }
 
-    const tablist = this.closest('[role="tablist"]');
+    const tablist = closestInFlatTree(this, '[role="tablist"]');
     if (!tablist) {
       return;
     }
-    const tabs = Array.from(tablist.querySelectorAll<HTMLElement>('[role="tab"]'));
+    const tabs = getFlatTreeDescendants(tablist).filter(
+      (element): element is HTMLElement =>
+        element instanceof HTMLElement && element.getAttribute('role') === 'tab'
+    );
     const currentIndex = tabs.indexOf(this);
     if (currentIndex === -1) {
       return;
