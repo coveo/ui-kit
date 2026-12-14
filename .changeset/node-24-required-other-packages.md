@@ -3,11 +3,6 @@
 '@coveo/auth': major
 '@coveo/bueno': major
 'coveo.analytics': major
-'@coveo/create-atomic': major
-'@coveo/create-atomic-component': major
-'@coveo/create-atomic-component-project': major
-'@coveo/create-atomic-result-component': major
-'@coveo/create-atomic-rollup-plugin': major
 '@coveo/create-ui': major
 '@coveo/quantic': major
 '@coveo/relay': major

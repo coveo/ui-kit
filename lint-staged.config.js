@@ -7,11 +7,8 @@ module.exports = {
       // Exclude synced agent skills
       if (file.includes('/.agents/skills/')) return false;
 
-      // Exclude quantic and create-atomic-template packages
+      // Exclude quantic package
       if (file.includes('/packages/quantic/')) return false;
-      if (file.includes('/packages/create-atomic-template/')) return false;
-      if (file.includes('/packages/create-atomic-component/template/')) return false;
-      if (file.includes('/packages/create-atomic-component-project/template/')) return false;
 
       // Exclude root deployment config
       if (file.includes('/.deployment.config/')) return false;

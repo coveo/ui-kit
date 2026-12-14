@@ -37,15 +37,7 @@ export default {
   // Quantic is linted with its own ESLint and Prettier toolchain, and its Lightning Web Components
   // layout (platform modules such as `lwc`, `c/*` and `@salesforce/*`) is out of Knip's reach.
   // Excluding it takes both this line and the `packages/quantic/**` ignore below.
-  // The Stencil project templates of the create-atomic* scaffolders stay on v3 and are excluded
-  // from package checks, so Knip leaves them out too.
-  ignoreWorkspaces: [
-    'packages/quantic',
-    'packages/create-atomic-template',
-    'packages/create-atomic-component-project/template',
-    'packages/create-atomic-component/template/src/components/sample-component',
-    'packages/create-atomic-result-component/template/src/components/sample-result-component',
-  ],
+  ignoreWorkspaces: ['packages/quantic'],
   ignoreDependencies: ['semver'],
   ignore: [
     '.agents/skills/**',
@@ -222,10 +214,6 @@ export default {
       // A Playwright reporter in playwright.config.ts that only joins the list when TEST_SHARD is
       // set, so Knip, which loads the config without it, never sees it.
       ignoreDependencies: ['@flakiness/playwright'],
-    },
-    'packages/create-atomic': {
-      // index.mjs hands `dist/plopfile.js`, compiled from this file, to Plop at runtime.
-      entry: ['src/plopfile.ts!'],
     },
     'packages/converse': {
       entry: ['src/**/*.test-d.ts'],
