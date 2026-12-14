@@ -121,27 +121,7 @@ interface AllowedValues {
 type AnalyticsAsyncThunk<StateNeeded extends ConfigurationSection = StateNeededBySearchAnalyticsProvider> = AsyncThunk<void, void, AsyncThunkAnalyticsOptions<StateNeeded>> & UnknownAction;
 
 // @public
-export interface AnalyticsConfiguration {
-    analyticsClientMiddleware?: AnalyticsClientSendEventHook;
-    analyticsMode?: 'legacy' | 'next';
-    anonymous?: boolean;
-    deviceId?: string;
-    // @deprecated
-    disableBrowserPrivacySignals?: boolean;
-    documentLocation?: string;
-    enabled?: boolean;
-    originContext?: string;
-    originLevel2?: string;
-    originLevel3?: string;
-    proxyBaseUrl?: string;
-    runtimeEnvironment?: AnalyticsRuntimeEnvironment;
-    // Warning: (ae-forgotten-export) The symbol "CoveoFramework" needs to be exported by the entry point recommendation.index.d.ts
-    //
-    // @internal
-    source?: Partial<Record<CoveoFramework, string>>;
-    trackingId?: string;
-    userDisplayName?: string;
-}
+export type AnalyticsConfiguration = EventProtocolAnalytics | LegacyAnalytics;
 
 // @public (undocumented)
 interface AnalyticsParam {
@@ -685,6 +665,8 @@ export interface Controller extends Subscribable {
 interface CoreAnalyticsState {
     apiBaseUrl?: string;
     enabled: boolean;
+    // Warning: (ae-forgotten-export) The symbol "CoveoFramework" needs to be exported by the entry point recommendation.index.d.ts
+    //
     // @internal
     source: Partial<Record<CoveoFramework, string>>;
     // @internal
@@ -961,6 +943,20 @@ interface ErrorPayload {
 
 // @public
 function escapeHtml(str: string): string;
+
+// @public
+export interface EventProtocolAnalytics extends SharedAnalytics {
+    analyticsClientMiddleware?: never;
+    analyticsMode?: 'next';
+    anonymous?: never;
+    disableBrowserPrivacySignals?: never;
+}
+
+// @public
+export interface EventProtocolAnalyticsConfigurationPayload extends SharedAnalyticsConfigurationPayload {
+    analyticsMode?: 'next';
+    anonymous?: never;
+}
 
 // @public (undocumented)
 interface ExcerptLength {
@@ -1805,6 +1801,21 @@ interface KnowledgeState {
 interface LargeQueryParam {
     // (undocumented)
     lq?: string;
+}
+
+// @public
+export interface LegacyAnalytics extends SharedAnalytics {
+    analyticsClientMiddleware?: AnalyticsClientSendEventHook;
+    analyticsMode: 'legacy';
+    anonymous?: boolean;
+    // @deprecated
+    disableBrowserPrivacySignals?: boolean;
+}
+
+// @public
+export interface LegacyAnalyticsConfigurationPayload extends SharedAnalyticsConfigurationPayload {
+    analyticsMode: 'legacy';
+    anonymous?: boolean;
 }
 
 // @public (undocumented)
@@ -2915,6 +2926,39 @@ export interface SetRecommendationIdActionCreatorPayload {
     id: string;
 }
 
+// @public
+export interface SharedAnalytics {
+    deviceId?: string;
+    documentLocation?: string;
+    enabled?: boolean;
+    originContext?: string;
+    originLevel2?: string;
+    originLevel3?: string;
+    proxyBaseUrl?: string;
+    runtimeEnvironment?: AnalyticsRuntimeEnvironment;
+    // @internal
+    source?: Partial<Record<CoveoFramework, string>>;
+    trackingId?: string;
+    userDisplayName?: string;
+}
+
+// @public
+export interface SharedAnalyticsConfigurationPayload {
+    deviceId?: string;
+    documentLocation?: string;
+    enabled?: boolean;
+    originContext?: string;
+    originLevel2?: string;
+    originLevel3?: string;
+    proxyBaseUrl?: string;
+    // Warning: (ae-forgotten-export) The symbol "AnalyticsRuntimeEnvironment_2" needs to be exported by the entry point recommendation.index.d.ts
+    runtimeEnvironment?: AnalyticsRuntimeEnvironment_2;
+    // @internal
+    source?: Partial<Record<CoveoFramework, string>>;
+    trackingId?: string;
+    userDisplayName?: string;
+}
+
 // @public (undocumented)
 interface SortCriteria<T extends 'score' | 'alphanumeric' | 'alphanumericDescending' | 'alphanumericNatural' | 'alphanumericNaturalDescending' | 'ascending' | 'descending' | 'occurrences' | 'automatic' | SpecificSortCriteriaExplicitAlphanumeric> {
     sortCriteria: T;
@@ -3207,24 +3251,8 @@ interface Type<T extends FacetType> {
 
 export { Unsubscribe }
 
-// @public (undocumented)
-export interface UpdateAnalyticsConfigurationActionCreatorPayload {
-    analyticsMode?: 'legacy' | 'next';
-    anonymous?: boolean;
-    deviceId?: string;
-    documentLocation?: string;
-    enabled?: boolean;
-    originContext?: string;
-    originLevel2?: string;
-    originLevel3?: string;
-    proxyBaseUrl?: string;
-    // Warning: (ae-forgotten-export) The symbol "AnalyticsRuntimeEnvironment_2" needs to be exported by the entry point recommendation.index.d.ts
-    runtimeEnvironment?: AnalyticsRuntimeEnvironment_2;
-    // @internal
-    source?: Partial<Record<CoveoFramework, string>>;
-    trackingId?: string;
-    userDisplayName?: string;
-}
+// @public
+export type UpdateAnalyticsConfigurationActionCreatorPayload = EventProtocolAnalyticsConfigurationPayload | LegacyAnalyticsConfigurationPayload;
 
 // @public (undocumented)
 export interface UpdateBasicConfigurationActionCreatorPayload {

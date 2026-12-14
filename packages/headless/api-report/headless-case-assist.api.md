@@ -95,27 +95,7 @@ interface AllowedValues {
 type AnalyticsAsyncThunk<StateNeeded extends ConfigurationSection = StateNeededBySearchAnalyticsProvider> = AsyncThunk<void, void, AsyncThunkAnalyticsOptions<StateNeeded>> & UnknownAction;
 
 // @public
-export interface AnalyticsConfiguration {
-    analyticsClientMiddleware?: AnalyticsClientSendEventHook;
-    analyticsMode?: 'legacy' | 'next';
-    anonymous?: boolean;
-    deviceId?: string;
-    // @deprecated
-    disableBrowserPrivacySignals?: boolean;
-    documentLocation?: string;
-    enabled?: boolean;
-    originContext?: string;
-    originLevel2?: string;
-    originLevel3?: string;
-    proxyBaseUrl?: string;
-    runtimeEnvironment?: AnalyticsRuntimeEnvironment;
-    // Warning: (ae-forgotten-export) The symbol "CoveoFramework" needs to be exported by the entry point case-assist.index.d.ts
-    //
-    // @internal
-    source?: Partial<Record<CoveoFramework, string>>;
-    trackingId?: string;
-    userDisplayName?: string;
-}
+export type AnalyticsConfiguration = EventProtocolAnalytics | LegacyAnalytics;
 
 // @public (undocumented)
 interface AnalyticsParam {
@@ -936,6 +916,8 @@ export interface Controller extends Subscribable {
 interface CoreAnalyticsState {
     apiBaseUrl?: string;
     enabled: boolean;
+    // Warning: (ae-forgotten-export) The symbol "CoveoFramework" needs to be exported by the entry point case-assist.index.d.ts
+    //
     // @internal
     source: Partial<Record<CoveoFramework, string>>;
     // @internal
@@ -1225,6 +1207,14 @@ export interface EngineConfiguration {
 
 // @public (undocumented)
 type EngineDispatch<State, ExtraArguments extends ThunkExtraArguments> = ThunkDispatch<State, ExtraArguments, UnknownAction> & Dispatch<UnknownAction>;
+
+// @public
+export interface EventProtocolAnalytics extends SharedAnalytics {
+    analyticsClientMiddleware?: never;
+    analyticsMode?: 'next';
+    anonymous?: never;
+    disableBrowserPrivacySignals?: never;
+}
 
 // @public (undocumented)
 interface ExcerptLength {
@@ -2078,6 +2068,15 @@ interface KnowledgeState {
 interface LargeQueryParam {
     // (undocumented)
     lq?: string;
+}
+
+// @public
+export interface LegacyAnalytics extends SharedAnalytics {
+    analyticsClientMiddleware?: AnalyticsClientSendEventHook;
+    analyticsMode: 'legacy';
+    anonymous?: boolean;
+    // @deprecated
+    disableBrowserPrivacySignals?: boolean;
 }
 
 // @public (undocumented)
@@ -3055,6 +3054,22 @@ export interface SetCaseFieldActionCreatorPayload {
 export interface SetCaseInputActionCreatorPayload {
     fieldName: string;
     fieldValue: string;
+}
+
+// @public
+export interface SharedAnalytics {
+    deviceId?: string;
+    documentLocation?: string;
+    enabled?: boolean;
+    originContext?: string;
+    originLevel2?: string;
+    originLevel3?: string;
+    proxyBaseUrl?: string;
+    runtimeEnvironment?: AnalyticsRuntimeEnvironment;
+    // @internal
+    source?: Partial<Record<CoveoFramework, string>>;
+    trackingId?: string;
+    userDisplayName?: string;
 }
 
 // @public (undocumented)

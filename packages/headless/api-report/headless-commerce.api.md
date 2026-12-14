@@ -101,27 +101,7 @@ interface AllowedValues {
 type AnalyticsAsyncThunk<StateNeeded extends ConfigurationSection = StateNeededBySearchAnalyticsProvider> = AsyncThunk<void, void, AsyncThunkAnalyticsOptions<StateNeeded>> & UnknownAction;
 
 // @public
-export interface AnalyticsConfiguration {
-    analyticsClientMiddleware?: AnalyticsClientSendEventHook;
-    analyticsMode?: 'legacy' | 'next';
-    anonymous?: boolean;
-    deviceId?: string;
-    // @deprecated
-    disableBrowserPrivacySignals?: boolean;
-    documentLocation?: string;
-    enabled?: boolean;
-    originContext?: string;
-    originLevel2?: string;
-    originLevel3?: string;
-    proxyBaseUrl?: string;
-    runtimeEnvironment?: AnalyticsRuntimeEnvironment;
-    // Warning: (ae-forgotten-export) The symbol "CoveoFramework" needs to be exported by the entry point commerce.index.d.ts
-    //
-    // @internal
-    source?: Partial<Record<CoveoFramework, string>>;
-    trackingId?: string;
-    userDisplayName?: string;
-}
+export type AnalyticsConfiguration = EventProtocolAnalytics | LegacyAnalytics;
 
 // @public (undocumented)
 interface AnalyticsParam {
@@ -1272,7 +1252,7 @@ export interface CommerceEngine<State extends object = {}> extends CoreEngineNex
 
 // @public
 export interface CommerceEngineConfiguration extends EngineConfiguration {
-    analytics: Pick<AnalyticsConfiguration, 'enabled' | 'proxyBaseUrl' | 'source'> & Required<Pick<AnalyticsConfiguration, 'trackingId'>>;
+    analytics: Pick<SharedAnalytics, 'enabled' | 'proxyBaseUrl' | 'source'> & Required<Pick<SharedAnalytics, 'trackingId'>>;
     cart?: CartInitialState;
     context: ContextOptions;
     proxyBaseUrl?: string;
@@ -1690,6 +1670,8 @@ export interface Controller extends Subscribable {
 interface CoreAnalyticsState {
     apiBaseUrl?: string;
     enabled: boolean;
+    // Warning: (ae-forgotten-export) The symbol "CoveoFramework" needs to be exported by the entry point commerce.index.d.ts
+    //
     // @internal
     source: Partial<Record<CoveoFramework, string>>;
     // @internal
@@ -2109,6 +2091,14 @@ type EngineDispatch<State, ExtraArguments extends ThunkExtraArguments> = ThunkDi
 
 // @public
 function escapeHtml(str: string): string;
+
+// @public
+export interface EventProtocolAnalytics extends SharedAnalytics {
+    analyticsClientMiddleware?: never;
+    analyticsMode?: 'next';
+    anonymous?: never;
+    disableBrowserPrivacySignals?: never;
+}
 
 // @public (undocumented)
 interface ExcerptLength {
@@ -3178,6 +3168,15 @@ interface LanguageParam {
 interface LargeQueryParam {
     // (undocumented)
     lq?: string;
+}
+
+// @public
+export interface LegacyAnalytics extends SharedAnalytics {
+    analyticsClientMiddleware?: AnalyticsClientSendEventHook;
+    analyticsMode: 'legacy';
+    anonymous?: boolean;
+    // @deprecated
+    disableBrowserPrivacySignals?: boolean;
 }
 
 // @public (undocumented)
@@ -5039,6 +5038,39 @@ export type SetPageSizePayload = SlotIdPayload & {
 // @public (undocumented)
 export type SetViewPayload = Pick<ViewParams, 'url'>;
 
+// @public
+export interface SharedAnalytics {
+    deviceId?: string;
+    documentLocation?: string;
+    enabled?: boolean;
+    originContext?: string;
+    originLevel2?: string;
+    originLevel3?: string;
+    proxyBaseUrl?: string;
+    runtimeEnvironment?: AnalyticsRuntimeEnvironment;
+    // @internal
+    source?: Partial<Record<CoveoFramework, string>>;
+    trackingId?: string;
+    userDisplayName?: string;
+}
+
+// @public
+interface SharedAnalyticsConfigurationPayload {
+    deviceId?: string;
+    documentLocation?: string;
+    enabled?: boolean;
+    originContext?: string;
+    originLevel2?: string;
+    originLevel3?: string;
+    proxyBaseUrl?: string;
+    // Warning: (ae-forgotten-export) The symbol "AnalyticsRuntimeEnvironment_2" needs to be exported by the entry point commerce.index.d.ts
+    runtimeEnvironment?: AnalyticsRuntimeEnvironment_2;
+    // @internal
+    source?: Partial<Record<CoveoFramework, string>>;
+    trackingId?: string;
+    userDisplayName?: string;
+}
+
 // @public (undocumented)
 interface SharedFacetValueProperties {
     // (undocumented)
@@ -5618,29 +5650,10 @@ interface Type<T extends FacetType_2> {
 
 export { Unsubscribe }
 
-// @public (undocumented)
-interface UpdateAnalyticsConfigurationActionCreatorPayload {
-    analyticsMode?: 'legacy' | 'next';
-    anonymous?: boolean;
-    deviceId?: string;
-    documentLocation?: string;
-    enabled?: boolean;
-    originContext?: string;
-    originLevel2?: string;
-    originLevel3?: string;
-    proxyBaseUrl?: string;
-    // Warning: (ae-forgotten-export) The symbol "AnalyticsRuntimeEnvironment_2" needs to be exported by the entry point commerce.index.d.ts
-    runtimeEnvironment?: AnalyticsRuntimeEnvironment_2;
-    // @internal
-    source?: Partial<Record<CoveoFramework, string>>;
-    trackingId?: string;
-    userDisplayName?: string;
-}
-
-// Warning: (ae-forgotten-export) The symbol "UpdateAnalyticsConfigurationActionCreatorPayload" needs to be exported by the entry point commerce.index.d.ts
+// Warning: (ae-forgotten-export) The symbol "SharedAnalyticsConfigurationPayload" needs to be exported by the entry point commerce.index.d.ts
 //
 // @public (undocumented)
-export type UpdateAnalyticsConfigurationPayload = Pick<UpdateAnalyticsConfigurationActionCreatorPayload, 'enabled' | 'proxyBaseUrl' | 'source' | 'trackingId'>;
+export type UpdateAnalyticsConfigurationPayload = Pick<SharedAnalyticsConfigurationPayload, 'enabled' | 'proxyBaseUrl' | 'source' | 'trackingId'>;
 
 // @public (undocumented)
 interface UpdateBasicConfigurationActionCreatorPayload {
@@ -5821,7 +5834,7 @@ export interface WordCorrection {
 // dist/definitions/app/commerce-engine/commerce-engine.d.ts:39:5 - (ae-forgotten-export) The symbol "ManualNumericFacetSetState" needs to be exported by the entry point commerce.index.d.ts
 // dist/definitions/app/commerce-engine/commerce-engine.d.ts:45:5 - (ae-forgotten-export) The symbol "CommerceQueryState" needs to be exported by the entry point commerce.index.d.ts
 // dist/definitions/app/commerce-engine/commerce-engine.d.ts:54:5 - (ae-forgotten-export) The symbol "TriggerState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/controllers/commerce/core/facets/numeric/headless-commerce-numeric-facet.d.ts:16:5 - (ae-forgotten-export) The symbol "NumericFacetDomain_3" needs to be exported by the entry point commerce.index.d.ts
+// dist/definitions/controllers/commerce/core/facets/numeric/headless-commerce-numeric-facet.d.ts:14:5 - (ae-forgotten-export) The symbol "NumericFacetDomain_3" needs to be exported by the entry point commerce.index.d.ts
 // dist/definitions/features/analytics/analytics-utils.d.ts:37:5 - (ae-forgotten-export) The symbol "PrepareAnalyticsFunction" needs to be exported by the entry point commerce.index.d.ts
 // dist/definitions/features/analytics/analytics-utils.d.ts:48:5 - (ae-forgotten-export) The symbol "ThunkExtraArguments" needs to be exported by the entry point commerce.index.d.ts
 // dist/definitions/features/commerce/facets/facet-set/facet-set-state.d.ts:3:5 - (ae-forgotten-export) The symbol "AnyFacetRequest" needs to be exported by the entry point commerce.index.d.ts

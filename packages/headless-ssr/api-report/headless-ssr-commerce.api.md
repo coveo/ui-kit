@@ -66,6 +66,7 @@ import { deserializeRelativeDate } from '@coveo/headless/commerce';
 import type { DidYouMean } from '@coveo/headless/commerce';
 import type { DidYouMeanState } from '@coveo/headless/commerce';
 import { EngineConfiguration } from '@coveo/headless/commerce';
+import { EventProtocolAnalytics } from '@coveo/headless/commerce';
 import { ExactMatchExpression } from '@coveo/headless';
 import type { FacetGenerator as FacetGenerator_2 } from '@coveo/headless/commerce';
 import type { FacetType } from '@coveo/headless/commerce';
@@ -95,6 +96,7 @@ import { InteractiveProduct } from '@coveo/headless/commerce';
 import { InteractiveProductOptions } from '@coveo/headless/commerce';
 import { InteractiveProductProps } from '@coveo/headless/commerce';
 import { KeywordExpression } from '@coveo/headless';
+import { LegacyAnalytics } from '@coveo/headless/commerce';
 import { loadCartActions } from '@coveo/headless/commerce';
 import { loadCategoryFacetSetActions } from '@coveo/headless/commerce';
 import { loadConfigurationActions } from '@coveo/headless/commerce';
@@ -226,6 +228,7 @@ import { SetItemsPayload } from '@coveo/headless/commerce';
 import { SetLocationPayload } from '@coveo/headless/commerce';
 import { SetPageSizePayload } from '@coveo/headless/commerce';
 import { SetViewPayload } from '@coveo/headless/commerce';
+import { SharedAnalytics } from '@coveo/headless/commerce';
 import type { Sort } from '@coveo/headless/commerce';
 import { SortActionCreators } from '@coveo/headless/commerce';
 import { SortBy } from '@coveo/headless/commerce';
@@ -639,6 +642,8 @@ export interface EngineStaticState<TControllerStates extends ControllerStaticSta
     searchActions: UnknownAction[];
 }
 
+export { EventProtocolAnalytics }
+
 export { ExactMatchExpression }
 
 // @public
@@ -731,6 +736,8 @@ export { InteractiveProductProps }
 type IsRecommendationController<TController extends ControllerDefinition<Controller>> = HasKey<TController, typeof recommendationInternalOptionKey>;
 
 export { KeywordExpression }
+
+export { LegacyAnalytics }
 
 // @public (undocumented)
 interface ListingAndStandaloneController {
@@ -1148,6 +1155,8 @@ export { SetLocationPayload }
 export { SetPageSizePayload }
 
 export { SetViewPayload }
+
+export { SharedAnalytics }
 
 // @public (undocumented)
 export enum SolutionType {

@@ -1,4 +1,0 @@
-{
-  "./ssr": "headless-react-ssr.api.md",
-  "./ssr-commerce": "headless-react-ssr-commerce.api.md"
-}

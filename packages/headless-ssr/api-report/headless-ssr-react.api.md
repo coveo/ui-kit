@@ -120,6 +120,8 @@ import { EcommerceDefaultFieldsToInclude } from '@coveo/headless';
 import { EnableFacetActionCreatorPayload } from '@coveo/headless';
 import { EngineConfiguration } from '@coveo/headless';
 import { ErrorPayload } from '@coveo/headless';
+import { EventProtocolAnalytics } from '@coveo/headless';
+import { EventProtocolAnalyticsConfigurationPayload } from '@coveo/headless';
 import { ExactMatchExpression } from '@coveo/headless';
 import { ExcerptLengthActionCreators } from '@coveo/headless';
 import { ExecuteTrigger } from '@coveo/headless';
@@ -185,6 +187,8 @@ import { InstantResults } from '@coveo/headless';
 import { InstantResultsActionCreators } from '@coveo/headless';
 import { InstantResultsState } from '@coveo/headless';
 import { KeywordExpression } from '@coveo/headless';
+import { LegacyAnalytics } from '@coveo/headless';
+import { LegacyAnalyticsConfigurationPayload } from '@coveo/headless';
 import type { LegacySearchAction } from '@coveo/headless/ssr-internal';
 import { loadAdvancedSearchQueryActions } from '@coveo/headless';
 import { loadBreadcrumbActions } from '@coveo/headless';
@@ -379,6 +383,8 @@ import { SecurityIdentity } from '@coveo/headless';
 import { SelectQuerySuggestionActionCreatorPayload } from '@coveo/headless';
 import { SetOriginLevel2ActionCreatorPayload } from '@coveo/headless';
 import { SetOriginLevel3ActionCreatorPayload } from '@coveo/headless';
+import { SharedAnalytics } from '@coveo/headless';
+import { SharedAnalyticsConfigurationPayload } from '@coveo/headless';
 import { SmartSnippet } from '@coveo/headless';
 import { SmartSnippetCore } from '@coveo/headless';
 import { SmartSnippetFeedback } from '@coveo/headless';
@@ -959,6 +965,10 @@ export interface EngineStaticState<TControllerStates extends ControllerStaticSta
 
 export { ErrorPayload }
 
+export { EventProtocolAnalytics }
+
+export { EventProtocolAnalyticsConfigurationPayload }
+
 export { ExactMatchExpression }
 
 export { ExcerptLengthActionCreators }
@@ -1154,6 +1164,10 @@ export interface InstantResultsDefinition extends ControllerDefinition<SearchEng
 export { InstantResultsState }
 
 export { KeywordExpression }
+
+export { LegacyAnalytics }
+
+export { LegacyAnalyticsConfigurationPayload }
 
 export { loadAdvancedSearchQueryActions }
 
@@ -1689,6 +1703,10 @@ type SerializedValue<T> = T extends AnyFunction ? never : T extends {
 export { SetOriginLevel2ActionCreatorPayload }
 
 export { SetOriginLevel3ActionCreatorPayload }
+
+export { SharedAnalytics }
+
+export { SharedAnalyticsConfigurationPayload }
 
 export { SmartSnippet }
 

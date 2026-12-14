@@ -5,7 +5,5 @@
   "./insight": "headless-insight.api.md",
   "./package.json": null,
   "./recommendation": "headless-recommendation.api.md",
-  "./ssr": "headless-ssr.api.md",
-  "./ssr-commerce": "headless-ssr-commerce.api.md",
   "./ssr-internal": "headless-ssr-internal.api.md"
 }
