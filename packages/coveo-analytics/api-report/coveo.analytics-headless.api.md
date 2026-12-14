@@ -2093,10 +2093,10 @@ interface WebStorage {
 
 // Warnings were encountered during analysis:
 //
-// dist/definitions/searchPage/searchPageEvents.d.ts:231:5 - (ae-forgotten-export) The symbol "GeneratedAnswerDocumentIdentifier" needs to be exported by the entry point headless.d.ts
-// dist/definitions/searchPage/searchPageEvents.d.ts:247:5 - (ae-forgotten-export) The symbol "GeneratedAnswerRephraseFormat" needs to be exported by the entry point headless.d.ts
-// dist/definitions/searchPage/searchPageEvents.d.ts:250:5 - (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackReason" needs to be exported by the entry point headless.d.ts
-// dist/definitions/searchPage/searchPageEvents.d.ts:256:5 - (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackReasonOption" needs to be exported by the entry point headless.d.ts
+// (ae-forgotten-export) The symbol "GeneratedAnswerDocumentIdentifier" needs to be exported by the entry point headless.d.ts
+// (ae-forgotten-export) The symbol "GeneratedAnswerRephraseFormat" needs to be exported by the entry point headless.d.ts
+// (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackReason" needs to be exported by the entry point headless.d.ts
+// (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackReasonOption" needs to be exported by the entry point headless.d.ts
 
 // (No @packageDocumentation comment for this package)
 

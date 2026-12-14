@@ -33,6 +33,7 @@ import {
   serializeManifest,
   typedEntryPoints,
 } from './entry-points.mjs';
+import {normalizeReport} from './report.mjs';
 import {extractorConfig} from './extractor-config.mjs';
 
 const MANIFEST_FILE_NAME = 'entry-points.json';
@@ -82,7 +83,7 @@ for (const {subpath, types} of entryPoints) {
     configObject: extractorConfig({
       projectFolder,
       typesPath,
-      reportFolder,
+      reportFolder: reportTempFolder,
       reportTempFolder,
       fileName,
     }),
@@ -90,7 +91,7 @@ for (const {subpath, types} of entryPoints) {
     packageJsonFullPath: join(projectFolder, 'package.json'),
   });
   const result = Extractor.invoke(config, {
-    localBuild: update,
+    localBuild: true,
     showVerboseMessages: false,
     messageCallback(message) {
       if (message.logLevel === ExtractorLogLevel.Info && !message.text.includes('Warning:')) {
@@ -99,16 +100,25 @@ for (const {subpath, types} of entryPoints) {
     },
   });
   const label = `${subpath} (api-report/${fileName})`;
-  if (!result.succeeded) {
+  if (!result.succeeded || result.warningCount > 0) {
     failures.push(
-      result.apiReportChanged
-        ? `${label}: the report is out of date.`
-        : `${label}: ${result.errorCount} error(s) and ${result.warningCount} warning(s), see above.`
+      `${label}: ${result.errorCount} error(s) and ${result.warningCount} warning(s), see above.`
     );
-  } else if (update && result.apiReportChanged) {
+    continue;
+  }
+  const report = normalizeReport(readFileSync(join(reportTempFolder, fileName), 'utf8'));
+  const committedPath = join(reportFolder, fileName);
+  const committed = existsSync(committedPath) ? readFileSync(committedPath, 'utf8') : undefined;
+  const upToDate = update
+    ? committed === report
+    : committed !== undefined && normalizeReport(committed) === report;
+  if (upToDate) {
+    console.info(`ok       ${label}`);
+  } else if (update) {
+    writeFileSync(committedPath, report);
     console.info(`updated  ${label}`);
   } else {
-    console.info(`ok       ${label}`);
+    failures.push(`${label}: ${committed === undefined ? 'missing' : 'out of date'}.`);
   }
 }
 
