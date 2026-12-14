@@ -55,6 +55,10 @@ describe('atomic-ipx-tabs', () => {
       const {tabBar} = await renderComponent();
       expect(tabBar).not.toBeNull();
       expect(tabBar?.tagName.toLowerCase()).toBe('atomic-tab-bar');
+      expect(tabBar).toHaveAttribute(
+        'exportparts',
+        'popover-button, value-label, arrow-icon, backdrop, overflow-tabs, popover-tab'
+      );
     });
 
     it('should pass slotted content to atomic-tab-bar', async () => {

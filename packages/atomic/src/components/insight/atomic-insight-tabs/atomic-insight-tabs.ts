@@ -12,6 +12,12 @@ import '@/src/components/common/atomic-tab-bar/atomic-tab-bar';
  * This is an internal component used within the Insight Panel interface.
  *
  * @internal
+ * @part popover-button - The "More" button that opens the popover of the tabs that don't fit.
+ * @part value-label - The label of the "More" button.
+ * @part arrow-icon - The arrow icon of the "More" button.
+ * @part backdrop - The backdrop behind the popover.
+ * @part overflow-tabs - The list of the tabs that don't fit.
+ * @part popover-tab - Each tab in the popover.
  * @slot default - The slot for `atomic-insight-tab` elements.
  */
 @customElement('atomic-insight-tabs')
@@ -40,6 +46,7 @@ export class AtomicInsightTabs
   @errorGuard()
   protected render() {
     return html`<atomic-tab-bar
+      exportparts="popover-button, value-label, arrow-icon, backdrop, overflow-tabs, popover-tab"
       ><div role="tablist" style="display:flex;flex-direction:row;width:100%">
         <slot @slotchange=${this.onSlotChange}></slot></div
     ></atomic-tab-bar>`;

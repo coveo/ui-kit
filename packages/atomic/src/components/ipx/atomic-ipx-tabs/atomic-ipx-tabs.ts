@@ -11,6 +11,12 @@ import '@/src/components/common/atomic-tab-bar/atomic-tab-bar';
  * @internal
  * The `atomic-ipx-tabs` component is a wrapper around `atomic-tab-bar` for IPX interfaces.
  *
+ * @part popover-button - The "More" button that opens the popover of the tabs that don't fit.
+ * @part value-label - The label of the "More" button.
+ * @part arrow-icon - The arrow icon of the "More" button.
+ * @part backdrop - The backdrop behind the popover.
+ * @part overflow-tabs - The list of the tabs that don't fit.
+ * @part popover-tab - Each tab in the popover.
  * @slot default - The tab elements to display within the tab bar.
  */
 @customElement('atomic-ipx-tabs')
@@ -36,6 +42,7 @@ export class AtomicIpxTabs extends LitElement implements InitializableComponent<
   @errorGuard()
   render() {
     return html`<atomic-tab-bar
+      exportparts="popover-button, value-label, arrow-icon, backdrop, overflow-tabs, popover-tab"
       ><div role="tablist" style="display:flex;flex-direction:row;width:100%">
         <slot @slotchange=${this.onSlotChange}></slot></div
     ></atomic-tab-bar>`;

@@ -204,6 +204,14 @@ describe('atomic-insight-tabs', () => {
       expect(cases.style.visibility).toBe('visible');
     });
 
+    it('should let the page style the popover entries through the forwarded parts', async () => {
+      addPageStyle('atomic-insight-tabs::part(popover-tab) { opacity: 0.5; }');
+      const {popoverEntries} = await renderNarrowTabs();
+
+      await vi.waitFor(() => expect(popoverEntries()).toHaveLength(1));
+      expect(getComputedStyle(popoverEntries()[0]).opacity).toBe('0.5');
+    });
+
     it('should select the overflowing tab from its popover entry', async () => {
       const {tabs, popoverEntries} = await renderNarrowTabs();
       const knowledge = tabs[2];
