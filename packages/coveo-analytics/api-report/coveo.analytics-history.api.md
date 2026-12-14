@@ -20,15 +20,13 @@ export interface HistoryElement {
 class HistoryStore {
     // Warning: (ae-forgotten-export) The symbol "WebStorage" needs to be exported by the entry point history.d.ts
     constructor(store?: WebStorage);
-    // (undocumented)
     addElementAsync(elem: HistoryElement): Promise<void>;
     // (undocumented)
     clear(): void;
     // (undocumented)
     getHistoryAsync(): Promise<HistoryElement[]>;
-    // (undocumented)
+    // @deprecated
     getMostRecentElement(): HistoryElement | null;
-    // (undocumented)
     getMostRecentElementAsync(): Promise<HistoryElement | null>;
     // (undocumented)
     setHistory(history: HistoryElement[]): void;
