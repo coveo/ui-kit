@@ -1,7 +1,5 @@
 import {ColorParser} from './color-parser';
 
-export {getWordsHighlights, HIGHLIGHT_PREFIX} from './iframe-parser';
-
 export class QuickviewWordHighlight {
   public readonly focusedColor: string;
   public readonly previewBorderColor: string;
