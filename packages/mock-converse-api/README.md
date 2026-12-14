@@ -57,7 +57,7 @@ the `analyticsRef` a client sends:
 ```
 
 Each product, product child and related document of a `ProductResearchCard` or a `ComparisonTable`
-carries an `analyticsRef`, as the Thermidor Analytics RFC describes for step 1:
+carries an `analyticsRef`, as the analytics RFC describes for step 1:
 `base64url('v1').base64url(content)`, where the content is compact JSON with sorted keys, as
 agent-smith's encoder writes it: `{"position":1,"turnId":"…"}` for a product, and
 `{"permanentid":"…","position":1,"turnId":"…"}` for a related document, whose `clickUri` stands in

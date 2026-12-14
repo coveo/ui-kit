@@ -22,7 +22,7 @@ Agent Gateway.
 | ------------------------ | ---------------------------------------------------------------------------------- |
 | `pnpm dev`               | The public demo organization (no configuration needed)                             |
 | `pnpm dev:local`         | The organization in your `.env.local`                                              |
-| `pnpm dev:agent-gateway` | A local Agent Gateway on port 8990, such as thermidor-stack's (needs `.env.local`) |
+| `pnpm dev:agent-gateway` | A local Agent Gateway on port 8990 (needs `.env.local`) |
 
 For `dev:local` and `dev:agent-gateway`, copy `.env.example` to `.env.local` and set
 `VITE_COVEO_ORGANIZATION_ID` with its token, agent configuration ID, tracking ID and locale

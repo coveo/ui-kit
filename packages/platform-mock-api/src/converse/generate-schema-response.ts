@@ -241,7 +241,7 @@ function withActionAnnouncements(events: ConverseEvent[]): ConverseEvent[] {
   });
 }
 
-// The producer writes an `analyticsRef` on each item it returns (Thermidor Analytics RFC, step 1):
+// The producer writes an `analyticsRef` on each item it returns (analytics RFC, step 1):
 // `base64url('v1').base64url(content)`, where the content holds what the client can't provide, the
 // turn that showed the item and its position, counted from 1 across the answer, and, for a related
 // document, its permanentid. The content is compact JSON with sorted keys, as agent-smith's encoder
