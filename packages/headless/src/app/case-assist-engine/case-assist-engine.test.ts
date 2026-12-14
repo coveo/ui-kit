@@ -140,4 +140,14 @@ describe('buildCaseAssistEngine', () => {
 
     expect(thunkRelay).toBe(engine.relay);
   });
+
+  it('applies the case assist ID and locale when proxyBaseUrl is not a URL', () => {
+    options.configuration.proxyBaseUrl = 'not-a-url';
+    initEngine();
+
+    expect(engine.state.caseAssistConfiguration).toEqual({
+      caseAssistId: 'sample-case-assist-id',
+      locale: 'fr-CA',
+    });
+  });
 });

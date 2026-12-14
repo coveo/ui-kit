@@ -3,7 +3,7 @@ import {createAction} from '@reduxjs/toolkit';
 import {
   nonEmptyString,
   requiredNonEmptyString,
-  validatePayload,
+  validatePayloadIgnoringInvalidOptions,
 } from '../../utils/validate-payload.js';
 
 interface SetCaseAssistConfigurationActionCreatorPayload {
@@ -29,7 +29,7 @@ interface SetCaseAssistConfigurationActionCreatorPayload {
 export const setCaseAssistConfiguration = createAction(
   'caseAssistConfiguration/set',
   (payload: SetCaseAssistConfigurationActionCreatorPayload) =>
-    validatePayload(payload, {
+    validatePayloadIgnoringInvalidOptions(payload, {
       caseAssistId: requiredNonEmptyString,
       locale: nonEmptyString,
       proxyBaseUrl: new StringValue({required: false, url: true}),

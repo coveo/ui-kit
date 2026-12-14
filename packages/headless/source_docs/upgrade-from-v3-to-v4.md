@@ -81,6 +81,38 @@ import {buildSearchEngine} from '@coveo/headless'; // dist/esm/index.js
 
 Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
+### Engine configuration
+
+#### Invalid configuration options <!-- KIT-6596 -->
+
+An invalid option no longer discards every option of its block: Headless ignores only the invalid options and applies the valid ones. In v3, one invalid option in the analytics configuration, the search configuration of the search, recommendation and insight engines, or the Case Assist configuration made every option of that block keep its default.
+
+**Headless Version 3**
+
+```ts
+const engine = buildSearchEngine({
+  configuration: {
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {enabled: false, analyticsMode: 'legacy', userDisplayName: ''},
+  },
+});
+// engine.state.configuration.analytics: enabled is true and analyticsMode is 'next'.
+```
+
+**Headless Version 4**
+
+```ts
+const engine = buildSearchEngine({
+  configuration: {
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {enabled: false, analyticsMode: 'legacy', userDisplayName: ''},
+  },
+});
+// engine.state.configuration.analytics: enabled is false and analyticsMode is 'legacy'.
+```
+
+Before you upgrade, run your app on the latest 3.x release and fix the options its error log names after "The following options are invalid": from v4, the options beside them apply, so `enabled: false` stops analytics, `analyticsMode: 'legacy'` sends events to Coveo UA, and `locale`, `timezone` and `caseAssistId` apply. An invalid required option still discards its block.
+
 ### Analytics
 
 #### Coveo UA-only analytics options <!-- KIT-6961 -->

@@ -1,4 +1,4 @@
-import {NumberValue, Schema, SchemaValidationError} from '@coveo/bueno';
+import {NumberValue, RecordValue, Schema, SchemaValidationError} from '@coveo/bueno';
 import type {CoreEngine} from '../app/engine.js';
 import {buildMockSearchEngine} from '../test/mock-engine-v2.js';
 import {createMockState} from '../test/mock-state.js';
@@ -8,6 +8,7 @@ import {
   validateOptions,
   validatePayload,
   validatePayloadAndThrow,
+  validatePayloadIgnoringInvalidOptions,
 } from './validate-payload.js';
 
 const definition = {
@@ -64,6 +65,85 @@ describe('validatePayloadAndThrow', () => {
   it(`when SchemaValue payload is invalid
   should throw an error`, () => {
     expect(() => validatePayloadAndThrow(11, value)).toThrow();
+  });
+});
+
+describe('validatePayloadIgnoringInvalidOptions', () => {
+  const optionsDefinition = {
+    id: new NumberValue({required: true, max: 10}),
+    min: new NumberValue({min: 0}),
+    max: new NumberValue({max: 10}),
+  };
+
+  it('when every option is valid, returns the payload without error', () => {
+    const validated = validatePayloadIgnoringInvalidOptions(
+      {id: 1, min: 1, max: 1},
+      optionsDefinition
+    );
+
+    expect(validated).toEqual({payload: {id: 1, min: 1, max: 1}});
+  });
+
+  it('when an optional option is invalid, returns the payload without it and an error naming it', () => {
+    const validated = validatePayloadIgnoringInvalidOptions(
+      {id: 1, min: -1, max: 1},
+      optionsDefinition
+    );
+
+    expect(validated.payload).toEqual({id: 1, max: 1});
+    expect(validated.error?.name).toBe('IgnoredInvalidOptionsError');
+    expect(validated.error?.message).toContain('min: ');
+    expect(validated.error?.message).not.toContain('max: ');
+  });
+
+  it('when several optional options are invalid, names each of them', () => {
+    const validated = validatePayloadIgnoringInvalidOptions(
+      {id: 1, min: -1, max: 11},
+      optionsDefinition
+    );
+
+    expect(validated.payload).toEqual({id: 1});
+    expect(validated.error?.message).toContain('min: ');
+    expect(validated.error?.message).toContain('max: ');
+  });
+
+  it('when a required option is invalid, returns the whole payload and a SchemaValidationError naming it', () => {
+    const validated = validatePayloadIgnoringInvalidOptions(
+      {id: 11, min: -1, max: 1},
+      optionsDefinition
+    );
+
+    expect(validated.payload).toEqual({id: 11, min: -1, max: 1});
+    expect(validated.error?.name).toBe('SchemaValidationError');
+    expect(validated.error?.message).toContain('id: ');
+    expect(validated.error?.message).toContain('min: ');
+  });
+
+  it('when a required option is missing, returns a SchemaValidationError', () => {
+    const validated = validatePayloadIgnoringInvalidOptions({min: 1}, optionsDefinition);
+
+    expect(validated.error?.name).toBe('SchemaValidationError');
+  });
+
+  it('when a validator throws on an optional option, ignores that option', () => {
+    const validated = validatePayloadIgnoringInvalidOptions(
+      {id: 1, record: null},
+      {
+        id: new NumberValue({required: true}),
+        record: new RecordValue({values: {key: new NumberValue()}}),
+      }
+    );
+
+    expect(validated.payload).toEqual({id: 1});
+    expect(validated.error?.name).toBe('IgnoredInvalidOptionsError');
+    expect(validated.error?.message).toContain('record: ');
+  });
+
+  it('does not change the given payload', () => {
+    const payload = {id: 1, min: -1};
+    validatePayloadIgnoringInvalidOptions(payload, optionsDefinition);
+
+    expect(payload).toEqual({id: 1, min: -1});
   });
 });
 
