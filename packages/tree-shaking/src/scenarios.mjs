@@ -231,20 +231,6 @@ export const scenarios = [
     mustNotInclude: [/^packages\/coveo-analytics\/dist\/(library|browser)\.js$/],
   },
   {
-    name: '@coveo/headless-react - ssr, defineSearchEngine',
-    code: "export {defineSearchEngine} from '@coveo/headless-react/ssr';",
-    external: ['@coveo/headless', 'react', 'react-dom'],
-    limitKB: 1.05,
-    mustNotInclude: [/^packages\/headless-react\/dist\/ssr-commerce\//],
-  },
-  {
-    name: '@coveo/headless-react - ssr-commerce, defineCommerceEngine',
-    code: "export {defineCommerceEngine} from '@coveo/headless-react/ssr-commerce';",
-    external: ['@coveo/headless', 'react', 'react-dom'],
-    limitKB: 1.5,
-    mustNotInclude: [/^packages\/headless-react\/dist\/ssr\//],
-  },
-  {
     name: '@coveo/headless-ssr - main, defineSearchEngine',
     code: "export {defineSearchEngine} from '@coveo/headless-ssr';",
     external: ['@coveo/headless'],
@@ -257,6 +243,20 @@ export const scenarios = [
     external: ['@coveo/headless'],
     limitKB: 4.75,
     mustNotInclude: [/^packages\/headless-ssr\/dist\/(search|react)\//],
+  },
+  {
+    name: '@coveo/headless-ssr - react, defineSearchEngine',
+    code: "export {defineSearchEngine} from '@coveo/headless-ssr/react';",
+    external: ['@coveo/headless', 'react', 'react-dom'],
+    limitKB: 4.25,
+    mustNotInclude: [/^packages\/headless-ssr\/dist\/(commerce|react\/commerce)\//],
+  },
+  {
+    name: '@coveo/headless-ssr - react/commerce, defineCommerceEngine',
+    code: "export {defineCommerceEngine} from '@coveo/headless-ssr/react/commerce';",
+    external: ['@coveo/headless', 'react', 'react-dom'],
+    limitKB: 6,
+    mustNotInclude: [/^packages\/headless-ssr\/dist\/(search|react\/search)\//],
   },
   {
     name: '@coveo/relay - main, createRelay',

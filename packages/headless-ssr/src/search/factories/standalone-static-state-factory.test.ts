@@ -1,7 +1,7 @@
 import type {MockInstance} from 'vitest';
 import type {NavigatorContext} from '@coveo/headless-src/app/navigator-context-provider.js';
 import type {SearchEngineConfiguration} from '@coveo/headless-src/app/search-engine/search-engine-configuration.js';
-import {buildMockSSRSearchEngine} from '@coveo/headless-src/test/mock-engine-v2.js';
+import {buildMockSSRSearchEngine} from '../../test/mock-ssr-engine.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import {defineMockSearchController} from '../../test/mock-ssr-controller-definitions.js';
 import {createMockState} from '@coveo/headless-src/test/mock-state.js';

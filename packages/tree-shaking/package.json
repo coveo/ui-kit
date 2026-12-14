@@ -16,7 +16,6 @@
     "@coveo/bueno": "workspace:*",
     "@coveo/converse": "workspace:*",
     "@coveo/headless": "workspace:*",
-    "@coveo/headless-react": "workspace:*",
     "@coveo/headless-ssr": "workspace:*",
     "@coveo/relay": "workspace:*",
     "@coveo/shopify": "workspace:*",

@@ -31,7 +31,7 @@ Headless requires Node.js 24 (24.11.0 or later).
 
 > [!NOTE]
 >
-> If your project uses TypeScript, you must use TypeScript 6 with Headless. Set `"moduleResolution": "bundler"` to use secondary entry points such as `@coveo/headless/commerce` or `@coveo/headless/ssr`.
+> If your project uses TypeScript, you must use TypeScript 6 with Headless. Set `"moduleResolution": "bundler"` to use secondary entry points such as `@coveo/headless/commerce` or `@coveo/headless/insight`.
 > The `classic`, `node10`, and `node` `moduleResolution` options are not supported.
 > TypeScript is optional for JavaScript projects.
 > See [TypeScript module resolution](https://www.typescriptlang.org/docs/handbook/modules/theory.html#module-resolution) and [Announcing TypeScript 5.0 `--moduleResolution bundler`](https://devblogs.microsoft.com/typescript/announcing-typescript-5-0/#--moduleresolution-bundler).
@@ -47,7 +47,6 @@ These engine builder functions are:
 - [`buildCommerceEngine`](https://docs.coveo.com/en/o52e9091/) (imported from `@coveo/headless/commerce`)
 - `buildInsightEngine` (imported from `@coveo/headless/insight`)
 - `buildRecommendationEngine` (imported from `@coveo/headless/recommendation`)
-- `defineSearchEngine` (imported from `@coveo/headless/ssr`)
 
 You’ll specify your _search endpoint_ configuration through this instance (that is, where to send Coveo search requests and how to [authenticate](https://docs.coveo.com/en/2120/) them).
 
