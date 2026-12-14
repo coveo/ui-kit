@@ -1,4 +1,4 @@
-import type {Locator, Page, Request} from '@playwright/test';
+import {expect, type Locator, type Page, type Request} from '@playwright/test';
 import {
   AnalyticsMode,
   AnalyticsModeEnum,
@@ -7,7 +7,9 @@ import {AnalyticsObject} from '../../../../../../playwright/page-object/analytic
 import {isRgaEvaluationRequest} from '../../../../../../playwright/utils/requests';
 import type {AgentEvent} from '@coveo/platform-mock-api/agent';
 
-const minimumCitationTooltipDisplayDurationMs = 1500;
+// Mirrors minimumTooltipDisplayDurationMs in quanticCitation.js: a shorter hover logs no analytics.
+const citationTooltipMinimumDisplayDurationMs = 1000;
+const citationTooltipHoldMarginMs = 250;
 const removeUnknownFields = (object: Record<string, unknown>) => {
   return Object.fromEntries(
     Object.entries(object).filter(([, value]) => value !== 'unknown')
@@ -127,10 +129,26 @@ export class GeneratedAnswerObject {
     return this.page.getByRole('button', {name: /Done/i});
   }
 
+  get citations(): Locator {
+    return this.page
+      .getByTestId('generated-answer-body__citations')
+      .locator('c-quantic-citation');
+  }
+
   get citationLink(): Locator {
     return this.page
       .getByTestId('generated-answer-body__citations')
       .locator('.citation__link');
+  }
+
+  citationTooltip(index: number): Locator {
+    return this.citations.nth(index).locator('.tooltip__content');
+  }
+
+  get generatedAnswerContent(): Locator {
+    return this.page.locator(
+      'c-quantic-generated-answer-content .generated-answer-content__answer'
+    );
   }
 
   get showMoreButton(): Locator {
@@ -154,10 +172,15 @@ export class GeneratedAnswerObject {
   }
 
   async hoverOverCitation(index: number): Promise<void> {
-    // waiting 1000ms to allow the component to render completely, cause any re-rendering abort the hover action.
-    await this.page.waitForTimeout(1000);
+    // A markdown answer stays empty until its libraries load, then pushes the citations down and out from under the mouse.
+    await expect(this.generatedAnswerContent.first()).toBeVisible();
     await this.citationLink.nth(index).hover();
-    await this.page.waitForTimeout(minimumCitationTooltipDisplayDurationMs);
+    const tooltip = this.citationTooltip(index);
+    await expect(tooltip).toBeVisible();
+    await this.page.waitForTimeout(
+      citationTooltipMinimumDisplayDurationMs + citationTooltipHoldMarginMs
+    );
+    await expect(tooltip).toBeVisible();
     await this.page.mouse.move(0, 0);
   }
 
