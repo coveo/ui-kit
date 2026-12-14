@@ -376,7 +376,7 @@ Write the attribute as a JSON array, or set the `fieldsToIncludeInCitations` pro
 
 #### Field components in shadow DOM <!-- KIT-6954 -->
 
-The field components that you put in a result template now render their markup in their own shadow root, so a `<style>` element in the template, or page CSS, no longer reaches the elements inside them. Style them through the parts and CSS custom properties listed below: each field exports its parts, so `atomic-result::part(<part>)` works from the page as well as `atomic-result-text::part(<part>)` from the template. The layout of the fields doesn't change.
+The field components that you put in a result template now render their markup in their own shadow root, so a `<style>` element in the template, or page CSS, no longer reaches the elements inside them. Style them from the template's `<style>` element through the parts listed below, such as `atomic-result-text::part(highlight)`, or through the CSS custom properties, which also inherit from page CSS, such as `atomic-result-list { --atomic-result-link-color: darkblue; }`. Page CSS can't use the parts: the lists render each item in their own shadow root, so a rule such as `atomic-result::part(highlight)` doesn't reach the fields of a listed item. The layout of the fields doesn't change.
 
 **Atomic Version 3**
 

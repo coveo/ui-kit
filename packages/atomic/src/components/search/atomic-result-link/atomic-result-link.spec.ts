@@ -439,6 +439,15 @@ describe('atomic-result-link', () => {
       expect(getComputedStyle(parts(element).link!).fontWeight).toBe('900');
     });
 
+    it('should let a style element of the result template style the link part', async () => {
+      const {element, atomicResult} = await renderComponent();
+      const style = document.createElement('style');
+      style.textContent = 'atomic-result-link::part(link) { font-weight: 800; }';
+      atomicResult.shadowRoot!.append(style);
+
+      expect(getComputedStyle(parts(element).link!).fontWeight).toBe('800');
+    });
+
     it('should apply --atomic-result-link-color to the link', async () => {
       addPageStyle('atomic-result { --atomic-result-link-color: rgb(1, 2, 3); }');
       const {element} = await renderComponent();
