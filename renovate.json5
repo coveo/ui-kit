@@ -130,16 +130,8 @@
     'fix-esm-import-path',
     // Ignore marked to not have a floating PR.
     'marked',
-    // Ignore stencil since it is getting removed.
-    '@stencil/core',
-    '@stencil/angular-output-target',
-    '@stencil/react-output-target',
-    '@stencil-community/postcss',
-    // Ignore gts since it is getting removed.
-    'gts',
     // Ignore jest since Atomic moved to Vitest and templates use catalog.
     'jest',
-    'jest-cli',
     '@types/jest',
     'jest-environment-node',
     'jest-environment-jsdom',
