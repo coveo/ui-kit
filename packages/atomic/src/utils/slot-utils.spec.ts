@@ -269,6 +269,15 @@ describe('flat tree helpers', () => {
       ]);
     });
 
+    it('should not list the fallback content of a slot that has only text assigned', () => {
+      first.remove();
+      second.remove();
+      host.append(document.createTextNode('\n  '));
+      list.querySelector('slot')!.innerHTML = '<u>fallback</u>';
+
+      expect(getFlatTreeDescendants(list).map((element) => element.tagName)).toEqual(['I']);
+    });
+
     it('should list the fallback content of a slot that has no assigned element, once', () => {
       first.remove();
       second.remove();

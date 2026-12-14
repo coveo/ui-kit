@@ -60,18 +60,16 @@ export function closestInFlatTree<T extends Element = Element>(
 
 /**
  * The descendants of `root`, in order, with each `<slot>` replaced by the elements assigned to it
- * and their descendants, or by its fallback content when nothing is assigned to it. Without slots,
- * this is the same as `root.querySelectorAll('*')`.
+ * and their descendants, or by its fallback elements when no node, not even text, is assigned to
+ * it. Without slots, this is the same as `root.querySelectorAll('*')`.
  */
 export function getFlatTreeDescendants(root: Element): Element[] {
   return Array.from(root.children).flatMap((child) => {
     if (!(child instanceof HTMLSlotElement)) {
       return [child, ...getFlatTreeDescendants(child)];
     }
-    const assigned = child.assignedElements({flatten: true});
-    if (!assigned.length) {
-      return getFlatTreeDescendants(child);
-    }
-    return assigned.flatMap((element) => [element, ...getFlatTreeDescendants(element)]);
+    return child
+      .assignedElements({flatten: true})
+      .flatMap((element) => [element, ...getFlatTreeDescendants(element)]);
   });
 }
