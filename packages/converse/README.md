@@ -21,10 +21,11 @@ npm i @coveo/converse @coveo/converse-schema@beta zod
 
 The SDK has no DOM dependency and uses no browser-only or Node-only global, so it runs in browsers, Node and React Native alike. It needs these standard APIs from the runtime:
 
-- `fetch`, with a response `body` readable as a stream (`ReadableStream`), for the endpoint's server-sent events.
+- `fetch`, `Request` and `Response`, with a response `body` readable as a stream (`ReadableStream`), for the endpoint's server-sent events.
 - `TextDecoder`, to decode the streamed bytes as UTF-8.
-- `AbortController` and `AbortSignal`, to cancel a request.
-- `setTimeout` and `clearTimeout`, to wait between retries.
+- `AbortController`, `AbortSignal` and `DOMException`, to cancel a request and recognize its `AbortError`.
+- `setTimeout`, `clearTimeout` and `queueMicrotask`, to wait between retries and defer session work.
+- `structuredClone`, to copy the messages of a concurrent action's answer.
 - `crypto.randomUUID`, when present. Without it, the SDK falls back to a time-based random id.
 
 Provide any your runtime lacks with a polyfill before you call `createSession`.
