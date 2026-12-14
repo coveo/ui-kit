@@ -48,5 +48,7 @@ export const A11yTabs: Story = {
   play: async (context) => {
     await play(context);
     await testTabsA11y(context);
+    // The keyboard test ends on a focused tab, which slotted tabs now keep: snapshot the tabs at rest.
+    (context.canvasElement.ownerDocument.activeElement as HTMLElement | null)?.blur();
   },
 };
