@@ -131,16 +131,18 @@ Each wrapper component also exposes its events as observables, under the event n
 
 ```ts
 private readonly searchLayout = viewChild.required(AtomicSearchLayout);
+private readonly destroyRef = inject(DestroyRef);
 protected readonly breakpoint = signal('');
 
 ngAfterViewInit() {
-  this.searchLayout()['atomic-layout-breakpoint-change'].subscribe((event) =>
-    this.breakpoint.set(event.detail.breakpoint)
-  );
+  const breakpointChanges = this.searchLayout()['atomic-layout-breakpoint-change'];
+  breakpointChanges
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe((event) => this.breakpoint.set(event.detail.breakpoint));
 }
 ```
 
-Unsubscribe when the component is destroyed, for example by piping it through `takeUntilDestroyed(destroyRef)` from `@angular/core/rxjs-interop`.
+`takeUntilDestroyed` comes from `@angular/core/rxjs-interop`; it unsubscribes when the component is destroyed.
 
 ## Zoneless apps and change detection
 
@@ -149,7 +151,7 @@ Atomic Angular works in zoneless apps, the default since Angular 21, with no ext
 Without zone.js, and in components that use `OnPush` change detection, Angular doesn't refresh the view when code it doesn't run updates a plain class field. That code includes Headless controller subscriptions, `addEventListener` callbacks and subscriptions to the wrapper components' event observables. Store such values in [signals](https://angular.dev/guide/signals), or call `ChangeDetectorRef.markForCheck()`:
 
 ```ts
-import {type AfterViewInit, Component, signal, viewChild} from '@angular/core';
+import {type AfterViewInit, Component, DestroyRef, inject, signal, viewChild} from '@angular/core';
 import {AtomicAngularModule, AtomicSearchInterface} from '@coveo/atomic-angular';
 import {buildQuerySummary} from '@coveo/headless';
 import {engine} from './engine';
@@ -164,11 +166,13 @@ import {engine} from './engine';
 })
 export class SearchPage implements AfterViewInit {
   private readonly searchInterface = viewChild.required(AtomicSearchInterface);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly total = signal(0);
 
   async ngAfterViewInit() {
     const querySummary = buildQuerySummary(engine);
-    querySummary.subscribe(() => this.total.set(querySummary.state.total));
+    const unsubscribe = querySummary.subscribe(() => this.total.set(querySummary.state.total));
+    this.destroyRef.onDestroy(unsubscribe);
 
     await this.searchInterface().initializeWithSearchEngine(engine);
     await this.searchInterface().executeFirstSearch();
@@ -176,7 +180,7 @@ export class SearchPage implements AfterViewInit {
 }
 ```
 
-Template event bindings already mark the view for check. See [Angular without ZoneJS](https://angular.dev/guide/zoneless).
+`subscribe` returns a function that removes the listener: call it when the component is destroyed. Template event bindings already mark the view for check. See [Angular without ZoneJS](https://angular.dev/guide/zoneless).
 
 ## Result templates and the initial render
 
