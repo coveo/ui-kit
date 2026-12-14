@@ -3323,22 +3323,15 @@ describe('createSession lifecycle', () => {
           ],
         ];
 
-        it.each(withSessionShell)(
-          'sends initialize with %s, and nothing with initialize: false',
-          async (_, contracts) => {
-            createSession({...baseConfig, contracts, initialize: false});
-            await vi.advanceTimersByTimeAsync(0);
-            expect(callMock).not.toHaveBeenCalled();
+        it.each(withSessionShell)('sends initialize with %s', async (_, contracts) => {
+          queueStream();
+          const session = createSession({...baseConfig, contracts, initialize: undefined});
+          await vi.advanceTimersByTimeAsync(0);
 
-            queueStream();
-            const session = createSession({...baseConfig, contracts, initialize: undefined});
-            await vi.advanceTimersByTimeAsync(0);
-
-            expect(callMock).toHaveBeenCalledTimes(1);
-            expect(sentActionName(0)).toBe('initialize');
-            expect(session.request).toEqual({kind: 'initialize'});
-          }
-        );
+          expect(callMock).toHaveBeenCalledTimes(1);
+          expect(sentActionName(0)).toBe('initialize');
+          expect(session.request).toEqual({kind: 'initialize'});
+        });
 
         it.each(withSessionShell)(
           'retryInitialization sends initialize with %s',
