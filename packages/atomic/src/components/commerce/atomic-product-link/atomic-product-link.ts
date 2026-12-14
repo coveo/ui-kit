@@ -8,6 +8,7 @@ import {createInteractiveProductContextController} from '@/src/components/commer
 import {getAttributesFromLinkSlotContent} from '@/src/components/common/item-link/attributes-slot';
 import {
   clickItemLink,
+  isSlotOnlyWhitespace,
   renderLinkWithItemAnalytics,
 } from '@/src/components/common/item-link/item-link';
 import {bindingGuard} from '@/src/decorators/binding-guard';
@@ -72,6 +73,11 @@ export class AtomicProductLink
   private stopPropagation?: boolean;
   private removeLinkEventHandlers?: () => void;
   private anchorRef = createRef<HTMLAnchorElement>();
+  @state() private isDefaultSlotWhitespace = false;
+
+  private onDefaultSlotChange = (event: Event) => {
+    this.isDefaultSlotWhitespace = isSlotOnlyWhitespace(event);
+  };
 
   private logWarningIfNeeded(warning?: string) {
     if (warning) {
@@ -139,6 +145,11 @@ export class AtomicProductLink
 
       const {warningMessage} = interactiveProduct;
 
+      const fallback = html`<atomic-product-text
+        field="ec_name"
+        default="no-title"
+      ></atomic-product-text>`;
+
       return renderLinkWithItemAnalytics({
         props: {
           href,
@@ -166,7 +177,8 @@ export class AtomicProductLink
           },
         },
       })(html`
-        <slot><atomic-product-text field="ec_name" default="no-title"></atomic-product-text></slot>
+        <slot @slotchange=${this.onDefaultSlotChange}>${fallback}</slot
+        >${when(this.isDefaultSlotWhitespace, () => fallback)}
       `);
     })}`;
   }

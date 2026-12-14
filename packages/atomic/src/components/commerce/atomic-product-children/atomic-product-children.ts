@@ -40,7 +40,9 @@ const AMOUNT_OF_VISIBLE_CHILDREN = 5;
  * @part child-image - The image of each child product.
  * @part more-button - The "+N" button that shows how many child products are not displayed.
  *
- * @cssprop --atomic-product-child-width - The width of each child product button. In grid display, `atomic-product` sets it from the image size.
+ * In a product template with sections, `atomic-product` and `atomic-product-section-children` set the `--atomic-product-child-*` properties from the display, density and image size. To override them, set them on `atomic-product-children` itself, from the template's `<style>` element, such as `atomic-product-children { --atomic-product-child-width: 3rem; }`.
+ *
+ * @cssprop --atomic-product-child-width - The width of each child product button.
  * @cssprop --atomic-product-child-height - The height of each child product button.
  * @cssprop --atomic-product-child-max-width - The maximum width of each child product button.
  * @cssprop --atomic-product-child-aspect-ratio - The aspect ratio of each child product button.

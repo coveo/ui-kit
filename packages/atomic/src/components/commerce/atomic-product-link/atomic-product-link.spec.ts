@@ -394,10 +394,19 @@ describe('atomic-product-link', () => {
       expect(parts(element).productText).not.toBeNull();
     });
 
-    it('should hide the fallback name when the default slot holds only whitespace, as a native slot does', async () => {
-      const {element, parts} = await renderProductLink({slotContent: '\n   \n'});
+    it('should render the fallback when the default slot holds only whitespace', async () => {
+      await renderProductLink({slotContent: '\n   \n'});
 
-      expect(parts(element).link!.querySelector('slot')!.assignedNodes()).not.toHaveLength(0);
+      await expect.element(page.getByRole('link', {name: 'Test Product Name'})).toBeInTheDocument();
+    });
+
+    it('should render the fallback next to an attributes slot written on several lines', async () => {
+      const {element, parts} = await renderProductLink({
+        slotContent: html` <a slot="attributes" target="_blank"></a> `,
+      });
+
+      await expect.element(page.getByRole('link', {name: 'Test Product Name'})).toBeInTheDocument();
+      expect(parts(element).link).toHaveAttribute('target', '_blank');
     });
 
     it('should let the item style the link part', async () => {

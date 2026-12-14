@@ -8,6 +8,7 @@ import {renderInAtomicProduct} from '@/vitest-utils/testing-helpers/fixtures/ato
 import {buildFakeProduct} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/product';
 import {AtomicProductChildren} from './atomic-product-children';
 import './atomic-product-children';
+import '@/src/components/commerce/atomic-product-section-children/atomic-product-section-children';
 import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
@@ -444,6 +445,40 @@ describe('atomic-product-children', () => {
 
       expect(childProducts[0].getBoundingClientRect().width).toBe(40);
       expect(childProducts[0].getBoundingClientRect().height).toBe(30);
+    });
+
+    it('should let the template override the sizes that the children section sets', async () => {
+      const {element} = await renderInAtomicProduct<AtomicProductChildren>({
+        template: html`
+          <style>
+            atomic-product-children {
+              --atomic-product-child-width: 48px;
+              --atomic-product-child-height: 48px;
+            }
+          </style>
+          <atomic-product-section-children class="with-sections display-list image-small">
+            <atomic-product-children></atomic-product-children>
+          </atomic-product-section-children>
+        `,
+        selector: 'atomic-product-children',
+        product: buildFakeProduct({
+          children: [
+            buildFakeProduct({
+              permanentid: 'child-1',
+              ec_thumbnails: ['https://example.com/1.png'],
+            }),
+          ] as ChildProduct[],
+          totalNumberOfChildren: 1,
+        }),
+      });
+      const section = element.closest('atomic-product-section-children')!;
+      const [child] = element.shadowRoot!.querySelectorAll('button');
+
+      expect(
+        getComputedStyle(section).getPropertyValue('--atomic-product-child-width').trim()
+      ).toBe('2rem');
+      expect(child.getBoundingClientRect().width).toBe(48);
+      expect(child.getBoundingClientRect().height).toBe(48);
     });
 
     it('should stop the click propagation when slotted in an atomic-product-link', async () => {
