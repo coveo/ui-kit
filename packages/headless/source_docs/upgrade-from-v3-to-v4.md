@@ -177,7 +177,7 @@ const showMoreButton = categoryFacet.state.canShowMoreValues;
 
 #### Attached results action types <!-- KIT-6953 -->
 
-The action types of the attached results actions start with `insight/attachedResults/` instead of `insight/attachToCase/`, to match the `AttachedResults` controller and the `loadAttachedResultsActions` loader. The action creators of `loadAttachedResultsActions` and their payloads don't change.
+The action types of the attached results actions start with `insight/attachedResults/` instead of `insight/attachToCase/`, to match the `AttachedResults` controller and the `loadAttachedResultsActions` loader. Only the type strings change: the action creators of `loadAttachedResultsActions` keep their names. The same release also removes `loading` from the `setAttachedResults` payload (see the Insight removals).
 
 **Headless Version 3**
 
