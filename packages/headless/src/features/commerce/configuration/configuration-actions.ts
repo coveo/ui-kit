@@ -5,6 +5,7 @@ import {
   nonEmptyString,
   requiredTrackingId,
   validatePayload,
+  validatePayloadIgnoringInvalidOptions,
 } from '../../../utils/validate-payload.js';
 import {
   analyticsConfigurationSchema,
@@ -55,7 +56,7 @@ export type UpdateAnalyticsConfigurationPayload = Pick<
 export const updateAnalyticsConfiguration = createAction(
   'commerce/configuration/updateAnalyticsConfiguration',
   (payload: UpdateAnalyticsConfigurationPayload) => {
-    return validatePayload(payload, {
+    return validatePayloadIgnoringInvalidOptions(payload, {
       enabled: analyticsConfigurationSchema.enabled,
       proxyBaseUrl: analyticsConfigurationSchema.proxyBaseUrl,
       source: analyticsConfigurationSchema.source,

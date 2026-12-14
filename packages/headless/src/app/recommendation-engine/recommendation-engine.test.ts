@@ -132,4 +132,20 @@ describe('buildRecommendationEngine', () => {
 
     expect(thunkRelay).toBe(engine.relay);
   });
+
+  it('applies the locale and timezone when proxyBaseUrl is not a URL', () => {
+    options.configuration = {
+      ...options.configuration,
+      locale: 'fr-CA',
+      timezone: 'America/Montreal',
+      proxyBaseUrl: 'not-a-url',
+    };
+    initEngine();
+
+    expect(engine.state.configuration.search).toMatchObject({
+      locale: 'fr-CA',
+      timezone: 'America/Montreal',
+    });
+    expect(engine.state.configuration.search.apiBaseUrl).not.toBe('not-a-url');
+  });
 });

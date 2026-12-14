@@ -108,6 +108,62 @@ export const validatePayload = <P>(
   }
 };
 
+const ignoredInvalidOptionsErrorName = 'IgnoredInvalidOptionsError';
+
+/**
+ * Validates a configuration payload option by option. The payload keeps its valid options and
+ * loses its invalid optional ones, so one invalid option does not discard the others. The returned
+ * `error` names every invalid option; it is a `SchemaValidationError`, which stops the action, only
+ * when a required option is invalid.
+ * @param payload the action payload
+ * @param definition the Bueno SchemaDefinition of the payload
+ */
+export const validatePayloadIgnoringInvalidOptions = <P extends object>(
+  payload: P,
+  definition: SchemaDefinition<Required<P>>
+): {payload: P; error?: SerializedError} => {
+  if (typeof payload !== 'object' || payload === null) {
+    return validatePayload(payload, definition);
+  }
+
+  const validPayload: Partial<P> = {...payload};
+  const invalidOptions: string[] = [];
+  let isRequiredOptionInvalid = false;
+
+  for (const key of Object.keys(definition) as (keyof P)[]) {
+    const schemaValue = definition[key] as SchemaValue<unknown>;
+    const invalidMessage = schemaValue.validate(payload[key]);
+    if (invalidMessage === null) {
+      continue;
+    }
+    invalidOptions.push(`${String(key)}: ${invalidMessage}`);
+    isRequiredOptionInvalid ||= schemaValue.required;
+    delete validPayload[key];
+  }
+
+  if (!invalidOptions.length) {
+    return {payload};
+  }
+
+  if (isRequiredOptionInvalid) {
+    return {
+      payload,
+      error: {
+        name: 'SchemaValidationError',
+        message: `The following options are invalid, so none of the options apply:\n${invalidOptions.join('\n')}`,
+      },
+    };
+  }
+
+  return {
+    payload: validPayload as P,
+    error: {
+      name: ignoredInvalidOptionsErrorName,
+      message: `The following options are invalid and were ignored:\n${invalidOptions.join('\n')}`,
+    },
+  };
+};
+
 export const validateInitialState = <T extends object>(
   engine: CoreEngine | CoreEngineNext,
   schema: Schema<T>,

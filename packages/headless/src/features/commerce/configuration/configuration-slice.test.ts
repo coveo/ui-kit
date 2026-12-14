@@ -179,6 +179,21 @@ describe('commerce configuration slice', () => {
         },
       });
     });
+
+    it('applies the valid options and ignores an invalid proxyBaseUrl', () => {
+      const action = updateAnalyticsConfiguration({
+        enabled: false,
+        trackingId: 'my-new-tracking-id',
+        proxyBaseUrl: 'not-a-url',
+      });
+
+      expect(action.payload).not.toHaveProperty('proxyBaseUrl');
+      expect(configurationReducer(existingState, action).analytics).toEqual({
+        ...existingState.analytics,
+        enabled: false,
+        trackingId: 'my-new-tracking-id',
+      });
+    });
   });
 
   it('#disableAnalytics works as expected', () => {
