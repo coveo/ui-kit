@@ -12,6 +12,7 @@
  * the entry.
  */
 import {expectTypeOf, test} from 'vitest';
+import {z as z3} from 'zod/v3';
 import {z} from 'zod/v4';
 import {createSession} from '@/src/index.js';
 import type {
@@ -26,6 +27,7 @@ import type {
   InitializeRequest,
   NavigatorContext,
   NavigatorContextProvider,
+  PageAction,
   SessionInitialization,
   SessionRequest,
   SerializedInitialization,
@@ -196,6 +198,176 @@ test('exposes Session.dispatchAction assignable to any A2-UI 1.0 renderer action
     sourceComponentId: string;
     context?: Record<string, unknown>;
     timestamp?: string;
+  }>();
+});
+
+// ── POSITIVE: the app's own pages dispatch SessionShell's actions (ADR-022) ──
+test("types the app's page actions from the contracts' SessionShell, initialize excluded", () => {
+  const cartFields = {
+    productId: z.string().min(1),
+    name: z.string().optional(),
+    price: z.number().nullable().optional(),
+    quantity: z.number().int().min(1),
+    operation: z.enum(['add', 'remove', 'setQuantity']),
+  };
+  const contracts = z.discriminatedUnion('component', [
+    z.looseObject({
+      component: z.literal('SessionShell'),
+      actions: z
+        .object({
+          initialize: z.object({payload: z.strictObject({})}),
+          productView: z.object({
+            payload: z.strictObject({
+              productId: z.string().min(1),
+              name: z.string().optional(),
+              price: z.number().nullable().optional(),
+            }),
+          }),
+          updateCart: z.object({payload: z.strictObject(cartFields)}),
+          purchase: z.object({
+            payload: z.strictObject({
+              products: z.array(z.strictObject({productId: z.string(), quantity: z.number()})),
+              transaction: z.strictObject({id: z.string(), revenue: z.number()}),
+            }),
+          }),
+        })
+        .optional(),
+    }),
+    z.looseObject({
+      component: z.literal('ProductList'),
+      actions: z
+        .object({
+          updateCart: z.object({
+            payload: z.strictObject({...cartFields, analyticsRef: z.string().optional()}),
+          }),
+        })
+        .optional(),
+    }),
+  ]);
+  type Contracts = typeof contracts;
+  type CartChange = {
+    productId: string;
+    name?: string;
+    price?: number | null;
+    quantity: number;
+    operation: 'add' | 'remove' | 'setQuantity';
+  };
+
+  expectTypeOf<PageAction<Contracts>>().toEqualTypeOf<
+    | {
+        event: {
+          name: 'productView';
+          context: {productId: string; name?: string; price?: number | null};
+        };
+      }
+    | {event: {name: 'updateCart'; context: CartChange}}
+    | {
+        event: {
+          name: 'purchase';
+          context: {
+            products: {productId: string; quantity: number}[];
+            transaction: {id: string; revenue: number};
+          };
+        };
+      }
+  >();
+
+  const session = createSession({
+    contracts,
+    organizationId: 'my-org',
+    accessToken: 'xx-token',
+    agentConfigurationId: '00000000-0000-0000-0000-000000000000',
+    trackingId: 'my-tracking-id',
+    navigatorContextProvider: () => ({
+      clientId: 'my-client-id',
+      location: null,
+      referrer: null,
+      userAgent: null,
+      language: 'en',
+      country: 'US',
+      currency: 'USD',
+    }),
+  });
+  void session.dispatchAction({
+    event: {name: 'productView', context: {productId: 'boot-1', price: null}},
+  });
+  void session.dispatchAction({
+    event: {
+      name: 'purchase',
+      context: {
+        products: [{productId: 'boot-1', quantity: 1}],
+        transaction: {id: 'o-1', revenue: 1},
+      },
+    },
+  });
+  // @ts-expect-error `initialize` is the session's own, never a page action.
+  void session.dispatchAction({event: {name: 'initialize', context: {}}});
+  const cart = {productId: 'b', quantity: 1, operation: 'add'} as const;
+  void session.dispatchAction({event: {name: 'updateCart', context: cart}});
+  // @ts-expect-error A page action never carries an `analyticsRef`.
+  void session.dispatchAction({event: {name: 'updateCart', context: {...cart, analyticsRef: ''}}});
+  // @ts-expect-error A component's action is not a page action.
+  void session.dispatchAction({event: {name: 'productClick', context: {productId: 'boot-1'}}});
+  // @ts-expect-error The payload is the action's own.
+  void session.dispatchAction({event: {name: 'productView', context: {productId: 1}}});
+
+  // A constant typed with the contract package's union of SessionShell actions, as
+  // `@coveo/converse-schema`'s `SessionShellAction`, passes once narrowed to a page action.
+  type SessionShellAction =
+    | {event: {name: 'initialize'; context: Record<string, never>}}
+    | {event: {name: 'productView'; context: {productId: string; name?: string}}};
+  const viewed: SessionShellAction = {event: {name: 'productView', context: {productId: 'b'}}};
+  void session.dispatchAction(viewed);
+  // A component's `updateCart` typed as such type-checks; its `analyticsRef` is withheld at runtime.
+  const clicked: {event: {name: 'updateCart'; context: CartChange & {analyticsRef?: string}}} = {
+    event: {name: 'updateCart', context: {productId: 'b', quantity: 1, operation: 'add'}},
+  };
+  void session.dispatchAction(clicked);
+
+  // A session typed with concrete contracts is still a `Session`.
+  expectTypeOf(session).toMatchTypeOf<Session>();
+});
+
+test('types no page action without a SessionShell, or from structural contracts', () => {
+  const withoutShell = z.discriminatedUnion('component', [
+    z.strictObject({
+      component: z.literal('ProductList'),
+      actions: z
+        .strictObject({productView: z.strictObject({payload: z.strictObject({})})})
+        .optional(),
+    }),
+  ]);
+  const shellWithoutActions = z.discriminatedUnion('component', [
+    z.strictObject({component: z.literal('SessionShell')}),
+  ]);
+
+  expectTypeOf<PageAction<typeof withoutShell>>().toBeNever();
+  expectTypeOf<PageAction<typeof shellWithoutActions>>().toBeNever();
+  expectTypeOf<PageAction<ContractsSchema>>().toBeNever();
+  expectTypeOf<Parameters<Session['dispatchAction']>[0]>().toEqualTypeOf<
+    A2uiRendererAction | SubmitPromptAction
+  >();
+});
+
+test('types page actions from Zod 3 contracts too', () => {
+  const contracts = z3.discriminatedUnion('component', [
+    z3
+      .object({
+        component: z3.literal('SessionShell'),
+        actions: z3
+          .object({
+            initialize: z3.object({payload: z3.object({}).strict()}),
+            productView: z3.object({
+              payload: z3.object({productId: z3.string(), price: z3.number().nullable()}).strict(),
+            }),
+          })
+          .optional(),
+      })
+      .passthrough(),
+  ]);
+
+  expectTypeOf<PageAction<typeof contracts>>().toEqualTypeOf<{
+    event: {name: 'productView'; context: {productId: string; price: number | null}};
   }>();
 });
 
