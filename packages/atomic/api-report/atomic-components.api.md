@@ -1858,14 +1858,9 @@ export class AtomicInsightInterface extends AtomicInsightInterface_base implemen
     language: string;
     languageAssetsPath: string;
     logLevel?: LogLevel_3;
-    // @deprecated
-    registerFieldsToInclude(): void;
     // (undocumented)
     render(): TemplateResult<1>;
     resultsPerPage: number;
-    // @deprecated
-    get store(): InsightStore;
-    set store(store: InsightStore);
     // (undocumented)
     static styles: CSSResultGroup;
     // (undocumented)

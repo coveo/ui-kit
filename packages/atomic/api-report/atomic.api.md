@@ -1851,14 +1851,9 @@ class AtomicInsightInterface extends AtomicInsightInterface_base implements Base
     language: string;
     languageAssetsPath: string;
     logLevel?: LogLevel_4;
-    // @deprecated
-    registerFieldsToInclude(): void;
     // (undocumented)
     render(): TemplateResult<1>;
     resultsPerPage: number;
-    // @deprecated
-    get store(): InsightStore;
-    set store(store: InsightStore);
     // (undocumented)
     static styles: CSSResultGroup;
     // (undocumented)
