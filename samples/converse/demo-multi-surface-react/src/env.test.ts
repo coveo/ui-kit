@@ -65,7 +65,7 @@ describe('public sample configuration is a bundle', () => {
   it('still honours transport settings without an organization (dev:agent-gateway)', async () => {
     const c = await load({VITE_COVEO_ENDPOINT: 'http://localhost:8990'});
     expect(c.endpoint).toBe(
-      'http://localhost:8990/api/preview/organizations/searchuisamples/agents/commerce/agui/converse'
+      'http://localhost:8990/api/preview/organizations/searchuisamples/converse'
     );
   });
 

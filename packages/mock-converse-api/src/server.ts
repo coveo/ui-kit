@@ -16,11 +16,15 @@ const CORS_HEADERS = {
 
 const SHORT_CONVERSE_ROUTE = '/converse';
 const FULL_CONVERSE_ROUTE = '/rest/organizations/:orgId/commerce/unstable/agentic/converse';
-const PREVIEW_CONVERSE_ROUTE = '/api/preview/organizations/:orgId/agents/commerce/agui/converse';
+const PREVIEW_CONVERSE_ROUTE = '/api/preview/organizations/:orgId/converse';
+/** The former path of the preview route. Agent Gateway still answers it. */
+const FORMER_PREVIEW_CONVERSE_ROUTE =
+  '/api/preview/organizations/:orgId/agents/commerce/agui/converse';
 const SHORT_SCHEMA_CONVERSE_ROUTE = '/converse-schema';
 const FULL_SCHEMA_CONVERSE_ROUTE =
   '/schema/rest/organizations/:orgId/commerce/unstable/agentic/converse';
-const PREVIEW_SCHEMA_CONVERSE_ROUTE =
+const PREVIEW_SCHEMA_CONVERSE_ROUTE = '/schema/api/preview/organizations/:orgId/converse';
+const FORMER_PREVIEW_SCHEMA_CONVERSE_ROUTE =
   '/schema/api/preview/organizations/:orgId/agents/commerce/agui/converse';
 
 const withCors = <T extends Response>(response: T): T => {
@@ -412,15 +416,21 @@ const handlers = [
   http.options(PREVIEW_CONVERSE_ROUTE, preflightResponse),
   http.post(PREVIEW_CONVERSE_ROUTE, handleConversePost),
   http.all(PREVIEW_CONVERSE_ROUTE, methodNotAllowedResponse),
+  http.options(FORMER_PREVIEW_CONVERSE_ROUTE, preflightResponse),
+  http.post(FORMER_PREVIEW_CONVERSE_ROUTE, handleConversePost),
+  http.all(FORMER_PREVIEW_CONVERSE_ROUTE, methodNotAllowedResponse),
   http.options(SHORT_SCHEMA_CONVERSE_ROUTE, preflightResponse),
   http.options(FULL_SCHEMA_CONVERSE_ROUTE, preflightResponse),
   http.options(PREVIEW_SCHEMA_CONVERSE_ROUTE, preflightResponse),
+  http.options(FORMER_PREVIEW_SCHEMA_CONVERSE_ROUTE, preflightResponse),
   http.post(SHORT_SCHEMA_CONVERSE_ROUTE, handleSchemaConversePost),
   http.post(FULL_SCHEMA_CONVERSE_ROUTE, handleSchemaConversePost),
   http.post(PREVIEW_SCHEMA_CONVERSE_ROUTE, handleSchemaConversePost),
+  http.post(FORMER_PREVIEW_SCHEMA_CONVERSE_ROUTE, handleSchemaConversePost),
   http.all(SHORT_SCHEMA_CONVERSE_ROUTE, methodNotAllowedResponse),
   http.all(FULL_SCHEMA_CONVERSE_ROUTE, methodNotAllowedResponse),
   http.all(PREVIEW_SCHEMA_CONVERSE_ROUTE, methodNotAllowedResponse),
+  http.all(FORMER_PREVIEW_SCHEMA_CONVERSE_ROUTE, methodNotAllowedResponse),
   http.all(/.*/, notFoundResponse),
 ] as unknown as Parameters<typeof createHttpMiddlewareServer>;
 

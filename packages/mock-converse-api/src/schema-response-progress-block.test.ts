@@ -3,8 +3,7 @@ import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {ProgressBlockSchema, ProgressBlockStateSchema} from '@coveo/converse-schema';
 import {createMockConverseServer} from './server.js';
 
-const PREVIEW_ROUTE =
-  '/schema/api/preview/organizations/searchuisamples/agents/commerce/agui/converse';
+const PREVIEW_ROUTE = '/schema/api/preview/organizations/searchuisamples/converse';
 
 const AGENT_PROMPTS = [
   'build a beginner surfing kit with budget, mid-range, and premium options',

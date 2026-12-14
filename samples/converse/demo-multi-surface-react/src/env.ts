@@ -113,7 +113,7 @@ function getOrganizationPlatformEndpoint(
  */
 function getConverseUrl(baseUrl: string, organizationId: string): string {
   const normalizedBase = baseUrl.replace(/\/+$/, '');
-  return `${normalizedBase}/api/preview/organizations/${organizationId}/agents/commerce/agui/converse`;
+  return `${normalizedBase}/api/preview/organizations/${organizationId}/converse`;
 }
 
 function shouldUseViteProxy() {

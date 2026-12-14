@@ -127,6 +127,23 @@ describe('createMockConverseServer', () => {
     expect(res.headers['content-type']).toBe('text/event-stream');
   });
 
+  it.each([
+    '/api/preview/organizations/myorg/converse',
+    '/api/preview/organizations/myorg/agents/commerce/agui/converse',
+    '/schema/api/preview/organizations/myorg/converse',
+    '/schema/api/preview/organizations/myorg/agents/commerce/agui/converse',
+  ])('answers the preview route at %s', async (path) => {
+    await startServer();
+    const res = await makeRequest(
+      server,
+      {method: 'POST', path, headers: {'Content-Type': 'application/json'}},
+      JSON.stringify({message: 'kayaks'})
+    );
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toBe('text/event-stream');
+  });
+
   it("keeps a corrected search's correction on the first action of its surface", async () => {
     await startServer();
     const post = (body: unknown) =>
