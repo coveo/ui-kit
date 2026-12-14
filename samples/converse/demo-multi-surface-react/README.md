@@ -18,10 +18,10 @@ runs Vite in `demo` mode, which loads the committed [`.env.demo`](.env.demo); in
 gives `.env.demo` precedence over `.env.local`. There is no mock: every request goes to a real
 Agent Gateway.
 
-| Command                  | Backend                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `pnpm dev`               | The public demo organization (no configuration needed)                             |
-| `pnpm dev:local`         | The organization in your `.env.local`                                              |
+| Command                  | Backend                                                 |
+| ------------------------ | ------------------------------------------------------- |
+| `pnpm dev`               | The public demo organization (no configuration needed)  |
+| `pnpm dev:local`         | The organization in your `.env.local`                   |
 | `pnpm dev:agent-gateway` | A local Agent Gateway on port 8990 (needs `.env.local`) |
 
 For `dev:local` and `dev:agent-gateway`, copy `.env.example` to `.env.local` and set
