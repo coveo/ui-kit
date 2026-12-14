@@ -16,9 +16,15 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
 import {AriaLiveRegionController, FocusTargetController} from '@/src/utils/accessibility-utils';
 import QuickviewIcon from '../../../images/preview.svg';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
+import {
+  insightResultActionParts,
+  insightResultActionStyles,
+} from '@/src/components/insight/atomic-insight-result-action/result-action-styles';
 
 /**
  * The `atomic-insight-result-quickview-action` component renders a button that, when clicked,
@@ -30,11 +36,14 @@ import QuickviewIcon from '../../../images/preview.svg';
  * @part result-action-container - The container wrapping the button.
  * @part result-action-button - The button that opens the quickview modal.
  * @part result-action-icon - The icon displayed in the button.
+ *
+ * @cssprop --atomic-insight-result-action-size - The width and height of the button. Defaults to `2rem`.
  */
 @customElement('atomic-insight-result-quickview-action')
 @bindings()
+@withTailwindStyles
 export class AtomicInsightResultQuickviewAction
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<Bindings>
 {
   private static readonly propsSchema = new Schema({
@@ -83,6 +92,8 @@ export class AtomicInsightResultQuickviewAction
     this.quickview.previous();
   };
 
+  static styles = [itemFieldStyles, insightResultActionStyles];
+
   constructor() {
     super();
 
@@ -108,6 +119,7 @@ export class AtomicInsightResultQuickviewAction
 
   connectedCallback() {
     super.connectedCallback();
+    exportItemFieldParts(this, insightResultActionParts);
     document.body.addEventListener('atomic/quickview/next', this.nextQuickviewHandler);
     document.body.addEventListener('atomic/quickview/previous', this.previousQuickviewHandler);
   }
