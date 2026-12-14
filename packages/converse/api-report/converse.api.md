@@ -190,6 +190,7 @@ export interface SerializedInitialization {
 // @public
 export interface SerializedSession {
     activeTurnId?: string;
+    catalogId: string;
     initialization?: SerializedInitialization;
     sessionId?: string;
     sessionToken?: string;
@@ -252,6 +253,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
 export interface SessionConfig<TContracts extends ContractsSchema = ContractsSchema> {
     accessToken: string;
     agentConfigurationId: string;
+    catalogId: string;
     commerceContextProvider?: CommerceContextProvider;
     contracts: TContracts;
     endpoint?: string;
