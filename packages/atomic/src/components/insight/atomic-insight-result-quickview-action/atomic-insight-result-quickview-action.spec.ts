@@ -8,6 +8,7 @@ import {
 import {html} from 'lit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
+import '@/src/components/insight/atomic-insight-result-action/atomic-insight-result-action';
 import {renderInAtomicInsightResult} from '@/vitest-utils/testing-helpers/fixtures/atomic/insight/atomic-insight-result-fixture';
 import {buildFakeInsightEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/engine';
 import {buildFakeInsightResult} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/result';
@@ -309,7 +310,21 @@ describe('atomic-insight-result-quickview-action', () => {
       const {parts} = await renderComponent();
 
       expect(getComputedStyle(parts.button!).opacity).toBe('0.5');
+    });
+
+    it('should keep the size of an icon button when it is the only action', async () => {
+      const {parts} = await renderComponent();
+
+      expect(parts.button!.getBoundingClientRect().width).toBeCloseTo(41.6, 1);
+    });
+
+    it('should take the size of an atomic-insight-result-action in the same result', async () => {
+      const {element, parts} = await renderComponent();
+
+      element.after(document.createElement('atomic-insight-result-action'));
+
       expect(parts.button!.getBoundingClientRect().width).toBe(32);
+      expect(parts.button!.getBoundingClientRect().height).toBe(32);
     });
   });
 });

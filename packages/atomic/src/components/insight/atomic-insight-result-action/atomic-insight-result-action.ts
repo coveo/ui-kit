@@ -13,7 +13,11 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {IconSlotController} from '@/src/utils/icon-slot-utils';
-import {insightResultActionParts, insightResultActionStyles} from './result-action-styles';
+import {
+  adoptSiblingActionSizing,
+  insightResultActionParts,
+  insightResultActionStyles,
+} from './result-action-styles';
 import AttachIcon from '../../../images/attach.svg';
 import CopyIcon from '../../../images/copy-dark.svg';
 import EmailIcon from '../../../images/email.svg';
@@ -110,6 +114,7 @@ export class AtomicInsightResultAction
   connectedCallback() {
     super.connectedCallback();
     exportItemFieldParts(this, insightResultActionParts);
+    adoptSiblingActionSizing(this);
   }
 
   disconnectedCallback() {

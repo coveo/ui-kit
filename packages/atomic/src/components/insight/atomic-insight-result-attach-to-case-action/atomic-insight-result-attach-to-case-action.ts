@@ -16,7 +16,7 @@ import {exportItemFieldParts} from '@/src/components/common/item-field/export-pa
 import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 import {
   insightResultActionParts,
-  insightResultActionStyles,
+  insightResultSiblingActionStyles,
 } from '@/src/components/insight/atomic-insight-result-action/result-action-styles';
 
 export interface InsightResultAttachToCaseEvent {
@@ -35,7 +35,7 @@ export interface InsightResultAttachToCaseEvent {
  * @part result-action-button - The result action button
  * @part result-action-icon - The result action icon
  *
- * @cssprop --atomic-insight-result-action-size - The width and height of the button. Defaults to `2rem`.
+ * @cssprop --atomic-insight-result-action-size - The width and height of the button. Defaults to `2.6rem`, or to `2rem` when the result also holds an `atomic-insight-result-action`.
  */
 @customElement('atomic-insight-result-attach-to-case-action')
 @bindings()
@@ -58,7 +58,7 @@ export class AtomicInsightResultAttachToCaseAction
 
   private itemContextController!: ItemContextController<Result>;
 
-  static styles = [itemFieldStyles, insightResultActionStyles];
+  static styles = [itemFieldStyles, insightResultSiblingActionStyles];
 
   connectedCallback() {
     super.connectedCallback();
