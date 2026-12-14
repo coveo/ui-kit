@@ -1,28 +1,33 @@
 # @coveo/create-atomic
 
-The `@coveo/create-atomic` package contains the necessary components to set up a search page using [Coveo Atomic](https://docs.coveo.com/atomic), which is built upon [Coveo Headless](https://docs.coveo.com/headless).
+Scaffold a Coveo Atomic v3 search page project.
 
-If you want to create a new Coveo Headless-powered search page with the Coveo Atomic web framework from scratch, it is simpler to use the [`coveo ui:create:atomic` command in the Coveo CLI](../cli/README.md#coveo-uicreateatomic-name). The Coveo CLI will handle a lot of complexity for you.
+[![npm version](https://img.shields.io/npm/v/@coveo/create-atomic)](https://www.npmjs.com/package/@coveo/create-atomic)
 
-## Installation
+> [!IMPORTANT]
+> This package builds on Atomic v3 and Stencil, and stays on Atomic v3. For new projects, use [`@coveo/create-ui`](https://www.npmjs.com/package/@coveo/create-ui), which scaffolds Atomic v4 and Headless v4 projects from the official samples.
 
-We recommend using the [`coveo ui:create:atomic` command in the Coveo CLI](../cli/README.md#coveo-uicreateatomic-name), but to use the project directly, you can also run:
+## Install
 
-```
-npm init @coveo/atomic myapp
-```
+There's nothing to install: run it with `npm init` or `npx`. It requires Node.js 24.11 or a later 24.x release.
 
-or
+## Usage
 
-```
-npx @coveo/create-atomic myapp
-```
-
-or
-
-```
-npm install -g @coveo/create-atomic
-create-atomic myapp
+```sh
+npm init @coveo/atomic my-app
 ```
 
-If you run the project directly, you will be prompted to fill out your organization's authentication information.
+The generator asks for your Coveo organization and authentication information.
+
+## Documentation
+
+- [Atomic documentation](https://docs.coveo.com/en/atomic/latest/)
+- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/docs/upgrade-from-v3-to-v4.md)
+
+## Contributing
+
+See the [contributing guide](https://github.com/coveo/ui-kit/blob/main/CONTRIBUTING.md).
+
+## License
+
+Apache-2.0

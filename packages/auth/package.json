@@ -7,7 +7,7 @@
     "coveo",
     "saml"
   ],
-  "homepage": "https://github.com/coveo/ui-kit/packages/auth#readme",
+  "homepage": "https://github.com/coveo/ui-kit/tree/main/packages/auth#readme",
   "bugs": {
     "url": "https://github.com/coveo/ui-kit/issues"
   },
