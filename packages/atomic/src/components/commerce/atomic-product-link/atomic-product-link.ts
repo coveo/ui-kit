@@ -20,7 +20,6 @@ import {buildStringTemplateFromProduct} from '../product-template-component-util
 import '../atomic-product-text/atomic-product-text';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
-import {DefaultSlotController} from '@/src/utils/default-slot-controller';
 import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
 import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 import {itemLinkStyles} from '@/src/components/common/item-field/item-link-styles';
@@ -73,7 +72,6 @@ export class AtomicProductLink
   private stopPropagation?: boolean;
   private removeLinkEventHandlers?: () => void;
   private anchorRef = createRef<HTMLAnchorElement>();
-  private defaultSlot = new DefaultSlotController(this);
 
   private logWarningIfNeeded(warning?: string) {
     if (warning) {
@@ -113,6 +111,11 @@ export class AtomicProductLink
   connectedCallback() {
     super.connectedCallback();
     exportItemFieldParts(this, ['link', 'highlight']);
+    for (const node of Array.from(this.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()) {
+        node.remove();
+      }
+    }
   }
 
   disconnectedCallback() {
@@ -168,9 +171,7 @@ export class AtomicProductLink
           },
         },
       })(html`
-        ${this.defaultSlot.renderDefaultSlot(
-          html`<atomic-product-text field="ec_name" default="no-title"></atomic-product-text>`
-        )}
+        <slot><atomic-product-text field="ec_name" default="no-title"></atomic-product-text></slot>
       `);
     })}`;
   }

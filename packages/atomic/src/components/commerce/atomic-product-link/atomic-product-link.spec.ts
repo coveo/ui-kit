@@ -390,8 +390,10 @@ describe('atomic-product-link', () => {
     it('should render the fallback name when the default slot holds only whitespace', async () => {
       const {element, parts} = await renderProductLink();
 
-      expect(element.textContent?.trim()).toBe('');
-      expect(parts(element).link?.querySelector('slot')).toBeNull();
+      expect(
+        Array.from(element.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE)
+      ).toHaveLength(0);
+      expect(parts(element).link!.querySelector('slot')!.assignedNodes()).toHaveLength(0);
       expect(parts(element).productText).not.toBeNull();
     });
 
