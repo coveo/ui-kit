@@ -875,6 +875,18 @@ importers:
         specifier: 'catalog:'
         version: 3.25.76
     devDependencies:
+      '@custom-elements-manifest/analyzer':
+        specifier: 0.11.0
+        version: 0.11.0
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@wc-toolkit/jsx-types':
+        specifier: 1.8.5
+        version: 1.8.5(prettier@3.10.1)
+      custom-element-vuejs-integration:
+        specifier: 1.4.0
+        version: 1.4.0(prettier@3.10.1)
       jsdom:
         specifier: 'catalog:'
         version: 30.1.3(@noble/hashes@1.8.0)
@@ -887,6 +899,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/browser-playwright@4.1.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.4)(typescript@6.0.3))(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+      vue:
+        specifier: 3.5.46
+        version: 3.5.46(typescript@6.0.3)
 
   packages/coveo-analytics:
     dependencies:
@@ -6892,6 +6907,16 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@prettier/sync@0.5.5':
+    resolution: {integrity: sha512-6BMtNr7aQhyNcGzmumkL0tgr1YQGfm9d7ZdmRpWqWuqpc9vZBind4xMe5NMiRECOhjuSiWHfBWLBnXkpeE90bw==}
+    peerDependencies:
+      prettier: '*'
+
+  '@prettier/sync@0.6.1':
+    resolution: {integrity: sha512-yF9G8vK/LYUTF3Cijd7VC9La3b20F20/J/fgoR4H0B8JGOWnZVZX6+I6+vODPosjmMcpdlUV+gUqJQZp3kLOcw==}
+    peerDependencies:
+      prettier: '*'
+
   '@protobuf-ts/protoc@2.11.1':
     resolution: {integrity: sha512-mUZJaV0daGO6HUX90o/atzQ6A7bbN2RSuHtdwo8SSF2Qoe3zHwa4IHyCN1evftTeHfLmdz+45qo47sL+5P8nyg==}
     hasBin: true
@@ -8663,6 +8688,10 @@ packages:
     resolution: {integrity: sha512-XSZmOtMUbWCBIM+2BK134FyMFxmll1mW2mPLk/PSwYQYzGIPMgJAqL929U4qXVizLv7Xq5b7r41/o7Ombuwk0g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
+  '@typescript/typescript6@6.0.2':
+    resolution: {integrity: sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==}
+    hasBin: true
+
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
@@ -8899,6 +8928,15 @@ packages:
 
   '@vue/shared@3.5.46':
     resolution: {integrity: sha512-P1WePbdzHrcIciWtmY2Im9EFhdakd3rZxYqvalOa3SfoxtF35Q8Uhmj1tKn6bWP4utcOpN8ao6BoJUItq0Uf+g==}
+
+  '@wc-toolkit/cem-generator-utils@0.1.4':
+    resolution: {integrity: sha512-G+JzbuF/Dl7Qf19MODLh3s8J3BW/g3B6AtjEze8M2fLrtaektgzWssOMdnMMnP7XaFjmdhFULcBGImjr5/QqFQ==}
+
+  '@wc-toolkit/cem-generator@0.1.12':
+    resolution: {integrity: sha512-vzE/TClcDnZx9ZdpD4h+Ltwi3DQWfou71vS6bzt6RpoZCoUzWtFnBqGhiZwcXMlCvnNzEUJAyhS2Gad81U6jGQ==}
+
+  '@wc-toolkit/jsx-types@1.8.5':
+    resolution: {integrity: sha512-pN4rSiDqA007BPV7MztEH2ZPN/Ry+MTS6kL4rjPr8s2aL437iwX/VRS+DwWSL3jx23YFffKvpbbI5upt9EWfwA==}
 
   '@wc-toolkit/storybook-helpers@10.7.7':
     resolution: {integrity: sha512-0gxZELLBYUw2o6hoYihOWhyi5U1NUprJrt7hpyx2z91ZHb2NKGOq6pYUsDws+JfHF33CdnLiIVwDZK79+cAiGw==}
@@ -10183,6 +10221,9 @@ packages:
   current-module-paths@1.1.3:
     resolution: {integrity: sha512-7AH+ZTRKikdK4s1RmY0l6067UD/NZc7p3zZVZxvmnH80G31kr0y0W0E6ibYM4IS01MEm8DiC5FnTcgcgkbFHoA==}
     engines: {node: '>=12.17'}
+
+  custom-element-vuejs-integration@1.4.0:
+    resolution: {integrity: sha512-ibhQrO7MI6pX+dQRMHOHb6BfYcazvLAvVYPUufrAySpZ1pD5g53PcACUd96Zj08TqmqwRqQCqOP9mKglsdaK8g==}
 
   custom-elements-manifest@1.0.0:
     resolution: {integrity: sha512-j59k0ExGCKA8T6Mzaq+7axc+KVHwpEphEERU7VZ99260npu/p/9kd+Db+I3cGKxHkM5y6q5gnlXn00mzRQkX2A==}
@@ -12917,6 +12958,12 @@ packages:
   make-fetch-happen@16.0.2:
     resolution: {integrity: sha512-IUlTXyoHTIWxcy4ZoQEyWzPwyE5GX9At5NcJTWzlW+5JXhvWDjDOj0F0qYIgoREKRR8csah8wNpxRuDeiGlEGQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
+
+  make-synchronized@0.4.2:
+    resolution: {integrity: sha512-EwEJSg8gSGLicKXp/VzNi1tvzhdmNBxOzslkkJSoNUCQFZKH/NIUIp7xlfN+noaHrz4BJDN73gne8IHnjl/F/A==}
+
+  make-synchronized@0.8.0:
+    resolution: {integrity: sha512-DZu4lwc0ffoFz581BSQa/BJl+1ZqIkoRQ+VejMlH0VrP4E86StAODnZujZ4sepumQj8rcP7wUnUBGM8Gu+zKUA==}
 
   makeerror@1.0.12:
     resolution: {integrity: sha512-JmqCvUhmt43madlpFzG4BQzG2Z3m6tvQDNKdClZnO3VbIudJYmxsT0FNJMeiB2+JTSlTQTSbU8QdesVmwJcmLg==}
@@ -21497,6 +21544,16 @@ snapshots:
   '@prettier-apex/apex-ast-serializer-win32-x64@2.4.0':
     optional: true
 
+  '@prettier/sync@0.5.5(prettier@3.10.1)':
+    dependencies:
+      make-synchronized: 0.4.2
+      prettier: 3.10.1
+
+  '@prettier/sync@0.6.1(prettier@3.10.1)':
+    dependencies:
+      make-synchronized: 0.8.0
+      prettier: 3.10.1
+
   '@protobuf-ts/protoc@2.11.1': {}
 
   '@publint/pack@0.1.7':
@@ -23018,6 +23075,10 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       eslint-visitor-keys: 5.0.1
 
+  '@typescript/typescript6@6.0.2':
+    dependencies:
+      '@typescript/old': typescript@6.0.3
+
   '@ungap/structured-clone@1.4.0': {}
 
   '@unrs/resolver-binding-android-arm-eabi@1.13.0':
@@ -23301,6 +23362,23 @@ snapshots:
       '@vue/shared': 3.5.46
 
   '@vue/shared@3.5.46': {}
+
+  '@wc-toolkit/cem-generator-utils@0.1.4':
+    dependencies:
+      '@typescript/typescript6': 6.0.2
+
+  '@wc-toolkit/cem-generator@0.1.12':
+    dependencies:
+      '@typescript/typescript6': 6.0.2
+      '@wc-toolkit/cem-generator-utils': 0.1.4
+      postcss: 8.5.34
+
+  '@wc-toolkit/jsx-types@1.8.5(prettier@3.10.1)':
+    dependencies:
+      '@prettier/sync': 0.6.1(prettier@3.10.1)
+      '@wc-toolkit/cem-generator': 0.1.12
+    transitivePeerDependencies:
+      - prettier
 
   '@wc-toolkit/storybook-helpers@10.7.7(patch_hash=b78f00b2faefe3ea2625ce5fea02f1bad0e89bbdec9279c3dd6c661d189d90db)(lit@3.3.3)(storybook@10.6.10(@types/react@19.3.3)(prettier@3.10.1)(react@19.3.1))':
     dependencies:
@@ -24726,6 +24804,12 @@ snapshots:
   csstype@3.2.4: {}
 
   current-module-paths@1.1.3: {}
+
+  custom-element-vuejs-integration@1.4.0(prettier@3.10.1):
+    dependencies:
+      '@prettier/sync': 0.5.5(prettier@3.10.1)
+    transitivePeerDependencies:
+      - prettier
 
   custom-elements-manifest@1.0.0: {}
 
@@ -28247,6 +28331,10 @@ snapshots:
     transitivePeerDependencies:
       - kerberos
       - supports-color
+
+  make-synchronized@0.4.2: {}
+
+  make-synchronized@0.8.0: {}
 
   makeerror@1.0.12:
     dependencies:
