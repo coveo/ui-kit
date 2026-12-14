@@ -173,6 +173,30 @@ const showMoreButton = categoryFacet.state.canShowMoreValues;
 
 `canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
 
+### Insight
+
+#### Attached results action types <!-- KIT-6953 -->
+
+The action types of the attached results actions start with `insight/attachedResults/` instead of `insight/attachToCase/`, to match the `AttachedResults` controller and the `loadAttachedResultsActions` loader. The action creators of `loadAttachedResultsActions` and their payloads don't change.
+
+**Headless Version 3**
+
+```ts
+if (action.type === 'insight/attachToCase/attach') {
+  // ...
+}
+```
+
+**Headless Version 4**
+
+```ts
+if (action.type === 'insight/attachedResults/attach') {
+  // ...
+}
+```
+
+If your code matches these actions by their type string, for example in a Redux middleware, use `insight/attachedResults/setAttachedResults`, `insight/attachedResults/attach` and `insight/attachedResults/detach`.
+
 ### Search and Insight
 
 #### `next` is the default query correction mode <!-- KIT-6944 -->
