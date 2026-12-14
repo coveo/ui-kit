@@ -1,5 +1,6 @@
 import {
   type AttachedResults,
+  type AttachedResultsState,
   buildAttachedResults,
   type Result as InsightResult,
 } from '@coveo/headless/insight';
@@ -35,7 +36,7 @@ export class AtomicInsightResultAttachToCaseIndicator
 
   @bindStateToController('attachedResults')
   @state()
-  public attachedResultsState!: Record<string, never>;
+  public attachedResultsState!: AttachedResultsState;
 
   private itemContextController: ItemContextController<InsightResult>;
 
