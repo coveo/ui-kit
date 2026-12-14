@@ -218,7 +218,7 @@ The injected contracts schema is validated against at two boundaries, both insid
 ## Injected schema, endpoint, and context
 
 - **Contracts schema** ([ADR-014](./adr/0014-consumer-supplied-endpoint-and-schema.md)) — `config.contracts` is the sole source for component-state and action-payload validation. The package declares no dependency on any specific schema package; it accepts any Zod discriminated union on `component` through a structural type (`src/session/contracts.ts`) that reads only public Zod API. `zod` is a peer dependency spanning both majors (`3.25.76 || ^4`), so validation runs through the single `zod` instance resolved by the injected schema. A consumer whose renderer is built on Zod 3 injects a Zod 3 schema.
-- **Endpoint** — when `endpoint` is provided the client POSTs to it verbatim (nothing appended); when absent it resolves `https://{orgId}.org.coveo.com` and appends the fixed converse path `/api/preview/organizations/{orgId}/agents/commerce/agui/converse`. A missing/empty org fails before any network call.
+- **Endpoint** — when `endpoint` is provided the client POSTs to it verbatim (nothing appended); when absent it resolves `https://{orgId}.org.coveo.com` and appends the fixed converse path `/api/preview/organizations/{orgId}/converse`. A missing/empty org fails before any network call.
 - **Context providers** ([ADR-012](./adr/0012-client-owned-context.md)) — `navigatorContextProvider` (required, and the source of the request's `language`, `country` and `currency`, and of `context.capture`: `false` when `clientId` is blank, since the endpoint rejects a capture without one, else the app's `capture`, `true` when absent; with `false`, `buildBaseRequest` sends no `clientId` and a `null` `referrer` and `userAgent`) and `commerceContextProvider` are synchronous and read fresh per request in the request builder. An absent commerce provider sends the structural-empty "absent" encoding (`cart: []`, no `pinnedProducts`/`source`/`custom`); a present-but-empty provider sends `cart: []` distinguishably. Context is never serialized, so a restored session reads today's context from the providers.
 
 ## Serialization and restoration
@@ -279,7 +279,7 @@ sequenceDiagram
     UI->>S: dispatchAction({ name: 'submitPrompt', payload: { prompt: 'running shoes' } })
     S->>Store: request = {kind: 'prompt'}, open a streaming turn
     S->>API: POST request (context read fresh)
-    API->>Coveo: POST .../agui/converse
+    API->>Coveo: POST .../converse
     Coveo-->>API: SSE response
     API-->>S: response stream
     loop per parsed SSE event, up to RUN_FINISHED

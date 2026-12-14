@@ -76,7 +76,7 @@ Register your renderer's catalog under the same ID as `catalogId`: the endpoint 
 
 A session talks to one Coveo endpoint. The endpoint receives each prompt or UI action with the session's context, routes it to an agent, and streams the answer back as server-sent events: agent messages, tool calls and A2-UI messages. It also keeps the conversation on its side, under a session id and token that the session sends with every request.
 
-By default, the session sends every request to `https://<organizationId>.org.coveo.com/api/preview/organizations/<organizationId>/agents/commerce/agui/converse`. This is a preview API path, and it can change during the beta. Set `endpoint` to send requests elsewhere, such as through your own proxy: the session uses it as is.
+By default, the session sends every request to `https://<organizationId>.org.coveo.com/api/preview/organizations/<organizationId>/converse`. This is a preview API path, and it can change during the beta. Set `endpoint` to send requests elsewhere, such as through your own proxy: the session uses it as is.
 
 ### Options
 

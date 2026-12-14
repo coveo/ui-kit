@@ -47,11 +47,7 @@ const createCallUnifiedEndpoint = (): UnifiedEndpointClient['call'] => {
         }
 
         const organizationEndpoint = getOrganizationEndpoint(organizationId);
-        url =
-          organizationEndpoint +
-          '/api/preview/organizations/' +
-          organizationId +
-          '/agents/commerce/agui/converse';
+        url = organizationEndpoint + '/api/preview/organizations/' + organizationId + '/converse';
       }
 
       const init: RequestInit = {

@@ -72,7 +72,7 @@ describe('UnifiedEndpointClient', () => {
 
     expect(response.data.stream).toBe(stream);
     expect(mockedFetch).toHaveBeenCalledWith(
-      'https://test-org-id.org.coveo.com/api/preview/organizations/test-org-id/agents/commerce/agui/converse',
+      'https://test-org-id.org.coveo.com/api/preview/organizations/test-org-id/converse',
       {
         method: 'POST',
         signal: undefined,
@@ -203,7 +203,7 @@ describe('UnifiedEndpointClient', () => {
 
     const [calledUrl] = mockedFetch.mock.calls[0];
     expect(calledUrl).toBe(
-      'https://test-org-id.org.coveo.com/api/preview/organizations/test-org-id/agents/commerce/agui/converse'
+      'https://test-org-id.org.coveo.com/api/preview/organizations/test-org-id/converse'
     );
   });
 
