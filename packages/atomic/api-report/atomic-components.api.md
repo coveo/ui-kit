@@ -5,7 +5,7 @@
 ```ts
 
 import { AttachedResults } from '@coveo/headless/insight';
-import { AttachToCase } from '@coveo/headless/insight';
+import { AttachedResultsState } from '@coveo/headless/insight';
 import type { AutomaticFacet } from '@coveo/headless';
 import { AutomaticFacetGenerator } from '@coveo/headless';
 import { BreadcrumbManager } from '@coveo/headless/commerce';
@@ -2194,9 +2194,9 @@ injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
 export class AtomicInsightResultAttachToCaseIndicator extends LitElement implements InitializableComponent<InsightBindings> {
     constructor();
     // (undocumented)
-    attachToCase: AttachToCase;
+    attachedResults: AttachedResults;
     // (undocumented)
-    attachToCaseState: Record<string, never>;
+    attachedResultsState: AttachedResultsState;
     // (undocumented)
     bindings: InsightBindings;
     // (undocumented)
@@ -2746,6 +2746,9 @@ export class AtomicIpxRefineToggle extends LitElement implements InitializableCo
 export class AtomicIpxResultLink extends AtomicIpxResultLink_base implements InitializableComponent<RecsBindings_2> {
     // (undocumented)
     bindings: RecsBindings_2;
+    clickLink(options?: {
+        newTab?: boolean;
+    }): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
@@ -3205,6 +3208,9 @@ export class AtomicProductImage extends LitElement implements InitializableCompo
 export class AtomicProductLink extends AtomicProductLink_base implements InitializableComponent<CommerceBindings> {
     // (undocumented)
     bindings: CommerceBindings;
+    clickLink(options?: {
+        newTab?: boolean;
+    }): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
@@ -4094,6 +4100,9 @@ injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
 export class AtomicResultLink extends AtomicResultLink_base implements InitializableComponent<Bindings_2> {
     // (undocumented)
     bindings: Bindings_2;
+    clickLink(options?: {
+        newTab?: boolean;
+    }): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
