@@ -2,12 +2,10 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {join, relative} from 'node:path';
+import {typedEntryPoints} from './api-report/entry-points.mjs';
 import {ignores} from './package-check/ignores.mjs';
 
 const EXCLUDED_PACKAGES = new Set(['@coveo/quantic']);
-// Command-line packages declare only `bin`, and samples are app templates: neither has a typed
-// entry point to report.
-const API_REPORT_EXCLUDED_PACKAGES = new Set(['@coveo/create-ui']);
 const SAMPLE_PREFIX = '@coveo/ui-kit-sample-';
 const CHECKER = /^node (\.\.\/)+scripts\/ci\/package-check\/check-package\.mjs$/;
 const API_CHECKER = /^node (\.\.\/)+scripts\/ci\/api-report\/check-api-report\.mjs$/;
@@ -21,11 +19,20 @@ const workspacePackages = JSON.parse(
 const packages = workspacePackages.filter(
   ({name, private: isPrivate}) => name && !isPrivate && !EXCLUDED_PACKAGES.has(name)
 );
-const scriptsOf = ({path}) =>
-  JSON.parse(readFileSync(join(path, 'package.json'), 'utf8')).scripts ?? {};
+const packageJsonOf = ({path}) => JSON.parse(readFileSync(join(path, 'package.json'), 'utf8'));
+const scriptsOf = (pkg) => packageJsonOf(pkg).scripts ?? {};
 const missingTasks = packages.filter((pkg) => !CHECKER.test(scriptsOf(pkg)['check:package'] ?? ''));
+// A package has a public API to report when its exports declare types, or when it publishes a
+// built folder whose package.json does (Atomic Angular). Command-line packages, which declare only
+// `bin`, packages that no longer ship code, and samples, which are app templates, have none.
+const hasTypedEntryPoints = (pkg) => {
+  const packageJson = packageJsonOf(pkg);
+  return (
+    packageJson.publishConfig?.directory !== undefined || typedEntryPoints(packageJson).length > 0
+  );
+};
 const apiPackages = packages.filter(
-  ({name}) => !API_REPORT_EXCLUDED_PACKAGES.has(name) && !name.startsWith(SAMPLE_PREFIX)
+  (pkg) => !pkg.name.startsWith(SAMPLE_PREFIX) && hasTypedEntryPoints(pkg)
 );
 const missingApiTasks = apiPackages.filter((pkg) => {
   const scripts = scriptsOf(pkg);
