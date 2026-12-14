@@ -14,6 +14,7 @@
 - **Fix linting errors across the monorepo**: `pnpm run lint:fix`
 - **Add a changeset**: `pnpm changeset`
 - **Check for new runtime circular imports in published packages**: `pnpm run circular-imports:check` (after fixing one, `pnpm run circular-imports:prune`)
+- **Check a published package's public API against its committed reports**: `pnpm run check:api` in the package folder, after building it. When the public API changes on purpose, run `pnpm run update:api` and commit the updated `api-report/*.api.md` (see [Public API reports](CONTRIBUTING.md#public-api-reports))
 
 **Linting and formatting**:
 

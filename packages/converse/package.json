@@ -40,16 +40,15 @@
     "clean": "node ../../utils/ci/rm-rf.mjs dist",
     "test": "vitest run && pnpm run check:typedoc && pnpm run check:typedoc:private",
     "test:watch": "vitest",
-    "test:dts": "api-extractor run --local && api-extractor run --local --config api-extractor.private.json",
-    "test:dts:ci": "api-extractor run && api-extractor run --config api-extractor.private.json",
-    "size": "node ../../scripts/size-limit.mjs run"
+    "size": "node ../../scripts/size-limit.mjs run",
+    "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update"
   },
   "dependencies": {
     "@ag-ui/core": "0.0.59"
   },
   "devDependencies": {
     "@coveo/documentation": "workspace:*",
-    "@microsoft/api-extractor": "7.60.2",
     "@size-limit/preset-small-lib": "catalog:",
     "fast-check": "4.11.0",
     "size-limit": "catalog:",

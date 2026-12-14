@@ -1,0 +1,5 @@
+{
+  ".": "converse.api.md",
+  "./package.json": null,
+  "./private": "converse-private.api.md"
+}

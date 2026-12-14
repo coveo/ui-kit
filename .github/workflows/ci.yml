@@ -433,7 +433,7 @@ jobs:
   validate-dts:
     name: 'Validate DTS API surface'
     needs: [affected, build]
-    if: ${{ contains(needs.affected.outputs.tasks, '"@coveo/converse#test:dts:ci"') }}
+    if: contains(needs.affected.outputs.tasks, '#check:api"')
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
@@ -446,7 +446,10 @@ jobs:
           fetch-depth: 1
           filter: blob:none
       - uses: ./.github/actions/setup
-      - run: pnpm exec turbo run test:dts:ci --filter=@coveo/converse
+      - uses: ./.github/actions/run-affected
+        with:
+          affected-tasks: ${{ needs.affected.outputs.tasks }}
+          tasks: check:api
   package-compatibility:
     name: 'Verify compatibility of packages'
     needs: [affected, build]
@@ -463,7 +466,7 @@ jobs:
           filter: blob:none
       - uses: ./.github/actions/setup
       - run: pnpm exec node ./scripts/ci/validate-package-check-tasks.mjs
-      - run: node --test 'scripts/ci/package-check/*.test.mjs'
+      - run: node --test 'scripts/ci/package-check/*.test.mjs' 'scripts/ci/api-report/*.test.mjs'
       - uses: ./.github/actions/run-affected
         with:
           affected-tasks: ${{ needs.affected.outputs.tasks }}
@@ -985,6 +988,8 @@ jobs:
       - 'playwright-pkg-new-template-test'
       - 'publish-preview'
       - 'changeset-major-guard'
+      - 'validate-dts'
+      - 'package-compatibility'
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
@@ -1022,6 +1027,8 @@ jobs:
       - 'playwright-pkg-new-template-test'
       - 'changeset-merge-guard'
       - 'changeset-major-guard'
+      - 'validate-dts'
+      - 'package-compatibility'
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
