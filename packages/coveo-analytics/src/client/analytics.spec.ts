@@ -583,11 +583,11 @@ describe('Analytics', () => {
     await historyStore.addElementAsync(history);
 
     expect(await storage.getItem('visitorId')).toBe('foo');
-    expect(historyStore.getMostRecentElement()).toMatchObject(history);
+    expect(await historyStore.getMostRecentElementAsync()).toMatchObject(history);
 
     client.clear();
     expect(storage.getItem('visitorId')).toBeNull();
-    expect(historyStore.getMostRecentElement()).toBeUndefined();
+    expect(await historyStore.getMostRecentElementAsync()).toBeNull();
   });
 
   it('should execute before send hooks passed as option', async () => {

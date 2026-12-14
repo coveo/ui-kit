@@ -29,6 +29,8 @@ class HistoryStore {
     // (undocumented)
     getMostRecentElement(): HistoryElement | null;
     // (undocumented)
+    getMostRecentElementAsync(): Promise<HistoryElement | null>;
+    // (undocumented)
     setHistory(history: HistoryElement[]): void;
 }
 export { HistoryStore }

@@ -196,6 +196,71 @@ describe('history', () => {
     expect(elements.map((element) => element.value)).toEqual(['pending']);
   });
 
+  describe('#getMostRecentElementAsync', () => {
+    const createSlowStorage = (initial: history.HistoryElement[]): WebStorage => {
+      let stored: string | null = JSON.stringify(initial);
+      const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+      return {
+        getItem: vi.fn(async () => stored),
+        setItem: vi.fn(async (_key: string, value: string) => {
+          await tick();
+          stored = value;
+        }),
+        removeItem: vi.fn(async () => {
+          await tick();
+          stored = null;
+        }),
+      };
+    };
+    const older: history.HistoryElement = {
+      name: 'Query',
+      value: 'older',
+      time: '0',
+      internalTime: 1,
+    };
+
+    it('should return the element with the latest internal time', async () => {
+      const store = new history.HistoryStore(
+        createSlowStorage([older, {name: 'Query', value: 'newer', time: '1', internalTime: 2}])
+      );
+
+      expect((await store.getMostRecentElementAsync())?.value).toBe('newer');
+    });
+
+    it('should return an element whose append is still pending', async () => {
+      const store = new history.HistoryStore(createSlowStorage([older]));
+
+      void store.addElementAsync({name: 'Query', value: 'pending', time: '1'});
+
+      expect((await store.getMostRecentElementAsync())?.value).toBe('pending');
+    });
+
+    it('should return null after a clear that is still pending', async () => {
+      const store = new history.HistoryStore(createSlowStorage([older]));
+
+      store.clear();
+
+      expect(await store.getMostRecentElementAsync()).toBeNull();
+    });
+
+    it('should wait for a pending append and clear made through another HistoryStore', async () => {
+      const storage = createSlowStorage([older]);
+      const writer = new history.HistoryStore(storage);
+      const reader = new history.HistoryStore(storage);
+
+      void writer.addElementAsync({name: 'Query', value: 'pending', time: '1'});
+      writer.clear();
+
+      expect(await reader.getMostRecentElementAsync()).toBeNull();
+    });
+
+    it('should return null when the stored history is not an array', async () => {
+      storageMock.setItem(history.STORE_KEY, '{"foo":"bar"}');
+
+      expect(await historyStore.getMostRecentElementAsync()).toBeNull();
+    });
+  });
+
   describe('ordering of history operations', () => {
     type TestStorage = WebStorage & {stored: () => string[] | null};
     const before: history.HistoryElement = {name: 'Query', value: 'before', time: '0'};
@@ -445,7 +510,7 @@ describe('history', () => {
     storageMock.setItem(history.STORE_KEY, '{"foo":"bar"}');
     let ex: any;
     try {
-      const mostRecentElement = await historyStore.getMostRecentElement();
+      const mostRecentElement = await historyStore.getMostRecentElementAsync();
       expect(mostRecentElement).toBeNull();
       const localHistory = await historyStore.getHistoryAsync();
       expect(localHistory).toStrictEqual([]);

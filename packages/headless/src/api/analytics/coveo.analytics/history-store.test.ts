@@ -201,8 +201,8 @@ describe('HistoryStore', () => {
     });
   });
 
-  describe('#getMostRecentElement', () => {
-    it('should return the most recent element by internal time', () => {
+  describe('#getMostRecentElementAsync', () => {
+    it('should return the most recent element by internal time', async () => {
       const history: HistoryElement[] = [
         {
           name: 'query',
@@ -220,25 +220,25 @@ describe('HistoryStore', () => {
 
       mockStorage.getItem.mockReturnValue(JSON.stringify(history));
 
-      const result = historyStore.getMostRecentElement();
+      const result = await historyStore.getMostRecentElementAsync();
 
       expect(result?.value).toBe('newest search');
     });
 
-    it('should return undefined when history is empty', () => {
+    it('should return null when history is empty', async () => {
       mockStorage.getItem.mockReturnValue(JSON.stringify([]));
 
-      const result = historyStore.getMostRecentElement();
+      const result = await historyStore.getMostRecentElementAsync();
 
-      expect(result).toBeUndefined();
+      expect(result).toBeNull();
     });
 
-    it('should return undefined when history is not an array', () => {
+    it('should return null when history is not an array', async () => {
       mockStorage.getItem.mockReturnValue(null);
 
-      const result = historyStore.getMostRecentElement();
+      const result = await historyStore.getMostRecentElementAsync();
 
-      expect(result).toBeUndefined();
+      expect(result).toBeNull();
     });
   });
 });
