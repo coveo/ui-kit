@@ -106,6 +106,18 @@ export const scenarios = [
       atomicComponent('atomic-result-list'),
     ],
   },
+  {
+    name: '@coveo/atomic - components/atomic-facet, bare import',
+    code: "import '@coveo/atomic/components/atomic-facet';",
+    external: ['@coveo/headless'],
+    limitKB: 51,
+    mustInclude: [atomicComponent('atomic-facet'), atomicComponent('atomic-icon')],
+    mustNotInclude: [
+      /^packages\/atomic\/dist\/esm\/components\/(commerce|insight|ipx|recommendations)\//,
+      atomicComponent('atomic-search-box'),
+      atomicComponent('atomic-result-list'),
+    ],
+  },
   atomicSideEffectModule(
     'dist/esm/components/common/context/bindings-context.js',
     'attaches the context root to the page',

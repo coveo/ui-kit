@@ -1,11 +1,22 @@
-import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
 import {dedent} from 'ts-dedent';
 import colors from '../../../utils/ci/colors.mjs';
+import {
+  baseComponentsDir,
+  directories,
+  entryPointSource,
+  listLitComponents,
+  toPascalCase,
+} from './lit-components.mjs';
 
 /**
- * Generates index.ts and lazy-index.ts exports for Lit components.
+ * Generates index.ts and lazy-index.ts exports for Lit components, as well as one entry point per
+ * component in src/entry-points/ (published as `@coveo/atomic/components/<component>`).
+ *
+ * Like the index.ts barrels, each entry point re-exports only its component class. The package's
+ * `sideEffects` globs list the entry points, so importing one registers its component, even when
+ * nothing uses the class.
  *
  * IMPORTANT: This script only scans FIRST-LEVEL directories under each use-case folder.
  *
@@ -25,41 +36,16 @@ import colors from '../../../utils/ci/colors.mjs';
  * to hang indefinitely while waiting for the component to be defined.
  */
 
-const directories = ['commerce', 'common', 'search', 'insight', 'ipx', 'recommendations'];
+const entryPointsDir = path.resolve(baseComponentsDir, '../entry-points');
 
-const baseComponentsDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../src/components'
-);
-
-function isLitComponent(filePath) {
-  if (!existsSync(filePath)) {
-    return false;
-  }
-  const content = readFileSync(filePath, 'utf-8');
-  return content.includes('LitElement');
-}
-
-function toPascalCase(name) {
-  return name
-    .split('-')
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-}
-
-async function generateLitExportsForDir(dir) {
+async function generateLitExportsForDir(dir, components) {
   const componentsDir = path.join(baseComponentsDir, dir);
   const outputIndexFile = path.join(componentsDir, 'index.ts');
   const outputLazyIndexFile = path.join(componentsDir, 'lazy-index.ts');
 
-  const files = readdirSync(componentsDir, {withFileTypes: true});
-  const litComponents = files
-    .filter((file) => {
-      const componentPath = path.join(componentsDir, file.name, `${file.name}.ts`);
-      return file.isDirectory() && existsSync(componentPath) && isLitComponent(componentPath);
-    })
-    .map((file) => file.name)
-    .sort();
+  const litComponents = components
+    .filter((entry) => entry.dir === dir)
+    .map((entry) => entry.component);
 
   const indexFileContent = dedent`
   // Auto-generated file
@@ -91,7 +77,15 @@ async function generateLitExportsForDir(dir) {
   writeFileSync(outputLazyIndexFile, lazyIndexFileContent);
 }
 
+const components = listLitComponents();
+
 for (const dir of directories) {
   console.log(colors.blue('Directory:'), colors.green(dir));
-  await generateLitExportsForDir(dir);
+  await generateLitExportsForDir(dir, components);
+}
+
+rmSync(entryPointsDir, {recursive: true, force: true});
+mkdirSync(entryPointsDir, {recursive: true});
+for (const {dir, component} of components) {
+  writeFileSync(path.join(entryPointsDir, `${component}.ts`), entryPointSource(dir, component));
 }
