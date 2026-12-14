@@ -19,7 +19,6 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
-import {DefaultSlotController} from '@/src/utils/default-slot-controller';
 import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
 import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 import {itemLinkStyles} from '@/src/components/common/item-field/item-link-styles';
@@ -77,7 +76,6 @@ export class AtomicIpxResultLink
   @state() private actionsHistoryActions?: IPXActionsHistoryActionCreators;
   private removeLinkEventHandlers?: () => void;
   private anchorRef = createRef<HTMLAnchorElement>();
-  private defaultSlot = new DefaultSlotController(this);
 
   private resultContext = createResultContextController(this);
   private interactiveResultContext = createInteractiveResultContextController(this);
@@ -122,6 +120,11 @@ export class AtomicIpxResultLink
   connectedCallback() {
     super.connectedCallback();
     exportItemFieldParts(this, ['link', 'highlight']);
+    for (const node of Array.from(this.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()) {
+        node.remove();
+      }
+    }
   }
 
   disconnectedCallback() {
@@ -175,9 +178,7 @@ export class AtomicIpxResultLink
           },
         },
       })(html`
-        ${this.defaultSlot.renderDefaultSlot(
-          html`<atomic-result-text field="title" default="no-title"></atomic-result-text>`
-        )}
+        <slot><atomic-result-text field="title" default="no-title"></atomic-result-text></slot>
       `);
     })}`;
   }
