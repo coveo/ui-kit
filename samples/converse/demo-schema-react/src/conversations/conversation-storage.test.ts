@@ -4,7 +4,7 @@ import {memoryStorage} from '../test/memory-storage.js';
 import {createConversationStorage} from './conversation-storage.js';
 
 function serialized(padding = ''): SerializedSession {
-  return {version: 4, sessionId: padding, turns: []};
+  return {version: 4, catalogId: '', sessionId: padding, turns: []};
 }
 
 function setup({quota, max}: {quota?: number; max?: number} = {}) {

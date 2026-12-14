@@ -93,6 +93,7 @@ function restoredShell({
 } = {}): SerializedSession {
   return {
     version: SERIALIZED_SESSION_VERSION,
+    catalogId: 'catalog-1',
     sessionId: 'gateway-session',
     ...(sessionToken && {sessionToken}),
     initialization: {activities: [shellActivity(metadata)], status: 'complete'},

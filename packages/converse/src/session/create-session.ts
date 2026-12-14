@@ -232,6 +232,7 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * - Without a token, the session doesn't send `initialize` by itself.
    * - If the endpoint answers with another session instead, the restored turns are dropped, and
    *   `a2uiMessages` deletes their surfaces.
+   * - It must have been serialized with the session's {@link SessionConfig.catalogId}.
    * - It can't be combined with `sessionId`.
    */
   sessionToRestore?: SerializedSession;
@@ -715,7 +716,8 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * - `navigatorContextProvider` isn't a function.
  * - `sessionId` isn't a UUID, `sessionToken` is blank or set without `sessionId`, or `sessionId`
  *   and `sessionToRestore` are both set.
- * - `sessionToRestore` has a `version` this client doesn't support.
+ * - `sessionToRestore` has a `version` this client doesn't support, or a `catalogId` other than
+ *   the session's.
  * - `initialize` isn't `false`, and the contracts don't accept `SessionShell`'s `initialize` with
  *   an empty payload.
  *
@@ -834,6 +836,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
   validateSessionKeys(config);
   requireNonBlank(config, ['catalogId'], 'A session');
+  const catalogId = config.catalogId.trim();
   if (config.initialize !== false) {
     requireInitializeContract(
       config.contracts,
@@ -845,7 +848,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   const seed = config.sessionToRestore ?? config;
   let unconfirmedSessionId = seed.sessionToken === undefined ? seed.sessionId : undefined;
   const initialState: SessionStoreState<Turn> = config.sessionToRestore
-    ? restoreSession(config.sessionToRestore, {keepServerTurnIds})
+    ? restoreSession(config.sessionToRestore, {catalogId, keepServerTurnIds})
     : {
         turns: [],
         activeTurnId: undefined,
@@ -1235,7 +1238,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       ...(capture && {clientId: navigatorContext.clientId}),
       conversationSessionId: sessionId,
       conversationToken: sessionToken,
-      a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [config.catalogId.trim()]}},
+      a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [catalogId]}},
       context:
         commerceContext === undefined
           ? // "absent" encoding: cart only, no source/custom.
@@ -1908,7 +1911,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   function serialize(): SerializedSession {
-    return serializeSession(store.getState());
+    return serializeSession(store.getState(), catalogId);
   }
 
   let snapshot: SessionSnapshot | undefined;

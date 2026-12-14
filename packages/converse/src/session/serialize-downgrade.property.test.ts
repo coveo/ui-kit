@@ -4,6 +4,8 @@ import {restoreSession, serializeSession, STREAM_INTERRUPTED_ERROR} from './seri
 import type {SessionStoreState} from './store.js';
 import type {Activity, AgentMessage, ToolCall, Turn} from './types.js';
 
+const CATALOG_ID = 'catalog-1';
+
 /**
  * Streaming→error downgrade preserves partial response.
  *
@@ -93,8 +95,8 @@ describe('streaming→error downgrade preserves partial response', () => {
   it('downgrades every streaming turn to error while preserving its persisted partial response', () => {
     fc.assert(
       fc.property(streamingSessionArbitrary, ({session}) => {
-        const serialized = serializeSession(session);
-        const restored = restoreSession(serialized);
+        const serialized = serializeSession(session, CATALOG_ID);
+        const restored = restoreSession(serialized, {catalogId: CATALOG_ID});
 
         expect(restored.turns).toHaveLength(session.turns.length);
 

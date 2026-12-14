@@ -235,9 +235,10 @@ describe('SessionProvider conversations', () => {
     const used = () =>
       Array.from({length: local.length}, (_, index) => local.getItem(local.key(index)!)!).join('')
         .length;
-    tab.save('old', 'surfboards', {version: 4, sessionId: '', turns: []});
+    tab.save('old', 'surfboards', {version: 4, catalogId: '', sessionId: '', turns: []});
     tab.save('old', 'surfboards', {
       version: 4,
+      catalogId: '',
       sessionId: 'x'.repeat(quota - used() - 20),
       turns: [],
     });
@@ -252,7 +253,7 @@ describe('SessionProvider conversations', () => {
 
   it('starts a new conversation, and drops the current one, when it cannot be restored', () => {
     const tab = browser().tab();
-    tab.save('broken', 'surfboards', {version: 999, turns: []});
+    tab.save('broken', 'surfboards', {version: 999, catalogId: '', turns: []});
     tab.setCurrentId('broken');
 
     const {session, conversations} = renderConversations(tab);
@@ -380,7 +381,7 @@ describe('SessionProvider conversations', () => {
   it('drops the current conversation from the list when its save is gone', () => {
     const shared = browser();
     const tab = shared.tab();
-    tab.save('gone', 'surfboards', {version: 4, turns: []});
+    tab.save('gone', 'surfboards', {version: 4, catalogId: '', turns: []});
     tab.setCurrentId('gone');
     shared.local.setItem('demo-conversation:gone', '{not json');
 

@@ -47,7 +47,11 @@ import {z} from 'zod/v4';
 import type {ContractsSchema} from './contracts.js';
 import type {NavigatorContext} from '@/src/internal/context/index.js';
 import {createSession, type A2uiRendererAction, type SessionConfig} from './create-session.js';
-import {type SerializedSession, UnsupportedSerializedSessionVersionError} from './serialize.js';
+import {
+  type SerializedSession,
+  SerializedSessionCatalogIdMismatchError,
+  UnsupportedSerializedSessionVersionError,
+} from './serialize.js';
 
 /**
  * A locally-built A2-UI contract, INJECTED as test data exactly as a real
@@ -3609,14 +3613,35 @@ describe('createSession lifecycle', () => {
       expect(callMock).not.toHaveBeenCalled();
     });
 
-    it('round-trips the initialization, the turns and the session state through serialized format 7', async () => {
+    it('refuses to restore a session serialized with another catalogId, and sends nothing', async () => {
+      const session = await initializedSession();
+      await completePrompt(session, 'first', [shellPageUpdate('shell-page')]);
+      const serialized = session.serialize();
+      callMock.mockClear();
+
+      expect(() =>
+        createSession({...shellConfig, catalogId: 'catalog-2', sessionToRestore: serialized})
+      ).toThrow(SerializedSessionCatalogIdMismatchError);
+      await Promise.resolve();
+      expect(callMock).not.toHaveBeenCalled();
+    });
+
+    it('serializes the trimmed catalogId, and restores it in a session that declares the same one', () => {
+      const untrimmed = {...baseConfig, catalogId: ' catalog-1\n'};
+      const serialized = createSession(untrimmed).serialize();
+
+      expect(serialized.catalogId).toBe('catalog-1');
+      expect(() => createSession({...untrimmed, sessionToRestore: serialized})).not.toThrow();
+    });
+
+    it('round-trips the initialization, the turns and the session state through serialized format 8', async () => {
       const session = await initializedSession();
       await completePrompt(session, 'first', [shellPageUpdate('shell-page')]);
 
       const serialized = session.serialize();
       const restored = createSession({...shellConfig, sessionToRestore: serialized});
 
-      expect(serialized.version).toBe(7);
+      expect(serialized.version).toBe(8);
       expect(serialized.initialization).toEqual({
         activities: session.initialization?.activities,
         status: 'complete',
