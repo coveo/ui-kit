@@ -1,6 +1,6 @@
 import http from 'node:http';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
-import {ProgressBlockSchema, ProgressBlockStateSchema} from '@coveo/thermidor-schema';
+import {ProgressBlockSchema, ProgressBlockStateSchema} from '@coveo/converse-schema';
 import {createMockConverseServer} from './server.js';
 
 const PREVIEW_ROUTE =

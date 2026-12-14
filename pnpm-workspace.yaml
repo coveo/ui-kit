@@ -63,7 +63,7 @@ catalog:
   '@angular/router': 22.3.0
   '@coveo/atomic-component-health-check': 2.2.20
   '@coveo/relay-event-types': 23.1.0
-  '@coveo/thermidor-schema': 1.0.0-beta.63
+  '@coveo/converse-schema': 1.0.0-beta.66
   '@playwright/mcp': 0.0.86
   '@playwright/test': 1.65.1
   '@react-router/dev': 8.5.3

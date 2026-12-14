@@ -1,6 +1,6 @@
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {afterEach, describe, expect, it} from 'vitest';
-import type {Product, ProductChild} from '@coveo/thermidor-schema';
+import type {Product, ProductChild} from '@coveo/converse-schema';
 import {FALLBACK_THUMBNAIL, ProductChildren} from './ProductChildren.js';
 import {usePromotedProduct} from './use-promoted-product.js';
 
@@ -9,6 +9,7 @@ afterEach(() => cleanup());
 function child(id: string, overrides: Partial<ProductChild> = {}): ProductChild {
   return {
     permanentid: id,
+    analyticsRef: '',
     ec_name: `Shoe ${id}`,
     ec_thumbnails: [`https://example.com/${id}.png`],
     additionalFields: {},

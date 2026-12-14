@@ -1,8 +1,8 @@
 import {useState} from 'react';
 
 import {createComponentImplementation} from '@a2ui/react';
-import type {BundleSlot, BundleTier} from '@coveo/thermidor-schema';
-import {BundleDisplayPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {BundleSlot, BundleTier} from '@coveo/converse-schema';
+import {BundleDisplayPropsSchema} from '@coveo/converse-schema/zod3';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import {DataChild} from '../data-child.js';
 import styles from './BundleDisplay.module.css';

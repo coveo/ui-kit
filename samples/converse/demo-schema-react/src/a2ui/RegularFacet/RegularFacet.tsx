@@ -1,5 +1,5 @@
 import {createComponentImplementation} from '@a2ui/react';
-import {type RegularFacetAction, RegularFacetPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {type RegularFacetAction, RegularFacetPropsSchema} from '@coveo/converse-schema/zod3';
 import {HighlightedText} from '../../components/HighlightedText/HighlightedText.js';
 import {FacetSearchMoreMatches} from '../FacetSearchMoreMatches/FacetSearchMoreMatches.js';
 import {SearchIcon} from '../icons/index.js';

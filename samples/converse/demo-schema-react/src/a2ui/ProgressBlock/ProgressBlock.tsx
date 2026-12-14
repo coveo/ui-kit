@@ -1,7 +1,7 @@
 import {createContext, useContext} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import type {ProgressBlockStatus, ProgressBlockStep} from '@coveo/thermidor-schema';
-import {ProgressBlockPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {ProgressBlockStatus, ProgressBlockStep} from '@coveo/converse-schema';
+import {ProgressBlockPropsSchema} from '@coveo/converse-schema/zod3';
 import styles from './ProgressBlock.module.css';
 
 /**

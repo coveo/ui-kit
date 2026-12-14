@@ -173,6 +173,30 @@ const showMoreButton = categoryFacet.state.canShowMoreValues;
 
 `canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
 
+### Insight
+
+#### Attached results action types <!-- KIT-6953 -->
+
+The action types of the attached results actions start with `insight/attachedResults/` instead of `insight/attachToCase/`, to match the `AttachedResults` controller and the `loadAttachedResultsActions` loader. Only the type strings change: the action creators of `loadAttachedResultsActions` keep their names. The same release also removes `loading` from the `setAttachedResults` payload (see the Insight removals).
+
+**Headless Version 3**
+
+```ts
+if (action.type === 'insight/attachToCase/attach') {
+  // ...
+}
+```
+
+**Headless Version 4**
+
+```ts
+if (action.type === 'insight/attachedResults/attach') {
+  // ...
+}
+```
+
+If your code matches these actions by their type string, for example in a Redux middleware, use `insight/attachedResults/setAttachedResults`, `insight/attachedResults/attach` and `insight/attachedResults/detach`.
+
 ### Search and Insight
 
 #### `next` is the default query correction mode <!-- KIT-6944 -->
@@ -707,9 +731,38 @@ Render each controller by its `type`, `'regular'` or `'hierarchical'`, and call 
 
 Headless never uses the `loading` property of the attached results, so version 4 removes it.
 
-| Removed                                                                                                                             | Replacement                                                                           |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 --> |
+The `AttachedResults` controller replaces the `AttachToCase` controller, which v3 deprecated. One `AttachedResults` controller covers every result of a case, so version 4 removes `AttachToCase`.
+
+| Removed                                                                                                                             | Replacement                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 -->                              |
+| `buildAttachToCase`, `AttachToCase`, `AttachToCaseOptions` and `AttachToCaseProps`                                                  | `buildAttachedResults`, `AttachedResults`, `AttachedResultsOptions` and `AttachedResultsProps` <!-- SFINT-6395 --> |
+
+#### `AttachToCase` controller <!-- KIT-6953 -->
+
+The `AttachToCase` controller, built for one result, is removed. Build one `AttachedResults` controller for the case instead, and pass the result to each of its methods.
+
+**Headless Version 3**
+
+```ts
+const attachToCase = buildAttachToCase(engine, {options: {result, caseId}});
+
+attachToCase.isAttached();
+attachToCase.attach();
+attachToCase.detach();
+```
+
+**Headless Version 4**
+
+```ts
+const attachedResults = buildAttachedResults(engine, {options: {caseId}});
+
+attachedResults.isAttached(result);
+attachedResults.attach(result);
+attachedResults.detach(result);
+```
+
+The `AttachedResults` state lists the attached results of the case in `results`.
 
 ### Search
 

@@ -1,5 +1,5 @@
 import {useOptimistic} from 'react';
-import type {RegularFacetAction, RegularFacetProps} from '@coveo/thermidor-schema/zod3';
+import type {RegularFacetAction, RegularFacetProps} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 
 type RegularFacetValues = NonNullable<RegularFacetProps['values']>;

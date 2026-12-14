@@ -9,7 +9,7 @@ import {useRestoreOnReturn} from './use-restore-on-return.js';
  * to its page restores it instead (see `useRestoreOnReturn`).
  */
 export const StorefrontCommerceSearch = createComponentImplementation(
-  // demo-schema-react's schema: this sample resolves `@coveo/thermidor-schema/zod3` against
+  // demo-schema-react's schema: this sample resolves `@coveo/converse-schema/zod3` against
   // another zod, whose props type is too deep for the renderer's binder to infer.
   {name: CommerceSearch.name, schema: CommerceSearch.schema},
   ({props, buildChild, context}) => {

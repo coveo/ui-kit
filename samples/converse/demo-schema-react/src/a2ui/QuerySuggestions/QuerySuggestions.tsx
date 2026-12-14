@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import type {FetchSuggestionsPayload} from '@coveo/thermidor-schema';
-import {QuerySuggestionsPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {FetchSuggestionsPayload} from '@coveo/converse-schema';
+import {QuerySuggestionsPropsSchema} from '@coveo/converse-schema/zod3';
 import type {SuggestionSection} from '../../components/SuggestionsDropdown/index.js';
 import {useDebouncedValue} from '../../hooks/use-debounced-value.js';
 import {useSearchBoxQuery} from '../SearchBox/search-box-context.js';

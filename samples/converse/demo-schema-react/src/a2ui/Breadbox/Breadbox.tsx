@@ -1,6 +1,6 @@
 import {useRef} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import {type BreadboxAction, BreadboxPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {type BreadboxAction, BreadboxPropsSchema} from '@coveo/converse-schema/zod3';
 import {CloseIcon} from '../icons/index.js';
 import {breadboxValues} from './breadbox-values.js';
 import {useOptimisticBreadbox} from './use-optimistic-breadbox.js';

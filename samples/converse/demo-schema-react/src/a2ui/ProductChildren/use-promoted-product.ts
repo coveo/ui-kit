@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import type {Product, ProductChild} from '@coveo/thermidor-schema';
+import type {Product, ProductChild} from '@coveo/converse-schema';
 
 /**
  * The product a slot shows, and how to promote one of its children into it. A promoted child

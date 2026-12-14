@@ -1,0 +1,12 @@
+{
+  ".": "coveo.analytics.api.md",
+  "./dist/coveoua.browser.js": null,
+  "./dist/coveoua.debug.js": null,
+  "./dist/coveoua.js": null,
+  "./dist/definitions/*": null,
+  "./headless": "coveo.analytics-headless.api.md",
+  "./history": "coveo.analytics-history.api.md",
+  "./package.json": null,
+  "./react-native": "coveo.analytics-react-native.api.md",
+  "./storage": "coveo.analytics-storage.api.md"
+}

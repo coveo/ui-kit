@@ -1,7 +1,7 @@
 import {useContext} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import type {ComparisonAttribute, ComparisonProduct} from '@coveo/thermidor-schema';
-import {ComparisonTablePropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {ComparisonAttribute, ComparisonProduct} from '@coveo/converse-schema';
+import {ComparisonTablePropsSchema} from '@coveo/converse-schema/zod3';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
 import {
   DEFAULT_MAX_LINKS,

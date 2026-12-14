@@ -91,7 +91,7 @@
         "!**/*.tw.css",
         "!**/*.mdx",
         "!**/CHANGELOG.md",
-        "!**/packages/converse/api-report/**/*",
+        "!**/packages/**/api-report/**/*",
         "!.changeset/*.md",
         ".changeset/README.md"
       ],
@@ -102,6 +102,7 @@
         ".cspell.json",
         "**/*.md",
         "!**/CHANGELOG.md",
+        "!packages/**/api-report/**",
         "!packages/platform-mock-api/src/converse/templates/**"
       ],
       "outputs": []
@@ -155,7 +156,7 @@
         "!**/*.tw.css",
         "!**/*.mdx",
         "!**/CHANGELOG.md",
-        "!**/packages/converse/api-report/**/*",
+        "!**/packages/**/api-report/**/*",
         "!.changeset/*.md",
         ".changeset/README.md"
       ]
@@ -195,6 +196,15 @@
       "dependsOn": ["build"],
       "inputs": [".size-limit.json", "package.json", "$TURBO_ROOT$/scripts/size-limit.mjs"],
       "outputs": ["size-limit-report.json"]
+    },
+    "check:api": {
+      "dependsOn": ["build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/scripts/ci/api-report/**"],
+      "outputs": []
+    },
+    "update:api": {
+      "dependsOn": ["build"],
+      "cache": false
     },
     "check:package": {
       "dependsOn": ["build"],

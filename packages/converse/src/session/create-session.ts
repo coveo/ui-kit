@@ -168,7 +168,7 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    *   the part of it the operation's path addresses, before it applies to {@link Session.state}.
    * - Each action payload is validated against the component's `actions` schema for the dispatched
    *   action name before the action is sent.
-   * - Any A2-UI contract package of this shape works, such as `@coveo/thermidor-schema`.
+   * - Any A2-UI contract package of this shape works, such as `@coveo/converse-schema`.
    */
   contracts: TContracts;
   /**

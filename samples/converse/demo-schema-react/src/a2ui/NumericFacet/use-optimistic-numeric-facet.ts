@@ -1,5 +1,5 @@
 import {useOptimistic, useState} from 'react';
-import type {NumericFacetAction, NumericFacetProps} from '@coveo/thermidor-schema/zod3';
+import type {NumericFacetAction, NumericFacetProps} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 
 type NumericFacetValues = NonNullable<NumericFacetProps['values']>;

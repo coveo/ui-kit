@@ -1,6 +1,6 @@
 import {createComponentImplementation} from '@a2ui/react';
-import type {ActionItem, NextActionsBarAction} from '@coveo/thermidor-schema';
-import {NextActionsBarPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {ActionItem, NextActionsBarAction} from '@coveo/converse-schema';
+import {NextActionsBarPropsSchema} from '@coveo/converse-schema/zod3';
 import styles from './NextActionsBar.module.css';
 
 /**

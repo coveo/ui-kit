@@ -1,5 +1,5 @@
 import {useCallback, useRef, useState} from 'react';
-import type {ClearRecentQueriesPayload, RemoveRecentQueryPayload} from '@coveo/thermidor-schema';
+import type {ClearRecentQueriesPayload, RemoveRecentQueryPayload} from '@coveo/converse-schema';
 import {useLatestWhenFree} from '../session-request.js';
 
 type RecentQueryEdit =

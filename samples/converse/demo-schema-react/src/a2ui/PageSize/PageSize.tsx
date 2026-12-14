@@ -1,7 +1,7 @@
 import {useId, useOptimistic, useRef} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import type {PageSizeAction} from '@coveo/thermidor-schema';
-import {PageSizePropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {PageSizeAction} from '@coveo/converse-schema';
+import {PageSizePropsSchema} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 import {usePageChangeFocus} from '../use-page-change-focus.js';
 import styles from './PageSize.module.css';

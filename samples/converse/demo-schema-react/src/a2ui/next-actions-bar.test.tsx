@@ -1,6 +1,6 @@
 import {describe, it, expect, afterEach} from 'vitest';
 import {screen, fireEvent, cleanup, waitFor} from '@testing-library/react';
-import type {NextActionsBarProps} from '@coveo/thermidor-schema';
+import type {NextActionsBarProps} from '@coveo/converse-schema';
 import {mountSurface} from './mount-surface.harness.js';
 
 afterEach(cleanup);
