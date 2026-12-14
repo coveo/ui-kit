@@ -3390,28 +3390,28 @@ interface WordCorrection {
 
 // Warnings were encountered during analysis:
 //
-// dist/definitions/api/search/plan/plan-response.d.ts:16:9 - (ae-forgotten-export) The symbol "Trigger" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/api/search/search-api-client.d.ts:64:9 - (ae-forgotten-export) The symbol "FieldDescriptionsResponseSuccess" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:100:9 - (ae-forgotten-export) The symbol "AutomaticFacetRequest" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:107:5 - (ae-forgotten-export) The symbol "GenQAParameters" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:110:5 - (ae-forgotten-export) The symbol "ResponseFormatParameters" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/api/search/search/stemming.d.ts:15:5 - (ae-forgotten-export) The symbol "TermsToHighlight" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/api/service/case-assist/case-assist-api-client.d.ts:71:9 - (ae-forgotten-export) The symbol "SearchAPIErrorWithStatusCode" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/app/search-engine/search-engine.d.ts:21:5 - (ae-forgotten-export) The symbol "SearchState_2" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/analytics/analytics-utils.d.ts:37:5 - (ae-forgotten-export) The symbol "PrepareAnalyticsFunction" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/analytics/analytics-utils.d.ts:48:5 - (ae-forgotten-export) The symbol "ThunkExtraArguments" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/case-field/case-field-state.d.ts:50:9 - (ae-forgotten-export) The symbol "CaseField_2" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/context/context-state.d.ts:13:5 - (ae-forgotten-export) The symbol "ContextPayload" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/dictionary-field-context/dictionary-field-context-state.d.ts:6:5 - (ae-forgotten-export) The symbol "DictionaryFieldContextPayload" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/facet-options/facet-options-state.d.ts:10:5 - (ae-forgotten-export) The symbol "FacetOptionsSlice" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/facets/automatic-facet-set/automatic-facet-set-state.d.ts:24:5 - (ae-forgotten-export) The symbol "AutomaticFacetSlice" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/facets/automatic-facet-set/interfaces/request.d.ts:5:5 - (ae-forgotten-export) The symbol "FacetValue" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/facets/range-facets/date-facet-set/date-facet-set-state.d.ts:3:5 - (ae-forgotten-export) The symbol "DateFacetRequest" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/facets/range-facets/date-facet-set/interfaces/response.d.ts:39:5 - (ae-forgotten-export) The symbol "DateFacetDomain" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/facets/range-facets/numeric-facet-set/interfaces/response.d.ts:39:5 - (ae-forgotten-export) The symbol "NumericFacetDomain" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/facets/range-facets/numeric-facet-set/numeric-facet-set-state.d.ts:3:5 - (ae-forgotten-export) The symbol "NumericFacetRequest" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/generated-answer/generated-answer-analytics-actions.d.ts:7:5 - (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackOption" needs to be exported by the entry point case-assist.index.d.ts
-// dist/definitions/features/result-templates/result-templates-helpers.d.ts:38:5 - (ae-forgotten-export) The symbol "ResultTemplateCondition" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "Trigger" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "FieldDescriptionsResponseSuccess" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "AutomaticFacetRequest" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "GenQAParameters" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "ResponseFormatParameters" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "TermsToHighlight" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "SearchAPIErrorWithStatusCode" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "SearchState_2" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "PrepareAnalyticsFunction" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "ThunkExtraArguments" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "CaseField_2" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "ContextPayload" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "DictionaryFieldContextPayload" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "FacetOptionsSlice" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "AutomaticFacetSlice" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "FacetValue" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "DateFacetRequest" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "DateFacetDomain" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetDomain" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetRequest" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackOption" needs to be exported by the entry point case-assist.index.d.ts
+// (ae-forgotten-export) The symbol "ResultTemplateCondition" needs to be exported by the entry point case-assist.index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

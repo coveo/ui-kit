@@ -1842,7 +1842,7 @@ export { WordCorrection }
 
 // Warnings were encountered during analysis:
 //
-// dist/search/types/engine.d.ts:23:5 - (ae-forgotten-export) The symbol "ValidateControllerNames" needs to be exported by the entry point index.d.ts
+// (ae-forgotten-export) The symbol "ValidateControllerNames" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

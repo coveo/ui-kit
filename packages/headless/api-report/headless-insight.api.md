@@ -5300,27 +5300,27 @@ export interface WordCorrection {
 
 // Warnings were encountered during analysis:
 //
-// dist/definitions/api/search/plan/plan-response.d.ts:16:9 - (ae-forgotten-export) The symbol "Trigger" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/api/search/search-api-client.d.ts:64:9 - (ae-forgotten-export) The symbol "FieldDescriptionsResponseSuccess" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:100:9 - (ae-forgotten-export) The symbol "AutomaticFacetRequest" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:107:5 - (ae-forgotten-export) The symbol "GenQAParameters" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:110:5 - (ae-forgotten-export) The symbol "ResponseFormatParameters" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/api/search/search/stemming.d.ts:15:5 - (ae-forgotten-export) The symbol "TermsToHighlight" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/app/insight-engine/insight-engine.d.ts:13:5 - (ae-forgotten-export) The symbol "SearchState" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/app/insight-engine/insight-engine.d.ts:22:5 - (ae-forgotten-export) The symbol "ResultPreviewState" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/controllers/core/generated-answer/headless-core-generated-answer.d.ts:105:9 - (ae-forgotten-export) The symbol "GeneratedResponseFormat" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/analytics/analytics-utils.d.ts:37:5 - (ae-forgotten-export) The symbol "PrepareAnalyticsFunction" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/analytics/analytics-utils.d.ts:48:5 - (ae-forgotten-export) The symbol "ThunkExtraArguments" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/dictionary-field-context/dictionary-field-context-state.d.ts:6:5 - (ae-forgotten-export) The symbol "DictionaryFieldContextPayload" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/facet-options/facet-options-state.d.ts:10:5 - (ae-forgotten-export) The symbol "FacetOptionsSlice" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/facets/automatic-facet-set/automatic-facet-set-state.d.ts:24:5 - (ae-forgotten-export) The symbol "AutomaticFacetSlice" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/facets/automatic-facet-set/interfaces/request.d.ts:5:5 - (ae-forgotten-export) The symbol "FacetValue_2" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/facets/range-facets/date-facet-set/date-facet-set-state.d.ts:3:5 - (ae-forgotten-export) The symbol "DateFacetRequest" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/facets/range-facets/date-facet-set/interfaces/response.d.ts:39:5 - (ae-forgotten-export) The symbol "DateFacetDomain" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/facets/range-facets/numeric-facet-set/interfaces/response.d.ts:39:5 - (ae-forgotten-export) The symbol "NumericFacetDomain" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/facets/range-facets/numeric-facet-set/numeric-facet-set-state.d.ts:3:5 - (ae-forgotten-export) The symbol "NumericFacetRequest" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/generated-answer/generated-answer-analytics-actions.d.ts:7:5 - (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackOption" needs to be exported by the entry point insight.index.d.ts
-// dist/definitions/features/sort-criteria/criteria.d.ts:50:5 - (ae-forgotten-export) The symbol "SortBy" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "Trigger" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "FieldDescriptionsResponseSuccess" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "AutomaticFacetRequest" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "GenQAParameters" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "ResponseFormatParameters" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "TermsToHighlight" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "SearchState" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "ResultPreviewState" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "GeneratedResponseFormat" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "PrepareAnalyticsFunction" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "ThunkExtraArguments" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "DictionaryFieldContextPayload" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "FacetOptionsSlice" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "AutomaticFacetSlice" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "FacetValue_2" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "DateFacetRequest" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "DateFacetDomain" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetDomain" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetRequest" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackOption" needs to be exported by the entry point insight.index.d.ts
+// (ae-forgotten-export) The symbol "SortBy" needs to be exported by the entry point insight.index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

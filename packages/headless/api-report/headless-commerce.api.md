@@ -5815,45 +5815,45 @@ export interface WordCorrection {
 
 // Warnings were encountered during analysis:
 //
-// dist/definitions/api/commerce/commerce-api-params.d.ts:29:5 - (ae-forgotten-export) The symbol "UserParams" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/api/commerce/commerce-api-params.d.ts:30:5 - (ae-forgotten-export) The symbol "ProductParam" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/api/commerce/common/sort.d.ts:12:5 - (ae-forgotten-export) The symbol "SortOption" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:100:9 - (ae-forgotten-export) The symbol "AutomaticFacetRequest" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:107:5 - (ae-forgotten-export) The symbol "GenQAParameters" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/api/search/search-api-params.d.ts:110:5 - (ae-forgotten-export) The symbol "ResponseFormatParameters" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/api/search/search/stemming.d.ts:15:5 - (ae-forgotten-export) The symbol "TermsToHighlight" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:9:5 - (ae-forgotten-export) The symbol "ProductListingState_2" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:12:5 - (ae-forgotten-export) The symbol "RecommendationsState_2" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:15:5 - (ae-forgotten-export) The symbol "CommerceSearchState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:18:5 - (ae-forgotten-export) The symbol "CommercePaginationState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:21:5 - (ae-forgotten-export) The symbol "CommerceSortState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:24:5 - (ae-forgotten-export) The symbol "FacetOrderState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:27:5 - (ae-forgotten-export) The symbol "FieldSuggestionsOrderState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:30:5 - (ae-forgotten-export) The symbol "SpecificFacetSearchSetState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:36:5 - (ae-forgotten-export) The symbol "CommerceFacetSetState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:39:5 - (ae-forgotten-export) The symbol "ManualNumericFacetSetState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:45:5 - (ae-forgotten-export) The symbol "CommerceQueryState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/app/commerce-engine/commerce-engine.d.ts:54:5 - (ae-forgotten-export) The symbol "TriggerState" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/controllers/commerce/core/facets/numeric/headless-commerce-numeric-facet.d.ts:14:5 - (ae-forgotten-export) The symbol "NumericFacetDomain_3" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/analytics/analytics-utils.d.ts:37:5 - (ae-forgotten-export) The symbol "PrepareAnalyticsFunction" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/analytics/analytics-utils.d.ts:48:5 - (ae-forgotten-export) The symbol "ThunkExtraArguments" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/commerce/facets/facet-set/facet-set-state.d.ts:3:5 - (ae-forgotten-export) The symbol "AnyFacetRequest" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/commerce/facets/facet-set/interfaces/common.d.ts:2:5 - (ae-forgotten-export) The symbol "NumericFacetDomain" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/commerce/facets/facet-set/interfaces/common.d.ts:3:5 - (ae-forgotten-export) The symbol "NumericFacetInterval" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/commerce/query-set/query-set-actions-loader.d.ts:37:5 - (ae-forgotten-export) The symbol "RegisterQuerySetQueryActionCreatorPayload" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/commerce/query-set/query-set-actions-loader.d.ts:38:5 - (ae-forgotten-export) The symbol "UpdateQuerySetQueryActionCreatorPayload" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/context/context-state.d.ts:13:5 - (ae-forgotten-export) The symbol "ContextPayload" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/dictionary-field-context/dictionary-field-context-state.d.ts:6:5 - (ae-forgotten-export) The symbol "DictionaryFieldContextPayload" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/facet-options/facet-options-state.d.ts:10:5 - (ae-forgotten-export) The symbol "FacetOptionsSlice" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/facets/automatic-facet-set/automatic-facet-set-state.d.ts:24:5 - (ae-forgotten-export) The symbol "AutomaticFacetSlice" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/facets/automatic-facet-set/interfaces/request.d.ts:5:5 - (ae-forgotten-export) The symbol "FacetValue" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/facets/range-facets/date-facet-set/date-facet-set-state.d.ts:3:5 - (ae-forgotten-export) The symbol "DateFacetRequest" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/facets/range-facets/date-facet-set/interfaces/response.d.ts:39:5 - (ae-forgotten-export) The symbol "DateFacetDomain" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/facets/range-facets/numeric-facet-set/interfaces/response.d.ts:39:5 - (ae-forgotten-export) The symbol "NumericFacetDomain_2" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/facets/range-facets/numeric-facet-set/numeric-facet-set-state.d.ts:3:5 - (ae-forgotten-export) The symbol "NumericFacetRequest" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/generated-answer/generated-answer-analytics-actions.d.ts:7:5 - (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackOption" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/sort/sort.d.ts:18:5 - (ae-forgotten-export) The symbol "SortByFieldsFields_2" needs to be exported by the entry point commerce.index.d.ts
-// dist/definitions/features/standalone-search-box-set/standalone-search-box-set-state.d.ts:5:5 - (ae-forgotten-export) The symbol "StandaloneSearchBoxAnalytics" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "UserParams" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "ProductParam" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "SortOption" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "AutomaticFacetRequest" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "GenQAParameters" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "ResponseFormatParameters" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "TermsToHighlight" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "ProductListingState_2" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "RecommendationsState_2" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "CommerceSearchState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "CommercePaginationState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "CommerceSortState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "FacetOrderState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "FieldSuggestionsOrderState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "SpecificFacetSearchSetState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "CommerceFacetSetState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "ManualNumericFacetSetState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "CommerceQueryState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "TriggerState" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetDomain_3" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "PrepareAnalyticsFunction" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "ThunkExtraArguments" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "AnyFacetRequest" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetDomain" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetInterval" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "RegisterQuerySetQueryActionCreatorPayload" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "UpdateQuerySetQueryActionCreatorPayload" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "ContextPayload" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "DictionaryFieldContextPayload" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "FacetOptionsSlice" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "AutomaticFacetSlice" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "FacetValue" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "DateFacetRequest" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "DateFacetDomain" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetDomain_2" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "NumericFacetRequest" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "GeneratedAnswerFeedbackOption" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "SortByFieldsFields_2" needs to be exported by the entry point commerce.index.d.ts
+// (ae-forgotten-export) The symbol "StandaloneSearchBoxAnalytics" needs to be exported by the entry point commerce.index.d.ts
 
 // (No @packageDocumentation comment for this package)
 
