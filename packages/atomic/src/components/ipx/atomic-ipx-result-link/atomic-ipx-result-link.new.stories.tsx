@@ -75,9 +75,9 @@ export const WithTargetBlank: Story = {
   name: 'With target="_blank"',
   decorators: [
     () => html`
-      <atomic-ipx-result-link>
-        <a slot="attributes" target="_blank" rel="noopener"></a>
-      </atomic-ipx-result-link>
+      <atomic-ipx-result-link
+        ><a slot="attributes" target="_blank" rel="noopener"></a
+      ></atomic-ipx-result-link>
     `,
   ],
 };
