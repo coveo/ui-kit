@@ -80,6 +80,11 @@ describe('package entry points', () => {
     expect(isSideEffectful('./dist/esm/components/search/atomic-facet/atomic-facet.js')).toBe(true);
   });
 
+  it('should keep the modules behind the component barrels out of exports and sideEffects', () => {
+    expect(isSideEffectful('./dist/esm/barrel/atomic-facet.js')).toBe(false);
+    expect(JSON.stringify(manifest.exports)).not.toContain('/barrel/');
+  });
+
   it('should generate an entry point for every registered element', () => {
     const generated = listLitComponents().map(({component}) => component);
 

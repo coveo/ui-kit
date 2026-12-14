@@ -12,6 +12,7 @@ export default {
   /** Globs to exclude */
   exclude: [
     'src/entry-points/**',
+    'src/barrel/**',
     '**/*.stories.tsx',
     '**/*.stories.ts',
     '**/*.stories.js',

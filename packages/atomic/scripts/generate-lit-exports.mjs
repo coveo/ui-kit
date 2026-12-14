@@ -18,6 +18,12 @@ import {
  * `sideEffects` globs list the entry points, so importing one registers its component, even when
  * nothing uses the class.
  *
+ * The index.ts barrels re-export each class through a module of its own in src/barrel/, which
+ * neither `exports` nor `sideEffects` lists. esbuild keeps every side-effectful module that a
+ * barrel it bundles re-exports from directly, so without these modules, importing one class from
+ * `@coveo/atomic/components` would register every component. Through them, esbuild drops the
+ * components that the app doesn't use.
+ *
  * IMPORTANT: This script only scans FIRST-LEVEL directories under each use-case folder.
  *
  * You MUST place each component directory directly under the use-case folder
@@ -37,6 +43,7 @@ import {
  */
 
 const entryPointsDir = path.resolve(baseComponentsDir, '../entry-points');
+const barrelModulesDir = path.resolve(baseComponentsDir, '../barrel');
 
 async function generateLitExportsForDir(dir, components) {
   const componentsDir = path.join(baseComponentsDir, dir);
@@ -54,7 +61,7 @@ async function generateLitExportsForDir(dir, components) {
       ? litComponents
           .map(
             (component) =>
-              `export {${toPascalCase(component)}} from './${component}/${component}.js';`
+              `export {${toPascalCase(component)}} from '../../barrel/${component}.js';`
           )
           .join('\n')
       : 'export {};'
@@ -84,8 +91,10 @@ for (const dir of directories) {
   await generateLitExportsForDir(dir, components);
 }
 
-rmSync(entryPointsDir, {recursive: true, force: true});
-mkdirSync(entryPointsDir, {recursive: true});
-for (const {dir, component} of components) {
-  writeFileSync(path.join(entryPointsDir, `${component}.ts`), entryPointSource(dir, component));
+for (const outputDir of [entryPointsDir, barrelModulesDir]) {
+  rmSync(outputDir, {recursive: true, force: true});
+  mkdirSync(outputDir, {recursive: true});
+  for (const {dir, component} of components) {
+    writeFileSync(path.join(outputDir, `${component}.ts`), entryPointSource(dir, component));
+  }
 }
