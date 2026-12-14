@@ -11,10 +11,10 @@ There's nothing to install: run it with `npm create`, `pnpm create` or `npx`. It
 ## Usage
 
 ```sh
-npm create @coveo/ui@latest my-app --template headless-search-react
+npm create @coveo/ui@latest my-app -- --template headless-search-react
 ```
 
-Run it without arguments for an interactive prompt, and with `--help` for the list of templates. Template names give the library, use case and framework, for example `headless-search-react`.
+With npm, put `--` before the options so that npm passes them to the CLI; `pnpm create` doesn't need it. Run it without arguments for an interactive prompt, and with `--help` for the list of templates. Template names give the library, use case and framework, for example `headless-search-react`.
 
 | Option                         | Description                                                                     |
 | ------------------------------ | ------------------------------------------------------------------------------- |

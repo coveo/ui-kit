@@ -29,6 +29,7 @@ schema.validate({query: ''}); // throws a SchemaValidationError
 ## Documentation
 
 - [Source and value types](https://github.com/coveo/ui-kit/tree/main/packages/bueno/src)
+- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/docs/upgrade-from-v3-to-v4.md)
 
 ## Contributing
 

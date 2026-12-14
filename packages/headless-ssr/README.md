@@ -47,7 +47,7 @@ export async function hydrateSearchPage(
 }
 ```
 
-Pass the visitor's client ID (the `coveo_visitorId` cookie) to `buildNavigatorContext` as `clientId` to send analytics; without one, the request and the hydrated page send none.
+Pass the visitor's client ID (the `coveo_visitorId` cookie, which you create on the server when it's missing) to `buildNavigatorContext` as `clientId`, only for visitors you may track. Without one, the request and the hydrated page send no analytics.
 
 ## Entry points
 
@@ -61,6 +61,7 @@ Pass the visitor's client ID (the `coveo_visitorId` cookie) to `buildNavigatorCo
 ## Documentation
 
 - [Headless documentation](https://docs.coveo.com/en/headless/latest/)
+- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/packages/headless/source_docs/upgrade-from-v3-to-v4.md): moving from `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce`
 - [Samples](https://github.com/coveo/ui-kit/tree/main/samples/headless-ssr): the `-v4` samples cover search with Next.js and commerce with Express, Next.js and React Router
 
 ## Contributing

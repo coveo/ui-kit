@@ -15,7 +15,7 @@ npm install @coveo/atomic-hosted-page
 ```html
 <script
   type="module"
-  src="https://static.cloud.coveo.com/atomic-hosted-page/v1/atomic-hosted-page/atomic-hosted-page.esm.js"
+  src="https://static.cloud.coveo.com/atomic-hosted-page/v2/atomic-hosted-page/atomic-hosted-page.esm.js"
 ></script>
 ```
 
@@ -41,6 +41,7 @@ await hostedUI.initialize({
 ## Documentation
 
 - [Atomic documentation](https://docs.coveo.com/en/atomic/latest/)
+- [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/docs/upgrade-from-v3-to-v4.md)
 - [Samples](https://github.com/coveo/ui-kit/tree/main/samples/atomic)
 
 ## Contributing
