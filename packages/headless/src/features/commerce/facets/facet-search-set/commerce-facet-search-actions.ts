@@ -15,11 +15,7 @@ import type {StateNeededForAnyFacetSearch} from './commerce-facet-search-state.j
 import {buildFacetSearchRequest} from './regular/commerce-regular-facet-search-request-builder.js';
 import type {StateNeededForRegularFacetSearch} from './regular/commerce-regular-facet-search-state.js';
 
-export {
-  getFacetIdWithCommerceFieldSuggestionNamespace,
-  getFacetIdWithoutCommerceFieldSuggestionNamespace,
-  getFacetSearchField,
-} from './commerce-facet-search-field.js';
+export {getFacetIdWithCommerceFieldSuggestionNamespace} from './commerce-facet-search-field.js';
 
 type ExecuteCommerceFacetSearchThunkReturn = {
   facetId: string;
