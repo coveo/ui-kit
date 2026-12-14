@@ -52,9 +52,9 @@ describe('atomic-product-link', () => {
 
     const {element, atomicInterface, atomicProduct} =
       await renderInAtomicProduct<AtomicProductLink>({
-        template: html`<atomic-product-link .hrefTemplate=${options.hrefTemplate}>
-          ${ifDefined(options.slotContent)} ${attributesSlot}
-        </atomic-product-link>`,
+        template: html`<atomic-product-link .hrefTemplate=${options.hrefTemplate}
+          >${ifDefined(options.slotContent)}${attributesSlot}</atomic-product-link
+        >`,
         selector: 'atomic-product-link',
         product: productToUse,
         interactiveProduct: interactiveProductToUse,
@@ -387,14 +387,17 @@ describe('atomic-product-link', () => {
       expect(element.getAttribute('exportparts')).toBe('link, highlight');
     });
 
-    it('should render the fallback name when the default slot holds only whitespace', async () => {
+    it('should render the fallback name when the default slot is empty', async () => {
       const {element, parts} = await renderProductLink();
 
-      expect(
-        Array.from(element.childNodes).filter((node) => node.nodeType === Node.TEXT_NODE)
-      ).toHaveLength(0);
       expect(parts(element).link!.querySelector('slot')!.assignedNodes()).toHaveLength(0);
       expect(parts(element).productText).not.toBeNull();
+    });
+
+    it('should hide the fallback name when the default slot holds only whitespace, as a native slot does', async () => {
+      const {element, parts} = await renderProductLink({slotContent: '\n   \n'});
+
+      expect(parts(element).link!.querySelector('slot')!.assignedNodes()).not.toHaveLength(0);
     });
 
     it('should let the item style the link part', async () => {

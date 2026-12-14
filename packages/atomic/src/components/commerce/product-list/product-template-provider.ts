@@ -31,11 +31,7 @@ export class ProductTemplateProvider extends TemplateProvider<Product> {
     content.appendChild(template.content);
 
     const linkContent = document.createDocumentFragment();
-    const linkMarkup = `
-      <atomic-product-link>
-      ${this.gridCellLinkTarget ? `<a slot="attributes" target="${this.gridCellLinkTarget}"></a>` : ''}
-      </atomic-product-link>
-    `;
+    const linkMarkup = `<atomic-product-link>${this.gridCellLinkTarget ? `<a slot="attributes" target="${this.gridCellLinkTarget}"></a>` : ''}</atomic-product-link>`;
     const linkTemplate = document.createElement('template');
     linkTemplate.innerHTML = linkMarkup.trim();
     linkContent.appendChild(linkTemplate.content);
