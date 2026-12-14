@@ -1,0 +1,17 @@
+/*
+ * Coveo preset: reassigns the seeds only. Import after nothing else:
+ *   import '@coveo/converse-components/themes/coveo.css';
+ * Any rule of your own (unlayered) wins over it.
+ */
+@layer converse.theme {
+  :where(:root) {
+    --converse-color-accent: light-dark(#126ce0, #5b9bf0);
+    --converse-color-on-accent: #ffffff;
+    --converse-color-background: light-dark(#ffffff, #1b1d22);
+    --converse-color-text: light-dark(#282829, #e9eaec);
+    --converse-radius: 4px;
+    --converse-density: 1;
+    --converse-font-family: 'Lato', system-ui, sans-serif;
+    --converse-font-size: 14px;
+  }
+}

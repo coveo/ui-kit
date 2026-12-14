@@ -854,6 +854,40 @@ importers:
         specifier: npm:zod@4.6.7
         version: zod@4.6.7
 
+  packages/converse-components:
+    dependencies:
+      '@a2ui/lit':
+        specifier: 0.16.0
+        version: 0.16.0(signal-polyfill@0.2.3)
+      '@a2ui/web_core':
+        specifier: 0.16.1
+        version: 0.16.1
+      '@coveo/converse':
+        specifier: workspace:*
+        version: link:../converse
+      '@coveo/converse-schema':
+        specifier: 'catalog:'
+        version: 1.0.0-beta.66(zod@3.25.76)
+      '@lit/context':
+        specifier: 1.1.6
+        version: 1.1.6
+      zod:
+        specifier: 'catalog:'
+        version: 3.25.76
+    devDependencies:
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.1.3(@noble/hashes@1.8.0)
+      lit:
+        specifier: 'catalog:'
+        version: 3.3.3
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.4)(@vitest/browser-playwright@4.1.12)(jsdom@30.1.3(@noble/hashes@1.8.0))(msw@2.15.0(@types/node@24.19.4)(typescript@6.0.3))(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@10.2.2))(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.1))
+
   packages/coveo-analytics:
     dependencies:
       uuid:
@@ -2503,6 +2537,14 @@ packages:
       '@75lb/nature': latest
     peerDependenciesMeta:
       '@75lb/nature':
+        optional: true
+
+  '@a2ui/lit@0.16.0':
+    resolution: {integrity: sha512-TUGWxtyp+NYOnzhABPFrXgiZ4ufaVPcfmdFWgipFjY/5/70VdwWfyBGGy1SEfpo0nbNGguaNCpNBcZ1VZxrwqg==}
+    peerDependencies:
+      '@a2ui/markdown-it': ^0.2.3
+    peerDependenciesMeta:
+      '@a2ui/markdown-it':
         optional: true
 
   '@a2ui/markdown-it@0.2.5':
@@ -5029,6 +5071,9 @@ packages:
     peerDependencies:
       '@inquirer/prompts': '>= 3 < 9'
       listr2: ^11.0.0
+
+  '@lit-labs/signals@0.3.0':
+    resolution: {integrity: sha512-PfB5FLtorVfkhwTWXOPNT/rvrVdSDY8siwPyR17ztrViRbMqxy1TQBcHqJoA4303QT8yXPGxYtGKJGj7fEfEwg==}
 
   '@lit-labs/ssr-dom-shim@1.6.0':
     resolution: {integrity: sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ==}
@@ -15170,6 +15215,14 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
+  signal-polyfill@0.2.3:
+    resolution: {integrity: sha512-9lnybFqkhtuH5xJ0IoRMs+k0HhiNEHAqcedRL2gKGI9bLyPWqlhrNSXTi8PRTwx5XiMktQh954gR5q3dBimwXA==}
+
+  signal-utils@0.21.1:
+    resolution: {integrity: sha512-i9cdLSvVH4j8ql8mz2lyrA93xL499P8wEbIev3ldSriXeUwqh+wM4Q5VPhIZ19gPtIS4BOopJuKB8l1+wH9LCg==}
+    peerDependencies:
+      signal-polyfill: ^0.2.0
+
   sigstore@5.0.1:
     resolution: {integrity: sha512-LNdyRQ9ex5Nola93z1Xfm9WewHiy1v3XDH8SVizrWzPcGTuHpi3C5U6EQuCNH7Oo7G3j+16cnNf9Vd3VZxpafA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -16781,6 +16834,17 @@ snapshots:
     dependencies:
       lodash: 4.18.1
       typical: 7.3.0
+
+  '@a2ui/lit@0.16.0(signal-polyfill@0.2.3)':
+    dependencies:
+      '@a2ui/web_core': 0.16.1
+      '@lit-labs/signals': 0.3.0
+      '@lit/context': 1.1.6
+      lit: 3.3.3
+      signal-utils: 0.21.1(signal-polyfill@0.2.3)
+      zod: 3.25.76
+    transitivePeerDependencies:
+      - signal-polyfill
 
   '@a2ui/markdown-it@0.2.5(@a2ui/web_core@0.16.1)':
     dependencies:
@@ -19989,6 +20053,11 @@ snapshots:
       listr2: 11.4.1
     transitivePeerDependencies:
       - '@types/node'
+
+  '@lit-labs/signals@0.3.0':
+    dependencies:
+      lit: 3.3.3
+      signal-polyfill: 0.2.3
 
   '@lit-labs/ssr-dom-shim@1.6.0': {}
 
@@ -31222,6 +31291,12 @@ snapshots:
   signal-exit@3.0.7: {}
 
   signal-exit@4.1.0: {}
+
+  signal-polyfill@0.2.3: {}
+
+  signal-utils@0.21.1(signal-polyfill@0.2.3):
+    dependencies:
+      signal-polyfill: 0.2.3
 
   sigstore@5.0.1(supports-color@10.2.2):
     dependencies:

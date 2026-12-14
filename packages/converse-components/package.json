@@ -1,0 +1,78 @@
+{
+  "name": "@coveo/converse-components",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ready-made Converse A2-UI components as framework-agnostic custom elements (Lit, light DOM)",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coveo/ui-kit.git",
+    "directory": "packages/converse-components"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/define.js",
+    "./dist/glue/converse-surface.js",
+    "./dist/glue/index.js",
+    "./dist/index.js",
+    "*.css"
+  ],
+  "imports": {
+    "#dev-mode": {
+      "types": "./dist/dev-mode/on.d.ts",
+      "development": "./dist/dev-mode/on.js",
+      "default": "./dist/dev-mode/off.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./glue": {
+      "types": "./dist/glue/index.d.ts",
+      "default": "./dist/glue/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "default": "./dist/catalog.js"
+    },
+    "./define": {
+      "types": "./dist/define.d.ts",
+      "default": "./dist/define.js"
+    },
+    "./progress-block": {
+      "types": "./dist/components/progress-block/progress-block.d.ts",
+      "default": "./dist/components/progress-block/progress-block.js"
+    },
+    "./themes/*.css": "./dist/themes/*.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "clean": "node ../../utils/ci/rm-rf.mjs dist",
+    "test": "tsc --noEmit && vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@a2ui/lit": "0.16.0",
+    "@a2ui/web_core": "0.16.1",
+    "@coveo/converse": "workspace:*",
+    "@coveo/converse-schema": "catalog:",
+    "@lit/context": "1.1.6",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "jsdom": "catalog:",
+    "lit": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "lit": "catalog:peer-compatibility"
+  }
+}

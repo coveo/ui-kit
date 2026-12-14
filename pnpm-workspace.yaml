@@ -4,6 +4,7 @@ packages:
   - packages/mock-converse-api
   - packages/headless
   - packages/converse
+  - packages/converse-components
   - packages/quantic
   - packages/headless-react
   - packages/headless-ssr
@@ -139,6 +140,7 @@ catalogs:
     '@angular/core': '^22'
     '@types/react': '^19'
     '@types/react-dom': '^19'
+    lit: '^3.3.0'
     pino-pretty: '^6.0.0 || ^10.0.0 || ^11.0.0 || ^13.0.0'
     react: '^19'
     react-dom: '^19'
