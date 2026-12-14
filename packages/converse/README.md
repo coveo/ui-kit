@@ -322,6 +322,10 @@ The session reads the contracts through public Zod API only, so it works with Zo
 - A restored session with a token resumes through `initialize`. A prompt dispatched in the same task as `createSession` goes out instead of it, and fails if the session expired, so let `initialize` go first.
 - The surfaces of the restored turns are `readOnly`, except those of the last turn that created any. Draw read-only surfaces without their controls: their actions are refused, except the ones the producer announces as [log-only](#log-only-actions), so keep their product links. `a2uiMessages` carries no such flag, so look a surface up in `session.surfaces`.
 
+## React Native
+
+React Native is compatible, not supported: the SDK has no DOM code, and a smoke test streams a turn on Hermes in CI, but the team doesn't test it on devices. It needs a `fetch` whose response has a streaming `body`, `ReadableStream`, `TextDecoder`, `AbortController`, `Headers` and `Request`. Expo SDK 58 provides all of them through `expo/fetch`; React Native's own `fetch` doesn't stream, so a bare React Native app must polyfill one. Hermes has no `crypto`, so install `crypto.randomUUID` from `expo-crypto`, or the session's ids fall back to `Math.random()`. React Native has no A2-UI 1.0 renderer, so draw the components yourself. The [React Native sample](../../samples/converse/react-native) shows the polyfills and documents each global.
+
 ## Limitations
 
 - The renderer stream isn't validated. `session.a2uiMessages` carries the endpoint's messages as sent, so the renderer still receives an operation that validation drops from `session.state`.

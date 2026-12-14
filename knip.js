@@ -142,6 +142,15 @@ export default {
         '**/*.css', //TODO: Find a better solution
       ],
     },
+    'samples/converse/react-native': {
+      entry: ['smoke/entry.ts', 'smoke/metro.config.js'],
+      ignoreDependencies: [
+        // scripts/hermes-smoke.mjs names the Babel plugins as strings.
+        /^@babel\/plugin-transform-/,
+        // The smoke test starts the mock's built server by path. It stays a devDependency so Turbo builds it first.
+        '@coveo/mock-converse-api',
+      ],
+    },
     'samples/headless/rga-native': {
       // The e2e test serves Headless's CDN bundle from packages/headless/cdn by path, so
       // nothing imports the package. It stays a devDependency so Turbo builds it first.

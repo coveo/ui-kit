@@ -1,0 +1,40 @@
+{
+  "name": "@samples/converse-react-native",
+  "version": "0.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "test": "tsc -p tsconfig.json && node scripts/hermes-smoke.mjs",
+    "test:smoke": "node scripts/hermes-smoke.mjs"
+  },
+  "dependencies": {
+    "@coveo/converse": "workspace:*",
+    "@coveo/converse-schema": "catalog:",
+    "expo": "58.1.1",
+    "expo-crypto": "~58.0.9",
+    "expo-status-bar": "~58.0.5",
+    "react": "catalog:",
+    "react-native": "0.88.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/core": "8.1.0",
+    "@babel/plugin-transform-async-generator-functions": "8.0.6",
+    "@babel/plugin-transform-async-to-generator": "8.0.1",
+    "@babel/plugin-transform-class-properties": "8.1.5",
+    "@babel/plugin-transform-class-static-block": "8.1.5",
+    "@babel/plugin-transform-classes": "8.1.5",
+    "@babel/plugin-transform-instanceof": "8.1.5",
+    "@babel/plugin-transform-private-methods": "8.1.5",
+    "@coveo/mock-converse-api": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/ungap__structured-clone": "1.2.0",
+    "@ungap/structured-clone": "1.4.0",
+    "abort-controller": "3.0.0",
+    "typescript": "catalog:",
+    "whatwg-fetch": "3.6.20"
+  }
+}

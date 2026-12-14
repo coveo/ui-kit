@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Converse React Native",
+    "slug": "converse-react-native",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "com.coveo.samples.converse"
+    },
+    "android": {
+      "package": "com.coveo.samples.converse"
+    },
+    "updates": {
+      "enabled": false
+    }
+  }
+}
