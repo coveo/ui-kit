@@ -81,6 +81,13 @@ describe('searchEngine', () => {
       });
     });
 
+    it('applies the analytics configuration when a validator throws on one of its options', () => {
+      options.configuration.analytics = {enabled: false, source: null as never};
+      initEngine();
+
+      expect(engine.state.configuration.analytics.enabled).toBe(false);
+    });
+
     describe('validating the search configuration', () => {
       it('passing an empty pipeline does not throw', () => {
         options.configuration.search!.pipeline = '';

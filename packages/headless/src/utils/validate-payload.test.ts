@@ -99,17 +99,19 @@ describe('validateConfigurationPayload', () => {
     expect(validated.error?.message).toContain('id: ');
   });
 
-  it('when a validator throws, names the option instead of throwing', () => {
-    const validated = validateConfigurationPayload(
-      {id: 1, record: null},
-      {
-        id: new NumberValue({required: true}),
-        record: new RecordValue({values: {key: new NumberValue()}}),
-      }
-    );
+  it('when a validator throws, returns the same result as validatePayload', () => {
+    const definition = {
+      id: new NumberValue({required: true}),
+      record: new RecordValue({values: {key: new NumberValue()}}),
+    };
+    const payload = {id: 1, record: null};
 
-    expect(validated.error?.name).toBe('SchemaValidationError');
-    expect(validated.error?.message).toContain('record: ');
+    const validated = validateConfigurationPayload(payload, definition);
+    const expected = validatePayload(payload, definition);
+
+    expect(validated.payload).toBe(expected.payload);
+    expect(validated.error?.name).toBe(expected.error?.name);
+    expect(validated.error?.name).not.toBe('SchemaValidationError');
   });
 });
 

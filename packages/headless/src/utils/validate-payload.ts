@@ -117,9 +117,9 @@ const validateOption = (schemaValue: SchemaValue<unknown>, value: unknown) => {
 };
 
 /**
- * Validates a configuration payload like `validatePayload`, so an invalid option still discards
- * the whole payload, but the returned error names each invalid option and says that from
- * Headless v4, only the invalid options will be ignored.
+ * Validates a configuration payload like `validatePayload` and returns the same result, so an
+ * invalid option still discards the whole payload, but a `SchemaValidationError` names each
+ * invalid option and announces the Headless v4 behavior.
  * @param payload the action payload
  * @param definition the Bueno SchemaDefinition of the payload
  */
@@ -127,8 +127,13 @@ export const validateConfigurationPayload = <P extends object>(
   payload: P,
   definition: SchemaDefinition<Required<P>>
 ): {payload: P; error?: SerializedError} => {
-  if (typeof payload !== 'object' || payload === null) {
-    return validatePayload(payload, definition);
+  const validated = validatePayload(payload, definition);
+  if (
+    validated.error?.name !== 'SchemaValidationError' ||
+    typeof payload !== 'object' ||
+    payload === null
+  ) {
+    return validated;
   }
 
   const invalidOptions = (Object.keys(definition) as (keyof P)[]).flatMap((key) => {
@@ -136,18 +141,14 @@ export const validateConfigurationPayload = <P extends object>(
     return invalidMessage === null ? [] : [`${String(key)}: ${invalidMessage}`];
   });
 
-  if (!invalidOptions.length) {
-    return {payload};
-  }
-
   return {
-    payload,
+    ...validated,
     error: {
-      name: 'SchemaValidationError',
+      ...validated.error,
       message: [
         'The following options are invalid:',
         ...invalidOptions,
-        'None of the options of this configuration apply: each one keeps its default or current value. From Headless v4, only the invalid options will be ignored and the valid ones will apply.',
+        'None of the options of this configuration apply: each one keeps its default or current value. From Headless v4, when every required option is valid, only the invalid options will be ignored and the valid ones will apply.',
       ].join('\n'),
     },
   };
