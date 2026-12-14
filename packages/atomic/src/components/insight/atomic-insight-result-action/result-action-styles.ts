@@ -35,9 +35,11 @@ export const insightResultSiblingActionStyles = css`
 
 const siblingActionSizingSheet = new CSSStyleSheet();
 siblingActionSizingSheet.replaceSync(`
-  atomic-insight-result-attach-to-case-action::part(result-action-button),
-  atomic-insight-result-quickview-action::part(result-action-button) {
-    ${actionButtonRules}
+  @layer atomic-insight-result-action {
+    atomic-insight-result-attach-to-case-action::part(result-action-button),
+    atomic-insight-result-quickview-action::part(result-action-button) {
+      ${actionButtonRules}
+    }
   }
 `);
 
@@ -45,6 +47,8 @@ siblingActionSizingSheet.replaceSync(`
  * Gives the attach-to-case and quickview actions of the result that holds `host` the size of an
  * `atomic-insight-result-action`, as the light-DOM style of `atomic-insight-result-action` did
  * once it was injected into the result.
+ *
+ * The rules sit in a cascade layer, so that the result template's own CSS on these parts wins.
  */
 export function adoptSiblingActionSizing(host: HTMLElement) {
   const root = host.getRootNode();

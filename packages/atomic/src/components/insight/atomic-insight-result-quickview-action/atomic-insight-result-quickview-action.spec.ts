@@ -318,6 +318,19 @@ describe('atomic-insight-result-quickview-action', () => {
       expect(parts.button!.getBoundingClientRect().width).toBeCloseTo(41.6, 1);
     });
 
+    it('should keep the size that the result template gives the button part', async () => {
+      const {element, parts} = await renderComponent();
+      const style = document.createElement('style');
+      style.textContent =
+        'atomic-insight-result-quickview-action::part(result-action-button) { width: 40px; height: 40px; }';
+      (element.getRootNode() as ShadowRoot).append(style);
+
+      element.after(document.createElement('atomic-insight-result-action'));
+
+      expect(parts.button!.getBoundingClientRect().width).toBe(40);
+      expect(parts.button!.getBoundingClientRect().height).toBe(40);
+    });
+
     it('should take the size of an atomic-insight-result-action in the same result', async () => {
       const {element, parts} = await renderComponent();
 
