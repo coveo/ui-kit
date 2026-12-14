@@ -53,6 +53,7 @@ const entries = [
 
 const getBase = (entryPoint) => ({
   entryPoints: [entryPoint],
+  target: ['es2024'],
   bundle: true,
   banner: {js: apacheLicense()},
   define: {

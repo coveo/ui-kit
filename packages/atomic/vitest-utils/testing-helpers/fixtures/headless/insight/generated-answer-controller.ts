@@ -7,7 +7,6 @@ export const buildFakeGeneratedAnswer = (
 ): GeneratedAnswer => {
   const defaultState: GeneratedAnswerState = {
     id: 'test-generated-answer-id',
-    isVisible: true,
     isStreaming: false,
     isLoading: false,
     isEnabled: true,
@@ -30,8 +29,6 @@ export const buildFakeGeneratedAnswer = (
   return {
     state: defaultState,
     subscribe: genericSubscribe,
-    show: vi.fn(),
-    hide: vi.fn(),
     like: vi.fn(),
     dislike: vi.fn(),
     retry: vi.fn(),

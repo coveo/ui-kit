@@ -13,9 +13,7 @@ import {
   logGeneratedAnswerCollapse,
   logGeneratedAnswerExpand,
   logGeneratedAnswerFeedback,
-  logGeneratedAnswerHideAnswers,
   logGeneratedAnswerResponseLinked,
-  logGeneratedAnswerShowAnswers,
   logGeneratedAnswerStreamEnd,
   logHoverCitation,
   logLikeGeneratedAnswer,
@@ -31,8 +29,6 @@ const mockLogHoverCitation = vi.fn();
 const mockLogLikeGeneratedAnswer = vi.fn();
 const mockLogDislikeGeneratedAnswer = vi.fn();
 const mockLogGeneratedAnswerStreamEnd = vi.fn();
-const mockLogGeneratedAnswerShowAnswers = vi.fn();
-const mockLogGeneratedAnswerHideAnswers = vi.fn();
 const mockLogCopyGeneratedAnswer = vi.fn();
 const mockLogGeneratedAnswerExpand = vi.fn();
 const mockLogGeneratedAnswerCollapse = vi.fn();
@@ -60,8 +56,6 @@ vi.mocked(CoveoInsightClient).mockImplementation(function () {
   this.logLikeGeneratedAnswer = mockLogLikeGeneratedAnswer;
   this.logDislikeGeneratedAnswer = mockLogDislikeGeneratedAnswer;
   this.logGeneratedAnswerStreamEnd = mockLogGeneratedAnswerStreamEnd;
-  this.logGeneratedAnswerShowAnswers = mockLogGeneratedAnswerShowAnswers;
-  this.logGeneratedAnswerHideAnswers = mockLogGeneratedAnswerHideAnswers;
   this.logGeneratedAnswerCopyToClipboard = mockLogCopyGeneratedAnswer;
   this.logGeneratedAnswerExpand = mockLogGeneratedAnswerExpand;
   this.logGeneratedAnswerCollapse = mockLogGeneratedAnswerCollapse;
@@ -308,38 +302,6 @@ describe('generated answer insight analytics actions', () => {
       expect(mockToUse).toHaveBeenCalledWith(expectedMetadata, expectedCaseContext);
     });
 
-    it('should log #logGeneratedAnswerShowAnswers with the right payload', async () => {
-      await logGeneratedAnswerShowAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
-
-      const mockToUse = mockLogGeneratedAnswerShowAnswers;
-      const expectedMetadata = {
-        generativeQuestionAnsweringId: exampleGenerativeQuestionAnsweringId,
-      };
-
-      expect(mockToUse).toHaveBeenCalledTimes(1);
-      expect(mockToUse).toHaveBeenCalledWith(expectedMetadata, expectedCaseContext);
-    });
-
-    it('should log #logGeneratedAnswerHideAnswers with the right payload', async () => {
-      await logGeneratedAnswerHideAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
-
-      const mockToUse = mockLogGeneratedAnswerHideAnswers;
-      const expectedMetadata = {
-        generativeQuestionAnsweringId: exampleGenerativeQuestionAnsweringId,
-      };
-
-      expect(mockToUse).toHaveBeenCalledTimes(1);
-      expect(mockToUse).toHaveBeenCalledWith(expectedMetadata, expectedCaseContext);
-    });
-
     it('should log #logGeneratedAnswerExpand with the right payload', async () => {
       await logGeneratedAnswerExpand()()(
         engine.dispatch,
@@ -458,28 +420,6 @@ describe('generated answer insight analytics actions', () => {
 
     it('should log #logGeneratedAnswerFeedback with the right payload', async () => {
       await logGeneratedAnswerFeedback(exampleFeedback)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
-
-      expect(emit).toHaveBeenCalledTimes(1);
-      expect(emit.mock.calls[0]).toMatchSnapshot();
-    });
-
-    it('should log #logGeneratedAnswerShowAnswers with the right payload', async () => {
-      await logGeneratedAnswerShowAnswers()()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
-
-      expect(emit).toHaveBeenCalledTimes(1);
-      expect(emit.mock.calls[0]).toMatchSnapshot();
-    });
-
-    it('should log #logGeneratedAnswerHideAnswers with the right payload', async () => {
-      await logGeneratedAnswerHideAnswers()()(
         engine.dispatch,
         () => engine.state,
         {} as ThunkExtraArguments

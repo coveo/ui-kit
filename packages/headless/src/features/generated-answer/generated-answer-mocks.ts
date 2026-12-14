@@ -1068,7 +1068,6 @@ export const streamAnswerAPIStateMock: StreamAnswerAPIState = {
   },
   generatedAnswer: {
     id: '',
-    isVisible: true,
     isEnabled: true,
     isLoading: false,
     isStreaming: false,

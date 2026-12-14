@@ -34,6 +34,9 @@ export type {
   AnalyticsConfiguration,
   AnalyticsRuntimeEnvironment,
   EngineConfiguration,
+  EventProtocolAnalytics,
+  LegacyAnalytics,
+  SharedAnalytics,
 } from './app/engine-configuration.js';
 // Main App
 export type {

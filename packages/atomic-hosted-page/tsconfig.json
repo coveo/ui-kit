@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
-    "target": "es2022",
+    "target": "es2024",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["dom", "dom.Iterable", "es2020"],
+    "lib": ["dom", "dom.Iterable", "es2024"],
     "declaration": true,
     "rootDir": "./src",
     "strict": true,

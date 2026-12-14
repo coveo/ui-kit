@@ -1,6 +1,6 @@
 ---
 name: working-on-ui-kit-v4
-description: Guides the delivery of a UI-Kit v4 story end to end, including its track (v3, v4, experimental or no-release), which branch to target, the changeset bump, the v3 to v4 upgrade guide entry, sample and test updates, and the pull request. Use when a Jira issue belongs to the UI-KIT v4 epics (KIT-3377, KIT-4387, KIT-4621, KIT-5934) or its summary starts with a "v3:" or "v4:" prefix, when removing or renaming a public API of Headless, Headless React, Atomic, Atomic React or Atomic Angular, when adding a deprecation to one of them, or when the user mentions v4, the v3 to v4 upgrade guide or a breaking change in one of them. Does not apply to Thermidor, which is outside v4 and keeps its own breaking changes.
+description: Guides the delivery of a UI-Kit v4 story end to end, including its track (v3, v4, experimental or no-release), which branch to target, the changeset bump, the v3 to v4 upgrade guide entry, sample and test updates, and the pull request. Use when a Jira issue belongs to the UI-KIT v4 epics (KIT-3377, KIT-4387, KIT-4621, KIT-5934) or its summary starts with a "v3:" or "v4:" prefix, when removing or renaming a public API of Headless, Headless React, Atomic, Atomic React or Atomic Angular, when adding a deprecation to one of them, or when the user mentions v4, the v3 to v4 upgrade guide or a breaking change in one of them. Does not apply to Converse, which is outside v4 and keeps its own breaking changes.
 license: Apache-2.0
 metadata:
   author: coveo
@@ -9,7 +9,7 @@ metadata:
 
 # Working on UI-Kit v4
 
-Thermidor is out of scope: its changes go to `main` and follow [its own `AGENTS.md`](../../../packages/thermidor/AGENTS.md), not this skill.
+The Converse SDK is out of scope: its changes go to `main` and follow [its own `AGENTS.md`](../../../packages/converse/AGENTS.md), not this skill.
 
 One rule holds the whole process together: **a change that breaks a customer ships with the text that migrates that customer, in the same pull request.** Everything below exists to make that automatic.
 
@@ -48,7 +48,7 @@ Then start the branch from the base branch of the track: `git fetch origin`, the
 - One root cause per pull request, at most five PRs in a stack. A story that removes six members is six small PRs or one PR per package, not one large PR.
 - **v3 track:** add `@deprecated` with "Use `<replacement>` instead" on every member, where the replacement exists on v3. Keep the old behaviour intact. Also emit a runtime warning through the existing helpers: `warnDeprecatedOnce` in Headless (`src/utils/deprecation.ts`), and `warnDeprecatedOnce` or `DeprecatedPropertyWarnings` in Atomic (`src/utils/deprecation-utils.ts`). They log through the engine logger once per engine (once per engine definition for SSR), not once per call, component or process.
 - **v4 track:** delete the member, its tests, its stories, its docs and its sample usage in the same PR. Do not leave a shim unless the story asks for one.
-- **Inferred public types:** when a change touches generics that customers rely on for IntelliSense (engine definitions, hooks, static and hydrated state), add `expectTypeOf` assertions in a `*.test-d.ts` file next to the code so the inference cannot regress silently. Vitest runs these files only when the package's Vitest config has a `typecheck` block, as `packages/thermidor/vitest.config.js` does; add one when the package lacks it.
+- **Inferred public types:** when a change touches generics that customers rely on for IntelliSense (engine definitions, hooks, static and hydrated state), add `expectTypeOf` assertions in a `*.test-d.ts` file next to the code so the inference cannot regress silently. Vitest runs these files only when the package's Vitest config has a `typecheck` block, as `packages/converse/vitest.config.js` does; add one when the package lacks it.
 - **Samples:** `samples/**` folders without a suffix are the v3 reference and the "before" of the guide; never port them to the new API. A v4 sample lives in a `<sample>-v4` folder until GA, when it replaces the original. Keep samples minimal: the integration point only.
 - **Package files and entry points:** when a change touches what a package publishes, follow [ADR-0009](../../../docs/adr/0009-v4-package-file-names-and-entry-fields.md). Every package is `"type": "module"`; a package that ships one module format names its npm ES modules `.js`, without a `.esm.js` or `.es.js` suffix; no new `.mjs`, and `.cjs` only for a file meant to be CommonJS or UMD. Entry points live in `exports`, each with `types`, and a command-line package declares only `bin`; no `module` field, no top-level `browser` field and no stub `package.json` folders for subpaths. CDN file names and paths are public: keep them unchanged even when the npm name changes. An npm rename that customers can reach gets an upgrade guide row. Only Quantic and Atomic Angular, which follow their platform's format, are outside the rule; any other exception changes the ADR in the same PR. CI checks every published library against it with `pnpm run check:package` in the package folder (Quantic and the deprecated Stencil `create-*` scaffolders excepted), with Are The Types Wrong checking that every entry point's types resolve, including the `main` and `types` fallbacks (review still checks that each entry declares an explicit `types` condition); a justified exception is an entry with its reason in `scripts/ci/package-check/ignores.mjs`.
 - **Docs in code:** update the module docs of the entry points you touch so the first example a customer reads matches the API.
@@ -86,7 +86,7 @@ A no-release story that changes no file, such as most spikes, goes straight to S
 
 ## Two branches until the v4 GA
 
-`v3` was cut from `main` on November 25, 2026. Until the v4 GA, `v3` releases every package except Thermidor, and `main` takes the v4 breaking changes and publishes only Thermidor: the changesets of the other packages wait on `main` until GA. Step 1 gives each track its base branch, and these rules come with it:
+`v3` was cut from `main` on November 25, 2026. Until the v4 GA, `v3` releases every package except the Converse SDK, and `main` takes the v4 breaking changes and publishes only the Converse SDK: the changesets of the other packages wait on `main` until GA. Step 1 gives each track its base branch, and these rules come with it:
 
 - A v3-track change goes to `v3` even when you find it while working on `main`: open it as a PR of its own, outside the v4 work.
 - `v3` is merged into `main` before the first v4 prerelease and again just before GA. Each merge brings the 3.x fixes, versions and changelog entries to `main`, so a v3-track change takes one PR, against `v3`.

@@ -46,8 +46,6 @@ function getUmdGlobalName(useCase) {
     recommendation: 'CoveoHeadlessRecommendation',
     'case-assist': 'CoveoHeadlessCaseAssist',
     insight: 'CoveoHeadlessInsight',
-    ssr: 'CoveoHeadlessSSR',
-    'ssr-commerce': 'CoveoHeadlessCommerceSSR',
     commerce: 'CoveoHeadlessCommerce',
   };
 

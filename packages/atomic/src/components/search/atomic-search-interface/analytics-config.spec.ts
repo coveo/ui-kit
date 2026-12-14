@@ -16,35 +16,59 @@ describe('analyticsConfig', () => {
     Object.defineProperty(document, 'referrer', {value, configurable: true});
   };
 
-  const getConfigWithCustomAnalyticsClientMiddleware = () => {
-    const config = getSampleSearchEngineConfiguration();
-    config.analytics = {
-      ...config.analytics,
+  const getLegacyConfig = (): SearchEngineConfiguration => ({
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {analyticsMode: 'legacy'},
+  });
+
+  const getConfigWithCustomAnalyticsClientMiddleware = (): SearchEngineConfiguration => ({
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {
+      analyticsMode: 'legacy',
       analyticsClientMiddleware: (_: string, payload: any) => {
         payload.foo = 'bar';
         return payload;
       },
-    };
-    return config;
-  };
+    },
+  });
+
+  afterEach(() => {
+    Object.defineProperty(document, 'referrer', {value: originalReferrer});
+  });
+
+  it.each([{analyticsMode: undefined}, {analyticsMode: 'next' as const}])(
+    'should provide out of the box values without an analytics client middleware when analyticsMode is $analyticsMode',
+    ({analyticsMode}) => {
+      setReferrer('foo');
+      config = {
+        ...getSampleSearchEngineConfiguration(),
+        analytics: {analyticsMode, trackingId: 'tracking-id'},
+      };
+
+      expect(getAnalyticsConfig(config, true, createSearchStore())).toEqual({
+        analyticsMode,
+        enabled: true,
+        trackingId: 'tracking-id',
+        documentLocation: document.location.href,
+        originLevel3: 'foo',
+        source: {'@coveo/atomic': '0.0.0'},
+      });
+    }
+  );
 
   describe.each([
     {
-      describeName: 'when the searchEngineConfig does not have a custom analyticsClientMiddleware',
-      getSearchEngineConfig: getSampleSearchEngineConfiguration,
+      describeName: 'when analyticsMode is legacy without a custom analyticsClientMiddleware',
+      getSearchEngineConfig: getLegacyConfig,
     },
     {
-      describeName: 'when the searchEngineConfig does have a custom analyticsClientMiddleware',
+      describeName: 'when analyticsMode is legacy with a custom analyticsClientMiddleware',
       getSearchEngineConfig: getConfigWithCustomAnalyticsClientMiddleware,
     },
   ])('$describeName', ({getSearchEngineConfig}) => {
     beforeEach(() => {
       config = getSearchEngineConfig();
       store = createSearchStore();
-    });
-
-    afterEach(() => {
-      Object.defineProperty(document, 'referrer', {value: originalReferrer});
     });
 
     it('should provide out of the box values for analytics config', () => {
@@ -58,6 +82,7 @@ describe('analyticsConfig', () => {
     it('merges provided engine analytics config', () => {
       setReferrer('foo');
       config.analytics = {
+        analyticsMode: 'legacy',
         enabled: true,
         originContext: 'something',
         originLevel3: 'bar',
@@ -78,7 +103,11 @@ describe('analyticsConfig', () => {
         buzz: 'bazz',
       }) as any;
 
-      expect(out.foo).toBe(config.analytics?.analyticsClientMiddleware ? 'bar' : undefined);
+      expect(out.foo).toBe(
+        config.analytics?.analyticsMode === 'legacy' && config.analytics.analyticsClientMiddleware
+          ? 'bar'
+          : undefined
+      );
     });
 
     it('augments analytics payload with Atomic version', () => {

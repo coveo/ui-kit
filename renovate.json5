@@ -95,6 +95,11 @@
       matchPackageNames: ['@msw/playwright'],
       allowedVersions: '<0.7.0',
     },
+    {
+      description: 'Hold Zod on 3: the catalog stays on Zod 3 because A2UI supports only Zod 3. Converse tests Zod 4 through its zod4 alias, which this rule leaves out. Remove this rule when A2UI supports Zod 4',
+      matchDepNames: ['zod'],
+      allowedVersions: '<4',
+    },
   ],
   customManagers: [
     {

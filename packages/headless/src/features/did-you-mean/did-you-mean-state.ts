@@ -6,7 +6,7 @@ import type {Correction, QueryCorrection} from '../../api/search/search/query-co
  * `legacy`: Query correction is powered by the legacy index system. This system relies on an algorithm using solely the index content to compute the suggested terms.
  * `next`: Query correction is powered by a machine learning system, requiring a valid query suggestion model configured in your Coveo environment to function properly. This system relies on machine learning algorithms to compute the suggested terms.
  *
- * Default value is `legacy`. In the next major version of Headless, the default value will be `next`.
+ * The default value is `next`.
  */
 export type CorrectionMode = 'next' | 'legacy';
 
@@ -44,7 +44,7 @@ export interface DidYouMeanState {
    * `legacy`: Query correction is powered by the legacy index system. This system relies on an algorithm using solely the index content to compute the suggested terms.
    * `next`: Query correction is powered by a machine learning system, requiring a valid query suggestion model configured in your Coveo environment to function properly. This system relies on machine learning algorithms to compute the suggested terms.
    *
-   * Default value is `legacy`. In the next major version of Headless, the default value will be `next`.
+   * The default value is `next`.
    */
   queryCorrectionMode: CorrectionMode;
 }
@@ -66,9 +66,9 @@ export function getDidYouMeanInitialState(): DidYouMeanState {
     enableDidYouMean: false,
     wasCorrectedTo: '',
     wasAutomaticallyCorrected: false,
-    queryCorrection: emptyLegacyCorrection(),
+    queryCorrection: emptyNextCorrection(),
     originalQuery: '',
     automaticallyCorrectQuery: true,
-    queryCorrectionMode: 'legacy',
+    queryCorrectionMode: 'next',
   };
 }

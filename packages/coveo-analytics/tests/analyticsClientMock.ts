@@ -34,7 +34,6 @@ export const createAnalyticsClientMock = (): Mocked<AnalyticsClient> => ({
   registerBeforeSendEventHook: vi.fn(),
   registerAfterSendEventHook: vi.fn(),
   runtime: new NoopRuntime(),
-  currentVisitorId: '',
   getCurrentVisitorId: vi.fn(() => Promise.resolve(visitorIdMock)),
   version: 'mock',
 });

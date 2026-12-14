@@ -1,7 +1,6 @@
 import {CoveoAnalyticsClient} from 'coveo.analytics';
 import {pino} from 'pino';
 import {getConfigurationInitialState} from '../../features/configuration/configuration-state.js';
-import {getGeneratedAnswerInitialState} from '../../features/generated-answer/generated-answer-state.js';
 import {buildMockFacetRequest} from '../../test/mock-facet-request.js';
 import {buildMockFacetResponse} from '../../test/mock-facet-response.js';
 import {buildMockFacetSlice} from '../../test/mock-facet-slice.js';
@@ -123,15 +122,6 @@ describe('insight analytics', () => {
       state.search = buildMockSearchState({});
       state.search.response.searchUid = 'another_id';
       expect(new InsightAnalyticsProvider(() => state).getSearchUID()).toEqual('another_id');
-    });
-
-    it('should properly return the generated answer metadata from the state', () => {
-      const state = getBaseState();
-      state.generatedAnswer = getGeneratedAnswerInitialState();
-      state.generatedAnswer.isVisible = false;
-      expect(new InsightAnalyticsProvider(() => state).getGeneratedAnswerMetadata()).toEqual({
-        showGeneratedAnswer: false,
-      });
     });
   });
 });

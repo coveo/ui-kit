@@ -49,9 +49,9 @@ export interface EngineConfiguration {
 }
 
 /**
- * The analytics configuration options.
+ * The analytics configuration options that apply to both Event Protocol and Coveo UA.
  */
-export interface AnalyticsConfiguration {
+export interface SharedAnalytics {
   /**
    * Specifies if usage analytics tracking should be enabled.
    *
@@ -88,19 +88,10 @@ export interface AnalyticsConfiguration {
    */
   originLevel3?: string;
   /**
-   * analyticsClientMiddleware allows to hook into an analytics event payload before it is sent to the Coveo platform.
-   */
-  analyticsClientMiddleware?: AnalyticsClientSendEventHook;
-  /**
    * Optional analytics runtime environment, this is needed for analytics to work correctly if you're running outside of a browser.
    * See https://github.com/coveo/coveo.analytics.js for more info.
    */
   runtimeEnvironment?: AnalyticsRuntimeEnvironment;
-  /**
-   * Whether analytics events should be logged anonymously.
-   * If set to true, the Usage Analytics Write API will not extract the name and userDisplayName, if present, from the search token
-   */
-  anonymous?: boolean;
   /**
    *  The name of the device that the end user is using. It should be explicitly configured in the context of a native mobile app.
    */
@@ -118,16 +109,6 @@ export interface AnalyticsConfiguration {
    */
   trackingId?: string;
   /**
-   * The analytics client to use.
-   * - `legacy`: The legacy analytics client, that is, the Coveo Analytics.js library.
-   * - `next`: The next analytics client, that is, the Coveo Event Protocol with the Relay library.
-   *
-   * The default value is `next`.
-   *
-   * @default 'next'
-   */
-  analyticsMode?: 'legacy' | 'next';
-  /**
    * Specifies the frameworks and version used around Headless (e.g. @coveo/atomic).
    * @internal
    */
@@ -141,6 +122,49 @@ export interface AnalyticsConfiguration {
    * See [Headless proxy: Analytics](https://docs.coveo.com/en/headless/latest/usage/proxy#analytics).
    */
   proxyBaseUrl?: string;
+}
+
+/**
+ * The analytics configuration options of an engine that uses Event Protocol, the default.
+ */
+export interface EventProtocolAnalytics extends SharedAnalytics {
+  /**
+   * The analytics client to use. `next` is the Coveo Event Protocol with the Relay library.
+   *
+   * @defaultValue `'next'`
+   */
+  analyticsMode?: 'next';
+  /**
+   * Only applies to Coveo UA. Set `analyticsMode` to `'legacy'` to use it.
+   */
+  analyticsClientMiddleware?: never;
+  /**
+   * Only applies to Coveo UA. Set `analyticsMode` to `'legacy'` to use it.
+   */
+  anonymous?: never;
+  /**
+   * Only applies to Coveo UA. Set `analyticsMode` to `'legacy'` to use it.
+   */
+  disableBrowserPrivacySignals?: never;
+}
+
+/**
+ * The analytics configuration options of an engine that uses Coveo UA, that is, the Coveo Analytics.js library.
+ */
+export interface LegacyAnalytics extends SharedAnalytics {
+  /**
+   * The analytics client to use. `legacy` is Coveo UA, that is, the Coveo Analytics.js library.
+   */
+  analyticsMode: 'legacy';
+  /**
+   * analyticsClientMiddleware allows to hook into an analytics event payload before it is sent to the Coveo platform.
+   */
+  analyticsClientMiddleware?: AnalyticsClientSendEventHook;
+  /**
+   * Whether analytics events should be logged anonymously.
+   * If set to true, the Usage Analytics Write API will not extract the name and userDisplayName, if present, from the search token
+   */
+  anonymous?: boolean;
   /**
    * Whether to stop honoring browser privacy signals — Do Not Track (DNT) and
    * Global Privacy Control (GPC) — when deciding whether to send **legacy**
@@ -160,11 +184,8 @@ export interface AnalyticsConfiguration {
    * Consumer Privacy Act (CCPA) as amended by the California Privacy Rights Act
    * (CPRA)).
    *
-   * This option:
-   * - applies only when `analyticsMode` is explicitly set to `'legacy'`;
-   * - has no effect with `analyticsMode: 'next'`, which does not honor these signals;
-   * - does not override an explicit `enabled: false` or a runtime
-   *   `disableAnalytics()` call, which always disable analytics.
+   * This option does not override an explicit `enabled: false` or a runtime
+   * `disableAnalytics()` call, which always disable analytics.
    *
    * @deprecated Introduced as deprecated on purpose to signal that it is
    * transitional. This option exists only to bridge legacy-analytics deployments
@@ -176,6 +197,13 @@ export interface AnalyticsConfiguration {
    */
   disableBrowserPrivacySignals?: boolean;
 }
+
+/**
+ * The analytics configuration options.
+ *
+ * Set `analyticsMode` to `'legacy'` to use Coveo UA and its options. Otherwise, the engine uses Event Protocol.
+ */
+export type AnalyticsConfiguration = EventProtocolAnalytics | LegacyAnalytics;
 
 export type AnalyticsRuntimeEnvironment = IRuntimeEnvironment;
 

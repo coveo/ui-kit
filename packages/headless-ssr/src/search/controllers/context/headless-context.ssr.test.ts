@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {buildContext} from '@coveo/headless-src/controllers/context/headless-context.js';
-import {buildMockSSRSearchEngine} from '@coveo/headless-src/test/mock-engine-v2.js';
+import {buildMockSSRSearchEngine} from '../../../test/mock-ssr-engine.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import {createMockState} from '@coveo/headless-src/test/mock-state.js';
 import type {SSRSearchEngine} from '../../types/build.js';

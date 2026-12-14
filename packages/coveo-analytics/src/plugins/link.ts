@@ -88,13 +88,9 @@ export class LinkPlugin extends Plugin {
   }
 
   public async decorate(urlString: string): Promise<string> {
-    // Note: clientId retrieval function is marked as optional
-    if (!this.client.getCurrentVisitorId) {
-      throw new Error('Could not retrieve current clientId');
-    }
     try {
       const url = new URL(urlString);
-      const clientId: string = await this.client.getCurrentVisitorId!();
+      const clientId: string = await this.client.getCurrentVisitorId();
       url.searchParams.set(
         CoveoLinkParam.cvo_cid,
         new CoveoLinkParam(clientId, Date.now()).toString()

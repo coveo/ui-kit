@@ -48,8 +48,8 @@ describe('HistoryStore', () => {
     expect(instance1).toBe(instance2);
   });
 
-  describe('#addElement', () => {
-    it('should add element to empty history', () => {
+  describe('#addElementAsync', () => {
+    it('should add element to empty history', async () => {
       mockStorage.getItem.mockReturnValue(null);
 
       const element: HistoryElement = {
@@ -58,12 +58,12 @@ describe('HistoryStore', () => {
         time: '2023-01-01T00:00:00.000Z',
       };
 
-      historyStore.addElement(element);
+      await historyStore.addElementAsync(element);
 
       expect(mockStorage.setItem).toHaveBeenCalled();
     });
 
-    it('should not add duplicate element within threshold time', () => {
+    it('should not add duplicate element within threshold time', async () => {
       const existingElement: HistoryElement = {
         name: 'query',
         value: 'same search',
@@ -81,12 +81,12 @@ describe('HistoryStore', () => {
         time: '2023-01-01T00:00:30.000Z',
       };
 
-      historyStore.addElement(duplicateElement);
+      await historyStore.addElementAsync(duplicateElement);
 
       expect(mockStorage.setItem).not.toHaveBeenCalled();
     });
 
-    it('should crop query values longer than MAX_VALUE_SIZE', () => {
+    it('should crop query values longer than MAX_VALUE_SIZE', async () => {
       mockStorage.getItem.mockReturnValue(null);
 
       const element: HistoryElement = {
@@ -95,7 +95,7 @@ describe('HistoryStore', () => {
         time: '2023-01-01T00:00:00.000Z',
       };
 
-      historyStore.addElement(element);
+      await historyStore.addElementAsync(element);
 
       const setItemCall = mockStorage.setItem.mock.calls[0];
       const storedHistory = JSON.parse(setItemCall[1]);
@@ -103,7 +103,7 @@ describe('HistoryStore', () => {
       expect(storedHistory[0].value).toHaveLength(MAX_VALUE_SIZE);
     });
 
-    it('should strip empty query values', () => {
+    it('should strip empty query values', async () => {
       mockStorage.getItem.mockReturnValue(null);
 
       const element: HistoryElement = {
@@ -112,7 +112,7 @@ describe('HistoryStore', () => {
         time: '2023-01-01T00:00:00.000Z',
       };
 
-      historyStore.addElement(element);
+      await historyStore.addElementAsync(element);
 
       const setItemCall = mockStorage.setItem.mock.calls[0];
       const storedHistory = JSON.parse(setItemCall[1]);
@@ -121,32 +121,16 @@ describe('HistoryStore', () => {
     });
   });
 
-  describe('#addElementAsync', () => {
-    it('should add element asynchronously', async () => {
-      mockStorage.getItem.mockResolvedValue(null);
-
-      const element: HistoryElement = {
-        name: 'query',
-        value: 'test search',
-        time: '2023-01-01T00:00:00.000Z',
-      };
-
-      await historyStore.addElementAsync(element);
-
-      expect(mockStorage.setItem).toHaveBeenCalled();
-    });
-  });
-
-  describe('#getHistory', () => {
-    it('should return empty array when no history exists', () => {
+  describe('#getHistoryAsync', () => {
+    it('should return empty array when no history exists', async () => {
       mockStorage.getItem.mockReturnValue(null);
 
-      const result = historyStore.getHistory();
+      const result = await historyStore.getHistoryAsync();
 
       expect(result).toEqual([]);
     });
 
-    it('should return history without internal time', () => {
+    it('should return history without internal time', async () => {
       const historyWithInternalTime: HistoryElement[] = [
         {
           name: 'query',
@@ -160,7 +144,7 @@ describe('HistoryStore', () => {
         JSON.stringify(historyWithInternalTime)
       );
 
-      const result = historyStore.getHistory();
+      const result = await historyStore.getHistoryAsync();
 
       expect(result).toEqual([
         {
@@ -171,18 +155,8 @@ describe('HistoryStore', () => {
       ]);
     });
 
-    it('should handle malformed JSON gracefully', () => {
+    it('should handle malformed JSON gracefully', async () => {
       mockStorage.getItem.mockReturnValue('invalid json');
-
-      const result = historyStore.getHistory();
-
-      expect(result).toEqual([]);
-    });
-  });
-
-  describe('#getHistoryAsync', () => {
-    it('should return empty array when no history exists', async () => {
-      mockStorage.getItem.mockResolvedValue(null);
 
       const result = await historyStore.getHistoryAsync();
 

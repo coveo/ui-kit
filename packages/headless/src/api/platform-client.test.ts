@@ -357,7 +357,8 @@ describe('PlatformClient call', () => {
       await platformCall();
 
       const elapsedTime = Date.now() - startTime;
-      expect(elapsedTime).toBeGreaterThanOrEqual(1000);
+      // Date.now() can round a 1000 ms timer down to 999 ms.
+      expect(elapsedTime).toBeGreaterThanOrEqual(990);
     });
 
     it('should retry on 429', async () => {

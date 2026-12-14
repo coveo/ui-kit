@@ -1,5 +1,6 @@
 import type {
   AnalyticsConfiguration,
+  LegacyAnalytics,
   RecommendationEngineConfiguration,
 } from '@coveo/headless/recommendation';
 import {
@@ -15,44 +16,28 @@ export function getAnalyticsConfig(
   recsConfig: RecommendationEngineConfiguration,
   enabled: boolean
 ): AnalyticsConfiguration {
-  switch (recsConfig.analytics?.analyticsMode) {
-    case 'next':
-      return getNextAnalyticsConfig(recsConfig, enabled);
+  const {analytics} = recsConfig;
+  switch (analytics?.analyticsMode) {
+    case 'legacy':
+      return getLegacyAnalyticsConfig(analytics, enabled);
     default:
-      return getLegacyAnalyticsConfig(recsConfig, enabled);
+      return getNextAnalyticsConfig(recsConfig, enabled);
   }
 }
 
-function getLegacyAnalyticsConfig(
-  recsConfig: RecommendationEngineConfiguration,
-  enabled: boolean
-): AnalyticsConfiguration {
-  const analyticsClientMiddleware = (event: string, payload: AnalyticsPayload) =>
-    augmentAnalytics(event, payload, recsConfig);
-
-  const defaultAnalyticsConfig: AnalyticsConfiguration = {
-    analyticsClientMiddleware,
+function getLegacyAnalyticsConfig(analytics: LegacyAnalytics, enabled: boolean): LegacyAnalytics {
+  return {
     enabled,
     ...augmentAnalyticsConfigWithDocument(),
     ...augmentAnalyticsConfigWithAtomicVersion(),
+    ...analytics,
+    analyticsClientMiddleware: (event: string, payload: AnalyticsPayload) =>
+      augmentAnalytics(event, payload, analytics),
   };
-
-  if (recsConfig.analytics) {
-    return {
-      ...defaultAnalyticsConfig,
-      ...recsConfig.analytics,
-      analyticsClientMiddleware,
-    };
-  }
-  return defaultAnalyticsConfig;
 }
 
-function augmentAnalytics(
-  event: string,
-  payload: AnalyticsPayload,
-  recsConfig: RecommendationEngineConfiguration
-) {
-  let result = augmentWithExternalMiddleware(event, payload, recsConfig);
+function augmentAnalytics(event: string, payload: AnalyticsPayload, analytics: LegacyAnalytics) {
+  let result = augmentWithExternalMiddleware(event, payload, analytics);
   result = augmentAnalyticsWithAtomicVersion(result);
   return result;
 }

@@ -85,7 +85,7 @@ const keepSourceSideEffectsPlugin = {
 esbuild
   .build({
     format: 'esm',
-    target: 'es2022',
+    target: 'es2024',
     entryPoints: [
       './src/index.ts',
       {in: './src/atomic-hosted-page.ts', out: 'atomic-hosted-page.esm'},

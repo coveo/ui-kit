@@ -84,5 +84,7 @@ export class NoopAnalytics implements AnalyticsClient {
   public get version(): string {
     return libVersion;
   }
-  currentVisitorId = '';
+  getCurrentVisitorId(): Promise<string> {
+    return Promise.resolve('');
+  }
 }

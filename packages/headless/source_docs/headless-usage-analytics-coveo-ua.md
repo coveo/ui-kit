@@ -20,7 +20,7 @@ This article covers various topics that you may find helpful if you require furt
 ## Modify the metadata to send with UA events
 
 It can be useful to add or modify metadata to send along with the standard UA events logged by Headless controllers.
-You can leverage the `analyticsClientMiddleware` property of an [`AnalyticsConfiguration`](../../../interfaces/Search.AnalyticsConfiguration.html) to hook into an analytics event payload before Headless sends it to Coveo.
+You can leverage the `analyticsClientMiddleware` property of an [`AnalyticsConfiguration`](../../../types/Search.AnalyticsConfiguration.html) to hook into an analytics event payload before Headless sends it to Coveo.
 By default, Headless v3 uses [Event Protocol](https://docs.coveo.com/en/o9je0592/) to track events instead of the Coveo UA protocol.
 The Event Protocol doesn’t support the `analyticsClientMiddleware` property.
 To use this property in Headless v3, you need to [set the `analyticsMode` to `legacy`](../upgrade/v2-to-v3.html#removal-of-analyticsclientmiddleware-function) during the initialization.
@@ -44,6 +44,7 @@ export const headlessEngine = buildSearchEngine({
     organizationId: "<ORGANIZATION_ID>",
     accessToken: "<ACCESS_TOKEN>",
     analytics: {
+      analyticsMode: "legacy",
       analyticsClientMiddleware ①
     },
   }
@@ -86,6 +87,7 @@ export const headlessEngine = buildSearchEngine({
     organizationId: "<ORGANIZATION_ID>",
     accessToken: "<ACCESS_TOKEN>",
     analytics: {
+      analyticsMode: "legacy",
       analyticsClientMiddleware: (eventName: string, payload: any) => {
         if (payload.actionCause === 'documentOpen') { ①
           const matchingResult = headlessEngine.state.search.results[payload.documentPosition - 1];
@@ -216,6 +218,7 @@ export const headlessEngine = buildSearchEngine({
     organizationId: '<ORGANIZATION_ID>',
     accessToken: '<ACCESS_TOKEN>',
     analytics: {
+      analyticsMode: 'legacy',
       anonymous: true,
     },
   },
@@ -237,6 +240,7 @@ export const headlessEngine = buildSearchEngine({
     organizationId: "<ORGANIZATION_ID>",
     accessToken: "<ACCESS_TOKEN>",
     analytics: {
+      analyticsMode: "legacy",
       analyticsClientMiddleware: (eventName: string, payload: any) => {
         if isLoggedIn { ①
           payload.username = <USERNAME>;
@@ -254,7 +258,7 @@ export const headlessEngine = buildSearchEngine({
 
 ## Send events externally
 
-If you want to log UA events to an external service, such as [Google Analytics](https://analytics.google.com/), we recommend leveraging the `analyticsClientMiddleware` property in your [`AnalyticsConfiguration`](../../../interfaces/Search.AnalyticsConfiguration.html) to hook into an analytics event payload, as in the following example.
+If you want to log UA events to an external service, such as [Google Analytics](https://analytics.google.com/), we recommend leveraging the `analyticsClientMiddleware` property in your [`AnalyticsConfiguration`](../../../types/Search.AnalyticsConfiguration.html) to hook into an analytics event payload, as in the following example.
 
 ```jsx
 const pushToGoogleDataLayer = (payload: Record<string, unknown>) => {
@@ -269,6 +273,7 @@ const pushToGoogleDataLayer = (payload: Record<string, unknown>) => {
             accessToken: '<ACCESS_TOKEN>',
             organizationId: '<ORGANIZATION_ID>',
             analytics: {
+                analyticsMode: 'legacy',
                 analyticsClientMiddleware: (eventType, payload) => {
                     pushToGoogleDataLayer(payload);
                     return payload;
