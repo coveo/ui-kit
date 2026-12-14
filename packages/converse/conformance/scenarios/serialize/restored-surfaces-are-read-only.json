@@ -1,0 +1,207 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A surface whose latest createSurface belongs to a restored turn before the last one that created a surface is read-only, and its actions are withheld; the last such turn's surfaces accept actions.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "action on the last restored surface",
+      "request": {"body": {"action": {"surfaceId": "next"}}},
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "do": "restore",
+      "blob": {
+        "version": 7,
+        "sessionId": "11111111-1111-4111-8111-111111111111",
+        "sessionToken": "token-1",
+        "activeTurnId": "t2",
+        "turns": [
+          {
+            "id": "t1",
+            "input": {"prompt": "shoes"},
+            "status": "complete",
+            "response": {
+              "activities": [
+                {
+                  "id": "s",
+                  "kind": "a2ui-surface",
+                  "replace": false,
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "id": "t2",
+            "input": {"prompt": "next"},
+            "status": "complete",
+            "response": {
+              "activities": [
+                {
+                  "id": "n",
+                  "kind": "a2ui-surface",
+                  "replace": false,
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "next",
+                          "components": [
+                            {"id": "root", "component": "NextActionsBar"},
+                            {"id": "bar_1", "component": "NextActionsBar"}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "config": {"initialize": false}
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [
+          {
+            "surfaceId": "search",
+            "rootComponentType": "CommerceSearch",
+            "isLoading": false,
+            "readOnly": true
+          },
+          {"surfaceId": "next", "rootComponentType": "NextActionsBar", "isLoading": false}
+        ]
+      }
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "selectPage",
+        "surfaceId": "search",
+        "sourceComponentId": "pagination_1",
+        "context": {"page": 1}
+      },
+      "id": "ro"
+    },
+    {"do": "expect", "requestsSent": 0, "dispatches": {"ro": "settled"}},
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "selectAction",
+        "surfaceId": "next",
+        "sourceComponentId": "bar_1",
+        "context": {"actionId": "a1"}
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "request": null,
+        "turns": [
+          {
+            "id": "t1",
+            "input": {"prompt": "shoes"},
+            "response": {
+              "activities": [
+                {
+                  "id": "s",
+                  "kind": "a2ui-surface",
+                  "replace": false,
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "surfaces": [
+                {
+                  "surfaceId": "search",
+                  "rootComponentType": "CommerceSearch",
+                  "isLoading": false,
+                  "readOnly": true
+                }
+              ]
+            },
+            "status": "complete"
+          },
+          {
+            "id": "t2",
+            "input": {"prompt": "next"},
+            "response": {
+              "activities": [
+                {
+                  "id": "n",
+                  "kind": "a2ui-surface",
+                  "replace": false,
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "next",
+                          "components": [
+                            {"id": "root", "component": "NextActionsBar"},
+                            {"id": "bar_1", "component": "NextActionsBar"}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "next", "rootComponentType": "NextActionsBar", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          }
+        ]
+      },
+      "requestsSent": 1
+    }
+  ]
+}

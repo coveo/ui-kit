@@ -1,0 +1,7 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "createSession throws when initialize is on and the contracts don't accept SessionShell's initialize with an empty payload.",
+  "contracts": {"Pagination": {"actions": {"selectPage": {"type": "object"}}}},
+  "transport": [],
+  "steps": [{"do": "create", "config": {"initialize": true}, "throws": true}]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A 429 on initialize is retried after 1000 ms, past the Gateway's one-second rate-limit window.",
+  "contracts": "commerce",
+  "transport": [
+    {"label": "attempt 1", "response": {"status": 429, "json": {}}},
+    {
+      "label": "attempt 2",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create", "config": {"initialize": true}},
+    {"do": "advanceTime", "ms": 999},
+    {"do": "expect", "requestsSent": 1},
+    {"do": "advanceTime", "ms": 1},
+    {
+      "do": "expect",
+      "snapshot": {"initialization": {"activities": [], "status": "complete"}},
+      "requestsSent": 2
+    }
+  ]
+}

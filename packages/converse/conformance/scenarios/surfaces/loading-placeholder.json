@@ -1,0 +1,118 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A surface whose data model says isLoading is listed with isLoading true while the run that created it streams, and only until the run ends.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "a",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {"state": {}, "isLoading": true}
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"},
+            "delayMs": 10
+          }
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [
+          {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": true}
+        ],
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [
+                {
+                  "id": "a",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ],
+                          "dataModel": {"state": {}, "isLoading": true}
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": true}
+              ]
+            },
+            "status": "streaming"
+          }
+        ]
+      }
+    },
+    {"do": "advanceTime", "ms": 10},
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [],
+        "a2uiMessages": [
+          {
+            "version": "1.0",
+            "createSurface": {
+              "surfaceId": "search",
+              "components": [
+                {"id": "root", "component": "CommerceSearch"},
+                {"id": "pagination_1", "component": "Pagination"},
+                {"id": "facet_1", "component": "RegularFacet"}
+              ],
+              "dataModel": {"state": {}, "isLoading": true}
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

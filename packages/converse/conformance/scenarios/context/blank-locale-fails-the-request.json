@@ -1,0 +1,39 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A request whose navigator context has a blank language, country or currency is not sent, and its turn fails.",
+  "contracts": "commerce",
+  "transport": [],
+  "steps": [
+    {
+      "do": "create",
+      "config": {
+        "navigatorContext": {
+          "clientId": "client-1",
+          "location": "https://shop.test/",
+          "referrer": "https://referrer.test/",
+          "userAgent": "conformance-agent",
+          "language": " fr ",
+          "country": "CA",
+          "currency": " "
+        }
+      }
+    },
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "failed"
+          }
+        ],
+        "request": null
+      },
+      "requestsSent": 0
+    }
+  ]
+}

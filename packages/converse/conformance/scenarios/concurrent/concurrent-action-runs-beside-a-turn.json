@@ -1,0 +1,242 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "An action announced in concurrentActions skips the single request: it is sent while a turn streams, listed in concurrentRequests until it settles, and its answer is applied to state without being recorded in any run.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "seed prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "search-activity",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {
+                        "state": {
+                          "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                          "facet_1": {"field": "brand", "values": ["Acme"]}
+                        },
+                        "isLoading": false
+                      }
+                    }
+                  }
+                ]
+              },
+              "metadata": {"concurrentActions": {"search": {"search": {}}}}
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "slow prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "TEXT_MESSAGE_START", "messageId": "m1", "role": "assistant"}},
+          {"event": {"type": "TEXT_MESSAGE_CONTENT", "messageId": "m1", "delta": "Working"}},
+          {"event": {"type": "TEXT_MESSAGE_END", "messageId": "m1"}},
+          {
+            "event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"},
+            "delayMs": 100
+          }
+        ]
+      }
+    },
+    {
+      "label": "facet search",
+      "request": {
+        "body": {
+          "message": null,
+          "action": {
+            "surfaceId": "search",
+            "name": "search",
+            "sourceComponentId": "facet_1",
+            "timestamp": {"$any": true},
+            "context": {"query": "a"}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            },
+            "delayMs": 10
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "f",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/state/facet_1/values",
+                      "value": ["Acme", "Apex"]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "shoes"}}},
+    {"do": "isConcurrent", "surfaceId": "search", "name": "search", "expect": true},
+    {"do": "isConcurrent", "surfaceId": "search", "name": "selectPage", "expect": false},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "slow"}}},
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "search",
+        "surfaceId": "search",
+        "sourceComponentId": "facet_1",
+        "context": {"query": "a"}
+      },
+      "id": "c"
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "request": {"kind": "prompt", "turnId": "$turn2"},
+        "concurrentRequests": [
+          {
+            "component": "RegularFacet",
+            "name": "search",
+            "surfaceId": "search",
+            "sourceComponentId": "facet_1"
+          }
+        ]
+      },
+      "requestsSent": 3,
+      "dispatches": {"c": "pending"}
+    },
+    {"do": "advanceTime", "ms": 10},
+    {
+      "do": "expect",
+      "snapshot": {
+        "concurrentRequests": [],
+        "state": {
+          "search": {
+            "state": {
+              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+              "facet_1": {"field": "brand", "values": ["Acme", "Apex"]}
+            }
+          }
+        },
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "shoes"},
+            "response": {
+              "activities": [
+                {
+                  "id": "search-activity",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ],
+                          "dataModel": {
+                            "state": {
+                              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                              "facet_1": {"field": "brand", "values": ["Acme"]}
+                            },
+                            "isLoading": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true,
+                  "metadata": {"concurrentActions": {"search": {"search": {}}}}
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          },
+          {
+            "id": "$turn2",
+            "input": {"prompt": "slow"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {"messages": [{"content": "Working", "role": "assistant"}], "toolCalls": []}
+            },
+            "status": "streaming"
+          }
+        ]
+      },
+      "dispatches": {"c": "settled"}
+    },
+    {"do": "advanceTime", "ms": 90},
+    {
+      "do": "expect",
+      "snapshot": {
+        "request": null,
+        "state": {
+          "search": {
+            "state": {
+              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+              "facet_1": {"field": "brand", "values": ["Acme", "Apex"]}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

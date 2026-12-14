@@ -1,0 +1,11 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "createSession throws for a sessionToken without a sessionId, a sessionId that is not a UUID, or a blank agentConfigurationId.",
+  "contracts": "commerce",
+  "transport": [],
+  "steps": [
+    {"do": "create", "config": {"sessionToken": "t"}, "throws": true},
+    {"do": "create", "config": {"sessionId": "not-a-uuid"}, "throws": true},
+    {"do": "create", "config": {"agentConfigurationId": " "}, "throws": true}
+  ]
+}

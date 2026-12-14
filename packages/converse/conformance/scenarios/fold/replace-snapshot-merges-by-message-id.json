@@ -1,0 +1,181 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A replace snapshot with the messageId of an earlier activity merges onto it instead of appending: the earlier data-model slices it does not mention carry forward, and its metadata merges entry by entry.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "search-activity",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {
+                        "state": {
+                          "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                          "facet_1": {"field": "brand", "values": ["Acme"]}
+                        },
+                        "isLoading": false
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "data",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/state/facet_1/values",
+                      "value": ["Apex"]
+                    }
+                  }
+                ]
+              },
+              "metadata": {"turnOpeningActions": {"search": ["search"]}}
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "data",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/state/pagination_1/page",
+                      "value": 2
+                    }
+                  }
+                ]
+              },
+              "replace": true,
+              "metadata": {"concurrentActions": {"search": {"selectPage": {}}}}
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [
+                {
+                  "id": "search-activity",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ],
+                          "dataModel": {
+                            "state": {
+                              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                              "facet_1": {"field": "brand", "values": ["Acme"]}
+                            },
+                            "isLoading": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                },
+                {
+                  "id": "data",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "updateDataModel": {
+                          "surfaceId": "search",
+                          "path": "/state/facet_1/values",
+                          "value": ["Apex"]
+                        }
+                      },
+                      {
+                        "version": "1.0",
+                        "updateDataModel": {
+                          "surfaceId": "search",
+                          "path": "/state/pagination_1/page",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true,
+                  "metadata": {
+                    "turnOpeningActions": {"search": ["search"]},
+                    "concurrentActions": {"search": {"selectPage": {}}}
+                  }
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          }
+        ],
+        "state": {
+          "search": {
+            "state": {
+              "pagination_1": {"page": 2, "pageSize": 12, "totalPages": 5},
+              "facet_1": {"field": "brand", "values": ["Apex"]}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

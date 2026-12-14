@@ -1,0 +1,234 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "Once a later snapshot stops announcing an action as concurrent, its dispatch goes through the single request and supersedes the lane.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "seed prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "search-activity",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {
+                        "state": {
+                          "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                          "facet_1": {"field": "brand", "values": ["Acme"]}
+                        },
+                        "isLoading": false
+                      }
+                    }
+                  }
+                ]
+              },
+              "metadata": {"concurrentActions": {"search": {"search": {}}}}
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "revoke",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "r",
+              "activityType": "a2ui-surface",
+              "content": {"messages": []},
+              "metadata": {"concurrentActions": {"search": {}}}
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "single request",
+      "request": {
+        "body": {
+          "message": null,
+          "action": {
+            "surfaceId": "search",
+            "name": "search",
+            "sourceComponentId": "facet_1",
+            "timestamp": {"$any": true},
+            "context": {"query": "s"}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "f",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/state/facet_1/values",
+                      "value": ["S"]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "shoes"}}},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "revoke"}}},
+    {"do": "isConcurrent", "surfaceId": "search", "name": "search", "expect": false},
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "search",
+        "surfaceId": "search",
+        "sourceComponentId": "facet_1",
+        "context": {"query": "s"}
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "request": null,
+        "concurrentRequests": [],
+        "state": {
+          "search": {
+            "state": {
+              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+              "facet_1": {"field": "brand", "values": ["S"]}
+            }
+          }
+        },
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "shoes"},
+            "response": {
+              "activities": [
+                {
+                  "id": "search-activity",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ],
+                          "dataModel": {
+                            "state": {
+                              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                              "facet_1": {"field": "brand", "values": ["Acme"]}
+                            },
+                            "isLoading": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true,
+                  "metadata": {"concurrentActions": {"search": {"search": {}}}}
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          },
+          {
+            "id": "$turn2",
+            "input": {"prompt": "revoke"},
+            "response": {
+              "activities": [
+                {
+                  "id": "r",
+                  "kind": "a2ui-surface",
+                  "payload": {"messages": []},
+                  "replace": true,
+                  "metadata": {"concurrentActions": {"search": {}}}
+                },
+                {
+                  "id": "f",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "updateDataModel": {
+                          "surfaceId": "search",
+                          "path": "/state/facet_1/values",
+                          "value": ["S"]
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                }
+              ],
+              "surfaces": []
+            },
+            "status": "complete"
+          }
+        ]
+      }
+    }
+  ]
+}

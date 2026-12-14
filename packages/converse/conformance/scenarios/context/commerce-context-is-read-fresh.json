@@ -1,0 +1,71 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "With a commerce context provider, every request carries its cart, source, custom and pinnedProducts, read fresh for each request; an absent field is sent empty.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "first",
+      "request": {
+        "body": {
+          "context": {
+            "cart": [{"productId": "p1", "name": "Shoe", "price": 99.5, "quantity": 1}],
+            "source": ["pdp"],
+            "custom": {"tier": "gold"}
+          },
+          "pinnedProducts": ["p2"]
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "second",
+      "request": {
+        "body": {"context": {"cart": [], "source": [], "custom": {}}, "pinnedProducts": []}
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "do": "create",
+      "config": {
+        "commerceContext": {
+          "cart": [{"productId": "p1", "name": "Shoe", "price": 99.5, "quantity": 1}],
+          "pinnedProducts": ["p2"],
+          "source": ["pdp"],
+          "custom": {"tier": "gold"}
+        }
+      }
+    },
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "one"}}},
+    {"do": "setContext", "commerceContext": {"cart": []}},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "two"}}},
+    {"do": "expect", "requestsSent": 2}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A prompt whose fetch fails (no answer) fails its turn; only the automatic initialize retries transient failures.",
+  "contracts": "commerce",
+  "transport": [{"label": "prompt", "response": {"networkError": true}}],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {"do": "awaitIdle"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "failed"
+          }
+        ],
+        "request": null
+      },
+      "requestsSent": 1
+    }
+  ]
+}

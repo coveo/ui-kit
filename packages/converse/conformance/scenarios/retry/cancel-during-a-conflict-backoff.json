@@ -1,0 +1,37 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "cancel() during a conflict backoff ends the wait and fails the turn with reason cancelled; nothing more is sent.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {"do": "advanceTime", "ms": 100},
+    {"do": "cancel"},
+    {"do": "awaitIdle"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "cancelled"
+          }
+        ],
+        "request": null
+      },
+      "requestsSent": 1
+    }
+  ]
+}

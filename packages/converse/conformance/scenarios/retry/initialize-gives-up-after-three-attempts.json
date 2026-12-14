@@ -1,0 +1,22 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "After its third transient failure the initialize fails.",
+  "contracts": "commerce",
+  "transport": [
+    {"label": "attempt 1", "response": {"status": 502, "json": {}}},
+    {"label": "attempt 2", "response": {"status": 502, "json": {}}},
+    {"label": "attempt 3", "response": {"status": 502, "json": {}}}
+  ],
+  "steps": [
+    {"do": "create", "config": {"initialize": true}},
+    {"do": "awaitIdle"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "initialization": {"activities": [], "status": "error", "reason": "failed"},
+        "request": null
+      },
+      "requestsSent": 3
+    }
+  ]
+}

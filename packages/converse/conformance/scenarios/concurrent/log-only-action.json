@@ -1,0 +1,184 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "An action announced as logOnly is sent with keepalive at once, even while a request is in flight, and its answer is never applied or listed.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "seed prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "p",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "products",
+                      "components": [{"id": "root", "component": "ProductList"}]
+                    }
+                  }
+                ]
+              },
+              "metadata": {"concurrentActions": {"products": {"productClick": {"logOnly": true}}}}
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "slow prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "TEXT_MESSAGE_START", "messageId": "m1", "role": "assistant"}},
+          {"event": {"type": "TEXT_MESSAGE_CONTENT", "messageId": "m1", "delta": "Working"}},
+          {"event": {"type": "TEXT_MESSAGE_END", "messageId": "m1"}},
+          {
+            "event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"},
+            "delayMs": 100
+          }
+        ]
+      }
+    },
+    {
+      "label": "productClick",
+      "request": {
+        "keepalive": true,
+        "body": {
+          "action": {
+            "name": "productClick",
+            "surfaceId": "products",
+            "sourceComponentId": "root",
+            "context": {"productId": "p1", "position": 1},
+            "timestamp": {"$any": true}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "x",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "products",
+                      "path": "/state/root",
+                      "value": {"ignored": true}
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "shoes"}}},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "slow"}}},
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "productClick",
+        "surfaceId": "products",
+        "sourceComponentId": "root",
+        "context": {"productId": "p1", "position": 1}
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {"concurrentRequests": [], "request": {"kind": "prompt", "turnId": "$turn2"}},
+      "requestsSent": 3
+    },
+    {"do": "awaitIdle"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "state": {},
+        "concurrentFailures": [],
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "shoes"},
+            "response": {
+              "activities": [
+                {
+                  "id": "p",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "products",
+                          "components": [{"id": "root", "component": "ProductList"}]
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true,
+                  "metadata": {
+                    "concurrentActions": {"products": {"productClick": {"logOnly": true}}}
+                  }
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "products", "rootComponentType": "ProductList", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          },
+          {
+            "id": "$turn2",
+            "input": {"prompt": "slow"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {"messages": [{"content": "Working", "role": "assistant"}], "toolCalls": []}
+            },
+            "status": "complete"
+          }
+        ]
+      }
+    }
+  ]
+}

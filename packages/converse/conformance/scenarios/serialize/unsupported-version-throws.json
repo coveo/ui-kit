@@ -1,0 +1,7 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "Restoring a blob of another version throws, without partially populating a session.",
+  "contracts": "commerce",
+  "transport": [],
+  "steps": [{"do": "restore", "blob": {"version": 6, "turns": []}, "throws": true}]
+}

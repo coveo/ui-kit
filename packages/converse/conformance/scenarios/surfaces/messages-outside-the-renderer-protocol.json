@@ -1,0 +1,115 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A message without version 1.0, with two operations, without a surfaceId, or an updateDataModel without value, is refused before it reaches any activity, surface, state or renderer stream.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "a",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "0.9",
+                    "createSurface": {
+                      "surfaceId": "old",
+                      "components": [{"id": "root", "component": "CommerceSearch"}]
+                    }
+                  },
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "two",
+                      "components": [{"id": "root", "component": "CommerceSearch"}]
+                    },
+                    "deleteSurface": {"surfaceId": "two"}
+                  },
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "components": [{"id": "root", "component": "CommerceSearch"}]
+                    }
+                  },
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "ok",
+                      "components": [{"id": "root", "component": "CommerceSearch"}]
+                    }
+                  },
+                  {"version": "1.0", "updateDataModel": {"surfaceId": "ok", "path": "/isLoading"}}
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [
+                {
+                  "id": "a",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "ok",
+                          "components": [{"id": "root", "component": "CommerceSearch"}]
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "ok", "rootComponentType": "CommerceSearch", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          }
+        ],
+        "surfaces": [
+          {"surfaceId": "ok", "rootComponentType": "CommerceSearch", "isLoading": false}
+        ],
+        "a2uiMessages": [
+          {
+            "version": "1.0",
+            "createSurface": {
+              "surfaceId": "ok",
+              "components": [{"id": "root", "component": "CommerceSearch"}]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

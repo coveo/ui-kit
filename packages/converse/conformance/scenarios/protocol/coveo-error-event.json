@@ -1,0 +1,43 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A Coveo error event ({type: error}) fails the turn with reason failed and no errorCode.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "error", "error": {"message": "Gateway failure"}}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "failed"
+          }
+        ],
+        "request": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A 409 with another errorCode is not a conflict: the turn fails at once.",
+  "contracts": "commerce",
+  "transport": [
+    {"label": "prompt", "response": {"status": 409, "json": {"errorCode": "AGENT:SOMETHING_ELSE"}}}
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {"do": "awaitIdle"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "failed"
+          }
+        ]
+      },
+      "requestsSent": 1
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A newer dispatch on the same lane aborts the uncached request in flight, whose answer is never applied.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "seed prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "search-activity",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {
+                        "state": {
+                          "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                          "facet_1": {"field": "brand", "values": ["Acme"]}
+                        },
+                        "isLoading": false
+                      }
+                    }
+                  }
+                ]
+              },
+              "metadata": {"concurrentActions": {"search": {"search": {}}}}
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "first search",
+      "request": {
+        "body": {
+          "message": null,
+          "action": {
+            "surfaceId": "search",
+            "name": "search",
+            "sourceComponentId": "facet_1",
+            "timestamp": {"$any": true},
+            "context": {"query": "o"}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            },
+            "delayMs": 50
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "f",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/state/facet_1/values",
+                      "value": ["Old"]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "second search",
+      "request": {
+        "body": {
+          "message": null,
+          "action": {
+            "surfaceId": "search",
+            "name": "search",
+            "sourceComponentId": "facet_1",
+            "timestamp": {"$any": true},
+            "context": {"query": "n"}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            },
+            "delayMs": 10
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "f",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/state/facet_1/values",
+                      "value": ["New"]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "shoes"}}},
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "search",
+        "surfaceId": "search",
+        "sourceComponentId": "facet_1",
+        "context": {"query": "o"}
+      },
+      "id": "first"
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "search",
+        "surfaceId": "search",
+        "sourceComponentId": "facet_1",
+        "context": {"query": "n"}
+      },
+      "id": "second"
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "concurrentRequests": [
+          {
+            "component": "RegularFacet",
+            "name": "search",
+            "surfaceId": "search",
+            "sourceComponentId": "facet_1"
+          }
+        ]
+      },
+      "requestsSent": 3,
+      "dispatches": {"first": "settled", "second": "pending"}
+    },
+    {"do": "awaitIdle"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "state": {
+          "search": {
+            "state": {
+              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+              "facet_1": {"field": "brand", "values": ["New"]}
+            }
+          }
+        },
+        "concurrentRequests": [],
+        "concurrentFailures": []
+      }
+    }
+  ]
+}

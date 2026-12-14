@@ -1,0 +1,92 @@
+{
+  "$schema": "../scenario.schema.json",
+  "description": "Recorded from @coveo/mock-converse-api: initialize opens the session shell, a prompt answers with a search surface, a page change folds into that turn, a product click is logged, and a second prompt opens another turn.",
+  "contracts": "mock-converse-api",
+  "config": {
+    "endpoint": "http://localhost:3456/converse-schema",
+    "initialize": true
+  },
+  "transport": [],
+  "steps": [
+    {
+      "do": "create"
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [],
+        "sessionId": null
+      }
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "submitPrompt",
+        "payload": {
+          "prompt": "water sports"
+        }
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [],
+        "request": null
+      }
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "selectPage",
+        "surfaceId": "$surfaceOf",
+        "sourceComponentId": "pagination_2",
+        "context": {
+          "page": 1
+        }
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "state": {},
+        "actionError": null
+      }
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "productClick",
+        "surfaceId": "$surfaceOf",
+        "sourceComponentId": "product_list_2",
+        "context": {
+          "productId": "x",
+          "position": 1
+        }
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "concurrentFailures": []
+      },
+      "requestsSent": 0
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "submitPrompt",
+        "payload": {
+          "prompt": "kayaks"
+        }
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [],
+        "state": {},
+        "request": null
+      }
+    }
+  ]
+}

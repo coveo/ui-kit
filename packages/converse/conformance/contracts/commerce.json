@@ -1,0 +1,71 @@
+{
+  "SessionShell": {
+    "actions": {
+      "initialize": {"type": "object", "properties": {}, "additionalProperties": false}
+    }
+  },
+  "CommerceSearch": {},
+  "Pagination": {
+    "state": {
+      "type": "object",
+      "properties": {
+        "page": {"type": "integer", "minimum": 0},
+        "pageSize": {"type": "integer", "minimum": 1},
+        "totalPages": {"type": "integer", "minimum": 0}
+      },
+      "required": ["page", "pageSize", "totalPages"],
+      "additionalProperties": false
+    },
+    "actions": {
+      "selectPage": {
+        "type": "object",
+        "properties": {"page": {"type": "integer", "minimum": 0}},
+        "required": ["page"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "RegularFacet": {
+    "state": {
+      "type": "object",
+      "properties": {
+        "field": {"type": "string"},
+        "values": {"type": "array", "items": {"type": "string"}},
+        "query": {"type": "string"}
+      },
+      "required": ["field", "values"],
+      "additionalProperties": false
+    },
+    "actions": {
+      "search": {
+        "type": "object",
+        "properties": {"query": {"type": "string"}},
+        "required": ["query"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "NextActionsBar": {
+    "actions": {
+      "selectAction": {
+        "type": "object",
+        "properties": {"actionId": {"type": "string"}},
+        "required": ["actionId"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "ProductList": {
+    "actions": {
+      "productClick": {
+        "type": "object",
+        "properties": {
+          "productId": {"type": "string"},
+          "position": {"type": "integer", "minimum": 1}
+        },
+        "required": ["productId", "position"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

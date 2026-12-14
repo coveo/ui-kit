@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/coveo/ui-kit/packages/converse/conformance/scenario.schema.json",
+  "title": "Converse conformance scenario",
+  "description": "One behaviour of a Converse SDK, pinned as data. See README.md for what each field means and how a runner executes it.",
+  "type": "object",
+  "required": ["description", "contracts", "transport", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The behaviour the scenario pins, in one or two sentences."
+    },
+    "quirk": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Set when the scenario pins a known quirk of the current behaviour (README, \"Known quirks\")."
+    },
+    "contracts": {
+      "description": "The component contracts, inline or as the name of a file in contracts/.",
+      "oneOf": [{"type": "string", "pattern": "^[a-z0-9-]+$"}, {"$ref": "#/$defs/contracts"}]
+    },
+    "config": {"$ref": "#/$defs/config"},
+    "transport": {
+      "type": "array",
+      "description": "The exchanges the scripted transport answers, in the order the session sends its requests. Every one must be used.",
+      "items": {"$ref": "#/$defs/exchange"}
+    },
+    "steps": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/step"}}
+  },
+  "$defs": {
+    "jsonSchema": {
+      "description": "A JSON Schema (2020-12) of a value.",
+      "type": "object"
+    },
+    "contracts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "state": {"$ref": "#/$defs/jsonSchema"},
+          "actions": {
+            "type": "object",
+            "additionalProperties": {"$ref": "#/$defs/jsonSchema"}
+          }
+        }
+      }
+    },
+    "navigatorContext": {
+      "type": "object",
+      "required": [
+        "clientId",
+        "location",
+        "referrer",
+        "userAgent",
+        "language",
+        "country",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "clientId": {"type": "string"},
+        "capture": {"type": "boolean"},
+        "location": {"type": ["string", "null"]},
+        "referrer": {"type": ["string", "null"]},
+        "userAgent": {"type": ["string", "null"]},
+        "language": {"type": "string"},
+        "country": {"type": "string"},
+        "currency": {"type": "string"}
+      }
+    },
+    "commerceContext": {
+      "type": "object",
+      "required": ["cart"],
+      "additionalProperties": false,
+      "properties": {
+        "cart": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["productId", "name", "price", "quantity"],
+            "additionalProperties": false,
+            "properties": {
+              "productId": {"type": "string"},
+              "name": {"type": "string"},
+              "price": {"type": "number"},
+              "quantity": {"type": "number"}
+            }
+          }
+        },
+        "pinnedProducts": {"type": "array", "items": {"type": "string"}},
+        "source": {"type": "array", "items": {"type": "string"}},
+        "custom": {"type": "object"}
+      }
+    },
+    "config": {
+      "type": "object",
+      "description": "The serializable part of SessionConfig. A key left out takes its value from defaults.json.",
+      "additionalProperties": false,
+      "properties": {
+        "organizationId": {"type": "string"},
+        "accessToken": {"type": "string"},
+        "endpoint": {"type": "string"},
+        "agentConfigurationId": {"type": "string"},
+        "trackingId": {"type": "string"},
+        "navigatorContext": {"$ref": "#/$defs/navigatorContext"},
+        "commerceContext": {
+          "description": "null creates the session without a commerce context provider.",
+          "oneOf": [{"type": "null"}, {"$ref": "#/$defs/commerceContext"}]
+        },
+        "sessionId": {"type": "string"},
+        "sessionToken": {"type": "string"},
+        "initialize": {"type": "boolean"},
+        "sessionToRestore": {"type": "object"}
+      }
+    },
+    "bodyPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "type": "object",
+          "description": "An event, sent as one SSE frame: data: <compact JSON>, then a blank line."
+        },
+        "text": {"type": "string", "description": "Raw bytes of the body, sent as is."},
+        "delayMs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Wait after the previous part (or the headers) before this one."
+        }
+      },
+      "oneOf": [{"required": ["event"]}, {"required": ["text"]}]
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "delayMs": {"type": "integer", "minimum": 0},
+        "networkError": {"type": "boolean"},
+        "status": {"type": "integer", "minimum": 100, "maximum": 599},
+        "headers": {"type": "object", "additionalProperties": {"type": "string"}},
+        "json": {"description": "A JSON body, sent with content-type application/json."},
+        "body": {"type": "array", "items": {"$ref": "#/$defs/bodyPart"}},
+        "end": {"enum": ["close", "error", "open"]}
+      },
+      "not": {"required": ["json", "body"]}
+    },
+    "exchange": {
+      "type": "object",
+      "required": ["response"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string"},
+        "request": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "url": {"type": "string"},
+            "method": {"type": "string"},
+            "headers": {"type": "object", "additionalProperties": {"type": "string"}},
+            "keepalive": {"type": "boolean"},
+            "body": {"type": "object", "description": "A pattern (README, \"Matching\")."}
+          }
+        },
+        "response": {"$ref": "#/$defs/response"}
+      }
+    },
+    "snapshotExpectation": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "sessionId": {"type": ["string", "null"]},
+        "sessionToken": {"type": ["string", "null"]},
+        "initialization": {"type": ["object", "null"]},
+        "turns": {"type": "array"},
+        "surfaces": {"type": "array"},
+        "a2uiMessages": {"type": "array"},
+        "state": {"type": "object"},
+        "request": {"type": ["object", "null"]},
+        "actionError": {"type": ["object", "null"]},
+        "concurrentRequests": {"type": "array"},
+        "concurrentFailures": {"type": "array"}
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["do"],
+      "properties": {"do": {"type": "string"}},
+      "oneOf": [
+        {
+          "properties": {
+            "do": {"const": "create"},
+            "config": {"$ref": "#/$defs/config"},
+            "throws": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "do": {"const": "restore"},
+            "from": {"type": "string"},
+            "blob": {"type": "object"},
+            "config": {"$ref": "#/$defs/config"},
+            "throws": {"type": "boolean"}
+          },
+          "additionalProperties": false,
+          "oneOf": [{"required": ["from"]}, {"required": ["blob"]}]
+        },
+        {
+          "properties": {
+            "do": {"const": "dispatchAction"},
+            "action": {"type": "object"},
+            "id": {"type": "string"}
+          },
+          "required": ["action"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {"do": {"enum": ["cancel", "retryInitialization", "awaitIdle"]}},
+          "additionalProperties": false
+        },
+        {
+          "properties": {"do": {"const": "retry"}, "turn": {"type": "string"}},
+          "required": ["turn"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "do": {"const": "serialize"},
+            "as": {"type": "string"},
+            "expect": {"type": "object", "minProperties": 1}
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "do": {"const": "isConcurrent"},
+            "surfaceId": {"type": "string"},
+            "name": {"type": "string"},
+            "expect": {"type": "boolean"}
+          },
+          "required": ["surfaceId", "name", "expect"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "do": {"const": "setContext"},
+            "navigatorContext": {"$ref": "#/$defs/navigatorContext"},
+            "commerceContext": {"$ref": "#/$defs/commerceContext"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "properties": {"do": {"const": "advanceTime"}, "ms": {"type": "integer", "minimum": 0}},
+          "required": ["ms"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "do": {"const": "expect"},
+            "snapshot": {"$ref": "#/$defs/snapshotExpectation"},
+            "requestsSent": {"type": "integer", "minimum": 0},
+            "dispatches": {
+              "type": "object",
+              "additionalProperties": {"enum": ["pending", "settled"]}
+            }
+          },
+          "additionalProperties": false,
+          "anyOf": [
+            {"required": ["snapshot"]},
+            {"required": ["requestsSent"]},
+            {"required": ["dispatches"]}
+          ]
+        }
+      ]
+    }
+  }
+}

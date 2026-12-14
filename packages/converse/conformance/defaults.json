@@ -1,0 +1,18 @@
+{
+  "organizationId": "conformanceorg",
+  "accessToken": "conformance-token",
+  "endpoint": "https://converse.test/converse",
+  "agentConfigurationId": "agent-configuration-1",
+  "trackingId": "tracking-1",
+  "initialize": false,
+  "navigatorContext": {
+    "clientId": "client-1",
+    "location": "https://shop.test/",
+    "referrer": "https://referrer.test/",
+    "userAgent": "conformance-agent",
+    "language": "en",
+    "country": "US",
+    "currency": "USD"
+  },
+  "commerceContext": null
+}

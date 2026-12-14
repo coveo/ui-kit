@@ -1,0 +1,87 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "An updateDataModel outside /state/<node> of a present node is dropped from state, but /isLoading still drives the surface's isLoading flag.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "a",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {"state": {}, "isLoading": true}
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "b",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/isLoading",
+                      "value": false
+                    }
+                  },
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/state/unknown_1",
+                      "value": {"x": 1}
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [
+          {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": false}
+        ],
+        "state": {"search": {"state": {}}}
+      }
+    }
+  ]
+}

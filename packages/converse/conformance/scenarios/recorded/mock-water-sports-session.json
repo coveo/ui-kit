@@ -1,0 +1,1482 @@
+{
+  "$schema": "../scenario.schema.json",
+  "description": "Recorded from @coveo/mock-converse-api: initialize opens the session shell, a prompt answers with a search surface, a page change folds into that turn, a product click is logged, and a second prompt opens another turn.",
+  "contracts": "mock-converse-api",
+  "config": {"endpoint": "http://localhost:3456/converse-schema", "initialize": true},
+  "transport": [
+    {
+      "label": "initialize",
+      "request": {
+        "body": {
+          "message": null,
+          "action": {"name": "initialize", "timestamp": {"$any": true}, "context": {}}
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "text": "event:turn_started\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          },
+          {
+            "text": "event:RUN_STARTED\ndata:{\"type\":\"RUN_STARTED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"schema-initialize-5\"}\n\n"
+          },
+          {
+            "text": "event:ACTIVITY_SNAPSHOT\ndata:{\"type\":\"ACTIVITY_SNAPSHOT\",\"timestamp\":1797279483309,\"messageId\":\"activity-session-shell-14\",\"activityType\":\"a2ui-surface\",\"content\":{\"messages\":[{\"version\":\"1.0\",\"createSurface\":{\"surfaceId\":\"session-shell-14\",\"catalogId\":\"https://schema.thermidor.coveo.com/a2-ui/catalog.json\",\"components\":[{\"id\":\"root\",\"component\":\"SessionShell\",\"children\":[\"search_box\"]},{\"id\":\"search_box\",\"component\":\"SearchBox\",\"suggestionsChild\":\"query_suggestions\",\"instantProductsChild\":\"instant_products\"},{\"id\":\"query_suggestions\",\"component\":\"QuerySuggestions\",\"query\":{\"@path\":\"/state/query_suggestions/query\"},\"recentQueries\":{\"@path\":\"/state/query_suggestions/recentQueries\"},\"completions\":{\"@path\":\"/state/query_suggestions/completions\"}},{\"id\":\"instant_products\",\"component\":\"InstantProducts\",\"query\":{\"@path\":\"/state/instant_products/query\"},\"products\":{\"@path\":\"/state/instant_products/products\"}}],\"dataModel\":{\"state\":{\"query_suggestions\":{\"query\":\"\",\"recentQueries\":[],\"completions\":[]},\"instant_products\":{\"query\":\"\",\"products\":[]}}}}}]},\"replace\":true,\"metadata\":{\"concurrentActions\":{\"session-shell-14\":{\"fetchInstantProducts\":{\"cache\":{\"ttlMs\":60000}},\"fetchSuggestions\":{}}}}}\n\n"
+          },
+          {
+            "text": "event:RUN_FINISHED\ndata:{\"type\":\"RUN_FINISHED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"schema-initialize-5\"}\n\n"
+          },
+          {
+            "text": "event:turn_complete\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "label": "prompt: water sports",
+      "request": {"body": {"message": "water sports", "action": null}},
+      "response": {
+        "body": [
+          {
+            "text": "event:turn_started\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          },
+          {
+            "text": "event:RUN_STARTED\ndata:{\"type\":\"RUN_STARTED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"b41e5d90-2f8c-4c1e-9b7a-3d6f0a1c8e42\"}\n\n"
+          },
+          {
+            "text": "event:ACTIVITY_SNAPSHOT\ndata:{\"type\":\"ACTIVITY_SNAPSHOT\",\"timestamp\":1797279362849,\"messageId\":\"activity-commerce-water-sports-surface\",\"activityType\":\"a2ui-surface\",\"content\":{\"messages\":[{\"version\":\"1.0\",\"createSurface\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"catalogId\":\"https://schema.thermidor.coveo.com/a2-ui/catalog.json\",\"components\":[{\"id\":\"root\",\"component\":\"CommerceSearch\",\"sidebarChild\":\"search_sidebar\",\"mainChild\":\"search_main\"},{\"id\":\"search_sidebar\",\"component\":\"LayoutStack\",\"direction\":\"column\",\"children\":[\"facet_manager_2\"]},{\"id\":\"search_main\",\"component\":\"LayoutStack\",\"direction\":\"column\",\"children\":[\"breadbox_2\",\"search_top\",\"product_list_2\",\"search_bottom\"]},{\"id\":\"search_top\",\"component\":\"LayoutStack\",\"direction\":\"row\",\"children\":[\"query_summary_2\",\"sort_2\"]},{\"id\":\"search_bottom\",\"component\":\"LayoutStack\",\"direction\":\"row\",\"children\":[\"pagination_2\",\"page_size_2\"]},{\"id\":\"facet_manager_2\",\"component\":\"FacetManager\",\"children\":[\"facet_brand_2\",\"facet_price_2\",\"facet_category_2\"]},{\"id\":\"facet_brand_2\",\"component\":\"RegularFacet\",\"field\":{\"@path\":\"/state/facet_brand_2/field\"},\"displayName\":{\"@path\":\"/state/facet_brand_2/displayName\"},\"values\":{\"@path\":\"/state/facet_brand_2/values\"},\"hasActiveValues\":{\"@path\":\"/state/facet_brand_2/hasActiveValues\"},\"canShowMoreValues\":{\"@path\":\"/state/facet_brand_2/canShowMoreValues\"},\"canShowLessValues\":{\"@path\":\"/state/facet_brand_2/canShowLessValues\"},\"facetSearch\":{\"@path\":\"/state/facet_brand_2/facetSearch\"}},{\"id\":\"facet_price_2\",\"component\":\"NumericFacet\",\"field\":{\"@path\":\"/state/facet_price_2/field\"},\"displayName\":{\"@path\":\"/state/facet_price_2/displayName\"},\"values\":{\"@path\":\"/state/facet_price_2/values\"},\"customRange\":{\"@path\":\"/state/facet_price_2/customRange\"},\"domain\":{\"@path\":\"/state/facet_price_2/domain\"},\"hasActiveValues\":{\"@path\":\"/state/facet_price_2/hasActiveValues\"},\"canShowMoreValues\":{\"@path\":\"/state/facet_price_2/canShowMoreValues\"},\"canShowLessValues\":{\"@path\":\"/state/facet_price_2/canShowLessValues\"}},{\"id\":\"facet_category_2\",\"component\":\"CategoryFacet\",\"field\":{\"@path\":\"/state/facet_category_2/field\"},\"displayName\":{\"@path\":\"/state/facet_category_2/displayName\"},\"values\":{\"@path\":\"/state/facet_category_2/values\"},\"canShowMoreValues\":{\"@path\":\"/state/facet_category_2/canShowMoreValues\"},\"canShowLessValues\":{\"@path\":\"/state/facet_category_2/canShowLessValues\"},\"facetSearch\":{\"@path\":\"/state/facet_category_2/facetSearch\"}},{\"id\":\"breadbox_2\",\"component\":\"Breadbox\",\"facets\":{\"@path\":\"/state/breadbox_2/facets\"}},{\"id\":\"query_summary_2\",\"component\":\"QuerySummary\",\"query\":{\"@path\":\"/state/query_summary_2/query\"},\"firstIndex\":{\"@path\":\"/state/query_summary_2/firstIndex\"},\"lastIndex\":{\"@path\":\"/state/query_summary_2/lastIndex\"},\"totalEntries\":{\"@path\":\"/state/query_summary_2/totalEntries\"},\"correction\":{\"@path\":\"/state/query_summary_2/correction\"}},{\"id\":\"sort_2\",\"component\":\"Sort\",\"appliedSort\":{\"@path\":\"/state/sort_2/appliedSort\"},\"availableSorts\":{\"@path\":\"/state/sort_2/availableSorts\"}},{\"id\":\"pagination_2\",\"component\":\"Pagination\",\"page\":{\"@path\":\"/state/pagination_2/page\"},\"pageSize\":{\"@path\":\"/state/pagination_2/pageSize\"},\"totalEntries\":{\"@path\":\"/state/pagination_2/totalEntries\"},\"totalPages\":{\"@path\":\"/state/pagination_2/totalPages\"}},{\"id\":\"page_size_2\",\"component\":\"PageSize\",\"pageSize\":{\"@path\":\"/state/page_size_2/pageSize\"}},{\"id\":\"product_list_2\",\"component\":\"ProductList\",\"products\":{\"@path\":\"/state/product_list_2/products\"}}]}}]},\"replace\":true,\"metadata\":{\"concurrentActions\":{\"ui-commerce-water-sports-15\":{\"productClick\":{\"logOnly\":true},\"updateCart\":{\"logOnly\":true}}}}}\n\n"
+          },
+          {
+            "text": "event:ACTIVITY_SNAPSHOT\ndata:{\"type\":\"ACTIVITY_SNAPSHOT\",\"timestamp\":1797279483550,\"messageId\":\"activity-commerce-water-sports-state\",\"activityType\":\"a2ui-surface\",\"content\":{\"messages\":[{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/query_summary_2\",\"value\":{\"query\":\"Water Sports\",\"firstIndex\":1,\"lastIndex\":12,\"totalEntries\":43}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/product_list_2\",\"value\":{\"products\":[{\"additionalFields\":{},\"ec_name\":\"HydroLite Sleeveless Wetsuit\",\"ec_brand\":\"Billabong\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/e49456af9869_top_right_4e211c6c-d13b-40be-95c1-6be80d462a0b.webp?v=1766163802\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/e49456af9869_top_right_4e211c6c-d13b-40be-95c1-6be80d462a0b.webp?v=1766163802\"],\"ec_price\":99.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000000\",\"ec_rating\":4.4,\"ec_color\":\"Black\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_0\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000000\",\"badgePlacements\":[{\"placementId\":\"badge-placement-id\",\"badges\":[{\"text\":\"Bestseller!\",\"backgroundColor\":\"#B42318\",\"textColor\":\"#FFFFFF\"}]}],\"children\":[{\"additionalFields\":{},\"ec_name\":\"HydroLite Sleeveless Wetsuit\",\"ec_brand\":\"Billabong\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/e49456af9869_top_right_4e211c6c-d13b-40be-95c1-6be80d462a0b.webp?v=1766163802\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/e49456af9869_top_right_4e211c6c-d13b-40be-95c1-6be80d462a0b.webp?v=1766163802\"],\"ec_price\":99.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000000\",\"ec_rating\":4.4,\"ec_color\":\"Black\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_0\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000000\",\"badgePlacements\":[{\"placementId\":\"badge-placement-id\",\"badges\":[{\"text\":\"Bestseller!\",\"backgroundColor\":\"#B42318\",\"textColor\":\"#FFFFFF\"}]}],\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"HydroLite Sleeveless Wetsuit\",\"ec_brand\":\"Billabong\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Partial%20Suits/RCWETS_4051_BL/74f7ae510724_top_left.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Partial%20Suits/RCWETS_4051_BL/74f7ae510724_top_left.webp\"],\"ec_price\":99.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000000\",\"ec_rating\":4.4,\"ec_color\":\"Blue\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_0?variant=50690000000001\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000001\",\"badgePlacements\":[{\"placementId\":\"badge-placement-id\",\"badges\":[{\"text\":\"Bestseller!\",\"backgroundColor\":\"#B42318\",\"textColor\":\"#FFFFFF\"}]}],\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"HydroLite Sleeveless Wetsuit\",\"ec_brand\":\"Billabong\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Partial%20Suits/RCWETS_61D4_RD/ca5670819eed_top_right.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Partial%20Suits/RCWETS_61D4_RD/ca5670819eed_top_right.webp\"],\"ec_price\":94.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000000\",\"ec_rating\":4.4,\"ec_color\":\"Red\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_0?variant=50690000000002\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000002\",\"badgePlacements\":[{\"placementId\":\"badge-placement-id\",\"badges\":[{\"text\":\"Bestseller!\",\"backgroundColor\":\"#B42318\",\"textColor\":\"#FFFFFF\"}]}],\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"}],\"totalNumberOfChildren\":3,\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"EcoWave Performance Wetsuit\",\"ec_brand\":\"Xcel\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/76060f11c60d_top_left.webp?v=1766163776\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/76060f11c60d_top_left.webp?v=1766163776\"],\"ec_price\":199.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000001\",\"ec_rating\":3,\"ec_color\":\"Yellow\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_1\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000001\",\"children\":[{\"additionalFields\":{},\"ec_name\":\"EcoWave Performance Wetsuit\",\"ec_brand\":\"Xcel\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/76060f11c60d_top_left.webp?v=1766163776\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/76060f11c60d_top_left.webp?v=1766163776\"],\"ec_price\":199.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000001\",\"ec_rating\":3,\"ec_color\":\"Yellow\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_1\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000001\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"EcoWave Performance Wetsuit\",\"ec_brand\":\"Xcel\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/ONWETF_7384_BK/307e94463bde_bottom_right.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/ONWETF_7384_BK/307e94463bde_bottom_right.webp\"],\"ec_price\":199.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000001\",\"ec_rating\":3,\"ec_color\":\"Black\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_1?variant=50690000000011\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000011\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"EcoWave Performance Wetsuit\",\"ec_brand\":\"Xcel\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/ONWETF_7384_BL/4e298f8cbccd_bottom_right.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/ONWETF_7384_BL/4e298f8cbccd_bottom_right.webp\"],\"ec_price\":199.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000001\",\"ec_rating\":3,\"ec_color\":\"Blue\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_1?variant=50690000000012\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000012\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"EcoWave Performance Wetsuit\",\"ec_brand\":\"Xcel\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/QSWETF_3425_GN/e5dc09b7f487_bottom_right.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/QSWETF_3425_GN/e5dc09b7f487_bottom_right.webp\"],\"ec_price\":189.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000001\",\"ec_rating\":3,\"ec_color\":\"Green\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_1?variant=50690000000013\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000013\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"EcoWave Performance Wetsuit\",\"ec_brand\":\"Xcel\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/QSWETF_3425_GY/818c85f28435_top_left.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/QSWETF_3425_GY/818c85f28435_top_left.webp\"],\"ec_price\":199.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000001\",\"ec_rating\":3,\"ec_color\":\"Gray\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_1?variant=50690000000014\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000014\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"EcoWave Performance Wetsuit\",\"ec_brand\":\"Xcel\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/ONWETF_7384_RD/8d486fbcd37e_bottom_right.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Accessories/Wetsuits/Full%20Suit/ONWETF_7384_RD/8d486fbcd37e_bottom_right.webp\"],\"ec_price\":199.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000001\",\"ec_rating\":3,\"ec_color\":\"Red\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_1?variant=50690000000015\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000015\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"}],\"totalNumberOfChildren\":9,\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"ArcticShield Full Drysuit\",\"ec_brand\":\"O'Neill\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/7627aa438509_top_left_ca565086-9a18-409f-8c26-15a15d591dad.webp?v=1766164206\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/7627aa438509_top_left_ca565086-9a18-409f-8c26-15a15d591dad.webp?v=1766164206\"],\"ec_price\":289.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000002\",\"ec_rating\":4.8,\"ec_color\":\"Black\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_2\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000002\",\"badgePlacements\":[{\"placementId\":\"badge-placement-id\",\"badges\":[{\"text\":\"New\",\"backgroundColor\":\"#1D4ED8\",\"textColor\":\"#FFFFFF\"}]}],\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MywidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"SunSeeker Spring Wetsuit\",\"ec_brand\":\"Rip Curl\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/041224485b64_top_left.webp?v=1766164210\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/041224485b64_top_left.webp?v=1766164210\"],\"ec_price\":89.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000003\",\"ec_rating\":4,\"ec_color\":\"Coral\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_3\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000003\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6NCwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"DeepBlue Diving Wetsuit\",\"ec_brand\":\"Cressi\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/e49456af9869_top_right_4e211c6c-d13b-40be-95c1-6be80d462a0b.webp?v=1766163802\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/e49456af9869_top_right_4e211c6c-d13b-40be-95c1-6be80d462a0b.webp?v=1766163802\"],\"ec_price\":249.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000004\",\"ec_rating\":4.6,\"ec_color\":\"Navy\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_4\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000004\",\"badgePlacements\":[{\"placementId\":\"badge-placement-id\",\"badges\":[{\"text\":\"Bestseller!\",\"backgroundColor\":\"#B42318\",\"textColor\":\"#FFFFFF\"},{\"text\":\"Eco-friendly\",\"backgroundColor\":\"#DCFCE7\",\"textColor\":\"#166534\"}]}],\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6NSwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"TideRunner Junior Wetsuit\",\"ec_brand\":\"Hurley\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Wetsuits & Drysuits\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/76060f11c60d_top_left.webp?v=1766163776\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/76060f11c60d_top_left.webp?v=1766163776\"],\"ec_price\":79.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000005\",\"ec_rating\":4.1,\"ec_color\":\"Teal\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_5\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000005\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6NiwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"WaveRider Shortboard Surfboard\",\"ec_brand\":\"Billabong\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Surfboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/8f733582382a_bottom_right_c2b6748c-af4a-4c57-a032-8501dcd7873c.webp?v=1766163591\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/8f733582382a_bottom_right_c2b6748c-af4a-4c57-a032-8501dcd7873c.webp?v=1766163591\"],\"ec_price\":449.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000006\",\"ec_rating\":4.5,\"ec_color\":\"White\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_6\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000006\",\"children\":[{\"additionalFields\":{},\"ec_name\":\"WaveRider Shortboard Surfboard\",\"ec_brand\":\"Billabong\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Surfboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/8f733582382a_bottom_right_c2b6748c-af4a-4c57-a032-8501dcd7873c.webp?v=1766163591\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/8f733582382a_bottom_right_c2b6748c-af4a-4c57-a032-8501dcd7873c.webp?v=1766163591\"],\"ec_price\":449.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000006\",\"ec_rating\":4.5,\"ec_color\":\"White\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_6\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000006\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6NywidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"WaveRider Shortboard Surfboard\",\"ec_brand\":\"Billabong\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Surfboards\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/mj/Skis%20%26%20Boards/Surfboards/51_Yellow/bfaf52ec9579_top_left.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/mj/Skis%20%26%20Boards/Surfboards/51_Yellow/bfaf52ec9579_top_left.webp\"],\"ec_price\":469.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000006\",\"ec_rating\":4.5,\"ec_color\":\"Yellow\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_6?variant=50690000000061\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000061\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6NywidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"}],\"totalNumberOfChildren\":4,\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6NywidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"GlideMax Longboard Surfboard\",\"ec_brand\":\"Vissla\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Surfboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/9f4d63c03a65_top_right_94c671b9-ac1d-41eb-859f-38c3b4bd1f7f.webp?v=1766165468\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/9f4d63c03a65_top_right_94c671b9-ac1d-41eb-859f-38c3b4bd1f7f.webp?v=1766165468\"],\"ec_price\":599.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000007\",\"ec_rating\":4.7,\"ec_color\":\"Blue\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_7\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000007\",\"badgePlacements\":[{\"placementId\":\"badge-placement-id\",\"badges\":[{\"text\":\"Staff pick\"}]}],\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6OCwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"FunFish Foam Surfboard\",\"ec_brand\":\"Quiksilver\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Surfboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/0541376350e1_top_right_876d522d-c82d-4422-a981-0d4b0fe4e16d.webp?v=1766165470\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/0541376350e1_top_right_876d522d-c82d-4422-a981-0d4b0fe4e16d.webp?v=1766165470\"],\"ec_price\":189.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000008\",\"ec_rating\":4.2,\"ec_color\":\"Yellow\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_8\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000008\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6OSwidHVybklkIjoiMWU4NTJmMjktNmYyMS00YWIxLTkxNTEtYmU5NjgwMjA2NWZlIn0\"},{\"additionalFields\":{},\"ec_name\":\"ProCarve Performance Surfboard\",\"ec_brand\":\"FCS\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Surfboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/b0b2a61d3786_top_right.webp?v=1766165469\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/b0b2a61d3786_top_right.webp?v=1766165469\"],\"ec_price\":279.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000009\",\"ec_rating\":4.3,\"ec_color\":\"Red\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_9\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000009\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTAsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"SplashPro Bodyboard\",\"ec_brand\":\"Hurley\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Bodyboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/2d9e1cd5cedf_bottom_left_14cdd628-8a5e-4f57-9321-733e27aac3ba.webp?v=1766163587\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/2d9e1cd5cedf_bottom_left_14cdd628-8a5e-4f57-9321-733e27aac3ba.webp?v=1766163587\"],\"ec_price\":59.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000010\",\"ec_rating\":3.9,\"ec_color\":\"Green\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_10\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000010\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTEsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"WaveDash Bodyboard\",\"ec_brand\":\"Ocean & Earth\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Bodyboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bb5b45b244be_top_left.webp?v=1766163593\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bb5b45b244be_top_left.webp?v=1766163593\"],\"ec_price\":79.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000011\",\"ec_rating\":4,\"ec_color\":\"Orange\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_11\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000011\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTIsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"}]}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/pagination_2\",\"value\":{\"page\":0,\"pageSize\":12,\"totalEntries\":43,\"totalPages\":4}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/page_size_2\",\"value\":{\"pageSize\":12}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/sort_2\",\"value\":{\"appliedSort\":{\"sortCriteria\":\"relevance\"},\"availableSorts\":[{\"sortCriteria\":\"relevance\"},{\"sortCriteria\":\"fields\",\"fields\":[{\"field\":\"ec_price\",\"direction\":\"asc\",\"displayName\":\"Price (Low to High)\"}]},{\"sortCriteria\":\"fields\",\"fields\":[{\"field\":\"ec_price\",\"direction\":\"desc\",\"displayName\":\"Price (High to Low)\"}]}]}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/facet_brand_2\",\"value\":{\"field\":\"ec_brand\",\"displayName\":\"Brand\",\"values\":[{\"value\":\"Billabong\",\"numberOfResults\":2,\"state\":\"idle\"},{\"value\":\"Quiksilver\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"O'Neill\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"Rip Curl\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"Xcel\",\"numberOfResults\":1,\"state\":\"idle\"}],\"hasActiveValues\":false,\"canShowMoreValues\":true,\"canShowLessValues\":false,\"facetSearch\":{\"query\":\"\",\"canShowMoreResults\":false,\"results\":[]}}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/facet_price_2\",\"value\":{\"field\":\"ec_price\",\"displayName\":\"Price\",\"values\":[{\"start\":0,\"end\":100,\"numberOfResults\":24,\"state\":\"idle\"},{\"start\":100,\"end\":200,\"numberOfResults\":4,\"state\":\"idle\"},{\"start\":200,\"end\":100000,\"numberOfResults\":15,\"state\":\"idle\"}],\"customRange\":null,\"domain\":{\"min\":4.99,\"max\":999.99},\"hasActiveValues\":false,\"canShowMoreValues\":false,\"canShowLessValues\":false}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/facet_category_2\",\"value\":{\"field\":\"ec_category\",\"displayName\":\"Category\",\"values\":{\"ancestry\":[],\"selected\":null,\"children\":[{\"path\":[\"Surfing\"],\"value\":\"Surfing\",\"numberOfResults\":11},{\"path\":[\"Paddling\"],\"value\":\"Paddling\",\"numberOfResults\":9},{\"path\":[\"Water Sports Accessories\"],\"value\":\"Water Sports Accessories\",\"numberOfResults\":9}]},\"canShowMoreValues\":true,\"canShowLessValues\":false,\"facetSearch\":{\"query\":\"\",\"canShowMoreResults\":false,\"results\":[]}}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/breadbox_2\",\"value\":{\"facets\":[]}}}]}}\n\n"
+          },
+          {
+            "text": "event:RUN_FINISHED\ndata:{\"type\":\"RUN_FINISHED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"b41e5d90-2f8c-4c1e-9b7a-3d6f0a1c8e42\"}\n\n"
+          },
+          {
+            "text": "event:turn_complete\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "label": "selectPage",
+      "request": {
+        "body": {
+          "message": null,
+          "action": {
+            "surfaceId": "ui-commerce-water-sports-15",
+            "name": "selectPage",
+            "sourceComponentId": "pagination_2",
+            "timestamp": {"$any": true},
+            "context": {"page": 1}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "text": "event:turn_started\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          },
+          {
+            "text": "event:RUN_STARTED\ndata:{\"type\":\"RUN_STARTED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"b41e5d90-2f8c-4c1e-9b7a-3d6f0a1c8e42\"}\n\n"
+          },
+          {
+            "text": "event:ACTIVITY_SNAPSHOT\ndata:{\"type\":\"ACTIVITY_SNAPSHOT\",\"timestamp\":1797279483811,\"messageId\":\"activity-commerce-water-sports-state\",\"activityType\":\"a2ui-surface\",\"content\":{\"messages\":[{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/query_summary_2\",\"value\":{\"query\":\"Water Sports\",\"firstIndex\":13,\"lastIndex\":24,\"totalEntries\":43}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/product_list_2\",\"value\":{\"products\":[{\"additionalFields\":{},\"ec_name\":\"SandSkater Skimboard\",\"ec_brand\":\"Vissla\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Skimboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/33559c18d7fb_bottom_left.webp?v=1766165470\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/33559c18d7fb_bottom_left.webp?v=1766165470\"],\"ec_price\":99.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000012\",\"ec_rating\":4.1,\"ec_color\":\"Black\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_12\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000012\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTMsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"ShoreGlide Skimboard\",\"ec_brand\":\"Dakine\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Skimboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/9f4d63c03a65_top_right.webp?v=1766165468\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/9f4d63c03a65_top_right.webp?v=1766165468\"],\"ec_price\":129.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000013\",\"ec_rating\":4.2,\"ec_color\":\"Aqua\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_13\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000013\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTQsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"CalmWater SUP Paddleboard\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/98b37eae9ea8_bottom_right.webp?v=1766165701\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/98b37eae9ea8_bottom_right.webp?v=1766165701\"],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000014\",\"ec_rating\":4.4,\"ec_color\":\"Blue\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_14\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000014\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTUsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"TouringPro SUP Paddleboard\",\"ec_brand\":\"Aqua Lung\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/657c3479e2d1_top_left_2baea2ba-3dfc-48d9-b50f-61d76c745b54.webp?v=1766165693\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/657c3479e2d1_top_left_2baea2ba-3dfc-48d9-b50f-61d76c745b54.webp?v=1766165693\"],\"ec_price\":699.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000015\",\"ec_rating\":4.6,\"ec_color\":\"Teal\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_15\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000015\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTYsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"InflateEasy SUP Paddleboard\",\"ec_brand\":\"Dakine\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/d4f858d86103_top_right_65cb8354-2509-4283-9a1d-b3c426917cda.webp?v=1766165661\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/d4f858d86103_top_right_65cb8354-2509-4283-9a1d-b3c426917cda.webp?v=1766165661\"],\"ec_price\":399.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000016\",\"ec_rating\":4,\"ec_color\":\"Red\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_16\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000016\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTcsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"RiverRun Sit-On Kayak\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983\"],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000017\",\"ec_rating\":4.5,\"ec_color\":\"Yellow\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_17\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000017\",\"children\":[{\"additionalFields\":{},\"ec_name\":\"RiverRun Sit-On Kayak\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983\"],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000017\",\"ec_rating\":4.5,\"ec_color\":\"Yellow\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_17\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000017\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"RiverRun Sit-On Kayak\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp\"],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000017\",\"ec_rating\":4.5,\"ec_color\":\"Red\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_17?variant=50690000000171\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000171\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"RiverRun Sit-On Kayak\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[],\"ec_images\":[],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000017\",\"ec_rating\":4.5,\"ec_color\":\"Green\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_17?variant=50690000000172\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000172\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"}],\"totalNumberOfChildren\":3,\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"LakeGlide Touring Kayak\",\"ec_brand\":\"Wilderness Systems\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972\"],\"ec_price\":899.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000018\",\"ec_rating\":4.8,\"ec_color\":\"Green\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_18\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000018\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MTksInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"RapidFin Whitewater Kayak\",\"ec_brand\":\"Dakine\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975\"],\"ec_price\":749.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000019\",\"ec_rating\":4.3,\"ec_color\":\"Orange\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_19\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000019\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MjAsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"FamilyVoyage Canoe\",\"ec_brand\":\"Wilderness Systems\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Canoes\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bfbe661abdc1_bottom_left.webp?v=1766165158\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bfbe661abdc1_bottom_left.webp?v=1766165158\"],\"ec_price\":999.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000020\",\"ec_rating\":4.6,\"ec_color\":\"Green\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_20\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000020\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MjEsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"SoloTrek Canoe\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Canoes\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/5534d2be50cf_bottom_right.webp?v=1766165176\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/5534d2be50cf_bottom_right.webp?v=1766165176\"],\"ec_price\":799.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000021\",\"ec_rating\":4.4,\"ec_color\":\"Red\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_21\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000021\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MjIsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"CarbonStroke Kayak Paddle\",\"ec_brand\":\"Aqua Lung\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Paddles\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207\"],\"ec_price\":149.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000022\",\"ec_rating\":4.2,\"ec_color\":\"Black\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_22\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000022\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MjMsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"},{\"additionalFields\":{},\"ec_name\":\"AllWater Canoe Paddle\",\"ec_brand\":\"Dakine\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Paddles\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/74848a70a752_bottom_left_b8bceb58-69dc-44ba-9f5e-7a6cf8bb5c7b.webp?v=1766165191\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/74848a70a752_bottom_left_b8bceb58-69dc-44ba-9f5e-7a6cf8bb5c7b.webp?v=1766165191\"],\"ec_price\":59.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000023\",\"ec_rating\":4,\"ec_color\":\"Wood\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_23\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000023\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MjQsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9\"}]}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/pagination_2\",\"value\":{\"page\":1,\"pageSize\":12,\"totalEntries\":43,\"totalPages\":4}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/page_size_2\",\"value\":{\"pageSize\":12}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/sort_2\",\"value\":{\"appliedSort\":{\"sortCriteria\":\"relevance\"},\"availableSorts\":[{\"sortCriteria\":\"relevance\"},{\"sortCriteria\":\"fields\",\"fields\":[{\"field\":\"ec_price\",\"direction\":\"asc\",\"displayName\":\"Price (Low to High)\"}]},{\"sortCriteria\":\"fields\",\"fields\":[{\"field\":\"ec_price\",\"direction\":\"desc\",\"displayName\":\"Price (High to Low)\"}]}]}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/facet_brand_2\",\"value\":{\"field\":\"ec_brand\",\"displayName\":\"Brand\",\"values\":[{\"value\":\"Billabong\",\"numberOfResults\":2,\"state\":\"idle\"},{\"value\":\"Quiksilver\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"O'Neill\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"Rip Curl\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"Xcel\",\"numberOfResults\":1,\"state\":\"idle\"}],\"hasActiveValues\":false,\"canShowMoreValues\":true,\"canShowLessValues\":false,\"facetSearch\":{\"query\":\"\",\"canShowMoreResults\":false,\"results\":[]}}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/facet_price_2\",\"value\":{\"field\":\"ec_price\",\"displayName\":\"Price\",\"values\":[{\"start\":0,\"end\":100,\"numberOfResults\":24,\"state\":\"idle\"},{\"start\":100,\"end\":200,\"numberOfResults\":4,\"state\":\"idle\"},{\"start\":200,\"end\":100000,\"numberOfResults\":15,\"state\":\"idle\"}],\"customRange\":null,\"domain\":{\"min\":4.99,\"max\":999.99},\"hasActiveValues\":false,\"canShowMoreValues\":false,\"canShowLessValues\":false}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/facet_category_2\",\"value\":{\"field\":\"ec_category\",\"displayName\":\"Category\",\"values\":{\"ancestry\":[],\"selected\":null,\"children\":[{\"path\":[\"Surfing\"],\"value\":\"Surfing\",\"numberOfResults\":11},{\"path\":[\"Paddling\"],\"value\":\"Paddling\",\"numberOfResults\":9},{\"path\":[\"Water Sports Accessories\"],\"value\":\"Water Sports Accessories\",\"numberOfResults\":9}]},\"canShowMoreValues\":true,\"canShowLessValues\":false,\"facetSearch\":{\"query\":\"\",\"canShowMoreResults\":false,\"results\":[]}}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-15\",\"path\":\"/state/breadbox_2\",\"value\":{\"facets\":[]}}}]}}\n\n"
+          },
+          {
+            "text": "event:RUN_FINISHED\ndata:{\"type\":\"RUN_FINISHED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"b41e5d90-2f8c-4c1e-9b7a-3d6f0a1c8e42\"}\n\n"
+          },
+          {
+            "text": "event:turn_complete\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "label": "productClick",
+      "request": {
+        "keepalive": true,
+        "body": {
+          "message": null,
+          "action": {
+            "surfaceId": "ui-commerce-water-sports-15",
+            "name": "productClick",
+            "sourceComponentId": "product_list_2",
+            "timestamp": {"$any": true},
+            "context": {"productId": "x", "position": 1}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "text": "event:turn_started\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          },
+          {
+            "text": "event:RUN_STARTED\ndata:{\"type\":\"RUN_STARTED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"schema-log-only-3\"}\n\n"
+          },
+          {
+            "text": "event:RUN_FINISHED\ndata:{\"type\":\"RUN_FINISHED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"schema-log-only-3\"}\n\n"
+          },
+          {
+            "text": "event:turn_complete\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "label": "prompt: kayaks",
+      "request": {"body": {"message": "kayaks", "action": null}},
+      "response": {
+        "body": [
+          {
+            "text": "event:turn_started\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          },
+          {
+            "text": "event:RUN_STARTED\ndata:{\"type\":\"RUN_STARTED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"b41e5d90-2f8c-4c1e-9b7a-3d6f0a1c8e42\"}\n\n"
+          },
+          {
+            "text": "event:ACTIVITY_SNAPSHOT\ndata:{\"type\":\"ACTIVITY_SNAPSHOT\",\"timestamp\":1797279362849,\"messageId\":\"activity-commerce-water-sports-surface\",\"activityType\":\"a2ui-surface\",\"content\":{\"messages\":[{\"version\":\"1.0\",\"createSurface\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"catalogId\":\"https://schema.thermidor.coveo.com/a2-ui/catalog.json\",\"components\":[{\"id\":\"root\",\"component\":\"CommerceSearch\",\"sidebarChild\":\"search_sidebar\",\"mainChild\":\"search_main\"},{\"id\":\"search_sidebar\",\"component\":\"LayoutStack\",\"direction\":\"column\",\"children\":[\"facet_manager_2\"]},{\"id\":\"search_main\",\"component\":\"LayoutStack\",\"direction\":\"column\",\"children\":[\"breadbox_2\",\"search_top\",\"product_list_2\",\"search_bottom\"]},{\"id\":\"search_top\",\"component\":\"LayoutStack\",\"direction\":\"row\",\"children\":[\"query_summary_2\",\"sort_2\"]},{\"id\":\"search_bottom\",\"component\":\"LayoutStack\",\"direction\":\"row\",\"children\":[\"pagination_2\",\"page_size_2\"]},{\"id\":\"facet_manager_2\",\"component\":\"FacetManager\",\"children\":[\"facet_brand_2\",\"facet_price_2\",\"facet_category_2\"]},{\"id\":\"facet_brand_2\",\"component\":\"RegularFacet\",\"field\":{\"@path\":\"/state/facet_brand_2/field\"},\"displayName\":{\"@path\":\"/state/facet_brand_2/displayName\"},\"values\":{\"@path\":\"/state/facet_brand_2/values\"},\"hasActiveValues\":{\"@path\":\"/state/facet_brand_2/hasActiveValues\"},\"canShowMoreValues\":{\"@path\":\"/state/facet_brand_2/canShowMoreValues\"},\"canShowLessValues\":{\"@path\":\"/state/facet_brand_2/canShowLessValues\"},\"facetSearch\":{\"@path\":\"/state/facet_brand_2/facetSearch\"}},{\"id\":\"facet_price_2\",\"component\":\"NumericFacet\",\"field\":{\"@path\":\"/state/facet_price_2/field\"},\"displayName\":{\"@path\":\"/state/facet_price_2/displayName\"},\"values\":{\"@path\":\"/state/facet_price_2/values\"},\"customRange\":{\"@path\":\"/state/facet_price_2/customRange\"},\"domain\":{\"@path\":\"/state/facet_price_2/domain\"},\"hasActiveValues\":{\"@path\":\"/state/facet_price_2/hasActiveValues\"},\"canShowMoreValues\":{\"@path\":\"/state/facet_price_2/canShowMoreValues\"},\"canShowLessValues\":{\"@path\":\"/state/facet_price_2/canShowLessValues\"}},{\"id\":\"facet_category_2\",\"component\":\"CategoryFacet\",\"field\":{\"@path\":\"/state/facet_category_2/field\"},\"displayName\":{\"@path\":\"/state/facet_category_2/displayName\"},\"values\":{\"@path\":\"/state/facet_category_2/values\"},\"canShowMoreValues\":{\"@path\":\"/state/facet_category_2/canShowMoreValues\"},\"canShowLessValues\":{\"@path\":\"/state/facet_category_2/canShowLessValues\"},\"facetSearch\":{\"@path\":\"/state/facet_category_2/facetSearch\"}},{\"id\":\"breadbox_2\",\"component\":\"Breadbox\",\"facets\":{\"@path\":\"/state/breadbox_2/facets\"}},{\"id\":\"query_summary_2\",\"component\":\"QuerySummary\",\"query\":{\"@path\":\"/state/query_summary_2/query\"},\"firstIndex\":{\"@path\":\"/state/query_summary_2/firstIndex\"},\"lastIndex\":{\"@path\":\"/state/query_summary_2/lastIndex\"},\"totalEntries\":{\"@path\":\"/state/query_summary_2/totalEntries\"},\"correction\":{\"@path\":\"/state/query_summary_2/correction\"}},{\"id\":\"sort_2\",\"component\":\"Sort\",\"appliedSort\":{\"@path\":\"/state/sort_2/appliedSort\"},\"availableSorts\":{\"@path\":\"/state/sort_2/availableSorts\"}},{\"id\":\"pagination_2\",\"component\":\"Pagination\",\"page\":{\"@path\":\"/state/pagination_2/page\"},\"pageSize\":{\"@path\":\"/state/pagination_2/pageSize\"},\"totalEntries\":{\"@path\":\"/state/pagination_2/totalEntries\"},\"totalPages\":{\"@path\":\"/state/pagination_2/totalPages\"}},{\"id\":\"page_size_2\",\"component\":\"PageSize\",\"pageSize\":{\"@path\":\"/state/page_size_2/pageSize\"}},{\"id\":\"product_list_2\",\"component\":\"ProductList\",\"products\":{\"@path\":\"/state/product_list_2/products\"}}]}}]},\"replace\":true,\"metadata\":{\"concurrentActions\":{\"ui-commerce-water-sports-16\":{\"productClick\":{\"logOnly\":true},\"updateCart\":{\"logOnly\":true}}}}}\n\n"
+          },
+          {
+            "text": "event:ACTIVITY_SNAPSHOT\ndata:{\"type\":\"ACTIVITY_SNAPSHOT\",\"timestamp\":1797279485004,\"messageId\":\"activity-commerce-water-sports-state\",\"activityType\":\"a2ui-surface\",\"content\":{\"messages\":[{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/query_summary_2\",\"value\":{\"query\":\"kayaks\",\"firstIndex\":1,\"lastIndex\":4,\"totalEntries\":4}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/product_list_2\",\"value\":{\"products\":[{\"additionalFields\":{},\"ec_name\":\"RiverRun Sit-On Kayak\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983\"],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000017\",\"ec_rating\":4.5,\"ec_color\":\"Yellow\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_17\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000017\",\"children\":[{\"additionalFields\":{},\"ec_name\":\"RiverRun Sit-On Kayak\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983\"],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000017\",\"ec_rating\":4.5,\"ec_color\":\"Yellow\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_17\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000017\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0\"},{\"additionalFields\":{},\"ec_name\":\"RiverRun Sit-On Kayak\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp\"],\"ec_images\":[\"https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp\"],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000017\",\"ec_rating\":4.5,\"ec_color\":\"Red\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_17?variant=50690000000171\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000171\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0\"},{\"additionalFields\":{},\"ec_name\":\"RiverRun Sit-On Kayak\",\"ec_brand\":\"Perception\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[],\"ec_images\":[],\"ec_price\":549.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000017\",\"ec_rating\":4.5,\"ec_color\":\"Green\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_17?variant=50690000000172\",\"permanentid\":\"gid://shopify/ProductVariant/50690000000172\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0\"}],\"totalNumberOfChildren\":3,\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0\"},{\"additionalFields\":{},\"ec_name\":\"LakeGlide Touring Kayak\",\"ec_brand\":\"Wilderness Systems\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972\"],\"ec_price\":899.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000018\",\"ec_rating\":4.8,\"ec_color\":\"Green\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_18\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000018\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0\"},{\"additionalFields\":{},\"ec_name\":\"RapidFin Whitewater Kayak\",\"ec_brand\":\"Dakine\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975\"],\"ec_price\":749.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000019\",\"ec_rating\":4.3,\"ec_color\":\"Orange\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_19\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000019\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6MywidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0\"},{\"additionalFields\":{},\"ec_name\":\"CarbonStroke Kayak Paddle\",\"ec_brand\":\"Aqua Lung\",\"ec_category\":[\"Sporting Goods\",\"Sporting Goods|Outdoor Recreation\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling\",\"Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Paddles\"],\"ec_thumbnails\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207\"],\"ec_images\":[\"https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207\"],\"ec_price\":149.99,\"ec_in_stock\":true,\"ec_item_group_id\":\"9950000000022\",\"ec_rating\":4.2,\"ec_color\":\"Black\",\"clickUri\":\"https://barca-sports.myshopify.com/products/ws_22\",\"permanentid\":\"gid://shopify/ProductVariant/50680000000022\",\"analyticsRef\":\"djE.eyJwb3NpdGlvbiI6NCwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0\"}]}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/pagination_2\",\"value\":{\"page\":0,\"pageSize\":12,\"totalEntries\":4,\"totalPages\":1}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/page_size_2\",\"value\":{\"pageSize\":12}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/sort_2\",\"value\":{\"appliedSort\":{\"sortCriteria\":\"relevance\"},\"availableSorts\":[{\"sortCriteria\":\"relevance\"},{\"sortCriteria\":\"fields\",\"fields\":[{\"field\":\"ec_price\",\"direction\":\"asc\",\"displayName\":\"Price (Low to High)\"}]},{\"sortCriteria\":\"fields\",\"fields\":[{\"field\":\"ec_price\",\"direction\":\"desc\",\"displayName\":\"Price (High to Low)\"}]}]}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/facet_brand_2\",\"value\":{\"field\":\"ec_brand\",\"displayName\":\"Brand\",\"values\":[{\"value\":\"Dakine\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"Aqua Lung\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"Perception\",\"numberOfResults\":1,\"state\":\"idle\"},{\"value\":\"Wilderness Systems\",\"numberOfResults\":1,\"state\":\"idle\"}],\"hasActiveValues\":false,\"canShowMoreValues\":false,\"canShowLessValues\":false,\"facetSearch\":{\"query\":\"\",\"canShowMoreResults\":false,\"results\":[]}}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/facet_price_2\",\"value\":{\"field\":\"ec_price\",\"displayName\":\"Price\",\"values\":[{\"start\":100,\"end\":200,\"numberOfResults\":1,\"state\":\"idle\"},{\"start\":200,\"end\":100000,\"numberOfResults\":3,\"state\":\"idle\"}],\"customRange\":null,\"domain\":{\"min\":149.99,\"max\":899.99},\"hasActiveValues\":false,\"canShowMoreValues\":false,\"canShowLessValues\":false}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/facet_category_2\",\"value\":{\"field\":\"ec_category\",\"displayName\":\"Category\",\"values\":{\"ancestry\":[],\"selected\":null,\"children\":[{\"path\":[\"Paddling\"],\"value\":\"Paddling\",\"numberOfResults\":4}]},\"canShowMoreValues\":false,\"canShowLessValues\":false,\"facetSearch\":{\"query\":\"\",\"canShowMoreResults\":false,\"results\":[]}}}},{\"version\":\"1.0\",\"updateDataModel\":{\"surfaceId\":\"ui-commerce-water-sports-16\",\"path\":\"/state/breadbox_2\",\"value\":{\"facets\":[]}}}]}}\n\n"
+          },
+          {
+            "text": "event:RUN_FINISHED\ndata:{\"type\":\"RUN_FINISHED\",\"threadId\":\"1df9f18c-785d-4ace-9642-678a7fd9fc5a\",\"runId\":\"b41e5d90-2f8c-4c1e-9b7a-3d6f0a1c8e42\"}\n\n"
+          },
+          {
+            "text": "event:turn_complete\ndata:{\"conversationSessionId\":\"39cb9f1c-1c23-4abd-a554-93a43fae0eff\",\"conversationToken\":\"a38d65b3-78bb-4cce-80cb-a6c273c83c1d\"}\n\n"
+          }
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [
+          {
+            "surfaceId": "session-shell-14",
+            "rootComponentType": "SessionShell",
+            "isLoading": false
+          }
+        ],
+        "sessionId": "39cb9f1c-1c23-4abd-a554-93a43fae0eff"
+      }
+    },
+    {
+      "do": "dispatchAction",
+      "action": {"name": "submitPrompt", "payload": {"prompt": "water sports"}}
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [
+          {
+            "surfaceId": "session-shell-14",
+            "rootComponentType": "SessionShell",
+            "isLoading": false
+          },
+          {
+            "surfaceId": "ui-commerce-water-sports-15",
+            "rootComponentType": "CommerceSearch",
+            "isLoading": false
+          }
+        ],
+        "request": null
+      }
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "selectPage",
+        "surfaceId": "ui-commerce-water-sports-15",
+        "sourceComponentId": "pagination_2",
+        "context": {"page": 1}
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "state": {
+          "session-shell-14": {
+            "state": {
+              "query_suggestions": {"query": "", "recentQueries": [], "completions": []},
+              "instant_products": {"query": "", "products": []}
+            }
+          },
+          "ui-commerce-water-sports-15": {
+            "state": {
+              "query_summary_2": {
+                "query": "Water Sports",
+                "firstIndex": 13,
+                "lastIndex": 24,
+                "totalEntries": 43
+              },
+              "product_list_2": {
+                "products": [
+                  {
+                    "additionalFields": {},
+                    "ec_name": "SandSkater Skimboard",
+                    "ec_brand": "Vissla",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Skimboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/33559c18d7fb_bottom_left.webp?v=1766165470"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/33559c18d7fb_bottom_left.webp?v=1766165470"
+                    ],
+                    "ec_price": 99.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000012",
+                    "ec_rating": 4.1,
+                    "ec_color": "Black",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_12",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000012",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTMsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "ShoreGlide Skimboard",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Skimboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/9f4d63c03a65_top_right.webp?v=1766165468"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/9f4d63c03a65_top_right.webp?v=1766165468"
+                    ],
+                    "ec_price": 129.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000013",
+                    "ec_rating": 4.2,
+                    "ec_color": "Aqua",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_13",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000013",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTQsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "CalmWater SUP Paddleboard",
+                    "ec_brand": "Perception",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/98b37eae9ea8_bottom_right.webp?v=1766165701"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/98b37eae9ea8_bottom_right.webp?v=1766165701"
+                    ],
+                    "ec_price": 549.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000014",
+                    "ec_rating": 4.4,
+                    "ec_color": "Blue",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_14",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000014",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTUsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "TouringPro SUP Paddleboard",
+                    "ec_brand": "Aqua Lung",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/657c3479e2d1_top_left_2baea2ba-3dfc-48d9-b50f-61d76c745b54.webp?v=1766165693"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/657c3479e2d1_top_left_2baea2ba-3dfc-48d9-b50f-61d76c745b54.webp?v=1766165693"
+                    ],
+                    "ec_price": 699.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000015",
+                    "ec_rating": 4.6,
+                    "ec_color": "Teal",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_15",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000015",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTYsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "InflateEasy SUP Paddleboard",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/d4f858d86103_top_right_65cb8354-2509-4283-9a1d-b3c426917cda.webp?v=1766165661"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/d4f858d86103_top_right_65cb8354-2509-4283-9a1d-b3c426917cda.webp?v=1766165661"
+                    ],
+                    "ec_price": 399.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000016",
+                    "ec_rating": 4,
+                    "ec_color": "Red",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_16",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000016",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTcsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "RiverRun Sit-On Kayak",
+                    "ec_brand": "Perception",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                    ],
+                    "ec_price": 549.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000017",
+                    "ec_rating": 4.5,
+                    "ec_color": "Yellow",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_17",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000017",
+                    "children": [
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [
+                          "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                        ],
+                        "ec_images": [
+                          "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                        ],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Yellow",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17",
+                        "permanentid": "gid://shopify/ProductVariant/50680000000017",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                      },
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [
+                          "https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp"
+                        ],
+                        "ec_images": [
+                          "https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp"
+                        ],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Red",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17?variant=50690000000171",
+                        "permanentid": "gid://shopify/ProductVariant/50690000000171",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                      },
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [],
+                        "ec_images": [],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Green",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17?variant=50690000000172",
+                        "permanentid": "gid://shopify/ProductVariant/50690000000172",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                      }
+                    ],
+                    "totalNumberOfChildren": 3,
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "LakeGlide Touring Kayak",
+                    "ec_brand": "Wilderness Systems",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972"
+                    ],
+                    "ec_price": 899.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000018",
+                    "ec_rating": 4.8,
+                    "ec_color": "Green",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_18",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000018",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTksInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "RapidFin Whitewater Kayak",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975"
+                    ],
+                    "ec_price": 749.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000019",
+                    "ec_rating": 4.3,
+                    "ec_color": "Orange",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_19",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000019",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjAsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "FamilyVoyage Canoe",
+                    "ec_brand": "Wilderness Systems",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Canoes"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bfbe661abdc1_bottom_left.webp?v=1766165158"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bfbe661abdc1_bottom_left.webp?v=1766165158"
+                    ],
+                    "ec_price": 999.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000020",
+                    "ec_rating": 4.6,
+                    "ec_color": "Green",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_20",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000020",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjEsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "SoloTrek Canoe",
+                    "ec_brand": "Perception",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Canoes"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/5534d2be50cf_bottom_right.webp?v=1766165176"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/5534d2be50cf_bottom_right.webp?v=1766165176"
+                    ],
+                    "ec_price": 799.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000021",
+                    "ec_rating": 4.4,
+                    "ec_color": "Red",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_21",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000021",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjIsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "CarbonStroke Kayak Paddle",
+                    "ec_brand": "Aqua Lung",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Paddles"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207"
+                    ],
+                    "ec_price": 149.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000022",
+                    "ec_rating": 4.2,
+                    "ec_color": "Black",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_22",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000022",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjMsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "AllWater Canoe Paddle",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Paddles"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/74848a70a752_bottom_left_b8bceb58-69dc-44ba-9f5e-7a6cf8bb5c7b.webp?v=1766165191"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/74848a70a752_bottom_left_b8bceb58-69dc-44ba-9f5e-7a6cf8bb5c7b.webp?v=1766165191"
+                    ],
+                    "ec_price": 59.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000023",
+                    "ec_rating": 4,
+                    "ec_color": "Wood",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_23",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000023",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjQsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  }
+                ]
+              },
+              "pagination_2": {"page": 1, "pageSize": 12, "totalEntries": 43, "totalPages": 4},
+              "page_size_2": {"pageSize": 12},
+              "sort_2": {
+                "appliedSort": {"sortCriteria": "relevance"},
+                "availableSorts": [
+                  {"sortCriteria": "relevance"},
+                  {
+                    "sortCriteria": "fields",
+                    "fields": [
+                      {
+                        "field": "ec_price",
+                        "direction": "asc",
+                        "displayName": "Price (Low to High)"
+                      }
+                    ]
+                  },
+                  {
+                    "sortCriteria": "fields",
+                    "fields": [
+                      {
+                        "field": "ec_price",
+                        "direction": "desc",
+                        "displayName": "Price (High to Low)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "facet_brand_2": {
+                "field": "ec_brand",
+                "displayName": "Brand",
+                "values": [
+                  {"value": "Billabong", "numberOfResults": 2, "state": "idle"},
+                  {"value": "Quiksilver", "numberOfResults": 1, "state": "idle"},
+                  {"value": "O'Neill", "numberOfResults": 1, "state": "idle"},
+                  {"value": "Rip Curl", "numberOfResults": 1, "state": "idle"},
+                  {"value": "Xcel", "numberOfResults": 1, "state": "idle"}
+                ],
+                "hasActiveValues": false,
+                "canShowMoreValues": true,
+                "canShowLessValues": false,
+                "facetSearch": {"query": "", "canShowMoreResults": false, "results": []}
+              },
+              "facet_price_2": {
+                "field": "ec_price",
+                "displayName": "Price",
+                "values": [
+                  {"start": 0, "end": 100, "numberOfResults": 24, "state": "idle"},
+                  {"start": 100, "end": 200, "numberOfResults": 4, "state": "idle"},
+                  {"start": 200, "end": 100000, "numberOfResults": 15, "state": "idle"}
+                ],
+                "customRange": null,
+                "domain": {"min": 4.99, "max": 999.99},
+                "hasActiveValues": false,
+                "canShowMoreValues": false,
+                "canShowLessValues": false
+              },
+              "facet_category_2": {
+                "field": "ec_category",
+                "displayName": "Category",
+                "values": {
+                  "ancestry": [],
+                  "selected": null,
+                  "children": [
+                    {"path": ["Surfing"], "value": "Surfing", "numberOfResults": 11},
+                    {"path": ["Paddling"], "value": "Paddling", "numberOfResults": 9},
+                    {
+                      "path": ["Water Sports Accessories"],
+                      "value": "Water Sports Accessories",
+                      "numberOfResults": 9
+                    }
+                  ]
+                },
+                "canShowMoreValues": true,
+                "canShowLessValues": false,
+                "facetSearch": {"query": "", "canShowMoreResults": false, "results": []}
+              },
+              "breadbox_2": {"facets": []}
+            }
+          }
+        },
+        "actionError": null
+      }
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "productClick",
+        "surfaceId": "ui-commerce-water-sports-15",
+        "sourceComponentId": "product_list_2",
+        "context": {"productId": "x", "position": 1}
+      }
+    },
+    {"do": "expect", "snapshot": {"concurrentFailures": []}, "requestsSent": 4},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "kayaks"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [
+          {
+            "surfaceId": "session-shell-14",
+            "rootComponentType": "SessionShell",
+            "isLoading": false
+          },
+          {
+            "surfaceId": "ui-commerce-water-sports-15",
+            "rootComponentType": "CommerceSearch",
+            "isLoading": false
+          },
+          {
+            "surfaceId": "ui-commerce-water-sports-16",
+            "rootComponentType": "CommerceSearch",
+            "isLoading": false
+          }
+        ],
+        "state": {
+          "session-shell-14": {
+            "state": {
+              "query_suggestions": {"query": "", "recentQueries": [], "completions": []},
+              "instant_products": {"query": "", "products": []}
+            }
+          },
+          "ui-commerce-water-sports-15": {
+            "state": {
+              "query_summary_2": {
+                "query": "Water Sports",
+                "firstIndex": 13,
+                "lastIndex": 24,
+                "totalEntries": 43
+              },
+              "product_list_2": {
+                "products": [
+                  {
+                    "additionalFields": {},
+                    "ec_name": "SandSkater Skimboard",
+                    "ec_brand": "Vissla",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Skimboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/33559c18d7fb_bottom_left.webp?v=1766165470"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/33559c18d7fb_bottom_left.webp?v=1766165470"
+                    ],
+                    "ec_price": 99.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000012",
+                    "ec_rating": 4.1,
+                    "ec_color": "Black",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_12",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000012",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTMsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "ShoreGlide Skimboard",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Skimboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/9f4d63c03a65_top_right.webp?v=1766165468"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/9f4d63c03a65_top_right.webp?v=1766165468"
+                    ],
+                    "ec_price": 129.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000013",
+                    "ec_rating": 4.2,
+                    "ec_color": "Aqua",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_13",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000013",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTQsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "CalmWater SUP Paddleboard",
+                    "ec_brand": "Perception",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/98b37eae9ea8_bottom_right.webp?v=1766165701"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/98b37eae9ea8_bottom_right.webp?v=1766165701"
+                    ],
+                    "ec_price": 549.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000014",
+                    "ec_rating": 4.4,
+                    "ec_color": "Blue",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_14",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000014",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTUsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "TouringPro SUP Paddleboard",
+                    "ec_brand": "Aqua Lung",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/657c3479e2d1_top_left_2baea2ba-3dfc-48d9-b50f-61d76c745b54.webp?v=1766165693"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/657c3479e2d1_top_left_2baea2ba-3dfc-48d9-b50f-61d76c745b54.webp?v=1766165693"
+                    ],
+                    "ec_price": 699.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000015",
+                    "ec_rating": 4.6,
+                    "ec_color": "Teal",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_15",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000015",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTYsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "InflateEasy SUP Paddleboard",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Surfing|Stand-Up Paddleboards"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/d4f858d86103_top_right_65cb8354-2509-4283-9a1d-b3c426917cda.webp?v=1766165661"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/d4f858d86103_top_right_65cb8354-2509-4283-9a1d-b3c426917cda.webp?v=1766165661"
+                    ],
+                    "ec_price": 399.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000016",
+                    "ec_rating": 4,
+                    "ec_color": "Red",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_16",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000016",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTcsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "RiverRun Sit-On Kayak",
+                    "ec_brand": "Perception",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                    ],
+                    "ec_price": 549.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000017",
+                    "ec_rating": 4.5,
+                    "ec_color": "Yellow",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_17",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000017",
+                    "children": [
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [
+                          "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                        ],
+                        "ec_images": [
+                          "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                        ],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Yellow",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17",
+                        "permanentid": "gid://shopify/ProductVariant/50680000000017",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                      },
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [
+                          "https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp"
+                        ],
+                        "ec_images": [
+                          "https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp"
+                        ],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Red",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17?variant=50690000000171",
+                        "permanentid": "gid://shopify/ProductVariant/50690000000171",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                      },
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [],
+                        "ec_images": [],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Green",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17?variant=50690000000172",
+                        "permanentid": "gid://shopify/ProductVariant/50690000000172",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                      }
+                    ],
+                    "totalNumberOfChildren": 3,
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTgsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "LakeGlide Touring Kayak",
+                    "ec_brand": "Wilderness Systems",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972"
+                    ],
+                    "ec_price": 899.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000018",
+                    "ec_rating": 4.8,
+                    "ec_color": "Green",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_18",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000018",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MTksInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "RapidFin Whitewater Kayak",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975"
+                    ],
+                    "ec_price": 749.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000019",
+                    "ec_rating": 4.3,
+                    "ec_color": "Orange",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_19",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000019",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjAsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "FamilyVoyage Canoe",
+                    "ec_brand": "Wilderness Systems",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Canoes"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bfbe661abdc1_bottom_left.webp?v=1766165158"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bfbe661abdc1_bottom_left.webp?v=1766165158"
+                    ],
+                    "ec_price": 999.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000020",
+                    "ec_rating": 4.6,
+                    "ec_color": "Green",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_20",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000020",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjEsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "SoloTrek Canoe",
+                    "ec_brand": "Perception",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Canoes"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/5534d2be50cf_bottom_right.webp?v=1766165176"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/5534d2be50cf_bottom_right.webp?v=1766165176"
+                    ],
+                    "ec_price": 799.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000021",
+                    "ec_rating": 4.4,
+                    "ec_color": "Red",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_21",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000021",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjIsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "CarbonStroke Kayak Paddle",
+                    "ec_brand": "Aqua Lung",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Paddles"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207"
+                    ],
+                    "ec_price": 149.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000022",
+                    "ec_rating": 4.2,
+                    "ec_color": "Black",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_22",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000022",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjMsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "AllWater Canoe Paddle",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Paddles"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/74848a70a752_bottom_left_b8bceb58-69dc-44ba-9f5e-7a6cf8bb5c7b.webp?v=1766165191"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/74848a70a752_bottom_left_b8bceb58-69dc-44ba-9f5e-7a6cf8bb5c7b.webp?v=1766165191"
+                    ],
+                    "ec_price": 59.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000023",
+                    "ec_rating": 4,
+                    "ec_color": "Wood",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_23",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000023",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MjQsInR1cm5JZCI6IjFlODUyZjI5LTZmMjEtNGFiMS05MTUxLWJlOTY4MDIwNjVmZSJ9"
+                  }
+                ]
+              },
+              "pagination_2": {"page": 1, "pageSize": 12, "totalEntries": 43, "totalPages": 4},
+              "page_size_2": {"pageSize": 12},
+              "sort_2": {
+                "appliedSort": {"sortCriteria": "relevance"},
+                "availableSorts": [
+                  {"sortCriteria": "relevance"},
+                  {
+                    "sortCriteria": "fields",
+                    "fields": [
+                      {
+                        "field": "ec_price",
+                        "direction": "asc",
+                        "displayName": "Price (Low to High)"
+                      }
+                    ]
+                  },
+                  {
+                    "sortCriteria": "fields",
+                    "fields": [
+                      {
+                        "field": "ec_price",
+                        "direction": "desc",
+                        "displayName": "Price (High to Low)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "facet_brand_2": {
+                "field": "ec_brand",
+                "displayName": "Brand",
+                "values": [
+                  {"value": "Billabong", "numberOfResults": 2, "state": "idle"},
+                  {"value": "Quiksilver", "numberOfResults": 1, "state": "idle"},
+                  {"value": "O'Neill", "numberOfResults": 1, "state": "idle"},
+                  {"value": "Rip Curl", "numberOfResults": 1, "state": "idle"},
+                  {"value": "Xcel", "numberOfResults": 1, "state": "idle"}
+                ],
+                "hasActiveValues": false,
+                "canShowMoreValues": true,
+                "canShowLessValues": false,
+                "facetSearch": {"query": "", "canShowMoreResults": false, "results": []}
+              },
+              "facet_price_2": {
+                "field": "ec_price",
+                "displayName": "Price",
+                "values": [
+                  {"start": 0, "end": 100, "numberOfResults": 24, "state": "idle"},
+                  {"start": 100, "end": 200, "numberOfResults": 4, "state": "idle"},
+                  {"start": 200, "end": 100000, "numberOfResults": 15, "state": "idle"}
+                ],
+                "customRange": null,
+                "domain": {"min": 4.99, "max": 999.99},
+                "hasActiveValues": false,
+                "canShowMoreValues": false,
+                "canShowLessValues": false
+              },
+              "facet_category_2": {
+                "field": "ec_category",
+                "displayName": "Category",
+                "values": {
+                  "ancestry": [],
+                  "selected": null,
+                  "children": [
+                    {"path": ["Surfing"], "value": "Surfing", "numberOfResults": 11},
+                    {"path": ["Paddling"], "value": "Paddling", "numberOfResults": 9},
+                    {
+                      "path": ["Water Sports Accessories"],
+                      "value": "Water Sports Accessories",
+                      "numberOfResults": 9
+                    }
+                  ]
+                },
+                "canShowMoreValues": true,
+                "canShowLessValues": false,
+                "facetSearch": {"query": "", "canShowMoreResults": false, "results": []}
+              },
+              "breadbox_2": {"facets": []}
+            }
+          },
+          "ui-commerce-water-sports-16": {
+            "state": {
+              "query_summary_2": {
+                "query": "kayaks",
+                "firstIndex": 1,
+                "lastIndex": 4,
+                "totalEntries": 4
+              },
+              "product_list_2": {
+                "products": [
+                  {
+                    "additionalFields": {},
+                    "ec_name": "RiverRun Sit-On Kayak",
+                    "ec_brand": "Perception",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                    ],
+                    "ec_price": 549.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000017",
+                    "ec_rating": 4.5,
+                    "ec_color": "Yellow",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_17",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000017",
+                    "children": [
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [
+                          "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                        ],
+                        "ec_images": [
+                          "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/73da0f952841_top_right.webp?v=1766164983"
+                        ],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Yellow",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17",
+                        "permanentid": "gid://shopify/ProductVariant/50680000000017",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0"
+                      },
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [
+                          "https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp"
+                        ],
+                        "ec_images": [
+                          "https://images.barca.group/Sports/v2/Canoes%20%26%20Kayaks/Kayaks/Sports%20Kayaks/EPKP_74A2_RD/f99e85ecc236_top_right.webp"
+                        ],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Red",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17?variant=50690000000171",
+                        "permanentid": "gid://shopify/ProductVariant/50690000000171",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0"
+                      },
+                      {
+                        "additionalFields": {},
+                        "ec_name": "RiverRun Sit-On Kayak",
+                        "ec_brand": "Perception",
+                        "ec_category": [
+                          "Sporting Goods",
+                          "Sporting Goods|Outdoor Recreation",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                          "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                        ],
+                        "ec_thumbnails": [],
+                        "ec_images": [],
+                        "ec_price": 549.99,
+                        "ec_in_stock": true,
+                        "ec_item_group_id": "9950000000017",
+                        "ec_rating": 4.5,
+                        "ec_color": "Green",
+                        "clickUri": "https://barca-sports.myshopify.com/products/ws_17?variant=50690000000172",
+                        "permanentid": "gid://shopify/ProductVariant/50690000000172",
+                        "analyticsRef": "djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0"
+                      }
+                    ],
+                    "totalNumberOfChildren": 3,
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MSwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "LakeGlide Touring Kayak",
+                    "ec_brand": "Wilderness Systems",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/bdf6596b6475_bottom_left_9639f177-e9b8-4d50-b2d8-9cdde39d1590.webp?v=1766164972"
+                    ],
+                    "ec_price": 899.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000018",
+                    "ec_rating": 4.8,
+                    "ec_color": "Green",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_18",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000018",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MiwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "RapidFin Whitewater Kayak",
+                    "ec_brand": "Dakine",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Kayaks"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/ff9c34035d2d_top_left.webp?v=1766164975"
+                    ],
+                    "ec_price": 749.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000019",
+                    "ec_rating": 4.3,
+                    "ec_color": "Orange",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_19",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000019",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6MywidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0"
+                  },
+                  {
+                    "additionalFields": {},
+                    "ec_name": "CarbonStroke Kayak Paddle",
+                    "ec_brand": "Aqua Lung",
+                    "ec_category": [
+                      "Sporting Goods",
+                      "Sporting Goods|Outdoor Recreation",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling",
+                      "Sporting Goods|Outdoor Recreation|Boating & Water Sports|Paddling|Paddles"
+                    ],
+                    "ec_thumbnails": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207"
+                    ],
+                    "ec_images": [
+                      "https://cdn.shopify.com/s/files/1/0910/6502/4786/files/aa80175b7983_bottom_left_a378e46b-e870-4b22-9f0d-b163d8b69024.webp?v=1766165207"
+                    ],
+                    "ec_price": 149.99,
+                    "ec_in_stock": true,
+                    "ec_item_group_id": "9950000000022",
+                    "ec_rating": 4.2,
+                    "ec_color": "Black",
+                    "clickUri": "https://barca-sports.myshopify.com/products/ws_22",
+                    "permanentid": "gid://shopify/ProductVariant/50680000000022",
+                    "analyticsRef": "djE.eyJwb3NpdGlvbiI6NCwidHVybklkIjoiMjUzNDI2NmYtZGIyMy00ZWEwLWE0YzktNWJlZGVlYTdhYTg0In0"
+                  }
+                ]
+              },
+              "pagination_2": {"page": 0, "pageSize": 12, "totalEntries": 4, "totalPages": 1},
+              "page_size_2": {"pageSize": 12},
+              "sort_2": {
+                "appliedSort": {"sortCriteria": "relevance"},
+                "availableSorts": [
+                  {"sortCriteria": "relevance"},
+                  {
+                    "sortCriteria": "fields",
+                    "fields": [
+                      {
+                        "field": "ec_price",
+                        "direction": "asc",
+                        "displayName": "Price (Low to High)"
+                      }
+                    ]
+                  },
+                  {
+                    "sortCriteria": "fields",
+                    "fields": [
+                      {
+                        "field": "ec_price",
+                        "direction": "desc",
+                        "displayName": "Price (High to Low)"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "facet_brand_2": {
+                "field": "ec_brand",
+                "displayName": "Brand",
+                "values": [
+                  {"value": "Dakine", "numberOfResults": 1, "state": "idle"},
+                  {"value": "Aqua Lung", "numberOfResults": 1, "state": "idle"},
+                  {"value": "Perception", "numberOfResults": 1, "state": "idle"},
+                  {"value": "Wilderness Systems", "numberOfResults": 1, "state": "idle"}
+                ],
+                "hasActiveValues": false,
+                "canShowMoreValues": false,
+                "canShowLessValues": false,
+                "facetSearch": {"query": "", "canShowMoreResults": false, "results": []}
+              },
+              "facet_price_2": {
+                "field": "ec_price",
+                "displayName": "Price",
+                "values": [
+                  {"start": 100, "end": 200, "numberOfResults": 1, "state": "idle"},
+                  {"start": 200, "end": 100000, "numberOfResults": 3, "state": "idle"}
+                ],
+                "customRange": null,
+                "domain": {"min": 149.99, "max": 899.99},
+                "hasActiveValues": false,
+                "canShowMoreValues": false,
+                "canShowLessValues": false
+              },
+              "facet_category_2": {
+                "field": "ec_category",
+                "displayName": "Category",
+                "values": {
+                  "ancestry": [],
+                  "selected": null,
+                  "children": [{"path": ["Paddling"], "value": "Paddling", "numberOfResults": 4}]
+                },
+                "canShowMoreValues": false,
+                "canShowLessValues": false,
+                "facetSearch": {"query": "", "canShowMoreResults": false, "results": []}
+              },
+              "breadbox_2": {"facets": []}
+            }
+          }
+        },
+        "request": null
+      }
+    }
+  ]
+}

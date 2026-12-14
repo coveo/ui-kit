@@ -1,0 +1,54 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "retry() of an unknown turn, a complete turn or an earlier failed turn sends nothing.",
+  "contracts": "commerce",
+  "transport": [
+    {"label": "first", "response": {"status": 500, "json": {}}},
+    {
+      "label": "second",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "one"}}},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "two"}}},
+    {"do": "retry", "turn": "$turn1"},
+    {"do": "retry", "turn": "$turn2"},
+    {"do": "retry", "turn": "no-such-turn"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "one"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "failed"
+          },
+          {
+            "id": "$turn2",
+            "input": {"prompt": "two"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "complete"
+          }
+        ]
+      },
+      "requestsSent": 2
+    }
+  ]
+}

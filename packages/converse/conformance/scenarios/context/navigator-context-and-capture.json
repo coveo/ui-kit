@@ -1,0 +1,127 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "The navigator context supplies the trimmed locale and view; without capture (capture false or a blank clientId) the request sends no clientId and a null referrer and userAgent.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "captured",
+      "request": {
+        "body": {
+          "language": "fr",
+          "country": "CA",
+          "currency": "CAD",
+          "clientId": "client-1",
+          "context": {
+            "capture": true,
+            "view": {"url": "https://shop.test/", "referrer": "https://referrer.test/"},
+            "user": {"userAgent": "conformance-agent"}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "not captured",
+      "request": {
+        "body": {
+          "clientId": {"$absent": true},
+          "context": {
+            "capture": false,
+            "view": {"url": "https://shop.test/", "referrer": null},
+            "user": {"userAgent": null}
+          }
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "blank client id",
+      "request": {"body": {"clientId": {"$absent": true}, "context": {"capture": false}}},
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "do": "create",
+      "config": {
+        "navigatorContext": {
+          "clientId": "client-1",
+          "location": "https://shop.test/",
+          "referrer": "https://referrer.test/",
+          "userAgent": "conformance-agent",
+          "language": " fr ",
+          "country": "CA",
+          "currency": "CAD"
+        }
+      }
+    },
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "one"}}},
+    {
+      "do": "setContext",
+      "navigatorContext": {
+        "clientId": "client-1",
+        "location": "https://shop.test/",
+        "referrer": "https://referrer.test/",
+        "userAgent": "conformance-agent",
+        "language": " fr ",
+        "country": "CA",
+        "currency": "CAD",
+        "capture": false
+      }
+    },
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "two"}}},
+    {
+      "do": "setContext",
+      "navigatorContext": {
+        "clientId": " ",
+        "location": "https://shop.test/",
+        "referrer": "https://referrer.test/",
+        "userAgent": "conformance-agent",
+        "language": " fr ",
+        "country": "CA",
+        "currency": "CAD"
+      }
+    },
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "three"}}},
+    {"do": "expect", "requestsSent": 3}
+  ]
+}

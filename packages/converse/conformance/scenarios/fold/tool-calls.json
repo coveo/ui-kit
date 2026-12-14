@@ -1,0 +1,124 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "Tool-call events accumulate into the agent facet: TOOL_CALL_START adds a calling call, TOOL_CALL_ARGS appends to its args, TOOL_CALL_RESULT completes it with its result.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "TOOL_CALL_START", "toolCallId": "c1", "toolCallName": "search"}},
+          {"event": {"type": "TOOL_CALL_ARGS", "toolCallId": "c1", "delta": "{\"q\":"}},
+          {"event": {"type": "TOOL_CALL_ARGS", "toolCallId": "c1", "delta": "\"shoes\"}"}},
+          {"event": {"type": "TOOL_CALL_END", "toolCallId": "c1"}},
+          {
+            "event": {
+              "type": "TOOL_CALL_RESULT",
+              "messageId": "tr1",
+              "toolCallId": "c1",
+              "content": "3 results"
+            },
+            "delayMs": 10
+          },
+          {
+            "event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"},
+            "delayMs": 10
+          }
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {
+                "messages": [],
+                "toolCalls": [
+                  {"id": "c1", "name": "search", "args": "{\"q\":\"shoes\"}", "status": "calling"}
+                ]
+              }
+            },
+            "status": "streaming"
+          }
+        ]
+      }
+    },
+    {"do": "advanceTime", "ms": 10},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {
+                "messages": [],
+                "toolCalls": [
+                  {
+                    "id": "c1",
+                    "name": "search",
+                    "args": "{\"q\":\"shoes\"}",
+                    "status": "completed",
+                    "result": "3 results"
+                  }
+                ]
+              }
+            },
+            "status": "streaming"
+          }
+        ]
+      }
+    },
+    {"do": "advanceTime", "ms": 10},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {
+                "messages": [],
+                "toolCalls": [
+                  {
+                    "id": "c1",
+                    "name": "search",
+                    "args": "{\"q\":\"shoes\"}",
+                    "status": "completed",
+                    "result": "3 results"
+                  }
+                ]
+              }
+            },
+            "status": "complete"
+          }
+        ]
+      }
+    }
+  ]
+}

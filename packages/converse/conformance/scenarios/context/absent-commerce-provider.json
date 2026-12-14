@@ -1,0 +1,35 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "Without a commerce context provider, a request sends cart: [] and no source, custom or pinnedProducts.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "request": {
+        "body": {
+          "context": {"cart": [], "source": {"$absent": true}, "custom": {"$absent": true}},
+          "pinnedProducts": {"$absent": true}
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {"do": "expect", "requestsSent": 1}
+  ]
+}

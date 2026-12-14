@@ -1,0 +1,131 @@
+{
+  "Breadbox": {
+    "state": {
+      "type": "object"
+    }
+  },
+  "CategoryFacet": {
+    "state": {
+      "type": "object"
+    }
+  },
+  "CommerceSearch": {
+    "state": {
+      "type": "object"
+    }
+  },
+  "FacetManager": {
+    "state": {
+      "type": "object"
+    }
+  },
+  "InstantProducts": {
+    "state": {
+      "type": "object"
+    },
+    "actions": {
+      "productClick": {
+        "type": "object"
+      }
+    }
+  },
+  "LayoutStack": {
+    "state": {
+      "type": "object"
+    }
+  },
+  "NumericFacet": {
+    "state": {
+      "type": "object"
+    }
+  },
+  "PageSize": {
+    "state": {
+      "type": "object"
+    },
+    "actions": {
+      "selectPageSize": {
+        "type": "object"
+      }
+    }
+  },
+  "Pagination": {
+    "state": {
+      "type": "object"
+    },
+    "actions": {
+      "selectPage": {
+        "type": "object"
+      }
+    }
+  },
+  "ProductList": {
+    "state": {
+      "type": "object"
+    },
+    "actions": {
+      "productClick": {
+        "type": "object"
+      },
+      "updateCart": {
+        "type": "object"
+      }
+    }
+  },
+  "QuerySuggestions": {
+    "state": {
+      "type": "object"
+    }
+  },
+  "QuerySummary": {
+    "state": {
+      "type": "object"
+    }
+  },
+  "RegularFacet": {
+    "state": {
+      "type": "object"
+    },
+    "actions": {
+      "search": {
+        "type": "object"
+      },
+      "toggleSelect": {
+        "type": "object"
+      }
+    }
+  },
+  "SearchBox": {
+    "state": {
+      "type": "object"
+    },
+    "actions": {
+      "fetchInstantProducts": {
+        "type": "object"
+      },
+      "fetchSuggestions": {
+        "type": "object"
+      }
+    }
+  },
+  "SessionShell": {
+    "state": {
+      "type": "object"
+    },
+    "actions": {
+      "initialize": {
+        "type": "object"
+      }
+    }
+  },
+  "Sort": {
+    "state": {
+      "type": "object"
+    },
+    "actions": {
+      "selectSort": {
+        "type": "object"
+      }
+    }
+  }
+}

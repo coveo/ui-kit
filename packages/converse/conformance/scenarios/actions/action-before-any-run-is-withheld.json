@@ -1,0 +1,64 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "An action that opens no turn is withheld when there is neither an active turn nor an initialization to stream into.",
+  "contracts": "commerce",
+  "transport": [],
+  "steps": [
+    {
+      "do": "restore",
+      "blob": {
+        "version": 7,
+        "turns": [
+          {
+            "id": "t1",
+            "input": {"prompt": "shoes"},
+            "status": "complete",
+            "response": {
+              "activities": [
+                {
+                  "id": "s",
+                  "kind": "a2ui-surface",
+                  "replace": false,
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "surfaces": [
+          {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": false}
+        ]
+      }
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "selectPage",
+        "surfaceId": "search",
+        "sourceComponentId": "pagination_1",
+        "context": {"page": 1}
+      },
+      "id": "a"
+    },
+    {"do": "expect", "requestsSent": 0, "dispatches": {"a": "settled"}}
+  ]
+}

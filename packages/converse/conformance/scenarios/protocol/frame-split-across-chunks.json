@@ -1,0 +1,65 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "The SSE reader buffers partial frames: an event whose bytes arrive in several chunks, split inside its JSON and between its two newlines, is folded once complete.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "body": [
+          {
+            "text": "data: {\"type\":\"RUN_STARTED\",\"threadId\":\"t\",\"runId\":\"r\",\"conversationSessionId\":\"11111111-1111-4111-8111-111111111111\",\"conversationToken\":\"token-1\"}\n\n"
+          },
+          {
+            "text": "data: {\"type\":\"TEXT_MESSAGE_START\",\"messageId\":\"m1\",\"role\":\"assistant\"}\n\ndata: {\"type\":\"TEXT_MESSAGE_CON"
+          },
+          {"text": "TENT\",\"messageId\":\"m1\",\"delta\":\"Hel"},
+          {"text": "lo\"}\n", "delayMs": 50},
+          {
+            "text": "\ndata: {\"type\":\"TEXT_MESSAGE_END\",\"messageId\":\"m1\"}\n\ndata: {\"type\":\"RUN_FINISHED\",\"threadId\":\"t\",\"runId\":\"r\"}\n\n"
+          }
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {"messages": [{"content": "", "role": "assistant"}], "toolCalls": []}
+            },
+            "status": "streaming"
+          }
+        ]
+      }
+    },
+    {"do": "advanceTime", "ms": 50},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {"messages": [{"content": "Hello", "role": "assistant"}], "toolCalls": []}
+            },
+            "status": "complete"
+          }
+        ],
+        "request": null
+      }
+    }
+  ]
+}

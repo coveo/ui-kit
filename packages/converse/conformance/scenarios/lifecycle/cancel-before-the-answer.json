@@ -1,0 +1,62 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "cancel() while the request awaits its answer aborts it and fails the turn with reason cancelled.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "delayMs": 1000,
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {"do": "expect", "snapshot": {"request": {"kind": "prompt", "turnId": "$turn1"}}},
+    {"do": "cancel"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "cancelled"
+          }
+        ],
+        "request": null
+      }
+    },
+    {"do": "awaitIdle"},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "cancelled"
+          }
+        ]
+      },
+      "requestsSent": 1
+    }
+  ]
+}

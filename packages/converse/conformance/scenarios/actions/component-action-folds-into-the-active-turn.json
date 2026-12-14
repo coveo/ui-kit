@@ -1,0 +1,270 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A component action that opens no turn is sent with its surface, node and payload, folds only its surface snapshots into the active turn, and leaves the turn's status and text as they are.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "seed prompt",
+      "request": {"body": {"message": "shoes", "action": null}},
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "search-activity",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {
+                        "state": {
+                          "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                          "facet_1": {"field": "brand", "values": ["Acme"]}
+                        },
+                        "isLoading": false
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "selectPage",
+      "request": {
+        "body": {
+          "message": null,
+          "action": {
+            "surfaceId": "search",
+            "name": "selectPage",
+            "sourceComponentId": "pagination_1",
+            "timestamp": {"$any": true},
+            "context": {"page": 2}
+          },
+          "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+          "conversationToken": "token-1"
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "TEXT_MESSAGE_START", "messageId": "m9", "role": "assistant"}},
+          {"event": {"type": "TEXT_MESSAGE_CONTENT", "messageId": "m9", "delta": "ignored"}},
+          {"event": {"type": "TEXT_MESSAGE_END", "messageId": "m9"}},
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "p",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "updateDataModel": {
+                      "surfaceId": "search",
+                      "path": "/state/pagination_1/page",
+                      "value": 2
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"},
+            "delayMs": 10
+          }
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "shoes"}}},
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "selectPage",
+        "surfaceId": "search",
+        "sourceComponentId": "pagination_1",
+        "context": {"page": 2}
+      },
+      "id": "a"
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "request": {
+          "kind": "action",
+          "component": "Pagination",
+          "name": "selectPage",
+          "surfaceId": "search",
+          "sourceComponentId": "pagination_1",
+          "turnId": "$turn1"
+        },
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "shoes"},
+            "response": {
+              "activities": [
+                {
+                  "id": "search-activity",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ],
+                          "dataModel": {
+                            "state": {
+                              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                              "facet_1": {"field": "brand", "values": ["Acme"]}
+                            },
+                            "isLoading": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                },
+                {
+                  "id": "p",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "updateDataModel": {
+                          "surfaceId": "search",
+                          "path": "/state/pagination_1/page",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          }
+        ]
+      },
+      "dispatches": {"a": "pending"}
+    },
+    {"do": "advanceTime", "ms": 10},
+    {
+      "do": "expect",
+      "snapshot": {
+        "request": null,
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "shoes"},
+            "response": {
+              "activities": [
+                {
+                  "id": "search-activity",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ],
+                          "dataModel": {
+                            "state": {
+                              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                              "facet_1": {"field": "brand", "values": ["Acme"]}
+                            },
+                            "isLoading": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                },
+                {
+                  "id": "p",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "updateDataModel": {
+                          "surfaceId": "search",
+                          "path": "/state/pagination_1/page",
+                          "value": 2
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          }
+        ],
+        "state": {
+          "search": {
+            "state": {
+              "pagination_1": {"page": 2, "pageSize": 12, "totalPages": 5},
+              "facet_1": {"field": "brand", "values": ["Acme"]}
+            }
+          }
+        }
+      },
+      "dispatches": {"a": "settled"}
+    }
+  ]
+}

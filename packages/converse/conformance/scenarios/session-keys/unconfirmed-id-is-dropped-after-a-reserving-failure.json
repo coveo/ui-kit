@@ -1,0 +1,48 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "An id without a token is dropped when a request that may have reserved it ends without a token (a 502 here), and kept after another error status.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "400",
+      "request": {"body": {"conversationSessionId": "22222222-2222-4222-8222-222222222222"}},
+      "response": {"status": 400, "json": {}}
+    },
+    {
+      "label": "502",
+      "request": {"body": {"conversationSessionId": "22222222-2222-4222-8222-222222222222"}},
+      "response": {"status": 502, "json": {}}
+    },
+    {
+      "label": "next",
+      "request": {"body": {"conversationSessionId": {"$absent": true}}},
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create", "config": {"sessionId": "22222222-2222-4222-8222-222222222222"}},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "one"}}},
+    {"do": "expect", "snapshot": {"sessionId": "22222222-2222-4222-8222-222222222222"}},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "two"}}},
+    {"do": "expect", "snapshot": {"sessionId": null}},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "three"}}},
+    {
+      "do": "expect",
+      "snapshot": {"sessionId": "11111111-1111-4111-8111-111111111111"},
+      "requestsSent": 3
+    }
+  ]
+}

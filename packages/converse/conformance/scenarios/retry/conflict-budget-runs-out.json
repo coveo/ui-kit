@@ -1,0 +1,127 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "Conflicts are retried for at most 30 s: waits of 250, 500, 1000, 2000, then 4000 ms, the last one cut to what is left; the turn then fails.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "attempt 1",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 2",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 3",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 4",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 5",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 6",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 7",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 8",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 9",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 10",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 11",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    },
+    {
+      "label": "attempt 12",
+      "response": {
+        "status": 409,
+        "json": {"errorCode": "AGENT:ACTION_IN_FLIGHT", "inFlightSequence": 3}
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {"do": "advanceTime", "ms": 29999},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "streaming"
+          }
+        ]
+      },
+      "requestsSent": 11
+    },
+    {"do": "advanceTime", "ms": 1},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {"activities": [], "surfaces": []},
+            "status": "error",
+            "reason": "failed"
+          }
+        ],
+        "request": null
+      },
+      "requestsSent": 12
+    }
+  ]
+}

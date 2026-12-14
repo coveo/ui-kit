@@ -1,0 +1,75 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A concurrent action dispatched before the session has its token is dropped, never sent later, and isConcurrent says false.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "seed prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "search-activity",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {
+                        "state": {
+                          "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                          "facet_1": {"field": "brand", "values": ["Acme"]}
+                        },
+                        "isLoading": false
+                      }
+                    }
+                  }
+                ]
+              },
+              "metadata": {"concurrentActions": {"search": {"search": {}}}}
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "shoes"}}},
+    {"do": "isConcurrent", "surfaceId": "search", "name": "search", "expect": false},
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "search",
+        "surfaceId": "search",
+        "sourceComponentId": "facet_1",
+        "context": {"query": "a"}
+      },
+      "id": "c"
+    },
+    {"do": "awaitIdle"},
+    {
+      "do": "expect",
+      "snapshot": {"concurrentRequests": []},
+      "requestsSent": 1,
+      "dispatches": {"c": "settled"}
+    }
+  ]
+}

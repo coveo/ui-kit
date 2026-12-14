@@ -1,0 +1,138 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A restored session with a token sends initialize with its keys; the run's first activity replaces the restored shell.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "initialize",
+      "request": {
+        "body": {
+          "action": {"name": "initialize"},
+          "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+          "conversationToken": "token-1"
+        }
+      },
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "shell2",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "shell",
+                      "components": [
+                        {"id": "root", "component": "SessionShell"},
+                        {"id": "x", "component": "NextActionsBar"}
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {
+      "do": "restore",
+      "blob": {
+        "version": 7,
+        "sessionId": "11111111-1111-4111-8111-111111111111",
+        "sessionToken": "token-1",
+        "turns": [],
+        "initialization": {
+          "status": "complete",
+          "activities": [
+            {
+              "id": "shell1",
+              "kind": "a2ui-surface",
+              "replace": false,
+              "payload": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "shell",
+                      "components": [{"id": "root", "component": "SessionShell"}]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "config": {"initialize": true}
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "initialization": {
+          "activities": [
+            {
+              "id": "shell2",
+              "kind": "a2ui-surface",
+              "payload": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "shell",
+                      "components": [
+                        {"id": "root", "component": "SessionShell"},
+                        {"id": "x", "component": "NextActionsBar"}
+                      ]
+                    }
+                  }
+                ]
+              },
+              "replace": true
+            }
+          ],
+          "status": "complete"
+        },
+        "surfaces": [
+          {"surfaceId": "shell", "rootComponentType": "SessionShell", "isLoading": false}
+        ],
+        "a2uiMessages": [
+          {
+            "version": "1.0",
+            "createSurface": {
+              "surfaceId": "shell",
+              "components": [{"id": "root", "component": "SessionShell"}]
+            }
+          },
+          {"version": "1.0", "deleteSurface": {"surfaceId": "shell"}},
+          {
+            "version": "1.0",
+            "createSurface": {
+              "surfaceId": "shell",
+              "components": [
+                {"id": "root", "component": "SessionShell"},
+                {"id": "x", "component": "NextActionsBar"}
+              ]
+            }
+          }
+        ]
+      },
+      "requestsSent": 1
+    }
+  ]
+}

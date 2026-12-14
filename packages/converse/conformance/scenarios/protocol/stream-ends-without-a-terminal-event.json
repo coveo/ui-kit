@@ -1,0 +1,48 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "A stream that closes before RUN_FINISHED, RUN_ERROR or an error event fails the turn and keeps what was folded.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "TEXT_MESSAGE_START", "messageId": "m1", "role": "assistant"}},
+          {"event": {"type": "TEXT_MESSAGE_CONTENT", "messageId": "m1", "delta": "partial"}}
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "hi"}}},
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "hi"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {"messages": [{"content": "partial", "role": "assistant"}], "toolCalls": []}
+            },
+            "status": "error",
+            "reason": "failed"
+          }
+        ],
+        "request": null
+      }
+    }
+  ]
+}

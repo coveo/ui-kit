@@ -42,7 +42,8 @@
     "test:watch": "vitest",
     "size": "node ../../scripts/size-limit.mjs run",
     "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
-    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update"
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update",
+    "record:scenario": "vitest run --config scripts/vitest.record.config.js"
   },
   "dependencies": {
     "@ag-ui/core": "0.0.59"
@@ -50,6 +51,7 @@
   "devDependencies": {
     "@coveo/documentation": "workspace:*",
     "@size-limit/preset-small-lib": "catalog:",
+    "ajv": "8.20.0",
     "fast-check": "4.11.0",
     "size-limit": "catalog:",
     "tsdown": "0.23.7",

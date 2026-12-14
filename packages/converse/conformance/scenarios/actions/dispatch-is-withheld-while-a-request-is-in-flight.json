@@ -1,0 +1,162 @@
+{
+  "$schema": "../../scenario.schema.json",
+  "description": "While a request is in flight, a prompt or an action that is not announced as concurrent is withheld: nothing is sent, nothing changes, and its dispatch settles at once.",
+  "contracts": "commerce",
+  "transport": [
+    {
+      "label": "seed prompt",
+      "request": {"body": {"message": "shoes", "action": null}},
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {
+            "event": {
+              "type": "ACTIVITY_SNAPSHOT",
+              "messageId": "search-activity",
+              "activityType": "a2ui-surface",
+              "content": {
+                "messages": [
+                  {
+                    "version": "1.0",
+                    "createSurface": {
+                      "surfaceId": "search",
+                      "components": [
+                        {"id": "root", "component": "CommerceSearch"},
+                        {"id": "pagination_1", "component": "Pagination"},
+                        {"id": "facet_1", "component": "RegularFacet"}
+                      ],
+                      "dataModel": {
+                        "state": {
+                          "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                          "facet_1": {"field": "brand", "values": ["Acme"]}
+                        },
+                        "isLoading": false
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {"event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"}}
+        ]
+      }
+    },
+    {
+      "label": "slow prompt",
+      "response": {
+        "body": [
+          {
+            "event": {
+              "type": "RUN_STARTED",
+              "threadId": "thread-1",
+              "runId": "run-1",
+              "conversationSessionId": "11111111-1111-4111-8111-111111111111",
+              "conversationToken": "token-1"
+            }
+          },
+          {"event": {"type": "TEXT_MESSAGE_START", "messageId": "m1", "role": "assistant"}},
+          {"event": {"type": "TEXT_MESSAGE_CONTENT", "messageId": "m1", "delta": "Working"}},
+          {"event": {"type": "TEXT_MESSAGE_END", "messageId": "m1"}},
+          {
+            "event": {"type": "RUN_FINISHED", "threadId": "thread-1", "runId": "run-1"},
+            "delayMs": 100
+          }
+        ]
+      }
+    }
+  ],
+  "steps": [
+    {"do": "create"},
+    {"do": "dispatchAction", "action": {"name": "submitPrompt", "payload": {"prompt": "shoes"}}},
+    {
+      "do": "dispatchAction",
+      "action": {"name": "submitPrompt", "payload": {"prompt": "slow"}},
+      "id": "first"
+    },
+    {
+      "do": "dispatchAction",
+      "action": {"name": "submitPrompt", "payload": {"prompt": "again"}},
+      "id": "second"
+    },
+    {
+      "do": "dispatchAction",
+      "action": {
+        "name": "selectPage",
+        "surfaceId": "search",
+        "sourceComponentId": "pagination_1",
+        "context": {"page": 1}
+      },
+      "id": "third"
+    },
+    {
+      "do": "expect",
+      "snapshot": {
+        "turns": [
+          {
+            "id": "$turn1",
+            "input": {"prompt": "shoes"},
+            "response": {
+              "activities": [
+                {
+                  "id": "search-activity",
+                  "kind": "a2ui-surface",
+                  "payload": {
+                    "messages": [
+                      {
+                        "version": "1.0",
+                        "createSurface": {
+                          "surfaceId": "search",
+                          "components": [
+                            {"id": "root", "component": "CommerceSearch"},
+                            {"id": "pagination_1", "component": "Pagination"},
+                            {"id": "facet_1", "component": "RegularFacet"}
+                          ],
+                          "dataModel": {
+                            "state": {
+                              "pagination_1": {"page": 0, "pageSize": 12, "totalPages": 5},
+                              "facet_1": {"field": "brand", "values": ["Acme"]}
+                            },
+                            "isLoading": false
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "replace": true
+                }
+              ],
+              "surfaces": [
+                {"surfaceId": "search", "rootComponentType": "CommerceSearch", "isLoading": false}
+              ]
+            },
+            "status": "complete"
+          },
+          {
+            "id": "$turn2",
+            "input": {"prompt": "slow"},
+            "response": {
+              "activities": [],
+              "surfaces": [],
+              "agent": {"messages": [{"content": "Working", "role": "assistant"}], "toolCalls": []}
+            },
+            "status": "streaming"
+          }
+        ],
+        "request": {"kind": "prompt", "turnId": "$turn2"}
+      },
+      "requestsSent": 2,
+      "dispatches": {"first": "pending", "second": "settled", "third": "settled"}
+    },
+    {"do": "advanceTime", "ms": 100},
+    {"do": "expect", "snapshot": {"request": null}, "dispatches": {"first": "settled"}}
+  ]
+}

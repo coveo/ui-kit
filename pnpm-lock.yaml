@@ -829,6 +829,9 @@ importers:
       '@size-limit/preset-small-lib':
         specifier: 'catalog:'
         version: 14.3.0(size-limit@14.3.0)
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
       fast-check:
         specifier: 4.11.0
         version: 4.11.0
