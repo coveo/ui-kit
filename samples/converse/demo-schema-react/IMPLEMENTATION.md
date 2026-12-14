@@ -4,7 +4,7 @@ Technical decisions, workarounds, and known limitations for `demo-schema-react`.
 
 ## State and validation model
 
-This sample implements the inline component-state model recorded in [ADR-012](https://github.com/coveo-platform/thermidor-schema/blob/beta/docs/ADR-012-inline-component-state-a2-ui-data-model.md) of `@coveo/thermidor-schema` (which supersedes ADR-002's AG-UI state transport). Component state travels inline through the A2-UI data model via `/state/<id>` `updateDataModel` operations, and node props resolve from it through A2-UI v1.0 Data_Binding objects `{ "@path": <JSON Pointer> }`. Four points define the model:
+This sample implements the inline component-state model recorded in [ADR-012](https://github.com/coveo-platform/converse-schema/blob/beta/docs/ADR-012-inline-component-state-a2-ui-data-model.md) of `@coveo/converse-schema` (which supersedes ADR-002's AG-UI state transport). Component state travels inline through the A2-UI data model via `/state/<id>` `updateDataModel` operations, and node props resolve from it through A2-UI v1.0 Data_Binding objects `{ "@path": <JSON Pointer> }`. Four points define the model:
 
 - **Validation runs inside `@coveo/converse`.** The sample injects the contract once (`ComponentContractsSchema`, passed as `contracts` to `createSession` in `src/context/session.tsx`) and never calls a validator itself. The session validates outbound action payloads before it sends them, and inbound `updateDataModel` ops before it applies them to `session.state`. The renderer is fed from `session.a2uiMessages` instead, which is not filtered; see [Known limitations](#inbound-component-state-reaches-the-renderer-without-validation).
 - **Display text comes from the agent; prices and counts are formatted locally.** Labels, headings, and summaries are rendered as the agent wrote them. Prices are formatted with `Intl.NumberFormat` through `formatPrice` and `useFormatPrice`, using the configured language, country and currency (`$12.34` for `en`/`US`/`USD`) and result counts by `toLocaleString()`.
@@ -38,7 +38,7 @@ Three rules of the v1.0 renderer shape what the producer and the catalog must do
 ## Flat component nodes (`id`/`component`)
 
 Every emitted A2-UI node follows the A2-UI v1.0 flat adjacency-list shape
-([ADR-013](https://github.com/coveo-platform/thermidor-schema/blob/beta/docs/ADR-013-flat-adjacency-list-node-conformance.md)):
+([ADR-013](https://github.com/coveo-platform/converse-schema/blob/beta/docs/ADR-013-flat-adjacency-list-node-conformance.md)):
 a single identity pair, with presentation props, Data_Binding objects, and composition links at
 the top level. There is no `props` wrapper.
 
@@ -56,11 +56,11 @@ Renderers read resolved values from `props` (the renderer resolves each `{ "@pat
 
 ## Catalog and Zod version
 
-`@a2ui/react` and `@a2ui/web_core` are built against **Zod 3**. The sample therefore takes Zod 3 from the monorepo catalog (`zod: 3.25.76` in `pnpm-workspace.yaml`, held on 3 by a Renovate rule) and imports every runtime schema from the Zod 3 projection, `@coveo/thermidor-schema/zod3`: the per-component `*PropsSchema`, `ComponentContractsSchema`, and `THERMIDOR_CATALOG_ID`. Types come from either entry point: some files import them from the package root (`Product`, `SortAction`), while the facets and the breadbox import theirs (`RegularFacetAction`, `RegularFacetProps`, `BreadboxFacet`, …) from `@coveo/thermidor-schema/zod3`.
+`@a2ui/react` and `@a2ui/web_core` are built against **Zod 3**. The sample therefore takes Zod 3 from the monorepo catalog (`zod: 3.25.76` in `pnpm-workspace.yaml`, held on 3 by a Renovate rule) and imports every runtime schema from the Zod 3 projection, `@coveo/converse-schema/zod3`: the per-component `*PropsSchema`, `ComponentContractsSchema`, and `THERMIDOR_CATALOG_ID`. Types come from either entry point: some files import them from the package root (`Product`, `SortAction`), while the facets and the breadbox import theirs (`RegularFacetAction`, `RegularFacetProps`, `BreadboxFacet`, …) from `@coveo/converse-schema/zod3`.
 
 Each catalog component is declared with `@a2ui/react`'s `createComponentImplementation({name, schema}, render)`, where `name` is the node's `component` and `schema` its `*PropsSchema`. `createConverseCatalog()` (`src/a2ui/components.tsx`) registers them as `new Catalog(THERMIDOR_CATALOG_ID, '1.0', components)`, a catalog of protocol version 1.0.
 
-When the renderer moves to Zod 4, switch every `@coveo/thermidor-schema/zod3` import, schemas and types alike, to the package root, raise the catalog's `zod` to Zod 4, and remove the Renovate rule that holds it on 3.
+When the renderer moves to Zod 4, switch every `@coveo/converse-schema/zod3` import, schemas and types alike, to the package root, raise the catalog's `zod` to Zod 4, and remove the Renovate rule that holds it on 3.
 
 ## Rendering every turn on one page
 
@@ -139,7 +139,7 @@ Search controls show the shopper's choice right away instead of waiting for the 
 
 ## Related decisions
 
-`@coveo/thermidor-schema` ([repository](https://github.com/coveo-platform/thermidor-schema/tree/beta/docs)):
+`@coveo/converse-schema` ([repository](https://github.com/coveo-platform/converse-schema/tree/beta/docs)):
 
 - **ADR-012** — Inline component state through the A2-UI data model; supersedes ADR-002 (AG-UI controller state transport).
 - **ADR-013** — Flat A2-UI v1.0 adjacency-list node.
@@ -187,7 +187,7 @@ Capture this before wiring dynamic facet composition.
 
 | Item                                    | Description                                                                                                                                                                                                                                                                                                                                                                                                                                              | Remove when                                                      |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| **Zod 3 projection**                    | The sample takes Zod 3 from the catalog and imports runtime schemas from `@coveo/thermidor-schema/zod3` to match the renderer.                                                                                                                                                                                                                                                                                                                           | `@a2ui/react` and `@a2ui/web_core` move to Zod 4                 |
-| **Slot schema marks**                   | `CommerceSearch` and `SearchBox` mark their named slots with `componentId()` themselves. `@coveo/thermidor-schema` stays renderer-neutral, so it will not mark them.                                                                                                                                                                                                                                                                                     | `@a2ui/react` resolves child ids without schema marks            |
+| **Zod 3 projection**                    | The sample takes Zod 3 from the catalog and imports runtime schemas from `@coveo/converse-schema/zod3` to match the renderer.                                                                                                                                                                                                                                                                                                                            | `@a2ui/react` and `@a2ui/web_core` move to Zod 4                 |
+| **Slot schema marks**                   | `CommerceSearch` and `SearchBox` mark their named slots with `componentId()` themselves. `@coveo/converse-schema` stays renderer-neutral, so it will not mark them.                                                                                                                                                                                                                                                                                      | `@a2ui/react` resolves child ids without schema marks            |
 | **`DataChild`**                         | `BundleDisplay` draws the slot children named in its bound `tiers` itself.                                                                                                                                                                                                                                                                                                                                                                               | The bundle's slots become child references the renderer resolves |
 | **Suggestions wait for a free session** | `useLatestWhenFree` holds a query while a request is in flight, and `submitQuery` cancels a suggestion in flight and waits for the session to be free, for a producer that doesn't announce `fetchSuggestions` as concurrent. Its outcome is best effort: a refresh counts as failed only when `actionError` names it as it resolves, so a failure another action cleared, or a refresh cancelled for a prompt, counts as applied until the next answer. | Every producer announces `fetchSuggestions` as concurrent        |

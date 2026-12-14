@@ -1,6 +1,6 @@
 import type {ReactComponentImplementation} from '@a2ui/react';
 import {Catalog} from '@a2ui/web_core';
-import {THERMIDOR_CATALOG_ID} from '@coveo/thermidor-schema/zod3';
+import {THERMIDOR_CATALOG_ID} from '@coveo/converse-schema/zod3';
 export {THERMIDOR_CATALOG_ID};
 import {ProductCarousel} from './ProductCarousel/ProductCarousel.js';
 import {NextActionsBar} from './NextActionsBar/NextActionsBar.js';

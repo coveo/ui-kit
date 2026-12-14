@@ -1,6 +1,6 @@
 import {createComponentImplementation} from '@a2ui/react';
 
-import {LayoutStackPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {LayoutStackPropsSchema} from '@coveo/converse-schema/zod3';
 import styles from './LayoutStack.module.css';
 
 /**

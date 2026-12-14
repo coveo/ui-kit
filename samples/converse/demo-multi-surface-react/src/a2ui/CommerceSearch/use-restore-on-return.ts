@@ -1,4 +1,4 @@
-import type {RestoreStatePayload} from '@coveo/thermidor-schema';
+import type {RestoreStatePayload} from '@coveo/converse-schema';
 import {useLatestWhenFree} from '../../../../demo-schema-react/src/a2ui/session-request.js';
 import {buildRestoreSnapshot} from '../../../../demo-schema-react/src/a2ui/CommerceSearch/restore-snapshot.js';
 import type {SearchSurfaceContext} from '../../../../demo-schema-react/src/a2ui/CommerceSearch/use-search-history.js';

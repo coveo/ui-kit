@@ -1,7 +1,7 @@
 import {useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import type {FetchInstantProductsPayload, InstantProductsState} from '@coveo/thermidor-schema';
-import {InstantProductsPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {FetchInstantProductsPayload, InstantProductsState} from '@coveo/converse-schema';
+import {InstantProductsPropsSchema} from '@coveo/converse-schema/zod3';
 import {
   ActiveAsideOptionContext,
   ASIDE_LISTBOX_ID,

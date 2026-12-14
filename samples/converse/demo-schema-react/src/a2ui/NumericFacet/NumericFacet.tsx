@@ -1,6 +1,6 @@
 import {useId} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
-import {type NumericFacetAction, NumericFacetPropsSchema} from '@coveo/thermidor-schema/zod3';
+import {type NumericFacetAction, NumericFacetPropsSchema} from '@coveo/converse-schema/zod3';
 import {formatFieldNumber} from '../../context/format-configured-price.js';
 import {useOptimisticNumericFacet} from './use-optimistic-numeric-facet.js';
 import styles from './NumericFacet.module.css';
