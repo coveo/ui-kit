@@ -160,7 +160,7 @@ describe('c-quantic-result-highlighted-text-field', () => {
 
   describe('displaying highlights', () => {
     describe('when field highlights are found in the result', () => {
-      it('should pass the field value and a copy of its highlights to highlightString', async () => {
+      it('should pass the field value and its highlights to highlightString', async () => {
         createTestComponent({
           ...defaultOptions,
           result: {
