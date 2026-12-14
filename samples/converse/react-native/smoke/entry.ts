@@ -1,6 +1,6 @@
 // Runs in the Hermes CLI, bundled by Metro with the app's Expo config. See scripts/hermes-smoke.mjs.
 import './hermes-globals';
-import {deliver, toHost} from './bridge-fetch';
+import {receive, toHost} from './bridge-fetch';
 import {installCrypto, missingConverseGlobals} from '../src/runtime';
 import {MOCK_ENDPOINT, runTurn} from '../src/run-turn';
 
@@ -19,7 +19,7 @@ installCrypto({
     }),
 });
 
-(globalThis as Record<string, unknown>).__bridge = {deliver};
+(globalThis as Record<string, unknown>).__bridge = {receive};
 
 const missing = missingConverseGlobals();
 if (missing.length > 0) {

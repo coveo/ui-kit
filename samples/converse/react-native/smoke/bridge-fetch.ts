@@ -8,7 +8,7 @@ declare const print: (...values: unknown[]) => void;
 
 type HostMessage =
   | {type: 'head'; id: number; status: number; statusText: string; headers: [string, string][]}
-  | {type: 'chunk'; id: number; bytes: number[]}
+  | {type: 'chunk'; id: number; bytes: string}
   | {type: 'end'; id: number}
   | {type: 'error'; id: number; message: string};
 
@@ -58,8 +58,15 @@ export function bridgeFetch(input: RequestInfo | URL, init: RequestInit = {}): P
   });
 }
 
-/** Called by the driver, through the REPL, with each part of a response. */
-export function deliver(message: HostMessage): void {
+/**
+ * Called by the driver, through the REPL, with each part of a response: a base64-encoded JSON
+ * message, whose `bytes`, for a chunk, are base64 too.
+ */
+export function receive(encoded: string): void {
+  deliver(JSON.parse(new TextDecoder().decode(decodeBase64(encoded))) as HostMessage);
+}
+
+function deliver(message: HostMessage): void {
   const request = requests.get(message.id);
   if (!request) return;
   switch (message.type) {
@@ -73,7 +80,7 @@ export function deliver(message: HostMessage): void {
       return;
     }
     case 'chunk':
-      request.controller?.enqueue(new Uint8Array(message.bytes));
+      request.controller?.enqueue(decodeBase64(message.bytes));
       return;
     case 'end':
       requests.delete(message.id);
@@ -124,4 +131,28 @@ function abortError(): Error {
   const error = new Error('The operation was aborted.');
   error.name = 'AbortError';
   return error;
+}
+
+const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+// The v0.13.0 CLI has no `atob`.
+function decodeBase64(encoded: string): Uint8Array {
+  const clean = encoded.replace(/=+$/, '');
+  const bytes = new Uint8Array(Math.floor((clean.length * 3) / 4));
+  let buffer = 0;
+  let bits = 0;
+  let index = 0;
+  for (let position = 0; position < clean.length; position++) {
+    const value = BASE64_ALPHABET.indexOf(clean[position]);
+    if (value === -1) {
+      throw new TypeError(`Invalid base64 character at ${position}.`);
+    }
+    buffer = (buffer << 6) | value;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes[index++] = (buffer >> bits) & 0xff;
+    }
+  }
+  return bytes;
 }

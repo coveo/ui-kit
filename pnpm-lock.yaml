@@ -2094,6 +2094,9 @@ importers:
       '@babel/plugin-transform-private-methods':
         specifier: 8.1.5
         version: 8.1.5(@babel/core@8.1.0)
+      '@babel/plugin-transform-template-literals':
+        specifier: 8.1.5
+        version: 8.1.5(@babel/core@8.1.0)
       '@coveo/mock-converse-api':
         specifier: workspace:*
         version: link:../../../packages/mock-converse-api

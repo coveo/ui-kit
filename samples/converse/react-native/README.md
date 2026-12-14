@@ -48,7 +48,7 @@ The app sends its requests to the mock at `http://localhost:3456`. An Android em
 1. Metro bundles [`smoke/entry.ts`](smoke/entry.ts) with the app's Expo config.
 2. React Native's own `hermesc` (Hermes V1) compiles the bundle, so the code the app ships must compile for its engine.
 3. No Hermes V1 VM is published, so Babel lowers the bundle's classes, async functions and `instanceof` for the [Hermes v0.13.0 CLI](https://github.com/facebook/hermes/releases/tag/v0.13.0), the last release with a VM binary. The script downloads it and checks its SHA-256.
-4. The CLI runs the bundle in its REPL. It has no network, so the bundle's `fetch` prints each request, and the script sends it to the mock Converse API and writes the response back through the REPL's stdin, chunk by chunk as it streams.
+4. The CLI runs the bundle, written on one line, in its REPL. It has no network, so the bundle's `fetch` prints each request, and the script sends it to the mock Converse API and writes the response back through the REPL's stdin, chunk by chunk as it streams. Each message goes in as base64 to a fixed `__bridge.receive("…")` call, so no response data becomes code.
 
 The test passes when the turn completes with A2UI messages over several session updates. [`smoke/hermes-globals.ts`](smoke/hermes-globals.ts) gives the CLI what React Native and Expo give the app, from the same packages where it can.
 

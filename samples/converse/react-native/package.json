@@ -29,6 +29,7 @@
     "@babel/plugin-transform-classes": "8.1.5",
     "@babel/plugin-transform-instanceof": "8.1.5",
     "@babel/plugin-transform-private-methods": "8.1.5",
+    "@babel/plugin-transform-template-literals": "8.1.5",
     "@coveo/mock-converse-api": "workspace:*",
     "@types/react": "catalog:",
     "@types/ungap__structured-clone": "1.2.0",

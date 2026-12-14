@@ -140,7 +140,10 @@ async function lowerForHermesCli(bundle) {
   const {code} = await transformFileAsync(bundle, {
     babelrc: false,
     configFile: false,
-    compact: false,
+    // One line, so the REPL, which evaluates its input line by line, reads the bundle as one script.
+    compact: true,
+    comments: false,
+    shouldPrintComment: () => false,
     sourceType: 'script',
     plugins: [
       '@babel/plugin-transform-class-static-block',
@@ -151,8 +154,15 @@ async function lowerForHermesCli(bundle) {
       '@babel/plugin-transform-async-to-generator',
       // The v0.13.0 CLI ignores `Symbol.hasInstance`, which Zod 4 relies on for `instanceof`.
       '@babel/plugin-transform-instanceof',
+      // Template literals are the only place a compact bundle keeps a line break.
+      '@babel/plugin-transform-template-literals',
     ],
   });
+  if (code.includes('\n') || code.includes('\r')) {
+    throw new Error(
+      'The lowered bundle still spans several lines, which the Hermes REPL would split.'
+    );
+  }
   const legacyBundle = join(buildDir, 'smoke.legacy.js');
   writeFileSync(legacyBundle, code);
   return legacyBundle;
@@ -202,7 +212,11 @@ function runInHermes(hermes, bundle, mockOrigin) {
     writes = writes.then(
       () =>
         new Promise((resolvePromise) =>
-          child.stdin.write(`void __bridge.deliver(${JSON.stringify(message)})\n`, resolvePromise)
+          // Base64 holds no quote or line break, so the message reaches the bundle as data, never as code.
+          child.stdin.write(
+            `void __bridge.receive("${Buffer.from(JSON.stringify(message)).toString('base64')}")\n`,
+            resolvePromise
+          )
         )
     );
     return writes;
@@ -230,7 +244,7 @@ function runInHermes(hermes, bundle, mockOrigin) {
       let chunks = 0;
       for await (const chunk of response.body ?? []) {
         chunks++;
-        await send({type: 'chunk', id, bytes: [...chunk]});
+        await send({type: 'chunk', id, bytes: Buffer.from(chunk).toString('base64')});
       }
       log(`Streamed ${chunks} chunks for request ${id}`);
       await send({type: 'end', id});
@@ -293,8 +307,9 @@ function runInHermes(hermes, bundle, mockOrigin) {
       }
     });
 
-    // The REPL reads one statement per line, so the whole bundle goes in as one `eval`.
-    child.stdin.write(`void eval(${JSON.stringify(readFileSync(bundle, 'utf8'))})\n`);
+    // The bundle is one line, so the REPL runs it as one script.
+    child.stdin.write(readFileSync(bundle));
+    child.stdin.write('\n');
   });
 }
 
