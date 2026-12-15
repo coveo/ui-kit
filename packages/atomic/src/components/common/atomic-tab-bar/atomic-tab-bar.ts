@@ -4,6 +4,7 @@ import {renderButton} from '@/src/components/common/button';
 import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import type {TabCommonElement} from '../tabs/tab-common';
 import '../atomic-tab-popover/atomic-tab-popover';
+import {getFlatTreeDescendants} from '@/src/utils/slot-utils';
 
 interface TabPopoverElement extends HTMLElement {
   toggle: () => Promise<void>;
@@ -40,7 +41,7 @@ export class AtomicTabBar extends LitElement {
   private get tabsFromSlot(): TabCommonElement[] {
     const isTab = (tagName: string) =>
       /atomic-.+-tab$/i.test(tagName) || /tab-button$/i.test(tagName);
-    return Array.from(this.querySelectorAll<TabCommonElement>('*')).filter((element) =>
+    return getFlatTreeDescendants(this).filter((element): element is TabCommonElement =>
       isTab(element.tagName)
     );
   }

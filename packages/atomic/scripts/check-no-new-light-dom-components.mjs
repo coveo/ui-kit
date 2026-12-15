@@ -62,10 +62,8 @@ const ALLOWED_LIGHT_DOM_COMPONENTS = new Set([
   // Insight components
   'src/components/insight/atomic-insight-result-action-bar/atomic-insight-result-action-bar.ts',
   'src/components/insight/atomic-insight-layout/atomic-insight-layout.ts',
-  'src/components/insight/atomic-insight-tabs/atomic-insight-tabs.ts',
 
   // IPX components
-  'src/components/ipx/atomic-ipx-tabs/atomic-ipx-tabs.ts',
 
   // Search result section components
   'src/components/search/atomic-result-section-actions/atomic-result-section-actions.ts',
