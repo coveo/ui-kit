@@ -13,8 +13,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@a2ui/react": "0.16.1",
-    "@a2ui/web_core": "0.16.1",
+    "@a2ui/react": "0.17.0",
+    "@a2ui/web_core": "0.17.0",
     "@coveo/converse": "workspace:*",
     "@coveo/converse-schema": "catalog:",
     "react": "catalog:",
