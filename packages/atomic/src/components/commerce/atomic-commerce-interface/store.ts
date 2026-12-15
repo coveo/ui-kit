@@ -15,6 +15,7 @@ import {makeDesktopQuery} from '../../search/atomic-search-layout/search-layout'
  */
 export interface CommerceFacetOptions {
   numberFormat?: NumberFormatter;
+  displayValuesAs?: 'checkbox' | 'link' | 'box';
 }
 
 interface CommerceFacetOptionsEntry {

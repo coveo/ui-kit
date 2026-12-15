@@ -7,6 +7,7 @@ import type {InitializableComponent} from '@/src/decorators/types';
 import {defaultCurrencyFormatter, type NumberFormatter} from '../../common/formats/format-common';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface';
 import type {CommerceFacetOptions} from '../atomic-commerce-interface/store';
+import {COMMERCE_FACET_OPTION_EVENT} from './facet-option-event';
 
 /**
  * The `atomic-commerce-facet-options` component sets presentation options for the commerce facets of its `field`.
@@ -18,6 +19,8 @@ import type {CommerceFacetOptions} from '../atomic-commerce-interface/store';
  *
  * To format the values of a numeric facet, add an `atomic-format-number`, `atomic-format-currency` or `atomic-format-unit` component into this component.
  * An `atomic-format-currency` component without a `currency` uses the currency of the commerce context.
+ *
+ * To display the values of a regular facet as links or boxes, add an `atomic-commerce-facet-display-mode` component into this component.
  *
  * @example
  * ```html
@@ -46,6 +49,7 @@ export class AtomicCommerceFacetOptions
   constructor() {
     super();
     this.addEventListener('atomic/numberFormat', this.setNumberFormat as EventListener);
+    this.addEventListener(COMMERCE_FACET_OPTION_EVENT, this.setOption as EventListener);
   }
 
   public initialize() {
@@ -81,6 +85,13 @@ export class AtomicCommerceFacetOptions
             defaultCurrencyFormatter(this.context!.state.currency)(value, languages)
         : event.detail,
     };
+    this.register();
+  };
+
+  private setOption = (event: CustomEvent<CommerceFacetOptions>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    this.options = {...this.options, ...event.detail};
     this.register();
   };
 

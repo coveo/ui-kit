@@ -125,6 +125,7 @@ export class AtomicCommerceFacet
   private showMoreFocus!: FocusTargetController;
   private headerFocus!: FocusTargetController;
   private unsubscribeFacetController?: () => void;
+  private unsubscribeFacetOptions?: () => void;
   private ariaLiveRegion = new AriaLiveRegionController(this, 'facet-search');
   private valuesBeforeShowMore = new Set<string>();
 
@@ -132,12 +133,22 @@ export class AtomicCommerceFacet
     this.validateFacet();
     this.initFocusTargets();
     this.ensureSubscribed();
+    this.subscribeToFacetOptions();
     this.facet && this.initAriaLive();
+  }
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (this.bindings) {
+      this.subscribeToFacetOptions();
+    }
   }
 
   public disconnectedCallback(): void {
     this.unsubscribeFacetController?.();
     this.unsubscribeFacetController = undefined;
+    this.unsubscribeFacetOptions?.();
+    this.unsubscribeFacetOptions = undefined;
     super.disconnectedCallback();
   }
 
@@ -216,7 +227,7 @@ export class AtomicCommerceFacet
         query,
       },
     })(
-      html`<ul part="values" class="mt-3">
+      html`<ul part="values" class="mt-3 ${this.displayValuesAs === 'box' ? 'box-container' : ''}">
         ${children}
       </ul>`
     );
@@ -232,7 +243,10 @@ export class AtomicCommerceFacet
               facetState: 'idle',
               facetCount: value.count,
               onExclude: () => this.facet.facetSearch.exclude(value),
-              onSelect: () => this.facet.facetSearch.select(value),
+              onSelect: () =>
+                this.displayValuesAs === 'link'
+                  ? this.facet.facetSearch.singleSelect(value)
+                  : this.facet.facetSearch.select(value),
               facetValue: value.rawValue,
             },
           })}`
@@ -256,7 +270,10 @@ export class AtomicCommerceFacet
             ...this.facetValueProps,
             facetCount: value.numberOfResults,
             onExclude: () => this.facet.toggleExclude(value),
-            onSelect: () => this.facet.toggleSelect(value),
+            onSelect: () =>
+              this.displayValuesAs === 'link'
+                ? this.facet.toggleSingleSelect(value)
+                : this.facet.toggleSelect(value),
             facetValue: value.value,
             facetState: value.state,
             setRef: (btn) => {
@@ -311,6 +328,16 @@ export class AtomicCommerceFacet
     return this.facetState.values.filter(({state}) => state !== 'idle');
   }
 
+  private get displayValuesAs() {
+    return this.bindings.store.getFacetOptions(this.facetState.field).displayValuesAs ?? 'checkbox';
+  }
+
+  private subscribeToFacetOptions() {
+    this.unsubscribeFacetOptions ??= this.bindings.store.onChange('facetOptions', () =>
+      this.requestUpdate()
+    );
+  }
+
   private get displayName() {
     return this.facetState.displayName || 'no-label';
   }
@@ -321,7 +348,7 @@ export class AtomicCommerceFacet
   > {
     return {
       facetSearchQuery: this.facetState.facetSearch.query,
-      displayValuesAs: 'checkbox',
+      displayValuesAs: this.displayValuesAs,
       enableExclusion: false,
       field: this.facetState.field,
       i18n: this.bindings.i18n,
