@@ -1,15 +1,24 @@
 import type {InsightPanel} from '@coveo/relay-event-types';
 import type {InsightAppState} from '../../state/insight-app-state.js';
-import {getCaseContextAnalyticsMetadata} from '../case-context/case-context-state.js';
+import {
+  caseSubjectContextKey,
+  getCaseContextAnalyticsMetadata,
+} from '../case-context/case-context-state.js';
 
-// TODO SFINT-5420: Update from where we are grabbing the case context.
+/**
+ * The maximum length that the event schema accepts for the subject of a case.
+ */
+const caseSubjectMaxLength = 255;
+
 export const analyticsEventCaseContext = (
   state: Partial<InsightAppState>
 ): InsightPanel.Context => {
   const metadata = getCaseContextAnalyticsMetadata(state.insightCaseContext);
+  const caseSubject = metadata.caseContext[caseSubjectContextKey];
   return {
     targetId: metadata.caseId || '',
     targetType: 'Case',
     caseNumber: metadata.caseNumber,
+    ...(caseSubject && {caseSubject: caseSubject.slice(0, caseSubjectMaxLength)}),
   } as InsightPanel.Context;
 };

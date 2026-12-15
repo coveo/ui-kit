@@ -7,6 +7,7 @@ exports[`#logDocumentQuickview > when analyticsMode is \`next\` > should call re
     "action": "preview",
     "context": {
       "caseNumber": "5678",
+      "caseSubject": "example subject",
       "targetId": "1234",
       "targetType": "Case",
     },

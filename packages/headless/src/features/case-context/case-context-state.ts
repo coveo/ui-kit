@@ -1,3 +1,8 @@
+/**
+ * The key of the case context that holds the subject of the case. Legacy analytics read the subject from this key.
+ */
+export const caseSubjectContextKey = 'Case_Subject';
+
 export interface CaseContextState {
   /**
    * The case context

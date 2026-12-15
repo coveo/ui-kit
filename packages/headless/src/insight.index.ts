@@ -65,6 +65,11 @@ export type {
 } from './controllers/insight/attached-results/headless-attached-results.js';
 export {buildAttachedResults} from './controllers/insight/attached-results/headless-attached-results.js';
 export type {
+  CaseContext,
+  CaseContextControllerState,
+} from './controllers/insight/case-context/headless-case-context.js';
+export {buildCaseContext} from './controllers/insight/case-context/headless-case-context.js';
+export type {
   Breadcrumb,
   BreadcrumbManager,
   BreadcrumbManagerState,

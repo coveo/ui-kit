@@ -7,6 +7,7 @@ exports[`result actions insight analytics actions > when analyticsMode is \`next
     "action": "sendEmail",
     "context": {
       "caseNumber": "5678",
+      "caseSubject": "example subject",
       "targetId": "1234",
       "targetType": "Case",
     },
@@ -30,6 +31,7 @@ exports[`result actions insight analytics actions > when analyticsMode is \`next
     "action": "copyToClipboard",
     "context": {
       "caseNumber": "5678",
+      "caseSubject": "example subject",
       "targetId": "1234",
       "targetType": "Case",
     },
@@ -53,6 +55,7 @@ exports[`result actions insight analytics actions > when analyticsMode is \`next
     "action": "postToFeed",
     "context": {
       "caseNumber": "5678",
+      "caseSubject": "example subject",
       "targetId": "1234",
       "targetType": "Case",
     },

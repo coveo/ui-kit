@@ -114,9 +114,9 @@ export default class ExampleInsightPanel extends LightningElement {
 
     this.insightInterface = this.headless.buildInsightInterface(engine);
     this.searchStatus = this.headless.buildSearchStatus(engine);
+    this.caseContext = this.headless.buildCaseContext(engine);
 
     this.actions = {
-      ...this.headless.loadCaseContextActions(engine),
       ...this.headless.loadAttachedResultsActions(engine),
       ...this.headless.loadInsightSearchAnalyticsActions(engine),
       ...this.headless.loadInsightSearchActions(engine),
@@ -125,8 +125,8 @@ export default class ExampleInsightPanel extends LightningElement {
     this.caseNumber =
       this.getFieldValueFromRecord(this.caseRecord, 'Case.CaseNumber') ||
       '1234'; // Default case number if example insight panel is not on a case record page.
-    this.engine.dispatch(this.actions.setCaseId(this.caseId));
-    this.engine.dispatch(this.actions.setCaseNumber(this.caseNumber));
+    this.caseContext.setCaseId(this.caseId);
+    this.caseContext.setCaseNumber(this.caseNumber);
     this.initAttachedResults();
   };
 
@@ -232,7 +232,7 @@ export default class ExampleInsightPanel extends LightningElement {
       ...(subject ? {Case_Subject: subject} : {}),
       ...(description ? {Case_Description: description} : {}),
     };
-    this.engine.dispatch(this.actions.setCaseContext(context));
+    this.caseContext.setCaseContext(context);
   }
 
   /**
