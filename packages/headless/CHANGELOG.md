@@ -1,3 +1,11 @@
+## 3.62.1
+
+### Patch Changes
+
+- [#9424](https://github.com/coveo/ui-kit/pull/9424) [`594caf6`](https://github.com/coveo/ui-kit/commit/594caf6880cd03370e41a8a01fb8431c5e57a5b3) - Fix the search and commerce engines switching their `environment` to `prod` when their access token is renewed or updated. Renewing the token through `renewAccessToken`, dispatching `updateBasicConfiguration` without an `environment`, or calling `setAccessToken` on an SSR engine definition reset the environment, so an engine configured with `hipaa` sent its later requests to the production host. `updateBasicConfiguration` now changes the environment only when its payload sets one.
+
+- [#9431](https://github.com/coveo/ui-kit/pull/9431) [`12c351e`](https://github.com/coveo/ui-kit/commit/12c351e9e311c261e8c4b15b73e00eedf576ede0) - When an engine configuration option is invalid, the logged error now names each invalid option and its reason, and says that none of the options of its block (the analytics configuration, the search configuration of the search, recommendation and insight engines, or the Case Assist configuration) apply: they keep their defaults or current values. Fix the options this error names so that the block applies.
+
 ## 3.62.0
 
 ### Minor Changes
