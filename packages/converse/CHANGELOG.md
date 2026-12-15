@@ -2,6 +2,23 @@
 
 The releases up to 0.13.0 were published as `@coveo/thermidor`.
 
+## 0.16.0
+
+### Minor Changes
+
+- [#9450](https://github.com/coveo/ui-kit/pull/9450) [`b29e1da`](https://github.com/coveo/ui-kit/commit/b29e1da06e0e2bfffd2d3164cc04e2a660deeef9) - Dispatch analytics actions from the app's own pages, such as a product view, a cart change or a purchase, with `session.dispatchAction`.
+  
+  - A page action is `{event: {name, context}}`, one of the actions of your contracts' `SessionShell` other than `initialize`, typed with the schema's `SessionShellAction`, checked by the new `PageAction` and validated against its contract. An unknown name, `initialize` or an invalid payload is dropped with a development warning.
+  - It needs no surface or session token, so a page can dispatch it as it loads. It is sent at once, with `keepalive`, and nothing from its answer is applied.
+  - While `SessionShellAction` includes `initialize`, as in `@coveo/converse-schema` 1.0.0-beta.66, type a function parameter or an imported value with `PageAction<typeof ComponentContractsSchema>`.
+  - The endpoint doesn't accept page actions yet: until it does, each one fails, and only a development build warns.
+
+### Patch Changes
+
+- [#9449](https://github.com/coveo/ui-kit/pull/9449) [`799779e`](https://github.com/coveo/ui-kit/commit/799779e149bc463fe1e525b05de53c14c7ffc487) - `createSession` and `retryInitialization()` accept contracts whose `SessionShell` declares no `initialize` action. Unless you pass `initialize: false`, they throw only when the contracts don't declare `SessionShell` at all, and they no longer check the `initialize` payload against the contracts. Contracts that declare `SessionShell` open the session with `initialize`, as before.
+  
+  Take this release before the `@coveo/converse-schema` beta that declares `initialize` on no component: with that schema, `createSession` throws in every earlier release from 0.11.0 on, `@coveo/thermidor` 0.11.0 to 0.13.0 included.
+
 ## 0.15.0
 
 ### Minor Changes
