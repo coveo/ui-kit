@@ -7,6 +7,7 @@ import {ItemSectionMixin} from '@/src/mixins/item-section-mixin';
  *
  * Behavior:
  * * Shows children at the bottom of the product, indented and wrapped in a border.
+ * * Sizes the child products of `atomic-product-children` through its `--atomic-product-child-*` custom properties.
  */
 @customElement('atomic-product-section-children')
 export class AtomicProductSectionChildren extends ItemSectionMixin(
@@ -19,21 +20,19 @@ export class AtomicProductSectionChildren extends ItemSectionMixin(
       &.with-sections {
         &.image-icon,
         &.image-none {
-          .product-child {
-            @apply size-8;
-          }
+          --atomic-product-child-width: 2rem;
+          --atomic-product-child-height: 2rem;
         }
         &.display-grid {
           &.image-large,
           &.image-small {
-            .product-child {
-              @apply aspect-square-[auto];
-              @apply w-1/6;
-            }
+            --atomic-product-child-aspect-ratio: 1 / 1;
+            --atomic-product-child-height: auto;
+            --atomic-product-child-width: calc(1 / 6 * 100%);
           }
           @media not all and (width >= theme(--breakpoint-desktop)) {
-            &.image-small .product-child {
-              @apply max-w-19;
+            &.image-small {
+              --atomic-product-child-max-width: 4.75rem;
             }
           }
         }
@@ -42,23 +41,24 @@ export class AtomicProductSectionChildren extends ItemSectionMixin(
           @media (width >= theme(--breakpoint-desktop)) {
             &.image-large.density-comfortable,
             &.image-large.density-normal {
-              .product-child {
-                @apply size-27;
-              }
+              --atomic-product-child-width: 6.75rem;
+              --atomic-product-child-height: 6.75rem;
             }
             &.image-small,
             &.image-large.density-compact {
-              .product-child {
-                @apply size-8;
-              }
+              --atomic-product-child-width: 2rem;
+              --atomic-product-child-height: 2rem;
             }
           }
           @media not all and (width >= theme(--breakpoint-desktop)) {
-            &.image-large .product-child {
-              @apply aspect-square-[auto] w-1/6;
+            &.image-large {
+              --atomic-product-child-aspect-ratio: 1 / 1;
+              --atomic-product-child-height: auto;
+              --atomic-product-child-width: calc(1 / 6 * 100%);
             }
-            &.image-small .product-child {
-              @apply size-8;
+            &.image-small {
+              --atomic-product-child-width: 2rem;
+              --atomic-product-child-height: 2rem;
             }
           }
         }

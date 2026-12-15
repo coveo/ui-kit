@@ -10,6 +10,7 @@ import {buildFakeProduct} from '@/vitest-utils/testing-helpers/fixtures/headless
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import {AtomicProductText} from './atomic-product-text';
 import './atomic-product-text';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
 
@@ -18,7 +19,10 @@ describe('atomic-product-text', () => {
   let mockProduct: Product;
 
   const locators = {
-    getCommerceText: (element: AtomicProductText) => element?.querySelector('atomic-commerce-text'),
+    getCommerceText: (element: AtomicProductText) =>
+      element?.shadowRoot?.querySelector('atomic-commerce-text') ?? null,
+    getHighlights: (element: AtomicProductText) =>
+      element?.shadowRoot?.querySelectorAll('b[part="highlight"]') ?? [],
   };
 
   beforeEach(async () => {
@@ -98,7 +102,7 @@ describe('atomic-product-text', () => {
     const commerceText = locators.getCommerceText(element);
     expect(element).toBeDefined();
     expect(commerceText).toBeNull();
-    expect(element.textContent?.trim()).toBe('');
+    expect(element.shadowRoot?.textContent?.trim()).toBe('');
   });
 
   describe('when field has value', () => {
@@ -106,7 +110,7 @@ describe('atomic-product-text', () => {
       const element = await renderComponent({field: 'ec_name'});
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
       expect(commerceText?.shadowRoot?.textContent).toContain('Test Product Name');
     });
 
@@ -114,7 +118,7 @@ describe('atomic-product-text', () => {
       const element = await renderComponent({field: 'custom_field'});
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
       expect(commerceText?.shadowRoot?.textContent).toContain('Custom Field Value');
     });
   });
@@ -127,7 +131,7 @@ describe('atomic-product-text', () => {
       });
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
 
       expect(commerceText?.shadowRoot?.textContent).toContain('Default text content');
     });
@@ -139,7 +143,7 @@ describe('atomic-product-text', () => {
       });
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
       expect(commerceText?.shadowRoot?.textContent).toContain('Default text content');
     });
 
@@ -150,7 +154,7 @@ describe('atomic-product-text', () => {
       });
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
       expect(commerceText?.shadowRoot?.textContent).toContain('Default text content');
     });
 
@@ -164,27 +168,27 @@ describe('atomic-product-text', () => {
 
       expect(commerceText).toBeNull();
       expect(element).toBeDefined();
-      expect(element.textContent?.trim()).toBe('');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('');
     });
   });
 
   describe('when product is not available', () => {
-    it('should render error component when #product is null', async () => {
+    it('should render nothing when #product is null', async () => {
       const element = await renderComponent({
         product: null as unknown as Product,
       });
 
-      const errorComponent = element?.querySelector('atomic-component-error');
-      expect(errorComponent).toBeDefined();
+      expect(locators.getCommerceText(element)).toBeNull();
+      expect(element.shadowRoot?.textContent?.trim()).toBe('');
     });
 
-    it('should render error component when #product is undefined', async () => {
+    it('should render nothing when #product is undefined', async () => {
       const element = await renderComponent({
         product: undefined as unknown as Product,
       });
 
-      const errorComponent = element?.querySelector('atomic-component-error');
-      expect(errorComponent).toBeDefined();
+      expect(locators.getCommerceText(element)).toBeNull();
+      expect(element.shadowRoot?.textContent?.trim()).toBe('');
     });
   });
 
@@ -247,8 +251,8 @@ describe('atomic-product-text', () => {
 
       const commerceText = locators.getCommerceText(element);
       expect(commerceText).toBeNull();
-
-      expect(element.innerHTML).not.toContain('<atomic-commerce-text');
+      expect(locators.getHighlights(element)).toHaveLength(1);
+      expect(locators.getHighlights(element)[0].textContent).toBe('Product');
     });
 
     it('should render highlights for #excerpt field with highlight keywords', async () => {
@@ -269,8 +273,8 @@ describe('atomic-product-text', () => {
 
       const commerceText = locators.getCommerceText(element);
       expect(commerceText).toBeNull();
-
-      expect(element.innerHTML).not.toContain('<atomic-commerce-text');
+      expect(locators.getHighlights(element)).toHaveLength(1);
+      expect(locators.getHighlights(element)[0].textContent).toBe('an');
     });
 
     it('should render plain text when #field is not supported for highlighting', async () => {
@@ -279,7 +283,7 @@ describe('atomic-product-text', () => {
       });
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
       expect(commerceText?.shadowRoot?.textContent).toContain('Test Brand');
     });
 
@@ -295,7 +299,7 @@ describe('atomic-product-text', () => {
       });
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
       expect(commerceText?.shadowRoot?.textContent).toContain('Test Product Name');
     });
 
@@ -311,7 +315,7 @@ describe('atomic-product-text', () => {
       });
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
       expect(commerceText?.shadowRoot?.textContent).toContain('Test Product Name');
     });
 
@@ -334,7 +338,7 @@ describe('atomic-product-text', () => {
         });
 
         const commerceText = locators.getCommerceText(element);
-        expect(commerceText).toBeDefined();
+        expect(commerceText).not.toBeNull();
         expect(commerceText?.shadowRoot?.textContent).toContain('Test Product Name');
       });
 
@@ -356,7 +360,7 @@ describe('atomic-product-text', () => {
         });
 
         const commerceText = locators.getCommerceText(element);
-        expect(commerceText).toBeDefined();
+        expect(commerceText).not.toBeNull();
         expect(commerceText?.shadowRoot?.textContent).toContain(
           'This is an excerpt with highlights'
         );
@@ -385,7 +389,7 @@ describe('atomic-product-text', () => {
       });
 
       const commerceText = locators.getCommerceText(element);
-      expect(commerceText).toBeDefined();
+      expect(commerceText).not.toBeNull();
     });
 
     it('should handle errors gracefully when highlighting fails', async () => {
@@ -423,7 +427,7 @@ describe('atomic-product-text', () => {
 
     expect(element).toBeDefined();
     expect(commerceText).toBeNull();
-    expect(element.textContent?.trim()).toBe('');
+    expect(element.shadowRoot?.textContent?.trim()).toBe('');
   });
 
   it('should display nothing for boolean #field values', async () => {
@@ -440,7 +444,7 @@ describe('atomic-product-text', () => {
 
     expect(element).toBeDefined();
     expect(commerceText).toBeNull();
-    expect(element.textContent?.trim()).toBe('');
+    expect(element.shadowRoot?.textContent?.trim()).toBe('');
   });
 
   it('should handle special characters in #field values', async () => {
@@ -489,5 +493,28 @@ describe('atomic-product-text', () => {
 
     expect(element).toBeDefined();
     expect(element?.field).toBe('ec_name');
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should export the highlight part', async () => {
+      const element = await renderComponent({field: 'ec_name'});
+
+      expect(element.querySelector('atomic-commerce-text')).toBeNull();
+      expect(element.getAttribute('exportparts')).toBe('highlight');
+    });
+
+    it('should let the item style the highlight part', async () => {
+      addPageStyle('atomic-product::part(highlight) { color: rgb(255, 0, 0); }');
+      const element = await renderComponent({
+        field: 'ec_name',
+        product: buildFakeProduct({
+          ec_name: 'Test Product Name',
+          nameHighlights: [{offset: 5, length: 7}],
+        }),
+      });
+
+      const [highlight] = locators.getHighlights(element);
+      expect(getComputedStyle(highlight).color).toBe('rgb(255, 0, 0)');
+    });
   });
 });

@@ -10,6 +10,7 @@ import {buildFakeInteractiveProduct} from '@/vitest-utils/testing-helpers/fixtur
 import {buildFakeProduct} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/product';
 import {AtomicProductLink} from './atomic-product-link';
 import './atomic-product-link';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
 
@@ -51,9 +52,9 @@ describe('atomic-product-link', () => {
 
     const {element, atomicInterface, atomicProduct} =
       await renderInAtomicProduct<AtomicProductLink>({
-        template: html`<atomic-product-link .hrefTemplate=${options.hrefTemplate}>
-          ${ifDefined(options.slotContent)} ${attributesSlot}
-        </atomic-product-link>`,
+        template: html`<atomic-product-link .hrefTemplate=${options.hrefTemplate}
+          >${ifDefined(options.slotContent)}${attributesSlot}</atomic-product-link
+        >`,
         selector: 'atomic-product-link',
         product: productToUse,
         interactiveProduct: interactiveProductToUse,
@@ -79,7 +80,7 @@ describe('atomic-product-link', () => {
       element,
       atomicProduct,
       link: page.getByRole('link'),
-      productText: () => element.querySelector('atomic-product-text'),
+      productText: () => element.shadowRoot?.querySelector('atomic-product-text') ?? null,
       parts: (element: AtomicProductLink) => {
         const qs = (selector: string) => element.shadowRoot?.querySelector(selector);
         return {
@@ -97,8 +98,8 @@ describe('atomic-product-link', () => {
 
   it('should render nothing when product is not available', async () => {
     const {element} = await renderProductLink({product: undefined});
-    expect(element).toBeDefined();
-    expect(element?.textContent?.trim()).toBe('');
+    expect(element.shadowRoot?.querySelector('a')).toBeNull();
+    expect(element.shadowRoot?.textContent?.trim()).toBe('');
   });
 
   it('should render a link with correct href from product clickUri', async () => {
@@ -111,7 +112,7 @@ describe('atomic-product-link', () => {
   it('should render default product text when no slot content provided', async () => {
     const {productText} = await renderProductLink();
 
-    expect(productText).toBeTruthy();
+    expect(productText()).not.toBeNull();
     expect(productText()?.getAttribute('field')).toBe('ec_name');
     expect(productText()?.getAttribute('default')).toBe('no-title');
   });
@@ -121,7 +122,12 @@ describe('atomic-product-link', () => {
       slotContent: 'Custom link content',
     });
 
-    expect(link.first().element()?.textContent).toContain('Custom link content');
+    const slot = link.first().element()?.querySelector('slot');
+    const slottedText = slot
+      ?.assignedNodes()
+      .map((node) => node.textContent)
+      .join('');
+    expect(slottedText).toContain('Custom link content');
   });
 
   describe('#initialize', () => {
@@ -279,12 +285,11 @@ describe('atomic-product-link', () => {
     }
 
     await element?.updateComplete;
-    const errorComponent = element?.querySelector('atomic-component-error');
+    const errorComponent = element?.shadowRoot?.querySelector('atomic-component-error');
     expect(errorComponent).toBeTruthy();
   });
   describe('#clickLink', () => {
-    const getRenderedAnchor = (element: HTMLElement) =>
-      Array.from(element.querySelectorAll('a')).find((anchor) => !anchor.hasAttribute('slot'))!;
+    const getRenderedAnchor = (element: HTMLElement) => element.shadowRoot!.querySelector('a')!;
 
     const recordClickTargets = (anchor: HTMLAnchorElement) => {
       const targets: (string | null)[] = [];
@@ -369,7 +374,85 @@ describe('atomic-product-link', () => {
       const element = document.createElement('atomic-product-link');
 
       expect(() => element.clickLink({newTab: true})).not.toThrow();
-      expect(element.querySelector('a')).toBeNull();
+      expect(element.shadowRoot).toBeNull();
+    });
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the link in its shadow root with the link part', async () => {
+      const {element, parts} = await renderProductLink();
+
+      expect(element.querySelector('a:not([slot])')).toBeNull();
+      expect(parts(element).link).toHaveAttribute('part', 'link');
+      expect(element.getAttribute('exportparts')).toBe('link, highlight');
+    });
+
+    it('should render the fallback name when the default slot is empty', async () => {
+      const {element, parts} = await renderProductLink();
+
+      expect(parts(element).link!.querySelector('slot')!.assignedNodes()).toHaveLength(0);
+      expect(parts(element).productText).not.toBeNull();
+    });
+
+    it('should render the fallback when the default slot holds only whitespace', async () => {
+      await renderProductLink({slotContent: '\n   \n'});
+
+      await expect.element(page.getByRole('link', {name: 'Test Product Name'})).toBeInTheDocument();
+    });
+
+    it('should render the fallback next to an attributes slot written on several lines', async () => {
+      const {element, parts} = await renderProductLink({
+        slotContent: html` <a slot="attributes" target="_blank"></a> `,
+      });
+
+      await expect.element(page.getByRole('link', {name: 'Test Product Name'})).toBeInTheDocument();
+      expect(parts(element).link).toHaveAttribute('target', '_blank');
+    });
+
+    it('should let the item style the link part', async () => {
+      addPageStyle('atomic-product::part(link) { font-weight: 900; }');
+      const {element, parts} = await renderProductLink();
+
+      expect(getComputedStyle(parts(element).link!).fontWeight).toBe('900');
+    });
+
+    it('should apply --atomic-product-link-color to the link', async () => {
+      addPageStyle('atomic-product { --atomic-product-link-color: rgb(1, 2, 3); }');
+      const {element, parts} = await renderProductLink();
+
+      expect(getComputedStyle(parts(element).link!).color).toBe('rgb(1, 2, 3)');
+    });
+  });
+
+  // KIT-4492: a shadow DOM atomic-product-text used to reset its font and display inside the link.
+  describe('with an atomic-product-text inside the link', () => {
+    const assertTextMatchesLink = (text: Element, link: Element, atomicProduct: HTMLElement) => {
+      expect(getComputedStyle(text).display).toBe('inline');
+      expect(getComputedStyle(text).fontSize).toBe(getComputedStyle(atomicProduct).fontSize);
+      expect(getComputedStyle(text).fontFamily).toBe(getComputedStyle(atomicProduct).fontFamily);
+      expect(getComputedStyle(text).color).toBe(getComputedStyle(link).color);
+    };
+
+    it('should style a slotted atomic-product-text like the link', async () => {
+      addPageStyle('atomic-product { font-size: 27px; font-family: serif; }');
+      const {element, parts, atomicProduct} = await renderProductLink({
+        slotContent: html`<atomic-product-text field="ec_name"></atomic-product-text>`,
+      });
+      const text = element.querySelector('atomic-product-text')!;
+      await text.updateComplete;
+
+      expect(text.assignedSlot).not.toBeNull();
+      expect(getComputedStyle(text).fontSize).toBe('27px');
+      assertTextMatchesLink(text, parts(element).link!, atomicProduct);
+    });
+
+    it('should style the default atomic-product-text like the link', async () => {
+      addPageStyle('atomic-product { font-size: 27px; font-family: serif; }');
+      const {element, parts, atomicProduct} = await renderProductLink();
+      const text = parts(element).productText!;
+
+      expect(getComputedStyle(text).fontSize).toBe('27px');
+      assertTextMatchesLink(text, parts(element).link!, atomicProduct);
     });
   });
 });

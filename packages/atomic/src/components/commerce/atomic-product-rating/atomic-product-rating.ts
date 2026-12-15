@@ -1,5 +1,5 @@
 import {type Product, ProductTemplatesHelpers} from '@coveo/headless/commerce';
-import {css, html, LitElement} from 'lit';
+import {html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller.js';
@@ -9,17 +9,20 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types.js';
-import {LightDomMixin} from '@/src/mixins/light-dom';
-import {IconSlotController, renderBeforeChildren} from '@/src/utils/icon-slot-utils';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
 import Star from '../../../images/star.svg';
 import {renderRating} from '../../common/atomic-rating/rating';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface.js';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-product-rating` element renders a star rating.
  *
  * @part value-rating - The wrapper that contains the row of inactive stars and the row of active stars.
  * @part value-rating-icon - The individual star icons used in the rating display.
+ * @part rating-details - The value of the `rating-details-field`, next to the rating.
  *
  * @cssprop --atomic-rating-icon-active-color - Color of the icon when active.
  * @cssprop --atomic-rating-icon-inactive-color - Color of the icon when inactive.
@@ -29,8 +32,9 @@ import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerc
  */
 @customElement('atomic-product-rating')
 @bindings()
+@withTailwindStyles
 export class AtomicProductRating
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<CommerceBindings>
 {
   @state() public bindings!: CommerceBindings;
@@ -40,24 +44,7 @@ export class AtomicProductRating
 
   @state() private product!: Product;
 
-  static styles = [
-    ratingStyles,
-    css`
-      atomic-product-rating > svg[slot='icon'] {
-        position: absolute !important;
-        width: 0 !important;
-        height: 0 !important;
-        overflow: hidden !important;
-        visibility: hidden !important;
-      }
-    `,
-  ];
-
-  protected createRenderRoot() {
-    const root = super.createRenderRoot();
-    renderBeforeChildren(this, this.renderOptions);
-    return root;
-  }
+  static styles = [itemFieldStyles, ratingStyles];
 
   /**
    * The numerical field whose values you want to display as a rating.
@@ -105,6 +92,11 @@ export class AtomicProductRating
 
   @state() private numberOfStars: number | null = null;
   @state() private ratingDetails: string | number | null = null;
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['value-rating', 'value-rating-icon', 'rating-details']);
+  }
 
   public initialize() {
     if (!this.product && this.productController.item) {
@@ -175,7 +167,9 @@ export class AtomicProductRating
             ${when(
               this.ratingDetails !== null,
               () => html`
-                <span class="text-neutral-dark rating-details pl-1"> (${this.ratingDetails}) </span>
+                <span part="rating-details" class="text-neutral-dark rating-details pl-1">
+                  (${this.ratingDetails})
+                </span>
               `
             )}
           </div>

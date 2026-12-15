@@ -13,25 +13,34 @@ import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard.js';
 import type {InitializableComponent} from '@/src/decorators/types.js';
 import {multiClassMap, tw} from '@/src/directives/multi-class-map.js';
-import {LightDomMixin} from '@/src/mixins/light-dom.js';
 import {defaultCurrencyFormatter} from '../../common/formats/format-common.js';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface.js';
 import {parseValue} from '../product-template-component-utils/product-utils.js';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-product-price` component renders the price of a product.
+ *
+ * @part price - The current price, which is the promotional price when the product has one.
+ * @part original-price - The original price, struck through, when the product has a promotional price.
  */
 @customElement('atomic-product-price')
 @bindings()
+@withTailwindStyles
 export class AtomicProductPrice
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<CommerceBindings>
 {
-  static styles = css`
-    atomic-product-price.display-grid div {
-      flex-direction: column;
-    }
-  `;
+  static styles = [
+    itemFieldStyles,
+    css`
+      :host(.display-grid) div {
+        flex-direction: column;
+      }
+    `,
+  ];
 
   @state()
   bindings!: CommerceBindings;
@@ -44,6 +53,11 @@ export class AtomicProductPrice
   @bindStateToController('context')
   @state()
   contextState!: ContextState;
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['price', 'original-price']);
+  }
 
   initialize() {
     this.context = buildContext(this.bindings.engine);
@@ -97,10 +111,10 @@ export class AtomicProductPrice
 
     return html`
       <div class="flex flex-wrap gap-1">
-        <div class=${multiClassMap(priceClasses)}>
+        <div part="price" class=${multiClassMap(priceClasses)}>
           ${this.getFormattedValue(hasPromo ? 'ec_promo_price' : 'ec_price')}
         </div>
-        <div class=${multiClassMap(promoClasses)}>
+        <div part="original-price" class=${multiClassMap(promoClasses)}>
           ${hasPromo ? this.getFormattedValue('ec_price') : '\u200B'}
         </div>
       </div>

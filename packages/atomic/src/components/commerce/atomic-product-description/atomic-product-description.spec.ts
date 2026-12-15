@@ -8,6 +8,7 @@ import {userEvent} from 'vitest/browser';
 import type {TruncateAfter} from '../../common/expandable-text/expandable-text';
 import './atomic-product-description';
 import type {AtomicProductDescription} from './atomic-product-description';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 const LINE_HEIGHT = 16;
 
@@ -49,13 +50,20 @@ describe('atomic-product-description', () => {
       element,
       locators: {
         get text() {
-          return element.querySelector('atomic-commerce-text');
+          return (
+            element.shadowRoot
+              ?.querySelector('atomic-product-text')
+              ?.shadowRoot?.querySelector('atomic-commerce-text') ?? null
+          );
         },
         get expandableDiv() {
-          return element.querySelector('.expandable-text');
+          return element.shadowRoot?.querySelector<HTMLElement>('[part="expandable-text"]') ?? null;
         },
         get button() {
-          return element.querySelector('button');
+          return (
+            element.shadowRoot?.querySelector<HTMLElement>('[part="expandable-text-button"]') ??
+            null
+          );
         },
       },
     };
@@ -63,7 +71,8 @@ describe('atomic-product-description', () => {
 
   it('should render nothing when there are no description', async () => {
     const {element} = await renderProductDescription({ec_shortdesc: ''});
-    expect(element).toBeEmptyDOMElement();
+    expect(element.shadowRoot?.querySelector('[part="expandable-text"]')).toBeNull();
+    expect(element.shadowRoot?.textContent?.trim()).toBe('');
   });
 
   it('should have isCollapsible as `false` by default', async () => {
@@ -163,5 +172,25 @@ describe('atomic-product-description', () => {
     });
 
     expect(locators.text).toHaveAttribute('value', 'This is a description for child product.');
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the text in its shadow root with its parts', async () => {
+      const {element, locators} = await renderProductDescription();
+
+      expect(element.querySelector('.expandable-text')).toBeNull();
+      expect(locators.expandableDiv).not.toBeNull();
+      expect(locators.button).not.toBeNull();
+      expect(element.getAttribute('exportparts')).toBe(
+        'expandable-text, expandable-text-button, highlight'
+      );
+    });
+
+    it('should let the item style the expandable text part', async () => {
+      addPageStyle('atomic-product::part(expandable-text) { color: rgb(255, 0, 0); }');
+      const {locators} = await renderProductDescription();
+
+      expect(getComputedStyle(locators.expandableDiv!).color).toBe('rgb(255, 0, 0)');
+    });
   });
 });

@@ -21,7 +21,6 @@ test.describe('atomic-product-numeric-field-value', () => {
       el.dispatchEvent(event);
     });
 
-    const textContent = await element.textContent();
-    expect(textContent).toContain('Formatted:');
+    await expect(element).toContainText('Formatted:');
   });
 });
