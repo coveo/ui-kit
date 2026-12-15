@@ -16,9 +16,7 @@ export function buildInteractiveCitationAnalyticsClient(
       if (answerId !== undefined && headAnswerId !== undefined && answerId !== headAnswerId) {
         return logOpenGeneratedAnswerFollowUpSource(citationId, answerId);
       }
-      return answerId !== undefined
-        ? logOpenGeneratedAnswerSource(citationId, answerId)
-        : logOpenGeneratedAnswerSource(citationId);
+      return logOpenGeneratedAnswerSource(citationId, answerId);
     },
   };
 }

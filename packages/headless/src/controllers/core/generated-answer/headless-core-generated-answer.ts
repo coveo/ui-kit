@@ -91,40 +91,22 @@ export interface GeneratedAnswer extends Controller {
   disable(): void;
   /**
    * Logs a custom event indicating the generated answer was copied to the clipboard.
-   * @deprecated The `logCopyToClipboard` method is deprecated and will be removed in a future major version. The method will now take a required `answerId` parameter to specify which answer is being copied, and will log the copy action with the provided `answerId` for analytics.
+   * @param answerId - The ID of the copied answer. Defaults to the ID of the main generated answer.
    */
-  logCopyToClipboard(): void;
-  /**
-   * Logs a custom event indicating the generated answer was copied to the clipboard.
-   * @param answerId - Answer Id of the copied answer.
-   */
-  logCopyToClipboard(answerId: string): void;
+  logCopyToClipboard(answerId?: string): void;
   /**
    * Logs a custom event indicating a cited source link was clicked.
    * @param citationId - The ID of the clicked citation.
-   * @deprecated The `logCitationClick` method is deprecated and will be removed in a future major version. The method will now take a required `answerId` parameter to specify which answer is being clicked, and will log the click action with the provided `answerId` for analytics.
+   * @param answerId - The ID of the answer that contains the citation. Defaults to the ID of the main generated answer.
    */
-  logCitationClick(citationId: string): void;
-  /**
-   * Logs a custom event indicating a cited source link was clicked.
-   * @param citationId - The ID of the clicked citation.
-   * @param answerId - Answer Id of the clicked citation's answer.
-   */
-  logCitationClick(citationId: string, answerId: string): void;
+  logCitationClick(citationId: string, answerId?: string): void;
   /**
    * Logs a custom event indicating a cited source link was hovered.
    * @param citationId - The ID of the hovered citation.
    * @param citationHoverTimeMs - The number of milliseconds spent hovering over the citation.
-   * @deprecated The `logCitationHover` method is deprecated and will be removed in a future major version. The method will now take a required `answerId` parameter to specify which answer is being hovered, and will log the hover action with the provided `answerId` for analytics.
+   * @param answerId - The ID of the answer that contains the citation. Defaults to the ID of the main generated answer.
    */
-  logCitationHover(citationId: string, citationHoverTimeMs: number): void;
-  /**
-   * Logs a custom event indicating a cited source link was hovered.
-   * @param citationId - The ID of the hovered citation.
-   * @param citationHoverTimeMs - The number of milliseconds spent hovering over the citation.
-   * @param answerId - Answer Id of the hovered citation's answer.
-   */
-  logCitationHover(citationId: string, citationHoverTimeMs: number, answerId: string): void;
+  logCitationHover(citationId: string, citationHoverTimeMs: number, answerId?: string): void;
 }
 
 export interface GeneratedAnswerPropsInitialState {
@@ -255,19 +237,10 @@ export function buildCoreGeneratedAnswer(
       dispatch(sendGeneratedAnswerFeedback());
     },
 
-    // TODO: SFINT-6665
     logCitationClick(citationId: string, answerId?: string) {
-      if (answerId === undefined) {
-        warnDeprecatedOnce(
-          engine.logger,
-          'Calling `logCitationClick` without an `answerId`',
-          "Pass the clicked citation's answer ID as the second argument."
-        );
-      }
       dispatch(analyticsClient.logOpenGeneratedAnswerSource(citationId, answerId));
     },
 
-    // TODO: SFINT-6665
     logCitationHover(citationId: string, citationHoverTimeMs: number, answerId?: string) {
       dispatch(analyticsClient.logHoverCitation(citationId, citationHoverTimeMs, answerId));
     },
@@ -322,7 +295,6 @@ export function buildCoreGeneratedAnswer(
       }
     },
 
-    // TODO: SFINT-6665
     logCopyToClipboard(answerId?: string) {
       dispatch(analyticsClient.logCopyGeneratedAnswer(answerId));
     },

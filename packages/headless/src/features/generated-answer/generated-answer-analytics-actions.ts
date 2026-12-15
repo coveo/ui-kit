@@ -44,10 +44,6 @@ export const logRetryGeneratedAnswer = (): LegacySearchAction =>
     client.makeRetryGeneratedAnswer()
   );
 
-// TODO: SFINT-6665
-// Overloading the function here for backward compatibility because #logOpenGeneratedAnswerSource will eventually take an answerId.
-export function logOpenGeneratedAnswerSource(citationId: string): CustomAction;
-export function logOpenGeneratedAnswerSource(citationId: string, answerId: string): CustomAction;
 export function logOpenGeneratedAnswerSource(citationId: string, answerId?: string): CustomAction {
   return makeAnalyticsAction({
     prefix: 'analytics/generatedAnswer/openAnswerSource',
@@ -87,14 +83,6 @@ export function logOpenGeneratedAnswerSource(citationId: string, answerId?: stri
   });
 }
 
-// TODO: SFINT-6665
-// Overloading the function here for backward compatibility because #logHoverCitation will eventually take an answerId.
-export function logHoverCitation(citationId: string, citationHoverTimeInMs: number): CustomAction;
-export function logHoverCitation(
-  citationId: string,
-  citationHoverTimeInMs: number,
-  answerId: string
-): CustomAction;
 export function logHoverCitation(
   citationId: string,
   citationHoverTimeInMs: number,
@@ -152,10 +140,6 @@ export function logGeneratedAnswerOpenInlineLink(
   });
 }
 
-// TODO: SFINT-6665
-// Overloading the function here for backward compatibility because #logLikeGeneratedAnswer will eventually take an answerId.
-export function logLikeGeneratedAnswer(): CustomAction;
-export function logLikeGeneratedAnswer(answerId: string): CustomAction;
 export function logLikeGeneratedAnswer(answerId?: string): CustomAction {
   return makeAnalyticsAction({
     prefix: 'analytics/generatedAnswer/like',
@@ -181,10 +165,6 @@ export function logLikeGeneratedAnswer(answerId?: string): CustomAction {
   });
 }
 
-// TODO: SFINT-6665
-// Overloading the function here for backward compatibility because #logDislikeGeneratedAnswer will eventually take an answerId.
-export function logDislikeGeneratedAnswer(): CustomAction;
-export function logDislikeGeneratedAnswer(answerId: string): CustomAction;
 export function logDislikeGeneratedAnswer(answerId?: string): CustomAction {
   return makeAnalyticsAction({
     prefix: 'analytics/generatedAnswer/dislike',
@@ -383,10 +363,6 @@ export const logGeneratedAnswerCollapse = (): CustomAction =>
     },
   });
 
-// TODO: SFINT-6665
-// Overloading the function here for backward compatibility because #logCopyGeneratedAnswer will eventually take an answerId.
-export function logCopyGeneratedAnswer(): CustomAction;
-export function logCopyGeneratedAnswer(answerId: string): CustomAction;
 export function logCopyGeneratedAnswer(answerId?: string): CustomAction {
   return makeAnalyticsAction({
     prefix: 'analytics/generatedAnswer/copy',
