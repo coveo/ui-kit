@@ -2359,15 +2359,9 @@ export interface GeneratedAnswer extends Controller {
     enable(): void;
     expand(): void;
     like(): void;
-    // @deprecated
-    logCitationClick(citationId: string): void;
-    logCitationClick(citationId: string, answerId: string): void;
-    // @deprecated
-    logCitationHover(citationId: string, citationHoverTimeMs: number): void;
-    logCitationHover(citationId: string, citationHoverTimeMs: number, answerId: string): void;
-    // @deprecated
-    logCopyToClipboard(): void;
-    logCopyToClipboard(answerId: string): void;
+    logCitationClick(citationId: string, answerId?: string): void;
+    logCitationHover(citationId: string, citationHoverTimeMs: number, answerId?: string): void;
+    logCopyToClipboard(answerId?: string): void;
     openFeedbackModal(): void;
     retry(): void;
     sendFeedback(feedback: GeneratedAnswerFeedback): void;
@@ -2383,12 +2377,8 @@ export interface GeneratedAnswerActionCreators {
 
 // @public
 interface GeneratedAnswerAnalyticsClient {
-    // @deprecated (undocumented)
-    logCopyGeneratedAnswer(): CustomAction;
     // (undocumented)
     logCopyGeneratedAnswer(answerId?: string): CustomAction;
-    // @deprecated (undocumented)
-    logDislikeGeneratedAnswer(): CustomAction;
     // (undocumented)
     logDislikeGeneratedAnswer(answerId?: string): CustomAction;
     // (undocumented)
@@ -2399,20 +2389,14 @@ interface GeneratedAnswerAnalyticsClient {
     logGeneratedAnswerFeedback: (feedback: GeneratedAnswerFeedback) => CustomAction;
     // (undocumented)
     logGeneratedAnswerStreamEnd(answerGenerated: boolean, answerId?: string, answerTextIsEmpty?: boolean): CustomAction;
-    // @deprecated (undocumented)
-    logHoverCitation(citationId: string, citationHoverTimeMs: number): CustomAction;
     // (undocumented)
     logHoverCitation(citationId: string, citationHoverTimeMs: number, answerId?: string): CustomAction;
     // Warning: (ae-forgotten-export) The symbol "CustomAction" needs to be exported by the entry point index.d.ts
     //
-    // @deprecated (undocumented)
-    logLikeGeneratedAnswer(): CustomAction;
     // (undocumented)
     logLikeGeneratedAnswer(answerId?: string): CustomAction;
     // (undocumented)
     logOpenGeneratedAnswerFollowUpSource?(citationId: string, answerId: string): CustomAction;
-    // @deprecated (undocumented)
-    logOpenGeneratedAnswerSource(citationId: string): CustomAction;
     // (undocumented)
     logOpenGeneratedAnswerSource(citationId: string, answerId?: string): CustomAction;
     // Warning: (ae-forgotten-export) The symbol "LegacySearchAction" needs to be exported by the entry point index.d.ts

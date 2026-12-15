@@ -23,7 +23,7 @@ describe('buildInteractiveCitationAnalyticsClient', () => {
 
     client.logCitationOpen(citationId);
 
-    expect(logOpenGeneratedAnswerSource).toHaveBeenCalledWith(citationId);
+    expect(logOpenGeneratedAnswerSource).toHaveBeenCalledWith(citationId, undefined);
     expect(logOpenGeneratedAnswerFollowUpSource).not.toHaveBeenCalled();
   });
 

@@ -181,7 +181,6 @@ export function buildGeneratedAnswerWithFollowUps(
       }
     },
 
-    // TODO: SFINT-6665
     logCopyToClipboard(answerId?: string) {
       if (!answerId || this.state.answerId === answerId) {
         controller.logCopyToClipboard();
@@ -190,7 +189,6 @@ export function buildGeneratedAnswerWithFollowUps(
       engine.dispatch(analyticsClient.logCopyGeneratedAnswer(answerId));
     },
 
-    // TODO: SFINT-6665
     logCitationClick(citationId: string, answerId?: string) {
       const headAnswerId = generativeQuestionAnsweringIdSelector(engine.state);
       if (!answerId || answerId === headAnswerId) {
@@ -200,7 +198,6 @@ export function buildGeneratedAnswerWithFollowUps(
       }
     },
 
-    // TODO: SFINT-6665
     logCitationHover(citationId: string, citationHoverTimeMs: number, answerId?: string) {
       if (!answerId || this.state.answerId === answerId) {
         controller.logCitationHover(citationId, citationHoverTimeMs);
