@@ -15,13 +15,13 @@ export class AtomicInsightResultActionBar extends ItemSectionMixin(
     atomic-insight-result-action-bar {
       @apply invisible absolute -top-4 right-6 flex;
     }
-    atomic-insight-result-action-bar > :not(:last-child) button {
+    atomic-insight-result-action-bar > :not(:last-child)::part(result-action-button) {
       @apply rounded-r-none border-r-0;
     }
-    atomic-insight-result-action-bar > :not(:last-child) button:hover {
+    atomic-insight-result-action-bar > :not(:last-child)::part(result-action-button):hover {
       @apply border-r;
     }
-    atomic-insight-result-action-bar > :not(:first-child) button {
+    atomic-insight-result-action-bar > :not(:first-child)::part(result-action-button) {
       @apply rounded-tl-none rounded-bl-none;
     }
   `

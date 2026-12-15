@@ -1,10 +1,5 @@
 import DOMPurify from 'dompurify';
-import {
-  nothing,
-  type ReactiveController,
-  type ReactiveControllerHost,
-  type RenderOptions,
-} from 'lit';
+import {nothing, type ReactiveController, type ReactiveControllerHost} from 'lit';
 import {Directive, directive} from 'lit/directive.js';
 import {isIconURL} from './asset-path-utils';
 
@@ -247,14 +242,3 @@ class CloneIconDirective extends Directive {
  * the `<svg>` changes. Renders nothing when there is no `<svg>`.
  */
 export const cloneIcon = directive(CloneIconDirective);
-
-/**
- * Makes a host without a shadow root render before its children. An icon `<svg>` appended after the first render then
- * stays out of the content Lit renders, which Lit would otherwise remove along with that content when it changes.
- * Call it from `createRenderRoot`.
- */
-export const renderBeforeChildren = (host: HTMLElement, renderOptions: RenderOptions) => {
-  const marker = document.createComment('');
-  host.insertBefore(marker, host.firstChild);
-  renderOptions.renderBefore = marker;
-};

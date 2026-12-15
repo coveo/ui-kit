@@ -9,10 +9,7 @@ import type {SearchCommerceSuccessResponse} from '../../../api/commerce/search/r
 import {validatePayload} from '../../../utils/validate-payload.js';
 import {buildBaseCommerceAPIRequest} from '../common/base-commerce-api-request-builder.js';
 import {buildFilterableCommerceAPIRequest} from '../common/filterable-commerce-api-request-builder.js';
-import {
-  deleteAllCoreFacets,
-  updateAutoSelectionForAllCoreFacets,
-} from '../facets/core-facet/core-facet-actions.js';
+import {deleteAllCoreFacets} from '../facets/core-facet/core-facet-actions.js';
 import {selectPage} from '../pagination/pagination-actions.js';
 import {perPagePrincipalSelector} from '../pagination/pagination-selectors.js';
 import {type UpdateQueryPayload, updateQuery} from '../query/query-actions.js';
@@ -148,7 +145,6 @@ export const prepareForSearchWithQuery = createAsyncThunk<
     dispatch(deleteAllCoreFacets());
   }
 
-  dispatch(updateAutoSelectionForAllCoreFacets({allow: true}));
   dispatch(
     updateQuery({
       query: payload.query,

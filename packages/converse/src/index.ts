@@ -60,7 +60,8 @@
  * agent's messages and tool calls, the activities and the surfaces they create.
  *
  * @groupDescription Actions
- * The messages {@link Session.dispatchAction} accepts, and how a failed action is reported.
+ * The messages {@link Session.dispatchAction} accepts, the app's page actions included, and how a
+ * failed action is reported.
  *
  * @groupDescription Surfaces
  * The A2-UI surfaces the endpoint creates, their data model and the renderer stream.
@@ -99,6 +100,7 @@ export type {
   ContractsSchema,
   ComponentContractSchema,
   ComponentActionNames,
+  PageAction,
   ParsableSchema,
   SafeParseResult,
   ParseIssue,

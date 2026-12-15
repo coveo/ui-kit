@@ -53,7 +53,7 @@ cp -r node_modules/@coveo/atomic-react/dist/lang public/lang
 
 ## Bundlers
 
-Build Atomic React apps with [Vite](https://vite.dev/) or [Rsbuild](https://rsbuild.rs/). We don't recommend [esbuild](https://esbuild.github.io/) or tools built on it: when your app imports a value from `@coveo/atomic`, such as `initializeBindings`, they bundle Atomic components that your app doesn't use, about 0.8 MB more JavaScript on a small page.
+Build Atomic React apps with [Vite](https://vite.dev/) or [Rsbuild](https://rsbuild.rs/). We don't recommend [esbuild](https://esbuild.github.io/) or tools built on it: when your app imports a value from `@coveo/atomic`, such as `initializeBindings`, a small page loads about 0.1 MB more JavaScript, split into many more files.
 
 ## Documentation
 

@@ -157,12 +157,10 @@ interface AnswerApiQueryParams extends Omit<SearchRequest, keyof (BaseParam & Au
 
 // Warning: (ae-forgotten-export) The symbol "BaseCommerceFacetRequest" needs to be exported by the entry point commerce.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "AnyFacetValueRequest" needs to be exported by the entry point commerce.index.d.ts
-// Warning: (ae-forgotten-export) The symbol "CategoryFacetDelimitingCharacter" needs to be exported by the entry point commerce.index.d.ts
-// Warning: (ae-forgotten-export) The symbol "NumericFacetExtraProperties" needs to be exported by the entry point commerce.index.d.ts
-// Warning: (ae-forgotten-export) The symbol "FreezableFacetRequestProperties" needs to be exported by the entry point commerce.index.d.ts
+// Warning: (ae-forgotten-export) The symbol "NumericFacetIntervalProperty" needs to be exported by the entry point commerce.index.d.ts
 //
 // @public (undocumented)
-type AnyFacetRequest = BaseCommerceFacetRequest<AnyFacetValueRequest, FacetType> & Partial<CategoryFacetDelimitingCharacter & NumericFacetExtraProperties & FreezableFacetRequestProperties>;
+type AnyFacetRequest = BaseCommerceFacetRequest<AnyFacetValueRequest, FacetType> & Partial<NumericFacetIntervalProperty>;
 
 // Warning: (ae-forgotten-export) The symbol "FacetRequest" needs to be exported by the entry point commerce.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "RangeFacetRequest" needs to be exported by the entry point commerce.index.d.ts
@@ -340,6 +338,7 @@ type BaseCommerceFacetRequest<Value, Type extends FacetType> = Pick<FacetRequest
     values: Value[];
     initialNumberOfValues?: number;
     numberOfValues?: number;
+    freezeCurrentValues?: boolean;
 };
 
 // @public (undocumented)
@@ -826,11 +825,6 @@ interface CategoryFacetBreadcrumb extends DeselectableValue {
     path: CategoryFacetValue_2[];
 }
 
-// @public (undocumented)
-type CategoryFacetDelimitingCharacter = {
-    delimitingCharacter: string;
-};
-
 // Warning: (ae-forgotten-export) The symbol "CoreCommerceFacetOptions" needs to be exported by the entry point commerce.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "SearchableFacetOptions" needs to be exported by the entry point commerce.index.d.ts
 //
@@ -858,7 +852,7 @@ interface CategoryFacetRequest extends BaseFacetRequest, CurrentValues<CategoryF
 // Warning: (ae-forgotten-export) The symbol "InitialNumberOfValuesProperty" needs to be exported by the entry point commerce.index.d.ts
 //
 // @public (undocumented)
-type CategoryFacetResponse = BaseFacetResponse_2<CategoryFacetValue, 'hierarchical'> & CategoryFacetDelimitingCharacter & InitialNumberOfValuesProperty;
+type CategoryFacetResponse = BaseFacetResponse_2<CategoryFacetValue, 'hierarchical'> & InitialNumberOfValuesProperty;
 
 // @public (undocumented)
 type CategoryFacetResponse_2 = BaseFacetResponse<CategoryFacetValue_2>;
@@ -1159,6 +1153,11 @@ interface CommerceAPIErrorStatusResponse {
     // (undocumented)
     type: string;
 }
+
+// Warning: (ae-forgotten-export) The symbol "AnyFacetRequest" needs to be exported by the entry point commerce.index.d.ts
+//
+// @public
+type CommerceAPIFacetRequest = Pick<AnyFacetRequest, 'field' | 'type' | 'values' | 'numberOfValues' | 'freezeCurrentValues' | 'interval'>;
 
 // @public (undocumented)
 type CommerceApiMethod = 'listing' | 'search' | 'recommendations' | 'search/productSuggest' | 'search/querySuggest' | 'search/redirect' | 'querySuggest' | 'facet' | 'badges';
@@ -2327,8 +2326,10 @@ interface FacetsParam {
 
 // @public (undocumented)
 interface FacetsParam_2 {
+    // Warning: (ae-forgotten-export) The symbol "CommerceAPIFacetRequest" needs to be exported by the entry point commerce.index.d.ts
+    //
     // (undocumented)
-    facets?: AnyFacetRequest[];
+    facets?: CommerceAPIFacetRequest[];
 }
 
 // @public
@@ -2588,12 +2589,6 @@ interface FollowUpAnswersState {
 interface Freezable {
     freezeCurrentValues: boolean;
 }
-
-// @public (undocumented)
-type FreezableFacetRequestProperties = {
-    preventAutoSelect: boolean;
-    freezeCurrentValues?: boolean;
-};
 
 // @public
 interface FunctionExecutionTrigger {
@@ -3384,7 +3379,6 @@ type NumericFacetBreadcrumb = Breadcrumb_2<NumericFacetValue_2>;
 type NumericFacetDomain = {
     min: number;
     max: number;
-    increment: number;
 };
 
 // @public
@@ -3407,6 +3401,11 @@ type NumericFacetExtraProperties = {
 
 // @public (undocumented)
 type NumericFacetInterval = 'continuous' | 'discrete' | 'even' | 'equiprobable';
+
+// Warning: (ae-forgotten-export) The symbol "NumericFacetExtraProperties" needs to be exported by the entry point commerce.index.d.ts
+//
+// @public (undocumented)
+type NumericFacetIntervalProperty = Pick<NumericFacetExtraProperties, 'interval'>;
 
 // @public (undocumented)
 interface NumericFacetRequest extends BaseRangeFacetRequest, CurrentValues<NumericRangeRequest>, Type<'numericalRange'> {
@@ -5837,7 +5836,6 @@ export interface WordCorrection {
 // (ae-forgotten-export) The symbol "NumericFacetDomain_3" needs to be exported by the entry point commerce.index.d.ts
 // (ae-forgotten-export) The symbol "PrepareAnalyticsFunction" needs to be exported by the entry point commerce.index.d.ts
 // (ae-forgotten-export) The symbol "ThunkExtraArguments" needs to be exported by the entry point commerce.index.d.ts
-// (ae-forgotten-export) The symbol "AnyFacetRequest" needs to be exported by the entry point commerce.index.d.ts
 // (ae-forgotten-export) The symbol "NumericFacetDomain" needs to be exported by the entry point commerce.index.d.ts
 // (ae-forgotten-export) The symbol "NumericFacetInterval" needs to be exported by the entry point commerce.index.d.ts
 // (ae-forgotten-export) The symbol "RegisterQuerySetQueryActionCreatorPayload" needs to be exported by the entry point commerce.index.d.ts

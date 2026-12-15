@@ -4,23 +4,14 @@ import type {
   FacetRequest,
   FacetValueRequest,
 } from '../../../../facets/facet-set/interfaces/request.js';
-import type {
-  CategoryFacetDelimitingCharacter,
-  FacetType,
-  NumericFacetExtraProperties,
-} from './common.js';
+import type {FacetType, NumericFacetExtraProperties} from './common.js';
 
-type FreezableFacetRequestProperties = {
-  preventAutoSelect: boolean;
-  freezeCurrentValues?: boolean;
-};
+type NumericFacetIntervalProperty = Pick<NumericFacetExtraProperties, 'interval'>;
 
 export type CategoryFacetRequest = BaseCommerceFacetRequest<
   CategoryFacetValueRequest,
   'hierarchical'
-> &
-  CategoryFacetDelimitingCharacter &
-  FreezableFacetRequestProperties;
+>;
 
 export interface CategoryFacetValueRequest extends BaseFacetValueRequest {
   children: CategoryFacetValueRequest[];
@@ -28,11 +19,9 @@ export interface CategoryFacetValueRequest extends BaseFacetValueRequest {
 }
 
 export type NumericFacetRequest = BaseCommerceFacetRequest<NumericRangeRequest, 'numericalRange'> &
-  NumericFacetExtraProperties &
-  FreezableFacetRequestProperties;
+  NumericFacetIntervalProperty;
 
-export type RegularFacetRequest = BaseCommerceFacetRequest<FacetValueRequest, 'regular'> &
-  FreezableFacetRequestProperties;
+export type RegularFacetRequest = BaseCommerceFacetRequest<FacetValueRequest, 'regular'>;
 
 type BaseCommerceFacetRequest<Value, Type extends FacetType> = Pick<
   FacetRequest,
@@ -43,6 +32,7 @@ type BaseCommerceFacetRequest<Value, Type extends FacetType> = Pick<
   values: Value[];
   initialNumberOfValues?: number;
   numberOfValues?: number;
+  freezeCurrentValues?: boolean;
 };
 
 export type AnyFacetValueRequest =
@@ -51,6 +41,13 @@ export type AnyFacetValueRequest =
   | NumericRangeRequest;
 
 export type AnyFacetRequest = BaseCommerceFacetRequest<AnyFacetValueRequest, FacetType> &
-  Partial<
-    CategoryFacetDelimitingCharacter & NumericFacetExtraProperties & FreezableFacetRequestProperties
-  >;
+  Partial<NumericFacetIntervalProperty>;
+
+/**
+ * The properties that Headless sends for each facet in the facet list of a commerce search, listing or facet value search
+ * request.
+ */
+export type CommerceAPIFacetRequest = Pick<
+  AnyFacetRequest,
+  'field' | 'type' | 'values' | 'numberOfValues' | 'freezeCurrentValues' | 'interval'
+>;

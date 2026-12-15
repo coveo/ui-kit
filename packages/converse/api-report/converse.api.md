@@ -151,6 +151,42 @@ export interface NavigatorContext {
 export type NavigatorContextProvider = () => NavigatorContext;
 
 // @public
+export type PageAction<TContracts extends ContractsSchema> = Extract<TContracts['options'][number], {
+    readonly shape: {
+        readonly component: {
+            readonly value: 'SessionShell';
+        };
+    };
+}> extends (infer TShell) ? [TShell] extends [never] ? never : TShell extends {
+    readonly shape: {
+        readonly actions?: infer TActions;
+    };
+} ? (NonNullable<TActions> extends {
+    unwrap(): {
+        readonly shape: infer TShape;
+    };
+} ? TShape : NonNullable<TActions> extends {
+    readonly shape: infer TShape;
+} ? TShape : never) extends (infer TShape) ? [TShape] extends [never] ? never : string extends keyof TShape ? never : { [TName in Exclude<keyof TShape, 'initialize'> & string]: {
+        event: {
+            name: TName;
+            context: (TShape[TName] extends {
+                unwrap(): infer TEnvelope;
+            } ? TEnvelope : TShape[TName]) extends {
+                readonly shape: {
+                    readonly payload: {
+                        safeParse(value: unknown): infer TResult;
+                    };
+                };
+            } ? Extract<TResult, {
+                readonly success: true;
+            }> extends {
+                readonly data: infer TData;
+            } ? TData : never : never;
+        };
+    }; }[Exclude<keyof TShape, 'initialize'> & string] : never : never : never;
+
+// @public
 export interface ParsableSchema {
     safeParse(value: unknown): SafeParseResult;
 }
@@ -230,7 +266,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
     readonly concurrentFailures: readonly ConcurrentFailure[];
     readonly concurrentRequests: readonly ConcurrentRequest[];
     readonly contracts: TContracts;
-    dispatchAction: (message: A2uiRendererAction | SubmitPromptAction) => Promise<void>;
+    dispatchAction: (message: A2uiRendererAction | SubmitPromptAction | PageAction<TContracts>) => Promise<void>;
     getSnapshot(): SessionSnapshot;
     readonly initialization: SessionInitialization | undefined;
     isConcurrent(action: {

@@ -3,7 +3,7 @@ import {
   type InsightAnalyticsActionCreators,
   loadInsightAnalyticsActions,
 } from '@coveo/headless/insight';
-import {css, LitElement} from 'lit';
+import {LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {renderIconButton} from '@/src/components/common/icon-button';
 import {ItemContextController} from '@/src/components/common/item-list/context/item-context-controller';
@@ -12,13 +12,20 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
-import {IconSlotController, renderBeforeChildren} from '@/src/utils/icon-slot-utils';
+import {IconSlotController} from '@/src/utils/icon-slot-utils';
+import {
+  adoptSiblingActionSizing,
+  insightResultActionParts,
+  insightResultActionStyles,
+} from './result-action-styles';
 import AttachIcon from '../../../images/attach.svg';
 import CopyIcon from '../../../images/copy-dark.svg';
 import EmailIcon from '../../../images/email.svg';
 import QuickviewIcon from '../../../images/preview.svg';
 import FeedIcon from '../../../images/share-post.svg';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 export interface InsightResultActionClickedEvent {
   action: string;
@@ -40,37 +47,19 @@ export enum Actions {
  * @part result-action-button - The result action button
  * @part result-action-icon - The result action icon
  *
+ * @cssprop --atomic-insight-result-action-size - The width and height of the button. Defaults to `2rem`.
+ *
  * @slot icon - An `<svg>` element to display as the action icon. It replaces the `icon` value. The component copies it into the button icon, so page CSS, `::slotted` and `slotchange` don't reach the copy: style it with its own attributes, such as `fill="currentColor"`.
  * @event atomicInsightResultActionClicked - Fired when the action button is clicked. The event detail contains the action type and the result object.
  */
 @customElement('atomic-insight-result-action')
 @bindings()
+@withTailwindStyles
 export class AtomicInsightResultAction
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<InsightBindings>
 {
-  static styles = css`
-    @reference '../../../utils/tailwind.global.tw.css';
-
-    [part='result-action-button'] {
-      @apply flex items-center justify-center;
-      @apply h-8 w-8;
-    }
-
-    atomic-insight-result-action > svg[slot='icon'] {
-      position: absolute !important;
-      width: 0 !important;
-      height: 0 !important;
-      overflow: hidden !important;
-      visibility: hidden !important;
-    }
-  `;
-
-  protected createRenderRoot() {
-    const root = super.createRenderRoot();
-    renderBeforeChildren(this, this.renderOptions);
-    return root;
-  }
+  static styles = [itemFieldStyles, insightResultActionStyles];
 
   /**
    * The result action icon to display. When empty, the icon of the `action` is displayed.
@@ -120,6 +109,12 @@ export class AtomicInsightResultAction
       parentName: 'atomic-insight-result',
       folded: false,
     });
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, insightResultActionParts);
+    adoptSiblingActionSizing(this);
   }
 
   disconnectedCallback() {
