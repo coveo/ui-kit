@@ -7,12 +7,13 @@ test.describe('smoke test', () => {
   });
 
   test.describe('search', () => {
-    test('should load', async ({page}) => {
+    test('should load and search without zone.js', async ({page}) => {
       // Visit the specified URL
       await page.goto('http://localhost:4200/atomic-search-angular');
 
-      // The sample runs with zoneless change detection: the query below only updates the
-      // results through the wrapper if that works without zone.js.
+      // The sample runs with zoneless change detection. This checks that the wrapped search
+      // interface loads and searches without zone.js; Atomic renders the results itself, so it
+      // doesn't check that Angular refreshed one of its own views.
       expect(await page.evaluate(() => 'Zone' in window)).toBe(false);
 
       // Check if the search box exists and interact with it
@@ -46,7 +47,7 @@ test.describe('smoke test', () => {
   });
 
   test.describe('commerce', () => {
-    test('should load', async ({page}) => {
+    test('should load and search without zone.js', async ({page}) => {
       // Visit the specified URL
       await page.goto('http://localhost:4200/atomic-commerce-angular');
       expect(await page.evaluate(() => 'Zone' in window)).toBe(false);
