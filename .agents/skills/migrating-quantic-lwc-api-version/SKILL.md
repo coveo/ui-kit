@@ -68,6 +68,7 @@ Fix any code the changelog marks as affected, in a separate commit with its own 
 
 For each row marked "affected" or "behavior to guard", add a test to the component's `e2e/` suite (fixture, page object and spec; see `packages/quantic/docs/adding-tests.md`). Guidelines:
 
+- Test only the behavior of the Quantic components, not how Salesforce works on its side. Don't assert what the LWC engine or compiler does by itself (that a comment node is rendered, that `connectedCallback` runs again), how LWS or Lightning Locker distort APIs, or how base `lightning-*` components, Experience Builder or the platform render. Assert what the Quantic component does as a result: which element gets focus, how many items it displays, how many searches it sends.
 - Test the observable behavior the version changes, not the version itself: focus order, the number of rendered items, a single search request, attributes set on slotted content.
 - Add a short comment above the `describe` naming the gate, for example `// From LWC API version 60, ...`, so the reason for the test survives.
 - Collect `pageerror` events and expect none, since many versioned regressions surface as thrown errors.
