@@ -590,6 +590,15 @@ describe('accessibility-utils', () => {
       expect(getFirstFocusableDescendant(host)).toBe(host.shadowRoot!.querySelector('button'));
     });
 
+    it('should skip a focusable attributes anchor that is not assigned to a slot', () => {
+      const host = renderHost(
+        '<a slot="attributes" tabindex="0" target="_blank"></a>',
+        '<a href="#result"><slot></slot></a>'
+      );
+
+      expect(getFirstFocusableDescendant(host)).toBe(host.shadowRoot!.querySelector('a'));
+    });
+
     it('should find a slotted element in the order of the rendered tree', () => {
       const host = renderHost(
         '<a href="#slotted">Slotted</a>',
