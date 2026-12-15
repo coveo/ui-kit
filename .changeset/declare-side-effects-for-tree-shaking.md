@@ -2,7 +2,6 @@
 '@coveo/atomic-angular': minor
 '@coveo/auth': minor
 '@coveo/bueno': minor
-'@coveo/headless-react': minor
 '@coveo/headless-ssr': minor
 '@coveo/relay': minor
 '@coveo/shopify': minor

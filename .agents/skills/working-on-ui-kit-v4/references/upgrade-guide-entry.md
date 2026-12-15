@@ -6,8 +6,8 @@ The v3 to v4 guides follow the v2 to v3 guide (`packages/headless/source_docs/up
 
 | Package                                                         | File                                                           |
 | --------------------------------------------------------------- | -------------------------------------------------------------- |
-| `@coveo/headless`                                               | `packages/headless/source_docs/upgrade-from-v3-to-v4.md`       |
-| `@coveo/headless-react`                                         | `packages/headless-react/source_docs/upgrade-from-v3-to-v4.md` |
+| `@coveo/headless`, `@coveo/headless-ssr` (`.`, `./commerce`)    | `packages/headless/source_docs/upgrade-from-v3-to-v4.md`       |
+| `@coveo/headless-ssr` React bindings (`./react`, `./react/commerce`), for customers of the retired `@coveo/headless-react` | `packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md`, plus a pointer line in the Headless guide's "Server-side rendering" section, which the guard requires |
 | `@coveo/atomic`, `@coveo/atomic-react`, `@coveo/atomic-angular` | `packages/atomic/upgrade-from-v3-to-v4.md`                     |
 | Every other public package except the Converse SDK              | `docs/upgrade-from-v3-to-v4.md`                                |
 

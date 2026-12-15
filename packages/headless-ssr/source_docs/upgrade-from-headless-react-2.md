@@ -1,13 +1,14 @@
 ---
-title: v3 to v4
+title: Headless React 2.x to Headless SSR v4
 group: Guides
 category: Upgrade
-slug: upgrade/v3-to-v4
+slug: upgrade/headless-react-2
 ---
 
-# Upgrade from v3 to v4
+# Upgrade from Headless React 2.x
 
-This guide covers the `@coveo/headless-react` changes that ship with [Headless](https://docs.coveo.com/en/lcdf0493/) v4.
+`@coveo/headless-react` is retired: it has no v4 version, and its 2.x releases, which go with Headless v3, stay on npm, deprecated. Its React bindings of server-side rendering move to `@coveo/headless-ssr`, which Coveo releases with the same version number as [Headless](https://docs.coveo.com/en/lcdf0493/).
+This guide covers the move from `@coveo/headless-react` 2.x to `@coveo/headless-ssr` v4.
 The engine definition, `fetchStaticState()` and `hydrateStaticState()` changes are in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
 
 > [!IMPORTANT]
@@ -18,7 +19,7 @@ The engine definition, `fetchStaticState()` and `hydrateStaticState()` changes a
 
 ### Node.js 24 <!-- KIT-6387 -->
 
-Headless React v4 requires Node.js 24 and no longer supports Node.js 20 or 22. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
+`@coveo/headless-ssr` requires Node.js 24 and no longer supports Node.js 20 or 22. Node.js 20 reached its end of life in April 2026, and Node.js 22 reaches it in April 2027, shortly after v4 ships.
 
 **Headless Version 3**
 
@@ -32,7 +33,7 @@ Run your server-side rendering server, your build and your tests on Node.js 24.1
 
 ### ECMAScript 2024 output <!-- KIT-6735 -->
 
-Headless React v4 is compiled to ECMAScript 2024. It moves from ES2022, so its code doesn't change: ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and Headless React uses neither. Headless moves to ES2024 too: see "ECMAScript 2024 output" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
+`@coveo/headless-ssr` is compiled to ECMAScript 2024, where `@coveo/headless-react` 2.x was compiled to ES2022. ES2024's only new syntax over ES2022 is hashbang (`#!`) lines (ES2023) and the RegExp `v` flag (ES2024), and `@coveo/headless-ssr` uses neither. Headless moves to ES2024 too: see "ECMAScript 2024 output" in the [Headless upgrade guide](https://docs.coveo.com/en/headless/latest/reference/documents/upgrade/v3-to-v4.html).
 
 **Headless Version 3**
 
@@ -42,11 +43,11 @@ ES2022.
 
 ES2024.
 
-If your project parses or re-bundles Headless React, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+If your project parses or re-bundles `@coveo/headless-ssr`, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so upgrade to webpack 5. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
 ### React 19 <!-- KIT-6127 -->
 
-Headless React v4 requires React 19 and no longer supports React 18, which hasn't had a release since April 2024. The optional `@types/react` and `@types/react-dom` peers move to 19 too.
+The React bindings of `@coveo/headless-ssr` require React 19 and no longer support React 18, which hasn't had a release since April 2024. Its optional `react` and `@types/react` peers declare `^19`. React DOM isn't a peer of `@coveo/headless-ssr`, but your app's `react-dom` must match React 19.
 
 **Headless Version 3**
 
@@ -56,7 +57,7 @@ React 18 or 19.
 
 React 19.
 
-Upgrade React and React DOM to 19 with the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) before you upgrade Headless React.
+Upgrade React and React DOM to 19 with the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) before you move to `@coveo/headless-ssr`.
 
 ### TypeScript 6 <!-- KIT-6127 -->
 
@@ -70,7 +71,7 @@ Modified behaviors outside server-side rendering will be listed here.
 
 ### Server-side rendering
 
-The React bindings of server-side rendering move out of Headless React into the `@coveo/headless-ssr` package, and their API is new.
+The React bindings of server-side rendering move out of `@coveo/headless-react` into the `@coveo/headless-ssr` package, and their API is new.
 `defineSearchEngine()` and `defineCommerceEngine()` return engine definitions and hooks, and `buildProviderWithDefinition()` builds the provider that renders the static state and hydrates it.
 
 | Topic                         | Headless v3                                                                                                                             | Headless v4                                                                                           |
@@ -84,7 +85,7 @@ The React bindings of server-side rendering move out of Headless React into the 
 
 #### Sub-package paths <!-- KIT-6941 -->
 
-The v3 API of `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` is removed. The React bindings move to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import them from `@coveo/headless-ssr/react` for search and from `@coveo/headless-ssr/react/commerce` for commerce.
+The `@coveo/headless-react/ssr` and `@coveo/headless-react/ssr-commerce` entry points of `@coveo/headless-react` 2.x are removed. The React bindings move to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import them from `@coveo/headless-ssr/react` for search and from `@coveo/headless-ssr/react/commerce` for commerce.
 
 **Headless Version 3**
 
