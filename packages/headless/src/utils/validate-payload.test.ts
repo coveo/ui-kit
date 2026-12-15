@@ -1,4 +1,4 @@
-import {NumberValue, Schema, SchemaValidationError} from '@coveo/bueno';
+import {NumberValue, RecordValue, Schema, SchemaValidationError} from '@coveo/bueno';
 import type {CoreEngine} from '../app/engine.js';
 import {buildMockSearchEngine} from '../test/mock-engine-v2.js';
 import {createMockState} from '../test/mock-state.js';
@@ -8,6 +8,7 @@ import {
   validateOptions,
   validatePayload,
   validatePayloadAndThrow,
+  validateConfigurationPayload,
 } from './validate-payload.js';
 
 const definition = {
@@ -64,6 +65,53 @@ describe('validatePayloadAndThrow', () => {
   it(`when SchemaValue payload is invalid
   should throw an error`, () => {
     expect(() => validatePayloadAndThrow(11, value)).toThrow();
+  });
+});
+
+describe('validateConfigurationPayload', () => {
+  const optionsDefinition = {
+    id: new NumberValue({required: true, max: 10}),
+    min: new NumberValue({min: 0}),
+    max: new NumberValue({max: 10}),
+  };
+
+  it('when every option is valid, returns the payload without error', () => {
+    const validated = validateConfigurationPayload({id: 1, min: 1, max: 1}, optionsDefinition);
+
+    expect(validated).toEqual({payload: {id: 1, min: 1, max: 1}});
+  });
+
+  it('when options are invalid, returns the whole payload and a SchemaValidationError naming each of them', () => {
+    const validated = validateConfigurationPayload({id: 1, min: -1, max: 11}, optionsDefinition);
+
+    expect(validated.payload).toEqual({id: 1, min: -1, max: 11});
+    expect(validated.error?.name).toBe('SchemaValidationError');
+    expect(validated.error?.message).toContain('min: ');
+    expect(validated.error?.message).toContain('max: ');
+    expect(validated.error?.message).not.toContain('id: ');
+    expect(validated.error?.message).toContain('None of the options of this configuration apply');
+  });
+
+  it('when a required option is missing, names it', () => {
+    const validated = validateConfigurationPayload({min: 1}, optionsDefinition);
+
+    expect(validated.error?.name).toBe('SchemaValidationError');
+    expect(validated.error?.message).toContain('id: ');
+  });
+
+  it('when a validator throws, returns the same result as validatePayload', () => {
+    const definition = {
+      id: new NumberValue({required: true}),
+      record: new RecordValue({values: {key: new NumberValue()}}),
+    };
+    const payload = {id: 1, record: null};
+
+    const validated = validateConfigurationPayload(payload, definition);
+    const expected = validatePayload(payload, definition);
+
+    expect(validated.payload).toBe(expected.payload);
+    expect(validated.error?.name).toBe(expected.error?.name);
+    expect(validated.error?.name).not.toBe('SchemaValidationError');
   });
 });
 

@@ -108,6 +108,52 @@ export const validatePayload = <P>(
   }
 };
 
+const validateOption = (schemaValue: SchemaValue<unknown>, value: unknown) => {
+  try {
+    return schemaValue.validate(value);
+  } catch (error) {
+    return (error as Error).message;
+  }
+};
+
+/**
+ * Validates a configuration payload like `validatePayload` and returns the same result, so an
+ * invalid option still discards the whole payload, but a `SchemaValidationError` names each
+ * invalid option.
+ * @param payload the action payload
+ * @param definition the Bueno SchemaDefinition of the payload
+ */
+export const validateConfigurationPayload = <P extends object>(
+  payload: P,
+  definition: SchemaDefinition<Required<P>>
+): {payload: P; error?: SerializedError} => {
+  const validated = validatePayload(payload, definition);
+  if (
+    validated.error?.name !== 'SchemaValidationError' ||
+    typeof payload !== 'object' ||
+    payload === null
+  ) {
+    return validated;
+  }
+
+  const invalidOptions = (Object.keys(definition) as (keyof P)[]).flatMap((key) => {
+    const invalidMessage = validateOption(definition[key] as SchemaValue<unknown>, payload[key]);
+    return invalidMessage === null ? [] : [`${String(key)}: ${invalidMessage}`];
+  });
+
+  return {
+    ...validated,
+    error: {
+      ...validated.error,
+      message: [
+        'The following options are invalid:',
+        ...invalidOptions,
+        'None of the options of this configuration apply: each one keeps its default or current value.',
+      ].join('\n'),
+    },
+  };
+};
+
 export const validateInitialState = <T extends object>(
   engine: CoreEngine | CoreEngineNext,
   schema: Schema<T>,
