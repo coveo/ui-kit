@@ -45,37 +45,83 @@ describe('case context', () => {
     });
   });
 
-  it('#setCaseId sets the case id', () => {
+  it('#setCaseId sets the case id, also in the case context', () => {
     controller.setCaseId('some-id');
 
     expect(controller.state.caseId).toBe('some-id');
+    expect(controller.state.caseContext).toEqual({Case_ID: 'some-id'});
   });
 
-  it('#setCaseNumber sets the case number', () => {
+  it('#setCaseNumber sets the case number, also in the case context', () => {
     controller.setCaseNumber('1234');
 
     expect(controller.state.caseNumber).toBe('1234');
+    expect(controller.state.caseContext).toEqual({Case_Number: '1234'});
   });
 
-  it('#setCaseSubject sets the subject and keeps the other keys of the case context', () => {
-    controller.setCaseContext({Case_Description: 'some description'});
-
+  it('#setCaseSubject sets the subject in the case context', () => {
     controller.setCaseSubject('some subject');
 
     expect(controller.state.caseSubject).toBe('some subject');
+    expect(controller.state.caseContext).toEqual({Case_Subject: 'some subject'});
+  });
+
+  it('keeps the other values when one value changes', () => {
+    controller.setCaseContext({Case_Description: 'some description'});
+    controller.setCaseId('some-id');
+    controller.setCaseNumber('1234');
+    controller.setCaseSubject('some subject');
+
+    controller.setCaseId('another-id');
+
     expect(controller.state.caseContext).toEqual({
-      Case_Description: 'some description',
+      Case_ID: 'another-id',
+      Case_Number: '1234',
       Case_Subject: 'some subject',
+      Case_Description: 'some description',
     });
   });
 
-  it('#setCaseContext replaces the case context, including the subject', () => {
+  it('removes a value from the case context when it is set to an empty string', () => {
+    controller.setCaseId('some-id');
     controller.setCaseSubject('some subject');
 
+    controller.setCaseId('');
+    controller.setCaseSubject('');
+
+    expect(controller.state).toEqual({
+      caseId: '',
+      caseNumber: '',
+      caseSubject: '',
+      caseContext: {},
+    });
+  });
+
+  it('#setCaseContext replaces the other values and keeps the id, number and subject', () => {
+    controller.setCaseId('some-id');
+    controller.setCaseNumber('1234');
+    controller.setCaseSubject('some subject');
     controller.setCaseContext({Case_Description: 'some description'});
 
-    expect(controller.state.caseSubject).toBe('');
-    expect(controller.state.caseContext).toEqual({Case_Description: 'some description'});
+    controller.setCaseContext({Case_Priority: 'high'});
+
+    expect(controller.state.caseContext).toEqual({
+      Case_ID: 'some-id',
+      Case_Number: '1234',
+      Case_Subject: 'some subject',
+      Case_Priority: 'high',
+    });
+  });
+
+  it.each([
+    {key: 'Case_ID', method: 'setCaseId'},
+    {key: 'Case_Number', method: 'setCaseNumber'},
+    {key: 'Case_Subject', method: 'setCaseSubject'},
+  ])('#setCaseContext throws when the context has the reserved key $key', ({key, method}) => {
+    expect(() => controller.setCaseContext({[key]: 'some value'})).toThrow(
+      `The case context key "${key}" is reserved. Use "${method}" to set it.`
+    );
+    expect(controller.state.caseContext).toEqual({});
   });
 
   it('calls the subscribed listener when the case changes', () => {

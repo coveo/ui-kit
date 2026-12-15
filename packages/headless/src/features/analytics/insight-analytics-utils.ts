@@ -1,8 +1,8 @@
 import type {InsightPanel} from '@coveo/relay-event-types';
 import type {InsightAppState} from '../../state/insight-app-state.js';
 import {
-  caseSubjectContextKey,
   getCaseContextAnalyticsMetadata,
+  reservedCaseContextKeys,
 } from '../case-context/case-context-state.js';
 
 /**
@@ -14,7 +14,7 @@ export const analyticsEventCaseContext = (
   state: Partial<InsightAppState>
 ): InsightPanel.Context => {
   const metadata = getCaseContextAnalyticsMetadata(state.insightCaseContext);
-  const caseSubject = metadata.caseContext[caseSubjectContextKey];
+  const caseSubject = metadata.caseContext[reservedCaseContextKeys.caseSubject];
   return {
     targetId: metadata.caseId || '',
     targetType: 'Case',

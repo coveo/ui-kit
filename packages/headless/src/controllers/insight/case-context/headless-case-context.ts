@@ -5,7 +5,7 @@ import {
   setCaseNumber,
 } from '../../../features/case-context/case-context-actions.js';
 import {caseContextReducer as insightCaseContext} from '../../../features/case-context/case-context-slice.js';
-import {caseSubjectContextKey} from '../../../features/case-context/case-context-state.js';
+import {reservedCaseContextKeys} from '../../../features/case-context/case-context-state.js';
 import type {InsightCaseContextSection} from '../../../state/state-sections.js';
 import {loadReducerError} from '../../../utils/errors.js';
 import {buildController, type Controller} from '../../controller/headless-controller.js';
@@ -30,7 +30,8 @@ export interface CaseContextControllerState {
    */
   caseSubject: string;
   /**
-   * The case context, as key-value pairs.
+   * The case context sent with the insight requests, as key-value pairs. It includes the reserved `Case_ID`,
+   * `Case_Number` and `Case_Subject` keys.
    */
   caseContext: Record<string, string>;
 }
@@ -55,30 +56,32 @@ export interface CaseContextControllerState {
  */
 export interface CaseContext extends Controller {
   /**
-   * Sets the unique identifier of the case.
+   * Sets the unique identifier of the case, also under the `Case_ID` key of the case context.
    *
    * @param caseId - The unique identifier of the case.
    */
   setCaseId(caseId: string): void;
 
   /**
-   * Sets the number of the case.
+   * Sets the number of the case, also under the `Case_Number` key of the case context.
    *
    * @param caseNumber - The number of the case.
    */
   setCaseNumber(caseNumber: string): void;
 
   /**
-   * Sets the subject of the case, under the `Case_Subject` key of the case context. The other keys are kept.
+   * Sets the subject of the case, under the `Case_Subject` key of the case context.
    *
    * @param caseSubject - The subject of the case.
    */
   setCaseSubject(caseSubject: string): void;
 
   /**
-   * Sets the case context. This replaces the whole case context, including the subject of the case.
+   * Sets the other values of the case context, such as `Case_Description`. This replaces the values set by a previous
+   * call, and keeps the id, number and subject of the case.
    *
-   * @param caseContext - The case context, as key-value pairs.
+   * @param caseContext - The case context, as key-value pairs. It throws when a key is `Case_ID`, `Case_Number` or
+   * `Case_Subject`: use `setCaseId`, `setCaseNumber` or `setCaseSubject` instead.
    */
   setCaseContext(caseContext: Record<string, string>): void;
 
@@ -106,6 +109,17 @@ export function buildCaseContext(engine: InsightEngine): CaseContext {
   const {dispatch} = engine;
   const getState = () => engine.state.insightCaseContext;
 
+  const setReservedValue = (key: string, value: string) => {
+    const {[key]: _previousValue, ...otherValues} = getState().caseContext;
+    // An empty value would still be used by the insight requests, for example to filter out the current case.
+    dispatch(setCaseContext(value === '' ? otherValues : {...otherValues, [key]: value}));
+  };
+
+  const getReservedValues = () =>
+    Object.fromEntries(
+      Object.entries(getState().caseContext).filter(([key]) => isReservedKey(key))
+    );
+
   return {
     ...controller,
 
@@ -114,27 +128,49 @@ export function buildCaseContext(engine: InsightEngine): CaseContext {
       return {
         caseId,
         caseNumber,
-        caseSubject: caseContext[caseSubjectContextKey] ?? '',
+        caseSubject: caseContext[reservedCaseContextKeys.caseSubject] ?? '',
         caseContext,
       };
     },
 
     setCaseId(caseId: string) {
       dispatch(setCaseId(caseId));
+      setReservedValue(reservedCaseContextKeys.caseId, caseId);
     },
 
     setCaseNumber(caseNumber: string) {
       dispatch(setCaseNumber(caseNumber));
+      setReservedValue(reservedCaseContextKeys.caseNumber, caseNumber);
     },
 
     setCaseSubject(caseSubject: string) {
-      dispatch(setCaseContext({...getState().caseContext, [caseSubjectContextKey]: caseSubject}));
+      setReservedValue(reservedCaseContextKeys.caseSubject, caseSubject);
     },
 
     setCaseContext(caseContext: Record<string, string>) {
-      dispatch(setCaseContext(caseContext));
+      assertNoReservedKey(caseContext);
+      dispatch(setCaseContext({...caseContext, ...getReservedValues()}));
     },
   };
+}
+
+const reservedKeySetters: Record<string, string> = {
+  [reservedCaseContextKeys.caseId]: 'setCaseId',
+  [reservedCaseContextKeys.caseNumber]: 'setCaseNumber',
+  [reservedCaseContextKeys.caseSubject]: 'setCaseSubject',
+};
+
+function isReservedKey(key: string) {
+  return Object.hasOwn(reservedKeySetters, key);
+}
+
+function assertNoReservedKey(caseContext: Record<string, string>) {
+  const reservedKey = Object.keys(caseContext).find(isReservedKey);
+  if (reservedKey) {
+    throw new Error(
+      `The case context key "${reservedKey}" is reserved. Use "${reservedKeySetters[reservedKey]}" to set it.`
+    );
+  }
 }
 
 function loadCaseContextReducers(

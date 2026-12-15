@@ -1,7 +1,11 @@
 /**
- * The key of the case context that holds the subject of the case. Legacy analytics read the subject from this key.
+ * The keys of the case context that hold the case itself. The insight requests and the analytics read the case from them.
  */
-export const caseSubjectContextKey = 'Case_Subject';
+export const reservedCaseContextKeys = {
+  caseId: 'Case_ID',
+  caseNumber: 'Case_Number',
+  caseSubject: 'Case_Subject',
+} as const;
 
 export interface CaseContextState {
   /**

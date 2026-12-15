@@ -227,12 +227,11 @@ export default class ExampleInsightPanel extends LightningElement {
       this.caseRecord,
       'Case.Description'
     );
-    const context = {
-      Case_ID: this.caseId,
-      ...(subject ? {Case_Subject: subject} : {}),
-      ...(description ? {Case_Description: description} : {}),
-    };
-    this.caseContext.setCaseContext(context);
+    this.caseContext.setCaseId(this.caseId);
+    this.caseContext.setCaseSubject(subject || '');
+    this.caseContext.setCaseContext(
+      description ? {Case_Description: description} : {}
+    );
   }
 
   /**
