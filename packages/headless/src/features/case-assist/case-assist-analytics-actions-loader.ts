@@ -96,10 +96,10 @@ export interface CaseAssistAnalyticsActionCreators {
    * Creates a Case Assist event for when the user rates a document suggestion.
    *
    * @param suggestionId - The unique identifier of the target document.
-   * @param rating - The rating.
+   * @param liked - Whether the user liked the document suggestion.
    * @returns A dispatchable action.
    */
-  logDocumentSuggestionRating(suggestionId: string, rating: number): CaseAssistAction;
+  logDocumentSuggestionRating(suggestionId: string, liked: boolean): CaseAssistAction;
 }
 
 /**

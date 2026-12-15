@@ -151,7 +151,10 @@ export default class QuanticDocumentSuggestion extends LightningElement {
 
   onRating = (evt) => {
     this.engine.dispatch(
-      this.actions.logDocumentSuggestionRating(evt.detail.id, evt.detail.score)
+      this.actions.logDocumentSuggestionRating(
+        evt.detail.id,
+        Boolean(evt.detail.score)
+      )
     );
   };
 

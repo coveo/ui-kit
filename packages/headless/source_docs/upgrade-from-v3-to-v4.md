@@ -115,6 +115,28 @@ const engine = buildSearchEngine({
 
 If you use Coveo UA, set `analyticsMode: 'legacy'`, also in the payload of `updateAnalyticsConfiguration` when it sets `anonymous`; otherwise, remove these options. Every other option works in both modes, and the new `EventProtocolAnalytics`, `LegacyAnalytics` and `SharedAnalytics` types name the members of the union.
 
+### Case Assist
+
+#### `logDocumentSuggestionRating` <!-- SFINT-5471 -->
+
+`logDocumentSuggestionRating` takes a boolean that tells whether the user liked the document suggestion, instead of a numeric rating, to match the feedback event that Case Assist analytics record.
+
+**Headless Version 3**
+
+```ts
+const {logDocumentSuggestionRating} = loadCaseAssistAnalyticsActions(engine);
+engine.dispatch(logDocumentSuggestionRating(suggestionId, 1));
+```
+
+**Headless Version 4**
+
+```ts
+const {logDocumentSuggestionRating} = loadCaseAssistAnalyticsActions(engine);
+engine.dispatch(logDocumentSuggestionRating(suggestionId, true));
+```
+
+Pass `true` when the user liked the suggestion and `false` otherwise. If you collect a score, such as a number of stars, decide which scores count as liked: v3 reported every score except `0` as liked. With `analyticsMode: 'legacy'`, `true` is sent as a rating of `1` and `false` as a rating of `0`.
+
 ### Commerce
 
 #### Default parameters in commerce URLs <!-- KIT-6893 -->

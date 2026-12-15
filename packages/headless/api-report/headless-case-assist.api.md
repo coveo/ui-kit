@@ -380,7 +380,7 @@ export interface CaseAssistAnalyticsActionCreators {
     logClassificationClick(classificationId: string): CaseAssistAction;
     logCreateCase(): CaseAssistAction;
     logDocumentSuggestionClick(suggestionId: string): CaseAssistAction;
-    logDocumentSuggestionRating(suggestionId: string, rating: number): CaseAssistAction;
+    logDocumentSuggestionRating(suggestionId: string, liked: boolean): CaseAssistAction;
     logQuickviewDocumentSuggestionClick(suggestionId: string): CaseAssistAction;
     logSolveCase(): CaseAssistAction;
     logUpdateCaseField(fieldName: string): CaseAssistAction;

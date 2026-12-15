@@ -230,16 +230,15 @@ export const logDocumentSuggestionOpen = (suggestionId: string): CaseAssistActio
     },
   });
 
-//TODO: SFINT-5471
 export const logDocumentSuggestionRating = (
   suggestionId: string,
-  rating: number
+  liked: boolean
 ): CaseAssistAction =>
   makeCaseAssistAnalyticsAction({
     prefix: 'analytics/caseAssist/documentSuggestion/rate',
     __legacy__getBuilder: (client, state) => {
       return client.logRateDocumentSuggestion({
-        rating,
+        rating: liked ? 1 : 0,
         suggestion: caseAssistDocumentSuggestionSelector(state, suggestionId),
         ticket: caseAssistCaseSelector(state),
       });
@@ -257,7 +256,7 @@ export const logDocumentSuggestionRating = (
             url: documentSuggestion.suggestion.documentUri,
             title: documentSuggestion.suggestion.documentTitle,
           },
-          liked: !!rating,
+          liked,
         };
       }
     },

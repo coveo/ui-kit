@@ -143,6 +143,24 @@ Use `react-native-get-random-values`, or assign `getRandomValues` from `expo-cry
 
 ### `@coveo/quantic`
 
+#### Document suggestion rating <!-- SFINT-5471 -->
+
+`c-quantic-document-suggestion` records whether the user liked a document suggestion instead of the exact `score` of the `quantic__rating` event: a `score` of `0` is recorded as disliked, and any other number as liked. With `analyticsMode: 'legacy'`, the rating sent is therefore always `0` or `1`.
+
+**Quantic Version 3**
+
+```js
+new CustomEvent('quantic__rating', {detail: {id, score: 4}, bubbles: true}); // legacy analytics record 4
+```
+
+**Quantic Version 4**
+
+```js
+new CustomEvent('quantic__rating', {detail: {id, score: 1}, bubbles: true}); // liked
+```
+
+If your own rating component sends other scores, send `1` when the user liked the suggestion and `0` otherwise. Components that already send `0` or `1` need no change.
+
 #### `name` of `c-quantic-tab` <!-- SFINT-7075 -->
 
 `name` is required on `c-quantic-tab`. A tab without it no longer falls back to its `label`, which changed the `#tab=` URL parameter and the `originLevel2` of analytics with the language of the page: it logs an error and displays the component error instead of the tab.

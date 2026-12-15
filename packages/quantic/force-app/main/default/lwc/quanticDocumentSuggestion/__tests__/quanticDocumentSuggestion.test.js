@@ -271,22 +271,30 @@ describe('c-quantic-document-suggestion', () => {
       );
     });
 
-    it('should log analytics when rating a document', async () => {
-      const element = createTestComponent();
-      await updateSuggestions();
+    it.each([
+      {score: 0, liked: false},
+      {score: 1, liked: true},
+      {score: 2, liked: true},
+    ])(
+      'should log a rating of $liked when the score is $score',
+      async ({score, liked}) => {
+        const element = createTestComponent();
+        await updateSuggestions();
 
-      const customEvent = new CustomEvent('quantic__rating', {
-        detail: {id: 'mastercraft', score: 2},
-      });
-      element.shadowRoot.dispatchEvent(customEvent);
-      expect(functionsMocks.logDocumentSuggestionRating).toHaveBeenCalledTimes(
-        1
-      );
-      expect(functionsMocks.logDocumentSuggestionRating).toHaveBeenCalledWith(
-        'mastercraft',
-        2
-      );
-    });
+        element.shadowRoot.dispatchEvent(
+          new CustomEvent('quantic__rating', {
+            detail: {id: 'mastercraft', score},
+          })
+        );
+        expect(
+          functionsMocks.logDocumentSuggestionRating
+        ).toHaveBeenCalledTimes(1);
+        expect(functionsMocks.logDocumentSuggestionRating).toHaveBeenCalledWith(
+          'mastercraft',
+          liked
+        );
+      }
+    );
 
     it('should truncate documents to maxDocuments if the state contains more', async () => {
       const element = createTestComponent({

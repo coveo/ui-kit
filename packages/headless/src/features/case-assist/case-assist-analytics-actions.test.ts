@@ -340,23 +340,26 @@ describe('generated answer insight analytics actions', () => {
       });
     });
 
-    it('should log #logDocumentSuggestionRating with the right payload', async () => {
-      const exampleRatingValue = 1;
-      await logDocumentSuggestionRating(exampleUniqueId, exampleRatingValue)()(
-        engine.dispatch,
-        () => engine.state,
-        {} as ThunkExtraArguments
-      );
+    it.each([
+      {liked: true, rating: 1},
+      {liked: false, rating: 0},
+    ])(
+      'should log #logDocumentSuggestionRating with a rating of $rating when liked is $liked',
+      async ({liked, rating}) => {
+        await logDocumentSuggestionRating(exampleUniqueId, liked)()(
+          engine.dispatch,
+          () => engine.state,
+          {} as ThunkExtraArguments
+        );
 
-      const mockToUse = mockLogRateDocumentSuggestion;
-
-      expect(mockToUse).toHaveBeenCalledTimes(1);
-      expect(mockToUse).toHaveBeenCalledWith({
-        ticket: expectedTicketPayload,
-        suggestion: expectedDocumentSuggestion,
-        rating: exampleRatingValue,
-      });
-    });
+        expect(mockLogRateDocumentSuggestion).toHaveBeenCalledTimes(1);
+        expect(mockLogRateDocumentSuggestion).toHaveBeenCalledWith({
+          ticket: expectedTicketPayload,
+          suggestion: expectedDocumentSuggestion,
+          rating,
+        });
+      }
+    );
   });
 
   describe('when analyticsMode is `next`', () => {
@@ -472,7 +475,7 @@ describe('generated answer insight analytics actions', () => {
     });
 
     it('should log #logDocumentSuggestionRating with the right payload', async () => {
-      await logDocumentSuggestionRating(exampleUniqueId, 1)()(
+      await logDocumentSuggestionRating(exampleUniqueId, true)()(
         engine.dispatch,
         () => engine.state,
         {} as ThunkExtraArguments
@@ -480,6 +483,20 @@ describe('generated answer insight analytics actions', () => {
 
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
+    });
+
+    it('should log #logDocumentSuggestionRating with liked set to false', async () => {
+      await logDocumentSuggestionRating(exampleUniqueId, false)()(
+        engine.dispatch,
+        () => engine.state,
+        {} as ThunkExtraArguments
+      );
+
+      expect(emit).toHaveBeenCalledTimes(1);
+      expect(emit).toHaveBeenCalledWith(
+        'CaseAssist.DocumentSuggestionFeedback',
+        expect.objectContaining({liked: false})
+      );
     });
   });
 });
