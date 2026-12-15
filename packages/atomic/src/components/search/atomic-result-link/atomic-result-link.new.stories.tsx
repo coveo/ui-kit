@@ -67,9 +67,7 @@ export const WithSlotsAttributes: Story = {
   decorators: [
     () => {
       return html`
-        <atomic-result-link>
-          <a slot="attributes" target="_blank"></a>
-        </atomic-result-link>
+        <atomic-result-link><a slot="attributes" target="_blank"></a></atomic-result-link>
       `;
     },
   ],

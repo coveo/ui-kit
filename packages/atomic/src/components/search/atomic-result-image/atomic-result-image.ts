@@ -11,34 +11,40 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
 import {filterProtocol} from '@/src/utils/xss-utils';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-result-image` component renders an image from a result field.
+ *
+ * @part image - The image element.
+ *
+ * @cssprop --atomic-result-image-object-fit - How the image fits its box, as the CSS `object-fit` property. Defaults to `contain`.
  */
 @customElement('atomic-result-image')
 @bindings()
-export class AtomicResultImage
-  extends LightDomMixin(LitElement)
-  implements InitializableComponent<Bindings>
-{
-  static styles = css`
-    atomic-result-image {
-      display: grid;
-      place-items: center;
-      grid-template-rows: 100%;
-      width: 100%;
-      height: 100%;
+@withTailwindStyles
+export class AtomicResultImage extends LitElement implements InitializableComponent<Bindings> {
+  static styles = [
+    itemFieldStyles,
+    css`
+      :host {
+        display: grid;
+        place-items: center;
+        grid-template-rows: 100%;
+        width: 100%;
+        height: 100%;
+      }
 
       img {
         width: 100%;
         height: 100%;
-        object-fit: contain;
+        object-fit: var(--atomic-result-image-object-fit, contain);
       }
-    }
-  `;
-
+    `,
+  ];
   private static readonly propsSchema = new Schema({
     field: new StringValue({required: true, emptyAllowed: false}),
   });
@@ -75,6 +81,11 @@ export class AtomicResultImage
     super();
 
     new ValidatePropsController(this, () => ({field: this.field}), AtomicResultImage.propsSchema);
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['image']);
   }
 
   public initialize() {
@@ -159,6 +170,7 @@ export class AtomicResultImage
     }
     return html`
       <img
+        part="image"
         alt=${this.altText}
         src=${filterProtocol(url as string)}
         @error=${() => this.handleImageError()}

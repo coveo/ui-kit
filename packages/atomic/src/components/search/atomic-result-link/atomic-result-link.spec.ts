@@ -9,6 +9,7 @@ import {buildFakeSearchEngine} from '@/vitest-utils/testing-helpers/fixtures/hea
 import {buildFakeResult} from '@/vitest-utils/testing-helpers/fixtures/headless/search/result';
 import {AtomicResultLink} from './atomic-result-link';
 import './atomic-result-link';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless', {spy: true});
 
@@ -19,7 +20,8 @@ describe('atomic-result-link', () => {
 
   const locators = {
     getLink: () => page.getByRole('link'),
-    getText: (element: AtomicResultLink) => element?.querySelector('atomic-result-text'),
+    getText: (element: AtomicResultLink) =>
+      element?.shadowRoot?.querySelector('atomic-result-text'),
   };
 
   const parts = (element: AtomicResultLink) => ({
@@ -195,13 +197,10 @@ describe('atomic-result-link', () => {
       const {element} = await renderComponent();
 
       await vi.waitFor(() => {
-        const atomicResultText = element.querySelector('atomic-result-text');
-        expect(atomicResultText).toBeDefined();
-
-        if (atomicResultText) {
-          expect(atomicResultText.getAttribute('field')).toBe('title');
-          expect(atomicResultText.getAttribute('default')).toBe('no-title');
-        }
+        const atomicResultText = locators.getText(element);
+        expect(atomicResultText).not.toBeNull();
+        expect(atomicResultText?.getAttribute('field')).toBe('title');
+        expect(atomicResultText?.getAttribute('default')).toBe('no-title');
       });
     });
 
@@ -215,7 +214,7 @@ describe('atomic-result-link', () => {
         expect(element.textContent?.trim()).toBe('Custom Link Text');
       });
 
-      expect(element).toBeDefined();
+      expect(parts(element).link?.querySelector('slot')).not.toBeNull();
     });
 
     it('should not render fallback atomic-result-text when custom slotted content is provided', async () => {
@@ -225,9 +224,8 @@ describe('atomic-result-link', () => {
 
       await element.updateComplete;
 
-      const atomicResultText = element.querySelector('atomic-result-text');
-      expect(atomicResultText).toBeNull();
-
+      const slot = parts(element).link!.querySelector('slot')!;
+      expect(slot.assignedNodes()).not.toHaveLength(0);
       expect(element.textContent?.trim()).toBe('Custom Link Text');
     });
 
@@ -310,8 +308,7 @@ describe('atomic-result-link', () => {
     });
   });
   describe('#clickLink', () => {
-    const getRenderedAnchor = (element: HTMLElement) =>
-      Array.from(element.querySelectorAll('a')).find((anchor) => !anchor.hasAttribute('slot'))!;
+    const getRenderedAnchor = (element: HTMLElement) => element.shadowRoot!.querySelector('a')!;
 
     const recordClickTargets = (anchor: HTMLAnchorElement) => {
       const targets: (string | null)[] = [];
@@ -398,7 +395,90 @@ describe('atomic-result-link', () => {
       const element = document.createElement('atomic-result-link');
 
       expect(() => element.clickLink({newTab: true})).not.toThrow();
+      expect(element.shadowRoot).toBeNull();
+    });
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the link in its shadow root with the link part', async () => {
+      const {element} = await renderComponent();
+
       expect(element.querySelector('a')).toBeNull();
+      expect(parts(element).link).toHaveAttribute('part', 'link');
+      expect(element.getAttribute('exportparts')).toBe('link, highlight');
+    });
+
+    it('should render the fallback when the default slot holds only whitespace', async () => {
+      await renderComponent({slottedContent: '\n   \n'});
+
+      await expect.element(page.getByRole('link', {name: 'Test Result Title'})).toBeInTheDocument();
+    });
+
+    it('should render the fallback next to an attributes slot written on several lines', async () => {
+      const {element} = await renderComponent({
+        slottedContent: '\n  <a slot="attributes" target="_blank"></a>\n',
+      });
+
+      await expect.element(page.getByRole('link', {name: 'Test Result Title'})).toBeInTheDocument();
+      expect(parts(element).link).toHaveAttribute('target', '_blank');
+    });
+
+    it('should render the fallback title next to an attributes slot written on one line', async () => {
+      const {element} = await renderComponent({
+        slottedContent: '<a slot="attributes" target="_blank"></a>',
+      });
+      const slot = parts(element).link!.querySelector('slot')!;
+
+      expect(slot.assignedNodes()).toHaveLength(0);
+      expect(parts(element).link).toHaveAttribute('target', '_blank');
+    });
+
+    it('should keep slotted content in the item tree', async () => {
+      const {element, atomicResult} = await renderComponent({
+        slottedContent: '<span class="custom">Custom</span>',
+      });
+
+      const custom = element.querySelector('.custom');
+      expect(custom?.getRootNode()).toBe(atomicResult.shadowRoot);
+      expect(custom?.assignedSlot?.getRootNode()).toBe(element.shadowRoot);
+    });
+
+    it('should render the fallback title when the slotted content is removed', async () => {
+      const {element} = await renderComponent({slottedContent: '<span>Custom</span>'});
+
+      element.querySelector('span')!.remove();
+      await vi.waitFor(() =>
+        expect(parts(element).link!.querySelector('slot')!.assignedNodes()).toHaveLength(0)
+      );
+    });
+
+    it('should let the item style the link part', async () => {
+      addPageStyle('atomic-result::part(link) { font-weight: 900; }');
+      const {element} = await renderComponent();
+
+      expect(getComputedStyle(parts(element).link!).fontWeight).toBe('900');
+    });
+
+    it('should let a style element of the result template style the link part', async () => {
+      const {element, atomicResult} = await renderComponent();
+      const style = document.createElement('style');
+      style.textContent = 'atomic-result-link::part(link) { font-weight: 800; }';
+      atomicResult.shadowRoot!.append(style);
+
+      expect(getComputedStyle(parts(element).link!).fontWeight).toBe('800');
+    });
+
+    it('should apply --atomic-result-link-color to the link', async () => {
+      addPageStyle('atomic-result { --atomic-result-link-color: rgb(1, 2, 3); }');
+      const {element} = await renderComponent();
+
+      expect(getComputedStyle(parts(element).link!).color).toBe('rgb(1, 2, 3)');
+    });
+
+    it('should not underline the link by default', async () => {
+      const {element} = await renderComponent();
+
+      expect(getComputedStyle(parts(element).link!).textDecorationLine).toBe('none');
     });
   });
 });

@@ -9,8 +9,9 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
 import {mapProperty} from '@/src/utils/props-utils';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-result-localized-text` component renders a target i18n localized string using the values of a target field.
@@ -29,10 +30,13 @@ import {mapProperty} from '@/src/utils/props-utils';
  */
 @customElement('atomic-result-localized-text')
 @bindings()
+@withTailwindStyles
 export class AtomicResultLocalizedText
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<Bindings>
 {
+  static styles = itemFieldStyles;
+
   /**
    * The i18n translation key.
    */

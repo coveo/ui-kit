@@ -218,7 +218,7 @@ describe('atomic-result-number', () => {
 
         const {element} = await renderResultNumber({props: {field: 'size'}});
 
-        expect(element).toHaveTextContent('1,234.56');
+        expect(element.shadowRoot?.textContent).toContain('1,234.56');
       });
 
       it('should format a valid string value that can be parsed to a number', async () => {
@@ -226,7 +226,7 @@ describe('atomic-result-number', () => {
 
         const {element} = await renderResultNumber({props: {field: 'price'}});
 
-        expect(element).toHaveTextContent('1,234.56');
+        expect(element.shadowRoot?.textContent).toContain('1,234.56');
       });
 
       it('should format using the active i18n language', async () => {
@@ -235,7 +235,7 @@ describe('atomic-result-number', () => {
 
         const {element} = await renderResultNumber({props: {field: 'size'}});
 
-        expect(element).toHaveTextContent('1 234,56');
+        expect(element.shadowRoot?.textContent).toMatch(/1\s234,56/);
       });
     });
 
@@ -246,7 +246,7 @@ describe('atomic-result-number', () => {
         slottedContent: html`<test-formatter></test-formatter>`,
       });
 
-      expect(element).toHaveTextContent('0001234.56000');
+      expect(element.shadowRoot?.textContent).toContain('0001234.56000');
     });
   });
 

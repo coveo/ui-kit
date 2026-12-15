@@ -3,6 +3,8 @@ import {HighlightUtils, type Result, ResultTemplatesHelpers} from '@coveo/headle
 import {html, LitElement, nothing} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {when} from 'lit/directives/when.js';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 import {renderItemTextFallback} from '@/src/components/common/item-text/item-text-fallback';
 import {renderItemTextHighlighted} from '@/src/components/common/item-text/item-text-highlighted';
 import {ValidatePropsController} from '@/src/components/common/validate-props-controller/validate-props-controller';
@@ -12,20 +14,22 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
 import {getFieldValueCaption} from '@/src/utils/field-utils';
 import {getStringValueFromResultOrNull} from '@/src/utils/result-utils';
 import '../atomic-text/atomic-text';
 
 /**
  * The `atomic-result-text` component renders the value of a string field for a given result.
+ *
+ * @part highlight - The highlighted keywords in the field value.
  */
 @customElement('atomic-result-text')
 @bindings()
-export class AtomicResultText
-  extends LightDomMixin(LitElement)
-  implements InitializableComponent<Bindings>
-{
+@withTailwindStyles
+export class AtomicResultText extends LitElement implements InitializableComponent<Bindings> {
+  static styles = itemFieldStyles;
+
   private static readonly propsSchema = new Schema({
     field: new StringValue({required: true, emptyAllowed: false}),
     disableHighlight: new BooleanValue(),
@@ -74,6 +78,11 @@ export class AtomicResultText
       }),
       AtomicResultText.propsSchema
     );
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['highlight']);
   }
 
   public initialize() {

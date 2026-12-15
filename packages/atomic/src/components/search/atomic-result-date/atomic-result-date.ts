@@ -13,8 +13,9 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
 import {parseDate} from '@/src/utils/date-utils';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 dayjs.extend(calendar);
 dayjs.extend(localizedFormat);
@@ -24,10 +25,10 @@ dayjs.extend(localizedFormat);
  */
 @customElement('atomic-result-date')
 @bindings()
-export class AtomicResultDate
-  extends LightDomMixin(LitElement)
-  implements InitializableComponent<Bindings>
-{
+@withTailwindStyles
+export class AtomicResultDate extends LitElement implements InitializableComponent<Bindings> {
+  static styles = itemFieldStyles;
+
   private static readonly propsSchema = new Schema({
     field: new StringValue({required: true, emptyAllowed: false}),
     format: new StringValue({required: false, emptyAllowed: false}),

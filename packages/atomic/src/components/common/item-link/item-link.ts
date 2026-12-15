@@ -121,3 +121,15 @@ export const clickItemLink = (
     anchor.setAttribute('target', previousTarget);
   }
 };
+
+/**
+ * Whether a link's default slot holds only whitespace, such as the line breaks around an
+ * `attributes` slot. A native slot then hides its fallback, so the link renders the fallback itself.
+ */
+export const isSlotOnlyWhitespace = (event: Event) => {
+  const nodes = (event.target as HTMLSlotElement).assignedNodes();
+  return (
+    nodes.length > 0 &&
+    nodes.every((node) => node.nodeType === Node.TEXT_NODE && !node.textContent?.trim())
+  );
+};
