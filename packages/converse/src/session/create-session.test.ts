@@ -3343,10 +3343,15 @@ describe('createSession lifecycle', () => {
         expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([SHELL_ID]);
 
         const again = await failedSession();
-        queueTransient();
+        queueTransient({status: 503, errorCode: 'AGENT:UNAVAILABLE'});
         again.retryInitialization();
         await vi.advanceTimersByTimeAsync(10_000);
-        expect(again.initialization).toMatchObject({status: 'error', error: transientError});
+        expect(again.initialization).toMatchObject({
+          status: 'error',
+          error: transientError,
+          httpStatus: 503,
+          errorCode: 'AGENT:UNAVAILABLE',
+        });
       });
 
       it('retries the initialize of a session created with its keys, carrying them every time', async () => {

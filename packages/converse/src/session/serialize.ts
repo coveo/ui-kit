@@ -4,7 +4,7 @@
  * A distinct, versioned persistence model for a session. The serialized shape
  * is intentionally NOT `= Turn` so persistence never silently couples to the
  * runtime domain shape; a persisted blob carries an integer `version` that is
- * bumped whenever the shape changes in a way an earlier blob doesn't fit.
+ * bumped when a blob of the previous version would restore wrongly or not at all.
  *
  * Persistence scope (ADR-018):
  *
@@ -56,9 +56,10 @@ import type {
 } from './types.js';
 
 /**
- * The current serialized-session shape version. Bumped whenever the persisted shape changes in a way
- * an earlier snapshot doesn't fit, not for an added optional field such as `httpStatus`.
- * Restoration rejects any `version` that is not this value.
+ * The current serialized-session shape version. Bumped when a snapshot of the previous version
+ * would restore wrongly or not at all: a field removed, renamed, retyped, newly required, or whose
+ * meaning changes. A new optional field keeps it. Restoration rejects any `version` that is not
+ * this value.
  *
  * Version 8 records the `catalogId` the session declared, which the endpoint wrote on every
  * surface the session holds. Version 7 sessions don't record it, so they are rejected rather than
@@ -165,9 +166,10 @@ export interface SerializedInitialization {
  */
 export interface SerializedSession {
   /**
-   * The version of the persisted shape, an integer. A release that changes the shape in a way an
-   * earlier snapshot doesn't fit bumps it, and a session restores only the version its own release
-   * writes: {@link createSession} throws on any other.
+   * The version of the persisted shape, an integer. A release bumps it when a snapshot of the
+   * previous version would restore wrongly or not at all, such as when a field is removed, renamed,
+   * retyped, newly required or changes meaning; a new optional field keeps it. A session restores
+   * only the version its own release writes: {@link createSession} throws on any other.
    */
   version: number;
   /**

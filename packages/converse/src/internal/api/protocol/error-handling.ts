@@ -86,8 +86,9 @@ export interface ActionInFlightConflict {
 }
 
 /**
- * The JSON object in the body of a response that rejected a request, read once for every reader
- * below, as a body can be read only once. Never throws: any other body is `undefined`.
+ * The JSON object in the body of a response that rejected a request. A body can be read only
+ * once, so the client reads it here and passes it to `readErrorCode`, `readActionInFlightConflict`
+ * and `readCatalogNotSupported`. Never throws: any other body is `undefined`.
  */
 export async function readRejectionBody(
   response: Response

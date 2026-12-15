@@ -364,9 +364,9 @@ export interface ActionError {
    */
   errorCode?: string;
   /**
-   * The HTTP status of the endpoint's answer when it rejected the action before streaming, such as
-   * `401`, after any retry. Absent when the action failed otherwise: a network error, a
-   * `RUN_ERROR`, a stream that broke, or a request never sent.
+   * The HTTP status with which the endpoint rejected the action before streaming, such as `401`:
+   * the last attempt's when the session resent it after a conflict. Absent when the action failed
+   * otherwise: a network error, a `RUN_ERROR`, a stream that broke, or a request never sent.
    */
   httpStatus?: number;
   /** The PascalCase `component` discriminant of the node that dispatched the action. */
@@ -482,9 +482,10 @@ export interface SessionInitialization {
    */
   errorCode?: string;
   /**
-   * The HTTP status of the endpoint's answer when it rejected `initialize` before streaming, such
-   * as `401`, after any retry. Absent when it failed otherwise: a network error, a `RUN_ERROR`, a
-   * stream that broke, or a request never sent.
+   * The HTTP status with which the endpoint rejected `initialize` before streaming, such as `401`:
+   * the last attempt's when the session resent it after a conflict or a transient failure. Absent
+   * when it failed otherwise: a network error, a `RUN_ERROR`, a stream that broke, or a request
+   * never sent.
    */
   httpStatus?: number;
 }
@@ -526,10 +527,10 @@ export interface Turn {
    */
   errorCode?: string;
   /**
-   * The HTTP status of the endpoint's answer when it rejected the request that opened or retried
-   * the turn before streaming, such as `401`, after any retry. Not `status`, which is the turn's
-   * lifecycle. Absent when the turn failed otherwise: a network error, a `RUN_ERROR`, a stream that
-   * broke, or a request never sent.
+   * The HTTP status with which the endpoint rejected the turn's request before streaming, such as
+   * `401`: the last attempt's when the session resent it after a conflict. Not `status`, which is
+   * the turn's lifecycle. Absent when the turn failed otherwise: a network error, a `RUN_ERROR`, a
+   * stream that broke, or a request never sent.
    */
   httpStatus?: number;
 }

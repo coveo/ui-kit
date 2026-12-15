@@ -307,6 +307,7 @@ describe('restoreSession', () => {
       status: 'error' as const,
       error: 'Server error',
       reason: 'failed' as const,
+      errorCode: 'AGENT:UNAVAILABLE',
       httpStatus: 503,
     };
 
@@ -324,7 +325,10 @@ describe('restoreSession', () => {
     expect(serialized.turns[1]).toMatchObject({reason: 'cancelled'});
     expect(serialized.turns[1]).not.toHaveProperty('errorCode');
     expect(serialized.turns[2]).toMatchObject({errorCode: 'TOKEN_EXPIRED', httpStatus: 419});
-    expect(serialized.initialization).toMatchObject({httpStatus: 503});
+    expect(serialized.initialization).toMatchObject({
+      errorCode: 'AGENT:UNAVAILABLE',
+      httpStatus: 503,
+    });
     expect(restored.turns).toEqual([failed, cancelled, rejected]);
     expect(restored.initialization).toEqual(initialization);
   });
