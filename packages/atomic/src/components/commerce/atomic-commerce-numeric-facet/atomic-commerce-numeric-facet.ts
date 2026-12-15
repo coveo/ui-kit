@@ -101,6 +101,7 @@ export class AtomicCommerceNumericFacet
 
   private headerFocus!: FocusTargetController;
   private unsubscribeFacetController?: () => void;
+  private unsubscribeFacetOptions?: () => void;
 
   static styles: CSSResultGroup = numericFacetCommonStyles;
 
@@ -108,11 +109,21 @@ export class AtomicCommerceNumericFacet
     this.validateFacet();
     this.context = buildContext(this.bindings.engine);
     this.ensureSubscribed();
+    this.subscribeToFacetOptions();
+  }
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (this.bindings) {
+      this.subscribeToFacetOptions();
+    }
   }
 
   public disconnectedCallback(): void {
     this.unsubscribeFacetController?.();
     this.unsubscribeFacetController = undefined;
+    this.unsubscribeFacetOptions?.();
+    this.unsubscribeFacetOptions = undefined;
     super.disconnectedCallback();
   }
 
@@ -124,6 +135,10 @@ export class AtomicCommerceNumericFacet
   }
 
   private get formatter() {
+    const {numberFormat} = this.bindings.store.getFacetOptions(this.facetState.field);
+    if (numberFormat) {
+      return numberFormat;
+    }
     if (this.field === 'ec_price' || this.field === 'ec_promo_price') {
       return defaultCurrencyFormatter(this.contextState.currency);
     }
@@ -193,6 +208,17 @@ export class AtomicCommerceNumericFacet
     });
   }
 
+  private get displayValuesAs() {
+    const {displayValuesAs} = this.bindings.store.getFacetOptions(this.facetState.field);
+    return displayValuesAs === 'link' ? 'link' : 'checkbox';
+  }
+
+  private subscribeToFacetOptions() {
+    this.unsubscribeFacetOptions ??= this.bindings.store.onChange('facetOptions', () =>
+      this.requestUpdate()
+    );
+  }
+
   private renderValues() {
     return renderNumericFacetValuesGroup({
       props: {
@@ -204,13 +230,16 @@ export class AtomicCommerceNumericFacet
         renderNumericFacetValue({
           props: {
             formatter: this.formatter,
-            displayValuesAs: 'checkbox',
+            displayValuesAs: this.displayValuesAs,
             facetValue: value,
             field: this.facetState.field,
             i18n: this.bindings.i18n,
             logger: this.bindings.engine.logger,
             manualRanges: [],
-            onClick: () => this.facet.toggleSelect(value),
+            onClick: () =>
+              this.displayValuesAs === 'link'
+                ? this.facet.toggleSingleSelect(value)
+                : this.facet.toggleSelect(value),
           },
         })
       )} `

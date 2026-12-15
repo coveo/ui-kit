@@ -92,6 +92,7 @@ export class AtomicCommerceBreadbox
   });
 
   private resizeObserver?: ResizeObserver;
+  private unsubscribeFacetOptions?: () => void;
   private lastRemovedBreadcrumbIndex = 0;
   private numberOfBreadcrumbs = 0;
   private numberOfCollapsedBreadcrumbs = 0;
@@ -172,6 +173,20 @@ export class AtomicCommerceBreadbox
     this.breadcrumbRemovedFocus = new FocusTargetController(this, this.bindings);
     this.breadcrumbShowMoreFocus = new FocusTargetController(this, this.bindings);
     this.breadcrumbShowLessFocus = new FocusTargetController(this, this.bindings);
+    this.subscribeToFacetOptions();
+  }
+
+  public connectedCallback() {
+    super.connectedCallback();
+    if (this.bindings) {
+      this.subscribeToFacetOptions();
+    }
+  }
+
+  private subscribeToFacetOptions() {
+    this.unsubscribeFacetOptions ??= this.bindings.store.onChange('facetOptions', () =>
+      this.requestUpdate()
+    );
   }
 
   updated() {
@@ -181,6 +196,8 @@ export class AtomicCommerceBreadbox
   public disconnectedCallback() {
     super.disconnectedCallback();
     this.resizeObserver?.disconnect();
+    this.unsubscribeFacetOptions?.();
+    this.unsubscribeFacetOptions = undefined;
   }
 
   private get breadcrumbs() {
@@ -255,18 +272,22 @@ export class AtomicCommerceBreadbox
     this.showMoreText = this.bindings.i18n.t('show-n-more-filters', {value});
   }
 
-  private getNumberFormatter(field: string) {
-    if (field === 'ec_price' || field === 'ec_promo_price') {
+  private getNumberFormatter(breadcrumb: Breadcrumb<AnyFacetValue>) {
+    const {numberFormat} = this.bindings.store.getFacetOptions(breadcrumb.field);
+    if (numberFormat) {
+      return numberFormat;
+    }
+    if (breadcrumb.field === 'ec_price' || breadcrumb.field === 'ec_promo_price') {
       return defaultCurrencyFormatter(this.contextState.currency);
     }
     return defaultNumberFormatter;
   }
 
   private valueForFacetType = (
-    type: string,
-    field: string,
+    breadcrumb: Breadcrumb<AnyFacetValue>,
     value: BreadcrumbValue<AnyFacetValue>
   ): string[] => {
+    const {type, facetId: field} = breadcrumb;
     switch (type) {
       case 'numericalRange':
         return [
@@ -276,7 +297,7 @@ export class AtomicCommerceBreadbox
             i18n: this.bindings.i18n,
             field: field,
             manualRanges: [],
-            formatter: this.getNumberFormatter(field),
+            formatter: this.getNumberFormatter(breadcrumb),
           }),
         ];
       case 'dateRange':
@@ -307,7 +328,7 @@ export class AtomicCommerceBreadbox
         facetId: breadcrumb.facetId,
         label: breadcrumb.facetDisplayName ?? this.bindings.i18n.t('no-label'),
         deselect: value.deselect,
-        formattedValue: this.valueForFacetType(breadcrumb.type, breadcrumb.facetId, value),
+        formattedValue: this.valueForFacetType(breadcrumb, value),
       };
     });
   }

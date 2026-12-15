@@ -12,6 +12,7 @@ import {buildFakeContext} from '@/vitest-utils/testing-helpers/fixtures/headless
 import {buildFakeCommerceEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/engine';
 import {buildFakeNumericFacet} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/numeric-facet-controller';
 import {buildFakeSummary} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/summary-subcontroller';
+import type {CommerceFacetOptions} from '../atomic-commerce-interface/store';
 import type {AtomicCommerceNumericFacet} from './atomic-commerce-numeric-facet';
 import './atomic-commerce-numeric-facet';
 
@@ -31,6 +32,7 @@ describe('atomic-commerce-numeric-facet', () => {
     mockedFacet = buildFakeNumericFacet({
       implementation: {
         toggleSelect: vi.fn(),
+        toggleSingleSelect: vi.fn(),
         setRanges: vi.fn(),
         deselectAll: vi.fn(),
         showMoreValues: vi.fn(),
@@ -43,18 +45,27 @@ describe('atomic-commerce-numeric-facet', () => {
     mockedConsoleError.mockRestore();
   });
 
-  const setupElement = async ({isCollapsed} = {isCollapsed: false}) => {
+  const setupElement = async ({
+    isCollapsed = false,
+    field = 'ec_price',
+    facetOptions = {},
+  }: {
+    isCollapsed?: boolean;
+    field?: string;
+    facetOptions?: CommerceFacetOptions;
+  } = {}) => {
     vi.mocked(buildContext).mockReturnValue(mockedContext);
     const {element} = await renderInAtomicCommerceInterface<AtomicCommerceNumericFacet>({
       template: html`<atomic-commerce-numeric-facet
         .facet=${mockedFacet}
         .summary=${mockedSummary}
         ?is-collapsed=${isCollapsed}
-        field="ec_price"
+        field=${field}
       ></atomic-commerce-numeric-facet>`,
       selector: 'atomic-commerce-numeric-facet',
       bindings: (bindings) => {
         bindings.store.getUniqueIDFromEngine = vi.fn().mockReturnValue('123');
+        bindings.store.getFacetOptions = vi.fn().mockReturnValue(facetOptions);
         bindings.engine = buildFakeCommerceEngine({});
         return bindings;
       },
@@ -156,6 +167,44 @@ describe('atomic-commerce-numeric-facet', () => {
     const {getFacetValueByPosition} = await setupElement();
     const facetValue = getFacetValueByPosition(0);
     await expect.element(facetValue).toBeVisible();
+  });
+
+  it('should render plain numbers for a field other than a price field', async () => {
+    const {getFacetValueByPosition} = await setupElement({field: 'ec_pack_price'});
+    await expect.element(getFacetValueByPosition(0)).toHaveTextContent('1 to 9 (15)');
+  });
+
+  it('should format the values with the number format of its facet options', async () => {
+    const {element, getFacetValueByPosition} = await setupElement({
+      field: 'ec_pack_price',
+      facetOptions: {numberFormat: (value) => `${value} kg`},
+    });
+
+    await expect.element(getFacetValueByPosition(0)).toHaveTextContent('1 kg to 9 kg (15)');
+    expect(element.bindings.store.getFacetOptions).toHaveBeenCalledWith('field');
+  });
+
+  it('should let its facet options override the currency format of a price field', async () => {
+    const {getFacetValueByPosition} = await setupElement({
+      facetOptions: {numberFormat: (value) => `${value} kg`},
+    });
+    await expect.element(getFacetValueByPosition(0)).toHaveTextContent('1 kg to 9 kg (15)');
+  });
+
+  it('should select a single value at a time when its facet options display links', async () => {
+    const {element} = await setupElement({facetOptions: {displayValuesAs: 'link'}});
+    const link = element.shadowRoot!.querySelector<HTMLButtonElement>('[part~="value-link"]')!;
+
+    link.click();
+
+    expect(mockedFacet.toggleSingleSelect).toHaveBeenCalledOnce();
+    expect(mockedFacet.toggleSelect).not.toHaveBeenCalled();
+  });
+
+  it('should display checkboxes when its facet options display boxes', async () => {
+    const {element} = await setupElement({facetOptions: {displayValuesAs: 'box'}});
+
+    expect(element.shadowRoot!.querySelector('[part~="value-checkbox"]')).not.toBeNull();
   });
 
   it('should render the first facet value button', async () => {

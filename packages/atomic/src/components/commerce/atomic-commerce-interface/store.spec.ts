@@ -59,4 +59,66 @@ describe('CommerceStore', () => {
     expect(searchStore.getUniqueIDFromEngine(mockEngine)).toBe('search-id');
     expect(productListingStore.getUniqueIDFromEngine(mockEngine)).toBe('product-listing-id');
   });
+
+  describe('facet options', () => {
+    const field = 'ec_pack_price';
+    const formatter = (value: number) => `#${value}`;
+    const otherFormatter = (value: number) => `@${value}`;
+
+    it('should return no options when none match', () => {
+      const store = createCommerceStore('search');
+
+      expect(store.getFacetOptions(field)).toEqual({});
+    });
+
+    it('should return the options registered for the field', () => {
+      const store = createCommerceStore('search');
+      store.setFacetOptions(document.createElement('div'), field, {numberFormat: formatter});
+
+      expect(store.getFacetOptions(field).numberFormat).toBe(formatter);
+    });
+
+    it('should ignore the options registered for another field', () => {
+      const store = createCommerceStore('search');
+      store.setFacetOptions(document.createElement('div'), 'ec_weight', {numberFormat: formatter});
+
+      expect(store.getFacetOptions(field)).toEqual({});
+    });
+
+    it('should prefer the options registered last for the same field', () => {
+      const store = createCommerceStore('search');
+      store.setFacetOptions(document.createElement('div'), field, {numberFormat: formatter});
+      store.setFacetOptions(document.createElement('div'), field, {numberFormat: otherFormatter});
+
+      expect(store.getFacetOptions(field).numberFormat).toBe(otherFormatter);
+    });
+
+    it('should replace the options of the same owner', () => {
+      const store = createCommerceStore('search');
+      const owner = document.createElement('div');
+      store.setFacetOptions(owner, field, {numberFormat: formatter});
+      store.setFacetOptions(owner, field, {numberFormat: otherFormatter});
+
+      expect(store.state.facetOptions).toHaveLength(1);
+      expect(store.getFacetOptions(field).numberFormat).toBe(otherFormatter);
+    });
+
+    it('should remove the options of an owner', () => {
+      const store = createCommerceStore('search');
+      const owner = document.createElement('div');
+      store.setFacetOptions(owner, field, {numberFormat: formatter});
+      store.removeFacetOptions(owner);
+
+      expect(store.getFacetOptions(field)).toEqual({});
+    });
+
+    it('should notify facetOptions listeners when options change', () => {
+      const store = createCommerceStore('search');
+      const listener = vi.fn();
+      store.onChange('facetOptions', listener);
+      store.setFacetOptions(document.createElement('div'), field, {});
+
+      expect(listener).toHaveBeenCalled();
+    });
+  });
 });

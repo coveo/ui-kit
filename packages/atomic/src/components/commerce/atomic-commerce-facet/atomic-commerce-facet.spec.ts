@@ -76,6 +76,7 @@ describe('atomic-commerce-facet', () => {
     mockedFacet = buildFakeRegularFacet({
       implementation: {
         toggleSelect: vi.fn(),
+        toggleSingleSelect: vi.fn(),
         toggleExclude: vi.fn(),
         deselectAll: vi.fn(),
         showMoreValues: vi.fn(),
@@ -98,7 +99,10 @@ describe('atomic-commerce-facet', () => {
     mockedConsoleError.mockRestore();
   });
 
-  const setupElement = async ({isCollapsed} = {isCollapsed: false}) => {
+  const setupElement = async ({
+    isCollapsed = false,
+    facetOptions = {},
+  }: {isCollapsed?: boolean; facetOptions?: object} = {}) => {
     const {element} = await renderInAtomicCommerceInterface<AtomicCommerceFacet>({
       template: html`<atomic-commerce-facet
         .facet=${mockedFacet}
@@ -109,6 +113,7 @@ describe('atomic-commerce-facet', () => {
       selector: 'atomic-commerce-facet',
       bindings: (bindings) => {
         bindings.store.getUniqueIDFromEngine = vi.fn().mockReturnValue('123');
+        bindings.store.getFacetOptions = vi.fn().mockReturnValue(facetOptions);
         return bindings;
       },
     });
@@ -278,6 +283,32 @@ describe('atomic-commerce-facet', () => {
     expect(valueLabel!.length).toBe(2);
     await expect.element(valueLabel![0]).toHaveTextContent('Value 1');
     await expect.element(valueLabel![1]).toHaveTextContent('Value 2');
+  });
+
+  describe('with a display mode in its facet options', () => {
+    it('should display the values as boxes', async () => {
+      const element = await setupElement({facetOptions: {displayValuesAs: 'box'}});
+      const parts = locators.parts(element);
+
+      expect(parts.values?.[0]).toHaveClass('box-container');
+      expect(parts.valueCheckbox?.length).toBe(0);
+    });
+
+    it('should select a single value at a time when displayed as links', async () => {
+      const element = await setupElement({facetOptions: {displayValuesAs: 'link'}});
+      const link = element.shadowRoot!.querySelector<HTMLButtonElement>('[part~="value-link"]')!;
+
+      link.click();
+
+      expect(mockedFacet.toggleSingleSelect).toHaveBeenCalledOnce();
+      expect(mockedFacet.toggleSelect).not.toHaveBeenCalled();
+    });
+
+    it('should read the options of its field', async () => {
+      const element = await setupElement();
+
+      expect(element.bindings.store.getFacetOptions).toHaveBeenCalledWith(mockedFacet.state.field);
+    });
   });
 
   describe('when a value is selected', () => {
