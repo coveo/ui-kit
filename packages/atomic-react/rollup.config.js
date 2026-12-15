@@ -100,6 +100,7 @@ const esmExternal = [
   '@coveo/atomic',
   '@coveo/atomic/loader',
   '@coveo/atomic/components',
+  /^@coveo\/atomic\/components\/.*/,
   '@coveo/headless',
   /@coveo\/headless\/.*/,
 ];
@@ -114,18 +115,11 @@ const cdnExternal = [
   /.*\/bueno\/(v|commits\/).*/,
 ];
 
-/**
- * The npm files take `.js`, as `"type": "module"` makes them ES modules. The CDN files keep `.mjs`,
- * since their URLs are public.
- *
- * @returns {import('rollup').OutputOptions}
- */
-const outputESM = ({useCase}) => ({
-  file: `dist/esm/${useCase}atomic-react.${isCDN ? 'mjs' : 'js'}`,
-  format: 'esm',
-  sourcemap: true,
-  inlineDynamicImports: true,
-});
+const entries = {
+  'atomic-react': 'src/index.ts',
+  'recommendation/atomic-react': 'src/recommendation.index.ts',
+  'commerce/atomic-react': 'src/commerce.index.ts',
+};
 
 /**@type {import('rollup').InputPluginOption} */
 const plugins = [
@@ -137,23 +131,37 @@ const plugins = [
   json(),
 ];
 
-export default defineConfig([
-  {
-    input: 'src/index.ts',
-    output: [outputESM({useCase: ''})],
-    external: isCDN ? cdnExternal : esmExternal,
-    plugins: plugins,
-  },
-  {
-    input: 'src/recommendation.index.ts',
-    output: [outputESM({useCase: 'recommendation/'})],
-    external: isCDN ? cdnExternal : esmExternal,
-    plugins: plugins,
-  },
-  {
-    input: 'src/commerce.index.ts',
-    output: [outputESM({useCase: 'commerce/'})],
-    external: isCDN ? cdnExternal : esmExternal,
-    plugins: plugins,
-  },
-]);
+/**
+ * The CDN files bundle each entry into one file and keep `.mjs`, since their URLs are public. The npm
+ * build keeps one file per module, which `"type": "module"` makes ES modules, so that bundlers drop
+ * the modules of the components that an app doesn't render. It treats the package's own modules as
+ * free of side effects, as `"sideEffects": false` declares: otherwise, Rollup copies into each module
+ * the Atomic imports of the components that it reaches through a barrel without using them.
+ */
+export default defineConfig(
+  isCDN
+    ? Object.entries(entries).map(([name, input]) => ({
+        input,
+        output: {
+          file: `dist/esm/${name}.mjs`,
+          format: 'esm',
+          sourcemap: true,
+          inlineDynamicImports: true,
+        },
+        external: cdnExternal,
+        plugins,
+      }))
+    : {
+        input: entries,
+        output: {
+          dir: 'dist/esm',
+          format: 'esm',
+          sourcemap: true,
+          preserveModules: true,
+          preserveModulesRoot: 'src',
+        },
+        external: esmExternal,
+        treeshake: {moduleSideEffects: (_id, external) => external},
+        plugins,
+      }
+);

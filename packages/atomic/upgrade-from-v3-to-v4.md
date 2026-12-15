@@ -480,7 +480,7 @@ import {defineCustomElements} from '@coveo/atomic/loader';
 import {defineCustomElements, initializeBindings} from '@coveo/atomic';
 ```
 
-`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular and Atomic React import those same files, and once esbuild keeps a file, it keeps their import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.16 MB to 2.47 MB and the registered components from 25 to 199. In an app without a wrapper that imports each component from its own entry point, such as `@coveo/atomic/components/atomic-facet`, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Importing classes from `@coveo/atomic/components` instead also registers components the page doesn't use. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular imports those same files from `@coveo/atomic/components`, and once esbuild keeps a file, it keeps that import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.16 MB to 2.47 MB and the registered components from 25 to 199. With Atomic React, or in an app without a wrapper that imports each component from its own entry point, such as `@coveo/atomic/components/atomic-facet`, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Importing classes from `@coveo/atomic/components` instead also registers components the page doesn't use. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
 
 Build your app with a bundler that drops the unused imports:
 
@@ -508,7 +508,35 @@ import '@coveo/atomic/components/atomic-text';
 container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
 ```
 
-Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it.
+Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it. In an app that uses Atomic Angular or Atomic React, add `@coveo/atomic` to the app's dependencies at the exact version that the wrapper depends on, so that only one copy gets installed.
+
+#### Atomic React components with Next.js or esbuild <!-- KIT-6160 -->
+
+Atomic React now ships one module per component, each importing its component from `@coveo/atomic/components/<tag>`. With Next.js, whether it builds with Turbopack or webpack, and with esbuild in an app that imports a value from `@coveo/atomic`, such as `initializeBindings`, importing Atomic React components also bundled and registered many Atomic components that the app didn't render. The page now registers only the components that your app renders, so a tag that your app writes only as HTML, such as a lowercase tag in JSX, is no longer registered unless you import it.
+
+**Atomic Version 3**
+
+```tsx
+import {AtomicSearchBox} from '@coveo/atomic-react';
+
+<>
+  <AtomicSearchBox />
+  <atomic-query-summary></atomic-query-summary>
+</>;
+```
+
+**Atomic Version 4**
+
+```tsx
+import {AtomicQuerySummary, AtomicSearchBox} from '@coveo/atomic-react';
+
+<>
+  <AtomicSearchBox />
+  <AtomicQuerySummary />
+</>;
+```
+
+Render the Atomic React component of each Atomic component. For a tag that your app inserts as HTML, such as through `innerHTML`, import its entry point, `@coveo/atomic/components/<tag>`. Apps built with Vite, Rspack or webpack outside Next.js already needed it. To import an entry point, add `@coveo/atomic` to your app's dependencies at the exact version that Atomic React depends on, so that only one copy gets installed.
 
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
 
