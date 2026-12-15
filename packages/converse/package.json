@@ -42,7 +42,8 @@
     "test:watch": "vitest",
     "size": "node ../../scripts/size-limit.mjs run",
     "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
-    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update"
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update",
+    "test:mutation": "stryker run stryker.config.mjs"
   },
   "dependencies": {
     "@ag-ui/core": "0.0.59"
@@ -50,6 +51,8 @@
   "devDependencies": {
     "@coveo/documentation": "workspace:*",
     "@size-limit/preset-small-lib": "catalog:",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "fast-check": "4.11.0",
     "size-limit": "catalog:",
     "tsdown": "0.23.7",
