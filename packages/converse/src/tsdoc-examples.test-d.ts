@@ -12,6 +12,7 @@ import type {
   ComponentActionNames,
   ContractsSchema,
   NavigatorContextProvider,
+  PageAction,
   Session,
   SessionConfig,
   SessionRequest,
@@ -22,6 +23,7 @@ import type {
 declare const ComponentContractsSchema: ContractsSchema;
 declare const CONVERSE_CATALOG_ID: string;
 declare const session: Session;
+declare const getNavigatorContext: NavigatorContextProvider;
 declare function useSyncExternalStore<T>(
   subscribe: (onStoreChange: () => void) => () => void,
   getSnapshot: () => T
@@ -158,4 +160,62 @@ test('ComponentActionNames example', () => {
   type FacetActions = ComponentActionNames<typeof contracts>;
   // {readonly RegularFacet?: readonly 'search'[]}
   expectTypeOf<FacetActions>().toEqualTypeOf<{readonly RegularFacet?: readonly 'search'[]}>();
+});
+
+test('PageAction example', () => {
+  const ComponentContractsSchema = z.discriminatedUnion('component', [
+    z.strictObject({
+      component: z.literal('SessionShell'),
+      actions: z
+        .strictObject({
+          initialize: z.strictObject({payload: z.strictObject({})}),
+          productView: z.strictObject({
+            payload: z.strictObject({
+              productId: z.string().min(1),
+              name: z.string().optional(),
+              price: z.number().nullable().optional(),
+            }),
+          }),
+        })
+        .optional(),
+    }),
+  ]);
+  const session = createSession({
+    contracts: ComponentContractsSchema,
+    catalogId: CONVERSE_CATALOG_ID,
+    organizationId: 'my-org',
+    accessToken: 'xx-token',
+    agentConfigurationId: '00000000-0000-0000-0000-000000000000',
+    trackingId: 'my-tracking-id',
+    navigatorContextProvider: getNavigatorContext,
+  });
+  // Stands for the contract package's type, which holds `initialize` while the contracts declare it.
+  type SessionShellAction =
+    | {event: {name: 'initialize'; context: Record<string, never>}}
+    | {
+        event: {
+          name: 'productView';
+          context: {productId: string; name?: string; price?: number | null};
+        };
+      };
+
+  const productView: SessionShellAction = {
+    event: {
+      name: 'productView',
+      context: {productId: 'prod-hiking-boot-1', name: 'Waterproof Hiking Boot', price: 149.99},
+    },
+  };
+  void session.dispatchAction(productView);
+
+  expectTypeOf(productView.event.name).toEqualTypeOf<'productView'>();
+
+  function fromParameter(action: SessionShellAction): void {
+    // @ts-expect-error A parameter isn't narrowed, and the type holds `initialize`.
+    void session.dispatchAction(action);
+  }
+  function fromPageAction(action: PageAction<typeof ComponentContractsSchema>): void {
+    void session.dispatchAction(action);
+  }
+  void fromParameter;
+  void fromPageAction;
 });

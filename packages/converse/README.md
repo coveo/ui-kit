@@ -123,7 +123,7 @@ The navigator context's optional `capture` is the shopper's consent to analytics
 | `concurrentFailures`      | The concurrent actions whose latest dispatch failed. See [Concurrent and cached actions](#concurrent-and-cached-actions).                                     |
 | `subscribe(listener)`     | Calls `listener` after each change to the session. Returns a function that removes it.                                                                        |
 | `getSnapshot()`           | Returns the members from `turns` to `concurrentFailures`, except `sessionId` and `sessionToken`, as one immutable `SessionSnapshot`, replaced on each change. |
-| `dispatchAction(message)` | Sends a prompt or a component action. It is also the renderer's action handler. See [Dispatching actions](#dispatching-actions).                              |
+| `dispatchAction(message)` | Sends a prompt, a component action or a page action. It is also the renderer's action handler. See [Dispatching actions](#dispatching-actions).               |
 | `isConcurrent(action)`    | Whether a dispatch of an action from a surface would be sent at once. See [Concurrent and cached actions](#concurrent-and-cached-actions).                    |
 | `cancel()`                | Stops the request in flight, but no concurrent action.                                                                                                        |
 | `retry(turnId)`           | Sends the input of the last turn again when that turn errored.                                                                                                |
@@ -141,14 +141,14 @@ The session opens itself: `createSession` sends an `initialize` action a microta
 - When the `initialize` the session sends itself fails with a network error or a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds. One sent by `retryInitialization()` isn't retried.
 - Once it has failed, `initialization.status` is `'error'`. The first prompt still opens the session, and `retryInitialization()` sends `initialize` again.
 - `cancel()` stops it like any request.
-- A prompt or non-concurrent action dispatched in the same task as `createSession` opens the session instead of `initialize`.
+- A prompt or non-concurrent action dispatched in the same task as `createSession` opens the session instead of `initialize`. A concurrent action or a [page action](#page-actions) doesn't.
 - With `initialize: false`, the session never sends it by itself, such as for tests or on a server that creates a session while rendering. The session keys then go out with the first prompt or action.
 
 To continue a session later, store `session.sessionId` and `session.sessionToken`, then pass them back to `createSession` as `sessionId` and `sessionToken`. Its `initialize` carries them, so the shopper keeps the conversation and its context. If the session expired, the endpoint answers with a new session, and `session.sessionId` and `session.sessionToken` return the new keys. Only `initialize` recovers this way: with `initialize: false`, the first prompt or action fails instead, so create a session without the keys. A `sessionId` alone, which must be a UUID, opens a new session under that id.
 
 ## Dispatching actions
 
-`session.dispatchAction` sends a prompt or a component action. Its promise resolves once the dispatch's own request ends, and never rejects, so it needs no `.catch`. A message that can't be sent is dropped with a warning in development, and nothing is sent: an action with no `sourceComponentId`, one from a node that matches no component, or one whose payload fails validation.
+`session.dispatchAction` sends a prompt, a component action or a page action. Its promise resolves once the dispatch's own request ends, and never rejects, so it needs no `.catch`. A message that can't be sent is dropped with a warning in development, and nothing is sent: a component action with no `sourceComponentId`, one from a node that matches no component, or one whose payload fails validation.
 
 ### Submitting a prompt
 
@@ -174,7 +174,7 @@ An action announced as both turn-opening and concurrent is sent as concurrent.
 
 ### One request at a time
 
-The session sends one request at a time, `initialize`, prompts, actions and retries alike, except for concurrent actions. The endpoint refuses a second request for a session while it answers one. A dispatch made while a request is in flight is withheld: nothing is sent or queued, and its promise resolves at once with a warning in development. Dispatch it again once the session is free.
+The session sends one request at a time, `initialize`, prompts, actions and retries alike, except for concurrent actions and [page actions](#page-actions). The endpoint refuses a second request for a session while it answers one. A dispatch made while a request is in flight is withheld: nothing is sent or queued, and its promise resolves at once with a warning in development. Dispatch it again once the session is free.
 
 - `session.request` is the request in flight: `{kind: 'initialize'}`, `{kind: 'prompt', turnId}` or `{kind: 'action', component, name, surfaceId, sourceComponentId, turnId?}`, or `undefined` when idle. Read it, or watch it through `subscribe`, to disable the controls that would be withheld, or to keep the shopper's latest intent and dispatch it once `request` is `undefined`. `ComponentActionNames` gives, for your contracts, the list of action names of each component, keyed by component, so you can type such lists.
 - After `cancel()`, `session.request` stays set until the request has unwound, a few microtasks later, so a dispatch made right away is withheld. Wait for `request` to become `undefined`. A cancelled action sets no `actionError`.
@@ -212,6 +212,33 @@ A renderer dispatches a log-only action as any other, then may navigate in the s
 - Nothing from its answer is applied. It is listed in neither `concurrentRequests` nor `concurrentFailures`, and sets no `session.actionError`.
 - It is withheld before the session has its token and when its payload is invalid, as any concurrent action. It is never retried: a failure, including a request the browser refuses because its `keepalive` quota is full, is only a dev-only warning.
 - The payload is sent as the renderer dispatched it, an `analyticsRef` included, which the session never reads.
+
+### Page actions
+
+The app's own pages, such as a product page, its cart or its checkout, report what the shopper does there with page actions: the actions of the contracts' `SessionShell` other than `initialize`, such as `productView`, `updateCart` and `purchase`. The endpoint doesn't accept page actions yet: until it does, each one fails, and only a development build warns.
+
+Build one as `{event: {name, context}}`, typed with the schema's `SessionShellAction`, and pass it to `session.dispatchAction`:
+
+```typescript
+import type {SessionShellAction} from '@coveo/converse-schema';
+
+const productView: SessionShellAction = {
+  event: {
+    name: 'productView',
+    context: {productId: 'prod-hiking-boot-1', name: 'Waterproof Hiking Boot', price: 149.99},
+  },
+};
+void session.dispatchAction(productView);
+```
+
+`dispatchAction` accepts the page actions as `PageAction<typeof ComponentContractsSchema>`, a type it derives from your contracts, so a page action written in the call type-checks too, and `initialize`, a component's action or an `analyticsRef` doesn't. No page action type-checks on a `Session` typed with the structural `ContractsSchema` rather than your contracts.
+
+While the schema declares `initialize` on `SessionShell`, as 1.0.0-beta.66 does, `SessionShellAction` includes it. A value of that type then passes only where TypeScript has narrowed it from its initializer, as in the example above, not as a function parameter, imported from another module or in a function declaration: type those with `PageAction<typeof ComponentContractsSchema>`.
+
+- Its payload is validated against `SessionShell`'s contract before it is sent. An unknown name, `initialize`, which only the session sends, or an invalid payload is dropped with a warning in development. A page action never carries an `analyticsRef`: its payload rejects one.
+- It is sent as a [log-only action](#log-only-actions) is, with no surface: at once, whatever request is in flight, with `keepalive`, and never aborted. Nothing from its answer is applied, it is listed nowhere, and a failure is only a warning in development, never retried.
+- It needs no announcement, surface or token, so a page can dispatch it as it loads: before `initialize` answers, after it failed, or with `initialize: false`. It carries the session's keys once the session has them, and the shopper's [consent](#consent) as any request does.
+- It never opens or joins a turn. The endpoint counts every dispatch, so dispatch `purchase` once per order.
 
 ### Optimistic values
 

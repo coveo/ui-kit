@@ -10,7 +10,7 @@ export type ClientOwnedRequestFields = {
   /** Absent when `context.capture` is `false`, or when the navigator context has none. */
   clientId?: string;
   message: string | null;
-  action: A2uiAction | InitializeAction | null;
+  action: A2uiAction | InitializeAction | PageActionEnvelope | null;
   conversationSessionId?: string;
   conversationToken?: string;
   context: CommerceRequestContext;
@@ -88,4 +88,14 @@ export interface InitializeAction {
   name: 'initialize';
   timestamp: string;
   context: Record<string, never>;
+}
+
+/**
+ * An action of `SessionShell` the app sends from its own pages (ADR-022), such as `productView`.
+ * Like `initialize`, it names no surface or source component.
+ */
+export interface PageActionEnvelope {
+  name: string;
+  timestamp: string;
+  context: unknown;
 }

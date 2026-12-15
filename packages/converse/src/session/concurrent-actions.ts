@@ -5,7 +5,8 @@
  * each lane whose latest dispatch awaits its answer, and each lane whose latest dispatch failed.
  *
  * Log-only actions (ADR-021) are sent outside the lanes: every dispatch at once, with `keepalive`,
- * never aborted, and nothing applied, listed or reported but a development warning.
+ * never aborted, and nothing applied, listed or reported but a development warning. So are the
+ * page actions of `SessionShell` (ADR-022), which name no surface.
  */
 
 import {readEventStream} from '@/src/internal/api/protocol/stream.js';
@@ -15,6 +16,7 @@ import type {UnifiedEndpointClient} from '@/src/internal/api/unified/unified-end
 import type {
   A2uiAction,
   ConverseRequestModel,
+  PageActionEnvelope,
   RequestLocale,
 } from '@/src/internal/api/unified/unified-endpoint-types.js';
 import type {NavigatorContext} from '@/src/internal/context/index.js';
@@ -49,7 +51,7 @@ export interface ConcurrentActionsOptions {
   /** The navigator context and its locale; throws when the locale is missing or blank. */
   readNavigatorContext: () => {navigatorContext: NavigatorContext; locale: RequestLocale};
   buildActionRequest: (
-    action: A2uiAction,
+    action: A2uiAction | PageActionEnvelope,
     navigatorContext: NavigatorContext
   ) => ConverseRequestModel;
 }
@@ -78,6 +80,12 @@ export interface ConcurrentActions {
    * Resolves once its answer ends; never rejects.
    */
   log(dispatch: ConcurrentRequest, context: unknown): Promise<void>;
+  /**
+   * Sends a validated page action of `SessionShell` (ADR-022) as {@link ConcurrentActions.log}
+   * sends a log-only action, with no surface or source component, whether the session has a token
+   * or not.
+   */
+  logPageAction(name: string, context: unknown): Promise<void>;
 }
 
 interface Lanes {
@@ -174,9 +182,14 @@ export function createConcurrentActions({
   const requests = new Map<string, ConcurrentRequest>();
   const failures = new Map<string, ConcurrentFailure>();
 
-  function failureOf(dispatch: ConcurrentRequest, error: unknown): ConcurrentFailure {
+  function warnFailure(name: string, error: unknown): string {
     const message = error instanceof Error ? error.message : String(error);
-    devWarn(`dispatchAction: ${dispatch.name} failed: ${message}`);
+    devWarn(`dispatchAction: ${name} failed: ${message}`);
+    return message;
+  }
+
+  function failureOf(dispatch: ConcurrentRequest, error: unknown): ConcurrentFailure {
+    const message = warnFailure(dispatch.name, error);
     const errorCode = (error as RunError | undefined)?.errorCode;
     return {...dispatch, message, ...(errorCode ? {errorCode} : {})};
   }
@@ -375,7 +388,7 @@ export function createConcurrentActions({
 
   /** Reads a log-only answer to its end, for its failure only. */
   async function sendLogOnly(
-    action: A2uiAction,
+    action: A2uiAction | PageActionEnvelope,
     navigatorContext: NavigatorContext
   ): Promise<void> {
     const result = await client.call(
@@ -417,24 +430,39 @@ export function createConcurrentActions({
     }
   }
 
+  /**
+   * Starts a log-only delivery before it returns; its failure, even building its request, is only
+   * a development warning.
+   */
+  function deliverLogOnly(
+    name: string,
+    build: (timestamp: string) => A2uiAction | PageActionEnvelope
+  ): Promise<void> {
+    try {
+      const {navigatorContext} = readNavigatorContext();
+      return sendLogOnly(build(new Date().toISOString()), navigatorContext).catch(
+        (error: unknown) => {
+          warnFailure(name, error);
+        }
+      );
+    } catch (error) {
+      warnFailure(name, error);
+      return Promise.resolve();
+    }
+  }
+
   return {
     log(dispatch, context) {
-      try {
-        const {navigatorContext} = readNavigatorContext();
-        const action: A2uiAction = {
-          surfaceId: dispatch.surfaceId,
-          name: dispatch.name,
-          sourceComponentId: dispatch.sourceComponentId,
-          timestamp: new Date().toISOString(),
-          context,
-        };
-        return sendLogOnly(action, navigatorContext).catch((error: unknown) => {
-          failureOf(dispatch, error);
-        });
-      } catch (error) {
-        failureOf(dispatch, error);
-        return Promise.resolve();
-      }
+      return deliverLogOnly(dispatch.name, (timestamp) => ({
+        surfaceId: dispatch.surfaceId,
+        name: dispatch.name,
+        sourceComponentId: dispatch.sourceComponentId,
+        timestamp,
+        context,
+      }));
+    },
+    logPageAction(name, context) {
+      return deliverLogOnly(name, (timestamp) => ({name, timestamp, context}));
     },
     supersede(dispatch) {
       lanes.claim(dispatch);

@@ -29,6 +29,7 @@ import type {
   ClientOwnedRequestFields,
   ConverseRequestModel,
   InitializeAction,
+  PageActionEnvelope,
   RequestLocale,
   RequestScopeFields,
 } from '@/src/internal/api/unified/unified-endpoint-types.js';
@@ -42,7 +43,7 @@ import {generateId} from '@/src/internal/utils/id-generator.js';
 import type {ActionOrigin} from './action-cache.js';
 import {validateActionPayload} from './action-payload-validation.js';
 import {concurrentAction, type ConcurrentAction} from './announced-actions.js';
-import type {ContractsSchema} from './contracts.js';
+import type {ContractsSchema, PageAction} from './contracts.js';
 import {
   NO_CONCURRENT_FAILURES,
   NO_CONCURRENT_REQUESTS,
@@ -261,11 +262,11 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    *
    * @remarks
    * A restored session sends it only when it has a token. A prompt or non-concurrent action that
-   * starts a request in the same task opens the session instead; a concurrent action or a
-   * withheld dispatch does not suppress `initialize`. Pass `false` for tests, or for a server that
-   * creates a session while rendering; the session keys then go out with the first prompt or
-   * action. Unless `false`, {@link createSession} throws when the contracts don't declare
-   * `SessionShell`.
+   * starts a request in the same task opens the session instead; a concurrent action, a page
+   * action or a withheld dispatch does not suppress `initialize`. Pass `false` for tests, or for a
+   * server that creates a session while rendering; the session keys then go out with the first
+   * prompt or action. Unless `false`, {@link createSession} throws when the contracts don't
+   * declare `SessionShell`.
    *
    * @defaultValue `true`
    */
@@ -407,7 +408,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * - The session sends one request at a time: `initialize`, a prompt or a component action. A
    *   dispatch made while one is in flight is withheld, not queued.
    * - An action the endpoint announces as concurrent is sent beside it and never sets it:
-   *   {@link Session.concurrentRequests} lists it.
+   *   {@link Session.concurrentRequests} lists it. A {@link PageAction} never sets it either.
    * - Read it synchronously, or through {@link Session.subscribe}.
    */
   readonly request: SessionRequest | undefined;
@@ -479,7 +480,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    */
   getSnapshot(): SessionSnapshot;
   /**
-   * Sends a prompt or a component action, and is the renderer's action handler.
+   * Sends a prompt, a component action or a page action, and is the renderer's action handler.
    *
    * @remarks
    * - The returned Promise always resolves once the dispatch's own request ends, and never
@@ -514,13 +515,19 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *   and none is aborted. Its Promise resolves once its answer ends, but nothing from that answer
    *   is applied, neither {@link Session.concurrentRequests} nor {@link Session.concurrentFailures}
    *   lists it, and its failure is only a warning in development.
+   * - A {@link PageAction}, dispatched from the app's own pages, such as a product view or a
+   *   purchase, is validated against the `SessionShell` contract and sent as a log-only action,
+   *   with no surface. It needs no announcement, no surface and no token: it is sent before
+   *   `initialize` answers, after it failed, or with `initialize: false`, carrying the session's
+   *   keys once the session has them. It never opens or joins a turn.
    * - A message that can't be sent is dropped with a warning in development, and nothing is sent:
-   *   for example one with no `sourceComponentId`, from a node that matches no component, from a
-   *   {@link DiscoveredSurface.readOnly | read-only} surface (except an action announced as
-   *   log-only) or with an invalid payload, or a concurrent action before the session has a token.
+   *   for example a component action with no `sourceComponentId`, from a node that matches no
+   *   component, from a {@link DiscoveredSurface.readOnly | read-only} surface (except an action
+   *   announced as log-only) or with an invalid payload, a concurrent action before the session
+   *   has a token, or a page action named `initialize`, which only the session sends.
    *
-   * @param message - A {@link SubmitPromptAction}, or the {@link A2uiRendererAction} the renderer
-   * passes to its action handler.
+   * @param message - A {@link SubmitPromptAction}, the {@link A2uiRendererAction} the renderer
+   * passes to its action handler, or a {@link PageAction}.
    * @returns A Promise that resolves once the dispatch's request ends, or at once when nothing is
    * sent.
    *
@@ -532,7 +539,9 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * const processor = new MessageProcessor(catalogs, session.dispatchAction, {version: '1.0'});
    * ```
    */
-  dispatchAction: (message: A2uiRendererAction | SubmitPromptAction) => Promise<void>;
+  dispatchAction: (
+    message: A2uiRendererAction | SubmitPromptAction | PageAction<TContracts>
+  ) => Promise<void>;
   /**
    * Whether a dispatch of an action would now be sent at once, whatever request is in flight,
    * without setting {@link Session.request}.
@@ -600,6 +609,18 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * {@link SessionConfig.sessionToRestore}.
    */
   serialize(): SerializedSession;
+}
+
+/** A page action as the runtime reads it, whatever the contracts' types say. */
+interface PageActionMessage {
+  event: {name?: unknown; context?: unknown} | null;
+}
+
+/** What {@link Session.dispatchAction} receives at runtime. */
+type DispatchedMessage = A2uiRendererAction | SubmitPromptAction | PageActionMessage;
+
+function isPageAction(message: DispatchedMessage): message is PageActionMessage {
+  return 'event' in message && !('surfaceId' in message);
 }
 
 function isSubmitPromptAction(
@@ -703,7 +724,8 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * - The session sends an `initialize` action a microtask after this returns, so a listener
  *   subscribed in the same task sees it start. It sends none when `config.initialize` is `false`,
  *   when `config.sessionToRestore` has no token, or when a prompt or non-concurrent action starts
- *   a request in the same task. A concurrent action or a withheld dispatch does not suppress it.
+ *   a request in the same task. A concurrent action, a page action or a withheld dispatch does
+ *   not suppress it.
  * - Two sessions created from the same configuration share no state.
  *
  * @param config - The organization, credentials, contracts and context providers of the session,
@@ -1269,7 +1291,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   function buildActionRequest(
-    action: A2uiAction | InitializeAction,
+    action: A2uiAction | InitializeAction | PageActionEnvelope,
     navigatorContext?: NavigatorContext
   ): ConverseRequestModel {
     return {...requestScope, ...buildBaseRequest(navigatorContext), message: null, action};
@@ -1806,6 +1828,33 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   /**
+   * Sends an action of `SessionShell` other than `initialize` from the app's own pages
+   * (ADR-022): validated against `SessionShell`'s contract, then delivered as a log-only action
+   * with no surface, whether the shell, a token or a request in flight exists or not.
+   */
+  function issuePageAction({event}: PageActionMessage): Promise<void> {
+    if (typeof event !== 'object' || event === null || typeof event.name !== 'string') {
+      devWarn('dispatchAction: a page action needs an `event` with a `name`; nothing sent.');
+      return withhold();
+    }
+    const {name, context} = event;
+    if (name === INITIALIZE) {
+      devWarn(
+        `dispatchAction: ${INITIALIZE} is sent by the session itself, never as a page action; nothing sent.`
+      );
+      return withhold();
+    }
+    const validation = validateActionPayload(SESSION_SHELL, name, context, config.contracts);
+    if (!validation.valid) {
+      devWarn(
+        `dispatchAction: page action "${name}" withheld: ${SESSION_SHELL}'s contract refuses it: ${validation.reason}`
+      );
+      return withhold();
+    }
+    return concurrentActions.logPageAction(name, context);
+  }
+
+  /**
    * The single consumer-facing action-dispatch entry point. See
    * {@link Session.dispatchAction}. Pre-bound arrow field so it works when passed by reference as a
    * renderer's action handler.
@@ -1814,8 +1863,17 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    * returned Promise always resolves.
    */
   const dispatchAction = async (
-    message: A2uiRendererAction | SubmitPromptAction
+    received: A2uiRendererAction | SubmitPromptAction | PageAction<TContracts>
   ): Promise<void> => {
+    const message = received as DispatchedMessage;
+    if (isPageAction(message)) {
+      try {
+        await issuePageAction(message);
+      } catch (error) {
+        devWarn(`dispatchAction: page action withheld: ${getErrorMessage(error)}`);
+      }
+      return;
+    }
     if (isSubmitPromptAction(message)) {
       try {
         await startPromptTurn(message.payload.prompt);
