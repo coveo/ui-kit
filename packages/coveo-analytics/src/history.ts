@@ -105,8 +105,25 @@ export class HistoryStore {
     this.change(() => this.store.removeItem(STORE_KEY));
   }
 
+  /**
+   * Reads the most recent element synchronously, without waiting for pending history operations,
+   * so it can miss an element being added or return one that a pending `clear()` erases.
+   *
+   * @deprecated Use `getMostRecentElementAsync()` instead.
+   */
   getMostRecentElement(): HistoryElement | null {
     return this.mostRecentElement(this.getHistoryWithInternalTime());
+  }
+
+  /**
+   * Returns the most recent element of the history, or `null` when it's empty, at its turn among
+   * the other history operations, so it sees every element added and every `clear()` called
+   * before it, from any `HistoryStore`.
+   */
+  getMostRecentElementAsync(): Promise<HistoryElement | null> {
+    return enqueue(
+      async () => this.mostRecentElement(await this.getHistoryWithInternalTimeAsync()) ?? null
+    );
   }
 
   private mostRecentElement(currentHistory: HistoryElement[]): HistoryElement | null {

@@ -277,7 +277,6 @@ interface ClientOptions {
     afterSendHooks: AnalyticsClientSendEventHook[];
     // (undocumented)
     beforeSendHooks: AnalyticsClientSendEventHook[];
-    // (undocumented)
     disableBrowserPrivacySignals?: boolean;
     // (undocumented)
     endpoint: string;
@@ -737,11 +736,11 @@ export class CoveoSearchPageClient {
     logSearchFromLink(): Promise<void | SearchEventResponse>;
     // (undocumented)
     logShowLessFoldedResults(): Promise<void | CustomEventResponse>;
-    // (undocumented)
+    // @deprecated (undocumented)
     logShowLessSmartSnippetSuggestion(snippet: SmartSnippetSuggestionMeta): Promise<void | CustomEventResponse>;
     // (undocumented)
     logShowMoreFoldedResults(info: PartialDocumentInformation, identifier: DocumentIdentifier): Promise<void | ClickEventResponse>;
-    // (undocumented)
+    // @deprecated (undocumented)
     logShowMoreSmartSnippetSuggestion(snippet: SmartSnippetSuggestionMeta): Promise<void | CustomEventResponse>;
     // (undocumented)
     logSmartSnippetFeedbackReason(reason: SmartSnippetFeedbackReason, details?: string): Promise<void | CustomEventResponse>;
@@ -1368,14 +1367,14 @@ interface HistoryElement {
 class HistoryStore {
     // Warning: (ae-forgotten-export) The symbol "WebStorage" needs to be exported by the entry point headless.d.ts
     constructor(store?: WebStorage);
-    // (undocumented)
     addElementAsync(elem: HistoryElement): Promise<void>;
     // (undocumented)
     clear(): void;
     // (undocumented)
     getHistoryAsync(): Promise<HistoryElement[]>;
-    // (undocumented)
+    // @deprecated
     getMostRecentElement(): HistoryElement | null;
+    getMostRecentElementAsync(): Promise<HistoryElement | null>;
     // (undocumented)
     setHistory(history: HistoryElement[]): void;
 }
@@ -1434,21 +1433,13 @@ export interface InsightClientProvider {
 
 // @public (undocumented)
 enum InsightEvents {
-    // (undocumented)
     clickPageView = "clickPageView",
-    // (undocumented)
     clickViewedDocument = "clickViewedDocument",
-    // (undocumented)
     contextChanged = "contextChanged",
-    // (undocumented)
     createArticle = "createArticle",
-    // (undocumented)
     expandToFullUI = "expandToFullUI",
-    // (undocumented)
     openUserActions = "openUserActions",
-    // (undocumented)
     showFollowingSessions = "showFollowingSessions",
-    // (undocumented)
     showPrecedingSessions = "showPrecedingSessions"
 }
 
@@ -1710,185 +1701,97 @@ export interface SearchPageClientProvider {
 
 // @public (undocumented)
 enum SearchPageEvents {
-    // (undocumented)
     breadcrumbFacet = "breadcrumbFacet",
-    // (undocumented)
     breadcrumbResetAll = "breadcrumbResetAll",
-    // (undocumented)
     caseAttach = "caseAttach",
-    // (undocumented)
     caseDetach = "caseDetach",
-    // (undocumented)
     caseSendEmail = "Case.SendEmail",
-    // (undocumented)
     clearRecentQueries = "clearRecentQueries",
-    // (undocumented)
     clearRecentResults = "clearRecentResults",
-    // (undocumented)
     closeSmartSnippetFeedbackModal = "closeSmartSnippetFeedbackModal",
-    // (undocumented)
     collapseSmartSnippet = "collapseSmartSnippet",
-    // (undocumented)
     collapseSmartSnippetSuggestion = "collapseSmartSnippetSuggestion",
-    // (undocumented)
     copyToClipboard = "copyToClipboard",
-    // (undocumented)
     didyoumeanAutomatic = "didyoumeanAutomatic",
-    // (undocumented)
     didyoumeanClick = "didyoumeanClick",
-    // (undocumented)
     dislikeGeneratedAnswer = "dislikeGeneratedAnswer",
-    // (undocumented)
     dislikeSmartSnippet = "dislikeSmartSnippet",
-    // (undocumented)
     documentOpen = "documentOpen",
-    // (undocumented)
     documentQuickview = "documentQuickview",
-    // (undocumented)
     expandSmartSnippet = "expandSmartSnippet",
-    // (undocumented)
     expandSmartSnippetSuggestion = "expandSmartSnippetSuggestion",
-    // (undocumented)
     facetClearAll = "facetClearAll",
-    // (undocumented)
     facetDeselect = "facetDeselect",
-    // (undocumented)
     facetExclude = "facetExclude",
-    // (undocumented)
     facetSearch = "facetSearch",
-    // (undocumented)
     facetSelect = "facetSelect",
-    // (undocumented)
     facetSelectAll = "facetSelectAll",
-    // (undocumented)
     facetShowLess = "showLessFacetResults",
-    // (undocumented)
     facetShowMore = "showMoreFacetResults",
-    // (undocumented)
     facetUnexclude = "facetUnexclude",
-    // (undocumented)
     facetUpdateSort = "facetUpdateSort",
-    // (undocumented)
     feedItemTextPost = "FeedItem.TextPost",
-    // (undocumented)
     generatedAnswerCitationClick = "generatedAnswerCitationClick",
-    // (undocumented)
     generatedAnswerCitationDocumentAttach = "generatedAnswerCitationDocumentAttach",
-    // (undocumented)
     generatedAnswerCollapse = "generatedAnswerCollapse",
-    // (undocumented)
     generatedAnswerCopyToClipboard = "generatedAnswerCopyToClipboard",
-    // (undocumented)
     generatedAnswerExpand = "generatedAnswerExpand",
-    // (undocumented)
     generatedAnswerFeedbackSubmit = "generatedAnswerFeedbackSubmit",
-    // (undocumented)
     generatedAnswerFeedbackSubmitV2 = "generatedAnswerFeedbackSubmitV2",
-    // (undocumented)
     generatedAnswerFollowupOpenSource = "generatedAnswerFollowupOpenSource",
-    // (undocumented)
     generatedAnswerHideAnswers = "generatedAnswerHideAnswers",
-    // (undocumented)
     generatedAnswerOpenInlineLink = "generatedAnswerOpenInlineLink",
-    // (undocumented)
     generatedAnswerShowAnswers = "generatedAnswerShowAnswers",
-    // (undocumented)
     generatedAnswerSourceHover = "generatedAnswerSourceHover",
-    // (undocumented)
     generatedAnswerStreamEnd = "generatedAnswerStreamEnd",
-    // (undocumented)
     interfaceChange = "interfaceChange",
-    // (undocumented)
     interfaceLoad = "interfaceLoad",
-    // (undocumented)
     likeGeneratedAnswer = "likeGeneratedAnswer",
-    // (undocumented)
     likeSmartSnippet = "likeSmartSnippet",
-    // (undocumented)
     noResultsBack = "noResultsBack",
-    // (undocumented)
     omniboxAnalytics = "omniboxAnalytics",
-    // (undocumented)
     omniboxFromLink = "omniboxFromLink",
-    // (undocumented)
     openGeneratedAnswerSource = "openGeneratedAnswerSource",
-    // (undocumented)
     openSmartSnippetFeedbackModal = "openSmartSnippetFeedbackModal",
-    // (undocumented)
     openSmartSnippetInlineLink = "openSmartSnippetInlineLink",
-    // (undocumented)
     openSmartSnippetSource = "openSmartSnippetSource",
-    // (undocumented)
     openSmartSnippetSuggestionInlineLink = "openSmartSnippetSuggestionInlineLink",
-    // (undocumented)
     openSmartSnippetSuggestionSource = "openSmartSnippetSuggestionSource",
-    // (undocumented)
     pagerNext = "pagerNext",
-    // (undocumented)
     pagerNumber = "pagerNumber",
-    // (undocumented)
     pagerPrevious = "pagerPrevious",
-    // (undocumented)
     pagerResize = "pagerResize",
-    // (undocumented)
     pagerScrolling = "pagerScrolling",
-    // (undocumented)
     queryError = "query",
-    // (undocumented)
     queryErrorBack = "errorBack",
-    // (undocumented)
     queryErrorClear = "errorClearQuery",
-    // (undocumented)
     queryErrorRetry = "errorRetry",
-    // (undocumented)
     recentQueryClick = "recentQueriesClick",
-    // (undocumented)
     recentResultClick = "recentResultClick",
-    // (undocumented)
     recommendation = "recommendation",
-    // (undocumented)
     recommendationInterfaceLoad = "recommendationInterfaceLoad",
-    // (undocumented)
     recommendationOpen = "recommendationOpen",
-    // (undocumented)
     rephraseGeneratedAnswer = "rephraseGeneratedAnswer",
-    // (undocumented)
     resultsSort = "resultsSort",
-    // (undocumented)
     retryGeneratedAnswer = "retryGeneratedAnswer",
-    // (undocumented)
     searchboxAsYouType = "searchboxAsYouType",
-    // (undocumented)
     searchboxClear = "searchboxClear",
-    // (undocumented)
     searchboxSubmit = "searchboxSubmit",
-    // (undocumented)
     searchFromLink = "searchFromLink",
-    // (undocumented)
     sendSmartSnippetReason = "sendSmartSnippetReason",
-    // (undocumented)
     showLessFoldedResults = "showLessFoldedResults",
-    // (undocumented)
+    // @deprecated
     showLessSmartSnippetSuggestion = "showLessSmartSnippetSuggestion",
-    // (undocumented)
     showMoreFoldedResults = "showMoreFoldedResults",
-    // (undocumented)
+    // @deprecated
     showMoreSmartSnippetSuggestion = "showMoreSmartSnippetSuggestion",
-    // (undocumented)
     staticFilterClearAll = "staticFilterClearAll",
-    // (undocumented)
     staticFilterDeselect = "staticFilterDeselect",
-    // (undocumented)
     staticFilterSelect = "staticFilterSelect",
-    // (undocumented)
     triggerExecute = "execute",
-    // (undocumented)
     triggerNotify = "notify",
-    // (undocumented)
     triggerQuery = "query",
-    // (undocumented)
     triggerRedirect = "redirect",
-    // (undocumented)
     undoTriggerQuery = "undoQuery"
 }
 
