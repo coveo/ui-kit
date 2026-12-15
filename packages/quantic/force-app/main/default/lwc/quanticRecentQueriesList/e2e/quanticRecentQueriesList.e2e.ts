@@ -9,14 +9,9 @@ async function assertRecentQueriesList(
   recentQueriesList: RecentQueriesListObject,
   expectedQueries: string[]
 ) {
-  const recentQueriesListItems =
-    await recentQueriesList.recentQueriesListItems.all();
-  expect(recentQueriesListItems.length).toEqual(expectedQueries.length);
-
-  expectedQueries.forEach(async (expectedQuery: string, index: number) => {
-    // eslint-disable-next-line no-await-in-loop
-    await expect(recentQueriesListItems[index]).toHaveText(expectedQuery);
-  });
+  await expect(recentQueriesList.recentQueriesListItems).toHaveText(
+    expectedQueries
+  );
 }
 
 test.describe('quantic recent queries list', () => {

@@ -1,6 +1,7 @@
 {
   "name": "@coveo/ui-kit-sample-headless-commerce-react",
   "version": "3.59.0",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/coveo/ui-kit.git",
@@ -13,7 +14,7 @@
     "linkDirectory": false
   },
   "scripts": {
-    "publint": "pnpm run prepack && publint publish --pack=false",
+    "check:package": "node ../../../scripts/ci/package-check/check-package.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
@@ -31,7 +32,6 @@
     "@playwright/test": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "msw": "catalog:",
-    "publint": "catalog:",
     "vite": "catalog:"
   },
   "browserslist": {

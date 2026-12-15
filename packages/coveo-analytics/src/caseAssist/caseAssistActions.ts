@@ -1,4 +1,4 @@
-import {TicketProperties} from '../plugins/svc';
+import type {TicketProperties} from '../plugins/svc';
 
 export enum CaseAssistEvents {
   click = 'click',

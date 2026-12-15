@@ -9,7 +9,7 @@ import {
   type CoveoShopifyOptions,
   fetchAppProxyConfig,
   publishCustomShopifyEvent,
-} from './commerce';
+} from './commerce.js';
 
 it('should export the correct types', () => {
   void ({} as AppProxyOptions);

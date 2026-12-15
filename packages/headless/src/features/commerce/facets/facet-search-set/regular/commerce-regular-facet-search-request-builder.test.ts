@@ -37,10 +37,10 @@ describe('#buildFacetSearchRequest', () => {
     navigatorContext = buildMockNavigatorContextProvider()();
   });
 
-  it('returned object has a #facetId property whose value is the passed facet ID argument', () => {
+  it('returned object has no #facetId property', () => {
     const request = buildFacetSearchRequest(facetId, state, false, navigatorContext);
 
-    expect(request.facetId).toBe(facetId);
+    expect(request).not.toHaveProperty('facetId');
   });
 
   describe('returned object #field property', () => {
@@ -66,10 +66,19 @@ describe('#buildFacetSearchRequest', () => {
       expect(request.field).toBe('ec_brand');
     });
 
-    it('when the facet field is unknown, is absent', () => {
+    it('when the facet field is unknown, is the facet ID', () => {
       const request = buildFacetSearchRequest(facetId, state, false, navigatorContext);
 
-      expect(request).not.toHaveProperty('field');
+      expect(request.field).toBe(facetId);
+    });
+
+    it('when the field of a field suggestions facet is unknown, is the facet ID without its namespace', () => {
+      const namespacedFacetId = getFacetIdWithCommerceFieldSuggestionNamespace(facetId);
+      state.facetSearchSet[namespacedFacetId] = state.facetSearchSet[facetId];
+
+      const request = buildFacetSearchRequest(namespacedFacetId, state, true, navigatorContext);
+
+      expect(request.field).toBe(facetId);
     });
   });
 
@@ -87,7 +96,7 @@ describe('#buildFacetSearchRequest', () => {
     it('returned request includes all properties returned by #buildFilterableCommerceAPIRequest', () => {
       expect(request).toEqual({
         ...buildFilterableCommerceAPIRequestMock.mock.results[0].value,
-        facetId,
+        field: facetId,
         facetQuery: `*${query}*`,
         query,
         numberOfValues,
@@ -115,7 +124,7 @@ describe('#buildFacetSearchRequest', () => {
 
       expect(request).toEqual({
         ...expectedBaseRequest,
-        facetId,
+        field: facetId,
         facetQuery: '*',
         query,
         numberOfValues,

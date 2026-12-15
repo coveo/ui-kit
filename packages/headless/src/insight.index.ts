@@ -34,6 +34,9 @@ export type {
   AnalyticsConfiguration,
   AnalyticsRuntimeEnvironment,
   EngineConfiguration,
+  EventProtocolAnalytics,
+  LegacyAnalytics,
+  SharedAnalytics,
 } from './app/engine-configuration.js';
 // Main App
 export type {
@@ -51,12 +54,6 @@ export type {NavigatorContext} from './app/navigator-context-provider.js';
 // Controllers
 export type {Controller, Subscribable} from './controllers/controller/headless-controller.js';
 export {buildController} from './controllers/controller/headless-controller.js';
-export type {
-  AttachToCase,
-  AttachToCaseOptions,
-  AttachToCaseProps,
-} from './controllers/insight/attach-to-case/headless-attach-to-case.js';
-export {buildAttachToCase} from './controllers/insight/attach-to-case/headless-attach-to-case.js';
 export type {
   AttachedResults,
   AttachedResultsOptions,

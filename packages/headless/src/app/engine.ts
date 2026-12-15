@@ -41,7 +41,7 @@ import {
 } from './navigator-context-provider.js';
 import {createReducerManager, type ReducerManager} from './reducer-manager.js';
 import {createRenewAccessTokenMiddleware} from './renew-access-token-middleware.js';
-import {stateKey} from './state-key.js';
+import type {stateKey} from './state-key.js';
 import {type CoreExtraArguments, configureStore, type Store} from './store.js';
 import type {ThunkExtraArguments} from './thunk-extra-arguments.js';
 

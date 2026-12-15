@@ -386,6 +386,36 @@ describe('c-quantic-refine-toggle', () => {
     });
   });
 
+  describe('the refine toggle tooltip', () => {
+    const exampleTooltip = 'Filters';
+
+    describe('when the property tooltip is not set', () => {
+      it('should display the default tooltip on the refine button', async () => {
+        const element = createTestComponent();
+        await flushPromises();
+
+        const refineToggleButton = element.shadowRoot.querySelector(
+          selectors.refineToggleButton
+        );
+
+        expect(refineToggleButton.title).toBe('c.quantic_SortAndFilters');
+      });
+    });
+
+    describe('when the property tooltip is set', () => {
+      it('should display the tooltip on the refine button', async () => {
+        const element = createTestComponent({tooltip: exampleTooltip});
+        await flushPromises();
+
+        const refineToggleButton = element.shadowRoot.querySelector(
+          selectors.refineToggleButton
+        );
+
+        expect(refineToggleButton.title).toBe(exampleTooltip);
+      });
+    });
+  });
+
   describe('the active filters badge', () => {
     describe('when there is no active filters', () => {
       beforeEach(() => {

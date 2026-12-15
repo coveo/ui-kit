@@ -1,9 +1,6 @@
 import {isNullOrUndefined} from '@coveo/bueno';
 import {createReducer} from '@reduxjs/toolkit';
-import {
-  restoreSearchParameters,
-  restoreTab,
-} from '../search-parameters/search-parameter-actions.js';
+import {restoreSearchParameters} from '../search-parameters/search-parameter-actions.js';
 import {updateActiveTab} from '../tab-set/tab-set-actions.js';
 import {
   disableAnalytics,
@@ -45,9 +42,6 @@ export const configurationReducer = createReducer(getConfigurationInitialState()
       state.analytics.originLevel3 = action.payload.originLevel3;
     })
     .addCase(updateActiveTab, (state, action) => {
-      state.analytics.originLevel2 = action.payload;
-    })
-    .addCase(restoreTab, (state, action) => {
       state.analytics.originLevel2 = action.payload;
     })
     .addCase(restoreSearchParameters, (state, action) => {

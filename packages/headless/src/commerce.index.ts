@@ -48,6 +48,9 @@ export type {
   AnalyticsConfiguration,
   AnalyticsRuntimeEnvironment,
   EngineConfiguration,
+  EventProtocolAnalytics,
+  LegacyAnalytics,
+  SharedAnalytics,
 } from './app/engine-configuration.js';
 export type {LoggerOptions, LogLevel} from './app/logger.js';
 export type {NavigatorContext} from './app/navigator-context-provider.js';
@@ -163,15 +166,6 @@ export type {
   UrlManagerProps,
   UrlManagerState,
 } from './controllers/commerce/core/url-manager/headless-core-url-manager.js';
-export type {
-  CategoryFieldSuggestions,
-  CategoryFieldSuggestionsState,
-} from './controllers/commerce/field-suggestions/headless-category-field-suggestions.js';
-export type {
-  FieldSuggestionsGenerator,
-  GeneratedFieldSuggestionsControllers,
-} from './controllers/commerce/field-suggestions/headless-field-suggestions-generator.js';
-export {buildFieldSuggestionsGenerator} from './controllers/commerce/field-suggestions/headless-field-suggestions-generator.js';
 export type {
   CategoryFilterSuggestions,
   CategoryFilterSuggestionsState,

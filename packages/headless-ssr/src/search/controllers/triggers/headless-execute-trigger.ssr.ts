@@ -2,7 +2,7 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildExecuteTrigger, type ExecuteTrigger} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {type ExecuteTrigger, type ExecuteTriggerState} from '@coveo/headless';
+export type {ExecuteTrigger, ExecuteTriggerState} from '@coveo/headless';
 
 export interface ExecuteTriggerDefinition extends ControllerDefinition<
   SearchEngine,

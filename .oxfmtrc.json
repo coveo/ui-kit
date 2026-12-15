@@ -11,10 +11,6 @@
     "**/packages/quantic/**/*",
     "!**/packages/quantic/*.json",
     "!**/packages/quantic/catalog-info.yaml",
-    "**/packages/create-atomic-template/**/*",
-    "**/packages/create-atomic-component/template/**/*",
-    "**/packages/create-atomic-component-project/template/**/*",
-    "**/packages/create-atomic-result-component/template/**/*",
     "**/.deployment.config/**/*",
     "**/packages/atomic/**/*.d.ts",
     "**/packages/documentation/**/assets/**/*",
@@ -25,7 +21,7 @@
     "**/*.tw.css",
     "**/*.mdx",
     "**/CHANGELOG.md",
-    "**/packages/thermidor/api-report/**/*",
+    "**/packages/**/api-report/**/*",
     ".changeset/*.md",
     "!.changeset/README.md"
   ]

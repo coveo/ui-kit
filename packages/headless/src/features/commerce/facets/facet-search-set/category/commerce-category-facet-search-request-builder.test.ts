@@ -45,10 +45,10 @@ describe('#buildCategoryFacetSearchRequest', () => {
     navigatorContext = buildMockNavigatorContextProvider()();
   });
 
-  it('returned object has a #facetId property whose value is the passed facet ID argument', () => {
+  it('returned object has no #facetId property', () => {
     const request = buildCategoryFacetSearchRequest(facetId, state, false, navigatorContext);
 
-    expect(request.facetId).toBe(facetId);
+    expect(request).not.toHaveProperty('facetId');
   });
 
   it('returned object has a #facetQuery property whose value is the facet query from state between wildcard characters', () => {
@@ -57,14 +57,57 @@ describe('#buildCategoryFacetSearchRequest', () => {
     expect(request.facetQuery).toBe(`*${state.categoryFacetSearchSet[facetId].options.query}*`);
   });
 
-  it('returned object has a #field property whose value is the field of the facet', () => {
-    state.commerceFacetSet[facetId] = buildMockCommerceFacetSlice({
-      request: buildMockCommerceFacetRequest({type: 'hierarchical', field: 'ec_category'}),
+  describe('returned object #field property', () => {
+    it('when the facet is in the facet set, is the field of the facet', () => {
+      state.commerceFacetSet[facetId] = buildMockCommerceFacetSlice({
+        request: buildMockCommerceFacetRequest({type: 'hierarchical', field: 'ec_category'}),
+      });
+
+      const request = buildCategoryFacetSearchRequest(facetId, state, false, navigatorContext);
+
+      expect(request.field).toBe('ec_category');
     });
 
-    const request = buildCategoryFacetSearchRequest(facetId, state, false, navigatorContext);
+    it('when the facet is no longer in the facet set, is the facet ID', () => {
+      delete state.commerceFacetSet[facetId];
 
-    expect(request.field).toBe('ec_category');
+      const request = buildCategoryFacetSearchRequest(facetId, state, false, navigatorContext);
+
+      expect(request.field).toBe(facetId);
+    });
+
+    it('when the facet is a field suggestions facet, is the field of that facet', () => {
+      const namespacedFacetId = getFacetIdWithCommerceFieldSuggestionNamespace(facetId);
+      state.categoryFacetSearchSet[namespacedFacetId] = state.categoryFacetSearchSet[facetId];
+      delete state.commerceFacetSet[facetId];
+      state.fieldSuggestionsOrder = [
+        {facetId, field: 'ec_category', displayName: 'Category', type: 'hierarchical'},
+      ];
+
+      const request = buildCategoryFacetSearchRequest(
+        namespacedFacetId,
+        state,
+        true,
+        navigatorContext
+      );
+
+      expect(request.field).toBe('ec_category');
+    });
+
+    it('when the field of a field suggestions facet is unknown, is the facet ID without its namespace', () => {
+      const namespacedFacetId = getFacetIdWithCommerceFieldSuggestionNamespace(facetId);
+      state.categoryFacetSearchSet[namespacedFacetId] = state.categoryFacetSearchSet[facetId];
+      delete state.commerceFacetSet[facetId];
+
+      const request = buildCategoryFacetSearchRequest(
+        namespacedFacetId,
+        state,
+        true,
+        navigatorContext
+      );
+
+      expect(request.field).toBe(facetId);
+    });
   });
 
   describe.each([
@@ -181,7 +224,7 @@ describe('#buildCategoryFacetSearchRequest', () => {
 
     expect(request).toEqual({
       ...buildFilterableCommerceAPIRequestMock.mock.results[0].value,
-      facetId,
+      field: facetId,
       facetQuery: `*${query}*`,
       ignorePaths: [],
       query,
@@ -201,7 +244,7 @@ describe('#buildCategoryFacetSearchRequest', () => {
 
     expect(request).toEqual({
       ...expectedBaseRequest,
-      facetId,
+      field: facetId,
       facetQuery: '*',
       ignorePaths: [],
       query: 'test',

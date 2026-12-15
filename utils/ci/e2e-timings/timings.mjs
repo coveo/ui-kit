@@ -3,7 +3,7 @@
 import {readFileSync} from 'node:fs';
 
 // What @flakiness/playwright assumes for a test the timings file does not know.
-export const UNKNOWN_TEST_MS = 1000;
+const UNKNOWN_TEST_MS = 1000;
 
 /**
  * Reads a timings file written by `flakiness-playwright-timings build` into a Map of

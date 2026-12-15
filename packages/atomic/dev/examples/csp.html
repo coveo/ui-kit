@@ -10,9 +10,6 @@
     <link rel="icon" href="data:," />
 
     <script type="module" nonce="1234567890">
-      import {setNonce} from '@coveo/atomic/loader';
-
-      setNonce('1234567890');
       await customElements.whenDefined('atomic-search-interface');
       const searchInterface = document.querySelector('atomic-search-interface');
 

@@ -1,4 +1,4 @@
-import {DocumentInformation, FacetStateRequest} from '../events';
+import type {DocumentInformation, FacetStateRequest} from '../events';
 import {InsightEvents} from '../insight/insightEvents';
 
 export enum SearchPageEvents {

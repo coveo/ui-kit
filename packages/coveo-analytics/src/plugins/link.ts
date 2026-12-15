@@ -1,5 +1,6 @@
 import {validate as uuidvalidate, v4 as uuidv4} from 'uuid';
-import {Plugin, PluginOptions, PluginClass} from './BasePlugin';
+import type {PluginOptions, PluginClass} from './BasePlugin';
+import {Plugin} from './BasePlugin';
 
 export class CoveoLinkParam {
   public static readonly cvo_cid: string = 'cvo_cid'; // name of the url parameter
@@ -87,13 +88,9 @@ export class LinkPlugin extends Plugin {
   }
 
   public async decorate(urlString: string): Promise<string> {
-    // Note: clientId retrieval function is marked as optional
-    if (!this.client.getCurrentVisitorId) {
-      throw new Error('Could not retrieve current clientId');
-    }
     try {
       const url = new URL(urlString);
-      const clientId: string = await this.client.getCurrentVisitorId!();
+      const clientId: string = await this.client.getCurrentVisitorId();
       url.searchParams.set(
         CoveoLinkParam.cvo_cid,
         new CoveoLinkParam(clientId, Date.now()).toString()

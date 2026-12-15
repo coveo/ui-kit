@@ -4,8 +4,6 @@ import {
   type CommerceEngineConfiguration,
 } from '../app/commerce-engine/commerce-engine.js';
 import {getSampleCommerceEngineConfiguration} from '../app/commerce-engine/commerce-engine-configuration.js';
-import type {CategoryFieldSuggestions} from '../controllers/commerce/field-suggestions/headless-category-field-suggestions.js';
-import {buildFieldSuggestionsGenerator} from '../controllers/commerce/field-suggestions/headless-field-suggestions-generator.js';
 import {
   buildProductListing,
   type ProductListing,
@@ -142,46 +140,6 @@ describe.skip('commerce', () => {
     });
 
     expect(recommendations.state.products).not.toEqual([]);
-  });
-
-  it('provides field suggestions', async () => {
-    const box = buildSearchBox(engine);
-    const generator = buildFieldSuggestionsGenerator(engine);
-
-    await search(box, 'can');
-
-    expect(generator.fieldSuggestions).toHaveLength(3);
-
-    for (const controller of generator.fieldSuggestions) {
-      await waitForNextStateChange(controller, {
-        action: () => controller.updateText('can'),
-        expectedSubscriberCalls: 2,
-      });
-    }
-
-    let controller = generator.fieldSuggestions.find(
-      (controller) => controller.state.facetId === 'ec_category'
-    )!;
-
-    expect(controller.state.values).not.toEqual([]);
-
-    await search(box, 'acc');
-
-    for (const controller of generator.fieldSuggestions) {
-      await waitForNextStateChange(controller, {
-        action: () => controller.updateText('acc'),
-        expectedSubscriberCalls: 3,
-      });
-    }
-
-    controller = generator.fieldSuggestions.find(
-      (controller) => controller.state.facetId === 'ec_category'
-    )! as CategoryFieldSuggestions;
-
-    expect(controller.state.values).not.toEqual([]);
-    for (const value of controller.state.values) {
-      expect(value.displayValue).toContain('Acc');
-    }
   });
 
   async function search(box: SearchBox, query: string) {

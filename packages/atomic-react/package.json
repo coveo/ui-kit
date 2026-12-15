@@ -30,7 +30,7 @@
     }
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
     "clean": "node ../../utils/ci/rm-rf.mjs dist",
     "gen:lit": "node ./scripts/build-lit.mjs",
     "build:bundles": "rollup --config rollup.config.js",
@@ -51,7 +51,6 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "publint": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "rollup": "catalog:",

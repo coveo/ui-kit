@@ -2,13 +2,13 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildQuickview, type Quickview, type QuickviewProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type CoreQuickview,
-  type CoreQuickviewState,
-  type QuickviewOptions,
-  type QuickviewProps,
-  type QuickviewState,
-  type Quickview,
+export type {
+  CoreQuickview,
+  CoreQuickviewState,
+  QuickviewOptions,
+  QuickviewProps,
+  QuickviewState,
+  Quickview,
 } from '@coveo/headless';
 
 export interface QuickviewDefinition extends ControllerDefinition<SearchEngine, Quickview> {}

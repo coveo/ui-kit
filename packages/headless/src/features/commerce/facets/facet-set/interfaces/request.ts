@@ -36,7 +36,7 @@ export type RegularFacetRequest = BaseCommerceFacetRequest<FacetValueRequest, 'r
 
 type BaseCommerceFacetRequest<Value, Type extends FacetType> = Pick<
   FacetRequest,
-  'facetId' | 'field' | 'isFieldExpanded'
+  'facetId' | 'field'
 > & {
   displayName?: string;
   type: Type;

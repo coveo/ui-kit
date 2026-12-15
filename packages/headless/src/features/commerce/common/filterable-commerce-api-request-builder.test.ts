@@ -175,6 +175,26 @@ describe('#buildFilterableCommerceAPIRequest', () => {
         },
       ]);
     });
+
+    it('does not send #isFieldExpanded on the facets, including a manual range from #state.manualNumericFacetSet', () => {
+      state.manualNumericFacetSet = {
+        [facetId1]: {
+          manualRange: {
+            end: 20,
+            endInclusive: false,
+            start: 11,
+            state: 'selected',
+          },
+        },
+      };
+
+      const {facets = []} = buildFilterableCommerceAPIRequest(state, navigatorContext);
+
+      expect(facets).toHaveLength(2);
+      for (const facet of facets) {
+        expect(facet).not.toHaveProperty('isFieldExpanded');
+      }
+    });
   });
 
   describe('when #state.commerceSort is defined', () => {

@@ -6,12 +6,12 @@ import {
 } from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type StandaloneSearchBoxAnalytics,
-  type StandaloneSearchBoxOptions,
-  type StandaloneSearchBoxProps,
-  type StandaloneSearchBox,
-  type StandaloneSearchBoxState,
+export type {
+  StandaloneSearchBoxAnalytics,
+  StandaloneSearchBoxOptions,
+  StandaloneSearchBoxProps,
+  StandaloneSearchBox,
+  StandaloneSearchBoxState,
 } from '@coveo/headless';
 
 export interface StandaloneSearchBoxDefinition extends ControllerDefinition<

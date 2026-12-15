@@ -2,17 +2,17 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildCategoryFacet, type CategoryFacet, type CategoryFacetProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../../types/controller-definition.js';
 
-export {
-  type CategoryFacet,
-  type CategoryFacetOptions,
-  type CategoryFacetProps,
-  type CategoryFacetSearch,
-  type CategoryFacetSearchOptions,
-  type CategoryFacetSearchResult,
-  type CategoryFacetSearchState,
-  type CategoryFacetState,
-  type CoreCategoryFacet,
-  type CoreCategoryFacetState,
+export type {
+  CategoryFacet,
+  CategoryFacetOptions,
+  CategoryFacetProps,
+  CategoryFacetSearch,
+  CategoryFacetSearchOptions,
+  CategoryFacetSearchResult,
+  CategoryFacetSearchState,
+  CategoryFacetState,
+  CoreCategoryFacet,
+  CoreCategoryFacetState,
 } from '@coveo/headless';
 
 export interface CategoryFacetDefinition extends ControllerDefinition<

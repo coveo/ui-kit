@@ -109,7 +109,10 @@ export const updateSearchConfiguration = createAction(
   }
 );
 
-export interface UpdateAnalyticsConfigurationActionCreatorPayload {
+/**
+ * The analytics configuration options that apply to both Event Protocol and Coveo UA.
+ */
+export interface SharedAnalyticsConfigurationPayload {
   /**
    * Whether to enable usage analytics tracking.
    */
@@ -148,11 +151,6 @@ export interface UpdateAnalyticsConfigurationActionCreatorPayload {
    */
   runtimeEnvironment?: AnalyticsRuntimeEnvironment;
   /**
-   * Whether analytics events should be logged anonymously.
-   * If set to true, the Usage Analytics Write API will not extract the name and userDisplayName, if present, from the search token
-   */
-  anonymous?: boolean;
-  /**
    *  The name of the device that the end user is using. It should be explicitly configured in the context of a native mobile app.
    */
   deviceId?: string;
@@ -169,24 +167,60 @@ export interface UpdateAnalyticsConfigurationActionCreatorPayload {
    */
   trackingId?: string;
   /**
-   * The analytics client to use.
-   * - `legacy`: The legacy analytics client, that is, the Coveo Analytics.js library.
-   * - `next`: The next analytics client, that is, the Coveo Event Protocol with the Relay library.
-   *
-   * @default 'next'
-   */
-  analyticsMode?: 'legacy' | 'next';
-  /**
    * Specifies the frameworks and version used around Headless (e.g. @coveo/atomic).
    * @internal
    */
   source?: Partial<Record<CoveoFramework, string>>;
 }
 
+/**
+ * The analytics configuration options to update, without the options that only Coveo UA uses.
+ */
+export interface EventProtocolAnalyticsConfigurationPayload extends SharedAnalyticsConfigurationPayload {
+  /**
+   * The analytics client to switch to. `next` is the Coveo Event Protocol with the Relay library.
+   *
+   * Without it, the engine keeps its current analytics client.
+   */
+  analyticsMode?: 'next';
+  /**
+   * Only applies to Coveo UA. Set `analyticsMode` to `'legacy'` to use it.
+   */
+  anonymous?: never;
+}
+
+/**
+ * The analytics configuration options to update on an engine that uses Coveo UA, that is, the Coveo Analytics.js library.
+ */
+export interface LegacyAnalyticsConfigurationPayload extends SharedAnalyticsConfigurationPayload {
+  /**
+   * The analytics client to switch to, or to keep. `legacy` is Coveo UA, that is, the Coveo Analytics.js library.
+   */
+  analyticsMode: 'legacy';
+  /**
+   * Whether analytics events should be logged anonymously.
+   * If set to true, the Usage Analytics Write API will not extract the name and userDisplayName, if present, from the search token
+   */
+  anonymous?: boolean;
+}
+
+/**
+ * The analytics configuration options to update.
+ *
+ * Without `analyticsMode`, the engine keeps its current analytics client. To set an option that only Coveo UA uses, such as `anonymous`, also set `analyticsMode` to `'legacy'`.
+ */
+export type UpdateAnalyticsConfigurationActionCreatorPayload =
+  | EventProtocolAnalyticsConfigurationPayload
+  | LegacyAnalyticsConfigurationPayload;
+
 export type AnalyticsRuntimeEnvironment = IRuntimeEnvironment;
 
+type AnalyticsConfigurationFields = Omit<LegacyAnalyticsConfigurationPayload, 'analyticsMode'> & {
+  analyticsMode?: 'legacy' | 'next';
+};
+
 export const analyticsConfigurationSchema: SchemaDefinition<
-  Required<UpdateAnalyticsConfigurationActionCreatorPayload>
+  Required<AnalyticsConfigurationFields>
 > = {
   enabled: new BooleanValue({default: true}),
   originContext: originSchemaOnConfigUpdate(),
@@ -218,9 +252,10 @@ export const analyticsConfigurationSchema: SchemaDefinition<
 
 export const updateAnalyticsConfiguration = createAction(
   'configuration/updateAnalyticsConfiguration',
-  (payload: UpdateAnalyticsConfigurationActionCreatorPayload) => {
-    return validatePayload(payload, analyticsConfigurationSchema);
-  }
+  (payload: UpdateAnalyticsConfigurationActionCreatorPayload) => ({
+    ...validatePayload<AnalyticsConfigurationFields>(payload, analyticsConfigurationSchema),
+    payload,
+  })
 );
 
 export const disableAnalytics = createAction('configuration/analytics/disable');

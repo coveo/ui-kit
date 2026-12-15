@@ -1,10 +1,7 @@
 import {buildMockTabSlice} from '../../test/mock-tab-state.js';
 import {change} from '../history/history-actions.js';
 import {getHistoryInitialState} from '../history/history-state.js';
-import {
-  restoreSearchParameters,
-  restoreTab,
-} from '../search-parameters/search-parameter-actions.js';
+import {restoreSearchParameters} from '../search-parameters/search-parameter-actions.js';
 import {registerTab, updateActiveTab} from './tab-set-actions.js';
 import {tabSetReducer} from './tab-set-slice.js';
 
@@ -122,22 +119,6 @@ describe('tab set slice', () => {
     the action detects an error`, () => {
       const action = updateActiveTab('');
       expect('error' in action).toBe(true);
-    });
-  });
-
-  describe('#restoreTab', () => {
-    it('when the #id exists, it sets #isActive to true', () => {
-      const id = 'a';
-      const tab = buildMockTabSlice({id, isActive: false});
-      const finalState = tabSetReducer({[id]: tab}, restoreTab(id));
-
-      expect(finalState[id]).toEqual({...tab, isActive: true});
-    });
-
-    it('when the #id does not exists, it does nothing', () => {
-      const tab = buildMockTabSlice({id: 'a', isActive: true});
-      const finalState = tabSetReducer({a: tab}, restoreTab('b'));
-      expect(finalState).toEqual({a: tab});
     });
   });
 

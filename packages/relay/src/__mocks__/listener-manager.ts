@@ -1,5 +1,5 @@
 import {vi} from 'vitest';
-import {ListenerManager} from '../listener/listener.js';
+import type {ListenerManager} from '../listener/listener.js';
 
 export function createMockListenerManager(config: Partial<ListenerManager> = {}): ListenerManager {
   return {

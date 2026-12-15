@@ -63,8 +63,8 @@ test.describe('atomic-search-box', () => {
       test('should clear recent queries when pressing enter while the clear button is focused', async ({
         searchBox,
       }) => {
-        await searchBox.clearRecentQueriesButton.hover();
-        await searchBox.searchInput.press('Enter');
+        await searchBox.clearRecentQueriesButton.focus();
+        await searchBox.clearRecentQueriesButton.press('Enter');
         await expect(searchBox.recentQueries().first()).not.toBeVisible();
       });
     });
@@ -111,10 +111,10 @@ test.describe('atomic-search-box', () => {
     });
   });
 
-  test.describe('with clear-recent-button-position=bottom and recent queries', () => {
+  test.describe('with recent queries and the default clear-recent-button-position', () => {
     test.beforeEach(async ({searchBox, page}) => {
       await searchBox.load({
-        args: {suggestionTimeout: 5000, clearRecentButtonPosition: 'bottom'},
+        args: {suggestionTimeout: 5000},
         story: 'rich-search-box',
       });
       await searchBox.searchInput.waitFor({state: 'visible'});
@@ -145,6 +145,33 @@ test.describe('atomic-search-box', () => {
       await expect(searchBox.recentQueries().first()).not.toBeVisible();
       await searchBox.searchInput.press('ArrowDown');
       await expect(searchBox.component.locator('[part~="active-suggestion"]')).toHaveCount(1);
+    });
+  });
+
+  test.describe('with clear-recent-button-position=top and recent queries', () => {
+    test.beforeEach(async ({searchBox, page}) => {
+      await searchBox.load({
+        args: {suggestionTimeout: 5000, clearRecentButtonPosition: 'top'},
+        story: 'rich-search-box',
+      });
+      await searchBox.searchInput.waitFor({state: 'visible'});
+      await searchBox.searchInput.click();
+      await searchBox.searchInput.fill('shoe');
+      await searchBox.searchInput.press('Enter');
+      await searchBox.clearButton.waitFor({state: 'visible'});
+      await searchBox.searchInput.fill('');
+      await page.waitForLoadState('networkidle');
+    });
+
+    test('should render the clear option in the list instead of a button', async ({searchBox}) => {
+      await expect(searchBox.recentQueries().first()).toBeVisible();
+      await expect(searchBox.clearRecentQueriesOption).toBeVisible();
+      await expect(searchBox.clearRecentQueriesButton).toHaveCount(0);
+    });
+
+    test('should clear recent queries when clicking the clear option', async ({searchBox}) => {
+      await searchBox.clearRecentQueriesOption.click();
+      await expect(searchBox.recentQueries().first()).not.toBeVisible();
     });
   });
 

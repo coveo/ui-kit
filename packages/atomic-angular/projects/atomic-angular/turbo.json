@@ -5,7 +5,7 @@
       "dependsOn": ["@coveo/atomic-angular-builder#build"],
       "outputs": ["dist/**"]
     },
-    "publint": {
+    "check:package": {
       "outputs": []
     }
   }

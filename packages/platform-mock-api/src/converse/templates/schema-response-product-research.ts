@@ -31,7 +31,7 @@ const NEXT_ACTIONS_ROOT_ID = RENDERER_ROOT_ID;
 
 // The research surface is a single read-only leaf node: the product-research-card owns its product,
 // research summary, product-education bullets and related documents as Component_State, bound to
-// `{ path }` objects at `/state/root/<field>`.
+// `{ "@path" }` objects at `/state/root/<field>`.
 const RESEARCH_SURFACE_NODES: A2uiComponentNode[] = [
   {
     id: RESEARCH_ROOT_ID,
@@ -48,7 +48,7 @@ const researchSurfaceActivity: ConverseEvent = ActivitySnapshot({
     messages: [
       deleteSurfaceMessage(PLACEHOLDER_RESEARCH_SURFACE_ID),
       {
-        version: 'v1.0',
+        version: '1.0',
         createSurface: buildValidatedSurface({
           templateName: 'Mock_Product_Research_Template',
           surfaceId: RESEARCH_SURFACE_ID,
@@ -67,7 +67,7 @@ const nextActionsSurfaceActivity: ConverseEvent = ActivitySnapshot({
     messages: [
       deleteSurfaceMessage(PLACEHOLDER_NEXT_ACTIONS_SURFACE_ID),
       {
-        version: 'v1.0',
+        version: '1.0',
         createSurface: {
           surfaceId: NEXT_ACTIONS_SURFACE_ID,
           catalogId: CATALOG_ID,
@@ -87,7 +87,7 @@ const nextActionsSurfaceActivity: ConverseEvent = ActivitySnapshot({
 const THERMOFLEX_IMAGE =
   'https://cdn.shopify.com/s/files/1/0910/6502/4786/files/8c6d80ac5b9b_bottom_left_852e0a5c-9b08-43bd-a6e5-67ec90d5d6f2.webp?v=1766164226';
 
-// Conforms to the thermidor-schema ProductResearchCardState: a schema `Product`, a non-empty
+// Conforms to the converse-schema ProductResearchCardState: a schema `Product`, a non-empty
 // summary, a non-empty list of non-empty bullets, and the product's related documents. The agent
 // sends each document with all four fields, in ranking order; clients choose how many to show.
 const productResearchCardState = {

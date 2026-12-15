@@ -30,7 +30,7 @@ vi.mock(
   })
 );
 vi.mock(
-  '@/src/components/search/result-template-components/quickview-word-highlight/quickview-word-highlight',
+  '@/src/components/search/result-template-components/quickview-word-highlight/iframe-parser',
   () => ({
     getWordsHighlights: vi.fn(() => ({})),
     HIGHLIGHT_PREFIX: 'coveo-highlight',
@@ -94,7 +94,6 @@ describe('atomic-quickview-modal', () => {
           ...bindings.store,
           isMobile: vi.fn().mockReturnValue(false),
         };
-        bindings.createStyleElement = () => document.createElement('style');
         return bindings;
       },
     });

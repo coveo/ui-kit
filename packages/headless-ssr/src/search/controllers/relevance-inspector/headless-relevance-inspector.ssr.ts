@@ -6,21 +6,21 @@ import {
 } from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type DocumentWeights,
-  type ExecutionReport,
-  type ExecutionStep,
-  type QueryRankingExpression,
-  type QueryRankingExpressionWeights,
-  type RankingInformation,
-  type SecurityIdentity,
-  type TermWeightReport,
-  type RelevanceInspectorProps,
-  type RelevanceInspectorInitialState,
-  type RelevanceInspector,
-  type RelevanceInspectorState,
-  type ResultRankingInformation,
-  type QueryExpressions,
+export type {
+  DocumentWeights,
+  ExecutionReport,
+  ExecutionStep,
+  QueryRankingExpression,
+  QueryRankingExpressionWeights,
+  RankingInformation,
+  SecurityIdentity,
+  TermWeightReport,
+  RelevanceInspectorProps,
+  RelevanceInspectorInitialState,
+  RelevanceInspector,
+  RelevanceInspectorState,
+  ResultRankingInformation,
+  QueryExpressions,
 } from '@coveo/headless';
 
 export interface RelevanceInspectorDefinition extends ControllerDefinition<

@@ -9,5 +9,11 @@
     "name": "@coveo/atomic - loader (incl. all lazy components)",
     "path": "dist/esm/loader.js",
     "limit": "690 kB"
+  },
+  {
+    "name": "@coveo/atomic - index (initial)",
+    "path": "dist/esm/index.js",
+    "entry": "index",
+    "limit": "8.9 kB"
   }
 ]

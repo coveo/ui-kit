@@ -122,11 +122,10 @@ function restoreFacet(facetId: string) {
   // eslint-disable-next-line @cspell/spellchecker
   // TODO CAPI-966: Only set facet field
   // TODO: PR 4 of docs/adr/0001-keep-the-commerce-facet-request-in-v3-without-an-opt-in.md stops sending
-  // `isFieldExpanded` and `preventAutoSelect`; remove them here then.
+  // `preventAutoSelect`; remove it here then.
   return {
     facetId,
     field: facetId,
-    isFieldExpanded: false,
     preventAutoSelect: false,
   };
 }

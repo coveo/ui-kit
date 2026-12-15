@@ -2,19 +2,19 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildFacet, type Facet, type FacetProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../../types/controller-definition.js';
 
-export {
-  type CoreFacet,
-  type CoreFacetState,
-  type Facet,
-  type FacetOptions,
-  type FacetSearch,
-  type FacetSearchOptions,
-  type FacetSearchState,
-  type FacetState,
-  type FacetValue,
-  type FacetValueState,
-  type SpecificFacetSearchResult,
-  type FacetProps,
+export type {
+  CoreFacet,
+  CoreFacetState,
+  Facet,
+  FacetOptions,
+  FacetSearch,
+  FacetSearchOptions,
+  FacetSearchState,
+  FacetState,
+  FacetValue,
+  FacetValueState,
+  SpecificFacetSearchResult,
+  FacetProps,
 } from '@coveo/headless';
 
 export interface FacetDefinition extends ControllerDefinition<SearchEngine, Facet> {}

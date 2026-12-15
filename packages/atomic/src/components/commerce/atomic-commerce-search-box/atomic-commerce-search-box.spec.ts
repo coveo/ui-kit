@@ -515,11 +515,10 @@ describe('atomic-commerce-search-box', () => {
     });
   });
 
-  describe('when clear-recent-button-position is bottom', () => {
+  describe('when clear-recent-button-position is bottom (the default)', () => {
     const renderWithClearRecentQueriesButton = async () => {
       const searchBox = await renderSearchBox({
         noSuggestions: true,
-        searchBoxProps: {clearRecentButtonPosition: 'bottom'},
       });
       await userEvent.click(searchBox.element);
       await expect
@@ -578,9 +577,7 @@ describe('atomic-commerce-search-box', () => {
     });
 
     it('should clear the suggestions when the Tab key is pressed and there are no recent queries', async () => {
-      const {element, suggestions} = await renderSearchBox({
-        searchBoxProps: {clearRecentButtonPosition: 'bottom'},
-      });
+      const {element, suggestions} = await renderSearchBox({});
       await userEvent.click(element);
       expect(suggestions()).toHaveLength(3);
 
@@ -645,9 +642,7 @@ describe('atomic-commerce-search-box', () => {
     );
 
     it('should not render the title and the button when there are no recent queries', async () => {
-      const {element, suggestions, suggestionsContainer} = await renderSearchBox({
-        searchBoxProps: {clearRecentButtonPosition: 'bottom'},
-      });
+      const {element, suggestions, suggestionsContainer} = await renderSearchBox({});
       await userEvent.click(element);
 
       expect(suggestions()).toHaveLength(3);
@@ -660,7 +655,6 @@ describe('atomic-commerce-search-box', () => {
 
     it('should not render the title when other suggestions come before the recent queries', async () => {
       const {element, suggestionsContainer} = await renderSearchBox({
-        searchBoxProps: {clearRecentButtonPosition: 'bottom'},
         additionalChildren: html`<atomic-commerce-search-box-recent-queries></atomic-commerce-search-box-recent-queries>`,
       });
       await userEvent.click(element);
@@ -673,7 +667,7 @@ describe('atomic-commerce-search-box', () => {
 
     it('should not render the button when no recent query fits in the suggestions', async () => {
       const {element, suggestionsContainer} = await renderSearchBox({
-        searchBoxProps: {clearRecentButtonPosition: 'bottom', numberOfQueries: 3},
+        searchBoxProps: {numberOfQueries: 3},
         additionalChildren: html`<atomic-commerce-search-box-recent-queries></atomic-commerce-search-box-recent-queries>`,
       });
       await userEvent.click(element);
@@ -682,9 +676,10 @@ describe('atomic-commerce-search-box', () => {
     });
   });
 
-  it('should render the clear recent queries option in the list by default', async () => {
+  it('should render the clear recent queries option in the list when clear-recent-button-position is top', async () => {
     const {element, suggestionsContainer} = await renderSearchBox({
       noSuggestions: true,
+      searchBoxProps: {clearRecentButtonPosition: 'top'},
     });
 
     await userEvent.click(element);

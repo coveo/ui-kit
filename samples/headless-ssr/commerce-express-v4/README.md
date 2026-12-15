@@ -1,8 +1,8 @@
-# Headless Commerce SSR with Express (Headless v4)
+# Headless Commerce SSR with Express
 
-The v4 twin of [`commerce-express`](../commerce-express/): the same commerce pages, built on the server-side rendering (SSR) API of Headless v4 and a minimal Express server, with no UI framework. Product data is fetched and rendered to HTML on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
+Commerce pages built on the server-side rendering (SSR) API of `@coveo/headless-ssr` and a minimal Express server, with no UI framework. Product data is fetched and rendered to HTML on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
 
-> **Preview**: Headless v4 publishes this API in the `@coveo/headless-ssr` package, which is not on npm before the v4 release. The API may change until then.
+Scaffold it with `npm create @coveo/ui@latest my-app --template headless-ssr-commerce-express`.
 
 ## What it shows
 
@@ -18,7 +18,7 @@ The v4 twin of [`commerce-express`](../commerce-express/): the same commerce pag
 
 - **Express** + **TypeScript**, bundled with **esbuild** (client) and compiled with **tsc** (server)
 - **@coveo/headless-ssr**: Coveo's framework-agnostic SSR commerce controllers
-- **Playwright** + **@coveo/platform-mock-api** + **MSW**: deterministic end-to-end tests
+- **Playwright** + **@coveo/platform-mock-api** + **MSW**: deterministic end-to-end tests (UI Kit repository only)
 
 ## Prerequisites
 
@@ -27,18 +27,16 @@ The v4 twin of [`commerce-express`](../commerce-express/): the same commerce pag
 
 ## Getting started
 
-The sample runs inside this repository, on the local build of Headless. From the sample folder:
+From the project folder:
 
 ```bash
 pnpm install
-pnpm turbo build --filter='@samples/headless-ssr-commerce-express-v4^...'  # build Headless and the mock API once
-pnpm dev      # build in watch mode + run the server (http://localhost:3000)
-pnpm build    # production build (server + client)
-pnpm start    # serve the production build (http://localhost:3000)
-pnpm e2e      # end-to-end tests (Playwright, MSW-mocked)
+pnpm dev        # build, then rebuild on change and run the server (http://localhost:3000)
+pnpm build      # type-check and production build (server + client)
+pnpm start      # serve the production build (http://localhost:3000)
 ```
 
-`/` redirects to `/search`. No credentials are required — the sample uses the public `searchuisamples` organization.
+`/` redirects to `/search`. No credentials are required: the sample uses the public `searchuisamples` organization. To use another port, set `PORT` (default: 3000). To point the sample at your own organization, see [Using this sample as an MRE](#using-this-sample-as-an-mre).
 
 ## Project structure
 
@@ -69,18 +67,29 @@ This sample doubles as a minimal reproducible example for troubleshooting.
 - **Where to change the configuration**: the engine configuration lives in `src/lib/engine-config.ts`. It calls `getSampleCommerceEngineConfiguration()` for the public sample credentials. Replace `organizationId` and `accessToken` with the values that reproduce your issue.
 - **Page facts (context, cart, search parameters, access token)**: passed per request in `src/server.ts` when calling `fetchStaticState()`. Each route sets the language, country, and currency, and its own `view.url`. To reproduce an issue with a per-user search token, pass it there as `accessToken`.
 - **Safe to modify**: `src/lib/engine-config.ts` (configuration), and any component in `src/components/` or route in `src/server.ts` to reproduce a specific UI scenario.
-- **Scaffolding you can usually ignore**: `playwright.config.ts`, `e2e/`, and `mocks/` (the deterministic test setup).
+- **Test scaffolding**: `playwright.config.ts`, `e2e/`, and `mocks/` exist only in the UI Kit repository (see [Developing inside the UI Kit repository](#developing-inside-the-ui-kit-repository)).
 - **Credentials**: the `accessToken` and `organizationId` are the **public `searchuisamples` sample credentials**, safe to share with customers or partners. They are not internal credentials.
 
 ## Reproducing against a specific version
 
-This sample isn't published as a `create-ui` template yet, and inside this repository `@coveo/headless-ssr` is the local build (`workspace:*`). To reproduce an issue against a specific Coveo UI Kit version, copy the sample out of the repository, replace the `workspace:*` and `catalog:` versions in `package.json` with published ones, then install the version you need:
+Install the version of `@coveo/headless-ssr` that reproduces the issue:
 
 ```bash
 pnpm add @coveo/headless-ssr@<version>
 ```
 
-## How the tests stay deterministic
+## Developing inside the UI Kit repository
+
+_Repository only: these steps need the UI Kit pnpm workspace, and the test setup isn't part of the scaffolded project._
+
+Inside the repository, `@coveo/headless-ssr` is the local build (`workspace:*`). From this folder:
+
+```bash
+pnpm install
+pnpm turbo build --filter='@coveo/ui-kit-sample-headless-ssr-commerce-express^...'  # build Headless and the mock API once
+pnpm dev
+pnpm e2e      # end-to-end tests (Playwright, MSW-mocked)
+```
 
 The Playwright tests never call a live API. Client-side requests are mocked with [`@msw/playwright`](https://www.npmjs.com/package/@msw/playwright) (see `e2e/fixtures.ts`), and the server-side `fetchStaticState()` calls are mocked by an MSW server preloaded into the Express process during `pnpm e2e` (the `build:mocks` script bundles `mocks/register.ts` to plain JS, which the `webServer` config in `playwright.config.ts` preloads via `NODE_OPTIONS`). Both reuse the handlers from `@coveo/platform-mock-api`.
 

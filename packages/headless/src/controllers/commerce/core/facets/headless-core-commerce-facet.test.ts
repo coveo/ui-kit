@@ -1,6 +1,5 @@
 import {
   deselectAllValuesInCoreFacet,
-  updateCoreFacetIsFieldExpanded,
   updateCoreFacetNumberOfValues,
 } from '../../../../features/commerce/facets/core-facet/core-facet-actions.js';
 import {commerceFacetSetReducer as commerceFacetSet} from '../../../../features/commerce/facets/facet-set/facet-set-slice.js';
@@ -177,15 +176,6 @@ describe('CoreCommerceFacet', () => {
       });
     });
 
-    it('should dispatch #updateCoreFacetIsFieldExpanded with the correct arguments', () => {
-      facet.showMoreValues();
-
-      expect(updateCoreFacetIsFieldExpanded).toHaveBeenCalledWith({
-        facetId,
-        isFieldExpanded: true,
-      });
-    });
-
     it('should dispatch #fetchProductsActionCreator', () => {
       facet.showMoreValues();
 
@@ -257,15 +247,6 @@ describe('CoreCommerceFacet', () => {
       expect(updateCoreFacetNumberOfValues).toHaveBeenCalledWith({
         facetId,
         numberOfValues: 4,
-      });
-    });
-
-    it('should dispatch #updateCoreFacetIsFieldExpanded with the correct payload', () => {
-      facet.showLessValues();
-
-      expect(updateCoreFacetIsFieldExpanded).toHaveBeenCalledWith({
-        facetId,
-        isFieldExpanded: false,
       });
     });
 
@@ -488,6 +469,47 @@ describe('CoreCommerceFacet', () => {
         initFacet();
 
         expect(facet.state.canShowLessValues).toBe(true);
+      });
+
+      describe('when the facet is a numeric facet', () => {
+        const numericValues = [
+          {start: 0, end: 50, endInclusive: false, state: 'selected' as const},
+          {start: 50, end: 100, endInclusive: false, state: 'idle' as const},
+          {start: 100, end: 150, endInclusive: false, state: 'idle' as const},
+        ];
+
+        it("should be 'false' when the initial number of values is undefined", () => {
+          setFacetRequest({
+            type: 'numericalRange',
+            values: numericValues,
+            initialNumberOfValues: undefined,
+          });
+          initFacet();
+
+          expect(facet.state.canShowLessValues).toBe(false);
+        });
+
+        it("should be 'false' when the initial number of values is null", () => {
+          setFacetRequest({
+            type: 'numericalRange',
+            values: numericValues,
+            initialNumberOfValues: null as unknown as number,
+          });
+          initFacet();
+
+          expect(facet.state.canShowLessValues).toBe(false);
+        });
+
+        it("should be 'false' when the length of the values is greater than the initial number of values and there is at least one idle value", () => {
+          setFacetRequest({
+            type: 'numericalRange',
+            values: numericValues,
+            initialNumberOfValues: 2,
+          });
+          initFacet();
+
+          expect(facet.state.canShowLessValues).toBe(false);
+        });
       });
     });
 

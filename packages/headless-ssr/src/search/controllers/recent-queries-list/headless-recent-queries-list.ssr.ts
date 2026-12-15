@@ -6,12 +6,12 @@ import {
 } from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type RecentQueriesList,
-  type RecentQueriesListInitialState,
-  type RecentQueriesListOptions,
-  type RecentQueriesListProps,
-  type RecentQueriesState,
+export type {
+  RecentQueriesList,
+  RecentQueriesListInitialState,
+  RecentQueriesListOptions,
+  RecentQueriesListProps,
+  RecentQueriesState,
 } from '@coveo/headless';
 
 export interface RecentQueriesListDefinition extends ControllerDefinition<

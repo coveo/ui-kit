@@ -1,7 +1,8 @@
 import {EventType} from '../events';
 import {v4 as uuidv4} from 'uuid';
 import {convertTicketToMeasurementProtocol} from '../client/measurementProtocolMapping/serviceMeasurementProtocolMapper';
-import {BasePlugin, BasePluginEventTypes, PluginClass, PluginOptions} from './BasePlugin';
+import type {PluginClass, PluginOptions} from './BasePlugin';
+import {BasePlugin, BasePluginEventTypes} from './BasePlugin';
 
 export const SVCPluginEventTypes = {
   ...BasePluginEventTypes,

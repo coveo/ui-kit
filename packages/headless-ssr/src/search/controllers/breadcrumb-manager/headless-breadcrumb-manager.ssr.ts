@@ -2,20 +2,20 @@ import type {SearchEngine} from '@coveo/headless';
 import {type BreadcrumbManager, buildBreadcrumbManager} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type Breadcrumb,
-  type BreadcrumbValue,
-  type CategoryFacetBreadcrumb,
-  type CoreBreadcrumbManager,
-  type CoreBreadcrumbManagerState,
-  type DateFacetBreadcrumb,
-  type DeselectableValue,
-  type FacetBreadcrumb,
-  type NumericFacetBreadcrumb,
-  type StaticFilterBreadcrumb,
-  type BreadcrumbManager,
-  type BreadcrumbManagerState,
-  type AutomaticFacetBreadcrumb,
+export type {
+  Breadcrumb,
+  BreadcrumbValue,
+  CategoryFacetBreadcrumb,
+  CoreBreadcrumbManager,
+  CoreBreadcrumbManagerState,
+  DateFacetBreadcrumb,
+  DeselectableValue,
+  FacetBreadcrumb,
+  NumericFacetBreadcrumb,
+  StaticFilterBreadcrumb,
+  BreadcrumbManager,
+  BreadcrumbManagerState,
+  AutomaticFacetBreadcrumb,
 } from '@coveo/headless';
 
 export interface BreadcrumbManagerDefinition extends ControllerDefinition<

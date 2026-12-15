@@ -221,6 +221,48 @@ describe('c-quantic-tab', () => {
     });
   });
 
+  describe('when the name property is not set', () => {
+    let consoleErrorSpy;
+
+    beforeEach(() => {
+      consoleErrorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should display the initialization error component and not build the tab controller', async () => {
+      const element = createTestComponent({
+        ...defaultOptions,
+        name: undefined,
+      });
+      await flushPromises();
+
+      const initializationError = element.shadowRoot.querySelector(
+        selectors.initializationError
+      );
+
+      expect(initializationError).not.toBeNull();
+      expect(functionsMocks.buildTab).not.toHaveBeenCalled();
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'The c-quantic-tab component requires the "name" property to be set.'
+      );
+    });
+
+    it('should not throw when the select method is called', async () => {
+      const element = createTestComponent({
+        ...defaultOptions,
+        name: undefined,
+      });
+      await flushPromises();
+
+      expect(() => element.select()).not.toThrow();
+    });
+  });
+
   describe('when an initialization error occurs', () => {
     beforeEach(() => {
       mockErroneousHeadlessInitialization();
@@ -239,6 +281,51 @@ describe('c-quantic-tab', () => {
       );
 
       expect(initializationError).not.toBeNull();
+    });
+  });
+
+  describe.each([
+    ['undefined', undefined],
+    ['null', null],
+    ['an empty string', ''],
+  ])('when the name property is %s', (_, name) => {
+    let consoleErrorSpy;
+
+    beforeEach(() => {
+      consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    });
+
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should log an error', async () => {
+      createTestComponent({...defaultOptions, name});
+      await flushPromises();
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'The c-quantic-tab component requires the "name" property to be set.'
+      );
+    });
+
+    it('should display the initialization error component', async () => {
+      const element = createTestComponent({...defaultOptions, name});
+      await flushPromises();
+
+      const initializationError = element.shadowRoot.querySelector(
+        selectors.initializationError
+      );
+      const tabButton = element.shadowRoot.querySelector(selectors.tabButton);
+
+      expect(initializationError).not.toBeNull();
+      expect(tabButton).toBeNull();
+    });
+
+    it('should not build the tab controller with the label as its id', async () => {
+      createTestComponent({...defaultOptions, name});
+      await flushPromises();
+
+      expect(functionsMocks.buildTab).not.toHaveBeenCalled();
     });
   });
 

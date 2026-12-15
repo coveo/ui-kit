@@ -15,9 +15,7 @@ const asImportStatements = (targets) => targets.map((target) => `import '${targe
 
 const containsImportAtRule = (text) => /@(?:import|config|plugin|reference)/.test(text);
 
-// Run `pnpm knip` locally when editing either compiler: the Knip CI job only
-// runs when a package is rebuilt, so a change to this file alone isn't
-// exercised by affected-based CI.
+// A change to this file makes the Knip CI job check every workspace.
 const cssCompiler = (text) =>
   containsImportAtRule(text) ? asImportStatements(cssImportsIn(text)) : '';
 
@@ -36,8 +34,10 @@ const litStyleCompiler = (text) => {
 
 export default {
   $schema: 'https://unpkg.com/knip@6/schema.json',
-  // Always ignoring quantic since it throws errors. Adding those two lines is necessary for 100% of quantic to be ignored.
-  ignoreWorkspaces: ['packages/quantic', 'packages/create-atomic-component-project/template'],
+  // Quantic is linted with its own ESLint and Prettier toolchain, and its Lightning Web Components
+  // layout (platform modules such as `lwc`, `c/*` and `@salesforce/*`) is out of Knip's reach.
+  // Excluding it takes both this line and the `packages/quantic/**` ignore below.
+  ignoreWorkspaces: ['packages/quantic'],
   ignoreDependencies: ['semver'],
   ignore: [
     '.agents/skills/**',
@@ -61,62 +61,53 @@ export default {
   },
   workspaces: {
     '.': {
-      entry: ['scripts/**/*.{js,mjs}'],
+      entry: ['scripts/**/*.{js,mjs}', 'knip.production.js', 'knip.production.preprocessor.js'],
       ignoreBinaries: ['ts-node'],
       // scripts/size-limit.mjs runs from each package's `size` script, which provides size-limit.
-      ignoreDependencies: ['@playwright/mcp', 'size-limit'],
+      ignoreDependencies: ['size-limit'],
     },
     'packages/headless': {
-      entry: ['src/*index.ts', 'ponyfills/*.js'],
-      ignoreDependencies: ['reselect', 'node-fetch'],
+      // Type tests run through Vitest's typecheck, which Knip's Vitest plugin does not follow.
+      entry: ['src/*index.ts!', 'ponyfills/*.js!', 'src/**/*.test-d.ts'],
+      ignoreDependencies: ['node-fetch'],
     },
     'packages/atomic-hosted-page': {
-      entry: ['src/atomic-hosted-page.esm.ts', 'dev/vite.config.ts'],
+      entry: ['src/atomic-hosted-page.ts!', 'dev/vite.config.ts'],
     },
     'packages/atomic-theming-e2e': {
       entry: ['tests/**/*.spec.ts', 'fixtures/*.js'],
     },
+    'packages/tree-shaking': {
+      // The scenarios import these packages from entry files written at run time, and the
+      // devDependencies make Turbo build them first.
+      ignoreDependencies: [/^@coveo\//, 'coveo.analytics'],
+    },
     'packages/atomic-playground': {
       entry: ['*.js'],
-      ignoreDependencies: [
-        'dayjs', // Transitive dep pre-bundled via optimizeDeps.include in vite.config.ts.
-      ],
     },
     'packages/atomic-angular': {
       ignoreDependencies: [
         // Can be removed once we bump our package to use more recent Angular versions that support Vite 7+.
         'vite',
-        'rxjs', // Used by generated Angular wrapper; Knip can't trace it.
       ],
     },
     'packages/atomic-angular/projects/atomic-angular': {
-      entry: ['src/public-api.ts'],
+      entry: ['src/public-api.ts!'],
       ignore: [
         'src/utils.ts', // Only used by generated files, so it 'seems' to have unused exports, but it's actually used.
       ],
     },
     'packages/atomic-react': {
-      entry: ['src/*index.ts'],
-      ignoreDependencies: [
-        '@lit/react', // Only used in generated files.
-      ],
+      entry: ['src/*index.ts!'],
     },
     'packages/headless-ssr': {
       // Type tests run through Vitest's typecheck, which Knip's Vitest plugin does not follow.
       entry: ['src/**/*.test-d.ts'],
     },
-    'packages/headless-react': {
-      // @types/react is an optional peer dep but referenced in source — consumers
-      // provide it, so we suppress the knip warning.
-      ignoreDependencies: ['@types/react'],
-    },
-    'packages/relay': {
-      entry: ['src/relay.ts', 'config/rollup.config.mjs'],
-    },
     'packages/coveo-analytics': {
       // The package publishes `src/**/*.ts` and supports deep imports, so every
       // source module is part of its public surface, not just the bundle entries.
-      entry: ['src/**/*.ts'],
+      entry: ['src/**/*.ts!', '!src/**/*.spec.ts!'],
       // These modules intentionally expose two public bindings for the same
       // value: a named export plus a `default`, or a short plugin alias such as
       // `EC = ECPlugin`. Both spellings are part of the published API and are
@@ -148,22 +139,10 @@ export default {
       // nothing imports the package. It stays a devDependency so Turbo builds it first.
       ignoreDependencies: ['@coveo/headless'],
     },
-    'samples/headless-ssr/commerce-express': {
-      entry: ['src/server.ts'],
-    },
     'samples/headless-ssr/commerce-express-v4': {
       entry: ['src/server.ts'],
     },
-    'samples/headless-ssr/commerce-nextjs': {
-      // `mock-server.mjs` is a test utility, not exported publicly nor imported internally, so Knip cannot trace it.
-      entry: ['mocks/mock-server.mjs'],
-    },
     'samples/headless-ssr/commerce-nextjs-v4': {},
-    'samples/headless-ssr/commerce-react-router': {
-      // Generated by `react-router typegen` into .react-router/types/ via rootDirs.
-      // Not present during static analysis in CI.
-      ignoreUnresolved: [/^\.\/\+types\/.+/],
-    },
     'samples/headless-ssr/commerce-react-router-v4': {
       // Generated by `react-router typegen` into .react-router/types/ via rootDirs.
       // Not present during static analysis in CI.
@@ -187,7 +166,10 @@ export default {
       vite: {config: []},
       entry: ['vite.config.js'],
     },
-    'utils/ci': {},
+    'utils/ci': {
+      // e2e-timings runs this binary from packages/atomic, which provides @flakiness/playwright.
+      ignoreBinaries: ['flakiness-playwright-timings'],
+    },
     'utils/cdn': {},
 
     // Projects to enable rule by rule.
@@ -201,8 +183,8 @@ export default {
         '@/*': ['./*'],
       },
       entry: [
-        'src/loader.ts',
-        'src/cdn.ts',
+        'src/loader.ts!',
+        'src/cdn.ts!',
         'src/**/*.e2e.ts',
         'dev/**/*.{ts,js,mjs}',
         'scripts/**/*.{mjs,js,ts}',
@@ -213,6 +195,8 @@ export default {
         // Adding them as entry points lets knip trace the export chain
         // into section components and other web components naturally.
         'src/components/*/index.ts',
+        // Build-generated per-component entry points, published as `./components/*`.
+        'src/entry-points/*.ts',
         // Test fixture utilities consumed by spec files via @/ path alias.
         'vitest-utils/**/*.ts',
         // Interactive a11y Storybook helpers — will be consumed by stories
@@ -221,7 +205,7 @@ export default {
         // Published as `@coveo/atomic/themes/*` and copied to dist by
         // scripts/build-themes.mjs, so they are entry points rather than
         // stylesheets imported from source.
-        'src/themes/*.css',
+        'src/themes/*.css!',
       ],
       ignore: [
         // Static file loaded via HTML <script> tag in manager-head.html
@@ -231,25 +215,7 @@ export default {
       // set, so Knip, which loads the config without it, never sees it.
       ignoreDependencies: ['@flakiness/playwright'],
     },
-    'packages/create-atomic': {
-      ignore: ['**/*'],
-    },
-    'packages/create-atomic-template': {
-      ignore: ['**/*'],
-    },
-    'packages/shopify': {
-      ignore: ['**/*'],
-    },
-    'samples/headless-ssr/search-nextjs': {
-      ignore: ['**/*'],
-    },
-    'packages/create-atomic-component': {
-      ignore: ['template/**/*'],
-    },
-    'packages/create-atomic-result-component': {
-      ignore: ['template/**/*'],
-    },
-    'packages/thermidor': {
+    'packages/converse': {
       entry: ['src/**/*.test-d.ts'],
       ignoreExportsUsedInFile: false,
     },

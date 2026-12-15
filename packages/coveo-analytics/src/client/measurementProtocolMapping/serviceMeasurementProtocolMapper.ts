@@ -1,4 +1,4 @@
-import {Ticket} from '../../plugins/svc';
+import type {Ticket} from '../../plugins/svc';
 import {keysOf} from '../utils';
 
 const ticketKeysMapping: {[key in keyof Ticket]: string} = {

@@ -1,9 +1,9 @@
-import CoveoAnalyticsClient, {AnalyticsClient, ClientOptions} from '../client/analytics';
+import type {AnalyticsClient, ClientOptions} from '../client/analytics';
+import CoveoAnalyticsClient from '../client/analytics';
 import {NoopAnalytics} from '../client/noopAnalytics';
 import {shouldDisableAnalyticsForPrivacy} from '../donottrack';
-import {ClickEventRequest, CustomEventRequest, SearchEventRequest} from '../events';
-import {
-  CustomEventsTypes,
+import type {ClickEventRequest, CustomEventRequest, SearchEventRequest} from '../events';
+import type {
   DocumentIdentifier,
   FacetStateMetadata,
   GeneratedAnswerBaseMeta,
@@ -15,16 +15,15 @@ import {
   GeneratedAnswerSourceHoverMeta,
   GeneratedAnswerStreamEndMeta,
   PartialDocumentInformation,
-  SearchPageEvents,
   SmartSnippetDocumentIdentifier,
   SmartSnippetFeedbackReason,
   SmartSnippetLinkMeta,
   SmartSnippetSuggestionMeta,
   TriggerNotifyMetadata,
 } from '../searchPage/searchPageEvents';
-import {
+import {CustomEventsTypes, SearchPageEvents} from '../searchPage/searchPageEvents';
+import type {
   ExpandToFullUIMetadata,
-  InsightEvents,
   InsightFacetMetadata,
   InsightInterfaceChangeMetadata,
   InsightStaticFilterToggleValueMetadata,
@@ -40,6 +39,7 @@ import {
   UserActionsPageViewMetadata,
   CreateArticleMetadata,
 } from './insightEvents';
+import {InsightEvents} from './insightEvents';
 
 export interface InsightClientProvider {
   getSearchEventRequestPayload: () => Omit<SearchEventRequest, 'actionCause' | 'searchQueryUid'>;

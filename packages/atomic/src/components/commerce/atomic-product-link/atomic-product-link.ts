@@ -2,10 +2,14 @@ import {isUndefined} from '@coveo/bueno';
 import type {InteractiveProduct, Product} from '@coveo/headless/commerce';
 import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
+import {createRef} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
 import {createInteractiveProductContextController} from '@/src/components/commerce/product-template-component-utils/context/interactive-product-context-controller.js';
 import {getAttributesFromLinkSlotContent} from '@/src/components/common/item-link/attributes-slot';
-import {renderLinkWithItemAnalytics} from '@/src/components/common/item-link/item-link';
+import {
+  clickItemLink,
+  renderLinkWithItemAnalytics,
+} from '@/src/components/common/item-link/item-link';
 import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
@@ -16,10 +20,7 @@ import {buildStringTemplateFromProduct} from '../product-template-component-util
 import '../atomic-product-text/atomic-product-text';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller';
 import {LightDomMixin} from '@/src/mixins/light-dom';
-import {
-  type LightDOMWithSlots,
-  SlotsForNoShadowDOMMixin,
-} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
+import {SlotsForNoShadowDOMMixin} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
 import styles from './atomic-product-link.tw.css';
 
 /**
@@ -30,7 +31,6 @@ import styles from './atomic-product-link.tw.css';
  */
 @customElement('atomic-product-link')
 @bindings()
-// oxlint-disable-next-line typescript/no-unsafe-declaration-merging
 export class AtomicProductLink
   extends LightDomMixin(SlotsForNoShadowDOMMixin(LitElement))
   implements InitializableComponent<CommerceBindings>
@@ -62,6 +62,7 @@ export class AtomicProductLink
   @state() private linkAttributes?: Attr[];
   private stopPropagation?: boolean;
   private removeLinkEventHandlers?: () => void;
+  private anchorRef = createRef<HTMLAnchorElement>();
 
   private logWarningIfNeeded(warning?: string) {
     if (warning) {
@@ -82,6 +83,20 @@ export class AtomicProductLink
         this.stopPropagation = stopPropagation;
       })
     );
+  }
+
+  /**
+   * Clicks the rendered link, the same way a user would. This logs the product click and opens the link's `href`.
+   *
+   * Use this method rather than querying the `a` element rendered by the component, whose markup may change.
+   *
+   * Does nothing if the link isn't rendered yet.
+   *
+   * @param options - The click options.
+   * @param options.newTab - Whether to open the link in a new tab, as with a Ctrl or Cmd click. The link's `target` is set to `_blank` for this click only. Call it from a user event handler: browsers block a new tab opened outside one, but the click is still logged.
+   */
+  public clickLink(options?: {newTab?: boolean}): void {
+    clickItemLink(this.anchorRef.value, options);
   }
 
   disconnectedCallback() {
@@ -113,6 +128,7 @@ export class AtomicProductLink
       return renderLinkWithItemAnalytics({
         props: {
           href,
+          ref: this.anchorRef,
           onSelect: () => {
             this.logWarningIfNeeded(warningMessage);
             interactiveProduct.select();
@@ -142,8 +158,6 @@ export class AtomicProductLink
     })}`;
   }
 }
-
-export interface AtomicProductLink extends LightDOMWithSlots {}
 
 declare global {
   interface HTMLElementTagNameMap {

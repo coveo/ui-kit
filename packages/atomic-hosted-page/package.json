@@ -2,6 +2,7 @@
   "name": "@coveo/atomic-hosted-page",
   "version": "1.2.65",
   "description": "Web Component used to inject a Coveo Hosted Search Page in the DOM.",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/coveo/ui-kit.git",
@@ -13,23 +14,30 @@
     "docs/"
   ],
   "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/atomic-hosted-page.js",
+    "./dist/autoloader/*.js",
+    "./dist/components/*/*.js"
+  ],
   "main": "dist/index.js",
-  "module": "dist/index.js",
   "types": "dist/index.d.ts",
-  "unpkg": "dist/atomic-hosted-page.esm.js",
-  "es2015": "dist/esm/index.mjs",
+  "unpkg": "dist/atomic-hosted-page.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
     },
     "./loader": {
-      "import": "./loader/index.js"
+      "types": "./loader/index.d.ts",
+      "default": "./loader/index.js"
     },
     "./dist/*": "./dist/*"
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
+    "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update",
     "clean": "node ../../utils/ci/rm-rf.mjs dist/*",
     "build": "node ../../utils/ci/rm-rf.mjs dist cdn && tsc --outdir dist && tsc --outdir cdn --project tsconfig.cdn.json && node ./scripts/esbuild.js",
     "start": "node ./scripts/start.js",
@@ -48,12 +56,10 @@
     "@size-limit/preset-small-lib": "catalog:",
     "local-web-server": "catalog:",
     "msw": "catalog:",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "vite": "catalog:"
   },
   "engines": {
     "node": "^24.11.0"
-  },
-  "es2017": "dist/esm/index.mjs"
+  }
 }

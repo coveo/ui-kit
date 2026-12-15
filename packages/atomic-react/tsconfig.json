@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "isolatedModules": true,
     "lib": ["dom", "ES2024"],
     "moduleResolution": "Bundler",
     "module": "ES2022",

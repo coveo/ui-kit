@@ -11,8 +11,7 @@
     "build:assets": "node ../../utils/ci/copy-files.mjs ../atomic/dist/assets projects/atomic-angular/dist/assets ../atomic/dist/lang projects/atomic-angular/dist/lang"
   },
   "dependencies": {
-    "@coveo/atomic": "workspace:*",
-    "rxjs": "catalog:"
+    "@coveo/atomic": "workspace:*"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "catalog:",

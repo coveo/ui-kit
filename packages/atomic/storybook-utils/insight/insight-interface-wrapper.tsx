@@ -1,8 +1,6 @@
-import {
-  getSampleInsightEngineConfiguration,
-  InsightEngineConfiguration,
-} from '@coveo/headless/insight';
-import {Decorator, StoryContext} from '@storybook/web-components-vite';
+import type {InsightEngineConfiguration} from '@coveo/headless/insight';
+import {getSampleInsightEngineConfiguration} from '@coveo/headless/insight';
+import type {Decorator, StoryContext} from '@storybook/web-components-vite';
 import {html} from 'lit';
 import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';

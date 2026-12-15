@@ -12,7 +12,7 @@ import resultIsAttached from '@salesforce/label/c.ResultIsAttached';
 // @ts-ignore
 import {attachToCase, detachFromCase} from 'c/attachToCaseService';
 
-/** @typedef {import("coveo").AttachToCase} AttachToCase */
+/** @typedef {import("coveo").AttachedResults} AttachedResults */
 /** @typedef {import("coveo").Result} Result */
 
 export default class ResultAttachToCase extends LightningElement {
@@ -82,21 +82,20 @@ export default class ResultAttachToCase extends LightningElement {
     this.engine = engine;
     this.caseId = engine.state.insightCaseContext?.caseId;
 
-    this.attachToCase = this.headless.buildAttachToCase(engine, {
+    this.attachedResults = this.headless.buildAttachedResults(engine, {
       options: {
-        result: this.result,
         caseId: this.caseId,
       },
     });
-    this.unsubscribe = this.attachToCase.subscribe(() => this.updateState());
+    this.unsubscribe = this.attachedResults.subscribe(() => this.updateState());
   };
 
   updateState() {
-    if (this._isLoading && !!this.result && !!this.attachToCase) {
+    if (this._isLoading && !!this.result && !!this.attachedResults) {
       this._isLoading = false;
     }
     if (this.result) {
-      this._isAttached = this.attachToCase.isAttached();
+      this._isAttached = this.attachedResults.isAttached(this.result);
     }
   }
 
@@ -126,7 +125,7 @@ export default class ResultAttachToCase extends LightningElement {
       .then((response) => {
         const parsedResponse = JSON.parse(response);
         if (parsedResponse?.succeeded) {
-          this.attachToCase.attach();
+          this.attachedResults.attach(this.result);
         } else {
           console.error(parsedResponse?.message);
         }
@@ -147,7 +146,7 @@ export default class ResultAttachToCase extends LightningElement {
       .then((response) => {
         const parsedResponse = JSON.parse(response);
         if (parsedResponse?.succeeded) {
-          this.attachToCase.detach();
+          this.attachedResults.detach(this.result);
         } else {
           console.error(parsedResponse?.message);
         }

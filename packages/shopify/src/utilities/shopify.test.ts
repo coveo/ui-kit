@@ -1,6 +1,6 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import type {CoveoShopifyCustomEvent} from '../types';
-import {publishCustomShopifyEvent} from './shopify';
+import type {CoveoShopifyCustomEvent} from '../types.js';
+import {publishCustomShopifyEvent} from './shopify.js';
 
 const mockCustomShopifyEvent: CoveoShopifyCustomEvent = {
   organizationId: 'org123',

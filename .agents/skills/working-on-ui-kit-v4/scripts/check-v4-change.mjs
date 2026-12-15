@@ -22,13 +22,12 @@ import {join} from 'node:path';
 import {parseArgs} from 'node:util';
 
 const HEADLESS_GUIDE = 'packages/headless/source_docs/upgrade-from-v3-to-v4.md';
-const HEADLESS_REACT_GUIDE = 'packages/headless-react/source_docs/upgrade-from-v3-to-v4.md';
+const HEADLESS_REACT_GUIDE = 'packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md';
 const ATOMIC_GUIDE = 'packages/atomic/upgrade-from-v3-to-v4.md';
 const OTHER_PACKAGES_GUIDE = 'docs/upgrade-from-v3-to-v4.md';
 const GUIDE_FILES = [HEADLESS_GUIDE, HEADLESS_REACT_GUIDE, ATOMIC_GUIDE, OTHER_PACKAGES_GUIDE];
 const GUIDE_BY_PACKAGE = {
   '@coveo/headless': HEADLESS_GUIDE,
-  '@coveo/headless-react': HEADLESS_REACT_GUIDE,
   '@coveo/headless-ssr': HEADLESS_GUIDE,
   '@coveo/atomic': ATOMIC_GUIDE,
   '@coveo/atomic-react': ATOMIC_GUIDE,
@@ -37,11 +36,6 @@ const GUIDE_BY_PACKAGE = {
   '@coveo/auth': OTHER_PACKAGES_GUIDE,
   '@coveo/bueno': OTHER_PACKAGES_GUIDE,
   'coveo.analytics': OTHER_PACKAGES_GUIDE,
-  '@coveo/create-atomic': OTHER_PACKAGES_GUIDE,
-  '@coveo/create-atomic-component': OTHER_PACKAGES_GUIDE,
-  '@coveo/create-atomic-component-project': OTHER_PACKAGES_GUIDE,
-  '@coveo/create-atomic-result-component': OTHER_PACKAGES_GUIDE,
-  '@coveo/create-atomic-rollup-plugin': OTHER_PACKAGES_GUIDE,
   '@coveo/create-ui': OTHER_PACKAGES_GUIDE,
   '@coveo/quantic': OTHER_PACKAGES_GUIDE,
   '@coveo/relay': OTHER_PACKAGES_GUIDE,

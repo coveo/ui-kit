@@ -1,7 +1,7 @@
 import {vi} from 'vitest';
 import {AnalyticsBeaconClient} from './analyticsBeaconClient';
 import {EventType} from '../events';
-import {
+import type {
   AnalyticsClientOrigin,
   IAnalyticsRequestOptions,
   PreprocessAnalyticsRequest,

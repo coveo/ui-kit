@@ -1,4 +1,4 @@
-import {BasePlugin} from '../../plugins/BasePlugin';
+import type {BasePlugin} from '../../plugins/BasePlugin';
 
 type DefaultContextInformation = ReturnType<
   typeof BasePlugin.prototype.getDefaultContextInformation

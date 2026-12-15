@@ -1,6 +1,6 @@
-import type {CoveoShopifyCustomEvent} from '../types';
+import type {CoveoShopifyCustomEvent} from '../types.js';
 
-export type {CoveoShopifyCustomEvent} from '../types';
+export type {CoveoShopifyCustomEvent} from '../types.js';
 
 declare global {
   interface Window {

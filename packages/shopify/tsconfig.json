@@ -1,12 +1,13 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "isolatedModules": true,
     "rootDir": "src",
     "outDir": "dist",
     "declaration": true,
-    "module": "ES2022",
-    "target": "ES2022",
-    "moduleResolution": "bundler",
-    "lib": ["ES2022", "DOM"]
+    "module": "NodeNext",
+    "target": "ES2024",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2024", "DOM"]
   }
 }

@@ -4,8 +4,8 @@ import serve from 'rollup-plugin-serve';
 import {nodeResolve} from '@rollup/plugin-node-resolve';
 import replace from '@rollup/plugin-replace';
 import copy from 'rollup-plugin-copy';
-import {existsSync, readFileSync, writeFileSync} from 'fs';
-import {parse, resolve} from 'path';
+import {existsSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'fs';
+import {dirname, join, parse, resolve} from 'path';
 import packageJson from './package.json' with {type: 'json'};
 import * as url from 'url';
 
@@ -59,6 +59,45 @@ const versionReplaceInDeclaration = () => ({
 });
 
 /**
+ * The package is `"type": "module"`, so TypeScript reads `dist/definitions` as ES modules, which
+ * need full relative specifiers under `node16`/`nodenext`. `tsc` emits them extensionless, because
+ * the sources use them that way, so append `.js` or `/index.js` to every relative specifier. Also
+ * delete the `{"type": "commonjs"}` stub that earlier builds wrote there, since `build` doesn't
+ * clean `dist` and the stub would make TypeScript read these declarations as CommonJS again.
+ */
+const declarationImportExtensions = () => ({
+  name: 'declaration-import-extensions',
+  writeBundle() {
+    const definitions = resolve(__dirname, './dist/definitions');
+    rmSync(join(definitions, 'package.json'), {force: true});
+    const relativeSpecifier = /(\bfrom\s*|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"]*)\2/g;
+    for (const file of readdirSync(definitions, {recursive: true})) {
+      if (!file.endsWith('.d.ts')) {
+        continue;
+      }
+      const path = join(definitions, file);
+      const contents = readFileSync(path, 'utf8');
+      const rewritten = contents.replace(relativeSpecifier, (match, prefix, quote, specifier) => {
+        if (specifier.endsWith('.js')) {
+          return match;
+        }
+        const target = resolve(dirname(path), specifier);
+        if (existsSync(`${target}.d.ts`)) {
+          return `${prefix}${quote}${specifier}.js${quote}`;
+        }
+        if (existsSync(join(target, 'index.d.ts'))) {
+          return `${prefix}${quote}${specifier}/index.js${quote}`;
+        }
+        this.error(`Cannot resolve '${specifier}' from ${path}.`);
+      });
+      if (rewritten !== contents) {
+        writeFileSync(path, rewritten);
+      }
+    }
+  },
+});
+
+/**
  * @param {{sourceFileName: string, aliasFileName: string}} options
  */
 const aliasFile = ({sourceFileName, aliasFileName}) => {
@@ -70,6 +109,9 @@ const aliasFile = ({sourceFileName, aliasFileName}) => {
 };
 
 /**
+ * The UMD files keep their `.js` names, which the CDN, the snippet and the Quantic static
+ * resources rely on. Under `"type": "module"` a bundler or Node would read them as ES modules
+ * and skip their CommonJS branch, so the `exports` map points their paths to `.cjs` copies.
  * @satisfies {RollupOptions}
  */
 const coveouaConfig = {
@@ -80,7 +122,10 @@ const coveouaConfig = {
       format: 'umd',
       name: 'coveoua',
       sourcemap: true,
-      plugins: [terser({format: {comments: false}})],
+      plugins: [
+        terser({format: {comments: false}}),
+        aliasFile({sourceFileName: './dist/coveoua.js', aliasFileName: './dist/coveoua.cjs'}),
+      ],
     },
     {
       file: './dist/coveoua.browser.js',
@@ -94,6 +139,12 @@ const coveouaConfig = {
       format: 'umd',
       name: 'coveoua',
       sourcemap: true,
+      plugins: [
+        aliasFile({
+          sourceFileName: './dist/coveoua.debug.js',
+          aliasFileName: './dist/coveoua.debug.cjs',
+        }),
+      ],
     },
   ],
   plugins: [
@@ -118,22 +169,10 @@ const coveouaConfig = {
  */
 const nodeModulesConfig = {
   input: './src/coveoua/library.ts',
-  output: [
-    {
-      file: `./dist/library.cjs`,
-      format: 'cjs',
-      plugins: [
-        aliasFile({
-          sourceFileName: './dist/library.cjs',
-          aliasFileName: './dist/library.js',
-        }),
-      ],
-    },
-    {
-      file: `./dist/library.mjs`,
-      format: 'es',
-    },
-  ],
+  output: {
+    file: `./dist/library.js`,
+    format: 'es',
+  },
   plugins: [nodeResolve({preferBuiltins: true}), versionReplace(), tsPlugin()],
 };
 
@@ -143,28 +182,17 @@ const nodeModulesConfig = {
 const browserModulesConfig = {
   input: './src/coveoua/headless.ts',
   output: {
-    file: `./dist/browser.mjs`,
+    file: `./dist/browser.js`,
     format: 'es',
   },
-  plugins: [
-    nodeResolve({preferBuiltins: true}),
-    versionReplace(),
-    typescript({
-      tsconfig: './tsconfig.json',
-      target: 'es6',
-    }),
-    aliasFile({
-      sourceFileName: './dist/browser.mjs',
-      aliasFileName: './dist/library.es.js',
-    }),
-  ],
+  plugins: [nodeResolve({preferBuiltins: true}), versionReplace(), tsPlugin()],
 };
 
 /**
- * TypeScript resolves the types of a `.mjs` file exclusively through a sibling `.d.mts`, so the
- * existing `dist/definitions/*.d.ts` declarations cannot type the per-module ESM output on their
- * own. Emit a `.d.mts` per module that re-exports those declarations, keeping the published types
- * generated from source rather than hand-maintained.
+ * TypeScript types `dist/esm/<module>.js` through a sibling `dist/esm/<module>.d.ts`, which
+ * `tsc` doesn't emit there: it writes every declaration to `dist/definitions`. Emit a `.d.ts` per
+ * module that re-exports those declarations, keeping the published types generated from source
+ * rather than hand-maintained.
  *
  * @param {string[]} moduleNames
  */
@@ -179,22 +207,11 @@ const declarationShims = (moduleNames) => ({
         );
       }
       const content = readFileSync(declaration, 'utf8');
-      const defaultExport = /^export default (\w+);/m.exec(content);
-      if (!defaultExport && /\bexport default\b/.test(content)) {
-        this.warn(
-          `'${moduleName}.d.ts' has a default export the regex didn't capture. ` +
-            `The generated .d.mts will be missing it.`
-        );
-      }
       const lines = [`export * from '../definitions/${moduleName}.js';`];
-      if (defaultExport) {
-        // `dist/definitions` is CJS, so `export {default} from` would resolve to the module
-        // namespace under interop rather than the declared default. Alias the named binding.
-        lines.push(
-          `export {${defaultExport[1]} as default} from '../definitions/${moduleName}.js';`
-        );
+      if (/\bexport default\b/.test(content)) {
+        lines.push(`export {default} from '../definitions/${moduleName}.js';`);
       }
-      writeFileSync(resolve(__dirname, `./dist/esm/${moduleName}.d.mts`), `${lines.join('\n')}\n`);
+      writeFileSync(resolve(__dirname, `./dist/esm/${moduleName}.d.ts`), `${lines.join('\n')}\n`);
     }
   },
 });
@@ -203,8 +220,9 @@ const declarationShims = (moduleNames) => ({
  * The exact set of modules Headless previously vendored under
  * `packages/headless/src/api/analytics/coveo.analytics/`, and nothing more.
  *
- * This list is deliberately scoped rather than "every leaf module": each entry becomes a
- * `dist/esm/` path that consumers pin, so it cannot be moved or renamed afterwards. Other
+ * This list is deliberately scoped rather than "every leaf module": `history` and `storage` are
+ * exported as `coveo.analytics/history` and `coveo.analytics/storage`, and `cookieutils` and
+ * `detector` are internal modules they import. Other
  * modules (`events`, `searchPage/searchPageEvents`, `donottrack`, `client/utils`, …) are just
  * as cheap to unbundle but nothing imports them at runtime today — Headless references them
  * only through `import type`, which resolves to `dist/definitions/**` and is erased. Add to
@@ -223,8 +241,7 @@ const unbundledModules = {
 
 /**
  * Unbundled, per-module ESM output so a consumer can import a single module instead of a whole
- * bundle. `preserveModules` keeps one output file per source module. Emitted as `.mjs` because
- * the package has no `"type": "module"`, so a `.js` file would be interpreted as CJS.
+ * bundle. `preserveModules` keeps one output file per source module.
  * @satisfies {RollupOptions}
  */
 const unbundledModulesConfig = {
@@ -234,18 +251,14 @@ const unbundledModulesConfig = {
     format: 'es',
     preserveModules: true,
     preserveModulesRoot: 'src',
-    entryFileNames: '[name].mjs',
-    chunkFileNames: '[name].mjs',
+    entryFileNames: '[name].js',
+    chunkFileNames: '[name].js',
   },
   plugins: [
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
     typescript({
       tsconfig: './tsconfig.json',
-      // ES2020 keeps async/await native so no `tslib` helper import is emitted, which would
-      // otherwise leak a `node_modules/` path into the per-module output.
-      target: 'es2020',
-      importHelpers: false,
       declaration: false,
       declarationMap: false,
       declarationDir: undefined,
@@ -261,17 +274,15 @@ const reactNativeConfig = {
   external: ['react-native'],
   input: './src/react-native/index.ts',
   output: {
-    file: './dist/react-native.es.js',
+    file: './dist/react-native.js',
     format: 'es',
   },
   plugins: [
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
-    typescript({
-      tsconfig: './tsconfig.json',
-      target: 'es6',
-    }),
+    tsPlugin(),
     versionReplaceInDeclaration(),
+    declarationImportExtensions(),
   ],
 };
 

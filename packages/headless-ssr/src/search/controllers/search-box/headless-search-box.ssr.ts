@@ -2,14 +2,14 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildSearchBox, type SearchBox, type SearchBoxProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type Delimiters,
-  type SearchBoxOptions,
-  type SearchBoxState,
-  type Suggestion,
-  type SuggestionHighlightingOptions,
-  type SearchBoxProps,
-  type SearchBox,
+export type {
+  Delimiters,
+  SearchBoxOptions,
+  SearchBoxState,
+  Suggestion,
+  SuggestionHighlightingOptions,
+  SearchBoxProps,
+  SearchBox,
 } from '@coveo/headless';
 
 export interface SearchBoxDefinition extends ControllerDefinition<SearchEngine, SearchBox> {}

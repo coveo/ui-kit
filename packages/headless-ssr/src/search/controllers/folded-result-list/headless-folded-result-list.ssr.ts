@@ -6,14 +6,14 @@ import {
 } from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type FoldedCollection,
-  type FoldedResult,
-  type FoldedResultList,
-  type FoldedResultListOptions,
-  type FoldedResultListState,
-  type FoldingOptions,
-  type FoldedResultListProps,
+export type {
+  FoldedCollection,
+  FoldedResult,
+  FoldedResultList,
+  FoldedResultListOptions,
+  FoldedResultListState,
+  FoldingOptions,
+  FoldedResultListProps,
 } from '@coveo/headless';
 
 export interface FoldedResultListDefinition extends ControllerDefinition<

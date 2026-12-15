@@ -5,7 +5,7 @@ import App from './App.vue';
 import ResultTextField from './components/ResultTextField.vue';
 import ResultTextFieldMultivalue from './components/ResultTextFieldMultivalue.vue';
 
-defineCustomElements(window);
+defineCustomElements();
 
 const app = createApp(App);
 const resultTextField = defineCustomElement(ResultTextField);

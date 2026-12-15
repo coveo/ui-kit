@@ -130,7 +130,7 @@ You’ll want to have a module bundler (such as [webpack](https://webpack.js.org
 The following code sample references the Coveo UA library as an ESM module and sends a view event when a web page is loaded.
 
 ```javascript
-import { CoveoAnalyticsClient } from 'coveo.analytics/modules';
+import { CoveoAnalyticsClient } from 'coveo.analytics';
 const ua = new CoveoAnalyticsClient({token: '<ACCESS_TOKEN>', endpoint: '<ANALYTICS_ENDPOINT>'}); ①
 ua.sendViewEvent({
   contentIdKey: '<FIELD_NAME>', ②

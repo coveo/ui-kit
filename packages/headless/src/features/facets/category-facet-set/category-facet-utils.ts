@@ -38,10 +38,10 @@ export function partitionIntoParentsAndValues<T extends GenericCategoryFacetValu
 export function findActiveValueAncestry(
   valuesAsTress: CategoryFacetValueRequest[]
 ): CategoryFacetValueRequest[];
+export function findActiveValueAncestry(valuesAsTress: CategoryFacetValue[]): CategoryFacetValue[];
 export function findActiveValueAncestry(
   valuesAsTress: CommerceCategoryFacetValue[]
 ): CommerceCategoryFacetValue[];
-export function findActiveValueAncestry(valuesAsTress: CategoryFacetValue[]): CategoryFacetValue[];
 export function findActiveValueAncestry(
   valuesAsTree: CategoryFacetValueCommon[]
 ): CategoryFacetValueCommon[] {

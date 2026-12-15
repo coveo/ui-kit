@@ -1,4 +1,4 @@
-import {DefaultEventResponse} from '../src/events';
+import type {DefaultEventResponse} from '../src/events';
 import type {getCurrentClient} from '../src/coveoua/library';
 import coveoua from '../src/coveoua/browser';
 import {mockFetch} from '../tests/fetchMock';

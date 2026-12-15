@@ -12,16 +12,19 @@
     "dist/"
   ],
   "type": "module",
-  "main": "./dist/bueno.esm.js",
+  "sideEffects": false,
+  "main": "./dist/bueno.js",
   "types": "./dist/definitions/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/definitions/index.d.ts",
-      "default": "./dist/bueno.esm.js"
+      "default": "./dist/bueno.js"
     }
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
+    "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update",
     "dev": "concurrently \"pnpm run build:definitions -- -w\" \"pnpm run build:bundles -- dev\"",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "build:bundles": "node esbuild.mjs",
@@ -33,7 +36,6 @@
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "vitest": "catalog:"
   },

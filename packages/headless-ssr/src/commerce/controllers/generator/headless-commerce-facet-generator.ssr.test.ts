@@ -16,10 +16,8 @@ import {
 } from '@coveo/headless-src/test/mock-commerce-facet-response.js';
 import {buildSearchResponse} from '@coveo/headless-src/test/mock-commerce-search.js';
 import {buildMockCommerceState} from '@coveo/headless-src/test/mock-commerce-state.js';
-import {
-  buildMockSSRCommerceEngine,
-  type MockedCommerceEngine,
-} from '@coveo/headless-src/test/mock-engine-v2.js';
+import type {MockedCommerceEngine} from '@coveo/headless-src/test/mock-engine-v2.js';
+import {buildMockSSRCommerceEngine} from '../../../test/mock-ssr-engine.js';
 import {buildMockFacetSearch} from '@coveo/headless-src/test/mock-facet-search.js';
 import {buildFetchProductListingResponse} from '@coveo/headless-src/test/mock-product-listing.js';
 import {buildMockCommerceBuildContext} from '../../../test/mock-ssr-build-context.js';

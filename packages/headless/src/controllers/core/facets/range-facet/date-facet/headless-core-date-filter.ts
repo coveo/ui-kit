@@ -17,7 +17,6 @@ import {dateFacetSelectedValuesSelector} from '../../../../../features/facets/ra
 import {dateFacetSetReducer as dateFacetSet} from '../../../../../features/facets/range-facets/date-facet-set/date-facet-set-slice.js';
 import type {DateFacetValue} from '../../../../../features/facets/range-facets/date-facet-set/interfaces/response.js';
 import {searchReducer as search} from '../../../../../features/search/search-slice.js';
-import {selectActiveTab} from '../../../../../features/tab-set/tab-set-selectors.js';
 import type {
   ConfigurationSection,
   DateFacetSection,
@@ -177,7 +176,6 @@ export function buildCoreDateFilter(engine: CoreEngine, props: DateFilterProps):
   const getState = () => engine.state;
   const facetId = determineFacetId(engine, props.options);
   const tabs = props.options.tabs ?? {};
-  const activeTab = selectActiveTab(engine.state.tabSet);
   const options: RegisterDateFacetActionCreatorPayload = {
     ...props.options,
     currentValues: props.initialState?.range
@@ -186,7 +184,6 @@ export function buildCoreDateFilter(engine: CoreEngine, props: DateFilterProps):
     generateAutomaticRanges: false,
     facetId,
     tabs,
-    activeTab,
   };
 
   validateDateFacetOptions(engine, options);

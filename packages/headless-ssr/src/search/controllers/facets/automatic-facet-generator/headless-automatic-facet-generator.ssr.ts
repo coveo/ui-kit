@@ -6,13 +6,13 @@ import {
 } from '@coveo/headless';
 import type {ControllerDefinition} from '../../../types/controller-definition.js';
 
-export {
-  type AutomaticFacetGeneratorOptions,
-  type AutomaticFacetGenerator,
-  type AutomaticFacetGeneratorState,
-  type AutomaticFacetGeneratorProps,
-  type AutomaticFacetState,
-  type AutomaticFacet,
+export type {
+  AutomaticFacetGeneratorOptions,
+  AutomaticFacetGenerator,
+  AutomaticFacetGeneratorState,
+  AutomaticFacetGeneratorProps,
+  AutomaticFacetState,
+  AutomaticFacet,
 } from '@coveo/headless';
 
 export interface AutomaticFacetGeneratorDefinition extends ControllerDefinition<

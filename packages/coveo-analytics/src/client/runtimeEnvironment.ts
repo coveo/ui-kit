@@ -1,14 +1,12 @@
-import {WebStorage, NullStorage, CookieAndLocalStorage} from '../storage';
+import type {WebStorage} from '../storage';
+import {NullStorage, CookieAndLocalStorage} from '../storage';
 import {AnalyticsBeaconClient} from './analyticsBeaconClient';
 import {hasLocalStorage, hasCookieStorage} from '../detector';
-import {
-  AnalyticsRequestClient,
-  IAnalyticsClientOptions,
-  NoopAnalyticsClient,
-} from './analyticsRequestClient';
+import type {AnalyticsRequestClient, IAnalyticsClientOptions} from './analyticsRequestClient';
+import {NoopAnalyticsClient} from './analyticsRequestClient';
 import {AnalyticsFetchClient} from './analyticsFetchClient';
-import {BufferedRequest} from './analytics';
-import {EventType} from '../events';
+import type {BufferedRequest} from './analytics';
+import type {EventType} from '../events';
 
 export interface IRuntimeEnvironment {
   storage: WebStorage;

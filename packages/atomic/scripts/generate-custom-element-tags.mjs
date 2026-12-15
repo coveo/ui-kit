@@ -12,7 +12,6 @@ const outputFile = path.resolve(__dirname, '../src/utils/custom-element-tags.ts'
 /**
  * Extracts custom element tag names from component files using TypeScript AST.
  * Only extracts Lit components: @customElement('tag-name')
- * Stencil components are skipped as they lazy-load and don't require tracking.
  *
  * Uses AST parsing to avoid picking up decorator usage in JSDoc comments.
  */
@@ -97,7 +96,6 @@ export function generateCustomElementTags() {
     /**
      * Set of all custom element tags defined in the Atomic library.
      * This is generated at build time from @customElement decorators (Lit components only).
-     * Stencil components are excluded as they lazy-load.
      */
     export const ATOMIC_CUSTOM_ELEMENT_TAGS = new Set<string>([
     ${tags.map((tag) => `  '${tag}',`).join('\n')}

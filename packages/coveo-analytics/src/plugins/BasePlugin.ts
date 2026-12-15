@@ -1,4 +1,4 @@
-import {AnalyticsClient} from '../client/analytics';
+import type {AnalyticsClient} from '../client/analytics';
 import {v4 as uuidv4} from 'uuid';
 import {getFormattedLocation} from '../client/location';
 import {hasDocument} from '../detector';

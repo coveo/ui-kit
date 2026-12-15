@@ -22,7 +22,6 @@ import {
   setIsEnabled,
   setIsLoading,
   setIsStreaming,
-  setIsVisible,
   startStep,
   startToolCall,
   toolCallArgs,
@@ -238,12 +237,29 @@ describe('generated answer slice', () => {
   });
 
   describe('#resetAnswer', () => {
+    // generateAnswer relies on this to tell a reset from a display change.
+    it('should replace generationSteps, which display changes keep', () => {
+      const state = getGeneratedAnswerInitialState();
+
+      expect(generatedAnswerReducer(state, resetAnswer()).generationSteps).not.toBe(
+        state.generationSteps
+      );
+      for (const action of [
+        expandGeneratedAnswer(),
+        collapseGeneratedAnswer(),
+        likeGeneratedAnswer(),
+        openGeneratedAnswerFeedbackModal(),
+        registerFieldsToIncludeInCitations(['foo']),
+      ]) {
+        expect(generatedAnswerReducer(state, action).generationSteps).toBe(state.generationSteps);
+      }
+    });
+
     it('should reset the answer', () => {
       const responseFormat: GeneratedResponseFormat = {
         contentFormat: ['text/markdown'],
       };
       const persistentGeneratedAnswerState = {
-        isVisible: false,
         responseFormat,
         isEnabled: true,
         fieldsToIncludeInCitations: ['foo'],
@@ -464,26 +480,6 @@ describe('generated answer slice', () => {
       );
 
       expect(finalState.fieldsToIncludeInCitations).toEqual(exampleFieldsToIncludeInCitations);
-    });
-  });
-
-  describe('#setIsVisible', () => {
-    it('should set isVisible to true when given true', () => {
-      const finalState = generatedAnswerReducer(
-        {...baseState, isVisible: false},
-        setIsVisible(true)
-      );
-
-      expect(finalState.isVisible).toEqual(true);
-    });
-
-    it('should set isVisible to false when given false', () => {
-      const finalState = generatedAnswerReducer(
-        {...baseState, isVisible: true},
-        setIsVisible(false)
-      );
-
-      expect(finalState.isVisible).toEqual(false);
     });
   });
 

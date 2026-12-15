@@ -1,6 +1,6 @@
-import {Meta} from '../event/meta/meta.js';
-import {RelayEvent} from '../event/relay-event.js';
-import {RelayPayload} from '../relay-payload.js';
+import type {Meta} from '../event/meta/meta.js';
+import type {RelayEvent} from '../event/relay-event.js';
+import type {RelayPayload} from '../relay-payload.js';
 
 const defaultMeta: Meta = {
   type: 'itemClick',

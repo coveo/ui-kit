@@ -1,4 +1,4 @@
-import {Product, ImpressionList, BaseImpression} from '../../plugins/ec';
+import type {Product, ImpressionList, BaseImpression} from '../../plugins/ec';
 import {keysOf} from '../utils';
 
 // Based off: https://developers.google.com/analytics/devguides/collection/protocol/v1/parameters#enhanced-ecomm

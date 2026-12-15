@@ -1,7 +1,4 @@
-import {
-  restoreSearchParameters,
-  restoreTab,
-} from '../search-parameters/search-parameter-actions.js';
+import {restoreSearchParameters} from '../search-parameters/search-parameter-actions.js';
 import {updateActiveTab} from '../tab-set/tab-set-actions.js';
 import {
   disableAnalytics,
@@ -283,14 +280,6 @@ describe('configuration slice', () => {
 
     const finalState = configurationReducer(state, updateActiveTab('tab'));
     expect(finalState.analytics.originLevel2).toBe('tab');
-  });
-
-  describe('#restoreTab', () => {
-    it('updates the originLevel2 to the tab id', () => {
-      const state = getConfigurationInitialState();
-      const finalState = configurationReducer(state, restoreTab('restoredTabId'));
-      expect(finalState.analytics.originLevel2).toBe('restoredTabId');
-    });
   });
 
   describe('#restoreSearchParameters', () => {

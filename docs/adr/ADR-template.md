@@ -31,6 +31,15 @@ related: [] # Links to relevant issues, RFCs, PRs, supporting documents, or ADRs
 
 - Driver
 
+## Decision Outcome
+
+<!-- State the chosen option clearly. -->
+
+### Rationale
+
+<!-- Explain why the chosen option best addresses the decision drivers and why
+     the major alternatives, listed under Considered Options, were not selected. -->
+
 ## Considered Options
 
 <!-- Present credible options. Compare each against the decision drivers. -->
@@ -46,15 +55,6 @@ related: [] # Links to relevant issues, RFCs, PRs, supporting documents, or ADRs
 - **Summary:**
 - **Pros:**
 - **Cons:**
-
-## Decision Outcome
-
-<!-- State the chosen option clearly. -->
-
-### Rationale
-
-<!-- Explain why the chosen option best addresses the decision drivers and why
-     the major alternatives were not selected. -->
 
 ## Consequences
 

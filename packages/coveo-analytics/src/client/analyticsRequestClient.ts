@@ -1,4 +1,4 @@
-import {AnyEventResponse, EventType, IRequestPayload} from '../events';
+import type {AnyEventResponse, EventType, IRequestPayload} from '../events';
 
 export interface VisitorIdProvider {
   getCurrentVisitorId: () => Promise<string>;

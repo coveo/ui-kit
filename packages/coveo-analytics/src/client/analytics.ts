@@ -1,10 +1,9 @@
-import {
+import type {
   AnyEventResponse,
   ClickEventRequest,
   ClickEventResponse,
   CustomEventRequest,
   CustomEventResponse,
-  EventType,
   HealthResponse,
   SearchEventRequest,
   SearchEventResponse,
@@ -18,7 +17,8 @@ import {
   PreparedViewEventRequest,
   PreparedSearchEventRequest,
 } from '../events';
-import {
+import {EventType} from '../events';
+import type {
   IAnalyticsClientOptions,
   PreprocessAnalyticsRequest,
   VisitorIdProvider,
@@ -34,12 +34,8 @@ import {
   isMeasurementProtocolKey,
   convertCustomMeasurementProtocolKeys,
 } from './measurementProtocolMapper';
-import {
-  IRuntimeEnvironment,
-  BrowserRuntime,
-  NodeJSRuntime,
-  NoopRuntime,
-} from './runtimeEnvironment';
+import type {IRuntimeEnvironment} from './runtimeEnvironment';
+import {BrowserRuntime, NodeJSRuntime, NoopRuntime} from './runtimeEnvironment';
 import HistoryStore from '../history';
 import {isApiKey} from './token';
 import {
@@ -129,11 +125,7 @@ export interface AnalyticsClient {
   addEventTypeMapping(eventType: string, eventConfig: EventTypeConfig): void;
   runtime: IRuntimeEnvironment;
   version: string;
-  /**
-   * @deprecated
-   */
-  readonly currentVisitorId: string;
-  getCurrentVisitorId?(): Promise<string>; // TODO: v3 make required
+  getCurrentVisitorId(): Promise<string>;
   setAcceptedLinkReferrers?(hosts: string[]): void;
 }
 
@@ -305,25 +297,6 @@ export class CoveoAnalyticsClient implements AnalyticsClient, VisitorIdProvider 
   async getPayload(eventType: EventType | string, ...payload: VariableArgumentsPayload) {
     const parametersToSend = await this.resolveParameters(eventType, ...payload);
     return await this.resolvePayloadForParameters(eventType, parametersToSend);
-  }
-
-  /**
-   * @deprecated Synchronous method is deprecated, use getCurrentVisitorId instead. This method will NOT work with react-native.
-   */
-  get currentVisitorId() {
-    const visitorId = this.visitorId || this.storage.getItem('visitorId');
-    if (typeof visitorId !== 'string') {
-      this.setCurrentVisitorId(generateVisitorId());
-    }
-    return this.visitorId;
-  }
-
-  /**
-   * @deprecated Synchronous method is deprecated, use setCurrentVisitorId instead. This method will NOT work with react-native.
-   */
-  set currentVisitorId(visitorId: string) {
-    this.visitorId = visitorId;
-    this.storage.setItem('visitorId', visitorId);
   }
 
   private extractClientIdFromLink(urlString: string): string | null {

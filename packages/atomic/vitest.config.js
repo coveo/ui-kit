@@ -145,7 +145,7 @@ const atomicDefault = defineConfig({
   test: {
     name: 'atomic-default',
     css: true,
-    include: ['src/**/*.spec.ts', 'scripts/stencil-proxy.spec.mjs'],
+    include: ['src/**/*.spec.ts', 'scripts/cdn-versions.spec.mjs'],
     setupFiles: ['./vitest-utils/setup.ts'],
     browser: {
       provider: playwright(),
@@ -183,6 +183,8 @@ const atomicNode = defineConfig({
       'scripts/component-error-contract.spec.mjs',
       'scripts/fully-specified-imports.spec.mjs',
       'scripts/npm-build.spec.mjs',
+      'scripts/package-entry-points.spec.mjs',
+      'scripts/side-effects.spec.mjs',
     ],
     environment: 'node',
   },

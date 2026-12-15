@@ -1,14 +1,14 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {COVEO_SHOPIFY_CONFIG_KEY} from '../constants';
-import {init} from './init';
-import {publishCustomShopifyEvent} from './shopify';
+import {COVEO_SHOPIFY_CONFIG_KEY} from '../constants.js';
+import {init} from './init.js';
+import {publishCustomShopifyEvent} from './shopify.js';
 
 // Mock only the external dependencies we need to control
 vi.mock('@coveo/headless', () => ({
   getAnalyticsNextApiBaseUrl: vi.fn(() => 'https://analytics.coveo.com'),
 }));
 
-vi.mock('./shopify', () => ({
+vi.mock('./shopify.js', () => ({
   publishCustomShopifyEvent: vi.fn(),
 }));
 

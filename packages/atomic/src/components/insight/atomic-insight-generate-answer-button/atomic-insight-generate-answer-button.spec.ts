@@ -61,8 +61,6 @@ describe('atomic-insight-generate-answer-button', () => {
       i18n: {} as never,
       store: {} as never,
       interfaceElement: {} as never,
-      createStyleElement: vi.fn(),
-      createScriptElement: vi.fn(),
     };
 
     // Initialize the component

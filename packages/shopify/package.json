@@ -12,42 +12,39 @@
     "dist/"
   ],
   "type": "module",
-  "main": "./dist/headless.esm.js",
-  "module": "./dist/headless.esm.js",
+  "sideEffects": false,
+  "main": "./dist/headless.js",
+  "types": "./dist/headless/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/headless/index.d.ts",
-      "import": "./dist/headless.esm.js",
-      "default": "./dist/headless.esm.js"
+      "default": "./dist/headless.js"
     },
     "./headless": {
       "types": "./dist/headless/index.d.ts",
-      "import": "./dist/headless.esm.js",
-      "default": "./dist/headless.esm.js"
+      "default": "./dist/headless.js"
     },
     "./headless/commerce": {
       "types": "./dist/headless/commerce.d.ts",
-      "import": "./dist/headless/commerce.esm.js",
-      "default": "./dist/headless/commerce.esm.js"
+      "default": "./dist/headless/commerce.js"
     },
     "./headless/search": {
       "types": "./dist/headless/search.d.ts",
-      "import": "./dist/headless/search.esm.js",
-      "default": "./dist/headless/search.esm.js"
+      "default": "./dist/headless/search.js"
     },
     "./utilities": {
       "types": "./dist/utilities/index.d.ts",
-      "import": "./dist/utilities.esm.js",
-      "default": "./dist/utilities.esm.js"
+      "default": "./dist/utilities.js"
     },
     "./constants": {
       "types": "./dist/constants.d.ts",
-      "import": "./dist/constants.esm.js",
-      "default": "./dist/constants.esm.js"
+      "default": "./dist/constants.js"
     }
   },
   "scripts": {
-    "publint": "publint",
+    "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
+    "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update",
     "dev": "pnpm run build:bundles -- dev",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "build:bundles": "node esbuild.mjs",
@@ -58,13 +55,11 @@
   },
   "dependencies": {
     "@coveo/headless": "workspace:*",
-    "@coveo/relay": "workspace:*",
-    "uuid": "catalog:"
+    "@coveo/relay": "workspace:*"
   },
   "devDependencies": {
     "@size-limit/preset-small-lib": "catalog:",
     "@types/node": "catalog:",
-    "publint": "catalog:",
     "size-limit": "catalog:",
     "vitest": "catalog:"
   },

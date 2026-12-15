@@ -1,5 +1,6 @@
-import {SearchEngineConfiguration, getSampleSearchEngineConfiguration} from '@coveo/headless';
-import {Decorator, StoryContext} from '@storybook/web-components-vite';
+import type {SearchEngineConfiguration} from '@coveo/headless';
+import {getSampleSearchEngineConfiguration} from '@coveo/headless';
+import type {Decorator, StoryContext} from '@storybook/web-components-vite';
 import {html} from 'lit';
 import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';

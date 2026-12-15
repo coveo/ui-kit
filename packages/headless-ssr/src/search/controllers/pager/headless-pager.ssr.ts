@@ -2,13 +2,7 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildPager, type Pager, type PagerProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type Pager,
-  type PagerInitialState,
-  type PagerOptions,
-  type PagerProps,
-  type PagerState,
-} from '@coveo/headless';
+export type {Pager, PagerInitialState, PagerOptions, PagerProps, PagerState} from '@coveo/headless';
 
 export interface PagerDefinition extends ControllerDefinition<SearchEngine, Pager> {}
 

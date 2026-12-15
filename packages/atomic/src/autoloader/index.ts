@@ -25,35 +25,6 @@ export function registerAutoloader(
       error
     );
   };
-  /**
-   * Observes a stencil element for hydration and discovers its shadowRoot when hydrated.
-   */
-  const observeStencilElementHydration = (atomicElement: Element) => {
-    const attributeObserver = new MutationObserver(async () => {
-      if (
-        atomicElement.classList.contains('hydrated') &&
-        'shadowRoot' in atomicElement &&
-        atomicElement.shadowRoot &&
-        !visitedNodes.has(atomicElement.shadowRoot)
-      ) {
-        attributeObserver.disconnect();
-        try {
-          await discover(atomicElement.shadowRoot);
-        } catch (error) {
-          reportRegistrationError(atomicElement.tagName.toLowerCase(), error);
-        }
-        observer.observe(atomicElement.shadowRoot, {
-          subtree: true,
-          childList: true,
-        });
-      }
-    });
-
-    attributeObserver.observe(atomicElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-  };
 
   /**
    * Checks a node for undefined elements and attempts to register them.
@@ -98,7 +69,6 @@ export function registerAutoloader(
     for (const atomicElement of allCustomElements) {
       const tagName = atomicElement.tagName.toLowerCase();
       if (tagName in elementMap && !customElements.get(tagName)) {
-        // The element uses Lit already, we don't need to jam the lazy loader in the Shadow DOM.
         litRegistrationPromises.push(register(tagName));
         continue;
       }
@@ -108,13 +78,7 @@ export function registerAutoloader(
         !visitedNodes.has(atomicElement.shadowRoot)
       ) {
         await discover(atomicElement);
-        continue;
       }
-      if (atomicElement.classList.contains('hydrated')) {
-        // The element is already hydrated, if there's no shadowRoot, it's a light DOM element, no need to jam the lazy loader in the Shadow DOM.
-        continue;
-      }
-      observeStencilElementHydration(atomicElement);
     }
     await Promise.allSettled(litRegistrationPromises);
     customElements.upgrade(root);

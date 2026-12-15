@@ -132,12 +132,6 @@ export interface BaseProduct {
    */
   excerptHighlights?: HighlightKeyword[];
   /**
-   * @deprecated Use `excerptHighlights` instead.
-   *
-   * The length and offset of each word to highlight in the product excerpt string.
-   */
-  excerptsHighlights?: HighlightKeyword[];
-  /**
    * The ID of the response that returned the product.
    */
   responseId?: string;

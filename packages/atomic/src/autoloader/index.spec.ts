@@ -17,6 +17,8 @@ const mockCustomElements = {
 
 class XTestComponent extends HTMLElement {}
 class XTestComponentInside extends HTMLElement {}
+class XTestComponentInShadowRoot extends HTMLElement {}
+class XTestComponentInLateShadowRoot extends HTMLElement {}
 
 const failingComponentError = new Error('chunk load failed');
 
@@ -28,6 +30,12 @@ vi.mock('@/src/components/lazy-index.js', () => ({
     },
     'x-test-component-inside': async () => {
       customElements.define('x-test-component-inside', XTestComponentInside);
+    },
+    'x-test-component-in-shadow-root': async () => {
+      customElements.define('x-test-component-in-shadow-root', XTestComponentInShadowRoot);
+    },
+    'x-test-component-in-late-shadow-root': async () => {
+      customElements.define('x-test-component-in-late-shadow-root', XTestComponentInLateShadowRoot);
     },
     'x-failing-component': async () => {
       throw failingComponentError;
@@ -118,19 +126,28 @@ describe('autoloader', () => {
       expect(customElements.get('x-test-component-inside')).toBeDefined();
     });
 
-    it('should handle components in shadow roots with hydration', async () => {
-      const el = await setupComponent(() => document.createElement('test-component'));
-
-      el.attachShadow({mode: 'open'});
+    it('should register components added to a shadow root passed as the root', async () => {
+      const host = document.createElement('div');
+      document.body.appendChild(host);
+      const shadowRoot = host.attachShadow({mode: 'open'});
+      registerAutoloader(shadowRoot);
       await waitForNextTick();
 
-      el.shadowRoot!.innerHTML = '<x-test-component></x-test-component>';
-      el.classList.add('hydrated');
+      shadowRoot.innerHTML = '<x-test-component-in-shadow-root></x-test-component-in-shadow-root>';
       await waitForNextTick();
 
-      const childElement = el?.querySelector('x-test-component') as HTMLElement;
-      expect(childElement).toBeDefined();
-      expect(customElements.get('x-test-component')).toBeDefined();
+      expect(customElements.get('x-test-component-in-shadow-root')).toBeDefined();
+    });
+
+    it('should not look into a shadow root attached after the scan, even once its host gets the hydrated class', async () => {
+      const host = await setupComponent(() => document.createElement('late-shadow-host'));
+
+      host.attachShadow({mode: 'open'}).innerHTML =
+        '<x-test-component-in-late-shadow-root></x-test-component-in-late-shadow-root>';
+      host.classList.add('hydrated');
+      await waitForNextTick();
+
+      expect(customElements.get('x-test-component-in-late-shadow-root')).toBeUndefined();
     });
 
     it('should upgrade custom elements on root', async () => {

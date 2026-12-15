@@ -1,10 +1,9 @@
 import http from 'node:http';
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
-import {ProgressBlockSchema, ProgressBlockStateSchema} from '@coveo/thermidor-schema';
+import {ProgressBlockSchema, ProgressBlockStateSchema} from '@coveo/converse-schema';
 import {createMockConverseServer} from './server.js';
 
-const PREVIEW_ROUTE =
-  '/schema/api/preview/organizations/searchuisamples/agents/commerce/agui/converse';
+const PREVIEW_ROUTE = '/schema/api/preview/organizations/searchuisamples/converse';
 
 const AGENT_PROMPTS = [
   'build a beginner surfing kit with budget, mid-range, and premium options',
@@ -19,6 +18,7 @@ const AGENT_PROMPTS = [
 const SEARCH_PROMPTS = ['water sports', 'water sprots', 'swim gear', 'kayak'];
 
 interface SurfaceMessage {
+  version?: string;
   createSurface?: {
     surfaceId: string;
     components: Array<Record<string, unknown>>;
@@ -123,6 +123,26 @@ describe('the progress block (ADR-028)', () => {
       const last = states.at(-1)!;
       expect(last.status).toBe('complete');
       expect(last.steps.every(({status}) => status === 'done')).toBe(true);
+    }
+  );
+
+  it.each(AGENT_PROMPTS)(
+    'carries the A2-UI "1.0" envelope and UAX #31 component ids for "%s"',
+    (prompt) => {
+      const {creates, createSurface, updates} = progressBlock(bodies.get(prompt)!);
+
+      const messages = [...creates, ...updates].flatMap(({content}) => content.messages);
+      expect(messages.length).toBeGreaterThan(1);
+      for (const message of messages) {
+        expect(message.version).toBe('1.0');
+      }
+      for (const {id} of createSurface!.components) {
+        expect(id).toMatch(/^[a-z][a-z0-9_]*$/);
+      }
+      expect(createSurface!.components[0]).toMatchObject({
+        steps: {'@path': '/state/root/steps'},
+        status: {'@path': '/state/root/status'},
+      });
     }
   );
 

@@ -1,5 +1,5 @@
-import type {AppProxyOptions, CoveoShopifyOptions} from '../types';
-import {memoize} from './memoize';
+import type {AppProxyOptions, CoveoShopifyOptions} from '../types.js';
+import {memoize} from './memoize.js';
 
 const memoizedFetch = memoize(
   (...args: Parameters<typeof fetch>) => fetch(...args),

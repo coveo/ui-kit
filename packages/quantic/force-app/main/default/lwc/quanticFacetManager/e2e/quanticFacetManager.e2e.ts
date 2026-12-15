@@ -162,14 +162,14 @@ useCaseTestCases.forEach((useCase) => {
       test('should customize the element that wraps each facet according to the itemTemplate slot', async ({
         facetManager,
       }) => {
-        const expectedClass = 'slds-m-around_xx-large';
+        const expectedClassPattern = /\bslds-m-around_xx-large\b/;
         expect(facetManager.itemTemplateSlot).not.toBeNull();
 
+        await expect(facetManager.facetManagerItems.first()).toBeVisible();
         const facetManagerItems = await facetManager.facetManagerItems.all();
-        expect(facetManagerItems.length).toBeGreaterThan(0);
         await Promise.all(
           facetManagerItems.map((item) =>
-            expect(item).toContainClass(expectedClass)
+            expect(item).toHaveClass(expectedClassPattern)
           )
         );
       });

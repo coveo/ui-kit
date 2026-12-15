@@ -2,7 +2,7 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildFacetManager, type FacetManager} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {type FacetManager, type FacetManagerPayload, type FacetManagerState} from '@coveo/headless';
+export type {FacetManager, FacetManagerPayload, FacetManagerState} from '@coveo/headless';
 
 export interface FacetManagerDefinition extends ControllerDefinition<SearchEngine, FacetManager> {}
 

@@ -25,7 +25,7 @@ export const buildSearchAndFoldingLoadCollectionRequest = async (
     referrer: state.configuration.analytics.originLevel3,
     timezone: state.configuration.search.timezone,
     ...(state.configuration.analytics.enabled && {
-      actionsHistory: HistoryStore.getInstance().getHistory(),
+      actionsHistory: await HistoryStore.getInstance().getHistoryAsync(),
     }),
     ...(state.advancedSearchQueries?.aq && {
       aq: state.advancedSearchQueries.aq,

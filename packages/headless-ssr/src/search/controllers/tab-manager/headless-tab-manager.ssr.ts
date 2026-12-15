@@ -2,7 +2,7 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildTabManager, type TabManager} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {type TabManager, type TabManagerState} from '@coveo/headless';
+export type {TabManager, TabManagerState} from '@coveo/headless';
 
 export interface TabManagerDefinition extends ControllerDefinition<SearchEngine, TabManager> {}
 

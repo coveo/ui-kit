@@ -174,7 +174,7 @@ export function buildCategoryFacet(
   };
 }
 
-export const getCategoryFacetState = (
+const getCategoryFacetState = (
   coreState: CoreCommerceFacetState<CategoryFacetValue>,
   facetSearchSelector: ReturnType<typeof categoryFacetSearchStateSelector>,
   request: CategoryFacetRequest | undefined
@@ -193,7 +193,7 @@ export const getCategoryFacetState = (
       : initialNumberOfValues < (request!.numberOfValues ?? coreState.values.length));
 
   const canShowMoreValues = activeValue
-    ? activeValue.moreValuesAvailable
+    ? (activeValue.moreValuesAvailable ?? false)
     : coreState.canShowMoreValues;
 
   return {

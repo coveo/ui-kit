@@ -156,7 +156,7 @@ const config: StorybookConfig = {
         alias: [
           {
             find: /^coveo\.analytics$/,
-            replacement: createRequire(import.meta.url).resolve('coveo.analytics/dist/browser.mjs'),
+            replacement: createRequire(import.meta.url).resolve('coveo.analytics/headless'),
           },
         ],
       },

@@ -2,13 +2,13 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildSmartSnippet, type SmartSnippet, type SmartSnippetProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type QuestionAnswerDocumentIdentifier,
-  type SmartSnippet,
-  type SmartSnippetCore,
-  type SmartSnippetOptions,
-  type SmartSnippetProps,
-  type SmartSnippetState,
+export type {
+  QuestionAnswerDocumentIdentifier,
+  SmartSnippet,
+  SmartSnippetCore,
+  SmartSnippetOptions,
+  SmartSnippetProps,
+  SmartSnippetState,
 } from '@coveo/headless';
 
 export interface SmartSnippetDefinition extends ControllerDefinition<SearchEngine, SmartSnippet> {}

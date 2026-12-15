@@ -2,13 +2,7 @@ import type {SearchEngine} from '@coveo/headless';
 import {buildTab, type Tab, type TabProps} from '@coveo/headless';
 import type {ControllerDefinition} from '../../types/controller-definition.js';
 
-export {
-  type Tab,
-  type TabInitialState,
-  type TabOptions,
-  type TabProps,
-  type TabState,
-} from '@coveo/headless';
+export type {Tab, TabInitialState, TabOptions, TabProps, TabState} from '@coveo/headless';
 
 export interface TabDefinition extends ControllerDefinition<SearchEngine, Tab> {}
 

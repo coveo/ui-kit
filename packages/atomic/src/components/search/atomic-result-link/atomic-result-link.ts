@@ -2,9 +2,13 @@ import {isUndefined} from '@coveo/bueno';
 import type {InteractiveResult, Result} from '@coveo/headless';
 import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
+import {createRef} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
 import {getAttributesFromLinkSlotContent} from '@/src/components/common/item-link/attributes-slot';
-import {renderLinkWithItemAnalytics} from '@/src/components/common/item-link/item-link';
+import {
+  clickItemLink,
+  renderLinkWithItemAnalytics,
+} from '@/src/components/common/item-link/item-link';
 import type {Bindings} from '@/src/components/search/atomic-search-interface/interfaces';
 import {createInteractiveResultContextController} from '@/src/components/search/result-template-component-utils/context/interactive-result-context-controller';
 import {createResultContextController} from '@/src/components/search/result-template-component-utils/context/result-context-controller';
@@ -13,10 +17,7 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {LightDomMixin} from '@/src/mixins/light-dom';
-import {
-  type LightDOMWithSlots,
-  SlotsForNoShadowDOMMixin,
-} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
+import {SlotsForNoShadowDOMMixin} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
 import {buildCustomEvent} from '@/src/utils/event-utils';
 import {buildStringTemplateFromResult} from '@/src/utils/result-utils';
 import '@/src/components/search/atomic-result-text/atomic-result-text';
@@ -29,7 +30,6 @@ import styles from './atomic-result-link.tw.css';
  */
 @customElement('atomic-result-link')
 @bindings()
-// oxlint-disable-next-line typescript/no-unsafe-declaration-merging
 export class AtomicResultLink
   extends LightDomMixin(SlotsForNoShadowDOMMixin(LitElement))
   implements InitializableComponent<Bindings>
@@ -55,6 +55,7 @@ export class AtomicResultLink
   @state() private result!: Result;
   @state() private interactiveResult!: InteractiveResult;
   private removeLinkEventHandlers?: () => void;
+  private anchorRef = createRef<HTMLAnchorElement>();
 
   private resultContext = createResultContextController(this);
   private interactiveResultContext = createInteractiveResultContextController(this);
@@ -81,6 +82,20 @@ export class AtomicResultLink
         this.stopPropagation = stopPropagation;
       })
     );
+  }
+
+  /**
+   * Clicks the rendered link, the same way a user would. This logs the result click and opens the link's `href`.
+   *
+   * Use this method rather than querying the `a` element rendered by the component, whose markup may change.
+   *
+   * Does nothing if the link isn't rendered yet.
+   *
+   * @param options - The click options.
+   * @param options.newTab - Whether to open the link in a new tab, as with a Ctrl or Cmd click. The link's `target` is set to `_blank` for this click only. Call it from a user event handler: browsers block a new tab opened outside one, but the click is still logged.
+   */
+  public clickLink(options?: {newTab?: boolean}): void {
+    clickItemLink(this.anchorRef.value, options);
   }
 
   disconnectedCallback() {
@@ -110,6 +125,7 @@ export class AtomicResultLink
       return renderLinkWithItemAnalytics({
         props: {
           href,
+          ref: this.anchorRef,
           onSelect: () => interactiveResult.select(),
           onBeginDelayedSelect: () => interactiveResult.beginDelayedSelect(),
           onCancelPendingSelect: () => interactiveResult.cancelPendingSelect(),
@@ -130,8 +146,6 @@ export class AtomicResultLink
     })}`;
   }
 }
-
-export interface AtomicResultLink extends LightDOMWithSlots {}
 
 declare global {
   interface HTMLElementTagNameMap {

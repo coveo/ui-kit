@@ -1,7 +1,14 @@
+import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {defineConfig, devices, type ReporterDescription} from '@playwright/test';
 
 const isCDN = process.env.DEPLOYMENT_ENVIRONMENT === 'CDN';
+
+// `deploy-local-cdn.mjs` names the folder after Atomic's version, so a major bump moves it.
+const atomicMajor = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+).version.split('.')[0];
+const cdnStorybookUrl = `http://localhost:3000/atomic/v${atomicMajor}/storybook/`;
 
 const DEFAULT_STORYBOOK_PORT = 4400;
 const storybookPort = process.env.STORYBOOK_PORT
@@ -67,9 +74,7 @@ export default defineConfig({
     : [['html'], ['list'], ...balancedShards],
   use: {
     trace: 'retain-on-failure',
-    baseURL: isCDN
-      ? 'http://localhost:3000/atomic/v3/storybook/'
-      : `http://localhost:${storybookPort}`,
+    baseURL: isCDN ? cdnStorybookUrl : `http://localhost:${storybookPort}`,
   },
   projects: [
     {
@@ -99,9 +104,7 @@ export default defineConfig({
           ? 'pnpm --filter @coveo/cdn start'
           : `pnpm exec ws --directory dist-storybook-e2e --port ${storybookPort}`,
         stdout: 'pipe',
-        url: isCDN
-          ? 'http://localhost:3000/atomic/v3/storybook/'
-          : `http://localhost:${storybookPort}`,
+        url: isCDN ? cdnStorybookUrl : `http://localhost:${storybookPort}`,
         timeout: 120 * 1000,
         reuseExistingServer: !process.env.CI,
         gracefulShutdown: {signal: 'SIGTERM', timeout: 500},

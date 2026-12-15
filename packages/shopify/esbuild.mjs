@@ -53,6 +53,7 @@ const entries = [
 
 const getBase = (entryPoint) => ({
   entryPoints: [entryPoint],
+  target: ['es2024'],
   bundle: true,
   banner: {js: apacheLicense()},
   define: {
@@ -65,7 +66,7 @@ function nodeEsm(base, outfile) {
     ...base,
     platform: 'node',
     packages: 'external',
-    outfile: `dist/${outfile}`,
+    outfile: `dist/${outfile.replace(/\.esm\.js$/, '.js')}`,
     format: 'esm',
   });
 }

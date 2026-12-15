@@ -1,6 +1,6 @@
 import type {Relay} from '@coveo/relay';
 import type {Logger} from 'pino';
-import {type Mock} from 'vitest';
+import type {Mock} from 'vitest';
 import type {SearchAPIClient} from '../../api/search/search-api-client.js';
 import {defaultNodeJSNavigatorContextProvider} from '../../app/navigator-context-provider.js';
 import {buildMockResult} from '../../test/mock-result.js';
