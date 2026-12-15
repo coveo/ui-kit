@@ -197,6 +197,28 @@ if (action.type === 'insight/attachedResults/attach') {
 
 If your code matches these actions by their type string, for example in a Redux middleware, use `insight/attachedResults/setAttachedResults`, `insight/attachedResults/attach` and `insight/attachedResults/detach`.
 
+#### Insight configuration action type <!-- SFINT-6126 -->
+
+The insight engine sets the insight configuration ID and fetches the insight interface with a single action, so it no longer dispatches `insightConfiguration/set`. The ID is in the argument of the `insight/interface/fetch/pending` action that the engine dispatches when you build it.
+
+**Headless Version 3**
+
+```ts
+if (action.type === 'insightConfiguration/set') {
+  const {insightId} = action.payload;
+}
+```
+
+**Headless Version 4**
+
+```ts
+if (action.type === 'insight/interface/fetch/pending' && action.meta.arg) {
+  const {insightId} = action.meta.arg;
+}
+```
+
+If your code matches this action by its type string, for example in a Redux middleware, use the new type. `fetch` of the `InsightInterface` controller and of `loadInsightInterfaceActions` works as in v3: it fetches the interface again for the current ID, without an argument in its action.
+
 ### Search and Insight
 
 #### `next` is the default query correction mode <!-- KIT-6944 -->

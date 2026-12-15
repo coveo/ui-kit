@@ -3,6 +3,7 @@ import type {AsyncThunkInsightOptions} from '../../api/service/insight/insight-a
 import type {InsightEngine} from '../../app/insight-engine/insight-engine.js';
 import {insightInterfaceReducer as insightInterface} from '../../features/insight-interface/insight-interface-slice.js';
 import {
+  type FetchInterfacePayload,
   type FetchInterfaceThunkReturn,
   fetchInterface,
   type StateNeededByFetchInterface,
@@ -22,7 +23,7 @@ export interface InsightInterfaceActionCreators {
    */
   fetch(): AsyncThunkAction<
     FetchInterfaceThunkReturn,
-    void,
+    FetchInterfacePayload | void,
     AsyncThunkInsightOptions<StateNeededByFetchInterface>
   >;
 }
@@ -40,6 +41,6 @@ export function loadInsightInterfaceActions(engine: InsightEngine): InsightInter
   engine.addReducers({insightInterface});
 
   return {
-    fetch: fetchInterface,
+    fetch: () => fetchInterface(),
   };
 }
