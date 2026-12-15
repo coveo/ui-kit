@@ -1,4 +1,5 @@
 import type {CaseAssistEngine} from '../../app/case-assist-engine/case-assist-engine.js';
+import {withDeprecationWarning} from '../../utils/deprecation.js';
 import type {CaseAssistAction} from '../analytics/analytics-utils.js';
 import {
   logAbandonCase,
@@ -96,6 +97,16 @@ export interface CaseAssistAnalyticsActionCreators {
    * Creates a Case Assist event for when the user rates a document suggestion.
    *
    * @param suggestionId - The unique identifier of the target document.
+   * @param liked - Whether the user liked the document suggestion.
+   * @returns A dispatchable action.
+   */
+  logDocumentSuggestionRating(suggestionId: string, liked: boolean): CaseAssistAction;
+  /**
+   * Creates a Case Assist event for when the user rates a document suggestion.
+   *
+   * @deprecated Pass a boolean `liked` argument instead of a number.
+   *
+   * @param suggestionId - The unique identifier of the target document.
    * @param rating - The rating.
    * @returns A dispatchable action.
    */
@@ -123,7 +134,13 @@ export function loadCaseAssistAnalyticsActions(
     logUpdateCaseField,
     logClassificationClick,
     logDocumentSuggestionClick,
-    logDocumentSuggestionRating,
+    logDocumentSuggestionRating: withDeprecationWarning(
+      engine.logger,
+      logDocumentSuggestionRating,
+      'The numeric `rating` argument of `logDocumentSuggestionRating`',
+      'Pass a boolean that tells whether the user liked the document suggestion instead.',
+      (_suggestionId, likedOrRating) => typeof likedOrRating === 'number'
+    ),
     logQuickviewDocumentSuggestionClick,
   };
 }

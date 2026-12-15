@@ -288,6 +288,27 @@ describe('c-quantic-document-suggestion', () => {
       );
     });
 
+    it.each([
+      {score: 1, liked: true},
+      {score: 0, liked: false},
+    ])(
+      'should log a rating of $liked when the score is $score',
+      async ({score, liked}) => {
+        const element = createTestComponent();
+        await updateSuggestions();
+
+        element.shadowRoot.dispatchEvent(
+          new CustomEvent('quantic__rating', {
+            detail: {id: 'mastercraft', score},
+          })
+        );
+        expect(functionsMocks.logDocumentSuggestionRating).toHaveBeenCalledWith(
+          'mastercraft',
+          liked
+        );
+      }
+    );
+
     it('should truncate documents to maxDocuments if the state contains more', async () => {
       const element = createTestComponent({
         maxDocuments: 1,

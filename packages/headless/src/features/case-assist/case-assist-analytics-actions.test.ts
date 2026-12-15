@@ -343,6 +343,27 @@ describe('generated answer insight analytics actions', () => {
         rating: exampleRatingValue,
       });
     });
+
+    it.each([
+      {liked: true, rating: 1},
+      {liked: false, rating: 0},
+    ])(
+      'should log #logDocumentSuggestionRating with a rating of $rating when liked is $liked',
+      async ({liked, rating}) => {
+        await logDocumentSuggestionRating(exampleUniqueId, liked)()(
+          engine.dispatch,
+          () => engine.state,
+          extra
+        );
+
+        expect(mockLogRateDocumentSuggestion).toHaveBeenCalledTimes(1);
+        expect(mockLogRateDocumentSuggestion).toHaveBeenCalledWith({
+          ticket: expectedTicketPayload,
+          suggestion: expectedDocumentSuggestion,
+          rating,
+        });
+      }
+    );
   });
 
   describe('when analyticsMode is `next`', () => {
@@ -463,5 +484,22 @@ describe('generated answer insight analytics actions', () => {
       expect(emit).toHaveBeenCalledTimes(1);
       expect(emit.mock.calls[0]).toMatchSnapshot();
     });
+
+    it.each([true, false])(
+      'should log #logDocumentSuggestionRating with the liked value %s',
+      async (liked) => {
+        await logDocumentSuggestionRating(exampleUniqueId, liked)()(
+          engine.dispatch,
+          () => engine.state,
+          extra
+        );
+
+        expect(emit).toHaveBeenCalledTimes(1);
+        expect(emit).toHaveBeenCalledWith(
+          'CaseAssist.DocumentSuggestionFeedback',
+          expect.objectContaining({liked})
+        );
+      }
+    );
   });
 });

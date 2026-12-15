@@ -150,9 +150,10 @@ export default class QuanticDocumentSuggestion extends LightningElement {
   }
 
   onRating = (evt) => {
-    this.engine.dispatch(
-      this.actions.logDocumentSuggestionRating(evt.detail.id, evt.detail.score)
-    );
+    const {id, score} = evt.detail;
+    // Headless deprecates numeric ratings. It logs `true` as 1 and `false` as 0, so only these scores convert without changing the event.
+    const rating = score === 0 || score === 1 ? Boolean(score) : score;
+    this.engine.dispatch(this.actions.logDocumentSuggestionRating(id, rating));
   };
 
   handleSectionClick(evt) {

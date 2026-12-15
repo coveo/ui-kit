@@ -479,6 +479,14 @@ The flag applies to every request that the controllers of the definition send, s
 
 <!-- TODO: KIT-6388 -->
 
+### Case Assist
+
+Case Assist analytics record whether the user liked a document suggestion, not a score, so version 4 removes the numeric rating.
+
+| Removed                                                        | Replacement                                                                                |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| The numeric `rating` argument of `logDocumentSuggestionRating` | The boolean `liked` argument of the same action <!-- decided 2026-12-15, not yet built --> |
+
 ### Commerce
 
 Commerce location facets were a retired experimental feature. A v3 patch already removed their runtime, the `'location'` member of the `FacetType` union and the `lf` key of the `Parameters` type. Version 4 removes the deprecated members that remained.
