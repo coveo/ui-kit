@@ -6,6 +6,9 @@ import {
 } from '@/storybook-utils/commerce/commerce-interface-wrapper';
 import {parameters} from '@/storybook-utils/common/common-meta-parameters';
 import '@/src/components/commerce/atomic-commerce-facets/atomic-commerce-facets.js';
+import '@/src/components/commerce/atomic-commerce-facet-options/atomic-commerce-facet-options.js';
+import '@/src/components/search/atomic-format-currency/atomic-format-currency.js';
+import {html} from 'lit';
 import {
   commerceFacetTransformer,
   commercePaginationTransformer,
@@ -69,5 +72,19 @@ export const LoadingState: Story = {
   name: 'During loading',
   play: async (context) => {
     await play(context);
+  },
+};
+
+export const WithFacetOptions: Story = {
+  name: 'With facet options',
+  render: (args) => html`
+    <atomic-commerce-facet-options field="ec_rating">
+      <atomic-format-currency></atomic-format-currency>
+    </atomic-commerce-facet-options>
+    ${template(args)}
+  `,
+  play: async (context) => {
+    await play(context);
+    await executeFirstRequestHook(context);
   },
 };

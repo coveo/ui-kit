@@ -79,6 +79,9 @@ export const defaultBindings = {
     setLoadingFlag: vi.fn(),
     unsetLoadingFlag: vi.fn(),
     onChange: vi.fn(),
+    getFacetOptions: vi.fn(() => ({})),
+    setFacetOptions: vi.fn(),
+    removeFacetOptions: vi.fn(),
   } as Partial<CommerceStore> as CommerceStore,
   engine: {
     subscribe: genericSubscribe,

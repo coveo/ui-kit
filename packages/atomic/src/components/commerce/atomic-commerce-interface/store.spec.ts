@@ -59,4 +59,101 @@ describe('CommerceStore', () => {
     expect(searchStore.getUniqueIDFromEngine(mockEngine)).toBe('search-id');
     expect(productListingStore.getUniqueIDFromEngine(mockEngine)).toBe('product-listing-id');
   });
+
+  describe('facet options', () => {
+    const facet = {facetId: 'price_pack', field: 'ec_pack_price'};
+    const formatter = (value: number) => `#${value}`;
+    const otherFormatter = (value: number) => `@${value}`;
+
+    it('should return no options when none match', () => {
+      const store = createCommerceStore('search');
+
+      expect(store.getFacetOptions(facet)).toEqual({});
+    });
+
+    it('should return the options registered for the field', () => {
+      const store = createCommerceStore('search');
+      store.setFacetOptions(
+        document.createElement('div'),
+        {field: 'ec_pack_price'},
+        {
+          numberFormat: formatter,
+        }
+      );
+
+      expect(store.getFacetOptions(facet).numberFormat).toBe(formatter);
+    });
+
+    it('should return the options registered for the facet ID', () => {
+      const store = createCommerceStore('search');
+      store.setFacetOptions(
+        document.createElement('div'),
+        {facetId: 'price_pack'},
+        {
+          numberFormat: formatter,
+        }
+      );
+
+      expect(store.getFacetOptions(facet).numberFormat).toBe(formatter);
+    });
+
+    it('should prefer the options registered for the facet ID over those for the field', () => {
+      const store = createCommerceStore('search');
+      store.setFacetOptions(
+        document.createElement('div'),
+        {facetId: 'price_pack'},
+        {
+          numberFormat: formatter,
+        }
+      );
+      store.setFacetOptions(
+        document.createElement('div'),
+        {field: 'ec_pack_price'},
+        {
+          numberFormat: otherFormatter,
+        }
+      );
+
+      expect(store.getFacetOptions(facet).numberFormat).toBe(formatter);
+    });
+
+    it('should ignore the field of an entry that has a facet ID', () => {
+      const store = createCommerceStore('search');
+      store.setFacetOptions(
+        document.createElement('div'),
+        {facetId: 'another_facet', field: 'ec_pack_price'},
+        {numberFormat: formatter}
+      );
+
+      expect(store.getFacetOptions(facet)).toEqual({});
+    });
+
+    it('should replace the options of the same owner', () => {
+      const store = createCommerceStore('search');
+      const owner = document.createElement('div');
+      store.setFacetOptions(owner, {field: 'ec_pack_price'}, {numberFormat: formatter});
+      store.setFacetOptions(owner, {field: 'ec_pack_price'}, {numberFormat: otherFormatter});
+
+      expect(store.state.facetOptions).toHaveLength(1);
+      expect(store.getFacetOptions(facet).numberFormat).toBe(otherFormatter);
+    });
+
+    it('should remove the options of an owner', () => {
+      const store = createCommerceStore('search');
+      const owner = document.createElement('div');
+      store.setFacetOptions(owner, {field: 'ec_pack_price'}, {numberFormat: formatter});
+      store.removeFacetOptions(owner);
+
+      expect(store.getFacetOptions(facet)).toEqual({});
+    });
+
+    it('should notify facetOptions listeners when options change', () => {
+      const store = createCommerceStore('search');
+      const listener = vi.fn();
+      store.onChange('facetOptions', listener);
+      store.setFacetOptions(document.createElement('div'), {field: 'ec_pack_price'}, {});
+
+      expect(listener).toHaveBeenCalled();
+    });
+  });
 });

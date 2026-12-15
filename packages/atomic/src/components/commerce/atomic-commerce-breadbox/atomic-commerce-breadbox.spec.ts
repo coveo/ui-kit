@@ -293,10 +293,14 @@ describe('atomic-commerce-breadbox', () => {
   });
 
   describe('when formatting numerical range values', () => {
-    const numericalRangeBreadcrumb = (facetId: string, facetDisplayName: string) => ({
+    const numericalRangeBreadcrumb = (
+      facetId: string,
+      facetDisplayName: string,
+      field = facetId
+    ) => ({
       facetId,
       facetDisplayName,
-      field: facetId,
+      field,
       type: 'numericalRange' as const,
       values: [
         {
@@ -329,6 +333,31 @@ describe('atomic-commerce-breadbox', () => {
       });
 
       await expect.element(page.getByTitle('Promo price')).toHaveTextContent('$0.00 to $100.00');
+    });
+
+    it('should format a price range whose facet ID differs from its field in the context currency', async () => {
+      await renderBreadbox({
+        state: {facetBreadcrumbs: [numericalRangeBreadcrumb('price', 'Price', 'ec_price')]},
+      });
+
+      await expect.element(page.getByTitle('Price')).toHaveTextContent('$0.00 to $100.00');
+    });
+
+    it('should format the range with the number format of the matching facet options', async () => {
+      const getFacetOptions = vi.fn().mockReturnValue({
+        numberFormat: (value: number) => `${value} kg`,
+      });
+      await renderBreadbox({
+        state: {
+          facetBreadcrumbs: [numericalRangeBreadcrumb('weight', 'Weight', 'ec_weight')],
+        },
+        store: {getFacetOptions},
+      });
+
+      await expect.element(page.getByTitle('Weight')).toHaveTextContent('0 kg to 100 kg');
+      expect(getFacetOptions).toHaveBeenCalledWith(
+        expect.objectContaining({facetId: 'weight', field: 'ec_weight'})
+      );
     });
 
     it('should format other numerical ranges as plain numbers', async () => {

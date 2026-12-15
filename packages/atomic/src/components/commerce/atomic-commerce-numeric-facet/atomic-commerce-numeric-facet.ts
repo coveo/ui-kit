@@ -101,6 +101,7 @@ export class AtomicCommerceNumericFacet
 
   private headerFocus!: FocusTargetController;
   private unsubscribeFacetController?: () => void;
+  private unsubscribeFacetOptions?: () => void;
 
   static styles: CSSResultGroup = numericFacetCommonStyles;
 
@@ -108,11 +109,21 @@ export class AtomicCommerceNumericFacet
     this.validateFacet();
     this.context = buildContext(this.bindings.engine);
     this.ensureSubscribed();
+    this.subscribeToFacetOptions();
+  }
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (this.bindings) {
+      this.subscribeToFacetOptions();
+    }
   }
 
   public disconnectedCallback(): void {
     this.unsubscribeFacetController?.();
     this.unsubscribeFacetController = undefined;
+    this.unsubscribeFacetOptions?.();
+    this.unsubscribeFacetOptions = undefined;
     super.disconnectedCallback();
   }
 
@@ -124,6 +135,13 @@ export class AtomicCommerceNumericFacet
   }
 
   private get formatter() {
+    const {numberFormat} = this.bindings.store.getFacetOptions({
+      facetId: this.facetState.facetId,
+      field: this.facetState.field,
+    });
+    if (numberFormat) {
+      return numberFormat;
+    }
     if (this.field === 'ec_price' || this.field === 'ec_promo_price') {
       return defaultCurrencyFormatter(this.contextState.currency);
     }
@@ -191,6 +209,12 @@ export class AtomicCommerceNumericFacet
     this.unsubscribeFacetController = this.facet?.subscribe(() => {
       this.facetState = this.facet.state;
     });
+  }
+
+  private subscribeToFacetOptions() {
+    this.unsubscribeFacetOptions ??= this.bindings.store.onChange('facetOptions', () =>
+      this.requestUpdate()
+    );
   }
 
   private renderValues() {
