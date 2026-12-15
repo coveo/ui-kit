@@ -215,7 +215,9 @@ A renderer dispatches a log-only action as any other, then may navigate in the s
 
 ### Page actions
 
-The app's own pages, such as a product page, its cart or its checkout, report what the shopper does there with page actions: the actions of the contracts' `SessionShell` other than `initialize`, such as `productView`, `updateCart` and `purchase`. Build one as `{event: {name, context}}`, typed with the schema's `SessionShellAction`, and pass it to `session.dispatchAction`:
+The app's own pages, such as a product page, its cart or its checkout, report what the shopper does there with page actions: the actions of the contracts' `SessionShell` other than `initialize`, such as `productView`, `updateCart` and `purchase`. The endpoint doesn't accept page actions yet: until it does, each one fails, and only a development build warns.
+
+Build one as `{event: {name, context}}`, typed with the schema's `SessionShellAction`, and pass it to `session.dispatchAction`:
 
 ```typescript
 import type {SessionShellAction} from '@coveo/converse-schema';
@@ -236,7 +238,7 @@ While the schema declares `initialize` on `SessionShell`, as 1.0.0-beta.66 does,
 - Its payload is validated against `SessionShell`'s contract before it is sent. An unknown name, `initialize`, which only the session sends, or an invalid payload is dropped with a warning in development. A page action never carries an `analyticsRef`: its payload rejects one.
 - It is sent as a [log-only action](#log-only-actions) is, with no surface: at once, whatever request is in flight, with `keepalive`, and never aborted. Nothing from its answer is applied, it is listed nowhere, and a failure is only a warning in development, never retried.
 - It needs no announcement, surface or token, so a page can dispatch it as it loads: before `initialize` answers, after it failed, or with `initialize: false`. It carries the session's keys once the session has them, and the shopper's [consent](#consent) as any request does.
-- It never opens or joins a turn: the endpoint logs it without tying it to one. The endpoint counts every dispatch, so dispatch `purchase` once per order.
+- It never opens or joins a turn. The endpoint counts every dispatch, so dispatch `purchase` once per order.
 
 ### Optimistic values
 
