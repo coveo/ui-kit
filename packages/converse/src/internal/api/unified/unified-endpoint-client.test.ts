@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it, vi, type MockedFunction} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi, type MockedFunction} from 'vitest';
 import {createUnifiedEndpointClient} from './unified-endpoint-client.js';
 import type {CommerceRequestModel} from './unified-endpoint-types.js';
 
@@ -29,10 +29,18 @@ describe('UnifiedEndpointClient', () => {
     pinnedProducts: [],
   };
 
+  // Several tests replace `Response.prototype.body`; a later rejection must read its own body.
+  const responseBody = Object.getOwnPropertyDescriptor(Response.prototype, 'body')!;
+
   beforeEach(() => {
     client = createUnifiedEndpointClient();
     mockedFetch = vi.fn();
     vi.stubGlobal('fetch', mockedFetch);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(Response.prototype, 'body', responseBody);
   });
 
   it('returns configuration error when accessToken is missing', async () => {
@@ -107,6 +115,27 @@ describe('UnifiedEndpointClient', () => {
       status: 412,
       errorCode: 'PRECONDITION_FAILED',
     });
+  });
+
+  it.each([
+    [503, 'Server error: The Coveo platform is experiencing issues. Please try again later.'],
+    [419, 'HTTP 419: '],
+  ])('cancels a %i body that stalls, and fails without its errorCode', async (status, error) => {
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({
+      start: (controller) => controller.enqueue(new TextEncoder().encode('{"errorCode":"AGENT:')),
+      cancel,
+    });
+    mockedFetch.mockResolvedValue(new Response(body, {status}));
+
+    const call = client.call(request, {organizationId: 'test-org-id', accessToken: 'test-token'});
+    await vi.advanceTimersByTimeAsync(2_000);
+
+    const response = await call;
+    expect(response).toMatchObject({success: false, error, status});
+    expect(response).not.toHaveProperty('errorCode');
+    expect(cancel).toHaveBeenCalled();
   });
 
   it('does not send temporary AgentCore runtime override headers', async () => {

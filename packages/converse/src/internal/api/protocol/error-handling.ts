@@ -85,21 +85,42 @@ export interface ActionInFlightConflict {
   inFlightSequence?: number;
 }
 
+// A stalled body would hold the failure, and the retry budget that waits on it.
+const REJECTION_BODY_TIMEOUT_MS = 2_000;
+
 /**
  * The JSON object in the body of a response that rejected a request. A body can be read only
  * once, so the client reads it here and passes it to `readErrorCode`, `readActionInFlightConflict`
- * and `readCatalogNotSupported`. Never throws: any other body is `undefined`.
+ * and `readCatalogNotSupported`. Never throws: any other body, or one still unread after
+ * {@link REJECTION_BODY_TIMEOUT_MS}, which is cancelled, is `undefined`.
  */
 export async function readRejectionBody(
   response: Response
 ): Promise<Record<string, unknown> | undefined> {
-  let body: unknown;
-  try {
-    body = JSON.parse(await response.text());
-  } catch {
+  const reader = response.body?.getReader();
+  if (!reader) {
     return undefined;
   }
-  return typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : undefined;
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    reader.cancel().catch(() => {});
+  }, REJECTION_BODY_TIMEOUT_MS);
+  try {
+    const decoder = new TextDecoder();
+    let text = '';
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      text += decoder.decode(chunk.value, {stream: true});
+    }
+    const body: unknown = timedOut ? undefined : JSON.parse(text + decoder.decode());
+    return typeof body === 'object' && body !== null
+      ? (body as Record<string, unknown>)
+      : undefined;
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** The rejection body's `errorCode`, when it is a non-empty string. */
