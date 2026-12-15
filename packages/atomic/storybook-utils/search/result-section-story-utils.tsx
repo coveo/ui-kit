@@ -23,13 +23,13 @@ const createSectionLayoutDecorator = (): Decorator => {
     return html`
       <style>
         ${
-          isGridMode
-            ? `atomic-result-list::part(result-list) {
+        isGridMode
+          ? `atomic-result-list::part(result-list) {
             grid-template-columns: 1fr;
             width: 24em;
           }`
-            : ''
-        }
+          : ''
+      }
       </style>
       ${story()}
     `;
