@@ -1,4 +1,4 @@
-import {createCartKey} from '../../controllers/commerce/context/cart/headless-cart.js';
+import {createCartKey} from '../../features/commerce/context/cart/cart-key.js';
 import {stateKey} from '../state-key.js';
 import {
   buildCommerceEngine,

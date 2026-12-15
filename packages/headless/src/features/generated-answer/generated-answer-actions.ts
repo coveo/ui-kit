@@ -33,6 +33,15 @@ import {
 } from './generated-answer-analytics-actions.js';
 import {buildStreamingRequest, constructAnswerAPIQueryParams} from './generated-answer-request.js';
 import {
+  answerContentFormatSchema,
+  citationSchema,
+  setAnswerContentFormat,
+  setAnswerId,
+  setCannotAnswer,
+  updateCitations,
+  updateMessage,
+} from './generated-answer-stream-actions.js';
+import {
   GENERATION_STEP_NAMES,
   type GenerationStepName,
   normalizeGenerationStepName,
@@ -41,11 +50,17 @@ import {
   type GenerationToolCallType,
   GENERATION_TOOL_CALL_TYPES,
 } from './generated-answer-state.js';
-import {
-  type GeneratedContentFormat,
-  type GeneratedResponseFormat,
-  generatedContentFormat,
-} from './generated-response-format.js';
+import type {GeneratedContentFormat, GeneratedResponseFormat} from './generated-response-format.js';
+
+export {
+  answerContentFormatSchema,
+  citationSchema,
+  setAnswerContentFormat,
+  setAnswerId,
+  setCannotAnswer,
+  updateCitations,
+  updateMessage,
+};
 
 type StateNeededByGeneratedAnswerStream = ConfigurationSection &
   SearchSection &
@@ -55,19 +70,6 @@ type StateNeededByGeneratedAnswerStream = ConfigurationSection &
 const stringValue = new StringValue({required: true});
 const optionalStringValue = new StringValue();
 const booleanValue = new BooleanValue({required: true});
-export const citationSchema = {
-  id: stringValue,
-  title: stringValue,
-  uri: stringValue,
-  permanentid: stringValue,
-  clickUri: optionalStringValue,
-};
-
-export const answerContentFormatSchema = new StringValue<GeneratedContentFormat>({
-  required: true,
-  constrainTo: generatedContentFormat,
-});
-
 const generationStepNameValue = new StringValue<GenerationStepName>({
   required: true,
   constrainTo: GENERATION_STEP_NAMES,
@@ -85,10 +87,6 @@ export interface GeneratedAnswerErrorPayload {
   code?: number;
 }
 
-export const setAnswerId = createAction('generatedAnswer/setAnswerId', (payload: string) =>
-  validatePayload(payload, requiredNonEmptyString)
-);
-
 export const setAnswerGenerationMode = createAction(
   'generatedAnswer/setAnswerGenerationMode',
   (payload: 'automatic' | 'manual') =>
@@ -104,27 +102,6 @@ export const setAnswerGenerationMode = createAction(
 
 export const setIsEnabled = createAction('generatedAnswer/setIsEnabled', (payload: boolean) =>
   validatePayload(payload, booleanValue)
-);
-
-export const updateMessage = createAction(
-  'generatedAnswer/updateMessage',
-  (payload: GeneratedAnswerMessagePayload) =>
-    validatePayload(payload, {
-      textDelta: stringValue,
-    })
-);
-
-export const updateCitations = createAction(
-  'generatedAnswer/updateCitations',
-  (payload: GeneratedAnswerCitationsPayload) =>
-    validatePayload(payload, {
-      citations: new ArrayValue({
-        required: true,
-        each: new RecordValue({
-          values: citationSchema,
-        }),
-      }),
-    })
 );
 
 export const updateError = createAction(
@@ -170,11 +147,6 @@ export const setIsStreaming = createAction('generatedAnswer/setIsStreaming', (pa
   validatePayload(payload, booleanValue)
 );
 
-export const setAnswerContentFormat = createAction(
-  'generatedAnswer/setAnswerContentFormat',
-  (payload: GeneratedContentFormat) => validatePayload(payload, answerContentFormatSchema)
-);
-
 export const updateResponseFormat = createAction(
   'generatedAnswer/updateResponseFormat',
   (payload: GeneratedResponseFormat) =>
@@ -199,10 +171,6 @@ export const registerFieldsToIncludeInCitations = createAction(
 export const setIsAnswerGenerated = createAction(
   'generatedAnswer/setIsAnswerGenerated',
   (payload: boolean) => validatePayload(payload, booleanValue)
-);
-
-export const setCannotAnswer = createAction('generatedAnswer/setCannotAnswer', (payload: boolean) =>
-  validatePayload(payload, booleanValue)
 );
 
 export const setAnswerApiQueryParams = createAction(
