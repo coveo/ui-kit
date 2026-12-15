@@ -200,4 +200,38 @@ describe('history', () => {
     }
     expect(ex).toBeUndefined();
   });
+
+  describe('#getMostRecentElementAsync', () => {
+    it('should return the element with the latest internal time from an async storage', async () => {
+      const asyncStorage: WebStorage = {
+        getItem: vi.fn(async () =>
+          JSON.stringify([
+            {name: 'Query', value: 'older', time: '0', internalTime: 1},
+            {name: 'Query', value: 'newer', time: '1', internalTime: 2},
+          ])
+        ),
+        setItem: vi.fn(),
+        removeItem: vi.fn(),
+      };
+      const store = new history.HistoryStore(asyncStorage);
+
+      expect((await store.getMostRecentElementAsync())?.value).toBe('newer');
+    });
+
+    it('should return an element added with addElementAsync', async () => {
+      await historyStore.addElementAsync(data);
+
+      expect(await historyStore.getMostRecentElementAsync()).toMatchObject(data);
+    });
+
+    it('should return null when the history is empty', async () => {
+      expect(await historyStore.getMostRecentElementAsync()).toBeNull();
+    });
+
+    it('should return null when the stored history is not an array', async () => {
+      storageMock.setItem(history.STORE_KEY, '{"foo":"bar"}');
+
+      expect(await historyStore.getMostRecentElementAsync()).toBeNull();
+    });
+  });
 });

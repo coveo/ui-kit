@@ -104,8 +104,22 @@ export class HistoryStore {
     }
   }
 
+  /**
+   * @deprecated Use `getMostRecentElementAsync()` instead. This method will NOT work with react-native.
+   */
   getMostRecentElement(): HistoryElement | null {
-    let currentHistory = this.getHistoryWithInternalTime();
+    return this.mostRecentElement(this.getHistoryWithInternalTime());
+  }
+
+  /**
+   * Returns the most recent element of the history, or `null` when it's empty, reading the storage
+   * asynchronously, so it also works with react-native.
+   */
+  async getMostRecentElementAsync(): Promise<HistoryElement | null> {
+    return this.mostRecentElement(await this.getHistoryWithInternalTimeAsync()) ?? null;
+  }
+
+  private mostRecentElement(currentHistory: HistoryElement[]): HistoryElement | null {
     if (Array.isArray(currentHistory)) {
       const sorted = currentHistory.sort((first: HistoryElement, second: HistoryElement) => {
         // Internal time might not be set for all history element (on upgrade).
@@ -126,7 +140,7 @@ export class HistoryStore {
   }
 
   private isValidEntry(elem: HistoryElement): boolean {
-    let lastEntry = this.getMostRecentElement();
+    let lastEntry = this.mostRecentElement(this.getHistoryWithInternalTime());
 
     if (lastEntry && lastEntry.value == elem.value) {
       return (
