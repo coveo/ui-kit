@@ -273,7 +273,7 @@ export class AtomicCommerceBreadbox
   }
 
   private getNumberFormatter(breadcrumb: Breadcrumb<AnyFacetValue>) {
-    const {numberFormat} = this.bindings.store.getFacetOptions(breadcrumb);
+    const {numberFormat} = this.bindings.store.getFacetOptions(breadcrumb.field);
     if (numberFormat) {
       return numberFormat;
     }

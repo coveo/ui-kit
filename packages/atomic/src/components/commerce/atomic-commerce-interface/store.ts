@@ -11,19 +11,15 @@ import type {NumberFormatter} from '../../common/formats/format-common';
 import {makeDesktopQuery} from '../../search/atomic-search-layout/search-layout';
 
 /**
- * Presentation options that an implementer sets for the commerce facets matching a facet ID or a field.
+ * Presentation options that an implementer sets for the commerce facets of a field.
  */
 export interface CommerceFacetOptions {
   numberFormat?: NumberFormatter;
 }
 
-export interface CommerceFacetOptionsTarget {
-  facetId?: string;
-  field?: string;
-}
-
-interface CommerceFacetOptionsEntry extends CommerceFacetOptionsTarget {
+interface CommerceFacetOptionsEntry {
   owner: Element;
+  field: string;
   options: CommerceFacetOptions;
 }
 
@@ -41,13 +37,9 @@ export type CommerceStore = BaseStore<Data> & {
   setLoadingFlag(flag: string): void;
   isMobile(): boolean;
   getUniqueIDFromEngine(engine: CommerceEngine): string;
-  setFacetOptions(
-    owner: Element,
-    target: CommerceFacetOptionsTarget,
-    options: CommerceFacetOptions
-  ): void;
+  setFacetOptions(owner: Element, field: string, options: CommerceFacetOptions): void;
   removeFacetOptions(owner: Element): void;
-  getFacetOptions(facet: {facetId: string; field: string}): CommerceFacetOptions;
+  getFacetOptions(field: string): CommerceFacetOptions;
 };
 
 export function createCommerceStore(type: 'search' | 'product-listing'): CommerceStore {
@@ -60,12 +52,6 @@ export function createCommerceStore(type: 'search' | 'product-listing'): Commerc
     facetOptions: [],
   });
 
-  const matchesFacetId = (entry: CommerceFacetOptionsEntry, facetId: string) =>
-    entry.facetId !== undefined && entry.facetId === facetId;
-
-  const matchesField = (entry: CommerceFacetOptionsEntry, field: string) =>
-    entry.facetId === undefined && entry.field !== undefined && entry.field === field;
-
   return {
     ...store,
 
@@ -77,10 +63,10 @@ export function createCommerceStore(type: 'search' | 'product-listing'): Commerc
       setLoadingFlag(store, loadingFlag);
     },
 
-    setFacetOptions(owner, target, options) {
+    setFacetOptions(owner, field, options) {
       store.state.facetOptions = [
         ...store.state.facetOptions.filter((entry) => entry.owner !== owner),
-        {owner, facetId: target.facetId, field: target.field, options},
+        {owner, field, options},
       ];
     },
 
@@ -88,14 +74,12 @@ export function createCommerceStore(type: 'search' | 'product-listing'): Commerc
       store.state.facetOptions = store.state.facetOptions.filter((entry) => entry.owner !== owner);
     },
 
-    getFacetOptions({facetId, field}) {
-      const entries = store.state.facetOptions;
-      const byField = entries.filter((entry) => matchesField(entry, field));
-      const byFacetId = entries.filter((entry) => matchesFacetId(entry, facetId));
+    getFacetOptions(field) {
       return Object.assign(
         {},
-        ...byField.map((e) => e.options),
-        ...byFacetId.map((e) => e.options)
+        ...store.state.facetOptions
+          .filter((entry) => entry.field === field)
+          .map((entry) => entry.options)
       );
     },
 

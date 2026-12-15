@@ -355,9 +355,7 @@ describe('atomic-commerce-breadbox', () => {
       });
 
       await expect.element(page.getByTitle('Weight')).toHaveTextContent('0 kg to 100 kg');
-      expect(getFacetOptions).toHaveBeenCalledWith(
-        expect.objectContaining({facetId: 'weight', field: 'ec_weight'})
-      );
+      expect(getFacetOptions).toHaveBeenCalledWith('ec_weight');
     });
 
     it('should format other numerical ranges as plain numbers', async () => {

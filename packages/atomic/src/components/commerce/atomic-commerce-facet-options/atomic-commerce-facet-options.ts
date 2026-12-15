@@ -9,7 +9,7 @@ import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerc
 import type {CommerceFacetOptions} from '../atomic-commerce-interface/store';
 
 /**
- * The `atomic-commerce-facet-options` component sets presentation options for the commerce facets that match its `facet-id` or `field`.
+ * The `atomic-commerce-facet-options` component sets presentation options for the commerce facets of its `field`.
  * Commerce facets are generated from the Commerce API response, so this component is how you customize one of them.
  *
  * It only changes how a facet is displayed. What the Commerce API returns, such as which facets appear, their order, their values or their ranges, is configured in the Merchandising Hub.
@@ -33,14 +33,9 @@ export class AtomicCommerceFacetOptions
   implements InitializableComponent<CommerceBindings>
 {
   /**
-   * The field of the facets to customize. Ignored when `facet-id` is set.
+   * The field of the facets to customize.
    */
   @property({reflect: true}) field?: string;
-
-  /**
-   * The ID of the facet to customize. Takes precedence over `field`.
-   */
-  @property({reflect: true, attribute: 'facet-id'}) facetId?: string;
 
   @state() bindings!: CommerceBindings;
   @state() public error!: Error;
@@ -71,7 +66,7 @@ export class AtomicCommerceFacetOptions
   }
 
   updated(changed: PropertyValues<this>) {
-    if (changed.has('field') || changed.has('facetId')) {
+    if (changed.has('field')) {
       this.register();
     }
   }
@@ -101,17 +96,11 @@ export class AtomicCommerceFacetOptions
     if (!this.bindings) {
       return;
     }
-    if (!this.facetId && !this.field) {
-      this.error = new Error(
-        'The "atomic-commerce-facet-options" component requires a "facet-id" or a "field".'
-      );
+    if (!this.field) {
+      this.error = new Error('The "atomic-commerce-facet-options" component requires a "field".');
       return;
     }
-    this.bindings.store.setFacetOptions(
-      this,
-      {facetId: this.facetId, field: this.field},
-      this.options
-    );
+    this.bindings.store.setFacetOptions(this, this.field, this.options);
   }
 
   @errorGuard()

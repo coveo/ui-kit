@@ -180,10 +180,7 @@ describe('atomic-commerce-numeric-facet', () => {
     });
 
     await expect.element(getFacetValueByPosition(0)).toHaveTextContent('1 kg to 9 kg (15)');
-    expect(element.bindings.store.getFacetOptions).toHaveBeenCalledWith({
-      facetId: 'some-facet-id',
-      field: 'field',
-    });
+    expect(element.bindings.store.getFacetOptions).toHaveBeenCalledWith('field');
   });
 
   it('should let its facet options override the currency format of a price field', async () => {

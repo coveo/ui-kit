@@ -135,10 +135,7 @@ export class AtomicCommerceNumericFacet
   }
 
   private get formatter() {
-    const {numberFormat} = this.bindings.store.getFacetOptions({
-      facetId: this.facetState.facetId,
-      field: this.facetState.field,
-    });
+    const {numberFormat} = this.bindings.store.getFacetOptions(this.facetState.field);
     if (numberFormat) {
       return numberFormat;
     }

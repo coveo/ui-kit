@@ -11,7 +11,6 @@ import './atomic-commerce-facet-options';
 vi.mock('@coveo/headless/commerce', {spy: true});
 
 describe('atomic-commerce-facet-options', () => {
-  const facet = {facetId: 'pack_price', field: 'ec_pack_price'};
   let store: CommerceStore;
 
   beforeEach(() => {
@@ -36,22 +35,13 @@ describe('atomic-commerce-facet-options', () => {
     return element;
   };
 
-  const format = (value: number) => store.getFacetOptions(facet).numberFormat?.(value, ['en-US']);
+  const format = (value: number) =>
+    store.getFacetOptions('ec_pack_price').numberFormat?.(value, ['en-US']);
 
   it('should register options for its field', async () => {
     await renderFacetOptions();
 
-    expect(store.state.facetOptions).toEqual([
-      expect.objectContaining({field: 'ec_pack_price', facetId: undefined}),
-    ]);
-  });
-
-  it('should register options for its facet ID', async () => {
-    await renderFacetOptions(
-      html`<atomic-commerce-facet-options facet-id="pack_price"></atomic-commerce-facet-options>`
-    );
-
-    expect(store.state.facetOptions).toEqual([expect.objectContaining({facetId: 'pack_price'})]);
+    expect(store.state.facetOptions).toEqual([expect.objectContaining({field: 'ec_pack_price'})]);
   });
 
   it('should use the formatter of an atomic-format-currency child with a currency', async () => {
@@ -102,7 +92,7 @@ describe('atomic-commerce-facet-options', () => {
     expect(store.state.facetOptions).toHaveLength(1);
   });
 
-  it('should set an error when it has neither a field nor a facet ID', async () => {
+  it('should set an error when it has no field', async () => {
     const element = await renderFacetOptions(
       html`<atomic-commerce-facet-options></atomic-commerce-facet-options>`
     );
