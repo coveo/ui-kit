@@ -215,13 +215,12 @@ A renderer dispatches a log-only action as any other, then may navigate in the s
 
 ### Page actions
 
-The app's own pages, such as a product page, its cart or its checkout, report what the shopper does there with page actions: the actions of the contracts' `SessionShell` other than `initialize`, such as `productView`, `updateCart` and `purchase`. Build one as `{event: {name, context}}`, typed with `PageAction` from your contracts, and pass it to `session.dispatchAction`:
+The app's own pages, such as a product page, its cart or its checkout, report what the shopper does there with page actions: the actions of the contracts' `SessionShell` other than `initialize`, such as `productView`, `updateCart` and `purchase`. Build one as `{event: {name, context}}`, typed with the schema's `SessionShellAction`, and pass it to `session.dispatchAction`:
 
 ```typescript
-import type {PageAction} from '@coveo/converse';
-import {ComponentContractsSchema} from '@coveo/converse-schema';
+import type {SessionShellAction} from '@coveo/converse-schema';
 
-const productView: PageAction<typeof ComponentContractsSchema> = {
+const productView: SessionShellAction = {
   event: {
     name: 'productView',
     context: {productId: 'prod-hiking-boot-1', name: 'Waterproof Hiking Boot', price: 149.99},
@@ -230,7 +229,9 @@ const productView: PageAction<typeof ComponentContractsSchema> = {
 void session.dispatchAction(productView);
 ```
 
-A value typed with the schema's `SessionShellAction` passes too, wherever TypeScript knows it isn't `initialize`, such as a constant you assign a page action to. A function parameter typed `SessionShellAction` doesn't pass while that type includes `initialize`: type it with `PageAction<typeof ComponentContractsSchema>`. No page action type-checks on a `Session` typed with the structural `ContractsSchema` rather than your contracts.
+`dispatchAction` accepts the page actions as `PageAction<typeof ComponentContractsSchema>`, a type it derives from your contracts, so a page action written in the call type-checks too, and `initialize`, a component's action or an `analyticsRef` doesn't. No page action type-checks on a `Session` typed with the structural `ContractsSchema` rather than your contracts.
+
+While the schema declares `initialize` on `SessionShell`, as 1.0.0-beta.66 does, `SessionShellAction` includes it. A value of that type then passes only where TypeScript has narrowed it from its initializer, as in the example above, not as a function parameter, imported from another module or in a function declaration: type those with `PageAction<typeof ComponentContractsSchema>`.
 
 - Its payload is validated against `SessionShell`'s contract before it is sent. An unknown name, `initialize`, which only the session sends, or an invalid payload is dropped with a warning in development. A page action never carries an `analyticsRef`: its payload rejects one.
 - It is sent as a [log-only action](#log-only-actions) is, with no surface: at once, whatever request is in flight, with `keepalive`, and never aborted. Nothing from its answer is applied, it is listed nowhere, and a failure is only a warning in development, never retried.

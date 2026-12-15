@@ -161,24 +161,31 @@ export type ComponentActionNames<TComponents extends ContractsSchema = Contracts
 };
 
 /**
- * An action the app dispatches from its own pages, such as a product page, its cart or its
- * checkout, outside any surface: one of the actions of the contracts' `SessionShell` member other
- * than `initialize`, with its payload as `context`.
+ * The page actions {@link Session.dispatchAction} accepts: the actions the app dispatches from its
+ * own pages, such as a product page, its cart or its checkout, outside any surface. Each is one of
+ * the actions of the contracts' `SessionShell` member other than `initialize`, with its payload as
+ * `context`.
  *
  * @remarks
- * - Pass it to {@link Session.dispatchAction}. A page action only logs: the session sends it at
- *   once, with no surface, and applies nothing from its answer.
+ * - Type a page action with your contract package's type for the actions of `SessionShell`, such
+ *   as `@coveo/converse-schema`'s `SessionShellAction`. `PageAction` is the type the session
+ *   derives from your contracts to check it.
+ * - A page action only logs: the session sends it at once, with no surface, and applies nothing
+ *   from its answer.
  * - It is typed from the concrete contracts type, such as `typeof ComponentContractsSchema`.
  *   It is `never`, so that no page action type-checks, when the contracts declare no
  *   `SessionShell`, or when their type doesn't expose its actions, as for the structural
  *   {@link ContractsSchema}.
- * - A value typed with the contract package's own `SessionShell` action type, such as
- *   `@coveo/converse-schema`'s `SessionShellAction`, passes wherever TypeScript knows it isn't
- *   `initialize`. Type a function parameter with `PageAction` instead.
+ * - While the contracts declare `initialize` on `SessionShell`, the contract package's type
+ *   includes it, and a value of that type passes only where TypeScript has narrowed it from its
+ *   initializer: not as a function parameter, imported or in a function declaration. Type those
+ *   with `PageAction`.
  *
  * @example
  * ```ts
- * const productView: PageAction<typeof ComponentContractsSchema> = {
+ * import type {SessionShellAction} from '@coveo/converse-schema';
+ *
+ * const productView: SessionShellAction = {
  *   event: {
  *     name: 'productView',
  *     context: {productId: 'prod-hiking-boot-1', name: 'Waterproof Hiking Boot', price: 149.99},
