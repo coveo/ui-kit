@@ -1,8 +1,6 @@
 /**
  * Mutation testing for Converse (KIT-6743).
  * Run it with `pnpm run test:mutation` from packages/converse.
- *
- * @type {import('@stryker-mutator/api/core').PartialStrykerOptions}
  */
 export default {
   testRunner: 'vitest',
