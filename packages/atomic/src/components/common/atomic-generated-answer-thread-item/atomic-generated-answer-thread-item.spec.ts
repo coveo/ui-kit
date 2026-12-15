@@ -18,7 +18,6 @@ describe('atomic-generated-answer-thread-item', () => {
         .disableCollapse=${props.disableCollapse ?? false}
         .hideLine=${props.hideLine ?? false}
         .isExpanded=${props.isExpanded ?? true}
-        ?hide-timeline-dot=${props.hideTimelineDot ?? false}
       >
         ${children}
       </atomic-generated-answer-thread-item>
@@ -53,12 +52,6 @@ describe('atomic-generated-answer-thread-item', () => {
 
     expect(locators().timelineDot).toBeInTheDocument();
     expect(locators().contentRegion).toBeInTheDocument();
-  });
-
-  it('should hide the timeline dot when hideTimelineDot is true', async () => {
-    const {locators} = await renderComponent({hideTimelineDot: true});
-
-    expect(locators().timelineDot).toBeNull();
   });
 
   it('should hide the timeline line when hideLine is true', async () => {
@@ -162,20 +155,6 @@ describe('atomic-generated-answer-thread-item', () => {
     const {element, locators} = await renderComponent({
       disableCollapse: false,
       isExpanded: false,
-    });
-
-    const dotContainer = locators().timelineDotContainer as HTMLDivElement;
-    dotContainer.click();
-    await element.updateComplete;
-
-    expect(locators().contentState).toHaveAttribute('hidden');
-  });
-
-  it('should not toggle expanded state when the timeline dot is hidden', async () => {
-    const {element, locators} = await renderComponent({
-      disableCollapse: false,
-      isExpanded: false,
-      hideTimelineDot: true,
     });
 
     const dotContainer = locators().timelineDotContainer as HTMLDivElement;

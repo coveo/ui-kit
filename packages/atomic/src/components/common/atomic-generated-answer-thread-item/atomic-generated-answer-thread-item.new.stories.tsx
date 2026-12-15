@@ -17,7 +17,6 @@ const meta: Meta = {
     element.disableCollapse = args.disableCollapse ?? args['disable-collapse'] ?? false;
     element.hideLine = args.hideLine ?? args['hide-line'] ?? false;
     element.isExpanded = args.isExpanded ?? args['is-expanded'] ?? false;
-    element.hideTimelineDot = args.hideTimelineDot ?? args['hide-timeline-dot'] ?? false;
 
     const content = document.createElement('p');
     content.textContent = 'Follow-up guidance and context for this generated answer thread item.';
@@ -37,14 +36,12 @@ const meta: Meta = {
     disableCollapse: false,
     hideLine: false,
     isExpanded: false,
-    hideTimelineDot: false,
   },
   argTypes: {
     title: {control: 'text'},
     disableCollapse: {control: 'boolean'},
     hideLine: {control: 'boolean'},
     isExpanded: {control: 'boolean'},
-    hideTimelineDot: {control: 'boolean'},
   },
 };
 
@@ -56,15 +53,6 @@ export const Expanded: Story = {
   name: 'Expanded',
   args: {
     isExpanded: true,
-  },
-};
-
-export const NonCollapsibleWithoutTimelineDot: Story = {
-  name: 'Non-Collapsible without Timeline Dot',
-  args: {
-    hideLine: true,
-    hideTimelineDot: true,
-    disableCollapse: true,
   },
 };
 

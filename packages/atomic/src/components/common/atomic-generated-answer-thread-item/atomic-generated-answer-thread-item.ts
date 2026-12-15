@@ -21,10 +21,6 @@ export interface AtomicGeneratedAnswerThreadItemProps {
    * Whether the thread item is initially expanded.
    */
   isExpanded: boolean;
-  /**
-   * Whether to hide the timeline dot of the thread item.
-   */
-  hideTimelineDot: boolean;
 }
 
 /**
@@ -63,12 +59,6 @@ export class AtomicGeneratedAnswerThreadItem extends LitElement {
   @property({type: Boolean, attribute: 'is-expanded'})
   public isExpanded = false;
 
-  /**
-   * Whether to hide the timeline dot of the thread item.
-   */
-  @property({type: Boolean, attribute: 'hide-timeline-dot'})
-  public hideTimelineDot = false;
-
   @state()
   private isDotHovered = false;
 
@@ -100,7 +90,7 @@ export class AtomicGeneratedAnswerThreadItem extends LitElement {
   };
 
   public render() {
-    const isTimelineDotInteractive = !this.disableCollapse && !this.hideTimelineDot;
+    const isTimelineDotInteractive = !this.disableCollapse;
     const isTimelineLineInteractive = !this.disableCollapse && !this.hideLine;
     const clampedTitleStyles =
       'display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-height: calc(4.5rem + 1px);';
@@ -177,17 +167,12 @@ export class AtomicGeneratedAnswerThreadItem extends LitElement {
       <div class="group/title grid min-w-0 grid-cols-[10px_1fr] gap-x-3">
         <div class="row-span-2 flex flex-col items-center" aria-hidden="true">
           <div class=${timelineDotToggleClasses}>
-            ${when(
-              !this.hideTimelineDot,
-              () => html`
-                <span
-                  class=${timelineDotClasses}
-                  @click=${isTimelineDotInteractive ? this.toggle : null}
-                  @mouseenter=${isTimelineDotInteractive ? this.handleDotMouseEnter : null}
-                  @mouseleave=${isTimelineDotInteractive ? this.handleDotMouseLeave : null}
-                ></span>
-              `
-            )}
+            <span
+              class=${timelineDotClasses}
+              @click=${isTimelineDotInteractive ? this.toggle : null}
+              @mouseenter=${isTimelineDotInteractive ? this.handleDotMouseEnter : null}
+              @mouseleave=${isTimelineDotInteractive ? this.handleDotMouseLeave : null}
+            ></span>
           </div>
           <div
             class=${timelineLineToggleClasses}
