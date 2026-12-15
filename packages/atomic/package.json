@@ -104,7 +104,7 @@
     "@flakiness/playwright": "2.1.0",
     "@playwright/test": "catalog:",
     "@rollup/plugin-replace": "catalog:",
-    "@rslib/core": "1.1.0",
+    "@rslib/core": "1.1.1",
     "@size-limit/preset-small-lib": "catalog:",
     "@storybook/addon-a11y": "10.6.10",
     "@storybook/addon-docs": "10.6.10",

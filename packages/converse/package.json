@@ -52,7 +52,7 @@
     "@size-limit/preset-small-lib": "catalog:",
     "fast-check": "4.11.0",
     "size-limit": "catalog:",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.9",
     "typedoc": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
