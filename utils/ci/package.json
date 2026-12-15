@@ -13,6 +13,6 @@
   },
   "dependencies": {
     "@coveo/semantic-monorepo-tools": "2.7.1",
-    "octokit": "5.0.5"
+    "octokit": "5.0.7"
   }
 }
