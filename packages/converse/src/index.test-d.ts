@@ -274,6 +274,7 @@ test("types the app's page actions from the contracts' SessionShell, initialize 
 
   const session = createSession({
     contracts,
+    catalogId: 'my-catalog-id',
     organizationId: 'my-org',
     accessToken: 'xx-token',
     agentConfigurationId: '00000000-0000-0000-0000-000000000000',

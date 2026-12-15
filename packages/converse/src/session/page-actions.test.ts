@@ -81,6 +81,7 @@ const PRODUCT_VIEW = {
 
 const baseConfig: SessionConfig<typeof contracts> = {
   contracts,
+  catalogId: 'catalog-1',
   organizationId: 'org-1',
   accessToken: 'token-1',
   agentConfigurationId: 'agent-configuration-1',
@@ -100,6 +101,7 @@ const baseConfig: SessionConfig<typeof contracts> = {
 function restoredSession(): SerializedSession {
   return {
     version: SERIALIZED_SESSION_VERSION,
+    catalogId: 'catalog-1',
     sessionId: 'gateway-session',
     sessionToken: 'gateway-token',
     initialization: {activities: [], status: 'complete'},
