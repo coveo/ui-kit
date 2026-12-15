@@ -18,7 +18,7 @@ This sample demonstrates how to integrate Coveo Atomic components into an Angula
 
 ## Prerequisites
 
-- Node.js 24 (24.11.0 or later)
+- Node.js `^24.11.0`, the repository's `engines.node` requirement
 - pnpm (the version set in the repository's `packageManager` field)
 
 ## Getting Started
@@ -57,6 +57,8 @@ To use Atomic web components in Angular, this sample:
 1. Imports `AtomicAngularModule` from `@coveo/atomic-angular` in `AppModule`
 2. Provides `provideZonelessChangeDetection()` in `AppModule`, without loading zone.js
 3. Initializes the Atomic interfaces in `ngAfterViewInit`, once Angular has rendered them
+
+Without zone.js, Angular doesn't refresh a view on its own after callbacks it doesn't own. Values set from Atomic events received outside a template event binding (for example through the wrapper's event observables), Headless subscriptions or other non-Angular callbacks must be written to signals, or followed by `markForCheck()`, for the view to update.
 
 This sample demonstrates the proper setup and best practices for integrating Coveo's web components within Angular's component architecture.
 
