@@ -1,8 +1,0 @@
-{
-  "cycles": [
-    [
-      "src/features/insight-search/insight-search-actions.ts",
-      "src/features/insight-search/legacy/insight-search-actions.ts"
-    ]
-  ]
-}
