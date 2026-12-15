@@ -16,7 +16,8 @@ const callMock =
       configuration: unknown,
       options?: {signal?: AbortSignal}
     ) => Promise<
-      {success: true; data: {stream: ReadableStream<Uint8Array>}} | {success: false; error: string}
+      | {success: true; data: {stream: ReadableStream<Uint8Array>}}
+      | {success: false; error: string; status?: number; errorCode?: string}
     >
   >();
 
@@ -853,11 +854,18 @@ describe('concurrent and cached actions (ADR-020)', () => {
     it('reports a refused request in concurrentFailures, leaving actionError as it is', async () => {
       const session = shellSession();
       const initialization = session.initialization;
-      callMock.mockImplementationOnce(async () => ({success: false, error: 'Refused'}));
+      callMock.mockImplementationOnce(async () => ({
+        success: false,
+        error: 'Refused',
+        status: 419,
+        errorCode: 'TOKEN_EXPIRED',
+      }));
 
       await dispatch(session, 'boots');
 
-      expect(session.concurrentFailures).toEqual([productsFailure(CACHED, 'Refused')]);
+      expect(session.concurrentFailures).toEqual([
+        {...productsFailure(CACHED, 'Refused'), httpStatus: 419, errorCode: 'TOKEN_EXPIRED'},
+      ]);
       expect(Object.isFrozen(session.concurrentFailures)).toBe(true);
       expect(session.getSnapshot().concurrentFailures).toBe(session.concurrentFailures);
       expect(session.actionError).toBeUndefined();

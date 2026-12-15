@@ -20,6 +20,7 @@
  * configuration share no mutable state.
  */
 
+import {rejectionOf} from '@/src/internal/api/protocol/error-handling.js';
 import {readEventStream} from '@/src/internal/api/protocol/stream.js';
 import {parseSSEEvent} from '@/src/internal/api/protocol/sse-parser.js';
 import type {NormalizedStreamEvent, RawSSEEvent} from '@/src/internal/api/protocol/stream-types.js';
@@ -639,10 +640,14 @@ interface RecoveredAction extends ActionOrigin {
 }
 
 /** The fields that settle a run. */
-type RunSettlement = Pick<Turn, 'status' | 'error' | 'reason' | 'errorCode'>;
+type RunSettlement = Pick<Turn, 'status' | 'error' | 'reason' | 'errorCode' | 'httpStatus'>;
+
+/** What the endpoint answered when it rejected a request before streaming. */
+type Rejection = Pick<Turn, 'httpStatus' | 'errorCode'>;
 
 interface RequestFailure {
   error: string;
+  rejection: Rejection;
   /** The endpoint kept rejecting it as concurrent, past the retry budget. */
   conflict: boolean;
 }
@@ -1214,8 +1219,8 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     );
   }
 
-  function failRun(target: RunTarget, error: string): void {
-    settleRun(target, () => ({status: 'error', error, reason: 'failed'}));
+  function failRun(target: RunTarget, error: string, rejection?: Rejection): void {
+    settleRun(target, () => ({status: 'error', error, reason: 'failed', ...rejection}));
   }
 
   // An action streams into a run that is already complete; cancelling it must leave that run be.
@@ -1449,7 +1454,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
           }
           return undefined;
         }
-        return {error: result.error, conflict: result.conflict !== undefined};
+        return {
+          error: result.error,
+          rejection: rejectionOf(result),
+          conflict: result.conflict !== undefined,
+        };
       }
 
       await consumeStream(target, result.data.stream, abortController, action);
@@ -1490,7 +1499,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       abortController
     );
     if (failure) {
-      failRun(target, failure.error);
+      failRun(target, failure.error, failure.rejection);
     }
   }
 
@@ -1568,7 +1577,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
             retryOptions
           );
           if (failure) {
-            failRun(INITIALIZATION, failure.error);
+            failRun(INITIALIZATION, failure.error, failure.rejection);
           }
         } finally {
           // Only the resume replaces the shell; a later action into the initialization keeps it.
@@ -1757,10 +1766,10 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       return;
     }
     if (!ownsTurn || failure.conflict) {
-      setActionError({message: failure.error, ...source});
+      setActionError({message: failure.error, ...failure.rejection, ...source});
     }
     if (ownsTurn) {
-      failRun(target, failure.error);
+      failRun(target, failure.error, failure.rejection);
     }
   }
 

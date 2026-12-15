@@ -4,16 +4,17 @@
  * A distinct, versioned persistence model for a session. The serialized shape
  * is intentionally NOT `= Turn` so persistence never silently couples to the
  * runtime domain shape; a persisted blob carries an integer `version` that is
- * bumped whenever the shape changes.
+ * bumped whenever the shape changes in a way an earlier blob doesn't fit.
  *
  * Persistence scope (ADR-018):
  *
  *   | Field                                       | Persist | Scope            |
  *   | ------------------------------------------- | ------- | ---------------- |
- *   | id, input, status, error, reason, errorCode | yes     | all turns        |
+ *   | id, input, status, error, reason,           | yes     | all turns        |
+ *   |   errorCode, httpStatus                     |         |                  |
  *   | serverTurnId                                | yes     | private sessions |
  *   | initialization (activities, status, error,  | yes     | session-level    |
- *   |   reason, errorCode)                        |         |                  |
+ *   |   reason, errorCode, httpStatus)            |         |                  |
  *   | sessionId, sessionToken, activeTurnId       | yes     | session-level    |
  *   | catalogId                                   | yes     | session-level    |
  *   | response.activities                         | yes     | all turns        |
@@ -55,8 +56,9 @@ import type {
 } from './types.js';
 
 /**
- * The current serialized-session shape version. Bumped whenever the persisted
- * shape changes. Restoration rejects any `version` that is not this value.
+ * The current serialized-session shape version. Bumped whenever the persisted shape changes in a way
+ * an earlier snapshot doesn't fit, not for an added optional field such as `httpStatus`.
+ * Restoration rejects any `version` that is not this value.
  *
  * Version 8 records the `catalogId` the session declared, which the endpoint wrote on every
  * surface the session holds. Version 7 sessions don't record it, so they are rejected rather than
@@ -122,8 +124,10 @@ export interface SerializedTurn {
   error?: string;
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
-  /** The code of the endpoint's `RUN_ERROR`, as in {@link Turn.errorCode}. */
+  /** The code the endpoint failed the turn with, as in {@link Turn.errorCode}. */
   errorCode?: string;
+  /** The HTTP status of the endpoint's rejection, as in {@link Turn.httpStatus}. */
+  httpStatus?: number;
   /** What the endpoint streamed for the turn, without the surfaces, which are derived again. */
   response: SerializedTurnResponse;
 }
@@ -145,8 +149,10 @@ export interface SerializedInitialization {
   error?: string;
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
-  /** The code of the endpoint's `RUN_ERROR`, as in {@link SessionInitialization.errorCode}. */
+  /** The code the endpoint failed `initialize` with, as in {@link SessionInitialization.errorCode}. */
   errorCode?: string;
+  /** The HTTP status of the endpoint's rejection, as in {@link SessionInitialization.httpStatus}. */
+  httpStatus?: number;
 }
 
 // Kept distinct from the runtime store shape to avoid implicit coupling across serialization
@@ -159,9 +165,9 @@ export interface SerializedInitialization {
  */
 export interface SerializedSession {
   /**
-   * The version of the persisted shape, an integer. A release that changes the shape bumps it, and
-   * a session restores only the version its own release writes: {@link createSession} throws on any
-   * other.
+   * The version of the persisted shape, an integer. A release that changes the shape in a way an
+   * earlier snapshot doesn't fit bumps it, and a session restores only the version its own release
+   * writes: {@link createSession} throws on any other.
    */
   version: number;
   /**
@@ -240,11 +246,11 @@ export class SerializedSessionCatalogIdMismatchError extends Error {
  * Serializes a session's runtime store state into a versioned, persistable
  * {@link SerializedSession}.
  *
- * Persists `id`/`input`/`status`/`error`/`reason`/`errorCode` and `response.activities` for every
- * turn, `serverTurnId` for turns that have one, `response.agent.{messages,toolCalls}` for turns
- * that have an agent, and session-level `initialization`, `sessionId`/`sessionToken`/`activeTurnId`
- * and `state`, with the `catalogId` the session declares. Never persists the derived
- * `response.surfaces` or renderer stream.
+ * Persists `id`/`input`/`status`/`error`/`reason`/`errorCode`/`httpStatus` and
+ * `response.activities` for every turn, `serverTurnId` for turns that have one,
+ * `response.agent.{messages,toolCalls}` for turns that have an agent, and session-level
+ * `initialization`, `sessionId`/`sessionToken`/`activeTurnId` and `state`, with the `catalogId` the
+ * session declares. Never persists the derived `response.surfaces` or renderer stream.
  */
 export function serializeSession(
   state: SessionStoreState<StoredTurn>,

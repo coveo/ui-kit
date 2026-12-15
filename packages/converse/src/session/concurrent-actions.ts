@@ -9,6 +9,7 @@
  * page actions of `SessionShell` (ADR-022), which name no surface.
  */
 
+import {rejectionOf} from '@/src/internal/api/protocol/error-handling.js';
 import {readEventStream} from '@/src/internal/api/protocol/stream.js';
 import {parseSSEEvent} from '@/src/internal/api/protocol/sse-parser.js';
 import type {NormalizedStreamEvent, RawSSEEvent} from '@/src/internal/api/protocol/stream-types.js';
@@ -163,8 +164,11 @@ export const NO_CONCURRENT_FAILURES: readonly ConcurrentFailure[] = Object.freez
 
 type Update = (state: SessionStoreState<Turn>) => SessionStoreState<Turn>;
 
-/** A `RUN_ERROR`'s message, with its code when the gateway sent one. */
-type RunError = Error & {errorCode?: string};
+/**
+ * Why a dispatch failed, with the code the endpoint sent, from a `RUN_ERROR` or a rejection, and
+ * the HTTP status of a rejection.
+ */
+type DispatchError = Error & {errorCode?: string; httpStatus?: number};
 
 export function createConcurrentActions({
   store,
@@ -190,8 +194,13 @@ export function createConcurrentActions({
 
   function failureOf(dispatch: ConcurrentRequest, error: unknown): ConcurrentFailure {
     const message = warnFailure(dispatch.name, error);
-    const errorCode = (error as RunError | undefined)?.errorCode;
-    return {...dispatch, message, ...(errorCode ? {errorCode} : {})};
+    const {errorCode, httpStatus} = (error ?? {}) as Partial<DispatchError>;
+    return {
+      ...dispatch,
+      message,
+      ...(errorCode ? {errorCode} : {}),
+      ...(httpStatus !== undefined && {httpStatus}),
+    };
   }
 
   /**
@@ -333,13 +342,13 @@ export function createConcurrentActions({
       {signal}
     );
     if (!result.success) {
-      throw new Error(result.error);
+      throw Object.assign(new Error(result.error), rejectionOf(result));
     }
 
     const answer: unknown[] = [];
     let passedOver = false;
     let finished = false;
-    let runError: RunError | undefined;
+    let runError: DispatchError | undefined;
     await readEventStream({
       stream: result.data.stream,
       signal,

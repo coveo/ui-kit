@@ -34,6 +34,9 @@ const callMock = vi.fn<
         success: false;
         error: string;
         conflict?: Record<string, never>;
+        status?: number;
+        errorCode?: string;
+        unsent?: true;
         transient?: {retryAfterMs?: number};
       }
   >
@@ -205,6 +208,8 @@ function queueConflict(): void {
     success: false,
     error: conflictError,
     conflict: {},
+    status: 409,
+    errorCode: 'AGENT:ACTION_IN_FLIGHT',
   }));
 }
 
@@ -1516,7 +1521,11 @@ describe('createSession lifecycle', () => {
     it('fails only its own turn when the action fails', async () => {
       const session = createSession(baseConfig);
       await answeredPrompt(session);
-      callMock.mockImplementationOnce(async () => ({success: false, error: 'Bad gateway'}));
+      callMock.mockImplementationOnce(async () => ({
+        success: false,
+        error: 'Bad gateway',
+        status: 502,
+      }));
 
       await session.dispatchAction(followUp);
 
@@ -1524,6 +1533,8 @@ describe('createSession lifecycle', () => {
         ['complete', undefined],
         ['error', 'Bad gateway'],
       ]);
+      expect(session.turns[1].httpStatus).toBe(502);
+      expect(session.actionError).toBeUndefined();
     });
 
     it('marks its own turn as cancelled when cancelled', async () => {
@@ -1765,6 +1776,41 @@ describe('createSession lifecycle', () => {
         reason: 'failed',
         errorCode: 'AGENT:UPSTREAM_TIMEOUT',
       });
+      expect(turn).not.toHaveProperty('httpStatus');
+    });
+
+    it('fails the turn with the HTTP status and code of a rejection, keeping its message', async () => {
+      const session = createSession(baseConfig);
+      callMock.mockImplementationOnce(async () => ({
+        success: false,
+        error: 'HTTP 419: ',
+        status: 419,
+        errorCode: 'TOKEN_EXPIRED',
+      }));
+
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+
+      expect(session.turns[0]).toMatchObject({
+        status: 'error',
+        error: 'HTTP 419: ',
+        reason: 'failed',
+        httpStatus: 419,
+        errorCode: 'TOKEN_EXPIRED',
+      });
+    });
+
+    it.each([
+      ['a network error', {error: 'Network error', transient: {}}],
+      ['a request never sent', {error: 'Configuration error', unsent: true as const}],
+    ])('fails the turn without an HTTP status on %s', async (_label, failure) => {
+      const session = createSession(baseConfig);
+      callMock.mockImplementationOnce(async () => ({success: false, ...failure}));
+
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+
+      expect(session.turns[0]).toMatchObject({status: 'error', error: failure.error});
+      expect(session.turns[0]).not.toHaveProperty('httpStatus');
+      expect(session.turns[0]).not.toHaveProperty('errorCode');
     });
 
     it('keeps the outcome of a terminal event when the connection drops after it', async () => {
@@ -1796,6 +1842,7 @@ describe('createSession lifecycle', () => {
         reason: 'failed',
       });
       expect(turn).not.toHaveProperty('errorCode');
+      expect(turn).not.toHaveProperty('httpStatus');
     });
 
     it('clears error, reason and errorCode on retry', async () => {
@@ -2179,8 +2226,30 @@ describe('createSession lifecycle', () => {
       expect(callMock).toHaveBeenCalledTimes(1 + exhaustingConflicts);
       expect(session.turns[0].status).toBe('complete');
       expect(session.turns[0].error).toBeUndefined();
-      expect(session.actionError).toMatchObject({message: conflictError});
+      expect(session.actionError).toMatchObject({
+        message: conflictError,
+        httpStatus: 409,
+        errorCode: 'AGENT:ACTION_IN_FLIGHT',
+      });
       expect(listener).toHaveBeenCalled();
+    });
+
+    it('reports the last attempt when a resent action is rejected otherwise', async () => {
+      const session = await seedSession();
+      queueConflict();
+      callMock.mockImplementationOnce(async () => ({
+        success: false,
+        error: 'Access denied',
+        status: 403,
+      }));
+
+      const issued = session.dispatchAction(actionMessage(2));
+      await vi.advanceTimersByTimeAsync(250);
+
+      await issued;
+      expect(callMock).toHaveBeenCalledTimes(3);
+      expect(session.actionError).toMatchObject({message: 'Access denied', httpStatus: 403});
+      expect(session.actionError).not.toHaveProperty('errorCode');
     });
 
     it('clears the action error once the next action is sent', async () => {
@@ -2206,7 +2275,12 @@ describe('createSession lifecycle', () => {
 
     it('does not retry a 409 that is not AGENT:ACTION_IN_FLIGHT', async () => {
       const session = await seedSession();
-      callMock.mockImplementationOnce(async () => ({success: false, error: 'HTTP 409: Conflict'}));
+      callMock.mockImplementationOnce(async () => ({
+        success: false,
+        error: 'HTTP 409: Conflict',
+        status: 409,
+        errorCode: 'AGENT:VERSION_MISMATCH',
+      }));
 
       const issued = session.dispatchAction(actionMessage(2));
       await vi.advanceTimersByTimeAsync(30_000);
@@ -2214,7 +2288,11 @@ describe('createSession lifecycle', () => {
       await issued;
       expect(callMock).toHaveBeenCalledTimes(2);
       expect(session.turns[0].status).toBe('complete');
-      expect(session.actionError).toMatchObject({message: 'HTTP 409: Conflict'});
+      expect(session.actionError).toMatchObject({
+        message: 'HTTP 409: Conflict',
+        httpStatus: 409,
+        errorCode: 'AGENT:VERSION_MISMATCH',
+      });
     });
 
     it('cancels the rejected action, leaving its turn complete, when cancel() lands during the wait', async () => {
@@ -2295,6 +2373,8 @@ describe('createSession lifecycle', () => {
         status: 'error',
         error: conflictError,
         reason: 'failed',
+        httpStatus: 409,
+        errorCode: 'AGENT:ACTION_IN_FLIGHT',
       });
       expect(session.actionError).toBeUndefined();
     });
@@ -3108,11 +3188,12 @@ describe('createSession lifecycle', () => {
     describe('retrying a failed initialize', () => {
       const transientError = 'Server error: The Coveo platform is experiencing issues.';
 
-      function queueTransient(): void {
+      function queueTransient(rejection: {status?: number; errorCode?: string} = {}): void {
         callMock.mockImplementationOnce(async () => ({
           success: false,
           error: transientError,
           transient: {},
+          ...rejection,
         }));
       }
 
@@ -3170,16 +3251,21 @@ describe('createSession lifecycle', () => {
         expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([SHELL_ID]);
       });
 
-      it('records the last error after 3 attempts', async () => {
+      it('records the last error, with its HTTP status, after 3 attempts', async () => {
+        queueTransient({status: 503, errorCode: 'AGENT:UNAVAILABLE'});
         queueTransient();
-        queueTransient();
-        queueTransient();
+        queueTransient({status: 504});
         const session = createSession(shellConfig);
 
         await vi.advanceTimersByTimeAsync(10_000);
 
         expect(callMock).toHaveBeenCalledTimes(3);
-        expect(session.initialization).toMatchObject({status: 'error', error: transientError});
+        expect(session.initialization).toMatchObject({
+          status: 'error',
+          error: transientError,
+          httpStatus: 504,
+        });
+        expect(session.initialization).not.toHaveProperty('errorCode');
         expect(session.request).toBeUndefined();
       });
 
@@ -3193,6 +3279,7 @@ describe('createSession lifecycle', () => {
         await vi.advanceTimersByTimeAsync(10_000);
 
         expect(session.initialization?.status).toBe('error');
+        expect(session.initialization).not.toHaveProperty('httpStatus');
         expect(callMock).toHaveBeenCalledTimes(1);
       });
 

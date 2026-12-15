@@ -23,6 +23,7 @@ import type {
   DiscoveredSurface,
   ComponentContractSchema,
   ComponentActionNames,
+  ConcurrentFailure,
   ContractsSchema,
   InitializeRequest,
   NavigatorContext,
@@ -394,6 +395,7 @@ test('exposes Session.actionError as the failed action, or undefined', () => {
   expectTypeOf<ActionError>().toEqualTypeOf<{
     message: string;
     errorCode?: string;
+    httpStatus?: number;
     component: string;
     name: string;
     surfaceId: string;
@@ -405,8 +407,11 @@ test('exposes why a turn or the initialization errored', () => {
   expectTypeOf<TurnErrorReason>().toEqualTypeOf<'cancelled' | 'failed'>();
   expectTypeOf<Turn['reason']>().toEqualTypeOf<TurnErrorReason | undefined>();
   expectTypeOf<Turn['errorCode']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<Turn['httpStatus']>().toEqualTypeOf<number | undefined>();
   expectTypeOf<SessionInitialization['reason']>().toEqualTypeOf<TurnErrorReason | undefined>();
   expectTypeOf<SessionInitialization['errorCode']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<SessionInitialization['httpStatus']>().toEqualTypeOf<number | undefined>();
+  expectTypeOf<ConcurrentFailure['httpStatus']>().toEqualTypeOf<number | undefined>();
 });
 
 // ── NEGATIVE: `submitPrompt` replaced `Session.submit` ──────────────────────
