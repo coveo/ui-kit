@@ -257,15 +257,25 @@ export function hideBaseInitializableComponentFieldsPlugin() {
 /**
  * CEM plugin to mark properties decorated with @bindStateToController as private,
  * along with the property referenced in the decorator argument.
+ *
+ * The fields to hide are kept per module: a binding only hides fields of the classes declared in
+ * the same file. A shared list made the result depend on the order modules were analyzed, so a
+ * field such as `resultsPerPage`, bound in the result lists, was sometimes hidden on
+ * `atomic-insight-interface`, where it is a real property with a `results-per-page` attribute.
  */
 export function hideBindStateToControllerFieldsPlugin() {
-  // Store fields to hide globally across all modules
-  const globalFieldsToHide = new Set();
+  const fieldsToHideByModule = new Map();
+  const fieldsToHideIn = (path) => {
+    if (!fieldsToHideByModule.has(path)) {
+      fieldsToHideByModule.set(path, new Set());
+    }
+    return fieldsToHideByModule.get(path);
+  };
 
   return {
     name: 'hide-bind-state-to-controller-fields',
     // Run in analyzePhase to capture decorator information during analysis
-    analyzePhase({ts, node}) {
+    analyzePhase({ts, node, moduleDoc}) {
       if (ts.isPropertyDeclaration(node)) {
         // Check for bindStateToController decorator directly
         const decorators = ts.getDecorators?.(node) || [];
@@ -276,16 +286,17 @@ export function hideBindStateToControllerFieldsPlugin() {
             const decoratorName = expr.expression.getText();
             if (decoratorName === 'bindStateToController') {
               const propName = node.name.getText();
+              const fieldsToHide = fieldsToHideIn(moduleDoc.path);
 
               // Mark the decorated property itself
-              globalFieldsToHide.add(propName);
+              fieldsToHide.add(propName);
 
               // Mark the property referenced in the decorator argument
               if (expr.arguments.length > 0) {
                 const firstArg = expr.arguments[0];
                 if (ts.isStringLiteral(firstArg)) {
                   const referencedPropertyName = firstArg.text;
-                  globalFieldsToHide.add(referencedPropertyName);
+                  fieldsToHide.add(referencedPropertyName);
                 }
               }
             }
@@ -295,7 +306,8 @@ export function hideBindStateToControllerFieldsPlugin() {
     },
     // Run in moduleLinkPhase to mark the identified fields as private
     moduleLinkPhase({moduleDoc}) {
-      if (globalFieldsToHide.size === 0) {
+      const fieldsToHide = fieldsToHideByModule.get(moduleDoc.path);
+      if (!fieldsToHide || fieldsToHide.size === 0) {
         return;
       }
 
@@ -313,7 +325,7 @@ export function hideBindStateToControllerFieldsPlugin() {
         // Mark the identified fields as private
         if (declaration.members) {
           for (const member of declaration.members) {
-            if (globalFieldsToHide.has(member.name)) {
+            if (fieldsToHide.has(member.name)) {
               member.privacy = 'private';
             }
           }
@@ -324,7 +336,7 @@ export function hideBindStateToControllerFieldsPlugin() {
           const attributesToRemove = [];
           for (let i = 0; i < declaration.attributes.length; i++) {
             const attribute = declaration.attributes[i];
-            if (globalFieldsToHide.has(attribute.fieldName)) {
+            if (fieldsToHide.has(attribute.fieldName)) {
               attributesToRemove.push(i);
             }
           }

@@ -1845,6 +1845,10 @@ export class AtomicInsightInterface {
             "alias": "fieldsToInclude";
             "required": false;
         };
+        "resultsPerPage": {
+            "alias": "resultsPerPage";
+            "required": false;
+        };
     }, {}, never, ["*"], false, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<AtomicInsightInterface, never>;
