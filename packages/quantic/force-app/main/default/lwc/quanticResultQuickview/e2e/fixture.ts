@@ -1,3 +1,4 @@
+import {expect} from '@playwright/test';
 import {ResultQuickviewObject} from './pageObject';
 import {quanticBase} from '../../../../../../playwright/fixtures/baseFixture';
 import {
@@ -47,7 +48,14 @@ export const testSearch =
       await search.mockSearchWithBaseResponse();
       await page.goto(resultQuickviewUrl);
       await configuration.configure(options);
-      await use(new ResultQuickviewObject(page));
+      const resultQuickview = new ResultQuickviewObject(page);
+      // The search interface fetches its Headless configuration through Apex,
+      // which can take more than the default 5 s in a scratch org. The Open
+      // button is enabled once the engine has run the first search.
+      await expect(resultQuickview.quickviewButton).toBeEnabled({
+        timeout: 15_000,
+      });
+      await use(resultQuickview);
     },
   });
 
@@ -82,4 +90,4 @@ export const testInsight =
     },
   });
 
-export {expect} from '@playwright/test';
+export {expect};

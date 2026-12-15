@@ -35,17 +35,13 @@ import {parseArgs} from 'node:util';
 
 export const UI_KIT_PACKAGES = new Map([
   ['@coveo/headless', {guide: 'packages/headless/source_docs/upgrade-from-v3-to-v4.md'}],
-  [
-    '@coveo/headless-react',
-    {guide: 'packages/headless-react/source_docs/upgrade-from-v3-to-v4.md'},
-  ],
   ['@coveo/headless-ssr', {guide: 'packages/headless/source_docs/upgrade-from-v3-to-v4.md'}],
   ['@coveo/atomic', {guide: 'packages/atomic/upgrade-from-v3-to-v4.md'}],
   ['@coveo/atomic-react', {guide: 'packages/atomic/upgrade-from-v3-to-v4.md'}],
   ['@coveo/atomic-angular', {guide: 'packages/atomic/upgrade-from-v3-to-v4.md'}],
 ]);
 
-export const MAIN_ONLY_PACKAGES = ['@coveo/thermidor'];
+export const MAIN_ONLY_PACKAGES = ['@coveo/thermidor', '@coveo/converse'];
 
 const RANK = {patch: 1, minor: 2, major: 3};
 const RELEASE_LINE = /^(['"]?)([^'"\s:]+)\1\s*:\s*(['"]?)(major|minor|patch|none)\3\s*(?:#.*)?$/;

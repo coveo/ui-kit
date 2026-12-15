@@ -6,8 +6,8 @@ This repository uses [Changesets](https://github.com/changesets/changesets) to m
 
 `v3` was cut from `main` on November 25, 2026 ([KIT-6480](https://coveord.atlassian.net/browse/KIT-6480)). Until the v4 GA:
 
-- `v3` publishes every package except Thermidor: the 3.x releases, and Auth, Bueno, coveo.analytics, create-ui and Relay. Its copy of `cd.yml` moves the `release/v3` tag and runs the post-publish jobs and the CDN deployment described below.
-- `main` publishes Thermidor only. Every other package is in the `ignore` list of its `.changeset/config.json`, so their changesets, v4 majors included, wait on `main` until GA. `main`'s copy of `cd.yml` has no post-publish jobs and no CDN deployment.
+- `v3` publishes every package except the Converse SDK: the 3.x releases, and Auth, Bueno, coveo.analytics, create-ui and Relay. Its copy of `cd.yml` moves the `release/v3` tag and runs the post-publish jobs and the CDN deployment described below.
+- `main` publishes the Converse SDK only. Every other package is in the `ignore` list of its `.changeset/config.json`, so their changesets, v4 majors included, wait on `main` until GA. `main`'s copy of `cd.yml` has no post-publish jobs and no CDN deployment.
 - `utils/ci/changeset-major-guard.mjs` refuses the changesets that the target branch cannot ship.
 
 Before the first v4 prerelease and again before GA, `v3` is merged into `main` through a pull request. Keep `main`'s `cd.yml` and `.changeset/config.json` in that merge: the guard fails a pull request whose config names another `baseBranch` than its target. Also keep `main`'s `utils/ci/changeset-major-guard.mjs` and its test whenever `v3`'s copy differs: the guard runs from the merged head, so `v3`'s older copy would drop the checks written for this merge.
@@ -90,10 +90,22 @@ The post-publish jobs run on `v3`. They are gated on `published == 'true'` from 
 | ------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `quantic-prod`           | Promotes the Quantic SFDX package to production (requires the "Quantic Production" environment approval) |
 | `typedoc-headless`       | Builds and uploads Headless API reference docs                                                           |
-| `typedoc-headless-react` | Builds and uploads Headless React API reference docs                                                     |
+| `typedoc-headless-react` | Builds and uploads Headless React API reference docs (v3 only: see below)                                |
 | `docs-prod`              | Notifies the docs system of a new release (requires the "Docs Production" environment approval)          |
 
 `sentry-create-ui` uploads the create-ui source maps to Sentry when a release publishes create-ui. It runs on `v3` until GA.
+
+## Retiring `@coveo/headless-react`
+
+`@coveo/headless-react` has no v4 version: its React bindings of server-side rendering move to `@coveo/headless-ssr` (`@coveo/headless-ssr/react` and `@coveo/headless-ssr/react/commerce`). `main` no longer has the package, its changesets or its TypeDoc build, and the docs notification no longer sends `headless_react_version`. `v3` keeps it, so the 2.x line still releases from `v3` until GA. When `v3` is merged into `main`, keep `main`'s deletion of `packages/headless-react` and drop the `@coveo/headless-react` lines from the changesets it brings: Changesets throws on a changeset that names a package outside the workspace.
+
+At the v4 GA, after the last `v3` release of `@coveo/headless-react`, deprecate every version on npm. This is a manual step, run by someone with publish rights on the package:
+
+```bash
+npm deprecate @coveo/headless-react "@coveo/headless-react is retired. Use @coveo/headless-ssr: import from @coveo/headless-ssr/react or @coveo/headless-ssr/react/commerce. See https://github.com/coveo/ui-kit/blob/main/packages/headless-ssr/source_docs/upgrade-from-headless-react-2.md"
+```
+
+Check it with `npm view @coveo/headless-react deprecated`. A version published after this command is not deprecated, so run it again after any later `v3` release of the package.
 
 ## CDN deployment
 

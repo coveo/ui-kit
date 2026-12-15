@@ -26,8 +26,12 @@ export class SearchBoxPageObject extends BasePageObject {
     return this.page.locator('atomic-aria-live');
   }
 
-  get clearRecentQueriesButton() {
+  get clearRecentQueriesOption() {
     return this.component.getByLabel('Clear recent searches.');
+  }
+
+  get clearRecentQueriesButton() {
+    return this.component.getByRole('button', {name: 'Clear recent searches', exact: true});
   }
 
   get numberOfQueries() {

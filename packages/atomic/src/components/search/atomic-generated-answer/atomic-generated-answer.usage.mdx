@@ -33,14 +33,6 @@ The `atomic-generated-answer` component uses Coveo Machine Learning (Coveo ML) m
 <atomic-generated-answer></atomic-generated-answer>
 ```
 
-### With Toggle Button
-
-Display a toggle button that lets users hide or show the answer:
-
-```html
-<atomic-generated-answer with-toggle></atomic-generated-answer>
-```
-
 ### Collapsible Mode
 
 Allow the answer to be collapsed when it's taller than a specified height:
@@ -129,7 +121,7 @@ Provide a custom message when no answer can be generated:
 
 The component is built with accessibility in mind:
 - ARIA live regions announce answer generation status
-- Keyboard-accessible feedback buttons and toggle
+- Keyboard-accessible feedback buttons
 - Proper focus management
 - Screen reader support for all interactive elements
 
@@ -138,7 +130,6 @@ The component is built with accessibility in mind:
 The component supports various CSS parts for customization:
 - `container` - Main container
 - `header-label` - Answer header
-- `toggle` - Visibility toggle switch
 - `feedback-button` - Like/dislike buttons
 - `copy-button` - Copy answer button
 - `generated-text` - Answer text content

@@ -81,6 +81,40 @@ import {buildSearchEngine} from '@coveo/headless'; // dist/esm/index.js
 
 Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
+### Analytics
+
+#### Coveo UA-only analytics options <!-- KIT-6961 -->
+
+`AnalyticsConfiguration` is a union on `analyticsMode`, so `analyticsClientMiddleware`, `anonymous` and `disableBrowserPrivacySignals`, which only Coveo UA reads, are TypeScript errors unless `analyticsMode` is `'legacy'`. Only the types change: Headless reads these options as in v3.
+
+**Headless Version 3**
+
+```ts
+const engine = buildSearchEngine({
+  configuration: {
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {anonymous: true, analyticsClientMiddleware: (_event, payload) => payload},
+  },
+});
+```
+
+**Headless Version 4**
+
+```ts
+const engine = buildSearchEngine({
+  configuration: {
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {
+      analyticsMode: 'legacy',
+      anonymous: true,
+      analyticsClientMiddleware: (_event, payload) => payload,
+    },
+  },
+});
+```
+
+If you use Coveo UA, set `analyticsMode: 'legacy'`, also in the payload of `updateAnalyticsConfiguration` when it sets `anonymous`; otherwise, remove these options. Every other option works in both modes, and the new `EventProtocolAnalytics`, `LegacyAnalytics` and `SharedAnalytics` types name the members of the union.
+
 ### Commerce
 
 #### Default parameters in commerce URLs <!-- KIT-6893 -->
@@ -139,6 +173,54 @@ const showMoreButton = categoryFacet.state.canShowMoreValues;
 
 `canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
 
+### Insight
+
+#### Attached results action types <!-- KIT-6953 -->
+
+The action types of the attached results actions start with `insight/attachedResults/` instead of `insight/attachToCase/`, to match the `AttachedResults` controller and the `loadAttachedResultsActions` loader. Only the type strings change: the action creators of `loadAttachedResultsActions` keep their names. The same release also removes `loading` from the `setAttachedResults` payload (see the Insight removals).
+
+**Headless Version 3**
+
+```ts
+if (action.type === 'insight/attachToCase/attach') {
+  // ...
+}
+```
+
+**Headless Version 4**
+
+```ts
+if (action.type === 'insight/attachedResults/attach') {
+  // ...
+}
+```
+
+If your code matches these actions by their type string, for example in a Redux middleware, use `insight/attachedResults/setAttachedResults`, `insight/attachedResults/attach` and `insight/attachedResults/detach`.
+
+### Search and Insight
+
+#### `next` is the default query correction mode <!-- KIT-6944 -->
+
+The did-you-mean state and the Insight `DidYouMean` controller default to the `next` query correction mode, like the search `DidYouMean` controller already did in v3. In v3, they defaulted to `legacy`, so an Insight interface, or an engine that enabled did you mean through `loadDidYouMeanActions` without setting a mode, used the index-based corrections. The `next` mode relies on machine learning and needs a query suggestion model in your Coveo organization; without one, no corrections are returned.
+
+**Headless Version 3**
+
+```ts
+const didYouMean = buildDidYouMean(insightEngine);
+```
+
+**Headless Version 4**
+
+```ts
+const didYouMean = buildDidYouMean(insightEngine, {
+  options: {queryCorrectionMode: 'legacy'},
+});
+```
+
+To keep the index-based corrections, pass `queryCorrectionMode: 'legacy'` to the controller, call `updateQueryCorrectionMode('legacy')`, or dispatch `setCorrectionMode('legacy')` of `loadDidYouMeanActions`. To use `next`, make sure your organization has a query suggestion model.
+
+Under `next`, the controller state exposes the correction the same way as under `legacy` and in the commerce `DidYouMean` controller: `queryCorrection.correctedQuery` holds the corrected query and `queryCorrection.wordCorrections` the corrected words, taken from the first correction that the Search API returns, or an empty array when there's none. In v3, `next` left `wordCorrections` undefined, so a UI that highlights the corrected words showed none; it works unchanged in v4.
+
 ### Server-side rendering
 
 Server-side rendering moves out of Headless into the `@coveo/headless-ssr` package, and its API is new.
@@ -155,11 +237,9 @@ You pass the facts of the page (navigator context, context, cart, search paramet
 | Controller props   | Per request, through `controllers`                                                   | Static options in the definers; page facts in `fetchStaticState()`                                                                                                                                              |
 | `enableResults`    | On each definer                                                                      | Once, on the engine definition                                                                                                                                                                                  |
 
-#### Sub-package paths
+#### Sub-package paths <!-- KIT-6941 -->
 
-<!-- decided 2026-12-02, not yet built: the v3 API still ships under /ssr and /ssr-commerce -->
-
-The v3 API of `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` is removed. Server-side rendering moves to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import search from `@coveo/headless-ssr` and commerce from `@coveo/headless-ssr/commerce`.
+The v3 API of `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` is removed. Server-side rendering moves to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import search from `@coveo/headless-ssr` and commerce from `@coveo/headless-ssr/commerce`. The `ssr` and `ssr-commerce` CDN bundles, which set the `CoveoHeadlessSSR` and `CoveoHeadlessCommerceSSR` globals, are removed with no replacement: `@coveo/headless-ssr` ships on npm only, so a page that loads them from the CDN must install it from npm instead.
 
 **Headless Version 3**
 
@@ -650,12 +730,57 @@ const parameters = controller.getSearchParameters(value);
 
 Render each controller by its `type`, `'regular'` or `'hierarchical'`, and call `updateQuery` instead of `updateText` and `search`. Call `select` from the search page's search box; from a standalone search box, redirect with the parameters that `getSearchParameters` returns.
 
+### Insight
+
+Headless never uses the `loading` property of the attached results, so version 4 removes it.
+
+The `AttachedResults` controller replaces the `AttachToCase` controller, which v3 deprecated. One `AttachedResults` controller covers every result of a case, so version 4 removes `AttachToCase`.
+
+| Removed                                                                                                                             | Replacement                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 -->                              |
+| `buildAttachToCase`, `AttachToCase`, `AttachToCaseOptions` and `AttachToCaseProps`                                                  | `buildAttachedResults`, `AttachedResults`, `AttachedResultsOptions` and `AttachedResultsProps` <!-- SFINT-6395 --> |
+
+#### `AttachToCase` controller <!-- KIT-6953 -->
+
+The `AttachToCase` controller, built for one result, is removed. Build one `AttachedResults` controller for the case instead, and pass the result to each of its methods.
+
+**Headless Version 3**
+
+```ts
+const attachToCase = buildAttachToCase(engine, {options: {result, caseId}});
+
+attachToCase.isAttached();
+attachToCase.attach();
+attachToCase.detach();
+```
+
+**Headless Version 4**
+
+```ts
+const attachedResults = buildAttachedResults(engine, {options: {caseId}});
+
+attachedResults.isAttached(result);
+attachedResults.attach(result);
+attachedResults.detach(result);
+```
+
+The `AttachedResults` state lists the attached results of the case in `results`.
+
 ### Search
 
 | Removed                                                                                                                                                                                                     | Replacement                                                                                                                                                               |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `activeTab` of the `registerFacet`, `registerCategoryFacet`, `registerDateFacet` and `registerNumericFacet` payloads, and on the facets of the Search API requests that a `preprocessRequest` hook receives | None: Headless reads the active tab from the engine state, and the `TabManager` controller exposes it <!-- KIT-6383 -->                                                   |
 | `restoreTab` of `loadSearchParameterActions`                                                                                                                                                                | `updateActiveTab` of `loadTabSetActions`, which also resets pagination and deselects the facets hidden on the tab, so dispatch it before restoring them <!-- KIT-6383 --> |
+
+### Generated answer
+
+| Removed                                                                                                                                                                                                                                            | Replacement                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `show()`, `hide()` and the `isVisible` state property of the `GeneratedAnswer` controller (search and insight)                                                                                                                                     | None: the answer is always shown. To save space, use `collapse()` and `expand()` <!-- SFINT-7087 --> |
+| The `isVisible` option of `initialState` in `buildGeneratedAnswer` (search and insight)                                                                                                                                                            | None: remove the option <!-- SFINT-7087 -->                                                          |
+| The `generatedAnswerShowAnswers` and `generatedAnswerHideAnswers` Coveo Usage Analytics events, the `Rga.AnswerAction` events with the `show` and `hide` actions, and the `showGeneratedAnswer` custom data on Coveo Usage Analytics search events | None: these are no longer sent. Update any report or dimension built on them <!-- SFINT-7087 -->     |
 
 ### Server-side rendering
 

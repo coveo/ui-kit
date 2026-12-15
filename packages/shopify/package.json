@@ -43,6 +43,8 @@
   },
   "scripts": {
     "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
+    "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update",
     "dev": "pnpm run build:bundles -- dev",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "build:bundles": "node esbuild.mjs",

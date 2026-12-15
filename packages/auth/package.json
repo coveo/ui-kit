@@ -7,7 +7,7 @@
     "coveo",
     "saml"
   ],
-  "homepage": "https://github.com/coveo/ui-kit/packages/auth#readme",
+  "homepage": "https://github.com/coveo/ui-kit/tree/main/packages/auth#readme",
   "bugs": {
     "url": "https://github.com/coveo/ui-kit/issues"
   },
@@ -35,6 +35,8 @@
   },
   "scripts": {
     "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
+    "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update",
     "dev": "concurrently \"pnpm run build:definitions -- -w\" \"pnpm run build:bundles -- dev\"",
     "build": "pnpm run build:bundles && pnpm run build:definitions",
     "test": "vitest run",

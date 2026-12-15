@@ -114,10 +114,6 @@ export interface GeneratedAnswerBase {
 export interface GeneratedAnswerState extends GeneratedAnswerBase {
   id: string;
   /**
-   * Determines if the generated answer is visible.
-   */
-  isVisible: boolean;
-  /**
    * Determines if the generated answer is enabled.
    */
   isEnabled: boolean;
@@ -156,7 +152,6 @@ export interface GeneratedAnswerState extends GeneratedAnswerBase {
 export function getGeneratedAnswerInitialState(): GeneratedAnswerState {
   return {
     id: '',
-    isVisible: true,
     isEnabled: true,
     isLoading: false,
     isStreaming: false,

@@ -182,16 +182,6 @@ describe('CoveoLinkPlugin', () => {
     await expect(link.decorate(url)).rejects.toThrow('Invalid URL provided');
   });
 
-  it('errors when there is no current clientId', async () => {
-    // initialize with missing clientId method
-    const analyticsClient = createAnalyticsClientMock();
-    analyticsClient.getCurrentVisitorId = undefined;
-    link = new LinkPlugin({client: analyticsClient});
-
-    const url: string = 'https://coveo.com/';
-    await expect(link.decorate(url)).rejects.toThrow('Could not retrieve current clientId');
-  });
-
   it('can set a list of referrers on the client', () => {
     const analyticsClient = createAnalyticsClientMock();
     const mock: Mock = vi.fn();

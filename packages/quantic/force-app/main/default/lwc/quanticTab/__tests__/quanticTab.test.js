@@ -284,6 +284,51 @@ describe('c-quantic-tab', () => {
     });
   });
 
+  describe.each([
+    ['undefined', undefined],
+    ['null', null],
+    ['an empty string', ''],
+  ])('when the name property is %s', (_, name) => {
+    let consoleErrorSpy;
+
+    beforeEach(() => {
+      consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    });
+
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should log an error', async () => {
+      createTestComponent({...defaultOptions, name});
+      await flushPromises();
+
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        'The c-quantic-tab component requires the "name" property to be set.'
+      );
+    });
+
+    it('should display the initialization error component', async () => {
+      const element = createTestComponent({...defaultOptions, name});
+      await flushPromises();
+
+      const initializationError = element.shadowRoot.querySelector(
+        selectors.initializationError
+      );
+      const tabButton = element.shadowRoot.querySelector(selectors.tabButton);
+
+      expect(initializationError).not.toBeNull();
+      expect(tabButton).toBeNull();
+    });
+
+    it('should not build the tab controller with the label as its id', async () => {
+      createTestComponent({...defaultOptions, name});
+      await flushPromises();
+
+      expect(functionsMocks.buildTab).not.toHaveBeenCalled();
+    });
+  });
+
   describe('component behavior during the initial search', () => {
     describe('when the initial search is not yet executed', () => {
       beforeAll(() => {

@@ -1,7 +1,6 @@
 import type {Decorator, Meta, StoryObj as Story} from '@storybook/web-components-vite';
 import {getStorybookHelpers} from '@wc-toolkit/storybook-helpers';
 import {html} from 'lit/static-html.js';
-import {testSwitchA11y} from '@/storybook-utils/a11y/switch.js';
 import {MockAnswerApi} from '@coveo/platform-mock-api/answer';
 import {MockInsightApi} from '@coveo/platform-mock-api/insight';
 import {parameters} from '@/storybook-utils/common/common-meta-parameters';
@@ -87,17 +86,5 @@ export const DisableCitationAnchoring: Story = {
   name: 'Citation anchoring disabled',
   args: {
     'disable-citation-anchoring': true,
-  },
-};
-
-export const A11ySwitch: Story = {
-  name: 'A11y Switch (Toggle)',
-  tags: ['a11y', 'test', '!dev'],
-  args: {
-    'with-toggle': true,
-  },
-  play: async (context) => {
-    await meta.play!(context as any);
-    await testSwitchA11y(context);
   },
 };

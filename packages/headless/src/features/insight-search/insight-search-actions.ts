@@ -106,7 +106,7 @@ export const executeSearch = createAsyncThunk<
       return legacyExecuteSearch(state, config, analyticsAction.legacy);
     }
 
-    addEntryInActionsHistory(state);
+    await addEntryInActionsHistory(state);
 
     const processor = new AsyncInsightSearchThunkProcessor({
       ...config,
@@ -136,7 +136,7 @@ export const fetchPage = createAsyncThunk<
       return legacyFetchPage(state, config, analyticsAction.legacy);
     }
 
-    addEntryInActionsHistory(state);
+    await addEntryInActionsHistory(state);
 
     const processor = new AsyncInsightSearchThunkProcessor({
       ...config,
@@ -236,9 +236,9 @@ export const fetchQuerySuggestions = createAsyncThunk<
   }
 );
 
-export const addEntryInActionsHistory = (state: StateNeededByExecuteSearch) => {
+export const addEntryInActionsHistory = async (state: StateNeededByExecuteSearch) => {
   if (state.configuration.analytics.enabled) {
-    HistoryStore.getInstance().addElement({
+    await HistoryStore.getInstance().addElementAsync({
       name: 'Query',
       ...(state.query?.q && {
         value: state.query.q,

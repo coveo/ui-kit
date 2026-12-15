@@ -22,5 +22,6 @@
     "src/components/index.ts",
     "src/icons.d.ts",
     "src/types/asset-imports.d.ts"
-  ]
+  ],
+  "include": ["src/entry-points/*.ts"]
 }

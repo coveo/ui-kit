@@ -15,7 +15,7 @@
     "msw": "catalog:"
   },
   "devDependencies": {
-    "@coveo/thermidor-schema": "catalog:",
+    "@coveo/converse-schema": "catalog:",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",

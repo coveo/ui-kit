@@ -409,12 +409,35 @@ import {defineCustomElements} from '@coveo/atomic/loader';
 import {defineCustomElements, initializeBindings} from '@coveo/atomic';
 ```
 
-`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular and Atomic React import those same files, and once esbuild keeps a file, it keeps their import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.20 MB to 2.59 MB and the registered components from 26 to 203. In an app without a wrapper, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular and Atomic React import those same files, and once esbuild keeps a file, it keeps their import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.16 MB to 2.47 MB and the registered components from 25 to 199. In an app without a wrapper that imports each component from its own entry point, such as `@coveo/atomic/components/atomic-facet`, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Importing classes from `@coveo/atomic/components` instead also registers components the page doesn't use. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
 
 Build your app with a bundler that drops the unused imports:
 
 - **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. Angular CLI's default builder (`@angular/build:application`) avoids the cost only when your app imports nothing but types from `@coveo/atomic`. An app that needs a value, such as `initializeBindings` in a custom component, has two choices: move to Nx's builder, or keep Angular CLI's builder and its larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
+
+#### Classes imported from `@coveo/atomic/components` with esbuild <!-- KIT-6159 -->
+
+With esbuild, which Angular CLI's default builder runs, importing one class from `@coveo/atomic/components`, as Atomic Angular does, also bundled and registered many components that the app didn't use. esbuild now keeps only the components your app uses, so a component that your app inserts only as HTML, such as through `innerHTML`, is no longer registered unless you import it. This doesn't apply to an app that also imports a value from `@coveo/atomic`: see "`defineCustomElements` and esbuild".
+
+**Atomic Version 3**
+
+```ts
+import {AtomicSearchInterface} from '@coveo/atomic/components';
+
+container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+```
+
+**Atomic Version 4**
+
+```ts
+import {AtomicSearchInterface} from '@coveo/atomic/components';
+import '@coveo/atomic/components/atomic-text';
+
+container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+```
+
+Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it.
 
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
 
@@ -499,6 +522,80 @@ renderItems: () =>
 
 Create the `content` of each suggestion as an `Element`, for example with `document.createElement`.
 
+#### Position of the clear recent searches option <!-- KIT-6945 -->
+
+In `atomic-search-box` and `atomic-commerce-search-box`, the option to clear the recent queries is now a button below the suggestions, under a "Recent searches" title when the recent queries are listed first, because `clear-recent-button-position` defaults to `bottom` instead of `top`. The arrow keys only move through the suggestions, and the Tab key reaches the button. The button uses the `recent-query-clear-button` part, and the title uses the `recent-query-title` part, so styles on the `recent-query-title-item`, `recent-query-title-content` and `recent-query-clear` parts no longer apply.
+
+**Atomic Version 3**
+
+```html
+<atomic-search-box></atomic-search-box>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-search-box clear-recent-button-position="top"></atomic-search-box>
+```
+
+To keep the clear option as the first suggestion, set `clear-recent-button-position` to `top`. Otherwise, move your styles to the `recent-query-clear-button` and `recent-query-title` parts.
+
+### Translations
+
+#### `coveo-online-help` translation key <!-- KIT-4438 -->
+
+The documentation link of `atomic-query-error`, `atomic-commerce-query-error`, `atomic-insight-query-error` and `atomic-recs-error` now reads "Coveo documentation", since the "Coveo Online Help" site no longer exists. Its translation key is renamed from `coveo-online-help` to `coveo-documentation`.
+
+**Atomic Version 3**
+
+```ts
+searchInterface.i18n.addResourceBundle('en', 'translation', {
+  'coveo-online-help': 'Read the docs',
+});
+```
+
+**Atomic Version 4**
+
+```ts
+searchInterface.i18n.addResourceBundle('en', 'translation', {
+  'coveo-documentation': 'Read the docs',
+});
+```
+
+If you register your own translation for this link, rename its key to `coveo-documentation`. A translation still registered under `coveo-online-help` is ignored, without an error, and the link shows the default text. Otherwise, there's nothing to do.
+
+### Analytics
+
+#### Coveo UA-only analytics options <!-- KIT-6961 -->
+
+The `initialize` method of `atomic-search-interface`, `atomic-recs-interface` and `atomic-insight-interface` takes the Headless engine configuration, whose `analytics` option is now typed by protocol: `analyticsClientMiddleware`, `anonymous` and `disableBrowserPrivacySignals` are TypeScript errors unless `analyticsMode` is `'legacy'`.
+
+**Atomic Version 3**
+
+```ts
+await searchInterface.initialize({
+  accessToken: '<ACCESS_TOKEN>',
+  organizationId: '<ORGANIZATION_ID>',
+  analytics: {anonymous: true},
+});
+```
+
+**Atomic Version 4**
+
+```ts
+await searchInterface.initialize({
+  accessToken: '<ACCESS_TOKEN>',
+  organizationId: '<ORGANIZATION_ID>',
+  analytics: {analyticsMode: 'legacy', anonymous: true},
+});
+```
+
+If you use Coveo UA, set `analyticsMode: 'legacy'` in `initialize`; otherwise, remove these options. The same applies to the `initialize` method of the Atomic Angular wrappers.
+
+Without `analyticsMode`, the interfaces now build the same analytics configuration as with `analyticsMode: 'next'`, the Headless default. They no longer add their Coveo UA analytics client middleware, and `atomic-insight-interface` now reports the `@coveo/atomic` version in the analytics `source` of its Insight API requests and Event Protocol events, as it already did with `'next'`. Apart from that, the requests that Atomic's components send don't change.
+
+Atomic adds its Coveo UA augmentation (the Atomic version and, in `atomic-search-interface`, the facet titles) only when `initialize` gets `analyticsMode: 'legacy'`. An engine that starts on Event Protocol and switches to Coveo UA later with `updateAnalyticsConfiguration` sends Coveo UA events without it.
+
 ### Commerce interfaces
 
 #### Regional formatting in commerce interfaces <!-- KIT-6282 -->
@@ -543,16 +640,17 @@ Links that carry `perPage` or `sortCriteria` still restore them, and an explicit
 
 ### Interface components
 
-| Removed                                                                                                                                                                  | Replacement                                                                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                                                                   | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                          |
-| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                                                                 | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                   |
-| `store` and `registerFieldsToInclude()` on `atomic-insight-interface`                                                                                                    | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight` <!-- decided 2026-10-31, not yet built --> |
-| The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                       | `updateLocale({language, country, currency})`, where each property is optional <!-- decided 2026-10-31, not yet built -->                                                                       |
-| The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                      | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
-| The `localize-with-country` attribute and `localizeWithCountry` property on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 --> | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                     |
-| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                                                                  | None: nothing sets it, so it never holds an error                                                                                                                                               |
-| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                                                                | None: nothing sets it, so it never holds an error                                                                                                                                               |
+| Removed                                                                                                                                                                  | Replacement                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                                                                   | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                                                 |
+| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                                                                 | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                                          |
+| `store` and `registerFieldsToInclude()` on `atomic-insight-interface` <!-- KIT-5008 -->                                                                                  | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight`. The interface still registers its `fields-to-include` on its own |
+| The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6943 -->                     | `updateLocale({language, country, currency})`, where each property is optional. A call with separate arguments, or with none, logs an error and changes nothing                                                        |
+| The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                      | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                                                   |
+| The `localize-with-country` attribute and `localizeWithCountry` property on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 --> | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                                            |
+| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                                                                  | None: nothing sets it, so it never holds an error                                                                                                                                                                      |
+| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                                                                | None: nothing sets it, so it never holds an error                                                                                                                                                                      |
+| `closeRelevanceInspector()` on `atomic-search-interface`, its Angular wrapper and its React components <!-- KIT-6385 -->                                                 | None: the relevance inspector closes from its own dialog. Delete the call                                                                                                                                              |
 
 ### Boolean attributes that default to `true` <!-- KIT-4412 -->
 
@@ -589,6 +687,12 @@ searchInterface.disableAnalytics = !consentGiven;
 | `atomic-commerce-timeframe-facet` <!-- KIT-6654 -->                         | None: the Commerce API removes date range facets in June 2027. Remove the date range facets from your commerce facet configuration, and any code that uses or styles this component |
 | The `atomic/dateInputApply` event of the timeframe facets <!-- KIT-6386 --> | The `atomic-date-input-apply` event, which has the same detail                                                                                                                      |
 
+### Generated answer
+
+| Removed                                                                                                | Replacement                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `with-toggle` and the `toggle` part on `atomic-generated-answer` and `atomic-insight-generated-answer` | None: the answer is always shown, and the visibility saved in the local storage under `coveo-generated-answer-data` is no longer read, so end users who had hidden the answer now see it. To save space, set `collapsible`, which has no effect on `atomic-generated-answer` when follow-up questions are enabled <!-- SFINT-7087 --> |
+
 ### Search box suggestions
 
 | Removed                                                                                | Replacement                                                 |
@@ -622,9 +726,10 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Other components
 
-| Removed                               | Replacement                                                                                                                                                                                                           |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-focus-trap` <!-- KIT-6750 --> | The native `<dialog>` element opened with `showModal()`, the `inert` attribute on the content to hide, or a focus trap library such as `focus-trap`. Atomic's own modals and facet popovers trap the focus without it |
+| Removed                                                                                                                                                         | Replacement                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-focus-trap` <!-- KIT-6750 -->                                                                                                                           | The native `<dialog>` element opened with `showModal()`, the `inert` attribute on the content to hide, or a focus trap library such as `focus-trap`. Atomic's own modals and facet popovers trap the focus without it |
+| The `onSelectSource`, `onBeginDelayedSelectSource` and `onCancelPendingSelectSource` properties of the internal `atomic-smart-snippet-source` <!-- KIT-6385 --> | The `select-source`, `begin-delayed-select-source` and `cancel-pending-select-source` events of the same component                                                                                                    |
 
 ### Atomic Angular
 

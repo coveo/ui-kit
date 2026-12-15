@@ -31,4 +31,5 @@ UserInterfaceState.xcuserstate
 /playwright/.cache/
 
 /dev/public/
+/dev/cdn-entry.json
 

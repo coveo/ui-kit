@@ -42,7 +42,7 @@ const buildRoutedResponse = ({routedEvent}: {routedEvent: ConverseEvent}): Conve
 const CATALOG_ID = 'https://schema.thermidor.coveo.com/a2-ui/catalog.json';
 
 // The server-owned root prefix under which all Component_State lives in the A2-UI data model.
-// Mirrors @coveo/thermidor-schema's STATE_NAMESPACE. This package intentionally has NO dependency
+// Mirrors @coveo/converse-schema's STATE_NAMESPACE. This package intentionally has NO dependency
 // on the schema package (adding one would mutate the lockfile/catalog), so the small path helper
 // is duplicated locally rather than imported.
 const STATE_NAMESPACE = '/state';
@@ -185,7 +185,7 @@ const PLACEHOLDER_REQUIRED_PROPS: Readonly<Record<string, readonly string[]>> = 
   ProductResearchCard: ['product', 'summary', 'bullets'],
 };
 
-// A loading placeholder, as the agent streams it in Thermidor mode before a block's content: a
+// A loading placeholder, as the agent streams it in Converse mode before a block's content: a
 // `createSurface` with a root of the block's component type, its required props bound, and a data
 // model that only sets `isLoading: true`. The surface id is opaque; the content later deletes this
 // surface and creates its own, in a snapshot that replaces the placeholder's activity in place.
@@ -230,7 +230,7 @@ function progressBlockState(done: ProgressStep[], active: ProgressStep[]) {
   };
 }
 
-// The agent's progress (Thermidor ADR-028): a ProgressBlock created once, right after RUN_STARTED,
+// The agent's progress (Converse ADR-028): a ProgressBlock created once, right after RUN_STARTED,
 // with the steps it started.
 function createProgressBlock(active: ProgressStep[]): ConverseEvent {
   return ActivitySnapshot({

@@ -43,6 +43,47 @@ describe('the npm ESM build', () => {
     expect(headlessVersion).toBe(version);
   });
 
+  it('should let esbuild bundle only the components that a class imported from @coveo/atomic/components needs', async () => {
+    const {build} = await import('esbuild');
+    const bundledComponents = async (contents) => {
+      const {metafile} = await build({
+        stdin: {contents, resolveDir: fileURLToPath(new URL('..', import.meta.url))},
+        bundle: true,
+        format: 'esm',
+        write: false,
+        metafile: true,
+        logLevel: 'silent',
+        plugins: [
+          {
+            name: 'other-packages-external',
+            setup: (pluginBuild) =>
+              pluginBuild.onResolve({filter: /^[^./]/}, ({path}) =>
+                path.startsWith('@coveo/atomic') ? undefined : {path, external: true}
+              ),
+          },
+        ],
+      });
+      const [output] = Object.values(metafile.outputs);
+      return Object.entries(output.inputs)
+        .filter(([, {bytesInOutput}]) => bytesInOutput > 0)
+        .map(
+          ([file]) => file.match(/dist\/esm\/components\/[a-z]+\/(atomic-[a-z0-9-]+)\/\1\.js$/)?.[1]
+        )
+        .filter(Boolean)
+        .sort();
+    };
+
+    const throughBarrel = await bundledComponents(
+      "import {AtomicSearchBox} from '@coveo/atomic/components'; console.log(AtomicSearchBox);"
+    );
+
+    expect(throughBarrel).toContain('atomic-search-box');
+    expect(
+      throughBarrel,
+      'esbuild keeps every side-effectful module that a bundled barrel re-exports from directly, so the src/components/*/index.ts barrels re-export through the src/barrel/ modules.'
+    ).toEqual(await bundledComponents("import '@coveo/atomic/components/atomic-search-box';"));
+  });
+
   describe('asset and lang URLs', () => {
     /**
      * Runs `getAssetPath` of the build in a separate Node.js process, with the build's modules

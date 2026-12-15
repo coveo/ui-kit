@@ -8,7 +8,7 @@ import {
 } from '../../../utils/validate-payload.js';
 import {
   analyticsConfigurationSchema,
-  type UpdateAnalyticsConfigurationActionCreatorPayload,
+  type SharedAnalyticsConfigurationPayload,
   type UpdateBasicConfigurationActionCreatorPayload,
 } from '../../configuration/configuration-actions.js';
 
@@ -48,7 +48,7 @@ export const updateProxyBaseUrl = createAction(
 );
 
 export type UpdateAnalyticsConfigurationPayload = Pick<
-  UpdateAnalyticsConfigurationActionCreatorPayload,
+  SharedAnalyticsConfigurationPayload,
   'enabled' | 'proxyBaseUrl' | 'source' | 'trackingId'
 >;
 

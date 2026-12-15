@@ -185,14 +185,7 @@ const browserModulesConfig = {
     file: `./dist/browser.js`,
     format: 'es',
   },
-  plugins: [
-    nodeResolve({preferBuiltins: true}),
-    versionReplace(),
-    typescript({
-      tsconfig: './tsconfig.json',
-      target: 'es6',
-    }),
-  ],
+  plugins: [nodeResolve({preferBuiltins: true}), versionReplace(), tsPlugin()],
 };
 
 /**
@@ -266,10 +259,6 @@ const unbundledModulesConfig = {
     versionReplace(),
     typescript({
       tsconfig: './tsconfig.json',
-      // ES2020 keeps async/await native so no `tslib` helper import is emitted, which would
-      // otherwise leak a `node_modules/` path into the per-module output.
-      target: 'es2020',
-      importHelpers: false,
       declaration: false,
       declarationMap: false,
       declarationDir: undefined,
@@ -291,10 +280,7 @@ const reactNativeConfig = {
   plugins: [
     nodeResolve({preferBuiltins: true}),
     versionReplace(),
-    typescript({
-      tsconfig: './tsconfig.json',
-      target: 'es6',
-    }),
+    tsPlugin(),
     versionReplaceInDeclaration(),
     declarationImportExtensions(),
   ],

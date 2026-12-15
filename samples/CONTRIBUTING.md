@@ -56,7 +56,7 @@ Every sample **must** have:
 samples/
 ├── atomic/           # @coveo/atomic and @coveo/atomic-react samples
 ├── headless/         # @coveo/headless client-side rendering samples
-└── headless-ssr/     # @coveo/headless server-side rendering samples
+└── headless-ssr/     # @coveo/headless-ssr server-side rendering samples
 ```
 
 ## Naming Convention
@@ -71,7 +71,7 @@ samples/
 
 - `headless/search-vite`: Vanilla headless search (JS + Vite)
 - `headless/commerce-react`: Headless commerce with React
-- `headless-ssr/commerce-nextjs`: Headless SSR commerce with Next.js
+- `headless-ssr/commerce-nextjs-v4`: Headless SSR commerce with Next.js, `-v4` variant
 - `atomic/search-commerce-angular`: Combined search + commerce in Angular
 
 **Package name in `package.json`:**
@@ -96,7 +96,7 @@ Samples carry the `@coveo/ui-kit-sample-*` name from the start (matching the `--
 
 - **`atomic/`**: Uses `@coveo/atomic` or `@coveo/atomic-react` components
 - **`headless/`**: Uses `@coveo/headless` controllers with client-side rendering
-- **`headless-ssr/`**: Uses `@coveo/headless-react` or similar with server-side rendering
+- **`headless-ssr/`**: Uses `@coveo/headless-ssr` with server-side rendering
 
 ### 2. Use sample credentials
 

@@ -9,7 +9,9 @@ export const setToNonEmptyQueryCorrection = (
   const nonOptionalQueryCorrection = {
     ...emptyNextCorrection(),
     ...correction,
-    correctedQuery: correction?.correctedQuery || correction?.corrections[0]?.correctedQuery || '',
+    correctedQuery:
+      correction?.correctedQuery || correction?.corrections?.[0]?.correctedQuery || '',
+    wordCorrections: correction?.corrections?.[0]?.wordCorrections ?? [],
   };
 
   state.queryCorrection = nonOptionalQueryCorrection;

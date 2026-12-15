@@ -1,6 +1,6 @@
-# Headless Commerce SSR with React Router (Headless v4)
+# Headless Commerce SSR with React Router
 
-The v4 twin of [`commerce-react-router`](../commerce-react-router/): the same storefront pages, built on the server-side rendering (SSR) API of Headless v4 and React Router (framework mode). Products are fetched and rendered on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
+Storefront pages built on the server-side rendering (SSR) API of `@coveo/headless-ssr` and React Router (framework mode). Products are fetched and rendered on the server, then hydrated in the browser. It runs against the public `searchuisamples` organization with no configuration required.
 
 > **Preview**: Headless v4 publishes this API in the `@coveo/headless-ssr` package, which is not on npm before the v4 release. The API may change until then.
 

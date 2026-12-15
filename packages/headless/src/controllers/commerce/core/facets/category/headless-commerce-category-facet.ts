@@ -174,7 +174,7 @@ export function buildCategoryFacet(
   };
 }
 
-export const getCategoryFacetState = (
+const getCategoryFacetState = (
   coreState: CoreCommerceFacetState<CategoryFacetValue>,
   facetSearchSelector: ReturnType<typeof categoryFacetSearchStateSelector>,
   request: CategoryFacetRequest | undefined
