@@ -179,6 +179,25 @@ const config: StorybookConfig = {
       ],
     });
   },
+  storySorts: [
+    {
+      method: 'alphabetical',
+      order: [
+        'Coveo Atomic Storybook',
+        'Search',
+        ['Introduction', 'Example Pages', '*'],
+        'Commerce',
+        ['Introduction', 'Example Pages', '*'],
+        'Recommendations',
+        ['Introduction', 'Example Pages', '*'],
+        'Insight',
+        ['Introduction', 'Example Pages', '*'],
+        'Common',
+        ['Introduction', 'Example Pages', '*'],
+        '*',
+      ],
+    },
+  ],
 };
 
 const virtualAssetsList = (): Plugin => {
