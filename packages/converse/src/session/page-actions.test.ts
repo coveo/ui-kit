@@ -206,6 +206,7 @@ describe('page actions (ADR-022)', () => {
       language: 'en',
       country: 'US',
       currency: 'USD',
+      a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: ['catalog-1']}},
     });
   });
 
@@ -246,6 +247,29 @@ describe('page actions (ADR-022)', () => {
       conversationSessionId: 'gateway-session',
       conversationToken: 'gateway-token',
     });
+  });
+
+  it("carries the keys from initialize's answer, while initialize still streams", async () => {
+    const session = createSession({...baseConfig, initialize: true});
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    calls[0].emit({
+      type: 'RUN_STARTED',
+      conversationSessionId: 'gateway-session',
+      conversationToken: 'gateway-token',
+    });
+    await vi.waitFor(() => expect(session.sessionToken).toBe('gateway-token'));
+
+    void session.dispatchAction(PRODUCT_VIEW);
+
+    expect(session.request).toEqual({kind: 'initialize'});
+    expect(calls[1].request).toMatchObject({
+      action: {name: 'productView'},
+      conversationSessionId: 'gateway-session',
+      conversationToken: 'gateway-token',
+    });
+    calls[0].emit({type: 'RUN_FINISHED'});
+    calls[0].close();
+    await vi.waitFor(() => expect(session.request).toBeUndefined());
   });
 
   it('does not suppress initialize when dispatched in the same task, and is sent while it streams', async () => {
