@@ -108,29 +108,30 @@ export default class QuanticResultHighlightedTextField extends LightningElement 
         `${this.field}Highlights`
       );
 
-    if (proxiedHighlights && this.headless?.HighlightUtils?.highlightString) {
-      // Shallow-copy each highlight keyword into a plain object to avoid the Salesforce Locker Service proxy handling.
-      // Without this, every .offset / .length access inside highlightString triggers the proxy which is expensive at scale.
-      const highlights = Array.isArray(proxiedHighlights)
-        ? proxiedHighlights.map((h) => ({
-            offset: h.offset,
-            length: h.length,
-          }))
-        : proxiedHighlights;
-      const openingDelimiter = '<b class="highlighted-field__highlight">';
-      const closingDelimiter = '</b>';
-      const highlightedValue = this.headless.HighlightUtils.highlightString({
-        content: fieldValue,
-        openingDelimiter,
-        closingDelimiter,
-        highlights,
-      });
-      // eslint-disable-next-line @lwc/lwc/no-inner-html
-      this.resultTextValueElement.innerHTML = highlightedValue;
-    } else {
-      // eslint-disable-next-line @lwc/lwc/no-inner-html
-      this.resultTextValueElement.innerHTML = fieldValue;
+    if (
+      typeof fieldValue !== 'string' ||
+      !this.headless.HighlightUtils?.highlightString
+    ) {
+      this.resultTextValueElement.textContent = fieldValue;
+      return;
     }
+
+    // Shallow-copy each highlight keyword into a plain object to avoid the Salesforce Locker Service proxy handling.
+    // Without this, every .offset / .length access inside highlightString triggers the proxy which is expensive at scale.
+    const highlights = Array.isArray(proxiedHighlights)
+      ? proxiedHighlights.map((h) => ({
+          offset: h.offset,
+          length: h.length,
+        }))
+      : [];
+    const highlightedValue = this.headless.HighlightUtils.highlightString({
+      content: fieldValue,
+      openingDelimiter: '<b class="highlighted-field__highlight">',
+      closingDelimiter: '</b>',
+      highlights,
+    });
+    // eslint-disable-next-line @lwc/lwc/no-inner-html
+    this.resultTextValueElement.innerHTML = highlightedValue;
   }
 
   get resultTextValueElement() {
