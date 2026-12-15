@@ -41,14 +41,14 @@ For each change:
 
 1. Grep `packages/quantic/force-app` (production components, example components and solution examples) for the affected patterns.
 2. Read every hit and decide: affected, not affected (say why), or not applicable (feature unused).
-3. Pick the coverage: a new Playwright test, an existing spec, a successful deploy (compile-time changes), or a manual visual check.
+3. Pick the coverage: a regression test (Jest or Playwright) that fails at the old version, a smoke check that only shows the component still works at the new version, an existing spec, a successful deploy (compile-time changes), or a manual visual check.
 
 Use this format; it goes in the PR description in a collapsed `<details>` block:
 
 ```markdown
 | Version | Change | Impact on Quantic | Coverage |
 | --- | --- | --- | --- |
-| 60.0 | `lwc:if` and `for:each` fragments use empty comment nodes instead of empty text nodes | `quanticUtils` focus helpers walked `childNodes` and only skipped text nodes (fixed) | Quickview focus tests |
+| 60.0 | `lwc:if` and `for:each` fragments use empty comment nodes instead of empty text nodes | `quanticUtils` focus helpers walked `childNodes` and only skipped text nodes (fixed) | `accessibilityUtils` Jest tests |
 | 61.0 | `ElementInternals` | None (not used) | Not applicable |
 ```
 
@@ -68,12 +68,19 @@ Fix any code the changelog marks as affected, in a separate commit with its own 
 
 For each row marked "affected" or "behavior to guard", add a test to the component's `e2e/` suite (fixture, page object and spec; see `packages/quantic/docs/adding-tests.md`). Guidelines:
 
-- Test only the behavior of the Quantic components, not how Salesforce works on its side. Don't assert what the LWC engine or compiler does by itself (that a comment node is rendered, that `connectedCallback` runs again), how LWS or Lightning Locker distort APIs, or how base `lightning-*` components, Experience Builder or the platform render. Assert what the Quantic component does as a result: which element gets focus, how many items it displays, how many searches it sends.
-- Test the observable behavior the version changes, not the version itself: focus order, the number of rendered items, a single search request, attributes set on slotted content.
-- Add a short comment above the `describe` naming the gate, for example `// From LWC API version 60, ...`, so the reason for the test survives.
+- Test only the behavior of the Quantic components, not how Salesforce works on its side. Don't assert what the LWC engine or compiler does by itself (that a comment node is rendered, that `connectedCallback` runs again), how LWS or Lightning Locker distort APIs, or how base `lightning-*` components, Experience Builder or the platform render. Assert what the Quantic component does as a result: which element gets focus, how many items it displays, whether it updates after a search.
+- Test the observable behavior the version changes, not the version itself: focus order, the number of rendered items, updated values after a search, attributes set on slotted content.
+- Add a short comment above the `describe` saying what the test checks. Name the gate (for example `// From LWC API version 60, ...`) only for a regression test; for a smoke check, say it checks that the component still works at the new version.
 - Collect `pageerror` events and expect none, since many versioned regressions surface as thrown errors.
-- Count requests with `page.on('request')` when the risk is duplicate subscriptions (lifecycle changes).
 - Follow the suite's existing mocks and use cases (search and insight).
+
+### Show that each test fails at the old version
+
+A test is a regression test only if it fails without the change. For each new test, use the method of step 5:
+
+1. Temporarily set the involved bundles' `js-meta.xml` back to their old versions (and revert the fix, if there is one), deploy only those bundles to the scratch org, and run the test.
+2. Restore only those files, redeploy them, and confirm the org is back on the new version.
+3. If the test failed at the old version, keep it as a regression test. If it passed, call it a smoke check in the changelog, and cover the regression with a unit test instead when the e2e environment can't show it (for example, the Aura example communities didn't show the facet manager reconnect, but Jest did).
 
 ### Run every suite with LWS enabled and with LWS disabled
 

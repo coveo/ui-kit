@@ -33,7 +33,7 @@ CSS scope tokens become lowercase, and static `<svg>` subtrees are optimized.
 - **Quantic notes:**
   - The focus helpers in `quanticUtils/accessibilityUtils.js` and `quanticModalA11yHandler` only skipped text nodes. They were fixed to skip every non-element node.
   - `quanticResultQuickview`, `quanticDocumentSuggestion`, `quanticSort` and `quanticCarousel` read named slots only.
-- **Tests:** focus wrapping in modals (quickview), `data-id` on slotted content, exact slotted sort options, carousel page count.
+- **Tests:** Jest tests of the focus helpers with comment nodes among the children (`accessibilityUtils.test.js`). The quickview, sort and carousel e2e tests read named slots, so they pass at the old version too: they are smoke checks.
 
 ### USE_FRAGMENTS_FOR_LIGHT_DOM_SLOTS
 
@@ -49,12 +49,12 @@ Changes to the compiler output only. Existing tests cover them.
 
 ### Native lifecycle timing
 
-`connectedCallback` and `disconnectedCallback` run again when a component is moved in the DOM, including when a list is reordered. On the Salesforce platform this applies from API 61; it isn't listed in the `@lwc/shared` map.
+`connectedCallback` and `disconnectedCallback` run again when a component is moved in the DOM, including when a list is reordered. It isn't listed in the `@lwc/shared` map. It was observed in Jest: moving a facet to a new parent fired `disconnectedCallback` then `connectedCallback`. On the Aura example communities, a facet manager move didn't stop the facets from updating, and the e2e spec passed with the code from before the fix, so e2e on those sites can't show this regression.
 
 - **Affects:** components that subscribe or register in `connectedCallback` and are moved by `appendChild` or `insertBefore`, or rendered in a reordered `for:each`.
 - **Grep:** `grep -rnE 'appendChild|insertBefore|replaceChildren' --include='*.js' . | grep -v __tests__`
 - **Quantic notes:** `quanticFacetManager` moves facets with `appendChild`, so each facet reconnects. The facet resubscription had to skip facets that failed to build.
-- **Tests:** reorder facets several times, then expect values in every facet, one search per interaction, and no page errors.
+- **Tests:** unit tests that move the component to a new parent and expect it to subscribe again (see the `quanticFacet` Jest tests). An e2e test that reorders facets several times and expects values in every facet and no page errors is a smoke check on the Aura sites. Check an LWR site separately.
 
 ### USE_LIGHT_DOM_SLOT_FORWARDING, ENABLE_ELEMENT_INTERNALS_AND_FACE
 
