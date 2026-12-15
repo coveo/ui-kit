@@ -6,14 +6,9 @@ export type NumericFacetExtraProperties = {
 type NumericFacetDomain = {
   min: number;
   max: number;
-  increment: number;
 };
 
 type NumericFacetInterval = 'continuous' | 'discrete' | 'even' | 'equiprobable';
-
-export type CategoryFacetDelimitingCharacter = {
-  delimitingCharacter: string;
-};
 
 /**
  * The type of a commerce facet.

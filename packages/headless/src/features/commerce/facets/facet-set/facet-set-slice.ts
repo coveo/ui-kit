@@ -8,7 +8,6 @@ import {selectCategoryFacetSearchResult} from '../../../facets/facet-search-set/
 import {selectFacetSearchResult} from '../../../facets/facet-search-set/specific/specific-facet-search-actions.js';
 import {convertFacetValueToRequest} from '../../../facets/facet-set/facet-set-slice.js';
 import {findExactRangeValue} from '../../../facets/range-facets/generic/range-facet-reducers.js';
-import {convertToNumericRangeRequests} from '../../../facets/range-facets/numeric-facet-set/numeric-facet-set-slice.js';
 import {setContext, setView} from '../../context/context-actions.js';
 import {fetchProductListing} from '../../product-listing/product-listing-actions.js';
 import {restoreProductListingParameters} from '../../product-listing-parameters/product-listing-parameters-actions.js';
@@ -24,7 +23,6 @@ import {
   clearAllCoreFacets,
   deleteAllCoreFacets,
   deselectAllValuesInCoreFacet,
-  updateAutoSelectionForAllCoreFacets,
   updateCoreFacetFreezeCurrentValues,
   updateCoreFacetNumberOfValues,
 } from '../core-facet/core-facet-actions.js';
@@ -52,7 +50,11 @@ import type {
   NumericFacetRequest,
   RegularFacetRequest,
 } from './interfaces/request.js';
-import type {AnyFacetResponse, CategoryFacetValue} from './interfaces/response.js';
+import type {
+  AnyFacetResponse,
+  CategoryFacetValue,
+  NumericFacetValue,
+} from './interfaces/response.js';
 
 export const commerceFacetSetReducer = createReducer(
   getCommerceFacetSetInitialState(),
@@ -87,8 +89,6 @@ export const commerceFacetSetReducer = createReducer(
           return;
         }
 
-        facetRequest.preventAutoSelect = true;
-
         const existingValue = facetRequest.values.find((req) => req.value === selection.value);
         if (!existingValue) {
           insertNewValue(facetRequest, selection);
@@ -105,8 +105,6 @@ export const commerceFacetSetReducer = createReducer(
         if (!facetRequest || !ensureNumericFacetRequest(facetRequest)) {
           return;
         }
-
-        facetRequest.preventAutoSelect = true;
 
         const existingValue = findExactRangeValue(facetRequest.values, selection);
         if (!existingValue) {
@@ -167,7 +165,6 @@ export const commerceFacetSetReducer = createReducer(
         const {rawValue} = value;
 
         facetRequest.freezeCurrentValues = true;
-        facetRequest.preventAutoSelect = true;
 
         const existingValue = facetRequest.values.find((v) => v.value === rawValue);
 
@@ -213,11 +210,6 @@ export const commerceFacetSetReducer = createReducer(
 
         facetRequest.numberOfValues = numberOfValues;
       })
-      .addCase(updateAutoSelectionForAllCoreFacets, (state, action) =>
-        Object.values(state).forEach((slice) => {
-          slice.request.preventAutoSelect = !action.payload.allow;
-        })
-      )
       .addCase(updateCoreFacetFreezeCurrentValues, (state, action) => {
         const {facetId, freezeCurrentValues} = action.payload;
         const facetRequest = state[facetId]?.request;
@@ -318,7 +310,6 @@ function handleDeselectAllFacetValues(request: AnyFacetRequest) {
       request.initialNumberOfValues = undefined;
       request.numberOfValues = undefined;
       request.values = [];
-      request.preventAutoSelect = true;
       break;
 
     case 'numericalRange':
@@ -397,25 +388,15 @@ function updateStateFromFacetResponse(
   facetRequest.type = facetResponse.type;
   facetRequest.values = getFacetRequestValuesFromFacetResponse(facetResponse) ?? [];
   facetRequest.freezeCurrentValues = false;
-  facetRequest.preventAutoSelect = false;
-  if (facetResponse.type === 'hierarchical' && ensureCategoryFacetRequest(facetRequest)) {
-    facetRequest.delimitingCharacter = facetResponse.delimitingCharacter;
-  } else if (facetResponse.type === 'numericalRange') {
+  if (facetResponse.type === 'numericalRange') {
     facetRequest.interval = facetResponse.interval;
-    if (facetResponse.domain) {
-      facetRequest.domain = {
-        min: facetResponse.domain.min,
-        max: facetResponse.domain.max,
-        increment: facetResponse.domain.increment,
-      };
-    }
   }
 }
 
 function getFacetRequestValuesFromFacetResponse(facetResponse: AnyFacetResponse) {
   switch (facetResponse.type) {
     case 'numericalRange':
-      return convertToNumericRangeRequests(facetResponse.values);
+      return facetResponse.values.map(convertNumericFacetValueToRequest);
     case 'hierarchical':
       return facetResponse.values.map(convertCategoryFacetValueToRequest);
     case 'regular':
@@ -423,6 +404,15 @@ function getFacetRequestValuesFromFacetResponse(facetResponse: AnyFacetResponse)
     default:
       return;
   }
+}
+
+function convertNumericFacetValueToRequest({
+  start,
+  end,
+  endInclusive,
+  state,
+}: NumericFacetValue): NumericRangeRequest {
+  return {start, end, endInclusive, state};
 }
 
 export function convertCategoryFacetValueToRequest(

@@ -14,17 +14,12 @@ interface FacetValueRequest {
 }
 
 interface FacetRequest {
-  facetId: string;
   field: string;
   type: string;
   values?: FacetValueRequest[];
   numberOfValues?: number;
-  initialNumberOfValues?: number;
   freezeCurrentValues?: boolean;
-  preventAutoSelect?: boolean;
-  isFieldExpanded?: boolean;
-  delimitingCharacter?: string;
-  retrieveCount?: number;
+  interval?: string;
 }
 
 interface RequestBody {
@@ -119,7 +114,7 @@ function applyFacetSelections(
   requestFacets: FacetRequest[]
 ): ResponseFacet[] {
   return responseFacets.map((resFacet) => {
-    const reqFacet = requestFacets.find((rf) => rf.facetId === resFacet.facetId);
+    const reqFacet = requestFacets.find((rf) => rf.field === resFacet.field);
     if (!reqFacet) return resFacet;
 
     const updatedFacet = {...resFacet};

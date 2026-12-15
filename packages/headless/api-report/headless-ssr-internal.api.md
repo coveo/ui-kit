@@ -135,12 +135,10 @@ type AnyFacetRequest = FacetRequest | RangeFacetRequest | CategoryFacetRequest;
 // Warning: (ae-forgotten-export) The symbol "BaseCommerceFacetRequest" needs to be exported by the entry point ssr-internal.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "AnyFacetValueRequest_2" needs to be exported by the entry point ssr-internal.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "FacetType_2" needs to be exported by the entry point ssr-internal.index.d.ts
-// Warning: (ae-forgotten-export) The symbol "CategoryFacetDelimitingCharacter" needs to be exported by the entry point ssr-internal.index.d.ts
-// Warning: (ae-forgotten-export) The symbol "NumericFacetExtraProperties" needs to be exported by the entry point ssr-internal.index.d.ts
-// Warning: (ae-forgotten-export) The symbol "FreezableFacetRequestProperties" needs to be exported by the entry point ssr-internal.index.d.ts
+// Warning: (ae-forgotten-export) The symbol "NumericFacetIntervalProperty" needs to be exported by the entry point ssr-internal.index.d.ts
 //
 // @public (undocumented)
-type AnyFacetRequest_2 = BaseCommerceFacetRequest<AnyFacetValueRequest_2, FacetType_2> & Partial<CategoryFacetDelimitingCharacter & NumericFacetExtraProperties & FreezableFacetRequestProperties>;
+type AnyFacetRequest_2 = BaseCommerceFacetRequest<AnyFacetValueRequest_2, FacetType_2> & Partial<NumericFacetIntervalProperty>;
 
 // Warning: (ae-forgotten-export) The symbol "FacetResponse" needs to be exported by the entry point ssr-internal.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "RangeFacetResponse" needs to be exported by the entry point ssr-internal.index.d.ts
@@ -278,6 +276,7 @@ type BaseCommerceFacetRequest<Value, Type extends FacetType_2> = Pick<FacetReque
     values: Value[];
     initialNumberOfValues?: number;
     numberOfValues?: number;
+    freezeCurrentValues?: boolean;
 };
 
 // @public (undocumented)
@@ -493,11 +492,6 @@ interface CaseContextParam {
     caseContext?: Record<string, string>;
 }
 
-// @public (undocumented)
-type CategoryFacetDelimitingCharacter = {
-    delimitingCharacter: string;
-};
-
 // Warning: (ae-forgotten-export) The symbol "CurrentValues" needs to be exported by the entry point ssr-internal.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "Delimitable" needs to be exported by the entry point ssr-internal.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "Type" needs to be exported by the entry point ssr-internal.index.d.ts
@@ -524,7 +518,7 @@ type CategoryFacetResponse = BaseFacetResponse<CategoryFacetValue_2>;
 // Warning: (ae-forgotten-export) The symbol "InitialNumberOfValuesProperty" needs to be exported by the entry point ssr-internal.index.d.ts
 //
 // @public (undocumented)
-type CategoryFacetResponse_2 = BaseFacetResponse_2<CategoryFacetValue, 'hierarchical'> & CategoryFacetDelimitingCharacter & InitialNumberOfValuesProperty;
+type CategoryFacetResponse_2 = BaseFacetResponse_2<CategoryFacetValue, 'hierarchical'> & InitialNumberOfValuesProperty;
 
 // Warning: (ae-forgotten-export) The symbol "BaseFacetSearchResponse" needs to be exported by the entry point ssr-internal.index.d.ts
 // Warning: (ae-forgotten-export) The symbol "CategoryFacetSearchResult" needs to be exported by the entry point ssr-internal.index.d.ts
@@ -1531,12 +1525,6 @@ interface Freezable {
     freezeCurrentValues: boolean;
 }
 
-// @public (undocumented)
-type FreezableFacetRequestProperties = {
-    preventAutoSelect: boolean;
-    freezeCurrentValues?: boolean;
-};
-
 // @public
 interface FunctionExecutionTrigger {
     functionName: string;
@@ -1906,7 +1894,6 @@ type NumericFacetDomain = {
 type NumericFacetDomain_2 = {
     min: number;
     max: number;
-    increment: number;
 };
 
 // @public (undocumented)
@@ -1917,6 +1904,11 @@ type NumericFacetExtraProperties = {
 
 // @public (undocumented)
 type NumericFacetInterval = 'continuous' | 'discrete' | 'even' | 'equiprobable';
+
+// Warning: (ae-forgotten-export) The symbol "NumericFacetExtraProperties" needs to be exported by the entry point ssr-internal.index.d.ts
+//
+// @public (undocumented)
+type NumericFacetIntervalProperty = Pick<NumericFacetExtraProperties, 'interval'>;
 
 // @public (undocumented)
 interface NumericFacetRequest extends BaseRangeFacetRequest, CurrentValues<NumericRangeRequest>, Type<'numericalRange'> {
