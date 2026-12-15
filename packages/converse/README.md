@@ -137,7 +137,7 @@ The concrete `contracts` type passed to `createSession` carries through to the `
 The session opens itself: `createSession` sends an `initialize` action a microtask after it returns, so a listener subscribed in the same task sees it start. The endpoint answers with the session's shell, such as its search box, as an ordinary surface.
 
 - While `initialize` is in flight, `session.request` is `{kind: 'initialize'}`. Its run is recorded as `session.initialization` (`activities`, `status`, `error`, `reason`, `errorCode`), never as a turn.
-- Unless `initialize` is `false`, `createSession` throws when the contracts don't declare `SessionShell`'s `initialize` action with a payload that accepts `{}`. `retryInitialization()` throws in that case too.
+- Unless `initialize` is `false`, `createSession` throws when the contracts don't declare `SessionShell`. `retryInitialization()` throws in that case too. Contracts that declare `SessionShell` open the session, whether or not `SessionShell` declares an `initialize` action.
 - When the `initialize` the session sends itself fails with a network error or a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds. One sent by `retryInitialization()` isn't retried.
 - Once it has failed, `initialization.status` is `'error'`. The first prompt still opens the session, and `retryInitialization()` sends `initialize` again.
 - `cancel()` stops it like any request.

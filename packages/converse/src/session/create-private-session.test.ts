@@ -201,9 +201,24 @@ describe('createPrivateSession', () => {
     ]) as unknown as ContractsSchema;
 
     expect(() => createPrivateSession(config({contracts: withoutShell, initialize: true}))).toThrow(
-      "declare SessionShell's initialize"
+      'requires contracts that declare SessionShell.'
     );
     expect(() => createPrivateSession(config({contracts: withoutShell}))).not.toThrow();
+  });
+
+  it('sends initialize when the SessionShell of the contracts declares none (converse-schema ADR-033)', async () => {
+    const shellWithoutInitialize = z.discriminatedUnion('component', [
+      z.strictObject({component: z.literal('SessionShell')}),
+      z.strictObject({component: z.literal('Pagination')}),
+    ]) as unknown as ContractsSchema;
+    answerWith({type: 'RUN_STARTED'}, {type: 'RUN_FINISHED'});
+
+    createPrivateSession(config({contracts: shellWithoutInitialize, initialize: true}));
+    await flush();
+
+    expect(requests()).toEqual([
+      expect.objectContaining({action: expect.objectContaining({name: 'initialize'})}),
+    ]);
   });
 
   it.each(['language', 'country', 'currency'])(
