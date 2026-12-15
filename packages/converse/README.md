@@ -230,7 +230,7 @@ const productView: PageAction<typeof ComponentContractsSchema> = {
 void session.dispatchAction(productView);
 ```
 
-A constant typed with the schema's `SessionShellAction` is accepted too, once narrowed to a page action. No page action type-checks on a `Session` typed with the structural `ContractsSchema` rather than your contracts.
+A value typed with the schema's `SessionShellAction` passes too, wherever TypeScript knows it isn't `initialize`, such as a constant you assign a page action to. A function parameter typed `SessionShellAction` doesn't pass while that type includes `initialize`: type it with `PageAction<typeof ComponentContractsSchema>`. No page action type-checks on a `Session` typed with the structural `ContractsSchema` rather than your contracts.
 
 - Its payload is validated against `SessionShell`'s contract before it is sent. An unknown name, `initialize`, which only the session sends, or an invalid payload is dropped with a warning in development. A page action never carries an `analyticsRef`: its payload rejects one.
 - It is sent as a [log-only action](#log-only-actions) is, with no surface: at once, whatever request is in flight, with `keepalive`, and never aborted. Nothing from its answer is applied, it is listed nowhere, and a failure is only a warning in development, never retried.

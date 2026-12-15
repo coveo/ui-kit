@@ -172,8 +172,9 @@ export type ComponentActionNames<TComponents extends ContractsSchema = Contracts
  *   It is `never`, so that no page action type-checks, when the contracts declare no
  *   `SessionShell`, or when their type doesn't expose its actions, as for the structural
  *   {@link ContractsSchema}.
- * - A constant typed with the contract package's own `SessionShell` action type, such as
- *   `@coveo/converse-schema`'s `SessionShellAction`, is accepted once narrowed to a page action.
+ * - A value typed with the contract package's own `SessionShell` action type, such as
+ *   `@coveo/converse-schema`'s `SessionShellAction`, passes wherever TypeScript knows it isn't
+ *   `initialize`. Type a function parameter with `PageAction` instead.
  *
  * @example
  * ```ts
@@ -190,7 +191,9 @@ export type ComponentActionNames<TComponents extends ContractsSchema = Contracts
  */
 // One self-contained alias, as `ComponentActionNames`, so no helper type reaches the public
 // surface. Payload types are read through `safeParse`, public API of both Zod majors, rather than
-// a Zod type helper, so the package stays independent of the consumer's Zod copy.
+// a Zod type helper, so the package stays independent of the consumer's Zod copy. `safeParse`
+// gives the payload's output type, the same as its input type unless the payload has a default, a
+// transform or a coercion, which the generated contracts don't use.
 export type PageAction<TContracts extends ContractsSchema> =
   Extract<
     TContracts['options'][number],
