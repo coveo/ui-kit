@@ -194,9 +194,6 @@ enum Actions {
     SendAsEmail = "sendAsEmail"
 }
 
-// @public (undocumented)
-type AdoptedNode = ChildNode;
-
 // Warning: (ae-forgotten-export) The symbol "CommonBindings" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "AnyEngineType" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "AnyStore" needs to be exported by the entry point index.d.ts
@@ -2121,17 +2118,15 @@ class AtomicInsightResult extends AtomicInsightResult_base {
 // @public (undocumented)
 const AtomicInsightResult_base: typeof LitElement;
 
-// Warning: (ae-forgotten-export) The symbol "AtomicInsightResultAction_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicInsightResultAction extends AtomicInsightResultAction_base implements InitializableComponent<InsightBindings> {
+class AtomicInsightResultAction extends LitElement implements InitializableComponent<InsightBindings> {
     constructor();
     // Warning: (ae-forgotten-export) The symbol "Actions" needs to be exported by the entry point index.d.ts
     action: Actions | string;
     // (undocumented)
     bindings: InsightBindings;
     // (undocumented)
-    protected createRenderRoot(): HTMLElement | DocumentFragment;
+    connectedCallback(): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
@@ -2142,15 +2137,10 @@ class AtomicInsightResultAction extends AtomicInsightResultAction_base implement
     // (undocumented)
     render(): TemplateResult | nothing | null;
     // (undocumented)
-    static styles: CSSResult;
+    static styles: CSSResult[];
     tooltip: string;
     tooltipOnClick: string;
 }
-
-// @public (undocumented)
-const AtomicInsightResultAction_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // Warning: (ae-forgotten-export) The symbol "AtomicInsightResultActionBar_base" needs to be exported by the entry point index.d.ts
 //
@@ -2161,27 +2151,24 @@ class AtomicInsightResultActionBar extends AtomicInsightResultActionBar_base {
 // @public (undocumented)
 const AtomicInsightResultActionBar_base: typeof LitElement;
 
-// Warning: (ae-forgotten-export) The symbol "AtomicInsightResultAttachToCaseAction_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicInsightResultAttachToCaseAction extends AtomicInsightResultAttachToCaseAction_base implements InitializableComponent<InsightBindings> {
+class AtomicInsightResultAttachToCaseAction extends LitElement implements InitializableComponent<InsightBindings> {
     constructor();
     // (undocumented)
     attachedResults: AttachedResults;
     // (undocumented)
     bindings: InsightBindings;
     // (undocumented)
+    connectedCallback(): void;
+    // (undocumented)
     error?: Error;
     // (undocumented)
     initialize(): void;
     // (undocumented)
     render(): TemplateResult | nothing;
+    // (undocumented)
+    static styles: CSSResult[];
 }
-
-// @public (undocumented)
-const AtomicInsightResultAttachToCaseAction_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // @public
 class AtomicInsightResultAttachToCaseIndicator extends LitElement implements InitializableComponent<InsightBindings> {
@@ -2270,10 +2257,8 @@ class AtomicInsightResultList extends AtomicInsightResultList_base implements In
 // @public (undocumented)
 const AtomicInsightResultList_base: typeof LitElement;
 
-// Warning: (ae-forgotten-export) The symbol "AtomicInsightResultQuickviewAction_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicInsightResultQuickviewAction extends AtomicInsightResultQuickviewAction_base implements InitializableComponent<Bindings_2> {
+class AtomicInsightResultQuickviewAction extends LitElement implements InitializableComponent<Bindings_2> {
     constructor();
     // (undocumented)
     bindings: Bindings_2;
@@ -2293,13 +2278,10 @@ class AtomicInsightResultQuickviewAction extends AtomicInsightResultQuickviewAct
     render(): TemplateResult | nothing | undefined;
     sandbox: string;
     // (undocumented)
+    static styles: CSSResult[];
+    // (undocumented)
     updated(): void;
 }
-
-// @public (undocumented)
-const AtomicInsightResultQuickviewAction_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // @public
 class AtomicInsightResultTemplate extends LitElement implements LitElementWithError {
@@ -2438,10 +2420,8 @@ class AtomicInsightTab extends LitElement implements TabCommon, InitializableCom
     protected updated(): void;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicInsightTabs_base" needs to be exported by the entry point index.d.ts
-//
 // @internal
-class AtomicInsightTabs extends AtomicInsightTabs_base implements InitializableComponent<InsightBindings> {
+class AtomicInsightTabs extends LitElement implements InitializableComponent<InsightBindings> {
     // (undocumented)
     bindings: InsightBindings;
     // (undocumented)
@@ -2450,14 +2430,9 @@ class AtomicInsightTabs extends AtomicInsightTabs_base implements InitializableC
     initialize(): void;
     // (undocumented)
     protected render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
-
-// Warning: (ae-forgotten-export) The symbol "LightDOMWithSlots" needs to be exported by the entry point index.d.ts
-//
-// @public (undocumented)
-const AtomicInsightTabs_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement & Constructor<LightDOMWithSlots>;
 
 // @public
 class AtomicInsightTimeframeFacet extends LitElement implements InitializableComponent<InsightBindings> {
@@ -2732,15 +2707,15 @@ class AtomicIpxRefineToggle extends LitElement implements InitializableComponent
     static styles: CSSResult;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicIpxResultLink_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicIpxResultLink extends AtomicIpxResultLink_base implements InitializableComponent<RecsBindings> {
+class AtomicIpxResultLink extends LitElement implements InitializableComponent<RecsBindings> {
     // (undocumented)
     bindings: RecsBindings;
     clickLink(options?: {
         newTab?: boolean;
     }): void;
+    // (undocumented)
+    connectedCallback(): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
@@ -2755,11 +2730,6 @@ class AtomicIpxResultLink extends AtomicIpxResultLink_base implements Initializa
     // (undocumented)
     willUpdate(changedProperties: Map<string, unknown>): void;
 }
-
-// @public (undocumented)
-const AtomicIpxResultLink_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement & Constructor<LightDOMWithSlots>;
 
 // @internal
 class AtomicIpxTab extends LitElement implements TabCommon, InitializableComponent<Bindings> {
@@ -2787,10 +2757,8 @@ class AtomicIpxTab extends LitElement implements TabCommon, InitializableCompone
     protected updated(): void;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicIpxTabs_base" needs to be exported by the entry point index.d.ts
-//
 // @internal
-class AtomicIpxTabs extends AtomicIpxTabs_base implements InitializableComponent<Bindings> {
+class AtomicIpxTabs extends LitElement implements InitializableComponent<Bindings> {
     // (undocumented)
     bindings: Bindings;
     // (undocumented)
@@ -2799,12 +2767,9 @@ class AtomicIpxTabs extends AtomicIpxTabs_base implements InitializableComponent
     initialize(): void;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
-
-// @public (undocumented)
-const AtomicIpxTabs_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement & Constructor<LightDOMWithSlots>;
 
 // Warning: (ae-forgotten-export) The symbol "AtomicLayoutSection_base" needs to be exported by the entry point index.d.ts
 //
@@ -3073,12 +3038,12 @@ class AtomicProduct extends AtomicProduct_base {
 // @public (undocumented)
 const AtomicProduct_base: typeof LitElement;
 
-// Warning: (ae-forgotten-export) The symbol "AtomicProductChildren_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicProductChildren extends AtomicProductChildren_base implements InitializableComponent<CommerceBindings> {
+class AtomicProductChildren extends LitElement implements InitializableComponent<CommerceBindings> {
     // (undocumented)
     bindings: CommerceBindings;
+    // (undocumented)
+    connectedCallback(): void;
     get count(): number;
     // (undocumented)
     error?: Error;
@@ -3089,20 +3054,17 @@ class AtomicProductChildren extends AtomicProductChildren_base implements Initia
     label: string;
     // (undocumented)
     render(): typeof nothing | TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult[];
 }
 
-// @public (undocumented)
-const AtomicProductChildren_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
-
-// Warning: (ae-forgotten-export) The symbol "AtomicProductDescription_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicProductDescription extends AtomicProductDescription_base implements InitializableComponent<CommerceBindings> {
+class AtomicProductDescription extends LitElement implements InitializableComponent<CommerceBindings> {
     constructor();
     // (undocumented)
     bindings: CommerceBindings;
+    // (undocumented)
+    connectedCallback(): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
@@ -3115,24 +3077,21 @@ class AtomicProductDescription extends AtomicProductDescription_base implements 
     isCollapsible: boolean;
     // (undocumented)
     render(): typeof nothing | TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
     // Warning: (ae-forgotten-export) The symbol "TruncateAfter" needs to be exported by the entry point index.d.ts
     truncateAfter: TruncateAfter;
     // (undocumented)
     updated(changedProperties: Map<string, unknown>): void;
 }
 
-// @public (undocumented)
-const AtomicProductDescription_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
-
-// Warning: (ae-forgotten-export) The symbol "AtomicProductExcerpt_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicProductExcerpt extends AtomicProductExcerpt_base implements InitializableComponent<CommerceBindings> {
+class AtomicProductExcerpt extends LitElement implements InitializableComponent<CommerceBindings> {
     constructor();
     // (undocumented)
     bindings: CommerceBindings;
+    // (undocumented)
+    connectedCallback(): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
@@ -3142,15 +3101,12 @@ class AtomicProductExcerpt extends AtomicProductExcerpt_base implements Initiali
     isCollapsible: boolean;
     // (undocumented)
     render(): typeof nothing | TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
     truncateAfter: TruncateAfter;
     // (undocumented)
     updated(changedProperties: Map<string, unknown>): void;
 }
-
-// @public (undocumented)
-const AtomicProductExcerpt_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // Warning: (ae-forgotten-export) The symbol "AtomicProductFieldCondition_base" needs to be exported by the entry point index.d.ts
 //
@@ -3194,15 +3150,15 @@ class AtomicProductImage extends LitElement implements InitializableComponent<Co
     render(): typeof nothing | TemplateResult<1>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicProductLink_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicProductLink extends AtomicProductLink_base implements InitializableComponent<CommerceBindings> {
+class AtomicProductLink extends LitElement implements InitializableComponent<CommerceBindings> {
     // (undocumented)
     bindings: CommerceBindings;
     clickLink(options?: {
         newTab?: boolean;
     }): void;
+    // (undocumented)
+    connectedCallback(): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
@@ -3228,11 +3184,6 @@ class AtomicProductLink extends AtomicProductLink_base implements InitializableC
     willUpdate(changedProperties: Map<string, unknown>): void;
 }
 
-// @public (undocumented)
-const AtomicProductLink_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement & Constructor<LightDOMWithSlots>;
-
 // @public
 class AtomicProductMultiValueText extends LitElement implements InitializableComponent<CommerceBindings> {
     // (undocumented)
@@ -3250,10 +3201,8 @@ class AtomicProductMultiValueText extends LitElement implements InitializableCom
     render(): typeof nothing | TemplateResult<1>;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicProductNumericFieldValue_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicProductNumericFieldValue extends AtomicProductNumericFieldValue_base implements InitializableComponent<CommerceBindings> {
+class AtomicProductNumericFieldValue extends LitElement implements InitializableComponent<CommerceBindings> {
     // (undocumented)
     bindings: CommerceBindings;
     // (undocumented)
@@ -3265,19 +3214,16 @@ class AtomicProductNumericFieldValue extends AtomicProductNumericFieldValue_base
     initialize(): void;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
 
-// @public (undocumented)
-const AtomicProductNumericFieldValue_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
-
-// Warning: (ae-forgotten-export) The symbol "AtomicProductPrice_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicProductPrice extends AtomicProductPrice_base implements InitializableComponent<CommerceBindings> {
+class AtomicProductPrice extends LitElement implements InitializableComponent<CommerceBindings> {
     // (undocumented)
     bindings: CommerceBindings;
+    // (undocumented)
+    connectedCallback(): void;
     // (undocumented)
     context: Context;
     // (undocumented)
@@ -3289,22 +3235,15 @@ class AtomicProductPrice extends AtomicProductPrice_base implements Initializabl
     // (undocumented)
     render(): TemplateResult<1>;
     // (undocumented)
-    static styles: CSSResult;
+    static styles: CSSResult[];
 }
 
-// @public (undocumented)
-const AtomicProductPrice_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
-
-// Warning: (ae-forgotten-export) The symbol "AtomicProductRating_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicProductRating extends AtomicProductRating_base implements InitializableComponent<CommerceBindings> {
+class AtomicProductRating extends LitElement implements InitializableComponent<CommerceBindings> {
     // (undocumented)
     bindings: CommerceBindings;
     // (undocumented)
-    protected createRenderRoot(): HTMLElement | DocumentFragment;
+    connectedCallback(): void;
     // (undocumented)
     error?: Error;
     field: string;
@@ -3318,11 +3257,6 @@ class AtomicProductRating extends AtomicProductRating_base implements Initializa
     // (undocumented)
     static styles: CSSResult[];
 }
-
-// @public (undocumented)
-const AtomicProductRating_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // Warning: (ae-forgotten-export) The symbol "AtomicProductSectionActions_base" needs to be exported by the entry point index.d.ts
 //
@@ -3423,12 +3357,12 @@ class AtomicProductTemplate extends LitElement implements LitElementWithError {
     render(): symbol;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicProductText_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicProductText extends AtomicProductText_base implements InitializableComponent<CommerceBindings> {
+class AtomicProductText extends LitElement implements InitializableComponent<CommerceBindings> {
     // (undocumented)
     bindings: CommerceBindings;
+    // (undocumented)
+    connectedCallback(): void;
     default?: string;
     disableHighlight: boolean;
     // (undocumented)
@@ -3438,12 +3372,9 @@ class AtomicProductText extends AtomicProductText_base implements InitializableC
     initialize(): void;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
-
-// @public (undocumented)
-const AtomicProductText_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // @public
 class AtomicQueryError extends LitElement implements InitializableComponent<Bindings> {
@@ -3971,10 +3902,8 @@ class AtomicResultChildrenTemplate extends LitElement implements LitElementWithE
     render(): symbol;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicResultDate_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicResultDate extends AtomicResultDate_base implements InitializableComponent<Bindings_2> {
+class AtomicResultDate extends LitElement implements InitializableComponent<Bindings_2> {
     constructor();
     // (undocumented)
     bindings: Bindings_2;
@@ -3987,17 +3916,12 @@ class AtomicResultDate extends AtomicResultDate_base implements InitializableCom
     relativeTime: boolean;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
 
-// @public (undocumented)
-const AtomicResultDate_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
-
-// Warning: (ae-forgotten-export) The symbol "AtomicResultFieldsList_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicResultFieldsList extends AtomicResultFieldsList_base implements InitializableComponent<Bindings_2> {
+class AtomicResultFieldsList extends LitElement implements InitializableComponent<Bindings_2> {
     // (undocumented)
     bindings: Bindings_2;
     // (undocumented)
@@ -4011,20 +3935,13 @@ class AtomicResultFieldsList extends AtomicResultFieldsList_base implements Init
     // (undocumented)
     render(): TemplateResult<1>;
     // (undocumented)
-    static styles: CSSResult;
+    static styles: CSSResult[];
     // (undocumented)
     protected updated(_changedProperties: PropertyValues): void;
 }
 
-// @public (undocumented)
-const AtomicResultFieldsList_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement & Constructor<LightDOMWithSlots>;
-
-// Warning: (ae-forgotten-export) The symbol "AtomicResultHtml_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicResultHtml extends AtomicResultHtml_base implements InitializableComponent<Bindings> {
+class AtomicResultHtml extends LitElement implements InitializableComponent<Bindings> {
     constructor();
     // (undocumented)
     bindings: Bindings;
@@ -4036,12 +3953,9 @@ class AtomicResultHtml extends AtomicResultHtml_base implements InitializableCom
     initialize(): void;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
-
-// @public (undocumented)
-const AtomicResultHtml_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // @public
 class AtomicResultIcon extends LitElement implements InitializableComponent<Bindings_2> {
@@ -4059,13 +3973,13 @@ class AtomicResultIcon extends LitElement implements InitializableComponent<Bind
     static styles: CSSResult;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicResultImage_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicResultImage extends AtomicResultImage_base implements InitializableComponent<Bindings_2> {
+class AtomicResultImage extends LitElement implements InitializableComponent<Bindings_2> {
     constructor();
     // (undocumented)
     bindings: Bindings_2;
+    // (undocumented)
+    connectedCallback(): void;
     // (undocumented)
     error?: Error;
     fallback?: string;
@@ -4076,25 +3990,20 @@ class AtomicResultImage extends AtomicResultImage_base implements InitializableC
     // (undocumented)
     render(): TemplateResult<1>;
     // (undocumented)
-    static styles: CSSResult;
+    static styles: CSSResult[];
     // (undocumented)
     get url(): any;
 }
 
-// @public (undocumented)
-const AtomicResultImage_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
-
-// Warning: (ae-forgotten-export) The symbol "AtomicResultLink_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicResultLink extends AtomicResultLink_base implements InitializableComponent<Bindings_2> {
+class AtomicResultLink extends LitElement implements InitializableComponent<Bindings_2> {
     // (undocumented)
     bindings: Bindings_2;
     clickLink(options?: {
         newTab?: boolean;
     }): void;
+    // (undocumented)
+    connectedCallback(): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
@@ -4109,11 +4018,6 @@ class AtomicResultLink extends AtomicResultLink_base implements InitializableCom
     // (undocumented)
     willUpdate(changedProperties: Map<string, unknown>): void;
 }
-
-// @public (undocumented)
-const AtomicResultLink_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement & Constructor<LightDOMWithSlots>;
 
 // Warning: (ae-forgotten-export) The symbol "AtomicResultList_base" needs to be exported by the entry point index.d.ts
 //
@@ -4151,10 +4055,8 @@ class AtomicResultList extends AtomicResultList_base implements InitializableCom
 // @public (undocumented)
 const AtomicResultList_base: typeof LitElement;
 
-// Warning: (ae-forgotten-export) The symbol "AtomicResultLocalizedText_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicResultLocalizedText extends AtomicResultLocalizedText_base implements InitializableComponent<Bindings> {
+class AtomicResultLocalizedText extends LitElement implements InitializableComponent<Bindings> {
     // (undocumented)
     bindings: Bindings;
     // (undocumented)
@@ -4166,12 +4068,9 @@ class AtomicResultLocalizedText extends AtomicResultLocalizedText_base implement
     localeKey: string;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
-
-// @public (undocumented)
-const AtomicResultLocalizedText_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // @public
 class AtomicResultMultiValueText extends LitElement implements InitializableComponent<Bindings> {
@@ -4211,12 +4110,12 @@ class AtomicResultNumber extends AtomicResultNumber_base implements Initializabl
     initialize(): void;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
 
 // @public (undocumented)
-const AtomicResultNumber_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
+const AtomicResultNumber_base: typeof LitElement;
 
 // @internal
 class AtomicResultPlaceholder extends LitElement {
@@ -4229,10 +4128,8 @@ class AtomicResultPlaceholder extends LitElement {
     static styles: CSSResult;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicResultPrintableUri_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicResultPrintableUri extends AtomicResultPrintableUri_base implements InitializableComponent<Bindings_2> {
+class AtomicResultPrintableUri extends LitElement implements InitializableComponent<Bindings_2> {
     constructor();
     // (undocumented)
     bindings: Bindings_2;
@@ -4248,13 +4145,8 @@ class AtomicResultPrintableUri extends AtomicResultPrintableUri_base implements 
     // (undocumented)
     render(): TemplateResult<1>;
     // (undocumented)
-    static styles: CSSResult;
+    static styles: CSSResult[];
 }
-
-// @public (undocumented)
-const AtomicResultPrintableUri_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // Warning: (ae-forgotten-export) The symbol "AtomicResultRating_base" needs to be exported by the entry point index.d.ts
 //
@@ -4416,13 +4308,13 @@ class AtomicResultTemplate extends LitElement implements LitElementWithError {
     render(): symbol;
 }
 
-// Warning: (ae-forgotten-export) The symbol "AtomicResultText_base" needs to be exported by the entry point index.d.ts
-//
 // @public
-class AtomicResultText extends AtomicResultText_base implements InitializableComponent<Bindings> {
+class AtomicResultText extends LitElement implements InitializableComponent<Bindings> {
     constructor();
     // (undocumented)
     bindings: Bindings;
+    // (undocumented)
+    connectedCallback(): void;
     default?: string;
     disableHighlight: boolean;
     // (undocumented)
@@ -4432,12 +4324,9 @@ class AtomicResultText extends AtomicResultText_base implements InitializableCom
     initialize(): void;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
 }
-
-// @public (undocumented)
-const AtomicResultText_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
 
 // Warning: (ae-forgotten-export) The symbol "AtomicResultTimespan_base" needs to be exported by the entry point index.d.ts
 //
@@ -4454,13 +4343,13 @@ class AtomicResultTimespan extends AtomicResultTimespan_base implements Initiali
     initialize(): void;
     // (undocumented)
     render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
     unit: string;
 }
 
 // @public (undocumented)
-const AtomicResultTimespan_base: Constructor<    {
-injectStyles(dynamicStyles?: CSSResultGroup): Promise<void>;
-}> & typeof LitElement;
+const AtomicResultTimespan_base: typeof LitElement;
 
 // @public
 class AtomicSearchBox extends LitElement implements InitializableComponent<Bindings> {
@@ -5708,16 +5597,6 @@ type ItemDisplayLayout = ItemDisplayBasicLayout | 'table';
 // @public (undocumented)
 type ItemRenderingFunction<SpecificResult extends AnyItem = AnyItem> = ((result: SpecificResult, root: HTMLElement, linkContainer?: HTMLElement) => string) | undefined;
 
-// @public (undocumented)
-interface LightDOMWithSlots {
-    // (undocumented)
-    renderDefaultSlotContent(defaultContent?: unknown): TemplateResult | unknown[];
-    // Warning: (ae-forgotten-export) The symbol "SlotMapping" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
-    slotContent: SlotMapping;
-}
-
 // @public
 interface LitElementWithError extends LitElement {
     // (undocumented)
@@ -5861,14 +5740,6 @@ type Section = 'search' | 'facets' | 'main' | 'status' | 'results' | 'horizontal
 export interface SelectChildProductEventArgs {
     // (undocumented)
     child: ChildProduct;
-}
-
-// @public (undocumented)
-interface SlotMapping {
-    // Warning: (ae-forgotten-export) The symbol "AdoptedNode" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
-    [name: string]: AdoptedNode[] | undefined;
 }
 
 // @public (undocumented)
