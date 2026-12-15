@@ -2,6 +2,24 @@
 
 The releases up to 0.13.0 were published as `@coveo/thermidor`.
 
+## 0.15.0
+
+### Minor Changes
+
+- [#9403](https://github.com/coveo/ui-kit/pull/9403) [`9dfcf27`](https://github.com/coveo/ui-kit/commit/9dfcf27dced260d5701fb1f5761395e21541e328) - Add the `catalogId` session option. Every converse request sends it as `a2uiRendererCapabilities` (`{"1.0": {"supportedCatalogIds": [catalogId]}}`), and the endpoint writes it on every surface. Pass the catalog ID your contract package exports, such as `CONVERSE_CATALOG_ID`, and register your renderer's catalog under the same ID. When the endpoint refuses the catalog ID (`400` `AGENT:CATALOG_NOT_SUPPORTED`), the request's error starts with `Catalog not supported` and names the schema version the endpoint serves.
+  
+  **Breaking:** `catalogId` is required in `SessionConfig` and `PrivateSessionConfig`. `createSession` and `createPrivateSession` throw when it is missing or blank.
+
+- [#9403](https://github.com/coveo/ui-kit/pull/9403) [`9dfcf27`](https://github.com/coveo/ui-kit/commit/9dfcf27dced260d5701fb1f5761395e21541e328) - The session's default endpoint is now `https://<organizationId>.org.coveo.com/api/preview/organizations/<organizationId>/converse`. The endpoint still answers the former `/agents/commerce/agui/converse` path.
+
+- [#9403](https://github.com/coveo/ui-kit/pull/9403) [`9dfcf27`](https://github.com/coveo/ui-kit/commit/9dfcf27dced260d5701fb1f5761395e21541e328) - `session.serialize()` records the session's `catalogId` in the `SerializedSession`, whose `version` is now 8.
+  
+  **Breaking:** `createSession` and `createPrivateSession` throw when `sessionToRestore` was serialized with another `catalogId` than the session's (an error named `SerializedSessionCatalogIdMismatchError`), or by an earlier release (`UnsupportedSerializedSessionVersionError`). Catch it and start a new session. A `SerializedSession` built by hand needs a `catalogId`.
+
+### Patch Changes
+
+- [#9390](https://github.com/coveo/ui-kit/pull/9390) [`faddd63`](https://github.com/coveo/ui-kit/commit/faddd635aba1385b3fecc7de17b2911aa0a4e7b4) - The README and the reference name `@coveo/converse-schema` as the package that provides the component contracts, so the install commands now read `npm i @coveo/converse zod` and `npm i --save-exact @coveo/converse-schema@1.0.0-beta.66`. `@coveo/thermidor-schema`, its former name, gets no further releases.
+
 ## 0.14.0
 
 ### Minor Changes
