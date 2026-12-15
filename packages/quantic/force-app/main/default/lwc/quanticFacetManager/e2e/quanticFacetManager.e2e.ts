@@ -4,10 +4,6 @@ import facetManagerData, {
   reorderFacetManagerData,
   updatedFacetManagerData,
 } from './data';
-import {
-  insightSearchRequestRegex,
-  searchRequestRegex,
-} from '../../../../../../playwright/utils/requests';
 
 const fixtures = {
   search: testSearch,
@@ -21,11 +17,6 @@ const successiveFacetsOrders = [
   ['date', 'language', 'objecttype'],
   ['language', 'objecttype', 'date'],
 ];
-
-const searchRequestRegexByUseCase = {
-  search: searchRequestRegex,
-  insight: insightSearchRequestRegex,
-};
 
 /**
  * Filters out any facetId which contains a filter input "_input" because they are not displayed in the facet manager.
@@ -85,10 +76,10 @@ useCaseTestCases.forEach((useCase) => {
       });
     });
 
-    // From LWC API version 61, moving a component in the DOM runs its
-    // disconnectedCallback and connectedCallback again. The facet manager
-    // moves the facets with appendChild, so each facet is disconnected and
-    // reconnected every time the order changes.
+    // Checks that repeated facet manager moves still work at API version 65.0.
+    // On the Aura example sites, a move does not stop the facets from
+    // updating, so this test also passes without the reconnect fix. The
+    // quanticFacet Jest tests cover the disconnect and reconnect itself.
     test.describe('when the facets are moved several times', () => {
       test.use({
         facetResponses: {
@@ -99,7 +90,7 @@ useCaseTestCases.forEach((useCase) => {
         },
       });
 
-      test('should keep the facets working without errors or duplicate searches', async ({
+      test('should keep the facets working without errors', async ({
         facetManager,
         baseFacet,
         page,
@@ -132,23 +123,13 @@ useCaseTestCases.forEach((useCase) => {
         ]);
         expect(seenOrders.size).toBeGreaterThan(1);
 
-        const useCaseSearchRequestRegex =
-          searchRequestRegexByUseCase[useCase.value];
-        const searchRequests: Array<Record<string, any>> = [];
-        page.on('request', (request) => {
-          if (useCaseSearchRequestRegex.test(request.url())) {
-            searchRequests.push(request.postDataJSON());
-          }
-        });
-
         const searchResponsePromise = baseFacet.waitForSearchResponse();
         await facetManager.getFacetValuesByFacetId('language').first().click();
-        await searchResponsePromise;
-        // Leaves time for a duplicate request from a facet that subscribed twice.
-        await page.waitForTimeout(1000);
+        const searchRequest = (await searchResponsePromise)
+          .request()
+          .postDataJSON();
 
-        expect(searchRequests).toHaveLength(1);
-        const languageFacetRequest = searchRequests[0].facets.find(
+        const languageFacetRequest = searchRequest.facets.find(
           (facet: {facetId: string}) => facet.facetId === 'language'
         );
         expect(languageFacetRequest.currentValues).toContainEqual(

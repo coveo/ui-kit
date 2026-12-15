@@ -40,9 +40,10 @@ useCaseTestCases.forEach((useCase) => {
       });
     });
 
-    // From LWC API version 60, lwc:if blocks and slots render empty comment
-    // nodes instead of empty text nodes around their content. The quickview
-    // walks the slotted nodes to set data-id and to find focusable elements.
+    // Checks that the quickview content and its focus handling still work at
+    // API version 65.0. Comment nodes from API version 60 never reach a named
+    // slot, so this test also passes at the old version. The focus helper Jest
+    // tests cover the comment nodes.
     test.describe('when the quickview is open', () => {
       test.beforeEach(async ({resultQuickview, search}) => {
         await search.mockQuickviewResponse(

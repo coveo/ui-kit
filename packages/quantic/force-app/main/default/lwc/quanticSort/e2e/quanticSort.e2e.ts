@@ -66,9 +66,9 @@ useCaseTestCases.forEach((useCase) => {
       });
     });
 
-    // From LWC API version 60, for:each blocks render empty comment nodes
-    // around their items. The sort reads the options from the nodes assigned
-    // to its sortOption slot.
+    // Checks that slotted sort options still work at API version 65.0. Comment
+    // nodes from API version 60 never reach a named slot, so this test also
+    // passes at the old version.
     test.describe('when custom sort options are slotted', () => {
       test('should display exactly the slotted options', async ({
         sort,

@@ -51,9 +51,9 @@ test.describe('quantic recommendation list', () => {
     });
   });
 
-  // From LWC API version 60, for:each blocks render empty comment nodes
-  // around their items. The carousel counts the nodes assigned to its slot to
-  // compute the pages.
+  // Checks that the carousel pages still work at API version 65.0. Comment
+  // nodes from API version 60 never reach a named slot, so this test also
+  // passes at the old version.
   test.describe('when the variant is carousel', () => {
     const recommendationsPerRow = 2;
     test.use({
