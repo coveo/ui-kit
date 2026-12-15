@@ -1,7 +1,7 @@
 import type {CommerceFacetSearchRequest} from '../../../../../api/commerce/facet-search/facet-search-request.js';
 import type {NavigatorContext} from '../../../../../app/navigator-context-provider.js';
 import {buildFilterableCommerceAPIRequest} from '../../../common/filterable-commerce-api-request-builder.js';
-import {getFacetSearchField} from '../commerce-facet-search-actions.js';
+import {getFacetSearchField} from '../commerce-facet-search-field.js';
 import type {StateNeededForRegularFacetSearch} from './commerce-regular-facet-search-state.js';
 
 export const buildFacetSearchRequest = (

@@ -9,7 +9,7 @@ import type {
 import {
   getFacetIdWithoutCommerceFieldSuggestionNamespace,
   getFacetSearchField,
-} from '../commerce-facet-search-actions.js';
+} from '../commerce-facet-search-field.js';
 import type {StateNeededForCategoryFacetSearch} from './commerce-category-facet-search-state.js';
 
 export const buildCategoryFacetSearchRequest = (

@@ -9,7 +9,7 @@ import {buildMockCommerceState} from '../../../../../test/mock-commerce-state.js
 import {buildMockFacetSearch} from '../../../../../test/mock-facet-search.js';
 import {buildMockFacetSearchRequestOptions} from '../../../../../test/mock-facet-search-request-options.js';
 import {buildMockNavigatorContextProvider} from '../../../../../test/mock-navigator-context-provider.js';
-import {getFacetIdWithCommerceFieldSuggestionNamespace} from '../commerce-facet-search-actions.js';
+import {getFacetIdWithCommerceFieldSuggestionNamespace} from '../commerce-facet-search-field.js';
 import {buildFacetSearchRequest} from './commerce-regular-facet-search-request-builder.js';
 
 describe('#buildFacetSearchRequest', () => {
