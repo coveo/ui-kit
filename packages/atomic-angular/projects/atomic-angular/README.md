@@ -60,6 +60,7 @@ Atomic Angular loads its languages and icons at runtime. Serve them from your ap
 ```json
 "options": {
   "assets": [
+    {"glob": "**/*", "input": "public"},
     {"glob": "**/*", "input": "node_modules/@coveo/atomic-angular/assets", "output": "assets"},
     {"glob": "**/*", "input": "node_modules/@coveo/atomic-angular/lang", "output": "lang"}
   ],
