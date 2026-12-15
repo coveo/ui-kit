@@ -521,10 +521,10 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *   `initialize` answers, after it failed, or with `initialize: false`, carrying the session's
    *   keys once the session has them. It never opens or joins a turn.
    * - A message that can't be sent is dropped with a warning in development, and nothing is sent:
-   *   for example one with no `sourceComponentId`, from a node that matches no component, from a
-   *   {@link DiscoveredSurface.readOnly | read-only} surface (except an action announced as
-   *   log-only) or with an invalid payload, a concurrent action before the session has a token, or
-   *   a page action named `initialize`, which only the session sends.
+   *   for example a component action with no `sourceComponentId`, from a node that matches no
+   *   component, from a {@link DiscoveredSurface.readOnly | read-only} surface (except an action
+   *   announced as log-only) or with an invalid payload, a concurrent action before the session
+   *   has a token, or a page action named `initialize`, which only the session sends.
    *
    * @param message - A {@link SubmitPromptAction}, the {@link A2uiRendererAction} the renderer
    * passes to its action handler, or a {@link PageAction}.

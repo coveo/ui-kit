@@ -148,7 +148,7 @@ To continue a session later, store `session.sessionId` and `session.sessionToken
 
 ## Dispatching actions
 
-`session.dispatchAction` sends a prompt, a component action or a page action. Its promise resolves once the dispatch's own request ends, and never rejects, so it needs no `.catch`. A message that can't be sent is dropped with a warning in development, and nothing is sent: an action with no `sourceComponentId`, one from a node that matches no component, or one whose payload fails validation.
+`session.dispatchAction` sends a prompt, a component action or a page action. Its promise resolves once the dispatch's own request ends, and never rejects, so it needs no `.catch`. A message that can't be sent is dropped with a warning in development, and nothing is sent: a component action with no `sourceComponentId`, one from a node that matches no component, or one whose payload fails validation.
 
 ### Submitting a prompt
 
