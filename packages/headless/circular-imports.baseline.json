@@ -1,10 +1,6 @@
 {
   "cycles": [
     [
-      "src/api/knowledge/stream-answer-api.ts",
-      "src/features/generated-answer/generated-answer-actions.ts"
-    ],
-    [
       "src/controllers/commerce/context/cart/headless-cart-selectors.ts",
       "src/controllers/commerce/context/cart/headless-cart.ts",
       "src/features/commerce/context/cart/cart-slice.ts"

@@ -7,7 +7,7 @@ import {
   setCannotAnswer,
   updateCitations,
   updateMessage,
-} from '../../features/generated-answer/generated-answer-actions.js';
+} from '../../features/generated-answer/generated-answer-stream-actions.js';
 import {
   logGeneratedAnswerResponseLinked,
   generatedAnswerAnalyticsClient as searchGeneratedAnswerAnalyticsClient,
