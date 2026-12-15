@@ -174,7 +174,7 @@ An action announced as both turn-opening and concurrent is sent as concurrent.
 
 ### One request at a time
 
-The session sends one request at a time, `initialize`, prompts, actions and retries alike, except for concurrent actions. The endpoint refuses a second request for a session while it answers one. A dispatch made while a request is in flight is withheld: nothing is sent or queued, and its promise resolves at once with a warning in development. Dispatch it again once the session is free.
+The session sends one request at a time, `initialize`, prompts, actions and retries alike, except for concurrent actions and [page actions](#page-actions). The endpoint refuses a second request for a session while it answers one. A dispatch made while a request is in flight is withheld: nothing is sent or queued, and its promise resolves at once with a warning in development. Dispatch it again once the session is free.
 
 - `session.request` is the request in flight: `{kind: 'initialize'}`, `{kind: 'prompt', turnId}` or `{kind: 'action', component, name, surfaceId, sourceComponentId, turnId?}`, or `undefined` when idle. Read it, or watch it through `subscribe`, to disable the controls that would be withheld, or to keep the shopper's latest intent and dispatch it once `request` is `undefined`. `ComponentActionNames` gives, for your contracts, the list of action names of each component, keyed by component, so you can type such lists.
 - After `cancel()`, `session.request` stays set until the request has unwound, a few microtasks later, so a dispatch made right away is withheld. Wait for `request` to become `undefined`. A cancelled action sets no `actionError`.
