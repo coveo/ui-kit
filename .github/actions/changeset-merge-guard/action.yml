@@ -7,7 +7,7 @@ description: >
   Requires enough checkout history to resolve the supplied base-to-head range.
 inputs:
   base-sha:
-    description: 'Base SHA of the merge group'
+    description: 'Target-branch commit the merge group is built on, so the range covers every pull request queued ahead of it'
     required: true
   head-sha:
     description: 'Head SHA of the merge group'

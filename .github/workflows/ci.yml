@@ -1089,7 +1089,7 @@ jobs:
 
       - uses: ./.github/actions/changeset-merge-guard
         with:
-          base-sha: ${{ github.event.merge_group.base_sha }}
+          base-sha: ${{ needs.affected.outputs.base-sha }}
           head-sha: ${{ github.sha }}
 
   changeset-major-guard:
