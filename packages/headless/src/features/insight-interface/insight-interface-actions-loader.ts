@@ -41,6 +41,6 @@ export function loadInsightInterfaceActions(engine: InsightEngine): InsightInter
   engine.addReducers({insightInterface});
 
   return {
-    fetch: () => fetchInterface(),
+    fetch: fetchInterface,
   };
 }

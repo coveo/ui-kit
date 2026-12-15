@@ -1,3 +1,4 @@
+import type {MockInstance} from 'vitest';
 import {InsightAPIClient} from '../../api/service/insight/insight-api-client.js';
 import * as InsightInterfaceActions from '../../features/insight-interface/insight-interface-actions.js';
 import {loadInsightInterfaceActions} from '../../features/insight-interface/insight-interface-actions-loader.js';
@@ -26,6 +27,7 @@ function getSampleInsightEngineConfiguration(): InsightEngineConfiguration {
 describe('buildInsightEngine', () => {
   let options: InsightEngineOptions;
   let engine: InsightEngine;
+  let getInterfaceSpy: MockInstance<InsightAPIClient['getInterface']> | undefined;
 
   function initEngine() {
     engine = buildInsightEngine(options);
@@ -46,6 +48,8 @@ describe('buildInsightEngine', () => {
   });
 
   afterEach(() => {
+    getInterfaceSpy?.mockRestore();
+    getInterfaceSpy = undefined;
     vi.clearAllMocks();
   });
 
@@ -179,7 +183,7 @@ describe('buildInsightEngine', () => {
   });
 
   it('should request the interface of the configured insight id, and of the same one when fetched again', async () => {
-    const getInterfaceSpy = vi
+    getInterfaceSpy = vi
       .spyOn(InsightAPIClient.prototype, 'getInterface')
       .mockResolvedValue({success: {searchHub: 'some-hub', contextFields: {}}});
     initEngine();
@@ -192,7 +196,6 @@ describe('buildInsightEngine', () => {
       'sample-insight-id',
     ]);
     expect(engine.state.searchHub).toBe('some-hub');
-    getInterfaceSpy.mockRestore();
   });
 
   it('exposes an #executeFirstSearch method', () => {
