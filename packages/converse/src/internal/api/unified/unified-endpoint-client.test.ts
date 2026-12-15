@@ -138,6 +138,20 @@ describe('UnifiedEndpointClient', () => {
     expect(cancel).toHaveBeenCalled();
   });
 
+  it('keeps the status of a rejection whose body is already locked', async () => {
+    const rejection = new Response(JSON.stringify({errorCode: 'AGENT:UNAVAILABLE'}), {status: 503});
+    rejection.body!.getReader();
+    mockedFetch.mockResolvedValue(rejection);
+
+    const response = await client.call(request, {
+      organizationId: 'test-org-id',
+      accessToken: 'test-token',
+    });
+
+    expect(response).toMatchObject({success: false, status: 503, transient: true});
+    expect(response).not.toHaveProperty('errorCode');
+  });
+
   it('does not send temporary AgentCore runtime override headers', async () => {
     const stream = new ReadableStream<Uint8Array>();
     mockedFetch.mockResolvedValue(

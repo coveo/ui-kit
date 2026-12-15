@@ -97,16 +97,18 @@ const REJECTION_BODY_TIMEOUT_MS = 2_000;
 export async function readRejectionBody(
   response: Response
 ): Promise<Record<string, unknown> | undefined> {
-  const reader = response.body?.getReader();
-  if (!reader) {
-    return undefined;
-  }
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    reader.cancel().catch(() => {});
-  }, REJECTION_BODY_TIMEOUT_MS);
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
+    // Throws on a body already locked, such as by a fetch wrapper.
+    const reader = response.body?.getReader();
+    if (!reader) {
+      return undefined;
+    }
+    let timedOut = false;
+    timer = setTimeout(() => {
+      timedOut = true;
+      reader.cancel().catch(() => {});
+    }, REJECTION_BODY_TIMEOUT_MS);
     const decoder = new TextDecoder();
     let text = '';
     for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
