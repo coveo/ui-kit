@@ -208,6 +208,11 @@ export class AtomicCommerceNumericFacet
     });
   }
 
+  private get displayValuesAs() {
+    const {displayValuesAs} = this.bindings.store.getFacetOptions(this.facetState.field);
+    return displayValuesAs === 'link' ? 'link' : 'checkbox';
+  }
+
   private subscribeToFacetOptions() {
     this.unsubscribeFacetOptions ??= this.bindings.store.onChange('facetOptions', () =>
       this.requestUpdate()
@@ -225,13 +230,16 @@ export class AtomicCommerceNumericFacet
         renderNumericFacetValue({
           props: {
             formatter: this.formatter,
-            displayValuesAs: 'checkbox',
+            displayValuesAs: this.displayValuesAs,
             facetValue: value,
             field: this.facetState.field,
             i18n: this.bindings.i18n,
             logger: this.bindings.engine.logger,
             manualRanges: [],
-            onClick: () => this.facet.toggleSelect(value),
+            onClick: () =>
+              this.displayValuesAs === 'link'
+                ? this.facet.toggleSingleSelect(value)
+                : this.facet.toggleSelect(value),
           },
         })
       )} `

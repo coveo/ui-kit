@@ -32,6 +32,7 @@ describe('atomic-commerce-numeric-facet', () => {
     mockedFacet = buildFakeNumericFacet({
       implementation: {
         toggleSelect: vi.fn(),
+        toggleSingleSelect: vi.fn(),
         setRanges: vi.fn(),
         deselectAll: vi.fn(),
         showMoreValues: vi.fn(),
@@ -188,6 +189,22 @@ describe('atomic-commerce-numeric-facet', () => {
       facetOptions: {numberFormat: (value) => `${value} kg`},
     });
     await expect.element(getFacetValueByPosition(0)).toHaveTextContent('1 kg to 9 kg (15)');
+  });
+
+  it('should select a single value at a time when its facet options display links', async () => {
+    const {element} = await setupElement({facetOptions: {displayValuesAs: 'link'}});
+    const link = element.shadowRoot!.querySelector<HTMLButtonElement>('[part~="value-link"]')!;
+
+    link.click();
+
+    expect(mockedFacet.toggleSingleSelect).toHaveBeenCalledOnce();
+    expect(mockedFacet.toggleSelect).not.toHaveBeenCalled();
+  });
+
+  it('should display checkboxes when its facet options display boxes', async () => {
+    const {element} = await setupElement({facetOptions: {displayValuesAs: 'box'}});
+
+    expect(element.shadowRoot!.querySelector('[part~="value-checkbox"]')).not.toBeNull();
   });
 
   it('should render the first facet value button', async () => {
