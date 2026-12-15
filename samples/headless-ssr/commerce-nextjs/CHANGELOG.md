@@ -1,5 +1,12 @@
 # @coveo/ui-kit-sample-headless-ssr-commerce-nextjs
 
+## 2.11.3
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @coveo/headless-react@2.11.3
+
 ## 2.11.2
 
 ### Patch Changes

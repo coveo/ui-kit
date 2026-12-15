@@ -1,3 +1,10 @@
+## 3.11.56
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @coveo/atomic@3.69.1
+
 ## 3.11.55
 
 ### Patch Changes

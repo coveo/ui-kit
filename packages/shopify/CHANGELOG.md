@@ -1,3 +1,10 @@
+## 1.9.57
+
+### Patch Changes
+
+- Updated dependencies [[`594caf6`](https://github.com/coveo/ui-kit/commit/594caf6880cd03370e41a8a01fb8431c5e57a5b3), [`12c351e`](https://github.com/coveo/ui-kit/commit/12c351e9e311c261e8c4b15b73e00eedf576ede0)]:
+  - @coveo/headless@3.62.1
+
 ## 1.9.56
 
 ### Patch Changes
