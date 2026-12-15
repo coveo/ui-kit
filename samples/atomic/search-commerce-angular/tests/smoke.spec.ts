@@ -55,9 +55,22 @@ test.describe('smoke test', () => {
       // Check if the search box exists and interact with it
       const searchBox = page.locator('atomic-commerce-search-box');
       await expect(searchBox).toBeVisible();
+      // Wait for the first products, so the typed query isn't wiped by the first response.
+      await expect(
+        page.locator('atomic-commerce-product-list atomic-product').first()
+      ).toBeVisible();
+
+      // Only submitting the typed query sends a search request for it.
+      const searchForPants = page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname.endsWith('/commerce/v2/search') &&
+          response.request().postDataJSON()?.query === 'pants' &&
+          response.ok()
+      );
       const textArea = searchBox.locator('textarea[part="textarea"]');
       await textArea.fill('pants');
       await textArea.press('Enter');
+      await searchForPants;
 
       // Check if the facet is visible
       const facet = page.locator('atomic-commerce-facet').first();
