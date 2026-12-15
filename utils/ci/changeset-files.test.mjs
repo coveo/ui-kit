@@ -84,6 +84,19 @@ describe('changeset-files', () => {
     assert.equal(result.stdout, '.changeset/break.md\n.changeset/play.md\n');
   });
 
+  it('reads the changesets at the commit given with --at', () => {
+    const base = git('rev-parse', 'HEAD');
+    write('.changeset/later.md', "---\n'@coveo/thermidor': patch\n---\n\nLater.");
+    git('add', '--all');
+    git('commit', '--quiet', '--no-gpg-sign', '--message', 'later');
+    try {
+      assert.equal(run('--to-version', '--at', base).stdout, '.changeset/feature.md\n');
+      assert.equal(run('--to-version').stdout, '.changeset/feature.md\n.changeset/later.md\n');
+    } finally {
+      git('reset', '--quiet', '--hard', base);
+    }
+  });
+
   it('asks for exactly one of the two options', () => {
     assert.equal(run().status, 2);
     assert.equal(run('--to-version', '--held').status, 2);
