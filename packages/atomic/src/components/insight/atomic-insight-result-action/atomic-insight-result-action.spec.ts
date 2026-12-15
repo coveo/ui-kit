@@ -2,6 +2,7 @@ import type {Result} from '@coveo/headless';
 import type {InsightAnalyticsActionCreators} from '@coveo/headless/insight';
 import {loadInsightAnalyticsActions} from '@coveo/headless/insight';
 import {html, type TemplateResult} from 'lit';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {page, userEvent} from 'vitest/browser';
 import {
@@ -18,7 +19,6 @@ import {
 } from './atomic-insight-result-action';
 import './atomic-insight-result-action';
 import {
-  expectHiddenIconSource,
   gradientIconChild,
   paintedCenterColor,
 } from '@/vitest-utils/testing-helpers/testing-utils/hidden-icon-source';
@@ -84,9 +84,9 @@ describe('atomic-insight-result-action', () => {
       element,
       button: page.getByRole('button'),
       parts: {
-        container: element.querySelector('[part="result-action-container"]'),
-        button: element.querySelector('[part="result-action-button"]'),
-        icon: element.querySelector('[part="result-action-icon"]'),
+        container: element.shadowRoot!.querySelector('[part="result-action-container"]'),
+        button: element.shadowRoot!.querySelector('[part="result-action-button"]'),
+        icon: element.shadowRoot!.querySelector('[part="result-action-icon"]'),
       },
     };
   };
@@ -103,7 +103,7 @@ describe('atomic-insight-result-action', () => {
 
       for (const part of expectedParts) {
         expect(
-          element.querySelector(`[part="${part}"]`),
+          element.shadowRoot!.querySelector(`[part="${part}"]`),
           `Part "${part}" should be in document`
         ).toBeInTheDocument();
       }
@@ -121,7 +121,7 @@ describe('atomic-insight-result-action', () => {
       icon: customIcon,
       action: Actions.CopyToClipboard,
     });
-    const iconElement = element.querySelector('atomic-icon');
+    const iconElement = element.shadowRoot!.querySelector('atomic-icon');
 
     expect((iconElement as AtomicIcon | null | undefined)?.internalIcon).toBe(customIcon);
   });
@@ -147,7 +147,13 @@ describe('atomic-insight-result-action', () => {
     it('should hide a focusable, labelled and inline-sized svg from view, focus and assistive technologies', async () => {
       const {element} = await renderComponent({iconChild: gradientIconChild});
 
-      expectHiddenIconSource(element.querySelector(':scope > [data-testid="custom"]')!);
+      const source = element.querySelector<SVGSVGElement>(':scope > [data-testid="custom"]')!;
+      const {width, height} = source.getBoundingClientRect();
+
+      expect(source.assignedSlot).toBeNull();
+      expect({width, height}).toEqual({width: 0, height: 0});
+      source.focus();
+      expect(document.activeElement).not.toBe(source);
     });
 
     it('should paint the gradients the svg defines in its copy', async () => {
@@ -291,7 +297,7 @@ describe('atomic-insight-result-action', () => {
 
       await button.click();
 
-      const buttonEl = element.querySelector('button');
+      const buttonEl = element.shadowRoot!.querySelector('button');
       expect(buttonEl?.getAttribute('title')).toBe('Copied!');
 
       await vi.advanceTimersByTimeAsync(1000);
@@ -312,7 +318,7 @@ describe('atomic-insight-result-action', () => {
 
       await button.click();
 
-      const buttonEl = element.querySelector('button');
+      const buttonEl = element.shadowRoot!.querySelector('button');
       expect(buttonEl?.getAttribute('title')).toBe('Copied!');
 
       element.disconnectedCallback();
@@ -336,11 +342,39 @@ describe('atomic-insight-result-action', () => {
       );
     });
 
-    element.querySelector('button')!.focus();
+    element.shadowRoot!.querySelector('button')!.focus();
     await userEvent.keyboard('{Enter}');
 
     const event = await eventPromise;
     expect(event.detail.action).toBe(Actions.CopyToClipboard);
     expect(event.detail.result).toBeDefined();
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the button in its shadow root and export its parts', async () => {
+      const {element} = await renderComponent();
+
+      expect(element.querySelector('button')).toBeNull();
+      expect(element.getAttribute('exportparts')).toBe(
+        'result-action-container, result-action-button, result-action-icon'
+      );
+    });
+
+    it('should let the item style the button part', async () => {
+      addPageStyle('fixture-atomic-insight-result::part(result-action-button) { opacity: 0.5; }');
+      const {parts} = await renderComponent();
+
+      expect(getComputedStyle(parts.button!).opacity).toBe('0.5');
+    });
+
+    it('should size the button with --atomic-insight-result-action-size', async () => {
+      const {parts} = await renderComponent();
+      expect(parts.button!.getBoundingClientRect().width).toBe(32);
+
+      addPageStyle('fixture-atomic-insight-result { --atomic-insight-result-action-size: 40px; }');
+
+      expect(parts.button!.getBoundingClientRect().width).toBe(40);
+      expect(parts.button!.getBoundingClientRect().height).toBe(40);
+    });
   });
 });

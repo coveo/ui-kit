@@ -7,6 +7,8 @@ import {
 } from '@coveo/headless';
 import {html} from 'lit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
+import '@/src/components/insight/atomic-insight-result-action/atomic-insight-result-action';
 import {renderInAtomicInsightResult} from '@/vitest-utils/testing-helpers/fixtures/atomic/insight/atomic-insight-result-fixture';
 import {buildFakeInsightEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/engine';
 import {buildFakeInsightResult} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/result';
@@ -22,9 +24,9 @@ describe('atomic-insight-result-quickview-action', () => {
   const mockedEngine = buildFakeInsightEngine();
 
   const parts = (element: AtomicInsightResultQuickviewAction) => ({
-    container: element?.querySelector('[part="result-action-container"]'),
-    button: element?.querySelector('[part="result-action-button"]'),
-    icon: element?.querySelector('[part="result-action-icon"]'),
+    container: element?.shadowRoot!.querySelector('[part="result-action-container"]'),
+    button: element?.shadowRoot!.querySelector('[part="result-action-button"]'),
+    icon: element?.shadowRoot!.querySelector('[part="result-action-icon"]'),
   });
 
   const buildFakeInsightQuickview = ({
@@ -181,7 +183,7 @@ describe('atomic-insight-result-quickview-action', () => {
         quickviewState: {resultHasPreview: true},
       });
 
-      const icon = element.querySelector('atomic-icon');
+      const icon = element.shadowRoot!.querySelector('atomic-icon');
       expect(icon).toBeInTheDocument();
     });
   });
@@ -289,6 +291,53 @@ describe('atomic-insight-result-quickview-action', () => {
 
       const modal = atomicInterface.querySelector('atomic-quickview-modal');
       expect(modal).toBeInTheDocument();
+    });
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the button in its shadow root and export its parts', async () => {
+      const {element, parts} = await renderComponent();
+
+      expect(element.querySelector('button')).toBeNull();
+      expect(parts.button).not.toBeNull();
+      expect(element.getAttribute('exportparts')).toBe(
+        'result-action-container, result-action-button, result-action-icon'
+      );
+    });
+
+    it('should let the item style the button part', async () => {
+      addPageStyle('fixture-atomic-insight-result::part(result-action-button) { opacity: 0.5; }');
+      const {parts} = await renderComponent();
+
+      expect(getComputedStyle(parts.button!).opacity).toBe('0.5');
+    });
+
+    it('should keep the size of an icon button when it is the only action', async () => {
+      const {parts} = await renderComponent();
+
+      expect(parts.button!.getBoundingClientRect().width).toBeCloseTo(41.6, 1);
+    });
+
+    it('should keep the size that the result template gives the button part', async () => {
+      const {element, parts} = await renderComponent();
+      const style = document.createElement('style');
+      style.textContent =
+        'atomic-insight-result-quickview-action::part(result-action-button) { width: 40px; height: 40px; }';
+      (element.getRootNode() as ShadowRoot).append(style);
+
+      element.after(document.createElement('atomic-insight-result-action'));
+
+      expect(parts.button!.getBoundingClientRect().width).toBe(40);
+      expect(parts.button!.getBoundingClientRect().height).toBe(40);
+    });
+
+    it('should take the size of an atomic-insight-result-action in the same result', async () => {
+      const {element, parts} = await renderComponent();
+
+      element.after(document.createElement('atomic-insight-result-action'));
+
+      expect(parts.button!.getBoundingClientRect().width).toBe(32);
+      expect(parts.button!.getBoundingClientRect().height).toBe(32);
     });
   });
 });

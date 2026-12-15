@@ -9,9 +9,15 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
 import AttachIcon from '../../../images/attach.svg';
 import DetachIcon from '../../../images/detach.svg';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
+import {
+  insightResultActionParts,
+  insightResultSiblingActionStyles,
+} from '@/src/components/insight/atomic-insight-result-action/result-action-styles';
 
 export interface InsightResultAttachToCaseEvent {
   callback: () => void;
@@ -28,11 +34,14 @@ export interface InsightResultAttachToCaseEvent {
  * @part result-action-container - The result action container
  * @part result-action-button - The result action button
  * @part result-action-icon - The result action icon
+ *
+ * @cssprop --atomic-insight-result-action-size - The width and height of the button. Defaults to `2.6rem`, or to `2rem` when the result also holds an `atomic-insight-result-action`.
  */
 @customElement('atomic-insight-result-attach-to-case-action')
 @bindings()
+@withTailwindStyles
 export class AtomicInsightResultAttachToCaseAction
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<InsightBindings>
 {
   @state() public bindings!: InsightBindings;
@@ -48,6 +57,13 @@ export class AtomicInsightResultAttachToCaseAction
   private attachedResultsState!: Record<string, never>;
 
   private itemContextController!: ItemContextController<Result>;
+
+  static styles = [itemFieldStyles, insightResultSiblingActionStyles];
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, insightResultActionParts);
+  }
 
   constructor() {
     super();

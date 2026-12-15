@@ -202,11 +202,11 @@ export const Default: Story = {
                     }
                   }
 
-                  atomic-insight-result-action-bar atomic-icon {
+                  atomic-insight-result-action-bar > *::part(result-action-icon) {
                     color: var(--atomic-neutral-dark);
                   }
 
-                  atomic-insight-result-action-bar button:hover atomic-icon {
+                  atomic-insight-result-action-bar > *:hover::part(result-action-icon) {
                     color: var(--atomic-primary);
                   }
 
@@ -378,11 +378,11 @@ export const Default: Story = {
                             }
                           }
 
-                          atomic-insight-result-action-bar atomic-icon {
+                          atomic-insight-result-action-bar > *::part(result-action-icon) {
                             color: var(--atomic-neutral-dark);
                           }
 
-                          atomic-insight-result-action-bar button:hover atomic-icon {
+                          atomic-insight-result-action-bar > *:hover::part(result-action-icon) {
                             color: var(--atomic-primary);
                           }
 
@@ -568,11 +568,11 @@ export const Default: Story = {
                     }
                   }
 
-                  atomic-insight-result-action-bar atomic-icon {
+                  atomic-insight-result-action-bar > *::part(result-action-icon) {
                     color: var(--atomic-neutral-dark);
                   }
 
-                  atomic-insight-result-action-bar button:hover atomic-icon {
+                  atomic-insight-result-action-bar > *:hover::part(result-action-icon) {
                     color: var(--atomic-primary);
                   }
 
@@ -733,11 +733,11 @@ export const Default: Story = {
                             }
                           }
 
-                          atomic-insight-result-action-bar atomic-icon {
+                          atomic-insight-result-action-bar > *::part(result-action-icon) {
                             color: var(--atomic-neutral-dark);
                           }
 
-                          atomic-insight-result-action-bar button:hover atomic-icon {
+                          atomic-insight-result-action-bar > *:hover::part(result-action-icon) {
                             color: var(--atomic-primary);
                           }
 
