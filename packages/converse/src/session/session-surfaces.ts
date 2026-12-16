@@ -47,6 +47,7 @@ export function sessionActivities({turns, initialization}: SessionRuns): Activit
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
+  // Stryker disable next-line ConditionalExpression: activity messages come from decoded JSON.
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
@@ -59,6 +60,7 @@ function surfaceLifecycle(message: unknown): {created?: string; deleted?: string
     return {created: createSurface['surfaceId']};
   }
   const deleteSurface = message['deleteSurface'];
+  // Stryker disable next-line ConditionalExpression: surface IDs admitted by createSurface are strings.
   if (isRecord(deleteSurface) && typeof deleteSurface['surfaceId'] === 'string') {
     return {deleted: deleteSurface['surfaceId']};
   }
@@ -94,6 +96,7 @@ function deriveSurfaceRuns(
   const restoredIds = new Set<string>();
   const live = new Set<string>();
   const runs = [
+    // Stryker disable next-line ArrayDeclaration: the empty fallback contributes no initialization messages.
     {turnId: undefined, activities: initialization?.activities ?? []},
     ...turns.map((turn) => ({turnId: turn.id, activities: turn.response.activities})),
   ];
@@ -101,12 +104,15 @@ function deriveSurfaceRuns(
     for (const activity of activities) {
       const messages =
         activity.kind === SURFACE_ACTIVITY_KIND ? activity.payload['messages'] : null;
+      // Stryker disable next-line ArrayDeclaration: malformed non-array payloads have no lifecycle messages.
       for (const message of Array.isArray(messages) ? messages : []) {
         const {created, deleted} = surfaceLifecycle(message);
         if (created !== undefined) {
           const runIds = live.has(created) ? [creatorTurnIds] : [ownerTurnIds, creatorTurnIds];
           for (const ids of runIds) {
+            // Stryker disable next-line BlockStatement: initialization is first, before any turn can own a surface.
             if (turnId === undefined) {
+              // Stryker disable next-line CallExpression: no prior run can have inserted this ID yet.
               ids.delete(created);
             } else {
               ids.set(created, turnId);
@@ -118,8 +124,11 @@ function deriveSurfaceRuns(
             restoredIds.delete(created);
           }
           live.add(created);
-        } else if (deleted !== undefined) {
+        }
+        // Stryker disable next-line ConditionalExpression: deleting an undefined ID cannot match any valid surface.
+        if (deleted !== undefined) {
           ownerTurnIds.delete(deleted);
+          // Stryker disable next-line CallExpression: deleted IDs are no longer live, and a later create overwrites this entry.
           creatorTurnIds.delete(deleted);
           restoredIds.delete(deleted);
           live.delete(deleted);
@@ -142,6 +151,7 @@ function isCreatedBy(
   surfaceId: string,
   target: RunTarget
 ): boolean {
+  // Stryker disable next-line ConditionalExpression: the initialization target has no turnId.
   return creatorTurnIds.get(surfaceId) === (target.kind === 'turn' ? target.turnId : undefined);
 }
 
@@ -152,6 +162,7 @@ function isCreatedBy(
  */
 export function abandonedPlaceholderIds(runs: SessionRuns, target: RunTarget): ReadonlySet<string> {
   const status = targetStatus(runs, target);
+  // Stryker disable next-line ConditionalExpression: a missing run cannot own a live surface to abandon.
   if (status === undefined || status === 'streaming') {
     return new Set();
   }
