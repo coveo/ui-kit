@@ -1,6 +1,7 @@
 import type {NormalizedStreamEvent} from '@/src/internal/api/protocol/stream-types.js';
 import {getActivityMetadata} from '@/src/internal/api/protocol/activity-metadata.js';
 import {devWarn} from '@/src/internal/utils/dev-warn.js';
+import {announcementReader} from './announced-actions.js';
 import type {
   Activity,
   DiscoveredSurface,
@@ -230,8 +231,8 @@ export function foldActivity(
 /**
  * Merges a superseding snapshot's AG-UI `metadata` onto the one it replaces, as its payload is: an
  * entry `next` sets wins, one level deep, and the entries it leaves out carry forward. An
- * incremental snapshot that does not repeat a surface's turn-opening announcement keeps it
- * (ADR-019).
+ * incremental snapshot that does not repeat a surface's turn-opening announcement keeps it, and
+ * one that sends it malformed leaves the earlier announcement as it is (ADR-019).
  */
 function mergeActivityMetadata(
   previous: Record<string, unknown> | undefined,
@@ -243,9 +244,26 @@ function mergeActivityMetadata(
   const merged: Record<string, unknown> = {...previous};
   for (const [key, value] of Object.entries(next)) {
     const prior = merged[key];
-    merged[key] = isRecord(prior) && isRecord(value) ? {...prior, ...value} : value;
+    merged[key] = isRecord(prior) ? mergeMetadataEntry(key, prior, value) : value;
   }
   return merged;
+}
+
+/**
+ * Merges one metadata entry onto the earlier record. An announcement, such as `turnOpeningActions`,
+ * merges by surface and takes only the surfaces whose entry its reader accepts, and keeps the
+ * earlier record when `next` sends no record; any other entry is replaced unless both are records.
+ */
+function mergeMetadataEntry(key: string, prior: Record<string, unknown>, next: unknown): unknown {
+  const read = announcementReader(key);
+  if (!read) {
+    return isRecord(next) ? {...prior, ...next} : next;
+  }
+  if (!isRecord(next)) {
+    return prior;
+  }
+  const wellFormed = Object.entries(next).filter(([, entry]) => read(entry) !== undefined);
+  return {...prior, ...Object.fromEntries(wellFormed)};
 }
 
 /**
