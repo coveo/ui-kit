@@ -182,4 +182,33 @@ describe('BundleDisplay slots', () => {
     const summary = await screen.findByText('boards');
     expect(summary.closest('fieldset[data-surface-controls]')).toHaveProperty('disabled', true);
   });
+
+  it("sends a slot component's action from the slot component", async () => {
+    const {lastAction} = mountSurface({
+      component: {component: 'BundleDisplay', heading: 'Surf kit', tiers: TIERS},
+      children: [
+        {
+          id: 'starter_board',
+          component: 'QuerySummary',
+          query: 'boards',
+          firstIndex: 1,
+          lastIndex: 12,
+          totalEntries: 43,
+          correction: {originalQuery: 'bords', cause: 'correction', canOverride: true},
+        },
+        {id: 'starter_wax', component: 'ProductSummary', categoryLabel: 'Wax', product: WAX},
+        {id: 'pro_board', component: 'ProductSummary', categoryLabel: 'Board', product: PRO_BOARD},
+      ],
+    });
+
+    fireEvent.click(await screen.findByRole('button', {name: 'bords'}));
+
+    await waitFor(() =>
+      expect(lastAction()).toMatchObject({
+        name: 'overrideCorrection',
+        surfaceId: 'test-surface',
+        sourceComponentId: 'starter_board',
+      })
+    );
+  });
 });
