@@ -25,11 +25,8 @@ function stableStringify(value: unknown): string {
   return (
     JSON.stringify(value, (_key, item: unknown) =>
       typeof item === 'object' && item !== null && !Array.isArray(item)
-        ? Object.fromEntries(
-            Object.keys(item)
-              .sort()
-              .map((key) => [key, (item as Record<string, unknown>)[key]])
-          )
+        ? // Stryker disable next-line EqualityOperator: an object's keys are distinct, so `a <= b` and `a < b` order them alike.
+          Object.fromEntries(Object.entries(item).sort(([a], [b]) => (a < b ? -1 : 1)))
         : item
     ) ?? 'null'
   );
