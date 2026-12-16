@@ -1876,13 +1876,17 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
     // Reset the turn to a fresh streaming turn carrying its original input,
     // then re-drive the stream.
-    void sendRequest({kind: 'prompt', turnId}, async (abortController) => {
-      replaceTurn(turnId, (previous) => ({
-        ...createTurn(previous.id, previous.input),
-      }));
-      store.setState((current) => ({...current, activeTurnId: turnId}));
-      await streamPrompt(turnId, turn.input.prompt ?? '', abortController);
-    });
+    void sendRequest(
+      {kind: 'prompt', turnId},
+      async (abortController) => {
+        replaceTurn(turnId, (previous) => ({
+          ...createTurn(previous.id, previous.input),
+        }));
+        store.setState((current) => ({...current, activeTurnId: turnId}));
+        await streamPrompt(turnId, turn.input.prompt ?? '', abortController);
+      },
+      abandonedPlaceholderIds(store.getState(), turnTarget(turnId))
+    );
   }
 
   /**
@@ -1912,24 +1916,30 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       sourceComponentId: action.sourceComponentId,
       turnId,
     };
-    void sendRequest(request, async (abortController) => {
-      replaceTurn(turnId, (previous) => ({
-        ...createTurn(previous.id, previous.input),
-      }));
-      store.setState((current) => ({...current, activeTurnId: turnId}));
-      await streamAction(
-        turnTarget(turnId),
-        a2uiAction,
-        {
-          component: action.component,
-          name: action.name,
-          surfaceId: action.surfaceId,
-          sourceComponentId: action.sourceComponentId,
-        },
-        true,
-        abortController
-      );
-    });
+    // The retry resets the turn: until then, what it left behind stays out, as for any request.
+    const abandoned = abandonedPlaceholderIds(store.getState(), turnTarget(turnId));
+    void sendRequest(
+      request,
+      async (abortController) => {
+        replaceTurn(turnId, (previous) => ({
+          ...createTurn(previous.id, previous.input),
+        }));
+        store.setState((current) => ({...current, activeTurnId: turnId}));
+        await streamAction(
+          turnTarget(turnId),
+          a2uiAction,
+          {
+            component: action.component,
+            name: action.name,
+            surfaceId: action.surfaceId,
+            sourceComponentId: action.sourceComponentId,
+          },
+          true,
+          abortController
+        );
+      },
+      abandoned
+    );
   }
 
   function retryInitialization(): void {

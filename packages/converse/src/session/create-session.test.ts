@@ -5302,3 +5302,50 @@ describe('createSession request edges', () => {
     });
   });
 });
+
+describe('createSession retry', () => {
+  const surfaceSnapshot = (messageId: string, messages: unknown) => ({
+    type: 'ACTIVITY_SNAPSHOT',
+    messageId,
+    activityType: 'a2ui-surface',
+    content: {messages},
+  });
+  const placeholder = (surfaceId: string) => ({
+    version: '1.0',
+    createSurface: {
+      surfaceId,
+      catalogId: 'catalog',
+      components: [{id: 'root', component: 'CommerceSearch'}],
+      dataModel: {isLoading: true},
+    },
+  });
+
+  beforeEach(() => {
+    callMock.mockReset();
+  });
+
+  it('never shows the placeholders a failed turn left behind as it is retried', async () => {
+    const session = createSession(baseConfig);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+    stream.emit(surfaceSnapshot('placeholder', [placeholder('carousel-placeholder')]));
+    stream.emit({type: 'RUN_ERROR', message: 'Agent failed'});
+    stream.close();
+    await turn;
+    expect(session.surfaces).toEqual([]);
+    const shown: string[][] = [];
+    session.subscribe(() =>
+      shown.push(session.getSnapshot().surfaces.map((surface) => surface.surfaceId))
+    );
+
+    const retried = queueStream();
+    session.retry(session.turns[0].id);
+    await retried.opened;
+
+    expect(shown.flat()).toEqual([]);
+    retried.emit({type: 'RUN_FINISHED'});
+    retried.close();
+    await flush();
+  });
+});
