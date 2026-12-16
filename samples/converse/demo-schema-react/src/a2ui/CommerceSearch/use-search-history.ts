@@ -38,7 +38,11 @@ function entryOf(state: unknown): SearchHistoryEntry | undefined {
   return (state as Record<string, SearchHistoryEntry> | null)?.[HISTORY_KEY];
 }
 
-/** The search the surface shows, as `restoreState` sends it. */
+/**
+ * The search the surface shows, as `restoreState` sends it.
+ *
+ * @public `demo-multi-surface-react` imports it through a relative path.
+ */
 export function snapshotOf(
   surface: SearchSurface,
   dataModel: SearchDataModel
