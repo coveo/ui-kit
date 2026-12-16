@@ -651,16 +651,8 @@ function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === 'AbortError';
 }
 
-/**
- * True when a stream has been superseded by a newer one: a different stream is
- * now active. A plain cancel resets the active controller to `null` (no
- * successor), which is NOT superseded — that stream still reports its outcome.
- */
-function isSuperseded(active: AbortController | null, streamController: AbortController): boolean {
-  return active !== null && active !== streamController;
-}
-
 function requestTarget(request: SessionRequest): RunTarget {
+  // Stryker disable next-line ConditionalExpression,StringLiteral: an `initialize` request has no turnId either; the first check narrows the type.
   return request.kind === 'initialize' || request.turnId === undefined
     ? INITIALIZATION
     : {kind: 'turn', turnId: request.turnId};
@@ -867,10 +859,6 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       ' Pass initialize: false for a session that never sends it by itself.'
     );
   }
-  // An id without a token may not be the endpoint's: the session drops it if a request that may
-  // have reserved it ends before the endpoint sends a token.
-  const seed = config.sessionToRestore ?? config;
-  let unconfirmedSessionId = seed.sessionToken === undefined ? seed.sessionId : undefined;
   const initialState: SessionStoreState<Turn> = config.sessionToRestore
     ? restoreSession(config.sessionToRestore, {catalogId, keepServerTurnIds})
     : {
@@ -954,9 +942,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   const client = createUnifiedEndpointClient();
 
   // The currently in-flight stream's abort controller, or null when idle. Held
-  // per session instance — never module-level — so two sessions never contend.
+  // per session instance — never module-level — so two sessions never contend. A request starts
+  // only once the one before it unwound, so no stream is ever superseded by another: this holds
+  // the controller of the stream reading it, or null.
   let activeAbortController: AbortController | null = null;
   // Whether the request in flight reached the endpoint in a way that may have reserved its id.
+  // Stryker disable next-line BooleanLiteral: each request resets it as it starts, before anything reads it.
   let requestMayHaveReservedSessionId = false;
 
   // One request at a time: the endpoint handles a single request per session, and each response
@@ -984,9 +975,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         devWarn(`dispatchAction: request failed: ${getErrorMessage(error)}`);
       }
     }
-    if (activeAbortController === abortController) {
-      activeAbortController = null;
-    }
+    activeAbortController = null;
     store.setState((current) => ({
       ...current,
       request: undefined,
@@ -994,27 +983,28 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     }));
   }
 
-  // The endpoint refuses an id it holds a token for when the request has none, so drop ours and let it assign one.
+  // An id without a token may not be the endpoint's: the session drops it if a request that may
+  // have reserved it ends before the endpoint sends a token. The endpoint refuses an id it holds a
+  // token for when the request has none, so drop ours and let it assign one. An id is held without
+  // its token only when it came that way, from the configuration or from an event, so no other id
+  // needs to be told apart.
   function holdsUnconfirmedSessionId(state: SessionStoreState<Turn>): boolean {
     return (
       requestMayHaveReservedSessionId &&
-      unconfirmedSessionId !== undefined &&
       state.sessionToken === undefined &&
-      state.sessionId === unconfirmedSessionId
+      state.sessionId !== undefined
     );
   }
 
   // The endpoint stores a token for a new id only once it admits the request, and revokes it when
   // it answers with an error, so only a 403 (id taken) or an unknown outcome may leave one behind:
-  // no response, or a 502 or 504 from a proxy that may have cut off the endpoint's answer.
+  // no response, or a 502 or 504 from a proxy that may have cut off the endpoint's answer. A success
+  // carries no status and was sent, so it counts as reaching the endpoint.
   function mayHaveReservedSessionId(attempt: {
     success: boolean;
     status?: number;
     unsent?: true;
   }): boolean {
-    if (attempt.success) {
-      return true;
-    }
     if (attempt.status === undefined) {
       return !attempt.unsent;
     }
@@ -1022,6 +1012,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   /** A dispatch refused before it was sent settles at once. */
+  // Stryker disable next-line BlockStatement: every caller returns it to an `await` in an async function, where `undefined` settles alike.
   function withhold(): Promise<void> {
     return Promise.resolve();
   }
@@ -1083,12 +1074,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     };
   }
 
+  // The turn a request streams into or retries outlives that request: only the `initialize` that
+  // resumes another session drops turns, and it streams into no turn.
   function replaceTurn(turnId: string, update: (turn: Turn) => Turn): void {
     store.setState((current) => {
       const index = current.turns.findIndex((turn) => turn.id === turnId);
-      if (index === -1) {
-        return current;
-      }
       const nextTurns = current.turns.slice();
       nextTurns[index] = update(nextTurns[index]);
       return {...current, turns: nextTurns};
@@ -1126,7 +1116,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     return {...event, content: {...content, messages: kept}} as NormalizedStreamEvent;
   }
 
-  /** Folds `event` into the run `target` records, or returns `current` when that run is gone. */
+  /** Folds `event` into the run `target` records, which outlives the request (see `replaceTurn`). */
   function foldIntoRun(
     current: SessionStoreState<Turn>,
     target: RunTarget,
@@ -1138,9 +1128,6 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         : current;
     }
     const index = current.turns.findIndex((turn) => turn.id === target.turnId);
-    if (index === -1) {
-      return current;
-    }
     const turns = current.turns.slice();
     turns[index] = foldActivity(turns[index], event, {keepServerTurnId: keepServerTurnIds});
     return {...current, turns};
@@ -1161,6 +1148,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
           ? withoutRestoredShell(stored)
           : stored;
       const next = foldIntoRun(current, target, event);
+      // Stryker disable next-line ConditionalExpression: foldIntoRun returns `current` only when there is no initialization, and an initialization target has one (sent or recorded with it); a guard against writing into the stored state.
       if (next === current) {
         return stored;
       }
@@ -1339,9 +1327,6 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
           // A new id is a new session: the old token is not its token, and the id is unconfirmed
           // until its own token arrives.
           const sessionId = keys.sessionId ?? store.getState().sessionId;
-          if (sessionId !== store.getState().sessionId && keys.sessionToken === undefined) {
-            unconfirmedSessionId = sessionId;
-          }
           store.setState((current) => {
             if (sessionId === current.sessionId) {
               return {...current, sessionToken: keys.sessionToken ?? current.sessionToken};
@@ -1381,17 +1366,13 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         }
       },
       onDone: () => {
-        // A cancelled stream keeps its outcome, and a superseded one leaves it to the newer stream.
-        if (
-          !terminalEventReceived &&
-          !abortController.signal.aborted &&
-          !isSuperseded(activeAbortController, abortController)
-        ) {
+        // A cancelled stream keeps its outcome.
+        if (!terminalEventReceived && !abortController.signal.aborted) {
           fail('Stream ended without a terminal event.');
         }
       },
       onError: (error) => {
-        if (terminalEventReceived || isSuperseded(activeAbortController, abortController)) {
+        if (terminalEventReceived) {
           return;
         }
         if (isAbortError(error)) {
@@ -1442,11 +1423,9 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       );
 
       if (!result.success) {
-        // The client reports an abort as a failed call rather than throwing it.
+        // The client reports an abort as a failed call rather than throwing it. Only `cancel()`
+        // aborts, and it settled the run already.
         if (abortController.signal.aborted) {
-          if (!isSuperseded(activeAbortController, abortController)) {
-            cancelRun(target);
-          }
           return undefined;
         }
         return {error: result.error, conflict: result.conflict !== undefined};
@@ -1454,12 +1433,6 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
       await consumeStream(target, result.data.stream, abortController, action);
     } catch (error) {
-      // A stream aborted because a NEWER stream superseded it must not touch the
-      // turn: the newer stream owns the outcome. A plain cancel (controller reset
-      // to null) still reports the failure.
-      if (isSuperseded(activeAbortController, abortController)) {
-        return;
-      }
       if (isAbortError(error)) {
         cancelRun(target);
         return;
@@ -1470,9 +1443,8 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         failRun(target, getErrorMessage(error));
       }
     } finally {
-      if (activeAbortController === abortController) {
-        activeAbortController = null;
-      }
+      // From here on, the run is settled: a `cancel()` from a listener told of that leaves it be.
+      activeAbortController = null;
     }
     return undefined;
   }
@@ -1518,6 +1490,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
     // The abort races the stream reader, so the run is settled here rather than on its error path.
     const {request} = store.getState();
+    // Stryker disable next-line ConditionalExpression: a controller is armed only while `request` is set (sendRequest arms it just before it publishes the request, and drops it before it clears it); the check narrows the type.
     if (request) {
       cancelRun(requestTarget(request));
     }
@@ -1673,6 +1646,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     return sendRequest(
       request,
       async (abortController) => {
+        // Stryker disable next-line ConditionalExpression: `opensTurn` made `target` a turn above; the second check narrows the type.
         if (opensTurn && target.kind === 'turn') {
           openTurn(target.turnId, {
             action: {

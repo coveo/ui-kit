@@ -1,4 +1,4 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
 
 /**
  * Unit tests for the session lifecycle.
@@ -4650,5 +4650,655 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     expect(JSON.stringify(session.turns.at(-1)?.response.activities)).not.toContain('v0.9');
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('not "1.0"'));
     warn.mockRestore();
+  });
+});
+
+/**
+ * Edges of the request lifecycle the laws in `create-session.laws.property.test.ts` don't draw:
+ * configuration and context errors, dev warnings, and the endpoint's rarer answers.
+ */
+describe('createSession request edges', () => {
+  const SESSION_ID = '6f1c2a5e-8d4b-4f0a-9c3e-2b7d5a1e9f40';
+  let warn: MockInstance<typeof console.warn>;
+
+  beforeEach(() => {
+    callMock.mockReset();
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  /** Completes a first turn carrying the Pagination surface, so `selectPage` resolves. */
+  async function sessionWithPagination(config: SessionConfig = baseConfig) {
+    const session = createSession(config);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+    stream.emit(PAGINATION_SURFACE);
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+    return session;
+  }
+
+  function warnings(): unknown[] {
+    return warn.mock.calls.map(([message]) => message);
+  }
+
+  describe('configuration errors name what is missing', () => {
+    it('names createSession for its own fields', () => {
+      expect(() => createSession({...baseConfig, trackingId: ' '})).toThrow(
+        'createSession requires a non-blank trackingId.'
+      );
+    });
+
+    it('names the session for its catalog', () => {
+      expect(() => createSession({...baseConfig, catalogId: ''})).toThrow(
+        'A session requires a non-blank catalogId.'
+      );
+    });
+
+    it('fails the turn with the navigator context it could not read', async () => {
+      const session = createSession({
+        ...baseConfig,
+        navigatorContextProvider: () => ({...navigatorContext, currency: ' '}),
+      });
+
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+
+      expect(callMock).not.toHaveBeenCalled();
+      expect(session.turns[0]).toMatchObject({
+        status: 'error',
+        error: 'The navigator context requires a non-blank currency.',
+      });
+    });
+  });
+
+  describe('what a turn reports when its context provider throws', () => {
+    it.each([
+      ['an error with a message', new Error('No context'), 'No context'],
+      [
+        'an error with a blank message',
+        new Error('  '),
+        'An unexpected error occurred while reading the conversation stream.',
+      ],
+      ['a string', 'No context today', 'No context today'],
+      [
+        'a blank string',
+        '  ',
+        'An unexpected error occurred while reading the conversation stream.',
+      ],
+      ['anything else', 42, 'An unexpected error occurred while reading the conversation stream.'],
+    ])('reports %s', async (_, thrown, error) => {
+      const session = createSession({
+        ...baseConfig,
+        navigatorContextProvider: () => {
+          throw thrown;
+        },
+      });
+
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+
+      expect(session.turns[0]).toMatchObject({status: 'error', reason: 'failed', error});
+    });
+  });
+
+  it('sends no consent and no client id when the navigator context has no client id', async () => {
+    const {clientId: _, ...anonymous} = navigatorContext;
+    const session = createSession({
+      ...baseConfig,
+      navigatorContextProvider: () => anonymous as NavigatorContext,
+    });
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    const request = callMock.mock.calls[0][0] as {context: {capture: boolean}};
+    expect(request).not.toHaveProperty('clientId');
+    expect(request.context.capture).toBe(false);
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+  });
+
+  it('calls the endpoint with the organization, access token and endpoint of the session', async () => {
+    const session = createSession({...baseConfig, endpoint: 'https://example.com/converse'});
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    expect(callMock.mock.calls[0][1]).toEqual({
+      organizationId: 'org-1',
+      accessToken: 'token-1',
+      endpoint: 'https://example.com/converse',
+    });
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+  });
+
+  it('sends an empty message for a submitPrompt without a prompt, and again when it is retried', async () => {
+    const session = createSession(baseConfig);
+    callMock.mockResolvedValueOnce({success: false, error: 'Rejected'});
+    await session.dispatchAction({name: 'submitPrompt', payload: {}} as never);
+
+    const stream = queueStream();
+    session.retry(session.turns[0].id);
+    await stream.opened;
+
+    expect(callMock.mock.calls.map(([request]) => (request as {message: unknown}).message)).toEqual(
+      ['', '']
+    );
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await flush();
+  });
+
+  describe('how a message is told apart', () => {
+    it('reads a renderer action named submitPrompt as a component action, not a prompt', async () => {
+      const session = createSession(baseConfig);
+
+      await session.dispatchAction({
+        name: 'submitPrompt',
+        surfaceId: 'nowhere',
+        sourceComponentId: 'search-box',
+        context: {},
+      });
+
+      expect(callMock).not.toHaveBeenCalled();
+      expect(session.turns).toEqual([]);
+      expect(warnings()).toEqual([
+        '[converse] dispatchAction: node "search-box" on surface "nowhere" resolves to no component; nothing sent.',
+      ]);
+    });
+
+    it('reads a renderer action that also carries an event as a component action', async () => {
+      const session = createSession(baseConfig);
+
+      await session.dispatchAction({
+        name: 'selectPage',
+        surfaceId: 'nowhere',
+        sourceComponentId: 'pagination_1',
+        context: {page: 1},
+        event: {name: 'selectPage'},
+      } as never);
+
+      expect(warnings()).toEqual([
+        '[converse] dispatchAction: node "pagination_1" on surface "nowhere" resolves to no component; nothing sent.',
+      ]);
+    });
+
+    it('tells a wrapped action from one that lacks its source component', async () => {
+      const session = createSession(baseConfig);
+
+      await session.dispatchAction({name: 'selectPage', surfaceId: 's', context: {}} as never);
+      await session.dispatchAction({userAction: {name: 'selectPage'}} as never);
+
+      expect(warnings()).toEqual([
+        '[converse] dispatchAction: action has no sourceComponentId; nothing sent.',
+        '[converse] dispatchAction: the action is wrapped (`userAction` or `action`); pass the renderer-to-agent `action` object itself. Nothing sent.',
+      ]);
+    });
+
+    it('refuses a page action whose event is not an object, even one with a name', async () => {
+      const session = createSession(baseConfig);
+      function openCart() {}
+
+      await session.dispatchAction({event: openCart} as never);
+
+      expect(callMock).not.toHaveBeenCalled();
+      expect(warnings()).toEqual([
+        '[converse] dispatchAction: a page action needs an `event` with a `name`; nothing sent.',
+      ]);
+    });
+  });
+
+  describe('a dispatch never rejects: what throws becomes a dev warning', () => {
+    function throwingListener(session: ReturnType<typeof createSession>, onCall: number) {
+      let calls = 0;
+      session.subscribe(() => {
+        calls += 1;
+        if (calls === onCall) {
+          throw new Error('Listener failed');
+        }
+      });
+    }
+
+    it('warns when a prompt cannot start', async () => {
+      const session = createSession(baseConfig);
+      throwingListener(session, 1);
+
+      await expect(
+        session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}})
+      ).resolves.toBeUndefined();
+
+      expect(warnings()).toEqual([
+        '[converse] dispatchAction: submitPrompt withheld: Listener failed',
+      ]);
+    });
+
+    it('warns when a request fails once started, and clears it', async () => {
+      const session = createSession(baseConfig);
+      queueStream();
+      // The request's own notification, then the turn it opens.
+      throwingListener(session, 2);
+
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+
+      expect(warnings()).toEqual(['[converse] dispatchAction: request failed: Listener failed']);
+      expect(session.request).toBeUndefined();
+    });
+
+    it('warns when a component action cannot start', async () => {
+      const session = await sessionWithPagination();
+      throwingListener(session, 1);
+
+      await session.dispatchAction(selectPageMessage(2));
+
+      expect(warnings()).toEqual(['[converse] dispatchAction: action withheld: Listener failed']);
+    });
+
+    it('warns when the contracts throw while they check a page action', async () => {
+      const throwingContracts = z.discriminatedUnion('component', [
+        z.strictObject({
+          component: z.literal('SessionShell'),
+          actions: z
+            .strictObject({
+              openCart: z.strictObject({
+                payload: z.strictObject({}).refine(() => {
+                  throw new Error('Contract failed');
+                }),
+              }),
+            })
+            .optional(),
+        }),
+      ]) as unknown as ContractsSchema;
+      const session = createSession({...baseConfig, contracts: throwingContracts});
+
+      await session.dispatchAction({event: {name: 'openCart', context: {}}} as never);
+
+      expect(callMock).not.toHaveBeenCalled();
+      expect(warnings()).toEqual([
+        '[converse] dispatchAction: page action withheld: Contract failed',
+      ]);
+    });
+  });
+
+  it('notifies once per event that carries no session keys', async () => {
+    const session = createSession(baseConfig);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+    await flush();
+    let notifications = 0;
+    session.subscribe(() => notifications++);
+
+    stream.emit({type: 'RUN_STARTED'});
+    await flush();
+
+    expect(notifications).toBe(1);
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+  });
+
+  it('notifies a request start once when there is no action error to clear', async () => {
+    const session = createSession(baseConfig);
+    let notifications = 0;
+    session.subscribe(() => notifications++);
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+
+    // The request, then the turn it opens.
+    expect(notifications).toBe(2);
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+  });
+
+  describe('an abort the session did not ask for', () => {
+    it('reads a stream that ends with an AbortError as cancelled', async () => {
+      const session = createSession(baseConfig);
+      const stream = queueStream();
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await stream.opened;
+
+      stream.error(new DOMException('The operation was aborted.', 'AbortError'));
+      await turn;
+
+      expect(session.turns[0]).toMatchObject({status: 'error', reason: 'cancelled'});
+    });
+
+    it('reads a call that rejects with an AbortError as cancelled', async () => {
+      const session = createSession(baseConfig);
+      callMock.mockRejectedValueOnce(new DOMException('The operation was aborted.', 'AbortError'));
+
+      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+
+      expect(session.turns[0]).toMatchObject({status: 'error', reason: 'cancelled'});
+    });
+  });
+
+  it('leaves a refused prompt failed when a listener cancels once the refusal is known', async () => {
+    const session = createSession(baseConfig);
+    callMock.mockResolvedValueOnce({success: false, error: 'Rejected'});
+    const reasons: unknown[] = [];
+    session.subscribe(() => {
+      const turn = session.turns[0];
+      if (turn?.status === 'error') {
+        reasons.push(turn.reason);
+        session.cancel();
+      }
+    });
+
+    await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+
+    expect(reasons.every((reason) => reason === 'failed')).toBe(true);
+    expect(session.turns[0]).toMatchObject({status: 'error', reason: 'failed', error: 'Rejected'});
+  });
+
+  describe('what an action records', () => {
+    const chipContracts = z.discriminatedUnion('component', [
+      SessionShellSchema,
+      z.strictObject({
+        component: z.literal('Chip'),
+        actions: z
+          .strictObject({pick: z.strictObject({payload: z.strictObject({}).optional()})})
+          .optional(),
+      }),
+    ]) as unknown as ContractsSchema;
+
+    const chipSurface = (metadata?: Record<string, unknown>) => ({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'chips',
+      activityType: 'a2ui-surface',
+      ...(metadata && {metadata}),
+      content: {
+        messages: [
+          {
+            version: '1.0',
+            createSurface: {surfaceId: 'chips', components: [{id: 'root', component: 'Chip'}]},
+          },
+        ],
+      },
+    });
+
+    const pick = {name: 'pick', surfaceId: 'chips', sourceComponentId: 'root'};
+
+    it('keeps no context on the turn an action without one opens', async () => {
+      const session = createSession({...baseConfig, contracts: chipContracts});
+      const seed = queueStream();
+      const seedTurn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await seed.opened;
+      seed.emit(chipSurface({turnOpeningActions: {chips: ['pick']}}));
+      seed.emit({type: 'RUN_FINISHED'});
+      seed.close();
+      await seedTurn;
+
+      const stream = queueStream();
+      const action = session.dispatchAction(pick as never);
+      await stream.opened;
+
+      expect(session.turns[1].input.action).toStrictEqual({component: 'Chip', ...pick});
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await action;
+    });
+
+    it('names no turn for an action recorded with the initialization', async () => {
+      const session = createSession({...baseConfig, contracts: chipContracts, initialize: true});
+      const init = queueStream();
+      await init.opened;
+      init.emit(chipSurface());
+      init.emit({type: 'RUN_FINISHED'});
+      init.close();
+      await flush();
+
+      const stream = queueStream();
+      const action = session.dispatchAction(pick as never);
+      await stream.opened;
+
+      expect(session.request).toStrictEqual({kind: 'action', component: 'Chip', ...pick});
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await action;
+    });
+
+    it('sends a concurrent action that opens no turn without a warning', async () => {
+      const session = createSession({...baseConfig, contracts: chipContracts});
+      const seed = queueStream();
+      const seedTurn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await seed.opened;
+      seed.emit({type: 'RUN_STARTED', conversationSessionId: SESSION_ID, conversationToken: 'tk'});
+      seed.emit(chipSurface({concurrentActions: {chips: {pick: {}}}}));
+      seed.emit({type: 'RUN_FINISHED'});
+      seed.close();
+      await seedTurn;
+
+      const stream = queueStream();
+      const action = session.dispatchAction(pick as never);
+      await stream.opened;
+
+      expect(session.concurrentRequests).toHaveLength(1);
+      expect(warnings()).toEqual([]);
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await action;
+    });
+  });
+
+  describe('initialize', () => {
+    const initConfig: SessionConfig = {...baseConfig, initialize: true};
+
+    it('opens the session without a warning', async () => {
+      const session = createSession(initConfig);
+      const init = queueStream();
+      await init.opened;
+      init.emit({type: 'RUN_FINISHED'});
+      init.close();
+      await flush();
+
+      expect(session.initialization?.status).toBe('complete');
+      expect(warnings()).toEqual([]);
+    });
+
+    it('is not sent, and nothing is withheld, when a prompt starts in the same task', async () => {
+      const session = createSession(initConfig);
+      const stream = queueStream();
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await stream.opened;
+      await flush();
+
+      expect(callMock).toHaveBeenCalledTimes(1);
+      expect(session.initialization).toBeUndefined();
+      expect(warnings()).toEqual([]);
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await turn;
+    });
+
+    it('keeps the turns when a retried initialize brings the session its first keys', async () => {
+      const session = createSession(initConfig);
+      callMock.mockResolvedValueOnce({success: false, error: 'Rejected'});
+      await flush();
+      await flush();
+      expect(session.initialization?.status).toBe('error');
+      const prompt = queueStream();
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await prompt.opened;
+      prompt.emit({type: 'RUN_FINISHED'});
+      prompt.close();
+      await turn;
+
+      const init = queueStream();
+      session.retryInitialization();
+      await init.opened;
+      init.emit({type: 'RUN_STARTED', conversationSessionId: SESSION_ID, conversationToken: 'tk'});
+      init.emit({type: 'RUN_FINISHED'});
+      init.close();
+      await flush();
+
+      expect(session.sessionId).toBe(SESSION_ID);
+      expect(session.turns).toHaveLength(1);
+    });
+
+    describe('retried after a transient failure', () => {
+      beforeEach(() => {
+        vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
+        vi.spyOn(Math, 'random').mockReturnValue(0.5);
+      });
+
+      it('drops an unconfirmed id before it retries, and still opens the session', async () => {
+        const session = createSession({...initConfig, sessionId: SESSION_ID});
+        callMock.mockResolvedValueOnce({
+          success: false,
+          error: 'Bad gateway',
+          status: 502,
+          transient: {},
+        } as never);
+        const init = queueStream();
+        await vi.advanceTimersByTimeAsync(0);
+        expect(session.sessionId).toBeUndefined();
+        await vi.advanceTimersByTimeAsync(1_000);
+        await init.opened;
+        init.emit({type: 'RUN_FINISHED'});
+        init.close();
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(callMock).toHaveBeenCalledTimes(2);
+        expect(callMock.mock.calls[1][0]).toMatchObject({conversationSessionId: undefined});
+        expect(session.initialization?.status).toBe('complete');
+      });
+
+      it('changes nothing before it retries when there is no id to drop', async () => {
+        const session = createSession(initConfig);
+        callMock.mockResolvedValueOnce({
+          success: false,
+          error: 'Bad gateway',
+          status: 502,
+          transient: {},
+        } as never);
+        const init = queueStream();
+        let notifications = 0;
+        session.subscribe(() => notifications++);
+        await vi.advanceTimersByTimeAsync(0);
+
+        // The request and its initialization, and nothing as the first attempt fails.
+        expect(callMock).toHaveBeenCalledTimes(1);
+        expect(notifications).toBe(2);
+        await vi.advanceTimersByTimeAsync(1_000);
+        await init.opened;
+        expect(callMock).toHaveBeenCalledTimes(2);
+        init.emit({type: 'RUN_FINISHED'});
+        init.close();
+        await vi.advanceTimersByTimeAsync(0);
+      });
+    });
+  });
+
+  it('leaves an action recorded with the initialization as it was when cancelled', async () => {
+    const session = createSession({...baseConfig, initialize: true});
+    const init = queueStream();
+    await init.opened;
+    init.emit(PAGINATION_SURFACE);
+    init.emit({type: 'RUN_FINISHED'});
+    init.close();
+    await flush();
+    const initialization = session.initialization;
+
+    queueAbortableCall();
+    const action = session.dispatchAction(selectPageMessage(2));
+    await flush();
+    expect(() => session.cancel()).not.toThrow();
+    await action;
+
+    expect(session.initialization).toEqual(initialization);
+    expect(session.request).toBeUndefined();
+  });
+
+  describe('a turn-opening action the endpoint keeps rejecting as concurrent', () => {
+    const announcedSurface = {
+      ...PAGINATION_SURFACE,
+      metadata: {turnOpeningActions: {'commerce-search-surface': ['selectPage']}},
+    };
+    // 12 attempts in 30 s exhaust the conflict retries (see the 409 tests above).
+    const exhaustingConflicts = 12;
+
+    beforeEach(() => {
+      vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
+      vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    });
+
+    it('fails the turn it opened and reports the conflict, then again when it is retried', async () => {
+      const session = createSession(baseConfig);
+      const seed = queueStream();
+      const seedTurn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await vi.advanceTimersByTimeAsync(0);
+      await seed.opened;
+      seed.emit(announcedSurface);
+      seed.emit({type: 'RUN_FINISHED'});
+      seed.close();
+      await seedTurn;
+
+      for (let attempt = 0; attempt < exhaustingConflicts; attempt += 1) {
+        queueConflict();
+      }
+      const action = session.dispatchAction(selectPageMessage(2));
+      await vi.advanceTimersByTimeAsync(30_000);
+      await action;
+
+      const opened = session.turns[1];
+      expect(opened).toMatchObject({status: 'error', reason: 'failed', error: conflictError});
+      expect(session.actionError).toEqual({message: conflictError, ...PAGE_ACTION});
+
+      for (let attempt = 0; attempt < exhaustingConflicts; attempt += 1) {
+        queueConflict();
+      }
+      session.retry(opened.id);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(session.actionError).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(30_000);
+
+      expect(session.turns[1]).toMatchObject({
+        id: opened.id,
+        status: 'error',
+        error: conflictError,
+      });
+      expect(session.actionError).toEqual({message: conflictError, ...PAGE_ACTION});
+    });
+
+    it('fails the turn it opened even when a listener cancels as the conflict is reported', async () => {
+      const session = createSession(baseConfig);
+      const seed = queueStream();
+      const seedTurn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await vi.advanceTimersByTimeAsync(0);
+      await seed.opened;
+      seed.emit(announcedSurface);
+      seed.emit({type: 'RUN_FINISHED'});
+      seed.close();
+      await seedTurn;
+      const reasons = new Set<unknown>();
+      session.subscribe(() => {
+        if (session.actionError) {
+          reasons.add(session.turns[1]?.reason);
+          session.cancel();
+        }
+      });
+
+      for (let attempt = 0; attempt < exhaustingConflicts; attempt += 1) {
+        queueConflict();
+      }
+      const action = session.dispatchAction(selectPageMessage(2));
+      await vi.advanceTimersByTimeAsync(30_000);
+      await action;
+
+      // The request was over once the endpoint refused it: the cancel finds nothing to stop.
+      expect(reasons).not.toContain('cancelled');
+      expect(session.turns[1]).toMatchObject({status: 'error', reason: 'failed'});
+    });
   });
 });
