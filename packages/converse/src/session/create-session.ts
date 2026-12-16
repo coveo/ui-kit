@@ -876,12 +876,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   const restoredActivities: ReadonlySet<Activity> = config.sessionToRestore
     ? readOnlyRestoredActivities(initialState.turns)
     : new Set();
-  const lastRestoredTurnId = config.sessionToRestore ? initialState.turns.at(-1)?.id : undefined;
 
   // While a resume streams, the restored shell stays until the resume's first activity replaces it.
   let holdsRestoredShell = false;
   // Once replaced, a restored shell takes no action, even from a turn that still names it.
   const replacedShellIds = new Set<string>(
+    // Stryker disable next-line ArrayDeclaration: an id no surface has replaces nothing.
     config.sessionToRestore ? shellsReplacedBefore(initialState) : []
   );
 
@@ -894,9 +894,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   function readSurfaceView(): SessionSurfaceView {
     const {turns, initialization, request} = store.getState();
     if (
+      // Stryker disable next-line ConditionalExpression: surfaceView and surfaceViewSource are set together, so the next check also catches the first read.
       surfaceView === undefined ||
+      // Stryker disable next-line OptionalChaining: the check above returns early on the first read, the only one without a source.
       surfaceViewSource?.turns !== turns ||
       surfaceViewSource.initialization !== initialization ||
+      // Stryker disable next-line ConditionalExpression: a request that starts or ends with no other change shows what was shown: every sender hides what its target left behind, and a run's end changes its turn or initialization.
       surfaceViewSource.request !== request
     ) {
       const abandoned =
@@ -924,6 +927,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     const {state = {}, unrecordedState = EMPTY_UNRECORDED_STATE} = store.getState();
     const view = readSurfaceView();
     if (
+      // Stryker disable next-line ConditionalExpression: the state is written only in an update that also changes its run (foldEvent, withoutSurfaces), so the view changes with it.
       liveStateSource.state !== state ||
       liveStateSource.unrecordedState !== unrecordedState ||
       liveStateSource.view !== view
@@ -1063,6 +1067,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    */
   function withoutTranscript(stored: SessionStoreState<Turn>): SessionStoreState<Turn> {
     const current = withoutRestoredShell(stored);
+    // Stryker disable next-line OptionalChaining,ArrayDeclaration: an `initialize` run is recorded before it streams, so it is there; the fallback narrows the type.
     const kept = deriveNodeIdentityRegistry(current.initialization?.activities ?? []);
     replacedShellIds.clear();
     return {
@@ -1095,10 +1100,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     event: NormalizedStreamEvent
   ): NormalizedStreamEvent | undefined {
     const snapshot = event as unknown as {activityType?: string; content?: unknown};
+    // Stryker disable next-line ConditionalExpression: a run folds no other event as a snapshot, so filtering its messages records the same; the line's other two conditional mutants are killed by "applies no state ... from a snapshot of another activity".
     if (event.type !== 'ACTIVITY_SNAPSHOT' || snapshot.activityType !== SURFACE_ACTIVITY_KIND) {
       return event;
     }
     const content = snapshot.content as Record<string, unknown> | undefined;
+    // Stryker disable next-line OptionalChaining: a snapshot without content fails its run in the fold with this same TypeError.
     const messages = content?.['messages'];
     if (!Array.isArray(messages)) {
       return event;
@@ -1143,12 +1150,10 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       return;
     }
     store.setState((stored) => {
-      const current =
-        target.kind === 'initialization' && event.type === 'ACTIVITY_SNAPSHOT'
-          ? withoutRestoredShell(stored)
-          : stored;
+      // Only the resume holds the restored shell, and no turn streams while it does.
+      const current = event.type === 'ACTIVITY_SNAPSHOT' ? withoutRestoredShell(stored) : stored;
       const next = foldIntoRun(current, target, event);
-      // Stryker disable next-line ConditionalExpression: foldIntoRun returns `current` only when there is no initialization, and an initialization target has one (sent or recorded with it); a guard against writing into the stored state.
+      // Stryker disable next-line ConditionalExpression,BlockStatement: foldIntoRun returns `current` only when there is no initialization, and an initialization target has one (sent or recorded with it); a guard against writing into the stored state.
       if (next === current) {
         return stored;
       }
@@ -1522,6 +1527,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         const restoredShell = config.sessionToRestore
           ? (store.getState().initialization?.activities ?? [])
           : [];
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: holding an empty shell replaces nothing, and the initialization holds no activity yet.
         holdsRestoredShell = restoredShell.length > 0;
         store.setState((current) => ({
           ...current,
@@ -1754,11 +1760,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     return concurrentAction(sessionActivities(store.getState()), surfaceId, name)?.logOnly === true;
   }
 
-  function isReadOnly(surfaceId: string, caller: 'dispatchAction' | 'retry'): boolean {
+  function isReadOnly(surfaceId: string): boolean {
     if (!readSurfaceView().readOnlySurfaceIds.has(surfaceId)) {
       return false;
     }
-    devWarn(`${caller}: surface "${surfaceId}" is a restored, read-only one; nothing sent.`);
+    devWarn(`dispatchAction: surface "${surfaceId}" is a restored, read-only one; nothing sent.`);
     return true;
   }
 
@@ -1793,7 +1799,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     // A log-only action is sent from any surface the session holds (ADR-021).
     if (
       !isLogOnly(surfaceId, name) &&
-      (isReadOnly(surfaceId, 'dispatchAction') || isReplacedShell(surfaceId, 'dispatchAction'))
+      (isReadOnly(surfaceId) || isReplacedShell(surfaceId, 'dispatchAction'))
     ) {
       return withhold();
     }
@@ -1879,13 +1885,17 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
     // Reset the turn to a fresh streaming turn carrying its original input,
     // then re-drive the stream.
-    void sendRequest({kind: 'prompt', turnId}, async (abortController) => {
-      replaceTurn(turnId, (previous) => ({
-        ...createTurn(previous.id, previous.input),
-      }));
-      store.setState((current) => ({...current, activeTurnId: turnId}));
-      await streamPrompt(turnId, turn.input.prompt ?? '', abortController);
-    });
+    void sendRequest(
+      {kind: 'prompt', turnId},
+      async (abortController) => {
+        replaceTurn(turnId, (previous) => ({
+          ...createTurn(previous.id, previous.input),
+        }));
+        store.setState((current) => ({...current, activeTurnId: turnId}));
+        await streamPrompt(turnId, turn.input.prompt ?? '', abortController);
+      },
+      abandonedPlaceholderIds(store.getState(), turnTarget(turnId))
+    );
   }
 
   /**
@@ -1893,11 +1903,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    * earlier turn, and streams its answer into that turn again. The producer accepts an action on
    * any surface of the session, so it is not resolved against the active turn.
    */
+  // Only the last turn is retried. The last restored one may name a read-only surface: the gateway
+  // still holds it. A turn opened since names none, since a read-only surface takes no action and
+  // stays read-only, so a retry checks for a replaced shell only.
   function retryAction(turnId: string, action: TurnAction): void {
-    if (
-      (turnId !== lastRestoredTurnId && isReadOnly(action.surfaceId, 'retry')) ||
-      isReplacedShell(action.surfaceId, 'retry')
-    ) {
+    if (isReplacedShell(action.surfaceId, 'retry')) {
       return;
     }
     const a2uiAction: A2uiAction = {
@@ -1915,24 +1925,30 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       sourceComponentId: action.sourceComponentId,
       turnId,
     };
-    void sendRequest(request, async (abortController) => {
-      replaceTurn(turnId, (previous) => ({
-        ...createTurn(previous.id, previous.input),
-      }));
-      store.setState((current) => ({...current, activeTurnId: turnId}));
-      await streamAction(
-        turnTarget(turnId),
-        a2uiAction,
-        {
-          component: action.component,
-          name: action.name,
-          surfaceId: action.surfaceId,
-          sourceComponentId: action.sourceComponentId,
-        },
-        true,
-        abortController
-      );
-    });
+    // The retry resets the turn: until then, what it left behind stays out, as for any request.
+    const abandoned = abandonedPlaceholderIds(store.getState(), turnTarget(turnId));
+    void sendRequest(
+      request,
+      async (abortController) => {
+        replaceTurn(turnId, (previous) => ({
+          ...createTurn(previous.id, previous.input),
+        }));
+        store.setState((current) => ({...current, activeTurnId: turnId}));
+        await streamAction(
+          turnTarget(turnId),
+          a2uiAction,
+          {
+            component: action.component,
+            name: action.name,
+            surfaceId: action.surfaceId,
+            sourceComponentId: action.sourceComponentId,
+          },
+          true,
+          abortController
+        );
+      },
+      abandoned
+    );
   }
 
   function retryInitialization(): void {
@@ -1958,12 +1974,17 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     const concurrentFailures = store.getState().concurrentFailures ?? NO_CONCURRENT_FAILURES;
     if (
       snapshot === undefined ||
+      // Each of these six changes only with another: turns, surfaces and state come from one view,
+      // which the initialization and the request feed, and the renderer stream grows only with a
+      // run (a new view) or a concurrent write (a new state).
+      // Stryker disable ConditionalExpression
       snapshot.turns !== turns ||
       snapshot.initialization !== initialization ||
       snapshot.surfaces !== surfaces ||
       snapshot.a2uiMessages !== a2uiMessages ||
       snapshot.state !== state ||
       snapshot.request !== request ||
+      // Stryker restore ConditionalExpression
       snapshot.actionError !== actionError ||
       snapshot.concurrentRequests !== concurrentRequests ||
       snapshot.concurrentFailures !== concurrentFailures
@@ -2057,6 +2078,7 @@ function shellsReplacedBefore(restored: SessionStoreState<Turn>): Set<string> {
       named.add(turn.input.action.surfaceId);
     }
   }
+  // Stryker disable next-line ArrayDeclaration: a value that is no activity registers no surface.
   const live = deriveNodeIdentityRegistry(restored.initialization?.activities ?? []);
   for (const surfaceId of createdSurfaceIds(activities)) {
     named.delete(surfaceId);
@@ -2066,7 +2088,9 @@ function shellsReplacedBefore(restored: SessionStoreState<Turn>): Set<string> {
 
 function createdSurfaceIds(activities: readonly Activity[]): string[] {
   return activities.flatMap((activity) => {
+    // Stryker disable next-line ArrayDeclaration: a value that is no message creates no surface.
     const messages = activity.kind === SURFACE_ACTIVITY_KIND ? activity.payload['messages'] : [];
+    // Stryker disable next-line ArrayDeclaration: a value that is no message creates no surface.
     return (Array.isArray(messages) ? messages : []).flatMap((message) => {
       const surfaceId = (message as {createSurface?: {surfaceId?: unknown}} | null)?.createSurface
         ?.surfaceId;
