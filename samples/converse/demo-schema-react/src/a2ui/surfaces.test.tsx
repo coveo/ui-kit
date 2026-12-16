@@ -392,6 +392,20 @@ describe('TurnSurfaces while a request is in flight', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
+  it('gives focus back to the facet search field when a blocking request follows the search', async () => {
+    const {rerender} = render(<Turn interactive messages={WITH_FACET_SEARCH} />);
+    const field = await screen.findByRole('textbox', {name: 'Search Color'});
+    field.focus();
+
+    rerender(<Turn interactive searching messages={WITH_FACET_SEARCH} />);
+    // A browser drops the focus of a control its fieldset disables; jsdom keeps it.
+    field.blur();
+    rerender(<Turn interactive locked messages={WITH_FACET_SEARCH} />);
+    rerender(<Turn interactive messages={WITH_FACET_SEARCH} />);
+
+    expect(document.activeElement).toBe(field);
+  });
+
   it('gives focus back to a control pressed without receiving focus', async () => {
     const {rerender} = renderTurnSurfaces(true);
     await waitFor(() => expect(isDisabled(pageSizeSelect())).toBe(false));

@@ -237,29 +237,30 @@ export function TurnSurfaces({surfaces, latest, isStreaming, expired = false}: T
 
   const disabledControl = useRef<HTMLElement | null>(null);
 
-  // Disabling a control drops focus to the body, so the control the shopper used gets it back once
-  // the session is free, if the request disabled it and the shopper used no other control since.
+  // Disabling a control drops focus to the body. While the session is busy, remember the last used
+  // control once a request disables it; when the session is free, give it focus back if it is
+  // still the last used control and nothing else has focus. A blocking request can follow another
+  // before the session shows as free, so the lock is watched too.
   useEffect(() => {
+    const control = lastUsedControl;
     if (busy) {
-      const control = lastUsedControl;
-      disabledControl.current =
-        control && fieldsetRef.current?.contains(control) && control.matches(':disabled')
-          ? control
-          : null;
+      if (control && fieldsetRef.current?.contains(control) && control.matches(':disabled')) {
+        disabledControl.current = control;
+      }
       return;
     }
-    const control = disabledControl.current;
+    const disabled = disabledControl.current;
     disabledControl.current = null;
     if (
-      control &&
-      control === lastUsedControl &&
-      fieldsetRef.current?.contains(control) &&
+      disabled &&
+      disabled === control &&
+      fieldsetRef.current?.contains(disabled) &&
       document.activeElement === document.body
     ) {
       // Without `preventScroll`, the page would jump back to a follow-up chip once its answer ends.
-      control.focus({preventScroll: true});
+      disabled.focus({preventScroll: true});
     }
-  }, [busy]);
+  }, [busy, locked]);
 
   if (surfaceIds.length === 0) {
     return null;
