@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.ts'],
+    setupFiles: ['./vitest.setup.js'],
     typecheck: {
       enabled: true,
       include: ['src/**/*.test-d.ts'],
