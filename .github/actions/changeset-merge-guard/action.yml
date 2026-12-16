@@ -1,7 +1,7 @@
 name: 'Changeset merge guard'
 description: >
   Detects stale version PRs in a merge queue group by checking whether
-  unprocessed changeset files still exist at the version-packages commit.
+  unprocessed changeset files still exist after the version-packages commit.
   Changesets keeps the files that name a package it skips, such as the paused
   v4 packages on main until the v4 GA, so those do not count.
   Requires enough checkout history to resolve the supplied base-to-head range.
@@ -25,33 +25,33 @@ runs:
 
         echo "Checking commits in range ${BASE_SHA}..${HEAD_SHA}"
 
-        if ! COMMITS=$(git log --format='%H %s' "${BASE_SHA}..${HEAD_SHA}"); then
+        if ! COMMITS=$(git log --format='%s' "${BASE_SHA}..${HEAD_SHA}"); then
           echo "::error::Failed to resolve commit range. Ensure the repository is checked out with enough history to include ${BASE_SHA}..${HEAD_SHA}."
           exit 1
         fi
 
-        # Read the changesets at each version commit, not at the group head: changesets that pull requests
-        # queued behind a fresh version PR add are for the next release, not a sign that it is stale.
-        VERSION_COMMITS=$(echo "$COMMITS" | grep -E '^[0-9a-f]+ ci\(changesets\): version packages' | cut -d' ' -f1 || true)
+        VERSION_PR_FOUND=$(echo "$COMMITS" | grep -cE '^ci\(changesets\): version packages' || true)
 
-        if [ -z "$VERSION_COMMITS" ]; then
+        if [ "$VERSION_PR_FOUND" -eq 0 ]; then
           echo "No version PR in this merge group. Skipping check."
           exit 0
         fi
 
         echo "Version PR detected in merge group. Checking for unprocessed changesets..."
 
-        for VERSION_COMMIT in $VERSION_COMMITS; do
-          CHANGESET_FILES=$(node utils/ci/changeset-files.mjs --to-version --at "$VERSION_COMMIT")
+        # Read the changesets at the group head, not at the version commit. The queue can push a version PR and the
+        # pull requests behind it to main at once, and cd then runs only at the last commit. A changeset there makes
+        # the changeset action version again instead of publishing, so a pull request that adds one behind a version
+        # PR must wait for the release.
+        CHANGESET_FILES=$(node utils/ci/changeset-files.mjs --to-version)
 
-          if [ -n "$CHANGESET_FILES" ]; then
-            echo "::error::Stale version PR detected! The following changeset files are unprocessed at ${VERSION_COMMIT}:"
-            echo "$CHANGESET_FILES"
-            echo ""
-            echo "This means another PR merged or queued ahead of it added changesets that the version PR doesn't include."
-            echo "The version PR needs to be updated before merging."
-            exit 1
-          fi
-        done
+        if [ -n "$CHANGESET_FILES" ]; then
+          echo "::error::Unprocessed changesets after a version PR in this merge group:"
+          echo "$CHANGESET_FILES"
+          echo ""
+          echo "If a pull request queued ahead of the version PR, or the version PR itself, added them, the version PR is stale: update it before merging."
+          echo "If this pull request adds them and is queued behind the version PR, requeue it once the version PR has merged, so the release publishes first."
+          exit 1
+        fi
 
         echo "All changesets are accounted for. Good to merge."

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Prints the changeset files at HEAD, or at the commit given with --at, one per line, by what the next `changeset version` does
+ * Prints the changeset files at HEAD, one per line, by what the next `changeset version` does
  * with them.
  *
  * --to-version  the files it versions, then deletes.
@@ -11,10 +11,7 @@
  * The changeset action publishes only when it finds no changeset file at all, and the changeset
  * merge guard looks for files left after a version commit, so both need to tell the two apart.
  *
- * --at <ref>   read the changesets at that commit instead of HEAD. The merge guard reads them at
- *               the version commit, so changesets that pull requests queued behind it add don't count.
- *
- * Usage: node changeset-files.mjs --to-version | --held [--at <ref>]
+ * Usage: node changeset-files.mjs --to-version | --held
  */
 
 import {execFileSync} from 'node:child_process';
@@ -22,15 +19,15 @@ import {parseArgs} from 'node:util';
 import {readReleaseState, splitChangesets} from './changeset-major-guard.mjs';
 
 const {values} = parseArgs({
-  options: {'to-version': {type: 'boolean'}, held: {type: 'boolean'}, at: {type: 'string'}},
+  options: {'to-version': {type: 'boolean'}, held: {type: 'boolean'}},
 });
 if (Boolean(values['to-version']) === Boolean(values.held)) {
-  console.error('Usage: node changeset-files.mjs --to-version | --held [--at <ref>]');
+  console.error('Usage: node changeset-files.mjs --to-version | --held');
   process.exit(2);
 }
 
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], {encoding: 'utf8'}).trim();
-const {held, toVersion} = splitChangesets(readReleaseState(root, values.at ?? 'HEAD'));
+const {held, toVersion} = splitChangesets(readReleaseState(root, 'HEAD'));
 for (const file of values.held ? held : toVersion) {
   console.log(file);
 }
