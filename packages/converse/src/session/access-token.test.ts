@@ -28,10 +28,12 @@ const passTime = (ms: number) => vi.setSystemTime(Date.now() + ms);
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((r) => {
-    resolve = r;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
   });
-  return {promise, resolve};
+  return {promise, resolve, reject};
 }
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -101,6 +103,12 @@ describe('holdAccessToken', () => {
       ['token-1', 'token-2'],
     ],
     ['fails ahead of the request', aheadToken, offline, [aheadToken]],
+    [
+      'resolves ahead of the request with a token rejected too',
+      aheadToken,
+      async () => 'token-2',
+      ['token-2'],
+    ],
   ])(
     'returns the rejection, renewing once, when the renewal %s',
     async (_, accessToken, renewal, tokens) => {
@@ -147,6 +155,31 @@ describe('holdAccessToken', () => {
     await expect(lateRequest).resolves.toBe(success);
     expect(renewAccessToken).toHaveBeenCalledTimes(1);
     expect(sentTokens()).toEqual(['token-1', 'token-1', 'token-2', 'token-2']);
+  });
+
+  it('resends a request that waited for a failed renewal with a token renewed since, without renewing again', async () => {
+    const failing = deferred<string>();
+    renewAccessToken.mockReturnValueOnce(failing.promise);
+    const late = deferred<Result>();
+    send
+      .mockResolvedValueOnce(rejected(401))
+      .mockReturnValueOnce(late.promise)
+      .mockResolvedValueOnce(rejected(401));
+    const withAccessToken = holdAccessToken({accessToken: 'token-1', renewAccessToken});
+    const renewing = withAccessToken(send);
+    await flush();
+    const waiting = withAccessToken(send);
+
+    failing.reject(new Error('offline'));
+    await expect(renewing).resolves.toEqual(rejected(401));
+    await flush();
+    expect(send).toHaveBeenCalledTimes(2);
+    await expect(withAccessToken(send)).resolves.toBe(success);
+    late.resolve(rejected(401));
+
+    await expect(waiting).resolves.toBe(success);
+    expect(renewAccessToken).toHaveBeenCalledTimes(2);
+    expect(sentTokens()).toEqual(['token-1', 'token-1', 'token-1', 'token-2', 'token-2']);
   });
 
   it('waits for the renewal in progress when rejected, even with a token renewed since it was sent', async () => {

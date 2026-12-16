@@ -90,8 +90,12 @@ export function holdAccessToken(config: {
     }
     const sentWith = current;
     const result = await send(sentWith);
-    if (result.success || (result.status !== 401 && result.status !== 419) || renewsFirst) {
+    if (result.success || (result.status !== 401 && result.status !== 419)) {
       return result;
+    }
+    if (renewsFirst) {
+      // A token renewed since it was sent needs no renewal of its own.
+      return current !== sentWith && !renewal ? send(current) : result;
     }
     // A renewal in progress may replace a token renewed since this request was sent.
     const renewed =

@@ -209,7 +209,8 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    *   never renews. To change caller, create a new session.
    * - A call that hasn't settled within 10 seconds counts as failed. When it fails, rejects or
    *   resolves with a blank token, or the endpoint also rejects the new token, the request fails as
-   *   it would without it.
+   *   it would without it. If the request waited for the call before it was sent, it is still sent
+   *   once more with a token another call renewed since, when no call is running.
    */
   renewAccessToken?: () => Promise<string>;
   /**
