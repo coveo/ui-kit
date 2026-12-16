@@ -168,7 +168,6 @@ test('PageAction example', () => {
       component: z.literal('SessionShell'),
       actions: z
         .strictObject({
-          initialize: z.strictObject({payload: z.strictObject({})}),
           productView: z.strictObject({
             payload: z.strictObject({
               productId: z.string().min(1),
@@ -189,15 +188,14 @@ test('PageAction example', () => {
     trackingId: 'my-tracking-id',
     navigatorContextProvider: getNavigatorContext,
   });
-  // Stands for the contract package's type, which holds `initialize` while the contracts declare it.
-  type SessionShellAction =
-    | {event: {name: 'initialize'; context: Record<string, never>}}
-    | {
-        event: {
-          name: 'productView';
-          context: {productId: string; name?: string; price?: number | null};
-        };
-      };
+  // Stands for the contract package's type for the actions of `SessionShell`.
+  type SessionShellAction = {
+    event: {
+      name: 'productView';
+      context: {productId: string; name?: string; price?: number | null};
+    };
+  };
+  expectTypeOf<SessionShellAction>().toEqualTypeOf<PageAction<typeof ComponentContractsSchema>>();
 
   const productView: SessionShellAction = {
     event: {
@@ -206,16 +204,4 @@ test('PageAction example', () => {
     },
   };
   void session.dispatchAction(productView);
-
-  expectTypeOf(productView.event.name).toEqualTypeOf<'productView'>();
-
-  function fromParameter(action: SessionShellAction): void {
-    // @ts-expect-error A parameter isn't narrowed, and the type holds `initialize`.
-    void session.dispatchAction(action);
-  }
-  function fromPageAction(action: PageAction<typeof ComponentContractsSchema>): void {
-    void session.dispatchAction(action);
-  }
-  void fromParameter;
-  void fromPageAction;
 });
