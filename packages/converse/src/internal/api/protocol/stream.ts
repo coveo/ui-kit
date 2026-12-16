@@ -72,6 +72,10 @@ export async function readEventStream({
       const {done, value} = await reader.read();
 
       if (done) {
+        // Cancelling the reader on an abort ends a pending read as if the stream were done.
+        if (signal?.aborted) {
+          throw createAbortError(signal.reason);
+        }
         break;
       }
 
