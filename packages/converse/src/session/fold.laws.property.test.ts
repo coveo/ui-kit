@@ -860,11 +860,11 @@ describe('fold laws', () => {
           expect(merged['version']).toBe(version);
           expect(messages.slice(messages.length - after.length)).toStrictEqual(after);
           const carried = messages.slice(0, messages.length - after.length);
+          // A message starts or ends one surface: its createSurface's, or else its deleteSurface's.
           const restarted = new Set(
-            after.flatMap((message) => [
-              targetOf(message, 'createSurface'),
-              targetOf(message, 'deleteSurface'),
-            ])
+            after.map(
+              (message) => targetOf(message, 'createSurface') ?? targetOf(message, 'deleteSurface')
+            )
           );
           restarted.delete(null);
           const rewritten = new Set(after.map(sliceKey));
