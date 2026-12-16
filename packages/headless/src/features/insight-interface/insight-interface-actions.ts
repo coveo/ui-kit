@@ -17,13 +17,17 @@ export interface FetchInterfaceThunkReturn {
 
 export interface FetchInterfacePayload {
   /**
-   * The unique identifier of the target insight configuration. When omitted, the current one is used.
+   * The unique identifier of the target insight configuration.
    */
   insightId: string;
 }
 
 export type StateNeededByFetchInterface = ConfigurationSection & InsightConfigurationSection;
 
+/**
+ * Fetches the insight interface. When called without an argument, fetches the interface again for the
+ * current insight ID.
+ */
 export const fetchInterface = createAsyncThunk<
   FetchInterfaceThunkReturn,
   FetchInterfacePayload | void,
