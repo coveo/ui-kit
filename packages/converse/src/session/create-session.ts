@@ -876,7 +876,6 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   const restoredActivities: ReadonlySet<Activity> = config.sessionToRestore
     ? readOnlyRestoredActivities(initialState.turns)
     : new Set();
-  const lastRestoredTurnId = config.sessionToRestore ? initialState.turns.at(-1)?.id : undefined;
 
   // While a resume streams, the restored shell stays until the resume's first activity replaces it.
   let holdsRestoredShell = false;
@@ -1143,10 +1142,8 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       return;
     }
     store.setState((stored) => {
-      const current =
-        target.kind === 'initialization' && event.type === 'ACTIVITY_SNAPSHOT'
-          ? withoutRestoredShell(stored)
-          : stored;
+      // Only the resume holds the restored shell, and no turn streams while it does.
+      const current = event.type === 'ACTIVITY_SNAPSHOT' ? withoutRestoredShell(stored) : stored;
       const next = foldIntoRun(current, target, event);
       // Stryker disable next-line ConditionalExpression: foldIntoRun returns `current` only when there is no initialization, and an initialization target has one (sent or recorded with it); a guard against writing into the stored state.
       if (next === current) {
@@ -1754,11 +1751,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     return concurrentAction(sessionActivities(store.getState()), surfaceId, name)?.logOnly === true;
   }
 
-  function isReadOnly(surfaceId: string, caller: 'dispatchAction' | 'retry'): boolean {
+  function isReadOnly(surfaceId: string): boolean {
     if (!readSurfaceView().readOnlySurfaceIds.has(surfaceId)) {
       return false;
     }
-    devWarn(`${caller}: surface "${surfaceId}" is a restored, read-only one; nothing sent.`);
+    devWarn(`dispatchAction: surface "${surfaceId}" is a restored, read-only one; nothing sent.`);
     return true;
   }
 
@@ -1793,7 +1790,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     // A log-only action is sent from any surface the session holds (ADR-021).
     if (
       !isLogOnly(surfaceId, name) &&
-      (isReadOnly(surfaceId, 'dispatchAction') || isReplacedShell(surfaceId, 'dispatchAction'))
+      (isReadOnly(surfaceId) || isReplacedShell(surfaceId, 'dispatchAction'))
     ) {
       return withhold();
     }
@@ -1893,11 +1890,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    * earlier turn, and streams its answer into that turn again. The producer accepts an action on
    * any surface of the session, so it is not resolved against the active turn.
    */
+  // Only the last turn is retried. The last restored one may name a read-only surface: the gateway
+  // still holds it. A turn opened since names none, since a read-only surface takes no action and
+  // stays read-only, so a retry checks for a replaced shell only.
   function retryAction(turnId: string, action: TurnAction): void {
-    if (
-      (turnId !== lastRestoredTurnId && isReadOnly(action.surfaceId, 'retry')) ||
-      isReplacedShell(action.surfaceId, 'retry')
-    ) {
+    if (isReplacedShell(action.surfaceId, 'retry')) {
       return;
     }
     const a2uiAction: A2uiAction = {
