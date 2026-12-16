@@ -101,3 +101,22 @@ describe('readEventStream()', () => {
     }
   });
 });
+
+describe('readEventStream() at the end of the bytes', () => {
+  it('reads a character the stream ends in the middle of as a replacement character', async () => {
+    const bytes = new TextEncoder().encode('data: café');
+    const events: RawSSEEvent[] = [];
+
+    await readEventStream({
+      stream: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(bytes.slice(0, bytes.length - 1));
+          controller.close();
+        },
+      }),
+      onEvent: (event) => events.push(event),
+    });
+
+    expect(events).toEqual([{event: 'message', data: 'caf�'}]);
+  });
+});
