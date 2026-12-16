@@ -49,7 +49,7 @@ runs:
           echo "::error::Unprocessed changesets after a version PR in this merge group:"
           echo "$CHANGESET_FILES"
           echo ""
-          echo "If a pull request queued ahead of the version PR, or the version PR itself, added them, the version PR is stale: update it before merging."
+          echo "If they merged or were queued ahead of the version PR, the version PR is stale: let cd update it, then requeue it."
           echo "If this pull request adds them and is queued behind the version PR, requeue it once the version PR has merged, so the release publishes first."
           exit 1
         fi
