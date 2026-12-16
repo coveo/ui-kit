@@ -49,6 +49,7 @@ export async function callWithRetry<TResult extends AttemptResult>(
   let transientAttempts = 1;
   for (;;) {
     const result = await attempt();
+    // Stryker disable next-line ConditionalExpression,BlockStatement: a success carries no conflict or transient flag, so the checks below return it too.
     if (result.success) {
       return result;
     }

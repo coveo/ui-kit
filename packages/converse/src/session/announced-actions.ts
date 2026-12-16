@@ -60,12 +60,8 @@ export interface ConcurrentAction {
 }
 
 function isCachePolicy(policy: unknown): policy is CachePolicy {
-  return (
-    isRecord(policy) &&
-    typeof policy['ttlMs'] === 'number' &&
-    Number.isFinite(policy['ttlMs']) &&
-    policy['ttlMs'] > 0
-  );
+  // `Number.isFinite` refuses anything that is no number.
+  return isRecord(policy) && Number.isFinite(policy['ttlMs']) && (policy['ttlMs'] as number) > 0;
 }
 
 function isConcurrentActionEntry(action: unknown): action is Record<string, unknown> {
