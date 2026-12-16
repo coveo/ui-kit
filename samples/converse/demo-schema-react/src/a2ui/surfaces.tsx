@@ -235,11 +235,22 @@ export function TurnSurfaces({surfaces, latest, isStreaming, expired = false}: T
   const dimmed = locked && !isStreaming;
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
 
-  // Disabling a control drops focus to the body, so the control the shopper used gets it back.
+  const disabledControl = useRef<HTMLElement | null>(null);
+
+  // Disabling a control drops focus to the body, so the control the shopper used gets it back once
+  // the session is free, if the request disabled it.
   useEffect(() => {
-    const control = lastUsedControl;
+    if (busy) {
+      const control = lastUsedControl;
+      disabledControl.current =
+        control && fieldsetRef.current?.contains(control) && control.matches(':disabled')
+          ? control
+          : null;
+      return;
+    }
+    const control = disabledControl.current;
+    disabledControl.current = null;
     if (
-      !busy &&
       control &&
       fieldsetRef.current?.contains(control) &&
       document.activeElement === document.body

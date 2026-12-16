@@ -58,15 +58,34 @@ const NODES = [
     field: 'ec_category',
     displayName: 'Category',
     canShowMoreValues: true,
-    canShowLessValues: false,
+    canShowLessValues: true,
     values: {
-      ancestry: [{path: ['Sporting Goods'], value: 'Sporting Goods', numberOfResults: 8}],
-      selected: {path: ['Sporting Goods'], value: 'Sporting Goods', numberOfResults: 8},
-      children: [
+      ancestry: [
+        {path: ['Sporting Goods'], value: 'Sporting Goods', numberOfResults: 8},
         {path: ['Sporting Goods', 'Water Sports'], value: 'Water Sports', numberOfResults: 6},
+      ],
+      selected: {
+        path: ['Sporting Goods', 'Water Sports'],
+        value: 'Water Sports',
+        numberOfResults: 6,
+      },
+      children: [
+        {path: ['Sporting Goods', 'Water Sports', 'Surf'], value: 'Surf', numberOfResults: 4},
       ],
     },
     facetSearch: {query: '', canShowMoreResults: false, results: []},
+  }),
+  boundNode('department', 'CategoryFacet', {
+    field: 'ec_department',
+    displayName: 'Department',
+    canShowMoreValues: false,
+    canShowLessValues: false,
+    values: {ancestry: [], children: []},
+    facetSearch: {
+      query: 'ki',
+      canShowMoreResults: true,
+      results: [{path: ['Kitchen'], value: 'Kitchen', numberOfResults: 2}],
+    },
   }),
   boundNode('price', 'NumericFacet', {
     field: 'ec_price',
@@ -127,8 +146,17 @@ const FAMILIES: Array<[string, () => HTMLElement[]]> = [
     'category facet',
     () => [
       facet('ec_category').getByRole('button', {name: 'All Categories'}),
-      facet('ec_category').getByRole('button', {name: /Water Sports/}),
+      facet('ec_category').getByRole('button', {name: 'Sporting Goods'}),
+      facet('ec_category').getByRole('button', {name: /Surf/}),
       screen.getByTestId('facet-show-more-ec_category'),
+      screen.getByTestId('facet-show-less-ec_category'),
+    ],
+  ],
+  [
+    'category facet search result',
+    () => [
+      screen.getByTestId('facet-search-result-Kitchen'),
+      screen.getByTestId('facet-search-show-more-ec_department'),
     ],
   ],
   [

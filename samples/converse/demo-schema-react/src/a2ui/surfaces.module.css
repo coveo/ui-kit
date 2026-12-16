@@ -27,13 +27,13 @@
   opacity: 0.55;
 }
 
-/* A request disables the controls it would drop; the turn it locks is dimmed whole instead. */
-.surfaces:enabled .surfaceControls :is(button, input, select):disabled {
+/* One disabled look for the controls of a turn that is not locked; a locked turn dims whole. */
+.surfaces:enabled :is(button, input, select):disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.surfaces:enabled .surfaceControls label:has(:disabled) {
+.surfaces:enabled label:has(:disabled) {
   cursor: not-allowed;
 }
 

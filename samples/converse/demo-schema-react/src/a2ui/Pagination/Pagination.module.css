@@ -27,7 +27,6 @@
 }
 
 .navButton:disabled {
-  opacity: 0.4;
   pointer-events: none;
 }
 
@@ -60,7 +59,6 @@
 }
 
 .pageButton:disabled {
-  opacity: 0.4;
   pointer-events: none;
 }
 

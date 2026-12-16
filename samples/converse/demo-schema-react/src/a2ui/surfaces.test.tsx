@@ -330,6 +330,19 @@ describe('TurnSurfaces while a request is in flight', () => {
     expect(document.activeElement).toBe(select);
   });
 
+  it('leaves the focus on the body when the control the shopper left was never disabled', async () => {
+    const cart = createFakeCartStore();
+    const {rerender} = render(<Turn interactive cart={cart} messages={WITH_PRODUCTS} />);
+    const link = await screen.findByRole('link', {name: 'Wetsuit'});
+    link.focus();
+    link.blur();
+
+    rerender(<Turn interactive searching cart={cart} messages={WITH_PRODUCTS} />);
+    rerender(<Turn interactive cart={cart} messages={WITH_PRODUCTS} />);
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('gives focus back to a control pressed without receiving focus', async () => {
     const {rerender} = renderTurnSurfaces(true);
     await waitFor(() => expect(isDisabled(pageSizeSelect())).toBe(false));
