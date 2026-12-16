@@ -907,6 +907,34 @@ describe('fold loading placeholder lifecycle', () => {
     ).toEqual({version: '1.0', deleteSurface: {surfaceId: 'earlier'}});
   });
 
+  it('reads a data-model write beside a deleteSurface that names no surface', () => {
+    const turn = foldActivities(createTurn('t1', {}), [
+      surfaceSnapshotWith('create:skel', true, [loadingSurfaceMessage('skel', 'ProductCarousel')]),
+      surfaceSnapshotWith('update:skel', true, [
+        {
+          deleteSurface: {surfaceId: 7},
+          updateDataModel: {surfaceId: 'skel', path: '/isLoading', value: false},
+        },
+      ]),
+    ]);
+
+    expect(turn.response.surfaces).toEqual([
+      {surfaceId: 'skel', rootComponentType: 'ProductCarousel', isLoading: false},
+    ]);
+  });
+
+  it('carries the earlier topology when the superseding snapshot creates a surface whose id is no string', () => {
+    const topology = {updateComponents: {surfaceId: 7, components: []}};
+    const created = {createSurface: {surfaceId: 7, components: []}};
+
+    const turn = foldActivities(createTurn('t1', {}), [
+      surfaceSnapshotWith('activity-1', true, [topology]),
+      surfaceSnapshotWith('activity-1', true, [created]),
+    ]);
+
+    expect(turn.response.activities[0].payload['messages']).toEqual([topology, created]);
+  });
+
   it('ignores data-model writes that do not reach the flag', () => {
     const turn = foldActivities(createTurn('t1', {}), [
       surfaceSnapshotWith('create:skel', true, [loadingSurfaceMessage('skel', 'ProductCarousel')]),
