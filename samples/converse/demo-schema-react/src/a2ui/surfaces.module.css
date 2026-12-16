@@ -27,6 +27,16 @@
   opacity: 0.55;
 }
 
+/* A request disables the controls it would drop; the turn it locks is dimmed whole instead. */
+.surfaces:enabled .surfaceControls :is(button, input, select):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.surfaces:enabled .surfaceControls label:has(:disabled) {
+  cursor: not-allowed;
+}
+
 .readOnly :is(button, input, select):disabled,
 .readOnly label:has(:disabled) {
   pointer-events: none;

@@ -119,10 +119,19 @@ const MESSAGES = surfaceMessages(SURFACE_ID);
 /** A session whose request in flight locks the surface, or that is idle. */
 const LOCKED = requestSnapshot({kind: 'prompt', turnId: 'turn'});
 const UNLOCKED = requestSnapshot(undefined);
+/** A facet search, which holds the session without locking the surface. */
+const SEARCHING = requestSnapshot({
+  kind: 'action',
+  component: 'RegularFacet',
+  name: 'search',
+  surfaceId: SURFACE_ID,
+  sourceComponentId: 'facet',
+  turnId: 'turn',
+});
 
-function lockedSource(locked: boolean) {
+function lockedSource(locked: boolean, searching = false) {
   return {
-    getSnapshot: () => (locked ? LOCKED : UNLOCKED),
+    getSnapshot: () => (locked ? LOCKED : searching ? SEARCHING : UNLOCKED),
     subscribe: () => () => {},
   };
 }
@@ -134,18 +143,20 @@ const loading = (surfaceId: string) => [
 function Turn({
   interactive,
   locked = false,
+  searching = false,
   isStreaming = false,
   cart = createFakeCartStore(),
   messages = MESSAGES,
 }: {
   interactive: boolean;
   locked?: boolean;
+  searching?: boolean;
   isStreaming?: boolean;
   cart?: FakeCartStore;
   messages?: A2uiMessage[];
 }) {
   return (
-    <SessionRequestProvider value={lockedSource(locked)}>
+    <SessionRequestProvider value={lockedSource(locked, searching)}>
       <CartProvider store={cart}>
         <ProductCardActionsContext.Provider value={renderProductCardCartActions}>
           <ConverseA2UIStream catalog={CATALOG} messages={messages} onAction={ignoreAction}>
@@ -301,6 +312,22 @@ describe('TurnSurfaces while a request is in flight', () => {
 
     expect(document.activeElement).toBe(select);
     expect(focus).toHaveBeenCalledWith({preventScroll: true});
+  });
+
+  it('disables a control without locking the turn during a facet search, then gives focus back', async () => {
+    const {rerender} = renderTurnSurfaces(true);
+    await waitFor(() => expect(isDisabled(pageSizeSelect())).toBe(false));
+    const select = pageSizeSelect() as HTMLSelectElement;
+    select.focus();
+    select.blur();
+
+    rerender(<Turn interactive searching />);
+    expect(isDisabled(select)).toBe(true);
+    expect(turnFieldset()?.disabled).toBe(false);
+    expect(turnFieldset()?.hasAttribute('aria-busy')).toBe(false);
+
+    rerender(<Turn interactive />);
+    expect(document.activeElement).toBe(select);
   });
 
   it('gives focus back to a control pressed without receiving focus', async () => {

@@ -2,7 +2,7 @@ import {useRef} from 'react';
 import type {QueryCorrection, QuerySummaryAction} from '@coveo/converse-schema';
 import {QuerySummaryPropsSchema} from '@coveo/converse-schema/zod3';
 import {resultsFocusTarget} from '../results-focus.js';
-import {useGesture} from '../session-request.js';
+import {useGesture, useSessionBusy} from '../session-request.js';
 import {useRemovalFocus} from '../use-removal-focus.js';
 import styles from './QuerySummary.module.css';
 import {createSurfaceView} from '../surface-view.js';
@@ -33,6 +33,7 @@ export const QuerySummary = createSurfaceView(
   ({props, dispatch}) => {
     const {query, firstIndex, lastIndex, totalEntries, correction} = props;
     const startGesture = useGesture();
+    const busy = useSessionBusy();
     const summary = useRef<HTMLDivElement>(null);
     const keepFocusAfterOverriding = useRemovalFocus(summary, correction);
 
@@ -59,6 +60,7 @@ export const QuerySummary = createSurfaceView(
         query={query}
         correction={correction}
         onSearchOriginalQuery={searchOriginalQuery}
+        disabled={busy}
       />
     );
 
@@ -103,10 +105,12 @@ function CorrectionNotice({
   query,
   correction,
   onSearchOriginalQuery,
+  disabled,
 }: {
   query: string;
   correction: QueryCorrection;
   onSearchOriginalQuery: () => void;
+  disabled: boolean;
 }) {
   return (
     <div className={styles.correction}>
@@ -127,7 +131,12 @@ function CorrectionNotice({
       {correction.canOverride && (
         <p>
           Search instead for{' '}
-          <button type="button" className={styles.originalQuery} onClick={onSearchOriginalQuery}>
+          <button
+            type="button"
+            className={styles.originalQuery}
+            disabled={disabled}
+            onClick={onSearchOriginalQuery}
+          >
             {correction.originalQuery}
           </button>
         </p>

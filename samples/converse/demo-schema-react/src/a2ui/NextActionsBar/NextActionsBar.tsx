@@ -1,5 +1,6 @@
 import type {ActionItem, NextActionsBarAction} from '@coveo/converse-schema';
 import {NextActionsBarPropsSchema} from '@coveo/converse-schema/zod3';
+import {useSessionBusy} from '../session-request.js';
 import styles from './NextActionsBar.module.css';
 import {createSurfaceView} from '../surface-view.js';
 
@@ -19,6 +20,7 @@ export const NextActionsBar = createSurfaceView(
   },
   ({props, dispatch}) => {
     const actions = props.suggestedActions ?? [];
+    const busy = useSessionBusy();
 
     if (actions.length === 0) {
       return null;
@@ -44,6 +46,7 @@ export const NextActionsBar = createSurfaceView(
             key={i}
             className={styles.actionButton}
             onClick={() => handleSelectAction(action)}
+            disabled={busy}
             type="button"
           >
             {action.text}

@@ -27,7 +27,7 @@ import type {A2uiMessage, DiscoveredSurface} from '@coveo/converse';
 import {turnSurfacesTarget} from './results-focus.js';
 import {TurnFailedContext} from './ProgressBlock/ProgressBlock.js';
 import {A2UISkeleton} from './Skeleton/Skeleton.js';
-import {useReportedActionError, useSurfaceLocked} from './session-request.js';
+import {useReportedActionError, useSessionBusy, useSurfaceLocked} from './session-request.js';
 import {
   ActionErrorMessage,
   ActionErrorNotesContext,
@@ -230,15 +230,16 @@ export function TurnSurfaces({surfaces, latest, isStreaming, expired = false}: T
   const interactive = latest && !restored;
   const surfaceIds = useMemo(() => surfaces.map((surface) => surface.surfaceId), [surfaces]);
   const locked = useSurfaceLocked() && interactive;
+  const busy = useSessionBusy() && interactive;
   // The turn that streams is disabled without dimming, so its content arrives at full strength.
   const dimmed = locked && !isStreaming;
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
 
-  // Disabling the fieldset drops focus to the body, so the control the shopper used gets it back.
+  // Disabling a control drops focus to the body, so the control the shopper used gets it back.
   useEffect(() => {
     const control = lastUsedControl;
     if (
-      !locked &&
+      !busy &&
       control &&
       fieldsetRef.current?.contains(control) &&
       document.activeElement === document.body
@@ -246,7 +247,7 @@ export function TurnSurfaces({surfaces, latest, isStreaming, expired = false}: T
       // Without `preventScroll`, the page would jump back to a follow-up chip once its answer ends.
       control.focus({preventScroll: true});
     }
-  }, [locked]);
+  }, [busy]);
 
   if (surfaceIds.length === 0) {
     return null;

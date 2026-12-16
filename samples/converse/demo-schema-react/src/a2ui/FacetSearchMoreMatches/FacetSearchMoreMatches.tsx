@@ -8,13 +8,21 @@ export function FacetSearchMoreMatches({
   query,
   testId,
   onShowMore,
+  disabled,
 }: {
   query: string;
   testId: string;
   onShowMore: () => void;
+  disabled: boolean;
 }) {
   return (
-    <button type="button" className={styles.button} data-testid={testId} onClick={onShowMore}>
+    <button
+      type="button"
+      className={styles.button}
+      data-testid={testId}
+      disabled={disabled}
+      onClick={onShowMore}
+    >
       More matches for <span className={styles.query}>{query}</span>
     </button>
   );
