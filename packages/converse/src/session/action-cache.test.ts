@@ -75,3 +75,18 @@ describe('createActionCache', () => {
     expect(cache.get('key-100', 1_000)).toEqual([100]);
   });
 });
+
+describe('action cache recency', () => {
+  it('moves an answer set again to the most recently used end', () => {
+    const cache = createActionCache(() => 0);
+    cache.set('first', ['first']);
+    for (let index = 0; index < 99; index += 1) {
+      cache.set(`other-${index}`, [index]);
+    }
+    cache.set('first', ['first again']);
+    cache.set('newest', ['newest']);
+
+    expect(cache.get('first', 1)).toEqual(['first again']);
+    expect(cache.get('other-0', 1)).toBeUndefined();
+  });
+});
