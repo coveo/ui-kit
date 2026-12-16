@@ -192,3 +192,29 @@ describe('callWithRetry', () => {
     });
   });
 });
+
+describe('callWithRetry at the end of its transient budget', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('retries a transient failure whose wait ends exactly at the budget', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    // The start, then 400 ms before the 5 s budget runs out, when the first wait of 400 ms is due.
+    const now = vi.spyOn(Date, 'now').mockReturnValueOnce(0).mockReturnValueOnce(4_600);
+    now.mockReturnValue(4_600);
+    const onRetry = vi.fn();
+    const attempt = vi
+      .fn()
+      .mockResolvedValueOnce({success: false, status: 502, transient: true})
+      .mockResolvedValueOnce({success: true});
+
+    const result = callWithRetry(attempt, new AbortController().signal, {transient: {onRetry}});
+    await vi.runAllTimersAsync();
+
+    await expect(result).resolves.toEqual({success: true});
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});

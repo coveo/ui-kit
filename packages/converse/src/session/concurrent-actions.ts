@@ -112,14 +112,14 @@ function laneKey(origin: ActionOrigin): string {
 function createLanes(): Lanes {
   const latest = new Map<string, string | undefined>();
   const uncached = new Map<string, AbortController>();
-  const misses = new Map<string, {done: Promise<void>; joined: boolean}>();
+  const misses = new Map<string, {done: Promise<void>; join: () => void}>();
 
   return {
     claim(origin, key) {
       const lane = laneKey(origin);
       latest.set(lane, key);
+      // The aborted request leaves the map once it settles.
       uncached.get(lane)?.abort();
-      uncached.delete(lane);
     },
     isLatest(origin, key) {
       return latest.get(laneKey(origin)) === key;
@@ -139,13 +139,13 @@ function createLanes(): Lanes {
     sendCachedMiss(key, run) {
       const inFlight = misses.get(key);
       if (inFlight) {
-        inFlight.joined = true;
+        inFlight.join();
         return inFlight.done;
       }
-      const miss = {done: Promise.resolve(), joined: false};
-      miss.done = run(() => miss.joined).finally(() => misses.delete(key));
-      misses.set(key, miss);
-      return miss.done;
+      let joined = false;
+      const done = run(() => joined).finally(() => misses.delete(key));
+      misses.set(key, {done, join: () => (joined = true)});
+      return done;
     },
   };
 }
@@ -175,8 +175,6 @@ export function createConcurrentActions({
 }: ConcurrentActionsOptions): ConcurrentActions {
   const cache = createActionCache();
   const lanes = createLanes();
-  // The requests whose failure was reported: dispatches that joined one report it once.
-  const reported = new WeakSet<Promise<unknown>>();
   // The entries the store's `concurrentRequests` and `concurrentFailures` list, by lane. A listed
   // lane holds its latest dispatch that awaits its answer, the entry of an earlier one in the store.
   const requests = new Map<string, ConcurrentRequest>();
@@ -247,26 +245,21 @@ export function createConcurrentActions({
   }
 
   /**
-   * Reports the failure of `work` once, through the dispatch its lane still lists as awaiting its
-   * answer: an earlier one with the same key, such as a cached miss sent again uncached, reports
-   * nothing, and a miss that dispatches joined reports through the latest of them.
+   * Reports the failure of `work` through the dispatch its lane still lists as awaiting its
+   * answer, so once: an earlier one with the same key, such as a cached miss sent again uncached,
+   * reports nothing, and a miss that dispatches joined reports through the latest of them, the one
+   * listed. An aborted request's dispatch is never listed: the dispatch that aborted it took over
+   * the lane.
    */
   async function settle(
     dispatch: ConcurrentRequest,
     key: string,
-    work: Promise<unknown>,
-    signal?: AbortSignal
+    work: Promise<unknown>
   ): Promise<void> {
     try {
       await work;
     } catch (error) {
-      if (
-        !signal?.aborted &&
-        lanes.isLatest(dispatch, key) &&
-        requests.get(laneKey(dispatch)) === dispatch &&
-        !reported.has(work)
-      ) {
-        reported.add(work);
+      if (lanes.isLatest(dispatch, key) && requests.get(laneKey(dispatch)) === dispatch) {
         publish(dispatch, undefined, failureOf(dispatch, error));
       }
     }
@@ -311,17 +304,19 @@ export function createConcurrentActions({
   }
 
   /**
-   * Applies each surface snapshot only while the dispatch is its node's latest. When a snapshot was
-   * passed over, or another dispatch joined the request, the node may show something else since
-   * (A, B, then A, or a recorded write in between), so the whole answer is applied again once the
-   * stream ends, if the dispatch is still the latest. Its session keys and metadata are not read.
+   * Applies each surface snapshot only while the dispatch is its node's latest. When another
+   * dispatch joined the request, the node may show something else since (A, B, then A, or a
+   * recorded write in between), so the whole answer is applied again once the stream ends, if the
+   * dispatch is still the latest. A snapshot passed over needs no more: for the dispatch to be the
+   * latest again by the end, a later dispatch with its key joined its request, since the miss that
+   * sent it dropped any cached answer for that key. Its session keys and metadata are not read.
    */
   async function stream(
     action: A2uiAction,
     navigatorContext: NavigatorContext,
     origin: ActionOrigin,
     key: string,
-    {signal, joined = () => false}: {signal?: AbortSignal; joined?: () => boolean} = {}
+    {signal, joined}: {signal?: AbortSignal; joined?: () => boolean} = {}
   ): Promise<readonly unknown[]> {
     const result = await client.call(
       buildActionRequest(action, navigatorContext),
@@ -337,7 +332,6 @@ export function createConcurrentActions({
     }
 
     const answer: unknown[] = [];
-    let passedOver = false;
     let finished = false;
     let runError: RunError | undefined;
     await readEventStream({
@@ -362,8 +356,6 @@ export function createConcurrentActions({
             answer.push(...messages);
             if (lanes.isLatest(origin, key)) {
               apply(messages);
-            } else {
-              passedOver = true;
             }
           }
         }
@@ -380,7 +372,7 @@ export function createConcurrentActions({
     if (!finished) {
       throw new Error('Stream ended without a terminal event.');
     }
-    if ((passedOver || joined()) && lanes.isLatest(origin, key)) {
+    if (joined?.() && lanes.isLatest(origin, key)) {
       apply(answer);
     }
     return answer;
@@ -502,8 +494,7 @@ export function createConcurrentActions({
             settle(
               dispatch,
               key,
-              stream(action, navigatorRead.navigatorContext, dispatch, key, {signal}),
-              signal
+              stream(action, navigatorRead.navigatorContext, dispatch, key, {signal})
             )
           )
         );
