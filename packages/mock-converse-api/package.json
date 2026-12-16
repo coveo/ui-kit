@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "start": "node dist/server.js",
-    "build": "tsc",
-    "test": "vitest run"
+    "build": "tsc && tsc -p scripts/tsconfig.json",
+    "test": "vitest run",
+    "compare:gateway": "node scripts/compare-gateway/compare-gateway.ts"
   },
   "dependencies": {
     "@coveo/platform-mock-api": "workspace:*",

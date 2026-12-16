@@ -165,8 +165,9 @@ function withProgressBlockActivityIds(
 // gives as a new turn of the conversation (Converse ADR-019): those of a NextActionsBar.
 const NEXT_ACTIONS_BAR_TURN_OPENING_ACTIONS = ['selectAction', 'selectSearchOption'];
 
-// Agent Gateway only logs these (Converse ADR-021): it answers them with an empty run, beside the
-// turn, and announces them as log-only on each surface whose components dispatch them.
+// Converse ADR-021 has these only logged: answered with an empty run, beside the turn, and announced
+// as log-only on each surface whose components dispatch them. Agent Gateway doesn't do it yet; the
+// mock does, and the mock-converse-api gateway comparison lists it as a known difference.
 const LOG_ONLY_ACTIONS_BY_COMPONENT: Readonly<Record<string, readonly string[]>> = {
   ProductList: ['productClick', 'updateCart'],
   ProductCarousel: ['productClick', 'updateCart'],
@@ -406,7 +407,7 @@ function withAnalyticsRefs(events: ConverseEvent[], turnId: string): ConverseEve
 
 let logOnlySequence = 0;
 
-/** Agent Gateway's answer to a log-only action: an empty run, which writes nothing. */
+/** The answer to a log-only action under Converse ADR-021: an empty run, which writes nothing. */
 function buildLogOnlyResponse(session: SessionKeys) {
   return buildStreamingResponse(
     withSessionKeys(

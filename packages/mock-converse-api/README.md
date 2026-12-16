@@ -54,10 +54,13 @@ Agent Gateway refuses a schema version above its own. The mock serves every sche
 
 ## Log-only actions
 
-As Agent Gateway does under Converse ADR-021, the mock announces `productClick` and `updateCart` as
-log-only on each surface with a `ProductList`, `ProductCarousel`, `ProductSummary` or
-`ProductResearchCard`, and `documentClick` on each surface with a `ProductResearchCard` or a
-`ComparisonTable`:
+Agent Gateway doesn't have this behavior yet: it waits for the backend team's analytics work. The
+mock follows Converse ADR-021 ahead of it, so a client can be built against it, and
+[Comparing with Agent Gateway](#comparing-with-agent-gateway) lists it as a known difference.
+
+The mock announces `productClick` and `updateCart` as log-only on each surface with a
+`ProductList`, `ProductCarousel`, `ProductSummary` or `ProductResearchCard`, and `documentClick` on
+each surface with a `ProductResearchCard` or a `ComparisonTable`:
 
 ```json
 "metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}, "updateCart": {"logOnly": true}}}}
@@ -85,6 +88,55 @@ Headless and the analytics event schema do: the first product of the second page
 child shares its parent's position.
 
 The mock accepts a request whatever its `capture` and `clientId`.
+
+## Comparing with Agent Gateway
+
+The mock announces actions in the AG-UI `metadata` of its surface snapshots, as Agent Gateway does:
+`turnOpeningActions` and `concurrentActions`, with each action's policy (`cache.ttlMs`, `logOnly`).
+`compare:gateway` checks that it announces nothing the gateway doesn't. It sends the same scenario,
+`initialize` then the prompt `kayak`, to the mock and to a local Agent Gateway, on
+`/api/preview/organizations/<organizationId>/agents/commerce/agui/converse`, and prints, for each
+step:
+
+- the announcements only the mock makes;
+- the announcements only the gateway makes;
+- the announcements both make under different policies.
+
+It keys each announcement by the operation that carries its surface (`createSurface` or
+`updateComponents`) and the surface's component types, and ignores ids, text, products and turn ids.
+
+[`known-differences.json`](scripts/compare-gateway/known-differences.json), next to the script,
+lists the known differences, each with its reason. The script exits `0` when only known differences
+remain, and `1` otherwise, or when a request fails. When the gateway changes, fix the mock, or list
+the new difference with its reason. When a known difference no longer shows, the script says so:
+remove it.
+
+CI doesn't run it, since it needs a local gateway. To run it against the
+[converse stack](https://github.com/coveo-platform/converse-stack):
+
+1. Start the stack (the **Start Converse Stack** launch), so Agent Gateway listens on
+   `http://127.0.0.1:8990`.
+2. Start the mock from this checkout (see [Quick start](#quick-start)).
+3. From the stack's `integration/ui-kit`, load the demo's env, which names the organization, agent
+   configuration and token the stack seeds, then run the script:
+
+   ```bash
+   set -a && . samples/converse/demo-schema-react/.env && set +a
+   pnpm --filter @coveo/mock-converse-api compare:gateway
+   ```
+
+| Variable                                  | Default                        | Description                                                     |
+| ----------------------------------------- | ------------------------------ | --------------------------------------------------------------- |
+| `MOCK_URL`                                | `http://localhost:3456/schema` | The base URL of the mock's schema routes.                       |
+| `GATEWAY_URL`                             | `http://127.0.0.1:8990`        | The base URL of Agent Gateway.                                  |
+| `COVEO_ORGANIZATION_ID`                   | Required                       | The organization of the converse path.                          |
+| `COVEO_ACCESS_TOKEN`                      | Required                       | The bearer token. The local gateway checks it with platformdev. |
+| `COVEO_AGENT_CONFIGURATION_ID`            | Required                       | An agent configuration the gateway has.                         |
+| `COVEO_TRACKING_ID`                       | Required                       | The tracking ID of that agent configuration.                    |
+| `COVEO_LANGUAGE`, `_COUNTRY`, `_CURRENCY` | `en`, `US`, `USD`              | The locale of the requests.                                     |
+
+Each `COVEO_*` variable falls back to its `VITE_COVEO_*` name, which the demo's env file sets.
+Never commit a token.
 
 ## CORS and method handling
 
