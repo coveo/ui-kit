@@ -2,6 +2,9 @@
  * Mutation testing for Converse (KIT-6743).
  * Run it with `pnpm run test:mutation` from packages/converse.
  */
+// Pins the inputs of the fast-check laws for every test run Stryker starts (see vitest.setup.js).
+process.env.FC_SEED ??= '20261216';
+
 export default {
   testRunner: 'vitest',
   // pnpm hides the runner from Stryker's automatic plugin discovery.

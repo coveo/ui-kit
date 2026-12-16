@@ -100,10 +100,6 @@ export function foldActivity(
       return turn;
     }
 
-    case 'TEXT_MESSAGE_END': {
-      return turn;
-    }
-
     case 'TOOL_CALL_START': {
       const agent = ensureAgent(response);
       const {toolCallId, toolCallName} = activity as {toolCallId: string; toolCallName: string};
@@ -121,10 +117,6 @@ export function foldActivity(
         ...toolCall,
         args: toolCall.args + delta,
       }));
-      return turn;
-    }
-
-    case 'TOOL_CALL_END': {
       return turn;
     }
 
@@ -188,11 +180,7 @@ export function foldActivity(
       return turn;
     }
 
-    case 'RUN_FINISHED': {
-      turn.status = 'complete';
-      return turn;
-    }
-
+    case 'RUN_FINISHED':
     case 'turn_complete': {
       turn.status = 'complete';
       return turn;
@@ -218,12 +206,9 @@ export function foldActivity(
       return turn;
     }
 
-    case 'CUSTOM':
-    case 'turn_started': {
-      return turn;
-    }
-
     default:
+      // `TEXT_MESSAGE_END`, `TOOL_CALL_END`, `CUSTOM`, `turn_started` and reasoning events change
+      // nothing; a Coveo `error` event fails the turn.
       return foldUnknown(turn, activity);
   }
 }
@@ -284,39 +269,27 @@ function mergeActivityPayload(
     return next;
   }
 
-  const nextSlices = new Set<string>();
-  const restartedSurfaceIds = new Set<string>();
-  let nextHasComponents = false;
-  for (const message of nextMessages) {
-    const lifecycleSurfaceId = surfaceLifecycleId(message);
-    if (lifecycleSurfaceId !== null) {
-      restartedSurfaceIds.add(lifecycleSurfaceId);
-    }
-    const slice = updateDataModelSlice(message);
-    if (slice !== null) {
-      nextSlices.add(slice);
-    }
-    if (isUpdateComponents(message)) {
-      nextHasComponents = true;
-    }
-  }
+  // Null entries stand for messages that write no slice or restart no surface; no lookup asks for
+  // them.
+  const nextSlices = new Set(nextMessages.map(updateDataModelSlice));
+  const restartedSurfaceIds = new Set(nextMessages.map(surfaceLifecycleId));
+  const restarts = (message: unknown, operation: string) => {
+    const surfaceId = operationSurfaceId(message, operation);
+    return surfaceId !== null && restartedSurfaceIds.has(surfaceId);
+  };
 
   // Gateway topology is a whole-surface re-projection (never a per-node delta), so last one wins.
-  const priorComponents = latestUpdateComponents(previousMessages);
+  const priorComponents = previousMessages.findLast(isUpdateComponents);
   const carriedComponents =
-    nextHasComponents ||
-    priorComponents === null ||
-    restartedSurfaceIds.has(operationSurfaceId(priorComponents, 'updateComponents') ?? '')
+    nextMessages.some(isUpdateComponents) ||
+    priorComponents === undefined ||
+    restarts(priorComponents, 'updateComponents')
       ? []
       : [priorComponents];
 
   const carriedForward = previousMessages.filter((message) => {
     const slice = updateDataModelSlice(message);
-    return (
-      slice !== null &&
-      !nextSlices.has(slice) &&
-      !restartedSurfaceIds.has(operationSurfaceId(message, 'updateDataModel') ?? '')
-    );
+    return slice !== null && !nextSlices.has(slice) && !restarts(message, 'updateDataModel');
   });
 
   return {...next, messages: [...carriedComponents, ...carriedForward, ...nextMessages]};
@@ -340,15 +313,6 @@ function surfaceLifecycleId(message: unknown): string | null {
 
 function isUpdateComponents(message: unknown): boolean {
   return isRecord(message) && isRecord(message['updateComponents']);
-}
-
-function latestUpdateComponents(messages: readonly unknown[]): unknown {
-  for (let index = messages.length - 1; index >= 0; index -= 1) {
-    if (isUpdateComponents(messages[index])) {
-      return messages[index];
-    }
-  }
-  return null;
 }
 
 /**
@@ -414,6 +378,7 @@ export function foldInitialization(
 ): SessionInitialization {
   const folded = foldActivity(
     {
+      // Stryker disable next-line StringLiteral: the shell turn's id is never read.
       id: '',
       input: {},
       response: {
@@ -544,10 +509,11 @@ function applySurfaceMessage(surfaces: Map<string, DiscoveredSurface>, message: 
   }
 
   const updateDataModel = message['updateDataModel'];
-  if (!isRecord(updateDataModel) || typeof updateDataModel['surfaceId'] !== 'string') {
+  if (!isRecord(updateDataModel)) {
     return;
   }
-  const existing = surfaces.get(updateDataModel['surfaceId']);
+  // A surface id that is no string matches no surface.
+  const existing = surfaces.get(updateDataModel['surfaceId'] as string);
   const isLoading = readLoadingUpdate(updateDataModel['path'], updateDataModel['value']);
   if (existing !== undefined && isLoading !== undefined) {
     surfaces.set(existing.surfaceId, {...existing, isLoading});
@@ -580,11 +546,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * a well-formed surface (missing surfaceId, no `root` component, or no root `component`
  * discriminant).
  */
-function readSurface(message: unknown): DiscoveredSurface | null {
-  if (!isRecord(message)) {
-    return null;
-  }
-
+function readSurface(message: Record<string, unknown>): DiscoveredSurface | null {
   const createSurface = message['createSurface'];
   if (!isRecord(createSurface)) {
     return null;
@@ -636,14 +598,12 @@ function warnSurfaceSpecErrors(
   if (!Array.isArray(messages)) {
     return;
   }
-  const liveIds = new Set(liveSurfaces.map((surface) => surface.surfaceId));
+  // A message that creates no surface gives null, which no lookup asks for.
+  const liveIds = new Set<string | null>(liveSurfaces.map((surface) => surface.surfaceId));
   const supersededMessages = supersededPayload?.['messages'];
   if (Array.isArray(supersededMessages)) {
     for (const message of supersededMessages) {
-      const surfaceId = operationSurfaceId(message, 'createSurface');
-      if (surfaceId !== null) {
-        liveIds.delete(surfaceId);
-      }
+      liveIds.delete(operationSurfaceId(message, 'createSurface'));
     }
   }
   for (const message of messages) {
