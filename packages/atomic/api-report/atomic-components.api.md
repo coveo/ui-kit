@@ -1619,7 +1619,6 @@ export class AtomicGeneratedAnswerThreadItem extends LitElement {
     connectedCallback(): void;
     disableCollapse: boolean;
     hideLine: boolean;
-    hideTimelineDot: boolean;
     isExpanded: boolean;
     // (undocumented)
     render(): TemplateResult<1>;
