@@ -143,6 +143,16 @@ describe('collectSurfaces', () => {
 });
 
 describe('parseSse', () => {
+  it.each([
+    ['its event line', 'event:RUN_FINISHED'],
+    ['its data', 'event:RUN_FINISHED\ndata:{"type":"RUN_FI'],
+    ['its terminating blank line', 'event:RUN_FINISHED\ndata:{"type":"RUN_FINISHED"}\n'],
+  ])('leaves out a last event cut off after %s', (_case, cutOff) => {
+    const events = parseSse(`event:RUN_STARTED\ndata:{"type":"RUN_STARTED"}\n\n${cutOff}`);
+
+    expect(events.map(({name}) => name)).toEqual(['RUN_STARTED']);
+  });
+
   it('keeps a named frame whose data is not JSON, with empty data', () => {
     expect(parseSse('event:error\ndata:upstream failed\n\n')).toEqual([{name: 'error', data: {}}]);
   });

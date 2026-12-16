@@ -67,12 +67,14 @@ interface SseEvent {
 }
 
 /**
- * Splits a server-sent event stream into events. Data that isn't a JSON object reads as `{}`, so an
- * error frame with plain-text data still counts.
+ * Splits a server-sent event stream into its complete events. Data that isn't a JSON object reads as
+ * `{}`, so an error frame with plain-text data still counts.
  */
 export function parseSse(raw: string): SseEvent[] {
   const events: SseEvent[] = [];
-  for (const frame of raw.replace(/\r\n/g, '\n').split('\n\n')) {
+  // An event is complete only at the blank line that ends it, so the text after the last one, from a
+  // stream cut off mid-event, is left out.
+  for (const frame of raw.replace(/\r\n/g, '\n').split('\n\n').slice(0, -1)) {
     let name = 'message';
     const dataLines: string[] = [];
     for (const line of frame.split('\n')) {
