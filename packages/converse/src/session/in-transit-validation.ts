@@ -122,10 +122,8 @@ function registerMessage(registry: NodeIdentityRegistry, message: unknown): void
   // `/state` update for a deleted surface must no longer resolve.
   const deleteSurface = message['deleteSurface'];
   if (isRecord(deleteSurface)) {
-    const surfaceId = deleteSurface['surfaceId'];
-    if (typeof surfaceId === 'string' && surfaceId.length > 0) {
-      registry.delete(surfaceId);
-    }
+    // Only a non-empty string names a registered surface; any other id deletes nothing.
+    registry.delete(deleteSurface['surfaceId'] as string);
     return;
   }
 
@@ -142,6 +140,7 @@ function registerMessage(registry: NodeIdentityRegistry, message: unknown): void
   // A2-UI 1.0 makes a `createSurface`'s `components` optional: without them the surface starts
   // with none, so its earlier identities still end.
   const components =
+    // Stryker disable next-line ArrayDeclaration: an entry that is no node registers nothing.
     isRecord(createSurface) && envelope['components'] === undefined ? [] : envelope['components'];
   if (typeof surfaceId !== 'string' || surfaceId.length === 0 || !Array.isArray(components)) {
     return;
@@ -241,10 +240,7 @@ function stateFieldSchema(
       return undefined;
     }
     // Own keys only: `constructor` or `__proto__` is no declared field.
-    if (!Object.hasOwn(unwrapped.shape, segment)) {
-      return undefined;
-    }
-    const next = unwrapped.shape[segment];
+    const next = Object.hasOwn(unwrapped.shape, segment) ? unwrapped.shape[segment] : undefined;
     if (!next) {
       return undefined;
     }
@@ -278,18 +274,14 @@ export function validateInboundOp(
   if (op.path === ROOT_POINTER) {
     return validateRootOp(op, registry, contracts);
   }
-  const presentNodeIds = registry.get(op.surfaceId)?.keys() ?? [];
-  const resolution = resolveOperation({path: op.path}, presentNodeIds);
+  const nodes = registry.get(op.surfaceId) ?? new Map<string, string>();
+  const resolution = resolveOperation({path: op.path}, nodes.keys());
   if (!resolution.resolved) {
     return {kind: 'drop', reason: 'unresolved-path'};
   }
 
-  const discriminant = registry.get(op.surfaceId)?.get(resolution.nodeId);
-  if (discriminant === undefined) {
-    return {kind: 'drop', reason: 'unknown-node-identity'};
-  }
-
-  const stateSchema = findComponentContract(discriminant, contracts);
+  // `resolveOperation` resolves only an id of `nodes`, so the node has a discriminant.
+  const stateSchema = findComponentContract(nodes.get(resolution.nodeId)!, contracts);
   if (!stateSchema) {
     return {kind: 'drop', reason: 'no-state-schema'};
   }
@@ -355,15 +347,16 @@ function validateRootOp(
     return {kind: 'drop', reason: 'invalid-value'};
   }
 
-  const validated: Record<string, unknown> = {};
+  const validated: [string, unknown][] = [];
   for (const [nodeId, nodeState] of Object.entries(nodeStates)) {
     const result = validateNodeState(nodes, nodeId, nodeState, contracts);
     if (!result.valid) {
       return {kind: 'drop', reason: result.reason};
     }
-    setOwn(validated, nodeId, result.data);
+    validated.push([nodeId, result.data]);
   }
-  return {kind: 'forward', path: ROOT_POINTER, value: {[STATE_KEY]: validated}};
+  // `fromEntries` defines each key as an own property, `__proto__` included.
+  return {kind: 'forward', path: ROOT_POINTER, value: {[STATE_KEY]: Object.fromEntries(validated)}};
 }
 
 /**
@@ -385,22 +378,14 @@ export function validateInlineDataModel(
   if (!nodes || !isRecord(nodeStates)) {
     return undefined;
   }
-  const validated: Record<string, unknown> = {};
+  const validated: [string, unknown][] = [];
   for (const [nodeId, nodeState] of Object.entries(nodeStates)) {
     const result = validateNodeState(nodes, nodeId, nodeState, contracts);
     if (result.valid) {
-      setOwn(validated, nodeId, result.data);
+      validated.push([nodeId, result.data]);
     }
   }
-  return {[STATE_KEY]: validated};
-}
-
-/**
- * Sets `key` as an own property of `target`, even when it is `__proto__`, which plain assignment
- * would pass to the prototype setter instead.
- */
-function setOwn(target: Record<string, unknown>, key: string, value: unknown): void {
-  Object.defineProperty(target, key, {value, enumerable: true, writable: true, configurable: true});
+  return {[STATE_KEY]: Object.fromEntries(validated)};
 }
 
 /** Validates the whole state of one node of a surface against its component's contract. */

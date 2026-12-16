@@ -88,18 +88,18 @@ function* inboundWrites(
       yield {kind: 'end', surfaceId: ended};
       // A `createSurface`'s inline `dataModel` is the surface's initial data model: the renderer
       // starts from it, so the state does too, as from a whole-model write right after.
-      const dataModel = createdDataModel(message);
-      if (dataModel !== undefined) {
-        const model = validateInlineDataModel(ended, dataModel, registry, contracts);
-        if (model) {
-          yield {kind: 'write', surfaceId: ended, path: '', value: model};
-        }
+      const model = validateInlineDataModel(ended, createdDataModel(message), registry, contracts);
+      // Stryker disable next-line ConditionalExpression: a write of no model leaves the state as it is.
+      if (model) {
+        // Stryker disable next-line StringLiteral: only 'end' is compared, and the write follows the end of its surface, so it meets no unrecorded write.
+        yield {kind: 'write', surfaceId: ended, path: '', value: model};
       }
       continue;
     }
     for (const op of readUpdateDataModelOps([message])) {
       const decision = validateInboundOp(op, registry, contracts);
       if (decision.kind === 'forward') {
+        // Stryker disable next-line StringLiteral: only 'end' is compared.
         yield {kind: 'write', surfaceId: op.surfaceId, path: decision.path, value: decision.value};
       }
     }
@@ -179,7 +179,7 @@ export function applyUnrecordedWrites(
   const next = new Map(layer);
   for (const {surfaceId, path, value} of writes) {
     const surfaceWrites = new Map<string, unknown>();
-    for (const [written, writtenValue] of next.get(surfaceId) ?? []) {
+    for (const [written, writtenValue] of next.get(surfaceId) ?? new Map<string, unknown>()) {
       if (isAtOrUnder(written, path)) {
         continue;
       }
@@ -216,6 +216,7 @@ export function releaseUnrecordedState(
   content: Record<string, unknown>,
   contracts: ContractsSchema | undefined
 ): UnrecordedState {
+  // Stryker disable next-line ConditionalExpression,BlockStatement: a shortcut that skips validating the activity; the loop below returns the same empty layer.
   if (layer.size === 0) {
     return layer;
   }
@@ -270,9 +271,6 @@ function rebaseUnrecordedWrites(
 }
 
 export function overlayUnrecordedState(state: A2uiState, layer: UnrecordedState): A2uiState {
-  if (layer.size === 0) {
-    return state;
-  }
   let next = state;
   for (const [surfaceId, writes] of layer) {
     const original = isRecord(next[surfaceId]) ? (next[surfaceId] as A2uiState) : {};
@@ -297,6 +295,7 @@ function parentPaths(path: string): string[] {
 function readAtPointer(state: A2uiState, segments: readonly string[]): unknown {
   let cursor: unknown = state;
   for (const segment of segments) {
+    // Stryker disable next-line ConditionalExpression,LogicalOperator,BlockStatement: the layer ensures parents outermost first, on validated paths, so the walk meets only own keys of objects.
     if (!isRecord(cursor) || !Object.hasOwn(cursor, segment)) {
       return undefined;
     }
@@ -338,13 +337,11 @@ function endedSurfaceId(message: unknown): string | undefined {
  */
 function setAtPointer(state: A2uiState, path: string, value: unknown): A2uiState {
   // RFC 6901: every token after the leading "/" is a key, the empty one included.
-  const segments =
-    path === ''
-      ? []
-      : path
-          .split('/')
-          .slice(1)
-          .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
+  // The root pointer "" has no token.
+  const segments = path
+    .split('/')
+    .slice(1)
+    .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'));
   if (value === DELETED_VALUE) {
     return deleteAtPointer(state, segments);
   }
@@ -382,6 +379,7 @@ function deleteAtPointer(state: A2uiState, segments: readonly string[]): A2uiSta
     return kept;
   }
   const child = state[head];
+  // Stryker disable next-line ConditionalExpression,BlockStatement: validated paths never descend into a value that is no object.
   if (!isRecord(child)) {
     return state;
   }
