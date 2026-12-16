@@ -54,8 +54,9 @@ Agent Gateway refuses a schema version above its own. The mock serves every sche
 
 ## Log-only actions
 
-Agent Gateway doesn't have this behavior yet: it waits for the backend team's analytics work. The
-mock follows Converse ADR-021 ahead of it, so a client can be built against it, and
+Agent Gateway doesn't have this behavior yet: it answers `productClick` and `updateCart` as ordinary
+actions, and announces no action as log-only, pending the backend team's analytics work. The mock
+follows Converse ADR-021 ahead of it, so a client can be built against it, and
 [Comparing with Agent Gateway](#comparing-with-agent-gateway) lists it as a known difference.
 
 The mock announces `productClick` and `updateCart` as log-only on each surface with a
@@ -123,12 +124,16 @@ CI doesn't run it, since it needs a local gateway. To run it against the
 2. Start the mock from this checkout (see [Quick start](#quick-start)).
 3. From the same checkout, load the stack demo's env, which names the organization, agent
    configuration and token the stack seeds, then run the script. In the stack's own
-   `integration/ui-kit` checkout, the env is at `samples/converse/demo-schema-react/.env`:
+   `integration/ui-kit` checkout, the env files are in `samples/converse/demo-schema-react`:
 
    ```bash
-   set -a && . samples/converse/demo-schema-react/.env && set +a
+   set -a
+   for f in .env .env.local; do [ -f "samples/converse/demo-schema-react/$f" ] && . "samples/converse/demo-schema-react/$f"; done
+   set +a
    pnpm --filter @coveo/mock-converse-api compare:gateway
    ```
+
+   The loop reads `.env`, then `.env.local`, as the stack does when it seeds the demo's agent.
 
 | Variable                                  | Default                        | Description                                                     |
 | ----------------------------------------- | ------------------------------ | --------------------------------------------------------------- |
