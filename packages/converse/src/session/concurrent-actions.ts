@@ -45,6 +45,7 @@ export interface ConcurrentActionsOptions {
   config: {
     contracts: ContractsSchema;
     organizationId: string;
+    environment?: 'prod' | 'dev' | 'stg' | 'hipaa';
     accessToken: string;
     endpoint?: string;
   };
@@ -323,15 +324,9 @@ export function createConcurrentActions({
     key: string,
     {signal, joined = () => false}: {signal?: AbortSignal; joined?: () => boolean} = {}
   ): Promise<readonly unknown[]> {
-    const result = await client.call(
-      buildActionRequest(action, navigatorContext),
-      {
-        organizationId: config.organizationId,
-        accessToken: config.accessToken,
-        endpoint: config.endpoint,
-      },
-      {signal}
-    );
+    const result = await client.call(buildActionRequest(action, navigatorContext), config, {
+      signal,
+    });
     if (!result.success) {
       throw new Error(result.error);
     }
@@ -391,15 +386,9 @@ export function createConcurrentActions({
     action: A2uiAction | PageActionEnvelope,
     navigatorContext: NavigatorContext
   ): Promise<void> {
-    const result = await client.call(
-      buildActionRequest(action, navigatorContext),
-      {
-        organizationId: config.organizationId,
-        accessToken: config.accessToken,
-        endpoint: config.endpoint,
-      },
-      {keepalive: true}
-    );
+    const result = await client.call(buildActionRequest(action, navigatorContext), config, {
+      keepalive: true,
+    });
     if (!result.success) {
       throw new Error(result.error);
     }

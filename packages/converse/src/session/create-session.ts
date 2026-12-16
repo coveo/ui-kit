@@ -742,6 +742,7 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  *
  * - `agentConfigurationId`, `trackingId` or `catalogId` is missing or blank.
  * - `navigatorContextProvider` isn't a function.
+ * - `environment` isn't `prod`, `dev`, `stg` or `hipaa`.
  * - `sessionId` isn't a UUID, `sessionToken` is blank or set without `sessionId`, or `sessionId`
  *   and `sessionToRestore` are both set.
  * - `sessionToRestore` has a `version` this client doesn't support, or a `catalogId` other than
@@ -816,13 +817,13 @@ function readCapture(navigatorContext: NavigatorContext): boolean {
   return hasClientId && navigatorContext.capture !== false;
 }
 
-function validateSessionKeys({
+function validateSessionConfig({
   sessionId,
   sessionToken,
   sessionToRestore,
   environment,
 }: SessionRuntimeConfig) {
-  if (environment !== undefined && !/^(prod|dev|stg|hipaa)$/.test(environment)) {
+  if (environment !== undefined && !['prod', 'dev', 'stg', 'hipaa'].includes(environment)) {
     throw new Error('A session requires a prod, dev, stg or hipaa environment.');
   }
   if (sessionId !== undefined && !UUID.test(sessionId)) {
@@ -873,7 +874,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   if (typeof config.navigatorContextProvider !== 'function') {
     throw new Error('A session requires a navigatorContextProvider.');
   }
-  validateSessionKeys(config);
+  validateSessionConfig(config);
   requireNonBlank(config, ['catalogId'], 'A session');
   const catalogId = config.catalogId.trim();
   if (config.initialize !== false) {
@@ -1438,16 +1439,9 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       // request the endpoint rejected is retried: once a stream starts, nothing is sent again.
       const result = await callWithRetry(
         async () => {
-          const attempt = await client.call(
-            buildRequest(),
-            {
-              organizationId: config.organizationId,
-              environment: config.environment,
-              accessToken: config.accessToken,
-              endpoint: config.endpoint,
-            },
-            {signal: abortController.signal}
-          );
+          const attempt = await client.call(buildRequest(), config, {
+            signal: abortController.signal,
+          });
           if (mayHaveReservedSessionId(attempt)) {
             requestMayHaveReservedSessionId = true;
           }
