@@ -196,6 +196,8 @@ describe('parseSSEEvent', () => {
       ['timestamp is a string', {timestamp: '2026-12-16'}],
       ['metadata is not an object', {metadata: 'm'}],
       ['messageId is missing', {messageId: undefined}],
+      ['activityType is missing', {activityType: undefined}],
+      ['subagentRunId is not a string', {subagentRunId: 5}],
     ])('adds no replace default to an ACTIVITY_SNAPSHOT where %s', (_label, change) => {
       const payload = {...activitySnapshot, ...change};
 
@@ -213,6 +215,9 @@ describe('parseSSEEvent', () => {
     it.each([
       ['an invalid role', {messageId: 'm1', role: 'robot'}],
       ['no messageId', {}],
+      ['a non-string name', {messageId: 'm1', name: 5}],
+      ['a non-string subagentRunId', {messageId: 'm1', subagentRunId: 5}],
+      ['a string timestamp', {messageId: 'm1', timestamp: 'now'}],
     ])('keeps a TEXT_MESSAGE_START with %s as received', (_label, fields) => {
       const payload = {type: 'TEXT_MESSAGE_START', ...fields};
 
@@ -230,7 +235,23 @@ describe('parseSSEEvent', () => {
       expect(parse(payload)).toEqual(payload);
     });
 
-    it('keeps the string session keys and non-blank turnId of a valid RUN_FINISHED', () => {
+    it.each([
+      ['RUN_STARTED', 'a non-string parentRunId', {parentRunId: 5}],
+      ['RUN_STARTED', 'a string timestamp', {timestamp: 'now'}],
+      ['RUN_FINISHED', 'a string timestamp', {timestamp: 'now'}],
+    ])('returns a %s with %s as received, numeric turnId included', (type, _label, fields) => {
+      const payload = {type, threadId: 't', runId: 'r', turnId: 7, ...fields};
+
+      expect(parse(payload)).toEqual(payload);
+    });
+
+    it('ignores the parentRunId of a RUN_FINISHED, which AG-UI does not define', () => {
+      expect(
+        parse({type: 'RUN_FINISHED', threadId: 't', runId: 'r', parentRunId: 5, turnId: 7})
+      ).toEqual({type: 'RUN_FINISHED', threadId: 't', runId: 'r', parentRunId: 5});
+    });
+
+    it('keeps the string session keys and non-empty turnId of a valid RUN_FINISHED', () => {
       expect(
         parse({type: 'RUN_FINISHED', threadId: 't', runId: 'r', turnId: 'turn-1', result: 1})
       ).toEqual({type: 'RUN_FINISHED', threadId: 't', runId: 'r', turnId: 'turn-1', result: 1});
@@ -285,6 +306,14 @@ describe('parseSSEEvent', () => {
       const payload = {type: 'CUSTOM', other: 'x'};
 
       expect(parse(payload)).toEqual({type: 'CUSTOM', name: 'custom', value: payload});
+    });
+
+    it('falls back to the trimmed name of a CUSTOM with a non-string subagentRunId', () => {
+      expect(parse({type: 'CUSTOM', name: ' event ', value: 1, subagentRunId: 5})).toEqual({
+        type: 'CUSTOM',
+        name: 'event',
+        value: 1,
+      });
     });
 
     it('trims the name of a CUSTOM that fails the base check', () => {

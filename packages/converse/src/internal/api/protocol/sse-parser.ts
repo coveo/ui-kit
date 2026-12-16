@@ -34,14 +34,14 @@ const passesBaseCheck = (record: EventRecord) =>
 const isRun = (record: EventRecord) =>
   isString(record.threadId) &&
   isString(record.runId) &&
-  hasOptionalStrings(record, ['parentRunId']);
+  (record.type !== 'RUN_STARTED' || hasOptionalStrings(record, ['parentRunId']));
 
 /**
  * Check an event whose payload names its `type`.
  *
  * An event that passes its check gets the defaults of its AG-UI schema: `replace: true` on an
  * `ACTIVITY_SNAPSHOT` and `role: 'assistant'` on a `TEXT_MESSAGE_START`. A run event keeps its
- * Gateway `turnId` only when it is a non-blank string. A `CUSTOM` event that fails gets a usable
+ * Gateway `turnId` only when it is a non-empty string. A `CUSTOM` event that fails gets a usable
  * `name` and `value`. Every other event, and any event that fails, is returned as received.
  */
 function parseTypedEvent(record: EventRecord): NormalizedStreamEvent {
