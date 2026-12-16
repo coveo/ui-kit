@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import {beforeEach, describe, expect, it, vi, type MockedFunction} from 'vitest';
 import {createUnifiedEndpointClient} from './unified-endpoint-client.js';
 import type {CommerceRequestModel} from './unified-endpoint-types.js';
@@ -564,5 +565,62 @@ describe('UnifiedEndpointClient', () => {
     );
 
     expect(mockedFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('classifies ordinary rejections as transient even when options has no signal', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.string({maxLength: 80}), async (message) => {
+        mockedFetch.mockRejectedValue(new Error(message));
+
+        const result = await client.call(
+          request,
+          {organizationId: 'test-org-id', accessToken: 'test-token'},
+          {}
+        );
+
+        expect(result).toMatchObject({success: false, transient: true});
+      }),
+      {numRuns: 30}
+    );
+  });
+
+  it('does not treat a plain object named AbortError as an abort', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.string({maxLength: 80}), async (message) => {
+        mockedFetch.mockRejectedValue({name: 'AbortError', message});
+
+        const result = await client.call(
+          request,
+          {organizationId: 'test-org-id', accessToken: 'test-token'},
+          {}
+        );
+
+        expect(result).toMatchObject({success: false, transient: true});
+      }),
+      {numRuns: 30}
+    );
+  });
+
+  it('recognizes DOMException values even on runtimes where they are not Error instances', async () => {
+    class StandaloneDOMException {
+      readonly name = 'AbortError';
+    }
+
+    const nativeDOMException = globalThis.DOMException;
+    try {
+      vi.stubGlobal('DOMException', StandaloneDOMException);
+      mockedFetch.mockRejectedValue(new StandaloneDOMException());
+
+      const result = await client.call(
+        request,
+        {organizationId: 'test-org-id', accessToken: 'test-token'},
+        {}
+      );
+
+      expect(result).toMatchObject({success: false});
+      expect(result).not.toHaveProperty('transient');
+    } finally {
+      vi.stubGlobal('DOMException', nativeDOMException);
+    }
   });
 });
