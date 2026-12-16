@@ -10,7 +10,11 @@ import {
   releaseUnrecordedState,
   type UnrecordedState,
 } from './session-state.js';
-import {DELETED_VALUE} from './in-transit-validation.js';
+import {
+  DELETED_VALUE,
+  deriveNodeIdentityRegistry,
+  validateInboundOp,
+} from './in-transit-validation.js';
 import type {Activity} from './types.js';
 
 const contracts = z.discriminatedUnion('component', [
@@ -582,5 +586,76 @@ describe('overlayUnrecordedState', () => {
     const state = {shell: {state: {}}};
 
     expect(overlayUnrecordedState(state, EMPTY_UNRECORDED_STATE)).toBe(state);
+  });
+});
+
+/** Cases the laws in `session-state.laws.property.test.ts` rarely build. */
+describe('edge cases of the state rules', () => {
+  it('keeps the state when a forwarded deletion names a key the node state lacks', () => {
+    const state = {shell: {state: {products: {products: []}}}};
+
+    expect(
+      applyInboundOps(
+        state,
+        activities,
+        {messages: [update('/state/products/query', null)]},
+        contracts
+      )
+    ).toBe(state);
+  });
+
+  it('keeps the state when the whole data model of a surface without state is deleted', () => {
+    const state = {other: {state: {}}};
+
+    expect(applyInboundOps(state, activities, {messages: [update('/', null)]}, contracts)).toBe(
+      state
+    );
+  });
+
+  it('reads the data model update of a message whose createSurface names no surface', () => {
+    const message = {
+      createSurface: {surfaceId: 7, components: []},
+      updateDataModel: {surfaceId: 'shell', path: '/state/products', value: boots},
+    };
+
+    expect(applyInboundOps({}, activities, {messages: [message]}, contracts)).toEqual({
+      shell: {state: {products: boots}},
+    });
+  });
+
+  it('leaves out of an unrecorded answer what is no object and a write beside another operation', () => {
+    const write = update('/state/products', boots);
+    const besideCreate = {...write, createSurface: {surfaceId: 'shell'}};
+    const besideDelete = {...write, deleteSurface: {surfaceId: 'shell'}};
+
+    expect(
+      acceptUnrecordedWrites([null, 'x', besideCreate, besideDelete, write], activities, contracts)
+        .messages
+    ).toEqual([write]);
+  });
+
+  it('keeps the layer as it is when a recorded write of its surface lands beside its writes', () => {
+    const before = layer({shell: {'/state/products': boots}});
+
+    expect(
+      releaseUnrecordedState(before, activities, {messages: [update('/state/root', {})]}, contracts)
+    ).toBe(before);
+  });
+
+  it('drops a partial op without a value, even at an optional field', () => {
+    const optional = z.discriminatedUnion('component', [
+      z.strictObject({
+        component: z.literal('InstantProducts'),
+        state: z.strictObject({query: z.string().optional()}),
+      }),
+    ]) as unknown as ContractsSchema;
+
+    expect(
+      validateInboundOp(
+        {surfaceId: 'shell', path: '/state/products/query', value: undefined},
+        deriveNodeIdentityRegistry(activities),
+        optional
+      )
+    ).toEqual({kind: 'drop', reason: 'invalid-value'});
   });
 });
