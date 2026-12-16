@@ -4592,6 +4592,30 @@ describe('createSession with the final A2-UI 1.0 stream (stand-in Breadbox contr
     ]);
   });
 
+  // An inherited key, such as `toString`, is no declared field either: it must not fail the turn.
+  it.each(['bogus', 'toString', 'constructor', '__proto__'])(
+    'drops a write to the undeclared field %s from the state and keeps the valid write beside it',
+    async (key) => {
+      const session = createSession(config);
+      await seed(session);
+      await answerWith(session, [
+        {
+          version: '1.0',
+          updateDataModel: {surfaceId: SURFACE_ID, path: '/state/pagination_2/page', value: 3},
+        },
+        {
+          version: '1.0',
+          updateDataModel: {surfaceId: SURFACE_ID, path: `/state/pagination_2/${key}`, value: 1},
+        },
+      ]);
+
+      expect(session.turns.at(-1)?.status).toBe('complete');
+      expect(session.state).toEqual({
+        [SURFACE_ID]: {state: {breadbox_2: {facets}, pagination_2: {...pagination, page: 3}}},
+      });
+    }
+  );
+
   it('drops an updateDataModel without a value, which A2-UI 1.0 requires', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const session = createSession(config);
