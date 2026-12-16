@@ -1,7 +1,9 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import type {NormalizedStreamEvent} from '@/src/internal/api/protocol/stream-types.js';
+import {concurrentAction} from './announced-actions.js';
 import {createTurn, deriveSurfaces, foldActivities, foldInitialization} from './fold.js';
 import {EMPTY_RENDERER_STREAM, appendToRendererStream} from './renderer-stream.js';
+import {isTurnOpeningAction} from './turn-opening.js';
 import type {A2uiMessage, Activity} from './types.js';
 
 /** The messages a renderer receives for the surface activities of a folded turn. */
@@ -261,6 +263,62 @@ describe('fold event metadata', () => {
     expect(turn.response.activities[0].metadata).toEqual({
       turnOpeningActions: {bar: [], other: ['selectAction']},
     });
+  });
+
+  it('keeps an earlier turn-opening announcement that a replacing snapshot sends malformed (ADR-019)', () => {
+    const turn = foldActivities(createTurn('t1', {}), [
+      barSnapshot({turnOpeningActions: {bar: ['selectAction'], other: ['selectAction']}}),
+      barSnapshot({turnOpeningActions: {bar: 'selectAction', other: []}}),
+    ]);
+
+    expect(turn.response.activities[0].metadata).toEqual({
+      turnOpeningActions: {bar: ['selectAction'], other: []},
+    });
+    expect(isTurnOpeningAction(turn.response.activities, 'bar', 'selectAction')).toBe(true);
+  });
+
+  it('keeps an earlier concurrent-action announcement that a replacing snapshot sends malformed', () => {
+    const cached = {fetchInstantProducts: {cache: {ttlMs: 60000}}};
+    const turn = foldActivities(createTurn('t1', {}), [
+      barSnapshot({concurrentActions: {bar: cached}}),
+      barSnapshot({concurrentActions: {bar: {fetchInstantProducts: {cache: {ttlMs: -1}}}}}),
+    ]);
+
+    expect(turn.response.activities[0].metadata).toEqual({concurrentActions: {bar: cached}});
+    expect(concurrentAction(turn.response.activities, 'bar', 'fetchInstantProducts')).toEqual({
+      cache: {ttlMs: 60000},
+    });
+  });
+
+  it.each([[['selectAction']], [null], ['bar']])(
+    'keeps the earlier announcements when a replacing snapshot sends %j in place of them',
+    (malformed) => {
+      const metadata = {turnOpeningActions: {bar: ['selectAction']}};
+      const turn = foldActivities(createTurn('t1', {}), [
+        barSnapshot(metadata),
+        barSnapshot({turnOpeningActions: malformed}),
+      ]);
+
+      expect(turn.response.activities[0].metadata).toEqual(metadata);
+    }
+  );
+
+  it('merges an entry that is no announcement by key, as the payload is', () => {
+    const turn = foldActivities(createTurn('t1', {}), [
+      barSnapshot({other: {bar: 'kept', baz: 'old'}}),
+      barSnapshot({other: {baz: 'new'}}),
+    ]);
+
+    expect(turn.response.activities[0].metadata).toEqual({other: {bar: 'kept', baz: 'new'}});
+  });
+
+  it('still replaces an entry that is no announcement by a value that is no record', () => {
+    const turn = foldActivities(createTurn('t1', {}), [
+      barSnapshot({other: {bar: ['selectAction']}}),
+      barSnapshot({other: 'replaced'}),
+    ]);
+
+    expect(turn.response.activities[0].metadata).toEqual({other: 'replaced'});
   });
 });
 
