@@ -1105,7 +1105,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       return event;
     }
     const content = snapshot.content as Record<string, unknown> | undefined;
-    // Stryker disable next-line OptionalChaining: a snapshot without content fails its run in the fold with this same TypeError (see the project's jira-drafts).
+    // Stryker disable next-line OptionalChaining: a snapshot without content fails its run in the fold with this same TypeError.
     const messages = content?.['messages'];
     if (!Array.isArray(messages)) {
       return event;
