@@ -41,6 +41,7 @@ import type {
 } from '@/src/internal/context/index.js';
 import {devWarn} from '@/src/internal/utils/dev-warn.js';
 import {generateId} from '@/src/internal/utils/id-generator.js';
+import {holdAccessToken} from './access-token.js';
 import type {ActionOrigin} from './action-cache.js';
 import {validateActionPayload} from './action-payload-validation.js';
 import {concurrentAction, type ConcurrentAction} from './announced-actions.js';
@@ -181,8 +182,34 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
   /**
    * The token that authenticates every request, sent as a bearer token. A request without one
    * fails without being sent.
+   *
+   * @remarks
+   * The session reads it once, when it is created. To replace it once it expires, pass
+   * {@link SessionConfig.renewAccessToken}.
    */
   accessToken: string;
+  /**
+   * Returns a new access token, to replace the session's once it expires. Every later request
+   * carries the new token.
+   *
+   * @remarks
+   * - The session calls it before a request when its token is a JWT that expires within 60
+   *   seconds, and when the endpoint rejects a request with a `401` or `419` before streaming. It
+   *   then sends the request once more, with the new token, as it was first sent but without the
+   *   shopper's identifiers if consent was withdrawn meanwhile. A request is renewed once at most.
+   * - A token that isn't a JWT, or that is already within 60 seconds of its expiry when the session
+   *   gets it, as with a clock that runs ahead, is renewed only once it is rejected.
+   * - A log-only action or a {@link PageAction} is sent at once with the current token, without
+   *   waiting for a renewal, so it survives a navigation. It is renewed only once it is rejected.
+   * - Requests that need a new token at the same time share one call.
+   * - The new token must belong to the caller the session's token belongs to: the endpoint binds a
+   *   conversation to its caller and refuses another caller's token with a `403`, which the session
+   *   never renews. To change caller, create a new session.
+   * - A call that hasn't settled within 10 seconds counts as failed. When it fails, rejects or
+   *   resolves with a blank token, or the endpoint also rejects the new token, the request fails as
+   *   it would without it.
+   */
+  renewAccessToken?: () => Promise<string>;
   /**
    * The full converse URL, to override the derived one. When set, the session sends every request
    * to it as is, appending nothing.
@@ -814,6 +841,30 @@ function readCapture(navigatorContext: NavigatorContext): boolean {
   return hasClientId && navigatorContext.capture !== false;
 }
 
+/**
+ * `request` without the shopper's identifiers once `navigatorContext` no longer captures. Consent
+ * only narrows: a request built without it stays as it is.
+ */
+function withConsentOf(
+  request: ConverseRequestModel,
+  navigatorContext: NavigatorContext
+): ConverseRequestModel {
+  if (!request.context.capture || readCapture(navigatorContext)) {
+    return request;
+  }
+  const withdrawn: ConverseRequestModel = {
+    ...request,
+    context: {
+      ...request.context,
+      capture: false,
+      view: {...request.context.view, referrer: null},
+      user: {...request.context.user, userAgent: null},
+    },
+  };
+  delete withdrawn.clientId;
+  return withdrawn;
+}
+
 function validateSessionKeys({sessionId, sessionToken, sessionToRestore}: SessionRuntimeConfig) {
   if (sessionId !== undefined && !UUID.test(sessionId)) {
     throw new Error('A session requires its sessionId to be a UUID.');
@@ -957,6 +1008,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   const client = createUnifiedEndpointClient();
+  const withAccessToken = holdAccessToken(config);
 
   // The currently in-flight stream's abort controller, or null when idle. Held
   // per session instance — never module-level — so two sessions never contend.
@@ -1302,15 +1354,22 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     return {...requestScope, ...buildBaseRequest(navigatorContext), message: null, action};
   }
 
+  /** A request built earlier, with the shopper's consent as it is now. */
+  function withCurrentConsent(request: ConverseRequestModel): ConverseRequestModel {
+    return withConsentOf(request, config.navigatorContextProvider());
+  }
+
   const concurrentActions = createConcurrentActions({
     store,
     client,
+    withAccessToken,
     config,
     readNavigatorContext: () => {
       const navigatorContext = config.navigatorContextProvider();
       return {navigatorContext, locale: readLocale(navigatorContext)};
     },
     buildActionRequest,
+    withCurrentConsent,
   });
 
   /**
@@ -1424,26 +1483,40 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     retryOptions?: RetryOptions
   ): Promise<RequestFailure | undefined> {
     try {
-      // Rebuilt on every attempt, so context providers and session keys are read fresh. Only a
-      // request the endpoint rejected is retried: once a stream starts, nothing is sent again.
-      const result = await callWithRetry(
-        async () => {
-          const attempt = await client.call(
-            buildRequest(),
-            {
-              organizationId: config.organizationId,
-              accessToken: config.accessToken,
-              endpoint: config.endpoint,
+      // Rebuilt on every attempt, so context providers and session keys are read fresh, except the
+      // resend after a renewal: it is the refused request, with the shopper's current consent. Only
+      // a request the endpoint rejected is retried: once a stream starts, nothing is sent again. A
+      // renewed token starts the retries over, so they keep their budgets.
+      let lastSent: ConverseRequestModel | undefined;
+      const result = await withAccessToken(
+        (accessToken) => {
+          let resent = lastSent && withCurrentConsent(lastSent);
+          return callWithRetry(
+            async () => {
+              const built = resent ?? buildRequest();
+              resent = undefined;
+              // A copy, read once and sent, so a resend is the refused request. It keeps the
+              // built keys, undefined where JSON omits them.
+              const wire = JSON.parse(JSON.stringify(built)) as Record<string, unknown>;
+              const request = Object.fromEntries(
+                Object.keys(built).map((key) => [key, wire[key]])
+              ) as ConverseRequestModel;
+              lastSent = request;
+              const attempt = await client.call(
+                request,
+                {organizationId: config.organizationId, accessToken, endpoint: config.endpoint},
+                {signal: abortController.signal}
+              );
+              if (mayHaveReservedSessionId(attempt)) {
+                requestMayHaveReservedSessionId = true;
+              }
+              return attempt;
             },
-            {signal: abortController.signal}
+            abortController.signal,
+            retryOptions
           );
-          if (mayHaveReservedSessionId(attempt)) {
-            requestMayHaveReservedSessionId = true;
-          }
-          return attempt;
         },
-        abortController.signal,
-        retryOptions
+        {signal: abortController.signal}
       );
 
       if (!result.success) {

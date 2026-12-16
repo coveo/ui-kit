@@ -22,6 +22,7 @@ import type {
 } from '@/src/internal/api/unified/unified-endpoint-types.js';
 import type {NavigatorContext} from '@/src/internal/context/index.js';
 import {devWarn} from '@/src/internal/utils/dev-warn.js';
+import type {AccessTokenOptions, WithAccessToken} from './access-token.js';
 import {actionCacheKey, createActionCache, type ActionOrigin} from './action-cache.js';
 import type {CachePolicy} from './announced-actions.js';
 import type {ContractsSchema} from './contracts.js';
@@ -43,10 +44,11 @@ import type {ConcurrentFailure, ConcurrentRequest, Turn} from './types.js';
 export interface ConcurrentActionsOptions {
   store: SessionStore<Turn>;
   client: UnifiedEndpointClient;
+  /** The session's access token holder, shared with its other requests. */
+  withAccessToken: WithAccessToken;
   config: {
     contracts: ContractsSchema;
     organizationId: string;
-    accessToken: string;
     endpoint?: string;
   };
   /** The navigator context and its locale; throws when the locale is missing or blank. */
@@ -55,6 +57,8 @@ export interface ConcurrentActionsOptions {
     action: A2uiAction | PageActionEnvelope,
     navigatorContext: NavigatorContext
   ) => ConverseRequestModel;
+  /** Strips a request built earlier of the shopper's identifiers once consent is withdrawn. */
+  withCurrentConsent: (request: ConverseRequestModel) => ConverseRequestModel;
 }
 
 export interface ConcurrentActions {
@@ -173,9 +177,11 @@ type DispatchError = Error & {errorCode?: string; httpStatus?: number};
 export function createConcurrentActions({
   store,
   client,
+  withAccessToken,
   config,
   readNavigatorContext,
   buildActionRequest,
+  withCurrentConsent,
 }: ConcurrentActionsOptions): ConcurrentActions {
   const cache = createActionCache();
   const lanes = createLanes();
@@ -320,6 +326,35 @@ export function createConcurrentActions({
   }
 
   /**
+   * Sends `action` with the session's access token. A send that waited for a renewal, or follows a
+   * refused one, carries the request of its dispatch with the shopper's current consent.
+   */
+  function sendAction(
+    action: A2uiAction | PageActionEnvelope,
+    navigatorContext: NavigatorContext,
+    callOptions: {signal?: AbortSignal; keepalive?: boolean},
+    tokenOptions: AccessTokenOptions
+  ) {
+    // A copy, as it goes on the wire, so what the caller changes later is never sent.
+    const dispatched = JSON.parse(
+      JSON.stringify(buildActionRequest(action, navigatorContext))
+    ) as ConverseRequestModel;
+    let waited = false;
+    const sending = withAccessToken(
+      (accessToken) =>
+        client.call(
+          waited ? withCurrentConsent(dispatched) : dispatched,
+          {organizationId: config.organizationId, accessToken, endpoint: config.endpoint},
+          callOptions
+        ),
+      tokenOptions
+    );
+    // A send made from here on waited.
+    waited = true;
+    return sending;
+  }
+
+  /**
    * Applies each surface snapshot only while the dispatch is its node's latest. When a snapshot was
    * passed over, or another dispatch joined the request, the node may show something else since
    * (A, B, then A, or a recorded write in between), so the whole answer is applied again once the
@@ -332,15 +367,7 @@ export function createConcurrentActions({
     key: string,
     {signal, joined = () => false}: {signal?: AbortSignal; joined?: () => boolean} = {}
   ): Promise<readonly unknown[]> {
-    const result = await client.call(
-      buildActionRequest(action, navigatorContext),
-      {
-        organizationId: config.organizationId,
-        accessToken: config.accessToken,
-        endpoint: config.endpoint,
-      },
-      {signal}
-    );
+    const result = await sendAction(action, navigatorContext, {signal}, {signal});
     if (!result.success) {
       throw Object.assign(new Error(result.error), rejectionOf(result));
     }
@@ -400,15 +427,7 @@ export function createConcurrentActions({
     action: A2uiAction | PageActionEnvelope,
     navigatorContext: NavigatorContext
   ): Promise<void> {
-    const result = await client.call(
-      buildActionRequest(action, navigatorContext),
-      {
-        organizationId: config.organizationId,
-        accessToken: config.accessToken,
-        endpoint: config.endpoint,
-      },
-      {keepalive: true}
-    );
+    const result = await sendAction(action, navigatorContext, {keepalive: true}, {atOnce: true});
     if (!result.success) {
       throw new Error(result.error);
     }

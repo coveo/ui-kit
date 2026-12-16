@@ -1779,25 +1779,35 @@ describe('createSession lifecycle', () => {
       expect(turn).not.toHaveProperty('httpStatus');
     });
 
-    it('fails the turn with the HTTP status and code of a rejection, keeping its message', async () => {
-      const session = createSession(baseConfig);
-      callMock.mockImplementationOnce(async () => ({
-        success: false,
-        error: 'HTTP 419: ',
-        status: 419,
-        errorCode: 'TOKEN_EXPIRED',
-      }));
+    const expired = {error: 'HTTP 419: ', status: 419, errorCode: 'TOKEN_EXPIRED'};
+    it.each([
+      ['', [expired], undefined],
+      [
+        ', from the resend after a renewal',
+        [expired, {error: 'HTTP 403: ', status: 403, errorCode: 'AGENT:FORBIDDEN'}],
+        async () => 'token-2',
+      ],
+    ])(
+      'fails the turn with the HTTP status and code of a rejection%s, keeping its message',
+      async (_label, rejections, renewAccessToken) => {
+        const session = createSession({...baseConfig, renewAccessToken});
+        for (const rejection of rejections) {
+          callMock.mockImplementationOnce(async () => ({success: false, ...rejection}));
+        }
 
-      await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+        await session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
 
-      expect(session.turns[0]).toMatchObject({
-        status: 'error',
-        error: 'HTTP 419: ',
-        reason: 'failed',
-        httpStatus: 419,
-        errorCode: 'TOKEN_EXPIRED',
-      });
-    });
+        const {error, status, errorCode} = rejections.at(-1)!;
+        expect(callMock).toHaveBeenCalledTimes(rejections.length);
+        expect(session.turns[0]).toMatchObject({
+          status: 'error',
+          error,
+          reason: 'failed',
+          httpStatus: status,
+          errorCode,
+        });
+      }
+    );
 
     it.each([
       ['a network error', {error: 'Network error', transient: {}}],
@@ -3811,6 +3821,158 @@ describe('createSession lifecycle', () => {
       session.cancel();
       stream.close();
     });
+  });
+});
+
+describe('createSession access token renewal', () => {
+  const tokenRejection = {success: false, error: 'Authentication failed', status: 401} as const;
+  const transientRejection = {success: false, error: 'Down', status: 503, transient: {}} as const;
+
+  const sentTokens = () =>
+    callMock.mock.calls.map(
+      ([, configuration]) => (configuration as {accessToken: string}).accessToken
+    );
+
+  function queueRejection(...rejections: (typeof tokenRejection | typeof transientRejection)[]) {
+    for (const rejection of rejections) {
+      callMock.mockImplementationOnce(async () => rejection);
+    }
+  }
+
+  beforeEach(() => {
+    callMock.mockReset();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('reads accessToken once, when it is created', async () => {
+    let accessToken = 'token-1';
+    const session = createSession({
+      ...baseConfig,
+      get accessToken() {
+        return accessToken;
+      },
+    });
+    accessToken = 'token-2';
+    queueStream();
+
+    void session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'shoes'}});
+
+    expect(sentTokens()).toEqual(['token-1']);
+    session.cancel();
+  });
+
+  it.each([
+    ['without the consent withdrawn meanwhile', false, null],
+    ['with its page and consent, even after a page change', true, 'https://shop.test/'],
+  ])(
+    'renews a rejected token and resends the refused initialize with the same signal, %s, staying streaming meanwhile',
+    async (_, capture, referrer) => {
+      let renew!: (token: string) => void;
+      const renewAccessToken = vi.fn(() => new Promise<string>((resolve) => (renew = resolve)));
+      queueRejection(tokenRejection);
+      const stream = queueStream();
+      const page = {location: 'https://shop.test/jackets', referrer: 'https://shop.test/'};
+      let shopper = {capture: true, ...page};
+      const cart = [{productId: 'boot-1', name: 'Boot', price: 120, quantity: 1}];
+      let reads = 0;
+      const custom = {
+        get reads() {
+          return ++reads;
+        },
+      };
+      // Omitted from the first copy, then serialized as the product of each read.
+      let pinnedReads = 0;
+      const pinnedProducts = Object.assign([], {
+        toJSON: () => (++pinnedReads === 1 ? undefined : [{productId: `read-${pinnedReads}`}]),
+      });
+      const session = createSession({
+        ...baseConfig,
+        navigatorContextProvider: () => ({...navigatorContext, ...shopper}),
+        commerceContextProvider: () => ({cart, custom, pinnedProducts}),
+        initialize: true,
+        renewAccessToken,
+      });
+
+      await vi.waitFor(() => expect(renewAccessToken).toHaveBeenCalledTimes(1));
+      // As the client serializes it on sending.
+      const wire = JSON.parse(JSON.stringify(callMock.mock.calls[0][0]));
+      expect(session.initialization).toEqual({activities: [], status: 'streaming'});
+      expect(session.request).toEqual({kind: 'initialize'});
+      shopper = {capture, location: 'https://shop.test/boots', referrer: page.location};
+      cart[0].quantity = 2;
+
+      renew('token-2');
+      await vi.waitFor(() => expect(sentTokens()).toEqual(['token-1', 'token-2']));
+      const [[, , sentOptions], [resent, , resentOptions]] = callMock.mock.calls;
+      expect(resentOptions?.signal).toBe(sentOptions?.signal);
+      expect(resent).toMatchObject({
+        context: {capture, view: {url: page.location, referrer}, cart: [{quantity: 1}]},
+      });
+      const resentWire = JSON.parse(JSON.stringify(resent));
+      expect([resentWire.context.custom, resentWire.pinnedProducts]).toEqual([
+        wire.context.custom,
+        wire.pinnedProducts,
+      ]);
+      expect((resent as {clientId?: string}).clientId).toBe(capture ? 'client-1' : undefined);
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await vi.waitFor(() => expect(session.initialization?.status).toBe('complete'));
+    }
+  );
+
+  it('ends a request cancelled while it waits for a renewal at once, and sends the next one once the renewal times out', async () => {
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const renewAccessToken = vi.fn(() => new Promise<string>(() => {}));
+    queueRejection(tokenRejection);
+    const session = createSession({...baseConfig, initialize: true, renewAccessToken});
+    await vi.advanceTimersByTimeAsync(0);
+    expect(renewAccessToken).toHaveBeenCalledTimes(1);
+
+    session.cancel();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(session.request).toBeUndefined();
+    expect(session.initialization).toMatchObject({status: 'error', reason: 'cancelled'});
+
+    const stream = queueStream();
+    const prompt = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'boots'}});
+    await vi.advanceTimersByTimeAsync(9_999);
+    expect(callMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(sentTokens()).toEqual(['token-1', 'token-1']);
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await prompt;
+    expect(session.turns[0].status).toBe('complete');
+  });
+
+  it('gives the request it resends with the renewed token whole retry budgets, and sends later ones with that token', async () => {
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout', 'Date']});
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const renewAccessToken = vi.fn(async () => 'token-2');
+    queueRejection(transientRejection, transientRejection, tokenRejection);
+    queueConflict();
+    queueRejection(transientRejection, transientRejection);
+    const stream = queueStream();
+    const session = createSession({...baseConfig, initialize: true, renewAccessToken});
+
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(session.initialization?.status).toBe('complete');
+    queueStream();
+    void session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'boots'}});
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(sentTokens()).toEqual([...Array(3).fill('token-1'), ...Array(5).fill('token-2')]);
+    expect(renewAccessToken).toHaveBeenCalledTimes(1);
+    session.cancel();
   });
 });
 

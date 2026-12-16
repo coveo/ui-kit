@@ -300,6 +300,7 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
     initialize?: boolean;
     navigatorContextProvider: NavigatorContextProvider;
     organizationId: string;
+    renewAccessToken?: () => Promise<string>;
     sessionId?: string;
     sessionToken?: string;
     sessionToRestore?: SerializedSession;
