@@ -225,6 +225,17 @@
       ],
       "outputs": []
     },
+    "test:mutation": {
+      "dependsOn": ["build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.md",
+        "!**/LICENSE*",
+        "!**/.vscode/**",
+        "!**/catalog-info*.yaml"
+      ],
+      "outputs": ["reports/mutation/**"]
+    },
     "functional-test": {
       "dependsOn": ["build"],
       "inputs": [
