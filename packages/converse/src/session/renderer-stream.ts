@@ -56,11 +56,14 @@ const SURFACE_OPERATIONS = ['createSurface', 'deleteSurface', ...UPDATE_OPERATIO
 const ENVELOPE_KEYS = new Set(['version', 'actionId']);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
-
-function isA2uiMessage(message: unknown): message is A2uiMessage {
-  return isRecord(message) && message['version'] === RENDERER_PROTOCOL_VERSION;
+  if (!value) {
+    return false;
+  }
+  // Stryker disable next-line ConditionalExpression: JSON primitives have no envelope fields to read.
+  if (typeof value !== 'object') {
+    return false;
+  }
+  return !Array.isArray(value);
 }
 
 /**
@@ -70,13 +73,21 @@ function isA2uiMessage(message: unknown): message is A2uiMessage {
  * any other message, and may reject the rest of its batch with it. A single operation the session
  * does not handle is forwarded: it is the renderer's call.
  */
-function rendererRejection(message: unknown): string | undefined {
+function envelopeRejection(message: unknown): string | undefined {
   if (!isRecord(message)) {
     return 'it is not an A2-UI message';
   }
   if (message['version'] !== RENDERER_PROTOCOL_VERSION) {
     return `its version is ${JSON.stringify(message['version'])}, not "${RENDERER_PROTOCOL_VERSION}"`;
   }
+  return undefined;
+}
+
+function isA2uiMessage(message: unknown): message is A2uiMessage {
+  return envelopeRejection(message) === undefined;
+}
+
+function rendererRejection(message: A2uiMessage): string | undefined {
   const operations = Object.keys(message).filter((key) => !ENVELOPE_KEYS.has(key));
   if (operations.length !== 1) {
     return `it carries ${operations.length} operations instead of exactly one`;
@@ -105,8 +116,11 @@ function rendererRejection(message: unknown): string | undefined {
  * token and write elsewhere, so the session and the renderer would disagree on what changed.
  */
 function sessionRejection(message: unknown): string | undefined {
+  if (!isA2uiMessage(message)) {
+    return envelopeRejection(message);
+  }
   const rejection = rendererRejection(message);
-  if (rejection !== undefined || !isRecord(message)) {
+  if (rejection !== undefined) {
     return rejection;
   }
   const body = message['updateDataModel'];
@@ -142,7 +156,15 @@ export function inRendererProtocol(messages: readonly unknown[]): readonly unkno
 
 function operationSurfaceId(message: A2uiMessage, operation: string): string | null {
   const body = message[operation];
-  return isRecord(body) && typeof body['surfaceId'] === 'string' ? body['surfaceId'] : null;
+  if (!isRecord(body)) {
+    return null;
+  }
+  const surfaceId = body['surfaceId'];
+  // Stryker disable next-line BlockStatement,ConditionalExpression: rendererRejection validated surface IDs first.
+  if (typeof surfaceId !== 'string') {
+    return null;
+  }
+  return surfaceId;
 }
 
 /**
@@ -158,8 +180,13 @@ export function appendToRendererStream(
   const live = new Set(stream.liveSurfaceIds);
   const created = new Set(stream.createdSurfaceIds);
   for (const message of messages) {
+    if (!isA2uiMessage(message)) {
+      const rejection = envelopeRejection(message);
+      devWarn(`A2-UI message dropped from the renderer stream: ${rejection}.`);
+      continue;
+    }
     const rejection = rendererRejection(message);
-    if (rejection !== undefined || !isA2uiMessage(message)) {
+    if (rejection !== undefined) {
       devWarn(`A2-UI message dropped from the renderer stream: ${rejection}.`);
       continue;
     }

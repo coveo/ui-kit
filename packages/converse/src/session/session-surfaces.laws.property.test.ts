@@ -2,6 +2,7 @@ import fc from 'fast-check';
 import {describe, expect, it} from 'vitest';
 import {createTurn, deriveSurfaces} from './fold.js';
 import {
+  INITIALIZATION,
   abandonedPlaceholderIds,
   deriveSessionSurfaces,
   sessionActivities,
@@ -138,6 +139,49 @@ describe('session surface lifecycle laws (ADR-018)', () => {
     );
   });
 
+  it('does not abandon a placeholder while its turn streams', () => {
+    const runs = {turns: [turn('t1', [placeholder], 'streaming')]};
+
+    expect([...abandonedPlaceholderIds(runs, {kind: 'turn', turnId: 't1'})]).toEqual([]);
+  });
+
+  it("abandons only the target turn's loading placeholders", () => {
+    const otherPlaceholder = {
+      ...placeholder,
+      createSurface: {...placeholder.createSurface, surfaceId: 'other-skeleton'},
+    };
+    const runs = {
+      turns: [turn('t1', [placeholder], 'complete'), turn('t2', [otherPlaceholder], 'complete')],
+    };
+
+    expect([...abandonedPlaceholderIds(runs, {kind: 'turn', turnId: 't1'})]).toEqual(['skeleton']);
+  });
+
+  it('marks only restored live surfaces read-only', () => {
+    const ordinary = turn('t1', [create('ordinary')]);
+    const restored = turn('t2', [create('restored')]);
+    const view = deriveSessionSurfaces(
+      {turns: [ordinary, restored]},
+      undefined,
+      undefined,
+      new Set(restored.response.activities)
+    );
+
+    expect(view.surfaces.map(({surfaceId, readOnly}) => [surfaceId, readOnly ?? false])).toEqual([
+      ['ordinary', false],
+      ['restored', true],
+    ]);
+    expect([...view.readOnlySurfaceIds]).toEqual(['restored']);
+  });
+
+  it('tracks a completed initialization placeholder as abandoned', () => {
+    const init = initialization([placeholder]);
+
+    expect([...abandonedPlaceholderIds({turns: [], initialization: init}, INITIALIZATION)]).toEqual(
+      ['skeleton']
+    );
+  });
+
   it('ignores malformed surface IDs and lifecycle-like messages from other activity types', () => {
     const malformed = {
       version: '1.0',
@@ -149,7 +193,12 @@ describe('session surface lifecycle laws (ADR-018)', () => {
     };
     const unrelated = activity('unrelated', [create('not-a-surface')], 'tool');
     const view = deriveSessionSurfaces({
-      turns: [turnWithActivities('t1', [activity('malformed', [malformed]), unrelated])],
+      turns: [
+        turnWithActivities('t1', [
+          activity('malformed', [malformed, null, 'not-a-message', []]),
+          unrelated,
+        ]),
+      ],
     });
 
     expect(view.surfaces).toEqual([]);

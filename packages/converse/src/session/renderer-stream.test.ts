@@ -1,5 +1,9 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {EMPTY_RENDERER_STREAM, appendToRendererStream} from './renderer-stream.js';
+import {
+  EMPTY_RENDERER_STREAM,
+  appendToRendererStream,
+  inRendererProtocol,
+} from './renderer-stream.js';
 
 const createSurface = (surfaceId: string) => ({
   version: '1.0',
@@ -107,10 +111,15 @@ describe('appendToRendererStream', () => {
   );
 
   it('ignores what is not a message', () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const stream = appendToRendererStream(EMPTY_RENDERER_STREAM, [null, 'createSurface', []]);
 
     expect(stream).toBe(EMPTY_RENDERER_STREAM);
+    expect(warn.mock.calls).toEqual([
+      [expect.stringContaining('it is not an A2-UI message')],
+      [expect.stringContaining('it is not an A2-UI message')],
+      [expect.stringContaining('it is not an A2-UI message')],
+    ]);
   });
 
   it('drops a message that is not one well-formed operation, and says why', () => {
@@ -144,6 +153,37 @@ describe('appendToRendererStream', () => {
     ];
 
     expect(appendToRendererStream(EMPTY_RENDERER_STREAM, messages).messages).toEqual(messages);
+  });
+
+  it('returns the original protocol batch when every message is accepted', () => {
+    const messages = [createSurface('s'), updateComponents('s')];
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(inRendererProtocol(messages)).toBe(messages);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('returns only accepted messages when a protocol batch contains a rejection', () => {
+    const accepted = createSurface('s');
+    const rejected = {...createSurface('other'), version: '0.9'};
+    const messages = [accepted, rejected];
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const result = inRendererProtocol(messages);
+
+    expect(result).toEqual([accepted]);
+    expect(result).not.toBe(messages);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a malformed renderer operation before the session applies it', () => {
+    const malformed = {
+      ...createSurface('s'),
+      updateDataModel: {surfaceId: 's', path: '/isLoading', value: false},
+    };
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(inRendererProtocol([malformed])).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('it carries 2 operations'));
   });
 
   it('returns the same stream when nothing is appended', () => {
