@@ -174,9 +174,16 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
   contracts: TContracts;
   /**
    * The unique identifier of the Coveo organization. The session derives the converse URL from
-   * it, unless `endpoint` is set.
+   * it and `environment`, unless `endpoint` is set.
    */
   organizationId: string;
+  /**
+   * The Coveo environment of the organization, which picks the host of the derived converse URL.
+   * The session ignores it when `endpoint` is set.
+   *
+   * @defaultValue 'prod'
+   */
+  environment?: 'prod' | 'dev' | 'stg' | 'hipaa';
   /**
    * The token that authenticates every request, sent as a bearer token. A request without one
    * fails without being sent.
@@ -184,9 +191,9 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
   accessToken: string;
   /**
    * The full converse URL, to override the derived one. When set, the session sends every request
-   * to it as is, appending nothing.
+   * to it as is, appending nothing, and ignores `environment`.
    *
-   * @defaultValue The Coveo converse URL of `organizationId`.
+   * @defaultValue The Coveo converse URL of `organizationId` in `environment`.
    */
   endpoint?: string;
   /**
@@ -809,7 +816,15 @@ function readCapture(navigatorContext: NavigatorContext): boolean {
   return hasClientId && navigatorContext.capture !== false;
 }
 
-function validateSessionKeys({sessionId, sessionToken, sessionToRestore}: SessionRuntimeConfig) {
+function validateSessionKeys({
+  sessionId,
+  sessionToken,
+  sessionToRestore,
+  environment,
+}: SessionRuntimeConfig) {
+  if (environment !== undefined && !/^(prod|dev|stg|hipaa)$/.test(environment)) {
+    throw new Error('A session requires a prod, dev, stg or hipaa environment.');
+  }
   if (sessionId !== undefined && !UUID.test(sessionId)) {
     throw new Error('A session requires its sessionId to be a UUID.');
   }
@@ -1427,6 +1442,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
             buildRequest(),
             {
               organizationId: config.organizationId,
+              environment: config.environment,
               accessToken: config.accessToken,
               endpoint: config.endpoint,
             },

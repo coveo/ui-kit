@@ -299,6 +299,37 @@ describe('createSession lifecycle', () => {
       ).toThrow('navigatorContextProvider');
     });
 
+    it.each(['production', 'PROD', ''])('throws when environment is %j', (environment) => {
+      expect(() => createSession({...baseConfig, environment: environment as never})).toThrow(
+        'environment'
+      );
+    });
+
+    it('sends the request to the converse URL of the configured environment', async () => {
+      const {createUnifiedEndpointClient} = await vi.importActual<
+        typeof import('@/src/internal/api/unified/unified-endpoint-client.js')
+      >('@/src/internal/api/unified/unified-endpoint-client.js');
+      const fetchMock = vi.fn(async () => new Response(new ReadableStream(), {status: 200}));
+      vi.stubGlobal('fetch', fetchMock);
+      callMock.mockImplementationOnce((request, configuration, options) =>
+        createUnifiedEndpointClient().call(request as never, configuration as never, options)
+      );
+
+      try {
+        const session = createSession({...baseConfig, environment: 'stg'});
+        void session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'find shoes'}});
+        await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+
+        expect(fetchMock.mock.calls[0]).toEqual([
+          'https://org-1.orgstg.coveo.com/api/preview/organizations/org-1/converse',
+          expect.anything(),
+        ]);
+        session.cancel();
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+
     it('sends the catalog ID, trimmed, as the renderer capabilities with the request', async () => {
       const catalogId = 'https://schema.converse.coveo.com/a2-ui/v1.3/catalog.json';
       const session = createSession({...baseConfig, catalogId: ` ${catalogId}\n`});

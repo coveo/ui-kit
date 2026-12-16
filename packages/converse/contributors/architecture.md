@@ -96,7 +96,7 @@ src/
 │   └── serialize.ts               # Versioned serialize / restore (ADR-011)
 └── internal/
     ├── api/
-    │   ├── organization-endpoint.ts # https://{orgId}.org.coveo.com
+    │   ├── organization-endpoint.ts # https://{orgId}.org{env}.coveo.com, {env} empty for prod
     │   ├── unified/               # Unified endpoint client (POST) and the request body types
     │   └── protocol/              # SSE buffering and parsing, stream reading, error and 409 handling
     ├── context/                   # Navigator / commerce context types

@@ -7,7 +7,10 @@ import {
   transformError,
   type ActionInFlightConflict,
 } from '@/src/internal/api/protocol/error-handling.js';
-import {getOrganizationEndpoint} from '@/src/internal/api/organization-endpoint.js';
+import {
+  getOrganizationEndpoint,
+  type PlatformEnvironment,
+} from '@/src/internal/api/organization-endpoint.js';
 
 const ACTION_IN_FLIGHT_ERROR =
   'Conflict: Another request is still being processed for this session.';
@@ -19,7 +22,7 @@ const createCallUnifiedEndpoint = (): UnifiedEndpointClient['call'] => {
     options?: UnifiedEndpointCallOptions
   ): Promise<UnifiedEndpointClientResult> => {
     try {
-      const {organizationId, accessToken, endpoint} = configuration;
+      const {organizationId, environment, accessToken, endpoint} = configuration;
 
       if (!accessToken) {
         return {
@@ -46,7 +49,7 @@ const createCallUnifiedEndpoint = (): UnifiedEndpointClient['call'] => {
           };
         }
 
-        const organizationEndpoint = getOrganizationEndpoint(organizationId);
+        const organizationEndpoint = getOrganizationEndpoint(organizationId, {environment});
         url = organizationEndpoint + '/api/preview/organizations/' + organizationId + '/converse';
       }
 
@@ -123,6 +126,7 @@ export const createUnifiedEndpointClient = (): UnifiedEndpointClient => {
 
 interface UnifiedEndpointClientConfiguration {
   organizationId?: string;
+  environment?: PlatformEnvironment;
   accessToken?: string;
   endpoint?: string;
 }

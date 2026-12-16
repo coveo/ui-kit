@@ -207,6 +207,39 @@ describe('UnifiedEndpointClient', () => {
     );
   });
 
+  it.each([
+    ['prod', 'https://test-org-id.org.coveo.com'],
+    ['dev', 'https://test-org-id.orgdev.coveo.com'],
+    ['stg', 'https://test-org-id.orgstg.coveo.com'],
+    ['hipaa', 'https://test-org-id.orghipaa.coveo.com'],
+  ] as const)('derives the org host of the %s environment', async (environment, host) => {
+    mockedFetch.mockResolvedValue(new Response(new ReadableStream(), {status: 200}));
+
+    await client.call(request, {
+      organizationId: 'test-org-id',
+      environment,
+      accessToken: 'test-token',
+    });
+
+    const [calledUrl] = mockedFetch.mock.calls[0];
+    expect(calledUrl).toBe(`${host}/api/preview/organizations/test-org-id/converse`);
+  });
+
+  it('sends the request to endpoint, whatever the environment', async () => {
+    mockedFetch.mockResolvedValue(new Response(new ReadableStream(), {status: 200}));
+    const endpoint = 'https://custom.platform.coveo.com/converse';
+
+    await client.call(request, {
+      organizationId: 'test-org-id',
+      environment: 'dev',
+      accessToken: 'test-token',
+      endpoint,
+    });
+
+    const [calledUrl] = mockedFetch.mock.calls[0];
+    expect(calledUrl).toBe(endpoint);
+  });
+
   it('fails without a network call when endpoint is absent and organizationId is missing', async () => {
     const response = await client.call(request, {accessToken: 'test-token'});
 
