@@ -9,6 +9,7 @@ export interface ResolveOrganizationEndpointOptions {
 
 export function getOrganizationEndpoint(
   organizationId: string,
+  // Stryker disable next-line StringLiteral: an empty environment gets the same empty suffix as 'prod'.
   {environment = 'prod', endpointType = 'platform'}: ResolveOrganizationEndpointOptions = {}
 ) {
   const environmentSuffix = environment === 'prod' ? '' : environment;
