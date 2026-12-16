@@ -327,7 +327,8 @@ export function createConcurrentActions({
 
   /**
    * Sends `action` with the session's access token. A send that waited for a renewal, or follows a
-   * refused one, carries the request of its dispatch with the shopper's current consent.
+   * refused one, carries the request last sent, from its dispatch, with the shopper's current
+   * consent, so a resend never carries identifiers the refused request dropped.
    */
   function sendAction(
     action: A2uiAction | PageActionEnvelope,
@@ -336,19 +337,20 @@ export function createConcurrentActions({
     tokenOptions: AccessTokenOptions
   ) {
     // A copy, as it goes on the wire, so what the caller changes later is never sent.
-    const dispatched = JSON.parse(
+    let request = JSON.parse(
       JSON.stringify(buildActionRequest(action, navigatorContext))
     ) as ConverseRequestModel;
     let waited = false;
-    const sending = withAccessToken(
-      (accessToken) =>
-        client.call(
-          waited ? withCurrentConsent(dispatched) : dispatched,
-          {organizationId: config.organizationId, accessToken, endpoint: config.endpoint},
-          callOptions
-        ),
-      tokenOptions
-    );
+    const sending = withAccessToken((accessToken) => {
+      if (waited) {
+        request = withCurrentConsent(request);
+      }
+      return client.call(
+        request,
+        {organizationId: config.organizationId, accessToken, endpoint: config.endpoint},
+        callOptions
+      );
+    }, tokenOptions);
     // A send made from here on waited.
     waited = true;
     return sending;

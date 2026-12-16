@@ -1604,6 +1604,68 @@ describe('concurrent and cached actions (ADR-020)', () => {
     }
   );
 
+  it('resends an action that waited for a renewal with a token renewed since, without the identifiers its refused request dropped', async () => {
+    let renew!: (token: string) => void;
+    const renewAccessToken = vi.fn(() => new Promise<string>((resolve) => (renew = resolve)));
+    let capture = true;
+    const start = Date.now();
+    const encode = (part: object) =>
+      btoa(JSON.stringify(part)).replaceAll('=', '').replaceAll('+', '-').replaceAll('/', '_');
+    const session = createSession({
+      ...baseConfig,
+      accessToken: `${encode({alg: 'HS256'})}.${encode({exp: Math.floor(start / 1000) + 120})}.sig`,
+      navigatorContextProvider: () => ({...baseConfig.navigatorContextProvider(), capture}),
+      renewAccessToken,
+      sessionToRestore: restoredShell(),
+    });
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'jackets'}});
+    await vi.waitFor(() => expect(calls).toHaveLength(1));
+    const now = vi.spyOn(Date, 'now').mockReturnValue(start + 61_000);
+    onTestFinished(() => now.mockRestore());
+    let refuse!: () => void;
+    const refused = {success: false as const, error: 'Refused', status: 401};
+    callMock
+      .mockImplementationOnce(() => new Promise((resolve) => (refuse = () => resolve(refused))))
+      .mockImplementationOnce(async () => refused);
+    const products = dispatch(session, 'boots', UNCACHED);
+    await vi.waitFor(() => expect(renewAccessToken).toHaveBeenCalledTimes(1));
+    capture = false;
+    renew('token-2');
+    await vi.waitFor(() => expect(callMock).toHaveBeenCalledTimes(2));
+
+    const tracked = session.dispatchAction({
+      name: TRACKED,
+      surfaceId: SHELL_ID,
+      sourceComponentId: PRODUCTS_ID,
+      context: {detail: 'boots'},
+    });
+    await vi.waitFor(() => expect(renewAccessToken).toHaveBeenCalledTimes(2));
+    renew('token-3');
+    await vi.waitFor(() => expect(calls).toHaveLength(2));
+    capture = true;
+    refuse();
+    await vi.waitFor(() => expect(calls).toHaveLength(3));
+
+    const actionCalls = callMock.mock.calls.filter(
+      ([request]) => (request as Call['request']).action?.name === UNCACHED
+    );
+    expect(actionCalls.map(([, configuration]) => configuration)).toEqual([
+      expect.objectContaining({accessToken: 'token-2'}),
+      expect.objectContaining({accessToken: 'token-3'}),
+    ]);
+    for (const [request] of actionCalls) {
+      expect(request).toMatchObject({context: {capture: false}});
+      expect(request).not.toHaveProperty('clientId');
+    }
+    calls[1].emit({type: 'RUN_FINISHED'});
+    calls[1].close();
+    answer(calls[2], 'boots');
+    await Promise.all([products, tracked]);
+    calls[0].emit({type: 'RUN_FINISHED'});
+    calls[0].close();
+    await turn;
+  });
+
   it('sends an action announced as both concurrent and turn-opening as concurrent, with a warning', async () => {
     const session = shellSession(
       restoredShell({metadata: {...ANNOUNCEMENTS, turnOpeningActions: {[SHELL_ID]: [CACHED]}}})
