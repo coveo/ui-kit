@@ -414,6 +414,36 @@ jobs:
         with:
           affected-tasks: ${{ needs.affected.outputs.tasks }}
           tasks: test
+  converse-mutation-test:
+    name: 'Run Converse mutation tests'
+    needs: [affected, build]
+    if: contains(needs.affected.outputs.tasks, '"@coveo/converse#test:mutation"')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          fetch-tags: false
+          filter: blob:none
+      - uses: ./.github/actions/setup
+      # Stryker reruns only the mutants whose code or tests changed since the run it restores. Caches
+      # are scoped to the ref, so a PR's first run is a full one and its later runs are incremental.
+      - name: Restore the last Converse mutation run
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: packages/converse/reports/mutation/stryker-incremental.json
+          key: converse-stryker-${{ github.sha }}
+          restore-keys: converse-stryker-
+      - uses: ./.github/actions/run-affected
+        with:
+          affected-tasks: ${{ needs.affected.outputs.tasks }}
+          tasks: test:mutation
   relay-functional-tests:
     name: 'Run Relay functional tests'
     needs: [affected, build]
@@ -977,6 +1007,7 @@ jobs:
       - 'dependency-consistency'
       - 'knip'
       - 'unit-test'
+      - 'converse-mutation-test'
       - 'chromatic'
       - 'storybook-atomic'
       - 'playwright-atomic'
@@ -1017,6 +1048,7 @@ jobs:
       - 'dependency-consistency'
       - 'knip'
       - 'unit-test'
+      - 'converse-mutation-test'
       - 'chromatic'
       - 'storybook-atomic'
       - 'playwright-atomic'
