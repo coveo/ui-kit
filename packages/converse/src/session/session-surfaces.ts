@@ -47,8 +47,11 @@ export function sessionActivities({turns, initialization}: SessionRuns): Activit
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  // Stryker disable next-line ConditionalExpression: non-object JSON values cannot have lifecycle fields.
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  if (!value) {
+    return false;
+  }
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: non-null JSON primitives and arrays have no lifecycle fields.
+  return typeof value === 'object' && !Array.isArray(value);
 }
 
 function surfaceLifecycle(message: unknown): {created?: string; deleted?: string} {
