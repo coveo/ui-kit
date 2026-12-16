@@ -1,7 +1,7 @@
 import {act, render, renderHook} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {describe, expect, it, vi} from 'vitest';
-import type {ActionError, SessionRequest} from '@coveo/converse';
+import type {ActionError, SessionRequest, SessionSnapshot} from '@coveo/converse';
 import {
   hasFailed,
   isBlocking,
@@ -12,19 +12,16 @@ import {
   useComponentActionError,
   useDispatchOutcome,
   useLatestWhenFree,
-  type SurfaceAction,
   type QuerySubmitter,
   type SessionRequestSource,
 } from './session-request.js';
 import {requestSnapshot} from '../test/fake-session-requests.js';
 
-function fakeSession(concurrent: readonly SurfaceAction[] = []) {
+function fakeSession() {
   const listeners = new Set<() => void>();
   let snapshot = requestSnapshot(undefined);
   const session = {
     getSnapshot: () => snapshot,
-    isConcurrent: ({surfaceId, name}: SurfaceAction) =>
-      concurrent.some((action) => action.surfaceId === surfaceId && action.name === name),
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -40,10 +37,10 @@ function fakeSession(concurrent: readonly SurfaceAction[] = []) {
   return {session: session as SessionRequestSource & QuerySubmitter, setRequest};
 }
 
-const SUGGESTION: SessionRequest = {
+const SHELL_ACTION: SessionRequest = {
   kind: 'action',
   component: 'QuerySuggestions',
-  name: 'fetchSuggestions',
+  name: 'removeRecentQuery',
   surfaceId: 'shell',
   sourceComponentId: 'query_suggestions',
 };
@@ -56,14 +53,14 @@ function withSession(session: SessionRequestSource) {
 
 describe('isBlocking', () => {
   it('keeps the surfaces usable while a facet is searched', () => {
-    expect(isBlocking({...SUGGESTION, component: 'RegularFacet', name: 'search'})).toBe(false);
-    expect(isBlocking({...SUGGESTION, component: 'NextActionsBar'})).toBe(true);
+    expect(isBlocking({...SHELL_ACTION, component: 'RegularFacet', name: 'search'})).toBe(false);
+    expect(isBlocking({...SHELL_ACTION, component: 'NextActionsBar'})).toBe(true);
     expect(isBlocking({kind: 'initialize'})).toBe(true);
   });
 
   it('keeps the surfaces usable while recent queries are removed or cleared', () => {
-    expect(isBlocking({...SUGGESTION, name: 'removeRecentQuery'})).toBe(false);
-    expect(isBlocking({...SUGGESTION, name: 'clearRecentQueries'})).toBe(false);
+    expect(isBlocking({...SHELL_ACTION, name: 'removeRecentQuery'})).toBe(false);
+    expect(isBlocking({...SHELL_ACTION, name: 'clearRecentQueries'})).toBe(false);
   });
 });
 
@@ -89,22 +86,9 @@ describe('isConcurrentInFlight and hasFailed', () => {
     const failure = {...listed, message: 'Refused'};
     const concurrentFailure = {...requestSnapshot(undefined), concurrentFailures: [failure]};
 
-    expect(hasFailed(concurrentFailure, suggestions, true)).toBe(true);
-    expect(hasFailed(concurrentFailure, {...suggestions, sourceComponentId: 'other'}, true)).toBe(
-      false
-    );
-    expect(hasFailed(concurrentFailure, suggestions, false)).toBe(false);
-  });
-
-  it("reads an ordinary dispatch's failure from actionError only", () => {
-    const ordinaryFailure = requestSnapshot(undefined, {...listed, message: 'Refused'});
-
-    expect(hasFailed(ordinaryFailure, suggestions, false)).toBe(true);
-    expect(hasFailed(ordinaryFailure, {...suggestions, name: 'removeRecentQuery'}, false)).toBe(
-      false
-    );
-    expect(hasFailed(ordinaryFailure, suggestions, true)).toBe(false);
-    expect(hasFailed(requestSnapshot(undefined), suggestions, false)).toBe(false);
+    expect(hasFailed(concurrentFailure, suggestions)).toBe(true);
+    expect(hasFailed(concurrentFailure, {...suggestions, sourceComponentId: 'other'})).toBe(false);
+    expect(hasFailed(requestSnapshot(undefined, failure), suggestions)).toBe(false);
   });
 });
 
@@ -262,7 +246,7 @@ describe('submitQuery', () => {
 
   it('waits for a facet search in flight, then sends the prompt', async () => {
     const {session, setRequest} = fakeSession();
-    setRequest({...SUGGESTION, component: 'RegularFacet', name: 'search'});
+    setRequest({...SHELL_ACTION, component: 'RegularFacet', name: 'search'});
 
     const submitted = submitQuery(session, 'kayaks');
     await Promise.resolve();
@@ -286,28 +270,23 @@ describe('useDispatchOutcome', () => {
     name: 'fetchSuggestions',
   };
 
-  it('reads an ordinary dispatch as failed when actionError names it as it resolves', async () => {
-    const {session, setRequest} = fakeSession();
+  const listed = {component: 'QuerySuggestions', ...suggestions};
+
+  function outcomeOf(snapshot: Partial<SessionSnapshot>) {
+    const {session} = fakeSession();
     const {result} = renderHook(() => useDispatchOutcome(), {wrapper: withSession(session)});
+    session.getSnapshot = () => ({...requestSnapshot(undefined), ...snapshot});
+    return result.current(suggestions, () => {});
+  }
 
-    const failed = result.current(suggestions, () =>
-      setRequest(undefined, {...SUGGESTION, message: 'Boom'})
-    );
-    await expect(failed).resolves.toBe('failed');
-
-    const applied = result.current(suggestions, () => setRequest(undefined));
-    await expect(applied).resolves.toBe('applied');
+  it('reads a dispatch as superseded while a later one is in flight', async () => {
+    await expect(outcomeOf({concurrentRequests: [listed]})).resolves.toBe('superseded');
   });
 
-  it('reads a concurrent dispatch as superseded while a later one is in flight', async () => {
-    const {session} = fakeSession([suggestions]);
-    const {result} = renderHook(() => useDispatchOutcome(), {wrapper: withSession(session)});
-    const snapshot = {
-      ...session.getSnapshot(),
-      concurrentRequests: [{...SUGGESTION, component: 'QuerySuggestions'}],
-    };
-    session.getSnapshot = () => snapshot;
-
-    await expect(result.current(suggestions, () => {})).resolves.toBe('superseded');
+  it('reads a dispatch as failed when concurrentFailures lists it, and as applied otherwise', async () => {
+    await expect(outcomeOf({concurrentFailures: [{...listed, message: 'Boom'}]})).resolves.toBe(
+      'failed'
+    );
+    await expect(outcomeOf({actionError: {...listed, message: 'Boom'}})).resolves.toBe('applied');
   });
 });

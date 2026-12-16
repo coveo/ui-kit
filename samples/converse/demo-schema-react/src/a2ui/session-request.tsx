@@ -185,22 +185,11 @@ export function isConcurrentInFlight(snapshot: SessionSnapshot, action: NodeActi
 }
 
 /**
- * Whether the session reports the failure of `action`, on the path its dispatch took: `concurrent`
- * when `session.isConcurrent` said so just before it was dispatched. A concurrent action reports
- * the failure of its node's latest dispatch in `concurrentFailures`, kept until the node dispatches
- * it again; an action sent as the session's request reports it in `actionError`, cleared once
- * anything else is sent. Each path reads only its own, so a failure left on the other path, before
- * the producer's announcement changed, does not count.
+ * Whether the session reports the failure of the latest dispatch of the concurrent `action`, in
+ * `concurrentFailures`, kept until its node dispatches it again.
  */
-export function hasFailed(
-  snapshot: SessionSnapshot,
-  action: NodeAction,
-  concurrent: boolean
-): boolean {
-  const {actionError, concurrentFailures} = snapshot;
-  return concurrent
-    ? concurrentFailures.some((failure) => sameNodeAction(failure, action))
-    : actionError !== undefined && sameNodeAction(actionError, action);
+export function hasFailed(snapshot: SessionSnapshot, action: NodeAction): boolean {
+  return snapshot.concurrentFailures.some((failure) => sameNodeAction(failure, action));
 }
 
 /** Whether the latest dispatch of `action` awaits its answer beside the session's request. */
@@ -240,12 +229,8 @@ export function useIsConcurrent(action: SurfaceAction | undefined): boolean {
 }
 
 /**
- * Dispatches `action` with `dispatch`, and resolves with how it ended once it resolves, on the path
- * it takes: concurrently when `session.isConcurrent` says so, as the session's request otherwise.
- *
- * A concurrent dispatch reads its node's latest dispatch in `concurrentRequests` and
- * `concurrentFailures`. An ordinary one is best effort: it failed when `actionError` names it as it
- * resolves, so a failure that another dispatch cleared meanwhile reads as applied.
+ * Dispatches the concurrent `action` with `dispatch`, and resolves with how it ended once it
+ * resolves, read from its node's latest dispatch in `concurrentRequests` and `concurrentFailures`.
  */
 export function useDispatchOutcome(): (
   action: NodeAction,
@@ -254,13 +239,12 @@ export function useDispatchOutcome(): (
   const source = useContext(SessionRequestContext);
   return useCallback(
     async (action, dispatch) => {
-      const concurrent = source.isConcurrent?.(action) === true;
       await dispatch();
       const snapshot = source.getSnapshot();
-      if (concurrent && isConcurrentInFlight(snapshot, action)) {
+      if (isConcurrentInFlight(snapshot, action)) {
         return 'superseded';
       }
-      return hasFailed(snapshot, action, concurrent) ? 'failed' : 'applied';
+      return hasFailed(snapshot, action) ? 'failed' : 'applied';
     },
     [source]
   );

@@ -22,8 +22,9 @@ export const SUGGESTIONS_DEBOUNCE_MS = 150;
 /**
  * A2-UI component for `QuerySuggestions`: the session's recent queries, under "Recent searches",
  * above the completions of its `SearchBox`'s query. The query is sent with `fetchSuggestions` once
- * typing pauses, and an empty one while the input has the focus, beside whatever is in flight. It
- * shows nothing unless the producer announces `fetchSuggestions` as concurrent (ADR-020).
+ * typing pauses, and an empty one while the input has the focus. The producer announces
+ * `fetchSuggestions` as concurrent (ADR-020), so the session sends it beside a request in flight;
+ * a turn, which locks the surface, still holds it back. Without the announcement, it shows nothing.
  */
 export const QuerySuggestions = createSurfaceView(
   {name: 'QuerySuggestions', schema: QuerySuggestionsPropsSchema},
@@ -105,7 +106,7 @@ export const QuerySuggestions = createSurfaceView(
         ? props.query === '' && freshEmptyEpoch === emptyEpoch
         : props.query !== '' &&
           (props.query === typed || (awaitingNewer && props.query !== discardedQuery));
-    const visible = !submitted && (typed !== '' || focused) && !locked && current;
+    const visible = concurrent && !submitted && (typed !== '' || focused) && !locked && current;
     // Every replay of the stream rebuilds the lists, so the dropdown follows their entries.
     const recentQueries = visible ? hide(props.recentQueries) : [];
     const expressions = visible ? props.completions.map(({expression}) => expression) : [];

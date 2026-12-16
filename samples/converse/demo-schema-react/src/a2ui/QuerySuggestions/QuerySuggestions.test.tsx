@@ -215,6 +215,37 @@ describe('QuerySuggestions', () => {
     expect(options()).toEqual([]);
   });
 
+  it('hides the suggestions once the producer stops announcing fetchSuggestions as concurrent', async () => {
+    const {type, session} = await renderSearchBox((request) =>
+      request.message !== null
+        ? sseResponse(
+            run(
+              [
+                {
+                  version: '1.0',
+                  updateDataModel: {
+                    surfaceId: SHELL_SURFACE_ID,
+                    path: '/state/query_suggestions/query',
+                    value: 'surf',
+                  },
+                },
+              ],
+              {concurrentActions: {[SHELL_SURFACE_ID]: {}}}
+            )
+          )
+        : answerShell(request)
+    );
+    type('surf');
+    await waitFor(() => expect(options()).toEqual(['surf boards', 'surf wax']));
+
+    await act(() => session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'paddles'}}));
+
+    expect(session.isConcurrent({surfaceId: SHELL_SURFACE_ID, name: 'fetchSuggestions'})).toBe(
+      false
+    );
+    expect(options()).toEqual([]);
+  });
+
   it('never sends the text typed before a submit', async () => {
     const {type, textarea, queriesSent} = await renderSearchBox();
 
@@ -409,10 +440,11 @@ describe('QuerySuggestions recent queries', () => {
     await waitFor(() => expect(options()).toEqual(['tents', 'hiking boots', 'backpack']));
   });
 
-  it('keeps a removed recent query hidden when the suggestions fetched after it fail', async () => {
-    const producer = recentQueriesProducer(['tents', 'hiking boots']);
+  it('keeps a removed recent query hidden when the suggestions fetched after it fail, until a refresh lists it', async () => {
+    const recent = ['tents', 'hiking boots'];
+    const producer = recentQueriesProducer(recent);
     let failSuggestions = false;
-    const {queriesSent} = await renderSearchBox((request, signal) =>
+    const {textarea, session, queriesSent} = await renderSearchBox((request, signal) =>
       failSuggestions && request.action?.name === 'fetchSuggestions'
         ? new Response('', {status: 500})
         : producer(request, signal)
@@ -423,8 +455,17 @@ describe('QuerySuggestions recent queries', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Remove tents from recent searches'}));
 
     await waitFor(() => expect(queriesSent()).toEqual(['', '']));
-    await pause();
+    await waitFor(() =>
+      expect(session.getSnapshot().concurrentFailures).toMatchObject([{name: 'fetchSuggestions'}])
+    );
     expect(options()).toEqual(['hiking boots', 'backpack']);
+
+    failSuggestions = false;
+    recent.unshift('tents');
+    act(() => textarea.blur());
+    act(() => textarea.focus());
+
+    await waitFor(() => expect(options()).toEqual(['tents', 'hiking boots', 'backpack']));
   });
 
   it('clears the recent queries at once, keeps the text, and fetches its suggestions once answered', async () => {
@@ -620,21 +661,19 @@ describe("QuerySuggestions beside the session's request", () => {
     await waitFor(() => expect(options()).toEqual(['surfx boards', 'surfx wax']));
   });
 
-  it('submits the prompt at once while a suggestion is in flight, without cancelling it', async () => {
+  it('submits the prompt at once while a suggestion is in flight', async () => {
     const {type, textarea, requests, session, queriesSent} = await renderSearchBox(
       (request, signal) =>
         request.action?.name === 'fetchSuggestions' && request.action.context['query'] === 'kay'
           ? held(() => answerShell(request) as Response, signal).response
           : answerShell(request, signal)
     );
-    const cancel = vi.spyOn(session, 'cancel');
     type('kay');
     await pause();
     expect(queriesSent()).toEqual(['', 'kay']);
 
     await act(() => submitQuery(session, textarea.value));
 
-    expect(cancel).not.toHaveBeenCalled();
     expect(requests.filter(({message}) => message !== null).map(({message}) => message)).toEqual([
       'kay',
     ]);
