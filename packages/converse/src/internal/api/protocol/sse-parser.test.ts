@@ -204,6 +204,21 @@ describe('parseSSEEvent', () => {
       expect(parse(payload)).toEqual(JSON.parse(JSON.stringify(payload)));
     });
 
+    it('sets no prototype from a __proto__ key of an ACTIVITY_SNAPSHOT or its metadata', () => {
+      const event = parseSSEEvent({
+        event: 'message',
+        data: JSON.stringify({...activitySnapshot, metadata: {k: 1}})
+          .replace('{"k":1}', '{"k":1,"__proto__":{"injected":true}}')
+          .replace('{"type"', '{"__proto__":{"injected":true},"type"'),
+      }) as unknown as Record<string, Record<string, unknown>>;
+
+      expect(Object.getPrototypeOf(event)).toBe(Object.prototype);
+      expect(Object.getPrototypeOf(event.metadata)).toBe(Object.prototype);
+      expect(event).not.toHaveProperty('injected');
+      expect(event.metadata).not.toHaveProperty('injected');
+      expect(event).toMatchObject({replace: true, metadata: {k: 1}});
+    });
+
     it('defaults role to assistant on a TEXT_MESSAGE_START without one', () => {
       expect(parse({type: 'TEXT_MESSAGE_START', messageId: 'm1'})).toEqual({
         type: 'TEXT_MESSAGE_START',
@@ -252,9 +267,17 @@ describe('parseSSEEvent', () => {
     });
 
     it('keeps the string session keys and non-empty turnId of a valid RUN_FINISHED', () => {
-      expect(
-        parse({type: 'RUN_FINISHED', threadId: 't', runId: 'r', turnId: 'turn-1', result: 1})
-      ).toEqual({type: 'RUN_FINISHED', threadId: 't', runId: 'r', turnId: 'turn-1', result: 1});
+      const payload = {
+        type: 'RUN_FINISHED',
+        threadId: 't',
+        runId: 'r',
+        turnId: 'turn-1',
+        conversationSessionId: 's',
+        conversationToken: 'tok',
+        result: 1,
+      };
+
+      expect(parse(payload)).toEqual(payload);
     });
 
     it('keeps the session keys of a valid RUN_STARTED and drops a non-string turnId', () => {
