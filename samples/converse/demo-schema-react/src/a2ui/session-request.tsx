@@ -46,16 +46,16 @@ const SessionRequestContext = createContext<SessionRequestSource>(IDLE);
 /** Shares the session's request state with the surfaces; `AppShell` passes the session itself. */
 export const SessionRequestProvider = SessionRequestContext.Provider;
 
-/** Facet searches, typing in the search box and recent-query edits keep the surface usable. */
+/** Facet searches and recent-query edits keep the surface usable. */
 const NON_BLOCKING_ACTIONS: ComponentActionNames<typeof ComponentContractsSchema> = {
   CategoryFacet: ['clearSearch', 'search', 'showMoreSearchResults'],
-  QuerySuggestions: ['fetchSuggestions', 'clearRecentQueries', 'removeRecentQuery'],
+  QuerySuggestions: ['clearRecentQueries', 'removeRecentQuery'],
   RegularFacet: ['clearSearch', 'search', 'showMoreSearchResults'],
 };
 
-/** A failed suggestion or recent-query edit only leaves the search box as it was. */
+/** A failed recent-query edit only leaves the search box as it was. */
 const SILENT_FAILURES: ComponentActionNames<typeof ComponentContractsSchema> = {
-  QuerySuggestions: ['fetchSuggestions', 'clearRecentQueries', 'removeRecentQuery'],
+  QuerySuggestions: ['clearRecentQueries', 'removeRecentQuery'],
 };
 
 function lists(
@@ -73,7 +73,10 @@ export function isBlocking(request: SessionRequest | undefined): boolean {
   );
 }
 
-/** The last failed action, while the session still reports it. A failed suggestion is not reported. */
+/**
+ * The last failed action, while the session still reports it. A failed recent-query edit is not
+ * reported.
+ */
 export function useReportedActionError(): ActionError | undefined {
   const source = useContext(SessionRequestContext);
   return useSyncExternalStore(
@@ -88,7 +91,7 @@ export function useReportedActionError(): ActionError | undefined {
 
 /**
  * Why the last action dispatched from `surfaceId` failed, while the session still reports it. A
- * failed suggestion is not reported.
+ * failed recent-query edit is not reported.
  */
 export function useActionError(surfaceId: string): string | undefined {
   const actionError = useReportedActionError();
@@ -97,7 +100,7 @@ export function useActionError(surfaceId: string): string | undefined {
 
 /**
  * Why the last action dispatched from the node `componentId` of `surfaceId` failed, while the
- * session still reports it. A failed suggestion is not reported.
+ * session still reports it. A failed recent-query edit is not reported.
  */
 export function useComponentActionError(
   surfaceId: string,
@@ -124,7 +127,7 @@ export function useActionFailed(): (component: string, name: string) => boolean 
   );
 }
 
-/** An action that `useLatestWhenFree` sends from a surface. */
+/** An action sent from a surface. */
 export interface SurfaceAction {
   surfaceId: string;
   name: string;
@@ -135,21 +138,12 @@ export interface SurfaceAction {
  * withholds a dispatch made while another request is in flight, so a value that changes meanwhile
  * replaces the one waiting. A falsy value is never sent, and lets the next value be sent even when
  * it repeats the last one.
- *
- * When the session sends `concurrent`'s action from its surface at once, whatever is in flight
- * (`session.isConcurrent`), the value is sent at once.
  */
-export function useLatestWhenFree<T>(
-  value: T,
-  send: (value: NonNullable<T>) => void,
-  concurrent?: SurfaceAction
-): void {
+export function useLatestWhenFree<T>(value: T, send: (value: NonNullable<T>) => void): void {
   const source = useContext(SessionRequestContext);
   const lastSent = useRef<T | undefined>(undefined);
   const latestSend = useRef(send);
   latestSend.current = send;
-  const surfaceId = concurrent?.surfaceId;
-  const concurrentName = concurrent?.name;
 
   useEffect(() => {
     if (!value) {
@@ -157,20 +151,14 @@ export function useLatestWhenFree<T>(
       return;
     }
     const flush = () => {
-      const snapshot = source.getSnapshot();
-      const free =
-        snapshot.request === undefined ||
-        (surfaceId !== undefined &&
-          concurrentName !== undefined &&
-          source.isConcurrent?.({surfaceId, name: concurrentName}) === true);
-      if (free && value !== lastSent.current) {
+      if (source.getSnapshot().request === undefined && value !== lastSent.current) {
         lastSent.current = value;
         latestSend.current(value as NonNullable<T>);
       }
     };
     flush();
     return source.subscribe(flush);
-  }, [source, value, surfaceId, concurrentName]);
+  }, [source, value]);
 }
 
 /** An action dispatched from a node. */
@@ -257,8 +245,7 @@ export function useIsConcurrent(action: SurfaceAction | undefined): boolean {
  *
  * A concurrent dispatch reads its node's latest dispatch in `concurrentRequests` and
  * `concurrentFailures`. An ordinary one is best effort: it failed when `actionError` names it as it
- * resolves, so a failure that another dispatch cleared meanwhile reads as applied, and so does a
- * dispatch cancelled for a prompt.
+ * resolves, so a failure that another dispatch cleared meanwhile reads as applied.
  */
 export function useDispatchOutcome(): (
   action: NodeAction,
@@ -280,14 +267,7 @@ export function useDispatchOutcome(): (
 }
 
 /** What {@link submitQuery} needs from the session. */
-export type QuerySubmitter = Pick<
-  Session,
-  'getSnapshot' | 'subscribe' | 'cancel' | 'dispatchAction'
->;
-
-function isFetchSuggestions(request: SessionRequest | undefined): boolean {
-  return request?.kind === 'action' && request.name === 'fetchSuggestions';
-}
+export type QuerySubmitter = Pick<Session, 'getSnapshot' | 'subscribe' | 'dispatchAction'>;
 
 function whenFree(session: QuerySubmitter): Promise<void> {
   return new Promise((resolve) => {
@@ -310,18 +290,12 @@ export function retire(session: object): void {
 }
 
 /**
- * Sends `prompt` once the session is free, first cancelling a suggestion in flight so that it never
- * holds the submit back. Only a producer that does not announce `fetchSuggestions` as concurrent
- * makes a suggestion the session's request; its cancelled request may still hold the producer's
- * turn slot, and the session's conflict retry absorbs the prompt's `409`. A session retired
- * meanwhile gets nothing.
+ * Sends `prompt` once the session is free. Suggestions are answered beside the session's request,
+ * so only a request such as a facet search holds the prompt back. A session retired meanwhile gets
+ * nothing.
  */
 export async function submitQuery(session: QuerySubmitter, prompt: string): Promise<void> {
-  const {request} = session.getSnapshot();
-  if (request) {
-    if (isFetchSuggestions(request)) {
-      session.cancel();
-    }
+  if (session.getSnapshot().request) {
     await whenFree(session);
     if (retiredSessions.has(session)) {
       return;

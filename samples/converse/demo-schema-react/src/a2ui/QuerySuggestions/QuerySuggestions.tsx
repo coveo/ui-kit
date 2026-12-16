@@ -7,7 +7,7 @@ import {useSearchBoxQuery} from '../SearchBox/search-box-context.js';
 import {
   useConcurrentInFlight,
   useDispatchOutcome,
-  useLatestWhenFree,
+  useIsConcurrent,
   useSessionBusy,
   useSurfaceLocked,
   type NodeAction,
@@ -22,8 +22,8 @@ export const SUGGESTIONS_DEBOUNCE_MS = 150;
 /**
  * A2-UI component for `QuerySuggestions`: the session's recent queries, under "Recent searches",
  * above the completions of its `SearchBox`'s query. The query is sent with `fetchSuggestions` once
- * typing pauses, and an empty one while the input has the focus. It waits for the session to be
- * free unless the producer announces `fetchSuggestions` as concurrent (ADR-020).
+ * typing pauses, and an empty one while the input has the focus, beside whatever is in flight. It
+ * shows nothing unless the producer announces `fetchSuggestions` as concurrent (ADR-020).
  */
 export const QuerySuggestions = createSurfaceView(
   {name: 'QuerySuggestions', schema: QuerySuggestionsPropsSchema},
@@ -51,16 +51,6 @@ export const QuerySuggestions = createSurfaceView(
       }
     }
 
-    // Sent once typing pauses, so the text typed before a submit is not sent after it. A request
-    // that locks the surface, such as a prompt's turn, holds it back even when the producer answers
-    // suggestions beside it: the turn may change the recent queries, so the query goes out when
-    // it ends, and again if it was sent before it.
-    const wanted = !submitted && !locked && debouncedQuery === typed && (typed !== '' || focused);
-    const epoch = debouncedQuery === '' ? emptyEpoch : undefined;
-    const request = useMemo(
-      () => (wanted ? {query: debouncedQuery, answered, epoch} : undefined),
-      [wanted, debouncedQuery, answered, epoch]
-    );
     const surfaceId = surface?.id;
     const suggestions = useMemo<NodeAction | undefined>(
       () =>
@@ -69,32 +59,38 @@ export const QuerySuggestions = createSurfaceView(
           : {surfaceId, sourceComponentId: componentId, name: 'fetchSuggestions'},
       [surfaceId, componentId]
     );
-    // A concurrent suggestion is not the session's request: the session lists it apart.
+    const concurrent = useIsConcurrent(suggestions);
+    // Sent once typing pauses, so the text typed before a submit is not sent after it. A request
+    // that locks the surface, such as a prompt's turn, holds it back: the turn may change the
+    // recent queries, so the query goes out when it ends, and again if it was sent before it.
+    const wanted =
+      concurrent && !submitted && !locked && debouncedQuery === typed && (typed !== '' || focused);
+    const epoch = debouncedQuery === '' ? emptyEpoch : undefined;
+    const request = useMemo(
+      () => (wanted ? {query: debouncedQuery, answered, epoch} : undefined),
+      [wanted, debouncedQuery, answered, epoch]
+    );
     const suggestionsInFlight = useConcurrentInFlight(suggestions);
     const dispatchOutcome = useDispatchOutcome();
-    useLatestWhenFree(
-      request,
-      (latest) => {
-        const payload: FetchSuggestionsPayload = {query: latest.query};
-        const send = () => dispatch({event: {name: 'fetchSuggestions', context: payload}});
-        // Only an applied suggestion refreshes the lists: a superseded one leaves that to the
-        // dispatch that took over.
-        void (
-          suggestions === undefined
-            ? Promise.resolve(send()).then(() => 'applied')
-            : dispatchOutcome(suggestions, send)
-        ).then((outcome) => {
-          if (outcome !== 'applied') {
-            return;
-          }
-          if (latest.epoch !== undefined) {
-            setFreshEmptyEpoch(latest.epoch);
-          }
-          refreshed(latest.answered);
-        });
-      },
-      suggestions
-    );
+    useEffect(() => {
+      if (request === undefined || suggestions === undefined) {
+        return;
+      }
+      const payload: FetchSuggestionsPayload = {query: request.query};
+      // Only an applied suggestion refreshes the lists: a superseded one leaves that to the
+      // dispatch that took over.
+      void dispatchOutcome(suggestions, () =>
+        dispatch({event: {name: 'fetchSuggestions', context: payload}})
+      ).then((outcome) => {
+        if (outcome !== 'applied') {
+          return;
+        }
+        if (request.epoch !== undefined) {
+          setFreshEmptyEpoch(request.epoch);
+        }
+        refreshed(request.answered);
+      });
+    }, [request, suggestions, dispatch, dispatchOutcome, refreshed]);
 
     const discarding = submitted || (typed === '' && props.query !== '');
     const [discardedQuery, setDiscardedQuery] = useState<string>();
