@@ -13,15 +13,18 @@ import {
   useDispatchOutcome,
   useLatestWhenFree,
   type QuerySubmitter,
+  type SurfaceAction,
   type SessionRequestSource,
 } from './session-request.js';
 import {requestSnapshot} from '../test/fake-session-requests.js';
 
-function fakeSession() {
+function fakeSession(concurrent: readonly SurfaceAction[] = []) {
   const listeners = new Set<() => void>();
   let snapshot = requestSnapshot(undefined);
   const session = {
     getSnapshot: () => snapshot,
+    isConcurrent: ({surfaceId, name}: SurfaceAction) =>
+      concurrent.some((action) => action.surfaceId === surfaceId && action.name === name),
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -273,7 +276,7 @@ describe('useDispatchOutcome', () => {
   const listed = {component: 'QuerySuggestions', ...suggestions};
 
   function outcomeOf(snapshot: Partial<SessionSnapshot>) {
-    const {session} = fakeSession();
+    const {session} = fakeSession([suggestions]);
     const {result} = renderHook(() => useDispatchOutcome(), {wrapper: withSession(session)});
     session.getSnapshot = () => ({...requestSnapshot(undefined), ...snapshot});
     return result.current(suggestions, () => {});
@@ -288,5 +291,14 @@ describe('useDispatchOutcome', () => {
       'failed'
     );
     await expect(outcomeOf({actionError: {...listed, message: 'Boom'}})).resolves.toBe('applied');
+  });
+
+  it('sends nothing once the session no longer announces the action', async () => {
+    const {session} = fakeSession();
+    const {result} = renderHook(() => useDispatchOutcome(), {wrapper: withSession(session)});
+    const dispatch = vi.fn();
+
+    await expect(result.current(suggestions, dispatch)).resolves.toBe('skipped');
+    expect(dispatch).not.toHaveBeenCalled();
   });
 });

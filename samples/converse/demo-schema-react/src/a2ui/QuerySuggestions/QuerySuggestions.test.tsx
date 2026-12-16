@@ -215,35 +215,43 @@ describe('QuerySuggestions', () => {
     expect(options()).toEqual([]);
   });
 
-  it('hides the suggestions once the producer stops announcing fetchSuggestions as concurrent', async () => {
-    const {type, session} = await renderSearchBox((request) =>
-      request.message !== null
-        ? sseResponse(
-            run(
-              [
-                {
-                  version: '1.0',
-                  updateDataModel: {
-                    surfaceId: SHELL_SURFACE_ID,
-                    path: '/state/query_suggestions/query',
-                    value: 'surf',
-                  },
-                },
-              ],
-              {concurrentActions: {[SHELL_SURFACE_ID]: {}}}
-            )
-          )
-        : answerShell(request)
+  it('hides the suggestions while the producer stops announcing fetchSuggestions as concurrent, and sends the query again once it announces it again', async () => {
+    const announce = (fetchSuggestions: boolean) =>
+      sseResponse(
+        run(
+          [
+            {
+              version: '1.0',
+              updateDataModel: {
+                surfaceId: SHELL_SURFACE_ID,
+                path: '/state/query_suggestions/query',
+                value: 'surf',
+              },
+            },
+          ],
+          {concurrentActions: {[SHELL_SURFACE_ID]: fetchSuggestions ? {fetchSuggestions: {}} : {}}}
+        )
+      );
+    const {type, session, queriesSent} = await renderSearchBox((request) =>
+      request.message !== null ? announce(request.message === 'again') : answerShell(request)
     );
+    const prompt = (text: string) =>
+      act(() => session.dispatchAction({name: 'submitPrompt', payload: {prompt: text}}));
     type('surf');
     await waitFor(() => expect(options()).toEqual(['surf boards', 'surf wax']));
 
-    await act(() => session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'paddles'}}));
+    await prompt('paddles');
 
     expect(session.isConcurrent({surfaceId: SHELL_SURFACE_ID, name: 'fetchSuggestions'})).toBe(
       false
     );
     expect(options()).toEqual([]);
+    expect(queriesSent()).toEqual(['', 'surf']);
+
+    await prompt('again');
+
+    await waitFor(() => expect(queriesSent()).toEqual(['', 'surf', 'surf']));
+    await waitFor(() => expect(options()).toEqual(['surf boards', 'surf wax']));
   });
 
   it('never sends the text typed before a submit', async () => {

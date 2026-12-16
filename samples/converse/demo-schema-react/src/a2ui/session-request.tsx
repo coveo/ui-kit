@@ -210,9 +210,9 @@ export function useConcurrentInFlight(action: NodeAction | undefined): boolean {
 /**
  * How a dispatch ended: `applied` when its answer was applied, `failed` when the session reports its
  * failure, `superseded` when a later dispatch of its node action is in flight, which brings the
- * answer to read.
+ * answer to read, and `skipped` when it was not sent, the session no longer announcing the action.
  */
-export type DispatchOutcome = 'applied' | 'failed' | 'superseded';
+export type DispatchOutcome = 'applied' | 'failed' | 'superseded' | 'skipped';
 
 /** Whether the session sends `action` beside its request (`session.isConcurrent`), as it changes. */
 export function useIsConcurrent(action: SurfaceAction | undefined): boolean {
@@ -231,6 +231,10 @@ export function useIsConcurrent(action: SurfaceAction | undefined): boolean {
 /**
  * Dispatches the concurrent `action` with `dispatch`, and resolves with how it ended once it
  * resolves, read from its node's latest dispatch in `concurrentRequests` and `concurrentFailures`.
+ *
+ * The announcement is read again just before sending: the caller read it when it rendered, and the
+ * producer may have withdrawn it since, which would make the action the session's request. A source
+ * without `isConcurrent`, such as the idle one, announces nothing.
  */
 export function useDispatchOutcome(): (
   action: NodeAction,
@@ -239,6 +243,9 @@ export function useDispatchOutcome(): (
   const source = useContext(SessionRequestContext);
   return useCallback(
     async (action, dispatch) => {
+      if (source.isConcurrent?.(action) !== true) {
+        return 'skipped';
+      }
       await dispatch();
       const snapshot = source.getSnapshot();
       if (isConcurrentInFlight(snapshot, action)) {
