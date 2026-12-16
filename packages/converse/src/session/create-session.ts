@@ -881,6 +881,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   let holdsRestoredShell = false;
   // Once replaced, a restored shell takes no action, even from a turn that still names it.
   const replacedShellIds = new Set<string>(
+    // Stryker disable next-line ArrayDeclaration: an id no surface has replaces nothing.
     config.sessionToRestore ? shellsReplacedBefore(initialState) : []
   );
 
@@ -893,9 +894,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   function readSurfaceView(): SessionSurfaceView {
     const {turns, initialization, request} = store.getState();
     if (
+      // Stryker disable next-line ConditionalExpression: surfaceView and surfaceViewSource are set together, so the next check also catches the first read.
       surfaceView === undefined ||
+      // Stryker disable next-line OptionalChaining: the check above returns early on the first read, the only one without a source.
       surfaceViewSource?.turns !== turns ||
       surfaceViewSource.initialization !== initialization ||
+      // Stryker disable next-line ConditionalExpression: a request that starts or ends with no other change shows what was shown: every sender hides what its target left behind, and a run's end changes its turn or initialization.
       surfaceViewSource.request !== request
     ) {
       const abandoned =
@@ -923,6 +927,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     const {state = {}, unrecordedState = EMPTY_UNRECORDED_STATE} = store.getState();
     const view = readSurfaceView();
     if (
+      // Stryker disable next-line ConditionalExpression: the state is written only in an update that also changes its run (foldEvent, withoutSurfaces), so the view changes with it.
       liveStateSource.state !== state ||
       liveStateSource.unrecordedState !== unrecordedState ||
       liveStateSource.view !== view
@@ -1062,6 +1067,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    */
   function withoutTranscript(stored: SessionStoreState<Turn>): SessionStoreState<Turn> {
     const current = withoutRestoredShell(stored);
+    // Stryker disable next-line OptionalChaining,ArrayDeclaration: an `initialize` run is recorded before it streams, so it is there; the fallback narrows the type.
     const kept = deriveNodeIdentityRegistry(current.initialization?.activities ?? []);
     replacedShellIds.clear();
     return {
@@ -1094,10 +1100,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     event: NormalizedStreamEvent
   ): NormalizedStreamEvent | undefined {
     const snapshot = event as unknown as {activityType?: string; content?: unknown};
+    // Stryker disable next-line ConditionalExpression: a run folds no other event as a snapshot, so filtering its messages records the same; the line's other two conditional mutants are killed by "applies no state ... from a snapshot of another activity".
     if (event.type !== 'ACTIVITY_SNAPSHOT' || snapshot.activityType !== SURFACE_ACTIVITY_KIND) {
       return event;
     }
     const content = snapshot.content as Record<string, unknown> | undefined;
+    // Stryker disable next-line OptionalChaining: a snapshot without content fails its run in the fold with this same TypeError (see the project's jira-drafts).
     const messages = content?.['messages'];
     if (!Array.isArray(messages)) {
       return event;
@@ -1145,7 +1153,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       // Only the resume holds the restored shell, and no turn streams while it does.
       const current = event.type === 'ACTIVITY_SNAPSHOT' ? withoutRestoredShell(stored) : stored;
       const next = foldIntoRun(current, target, event);
-      // Stryker disable next-line ConditionalExpression: foldIntoRun returns `current` only when there is no initialization, and an initialization target has one (sent or recorded with it); a guard against writing into the stored state.
+      // Stryker disable next-line ConditionalExpression,BlockStatement: foldIntoRun returns `current` only when there is no initialization, and an initialization target has one (sent or recorded with it); a guard against writing into the stored state.
       if (next === current) {
         return stored;
       }
@@ -1519,6 +1527,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
         const restoredShell = config.sessionToRestore
           ? (store.getState().initialization?.activities ?? [])
           : [];
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: holding an empty shell replaces nothing, and the initialization holds no activity yet.
         holdsRestoredShell = restoredShell.length > 0;
         store.setState((current) => ({
           ...current,
@@ -1965,12 +1974,17 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     const concurrentFailures = store.getState().concurrentFailures ?? NO_CONCURRENT_FAILURES;
     if (
       snapshot === undefined ||
+      // Each of these six changes only with another: turns, surfaces and state come from one view,
+      // which the initialization and the request feed, and the renderer stream grows only with a
+      // run (a new view) or a concurrent write (a new state).
+      // Stryker disable ConditionalExpression
       snapshot.turns !== turns ||
       snapshot.initialization !== initialization ||
       snapshot.surfaces !== surfaces ||
       snapshot.a2uiMessages !== a2uiMessages ||
       snapshot.state !== state ||
       snapshot.request !== request ||
+      // Stryker restore ConditionalExpression
       snapshot.actionError !== actionError ||
       snapshot.concurrentRequests !== concurrentRequests ||
       snapshot.concurrentFailures !== concurrentFailures
@@ -2064,6 +2078,7 @@ function shellsReplacedBefore(restored: SessionStoreState<Turn>): Set<string> {
       named.add(turn.input.action.surfaceId);
     }
   }
+  // Stryker disable next-line ArrayDeclaration: a value that is no activity registers no surface.
   const live = deriveNodeIdentityRegistry(restored.initialization?.activities ?? []);
   for (const surfaceId of createdSurfaceIds(activities)) {
     named.delete(surfaceId);
@@ -2073,7 +2088,9 @@ function shellsReplacedBefore(restored: SessionStoreState<Turn>): Set<string> {
 
 function createdSurfaceIds(activities: readonly Activity[]): string[] {
   return activities.flatMap((activity) => {
+    // Stryker disable next-line ArrayDeclaration: a value that is no message creates no surface.
     const messages = activity.kind === SURFACE_ACTIVITY_KIND ? activity.payload['messages'] : [];
+    // Stryker disable next-line ArrayDeclaration: a value that is no message creates no surface.
     return (Array.isArray(messages) ? messages : []).flatMap((message) => {
       const surfaceId = (message as {createSurface?: {surfaceId?: unknown}} | null)?.createSurface
         ?.surfaceId;

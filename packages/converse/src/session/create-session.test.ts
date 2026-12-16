@@ -3057,6 +3057,361 @@ describe('createSession lifecycle', () => {
         expect(restored.turns).toHaveLength(1);
       });
 
+      describe('what a restore and a resume keep', () => {
+        let warn: MockInstance<typeof console.warn>;
+
+        beforeEach(() => {
+          warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        });
+
+        const warnings = () => warn.mock.calls.map(([message]) => message);
+
+        it('keeps the restored shell when an action streams into the initialization of a session that does not resume', async () => {
+          const serialized = (await initializedSession()).serialize();
+          callMock.mockReset();
+          const session = createSession({
+            ...shellConfig,
+            initialize: false,
+            sessionToRestore: serialized,
+          });
+
+          const stream = queueStream();
+          const sent = session.dispatchAction(shellSelectPage(2));
+          await stream.opened;
+          stream.emit(shellPageUpdate('page-2'));
+          stream.emit({type: 'RUN_FINISHED'});
+          stream.close();
+          await sent;
+
+          expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([SHELL_ID]);
+          expect(session.state[SHELL_ID]).toBeDefined();
+        });
+
+        it('keeps the restored shell until the resume streams its first activity', async () => {
+          const serialized = (await initializedSession()).serialize();
+          callMock.mockReset();
+          const stream = queueStream();
+          const session = createSession({...shellConfig, sessionToRestore: serialized});
+          await stream.opened;
+
+          stream.emit({
+            type: 'RUN_STARTED',
+            conversationSessionId: 'gateway-session',
+            conversationToken: 'gateway-token',
+          });
+          await flush();
+          expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([SHELL_ID]);
+
+          stream.emit(newShellSurface);
+          await flush();
+          expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([NEW_SHELL_ID]);
+          stream.emit({type: 'RUN_FINISHED'});
+          stream.close();
+          await vi.waitFor(() => expect(session.request).toBeUndefined());
+        });
+
+        it('replaces the restored shell once, keeping what the resume streams after it', async () => {
+          const serialized = (await initializedSession()).serialize();
+          callMock.mockReset();
+          const stream = queueStream();
+          const session = createSession({...shellConfig, sessionToRestore: serialized});
+          await stream.opened;
+          stream.emit(newShellSurface);
+          stream.emit({
+            ...shellPageUpdate('new-shell-page'),
+            content: {
+              messages: [
+                {
+                  version: '1.0',
+                  updateDataModel: {
+                    surfaceId: NEW_SHELL_ID,
+                    path: `/state/${SHELL_PAGINATION_ID}`,
+                    value: shellPage,
+                  },
+                },
+              ],
+            },
+          });
+          stream.emit({type: 'RUN_FINISHED'});
+          stream.close();
+          await vi.waitFor(() => expect(session.request).toBeUndefined());
+
+          expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([NEW_SHELL_ID]);
+          expect(session.initialization?.activities.map((activity) => activity.id)).toEqual([
+            'shell-activity',
+            'new-shell-page',
+          ]);
+          expect(Object.keys(session.state)).toEqual([NEW_SHELL_ID]);
+        });
+
+        it('keeps the new shell when another session answers the resume with its keys last', async () => {
+          const serialized = await serializedConversation();
+          const stream = queueStream();
+          const session = createSession({...shellConfig, sessionToRestore: serialized});
+          await stream.opened;
+          stream.emit(newShellSurface);
+          stream.emit({
+            ...shellPageUpdate('new-shell-page'),
+            content: {
+              messages: [
+                {
+                  version: '1.0',
+                  updateDataModel: {
+                    surfaceId: NEW_SHELL_ID,
+                    path: `/state/${SHELL_PAGINATION_ID}`,
+                    value: shellPage,
+                  },
+                },
+              ],
+            },
+          });
+          stream.emit({
+            type: 'RUN_FINISHED',
+            conversationSessionId: 'other-session',
+            conversationToken: 'other-token',
+          });
+          stream.close();
+          await vi.waitFor(() => expect(session.request).toBeUndefined());
+
+          expect(session.turns).toEqual([]);
+          expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([NEW_SHELL_ID]);
+          expect(Object.keys(session.state)).toEqual([NEW_SHELL_ID]);
+          const deleted = session.a2uiMessages.flatMap((message) => {
+            const surfaceId = (message as {deleteSurface?: {surfaceId: string}}).deleteSurface
+              ?.surfaceId;
+            return surfaceId === undefined ? [] : [surfaceId];
+          });
+          expect(deleted.sort()).toEqual([ANSWER_ID, LATEST_ANSWER_ID, SHELL_ID].sort());
+        });
+
+        it('resumes a restored session that has a token and no initialization', async () => {
+          const prompted = createSession(baseConfig);
+          await completePrompt(prompted, 'first', [
+            {
+              type: 'RUN_STARTED',
+              conversationSessionId: 'gateway-session',
+              conversationToken: 'gateway-token',
+            },
+          ]);
+          const serialized = prompted.serialize();
+          expect(serialized.initialization).toBeUndefined();
+          callMock.mockReset();
+
+          const stream = queueStream();
+          const session = createSession({...shellConfig, sessionToRestore: serialized});
+          await stream.opened;
+          expect(session.initialization).toEqual({activities: [], status: 'streaming'});
+          stream.emit(newShellSurface);
+          stream.emit({type: 'RUN_FINISHED'});
+          stream.close();
+          await vi.waitFor(() => expect(session.request).toBeUndefined());
+
+          expect(session.initialization?.status).toBe('complete');
+          expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([NEW_SHELL_ID]);
+          expect(warnings()).toEqual([]);
+        });
+
+        it('withholds an action when a restored session has neither an active turn nor an initialization', async () => {
+          const prompted = createSession(baseConfig);
+          await completePrompt(prompted, 'first', [answerSurface]);
+          const serialized = prompted.serialize();
+          delete serialized.activeTurnId;
+          callMock.mockReset();
+
+          const session = createSession({...baseConfig, sessionToRestore: serialized});
+          await session.dispatchAction(answerSelectPage);
+
+          expect(callMock).not.toHaveBeenCalled();
+          expect(session.request).toBeUndefined();
+        });
+
+        it('warns which restored surface refuses an action, and why', async () => {
+          const {session} = await resumed(await serializedConversation(), {
+            conversationSessionId: 'gateway-session',
+            conversationToken: 'gateway-token',
+          });
+          callMock.mockReset();
+
+          await session.dispatchAction(answerSelectPage);
+          await session.dispatchAction(shellSelectPage(2));
+
+          expect(callMock).not.toHaveBeenCalled();
+          expect(warnings()).toEqual([
+            `[converse] dispatchAction: surface "${ANSWER_ID}" is a restored, read-only one; nothing sent.`,
+            `[converse] dispatchAction: node "${SHELL_PAGINATION_ID}" on surface "${SHELL_ID}" resolves to no component; nothing sent.`,
+          ]);
+        });
+
+        it('warns that a shell a resume replaced takes no action, even from a turn that updated it', async () => {
+          const initialized = await initializedSession();
+          await completePrompt(initialized, 'first', [
+            {
+              type: 'ACTIVITY_SNAPSHOT',
+              messageId: 'shell-components',
+              activityType: 'a2ui-surface',
+              content: {
+                messages: [
+                  {
+                    version: '1.0',
+                    updateComponents: {
+                      surfaceId: SHELL_ID,
+                      components: [{id: SHELL_PAGINATION_ID, component: 'Pagination'}],
+                    },
+                  },
+                ],
+              },
+            },
+          ]);
+          callMock.mockReset();
+          const {session} = await resumed(initialized.serialize(), {
+            conversationSessionId: 'gateway-session',
+            conversationToken: 'gateway-token',
+          });
+          callMock.mockReset();
+
+          await session.dispatchAction(shellSelectPage(2));
+
+          expect(callMock).not.toHaveBeenCalled();
+          expect(warnings()).toEqual([
+            `[converse] dispatchAction: surface "${SHELL_ID}" is a shell the resume replaced; nothing sent.`,
+          ]);
+        });
+
+        it('refuses to retry a turn opened from a shell that a resume replaced, across restores, and says so', async () => {
+          const initialized = await initializedSession();
+          callMock.mockImplementationOnce(async () => ({success: false, error: 'Unavailable'}));
+          await initialized.dispatchAction(shellChip);
+          const failedTurnId = initialized.turns.at(-1)!.id;
+          expect(initialized.turns.at(-1)).toMatchObject({
+            status: 'error',
+            input: {action: {surfaceId: SHELL_ID}},
+          });
+          callMock.mockReset();
+          const keys = {
+            conversationSessionId: 'gateway-session',
+            conversationToken: 'gateway-token',
+          };
+          const {session} = await resumed(initialized.serialize(), keys);
+          callMock.mockReset();
+
+          const restoredAgain = createSession({
+            ...shellConfig,
+            initialize: false,
+            sessionToRestore: session.serialize(),
+          });
+          restoredAgain.retry(failedTurnId);
+          await flush();
+
+          expect(callMock).not.toHaveBeenCalled();
+          expect(warnings()).toEqual([
+            `[converse] retry: surface "${SHELL_ID}" is a shell the resume replaced; nothing sent.`,
+          ]);
+        });
+
+        it('takes actions on the live shell of a restored session whose turns updated it', async () => {
+          const initialized = await initializedSession();
+          await completePrompt(initialized, 'first', [
+            {
+              type: 'ACTIVITY_SNAPSHOT',
+              messageId: 'shell-components',
+              activityType: 'a2ui-surface',
+              content: {
+                messages: [
+                  {
+                    version: '1.0',
+                    updateComponents: {
+                      surfaceId: SHELL_ID,
+                      components: [{id: SHELL_PAGINATION_ID, component: 'Pagination'}],
+                    },
+                  },
+                ],
+              },
+            },
+          ]);
+          callMock.mockReset();
+          const session = createSession({
+            ...shellConfig,
+            initialize: false,
+            sessionToRestore: initialized.serialize(),
+          });
+
+          const stream = queueStream();
+          const sent = session.dispatchAction(shellSelectPage(2));
+          await stream.opened;
+          stream.emit({type: 'RUN_FINISHED'});
+          stream.close();
+          await sent;
+
+          expect(callMock).toHaveBeenCalledTimes(1);
+          expect(warnings()).toEqual([]);
+        });
+
+        it('reads only surface activities for the surfaces a restored turn created', async () => {
+          const initialized = await initializedSession();
+          await completePrompt(initialized, 'first', [answerSurface]);
+          await completePrompt(initialized, 'second', [
+            {
+              type: 'ACTIVITY_SNAPSHOT',
+              messageId: 'progress',
+              activityType: 'progress',
+              content: {
+                messages: [
+                  {version: '1.0', createSurface: {surfaceId: 'not-a-surface', components: []}},
+                ],
+              },
+            },
+          ]);
+          callMock.mockReset();
+
+          const restored = createSession({
+            ...shellConfig,
+            initialize: false,
+            sessionToRestore: initialized.serialize(),
+          });
+
+          expect(
+            restored.surfaces.find((surface) => surface.surfaceId === ANSWER_ID)?.readOnly
+          ).toBeUndefined();
+        });
+
+        it('keeps live the surfaces of the last restored turn that created one, past a turn that only updated them', async () => {
+          const initialized = await initializedSession();
+          await completePrompt(initialized, 'first', [answerSurface]);
+          await completePrompt(initialized, 'second', [
+            {
+              type: 'ACTIVITY_SNAPSHOT',
+              messageId: 'answer-update',
+              activityType: 'a2ui-surface',
+              content: {
+                messages: [
+                  {
+                    version: '1.0',
+                    updateDataModel: {
+                      surfaceId: ANSWER_ID,
+                      path: '/state/answer_pagination',
+                      value: {...shellPage, page: 2},
+                    },
+                  },
+                ],
+              },
+            },
+          ]);
+          callMock.mockReset();
+
+          const restored = createSession({
+            ...shellConfig,
+            initialize: false,
+            sessionToRestore: initialized.serialize(),
+          });
+
+          expect(restored.surfaces.find((surface) => surface.surfaceId === ANSWER_ID)).toEqual({
+            surfaceId: ANSWER_ID,
+            rootComponentType: 'CommerceSearch',
+            isLoading: false,
+          });
+        });
+      });
+
       it('never sends initialize for a restored session without a token', async () => {
         const initialized = await initializedSession();
         callMock.mockReset();
@@ -5303,49 +5658,365 @@ describe('createSession request edges', () => {
   });
 });
 
-describe('createSession retry', () => {
-  const surfaceSnapshot = (messageId: string, messages: unknown) => ({
+/**
+ * What a run records of the stream, and the views the session derives from it: only surface
+ * snapshots reach the state and the renderer, only messages of the renderer's protocol version
+ * (ADR-023) are folded, and every view a listener reads is the current one.
+ */
+describe('createSession views of the stream', () => {
+  const SESSION_ID = '6f1c2a5e-8d4b-4f0a-9c3e-2b7d5a1e9f40';
+  const surfaceSnapshot = (
+    messageId: string,
+    messages: unknown,
+    extra: Record<string, unknown> = {}
+  ) => ({
     type: 'ACTIVITY_SNAPSHOT',
     messageId,
     activityType: 'a2ui-surface',
     content: {messages},
+    ...extra,
   });
-  const placeholder = (surfaceId: string) => ({
+  const createSearch = {
     version: '1.0',
     createSurface: {
-      surfaceId,
+      surfaceId: 'commerce-search-surface',
       catalogId: 'catalog',
-      components: [{id: 'root', component: 'CommerceSearch'}],
-      dataModel: {isLoading: true},
+      components: [
+        {id: 'root', component: 'CommerceSearch'},
+        {id: 'pagination_1', component: 'Pagination'},
+      ],
     },
-  });
+  };
+  const pagination = {page: 1, pageSize: 24, totalEntries: 100, totalPages: 5};
+  const writePagination = {
+    version: '1.0',
+    updateDataModel: {
+      surfaceId: 'commerce-search-surface',
+      path: '/state/pagination_1',
+      value: pagination,
+    },
+  };
+  const oldVersion = {version: '0.9', createSurface: {surfaceId: 'old-surface', components: []}};
+
+  let warn: MockInstance<typeof console.warn>;
 
   beforeEach(() => {
     callMock.mockReset();
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  it('never shows the placeholders a failed turn left behind as it is retried', async () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** Streams `events` as the answer to a prompt, then completes it. */
+  async function prompt(
+    session: ReturnType<typeof createSession>,
+    ...events: Record<string, unknown>[]
+  ) {
+    const stream = queueStream();
+    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+    await stream.opened;
+    for (const event of events) {
+      stream.emit(event);
+    }
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await turn;
+  }
+
+  it('applies no state and feeds the renderer nothing from a snapshot of another activity', async () => {
+    const session = createSession(baseConfig);
+    await prompt(session, surfaceSnapshot('search', [createSearch]));
+    const messages = session.a2uiMessages;
+
+    await prompt(session, {
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: 'progress',
+      activityType: 'progress',
+      content: {messages: [writePagination, oldVersion]},
+    });
+
+    expect(session.state).toEqual({});
+    expect(session.a2uiMessages).toEqual(messages);
+    expect(session.turns[1].response.activities).toEqual([
+      expect.objectContaining({
+        kind: 'progress',
+        payload: {messages: [writePagination, oldVersion]},
+      }),
+    ]);
+  });
+
+  it('records a surface snapshot without a list of messages as is', async () => {
+    const session = createSession(baseConfig);
+
+    await prompt(session, surfaceSnapshot('odd', 'not-a-list'));
+
+    expect(session.turns[0]).toMatchObject({status: 'complete'});
+    expect(session.turns[0].response.activities).toEqual([
+      expect.objectContaining({id: 'odd', payload: {messages: 'not-a-list'}}),
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('folds the messages of the renderer protocol and drops the others from the same snapshot', async () => {
+    const session = createSession(baseConfig);
+
+    await prompt(session, surfaceSnapshot('mixed', [oldVersion, createSearch, writePagination]));
+
+    expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([
+      'commerce-search-surface',
+    ]);
+    expect(session.state).toEqual({
+      'commerce-search-surface': {state: {pagination_1: pagination}},
+    });
+    expect(session.turns[0].response.activities[0].payload['messages']).toEqual([
+      createSearch,
+      writePagination,
+    ]);
+  });
+
+  it('lets an empty snapshot replace the earlier one with its id', async () => {
+    const session = createSession(baseConfig);
+
+    await prompt(session, surfaceSnapshot('search', [createSearch]), surfaceSnapshot('search', []));
+
+    expect(session.turns[0].response.activities[0].payload['messages']).toEqual([]);
+    expect(session.surfaces).toEqual([]);
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ['no metadata', {}],
+    ['empty metadata', {metadata: {}}],
+  ])(
+    'keeps the earlier snapshot when one with its id holds only messages of another version and %s',
+    async (_, extra) => {
+      const session = createSession(baseConfig);
+
+      await prompt(
+        session,
+        surfaceSnapshot('search', [createSearch]),
+        surfaceSnapshot('search', [oldVersion], extra)
+      );
+
+      expect(session.turns[0]).toMatchObject({status: 'complete'});
+      expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([
+        'commerce-search-surface',
+      ]);
+      expect(warn.mock.calls.flat().join('\n')).not.toMatch(/request failed/);
+    }
+  );
+
+  it('shows the surfaces of a streaming initialization as they arrive', async () => {
+    const session = createSession({...baseConfig, initialize: true});
+    const init = queueStream();
+    await init.opened;
+    await flush();
+    expect(session.surfaces).toEqual([]);
+
+    init.emit(surfaceSnapshot('search', [createSearch]));
+    await flush();
+
+    expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([
+      'commerce-search-surface',
+    ]);
+    expect(session.getSnapshot().surfaces).toBe(session.surfaces);
+    init.emit({type: 'RUN_FINISHED'});
+    init.close();
+    await flush();
+  });
+
+  it('drops the state of a placeholder its turn left behind once that turn ends', async () => {
+    const placeholder = {
+      version: '1.0',
+      createSurface: {
+        surfaceId: 'carousel-placeholder',
+        catalogId: 'catalog',
+        components: [
+          {id: 'root', component: 'CommerceSearch'},
+          {id: 'placeholder_pagination', component: 'Pagination'},
+        ],
+        dataModel: {isLoading: true},
+      },
+    };
     const session = createSession(baseConfig);
     const stream = queueStream();
     const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
     await stream.opened;
-    stream.emit(surfaceSnapshot('placeholder', [placeholder('carousel-placeholder')]));
-    stream.emit({type: 'RUN_ERROR', message: 'Agent failed'});
+    stream.emit(surfaceSnapshot('search', [createSearch, writePagination]));
+    stream.emit(
+      surfaceSnapshot('placeholder', [
+        placeholder,
+        {
+          version: '1.0',
+          updateDataModel: {
+            surfaceId: 'carousel-placeholder',
+            path: '/state/placeholder_pagination',
+            value: pagination,
+          },
+        },
+      ])
+    );
+    await flush();
+    const during = Object.keys(session.state);
+
+    stream.emit({type: 'RUN_FINISHED'});
     stream.close();
     await turn;
+
+    expect(during).toContain('carousel-placeholder');
+    expect(Object.keys(session.state)).toEqual(['commerce-search-surface']);
+  });
+
+  describe('placeholders', () => {
+    const placeholder = (surfaceId: string) => ({
+      version: '1.0',
+      createSurface: {
+        surfaceId,
+        catalogId: 'catalog',
+        components: [{id: 'root', component: 'CommerceSearch'}],
+        dataModel: {isLoading: true},
+      },
+    });
+
+    it('never shows the placeholders a failed turn left behind as it is retried', async () => {
+      const session = createSession(baseConfig);
+      const stream = queueStream();
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'go'}});
+      await stream.opened;
+      stream.emit(surfaceSnapshot('placeholder', [placeholder('carousel-placeholder')]));
+      stream.emit({type: 'RUN_ERROR', message: 'Agent failed'});
+      stream.close();
+      await turn;
+      expect(session.surfaces).toEqual([]);
+      const shown: string[][] = [];
+      session.subscribe(() =>
+        shown.push(session.getSnapshot().surfaces.map((surface) => surface.surfaceId))
+      );
+
+      const retried = queueStream();
+      session.retry(session.turns[0].id);
+      await retried.opened;
+
+      expect(shown.flat()).toEqual([]);
+      retried.emit({type: 'RUN_FINISHED'});
+      retried.close();
+      await flush();
+    });
+
+    it('shows the placeholder an action streams into a complete turn while that action streams', async () => {
+      const session = createSession(baseConfig);
+      await prompt(session, surfaceSnapshot('search', [createSearch]));
+
+      const stream = queueStream();
+      const action = session.dispatchAction({
+        name: 'selectPage',
+        surfaceId: 'commerce-search-surface',
+        sourceComponentId: 'pagination_1',
+        context: {page: 2},
+      });
+      await stream.opened;
+      stream.emit(surfaceSnapshot('loading', [placeholder('page-placeholder')]));
+      await flush();
+      const during = session.surfaces.map((surface) => surface.surfaceId);
+      stream.emit({type: 'RUN_FINISHED'});
+      stream.close();
+      await action;
+
+      expect(during).toEqual(['commerce-search-surface', 'page-placeholder']);
+      expect(session.surfaces.map((surface) => surface.surfaceId)).toEqual([
+        'commerce-search-surface',
+      ]);
+    });
+  });
+
+  it('applies nothing from an event that is not a snapshot, whatever it carries', async () => {
+    const session = createSession(baseConfig);
+
+    await prompt(session, {
+      type: 'ACTIVITY_DELTA',
+      activityType: 'a2ui-surface',
+      content: {messages: [createSearch]},
+    });
+
     expect(session.surfaces).toEqual([]);
-    const shown: string[][] = [];
-    session.subscribe(() =>
-      shown.push(session.getSnapshot().surfaces.map((surface) => surface.surfaceId))
+    expect(session.a2uiMessages).toEqual([]);
+  });
+
+  it('hands a listener the concurrent failures an action clears once it is no longer concurrent', async () => {
+    const session = createSession(baseConfig);
+    await prompt(
+      session,
+      {type: 'RUN_STARTED', conversationSessionId: SESSION_ID, conversationToken: 'tk'},
+      surfaceSnapshot('search', [createSearch], {
+        metadata: {concurrentActions: {'commerce-search-surface': {selectPage: {}}}},
+      })
     );
+    const selectPage = {
+      name: 'selectPage',
+      surfaceId: 'commerce-search-surface',
+      sourceComponentId: 'pagination_1',
+      context: {page: 2},
+    };
+    callMock.mockResolvedValueOnce({success: false, error: 'Rejected'});
+    await session.dispatchAction(selectPage);
+    expect(session.concurrentFailures).toHaveLength(1);
+    await prompt(
+      session,
+      surfaceSnapshot('search', [createSearch], {
+        metadata: {concurrentActions: {'commerce-search-surface': {}}},
+      })
+    );
+    const stale: unknown[] = [];
+    session.subscribe(() => {
+      if (session.getSnapshot().concurrentFailures !== session.concurrentFailures) {
+        stale.push(session.getSnapshot().concurrentFailures);
+      }
+    });
 
-    const retried = queueStream();
-    session.retry(session.turns[0].id);
-    await retried.opened;
+    const stream = queueStream();
+    const action = session.dispatchAction(selectPage);
+    await stream.opened;
+    stream.emit({type: 'RUN_FINISHED'});
+    stream.close();
+    await action;
 
-    expect(shown.flat()).toEqual([]);
-    retried.emit({type: 'RUN_FINISHED'});
-    retried.close();
-    await flush();
+    expect(session.concurrentFailures).toEqual([]);
+    expect(stale).toEqual([]);
+  });
+
+  it('hands every listener the snapshot of the session as it notifies', async () => {
+    const session = createSession(baseConfig);
+    const mismatches: string[] = [];
+    session.subscribe(() => {
+      const snapshot = session.getSnapshot();
+      for (const key of [
+        'turns',
+        'initialization',
+        'surfaces',
+        'a2uiMessages',
+        'state',
+        'request',
+        'actionError',
+        'concurrentRequests',
+        'concurrentFailures',
+      ] as const) {
+        if (snapshot[key] !== session[key]) {
+          mismatches.push(key);
+        }
+      }
+    });
+
+    await prompt(session, surfaceSnapshot('search', [createSearch]));
+    callMock.mockResolvedValueOnce({success: false, error: 'Rejected'});
+    await session.dispatchAction({
+      name: 'selectPage',
+      surfaceId: 'commerce-search-surface',
+      sourceComponentId: 'pagination_1',
+      context: {page: 2},
+    });
+
+    expect(session.actionError).toMatchObject({message: 'Rejected'});
+    expect(mismatches).toEqual([]);
   });
 });
