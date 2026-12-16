@@ -652,6 +652,7 @@ function isAbortError(error: unknown): boolean {
 }
 
 function requestTarget(request: SessionRequest): RunTarget {
+  // Stryker disable next-line ConditionalExpression,StringLiteral: an `initialize` request has no turnId either; the first check narrows the type.
   return request.kind === 'initialize' || request.turnId === undefined
     ? INITIALIZATION
     : {kind: 'turn', turnId: request.turnId};
@@ -946,6 +947,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   // the controller of the stream reading it, or null.
   let activeAbortController: AbortController | null = null;
   // Whether the request in flight reached the endpoint in a way that may have reserved its id.
+  // Stryker disable next-line BooleanLiteral: each request resets it as it starts, before anything reads it.
   let requestMayHaveReservedSessionId = false;
 
   // One request at a time: the endpoint handles a single request per session, and each response
@@ -1010,6 +1012,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   /** A dispatch refused before it was sent settles at once. */
+  // Stryker disable next-line BlockStatement: every caller returns it to an `await` in an async function, where `undefined` settles alike.
   function withhold(): Promise<void> {
     return Promise.resolve();
   }
@@ -1145,6 +1148,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
           ? withoutRestoredShell(stored)
           : stored;
       const next = foldIntoRun(current, target, event);
+      // Stryker disable next-line ConditionalExpression: foldIntoRun returns `current` only when there is no initialization, and an initialization target has one (sent or recorded with it); a guard against writing into the stored state.
       if (next === current) {
         return stored;
       }
@@ -1486,6 +1490,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
 
     // The abort races the stream reader, so the run is settled here rather than on its error path.
     const {request} = store.getState();
+    // Stryker disable next-line ConditionalExpression: a controller is armed only while `request` is set (sendRequest arms it just before it publishes the request, and drops it before it clears it); the check narrows the type.
     if (request) {
       cancelRun(requestTarget(request));
     }
@@ -1641,6 +1646,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     return sendRequest(
       request,
       async (abortController) => {
+        // Stryker disable next-line ConditionalExpression: `opensTurn` made `target` a turn above; the second check narrows the type.
         if (opensTurn && target.kind === 'turn') {
           openTurn(target.turnId, {
             action: {
