@@ -59,7 +59,10 @@ export async function readEventStream({
   const processor = createBufferProcessor(onEvent);
 
   const handleAbort = () => {
-    void reader.cancel(createAbortError(signal?.reason));
+    // A fetch body that shares the signal is already errored by the abort, and
+    // cancelling an errored stream rejects. The read loop reports the abort, so
+    // that rejection is handled here instead of surfacing as unhandled.
+    reader.cancel(createAbortError(signal?.reason)).catch(() => {});
   };
 
   if (signal) {
