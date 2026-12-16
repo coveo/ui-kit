@@ -1,6 +1,6 @@
 # Versioned LWC Behaviors and Their Effect on Quantic
 
-Feature names are the `APIFeature` entries printed by `scripts/list-api-version-gates.mjs`. The "Quantic notes" come from the 52-66 → 65.0 alignment (SFINT-7079, PR #9091). Re-check them: code changes between migrations.
+Feature names are the `APIFeature` entries printed by `scripts/list-api-version-gates.mjs`. The "Quantic notes" come from the 52-66 → 65.0 alignment (SFINT-7079, PR #9091). Re-check them: code changes between migrations. The "Tests" entries say what to write for a migration. Those tests are temporary (see step 6 of the skill), so the ones written for PR #9091 are only in its history, at commit `a9c6eb1d47`.
 
 Run the greps from `packages/quantic/force-app`.
 
@@ -33,7 +33,7 @@ CSS scope tokens become lowercase, and static `<svg>` subtrees are optimized.
 - **Quantic notes:**
   - The focus helpers in `quanticUtils/accessibilityUtils.js` and `quanticModalA11yHandler` only skipped text nodes. They were fixed to skip every non-element node.
   - `quanticResultQuickview`, `quanticDocumentSuggestion`, `quanticSort` and `quanticCarousel` read named slots only.
-- **Tests:** Jest tests of the focus helpers with comment nodes among the children (`accessibilityUtils.test.js`). The quickview, sort and carousel e2e tests read named slots, so they pass at the old version too: they are smoke checks.
+- **Tests:** Jest tests of the focus helpers with comment nodes among the children. The quickview, sort and carousel e2e tests read named slots, so they pass at the old version too: they are smoke checks.
 
 ### USE_FRAGMENTS_FOR_LIGHT_DOM_SLOTS
 
@@ -54,7 +54,7 @@ Changes to the compiler output only. Existing tests cover them.
 - **Affects:** components that subscribe or register in `connectedCallback` and are moved by `appendChild` or `insertBefore`, or rendered in a reordered `for:each`.
 - **Grep:** `grep -rnE 'appendChild|insertBefore|replaceChildren' --include='*.js' . | grep -v __tests__`
 - **Quantic notes:** `quanticFacetManager` moves facets with `appendChild`, so each facet reconnects. The facet resubscription had to skip facets that failed to build.
-- **Tests:** unit tests that move the component to a new parent and expect it to subscribe again (see the `quanticFacet` Jest tests). An e2e test that reorders facets several times and expects values in every facet and no page errors is a smoke check on the Aura sites. Check an LWR site separately.
+- **Tests:** unit tests that move the component to a new parent and expect it to subscribe again. An e2e test that reorders facets several times and expects values in every facet and no page errors is a smoke check on the Aura sites. Check an LWR site separately.
 
 ### USE_LIGHT_DOM_SLOT_FORWARDING, ENABLE_ELEMENT_INTERNALS_AND_FACE
 

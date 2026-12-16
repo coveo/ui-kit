@@ -1,6 +1,6 @@
 ---
 name: migrating-quantic-lwc-api-version
-description: Guides moving the Quantic LWC bundles to a new Salesforce apiVersion. Lists the LWC behaviors that change between the old and new versions in a changelog, finds the Quantic code each change affects, and adds Playwright tests for those differences before the bump ships. Use when changing sourceApiVersion in packages/quantic/sfdx-project.json or the apiVersion of js-meta.xml files, when a new Salesforce release (Winter, Spring, Summer) comes out, or when asked whether a Quantic bug comes from an apiVersion change.
+description: Guides moving the Quantic LWC bundles to a new Salesforce apiVersion. Lists the LWC behaviors that change between the old and new versions in a changelog, finds the Quantic code each change affects, and checks those differences with temporary Jest and Playwright tests that are removed once their run is saved in the PR. Use when changing sourceApiVersion in packages/quantic/sfdx-project.json or the apiVersion of js-meta.xml files, when a new Salesforce release (Winter, Spring, Summer) comes out, or when asked whether a Quantic bug comes from an apiVersion change.
 license: Apache-2.0
 metadata:
   author: coveo
@@ -9,7 +9,7 @@ metadata:
 
 # Migrating Quantic to a New LWC apiVersion
 
-Every Quantic bundle uses the project's `sourceApiVersion` (`packages/quantic/sfdx-project.json`); `pnpm run lint:check` fails when a `js-meta.xml` drifts from it. The LWC compiler switches some behaviors per apiVersion, so a bump can change the rendered DOM, lifecycle timing or template parsing without any code change. This skill turns a bump into a reviewed change: list what differs, find what it touches, test it, then ship.
+Every Quantic bundle uses the project's `sourceApiVersion` (`packages/quantic/sfdx-project.json`); `pnpm run lint:check` fails when a `js-meta.xml` drifts from it. The LWC compiler switches some behaviors per apiVersion, so a bump can change the rendered DOM, lifecycle timing or template parsing without any code change. This skill turns a bump into a reviewed change: list what differs, find what it touches, test it, save the test run, remove the migration tests, then ship.
 
 Run commands from the repo root unless noted.
 
@@ -62,11 +62,18 @@ pnpm --filter @coveo/quantic run lint:fix:api-version
 pnpm --filter @coveo/quantic run lint:check
 ```
 
-Fix any code the changelog marks as affected, in a separate commit with its own unit tests.
+Fix any code the changelog marks as affected, in a separate commit.
 
-## 4. Add Playwright tests for the differences
+## 4. Add tests for the differences
 
-For each row marked "affected" or "behavior to guard", add a test to the component's `e2e/` suite (fixture, page object and spec; see `packages/quantic/docs/adding-tests.md`). Guidelines:
+Tests written for a bump are temporary. They prove the migration once, then step 6 removes them. Sort each new test into one of two groups as you write it:
+
+- **Migration test (temporary):** it exists because of an apiVersion change, such as comment nodes among an element's children or a component that reconnects when it is moved. This includes the tests of the fixes made for the bump, and smoke checks of behavior that existing tests already cover.
+- **Gap test (permanent):** it covers component behavior that no Jest or Playwright test covered before, and it is worth having whatever the apiVersion. Check the component's existing tests before choosing this group. Don't mention the apiVersion in the test or its comments.
+
+Commit the two groups separately, so that the migration tests are easy to remove.
+
+For each row marked "affected" or "behavior to guard", add a Jest test to the component's `__tests__/`, a Playwright test to its `e2e/` suite (see `packages/quantic/docs/adding-tests.md`), or both. Use Jest when the example sites can't show the difference. Guidelines:
 
 - Test only the behavior of the Quantic components, not how Salesforce works on its side. Don't assert what the LWC engine or compiler does by itself (that a comment node is rendered, that `connectedCallback` runs again), how LWS or Lightning Locker distort APIs, or how base `lightning-*` components, Experience Builder or the platform render. Assert what the Quantic component does as a result: which element gets focus, how many items it displays, whether it updates after a search.
 - Test the observable behavior the version changes, not the version itself: focus order, the number of rendered items, updated values after a search, attributes set on slotted content.
@@ -80,7 +87,7 @@ A test is a regression test only if it fails without the change. For each new te
 
 1. Temporarily set the involved bundles' `js-meta.xml` back to their old versions (and revert the fix, if there is one), deploy only those bundles to the scratch org, and run the test.
 2. Restore only those files, redeploy them, and confirm the org is back on the new version.
-3. If the test failed at the old version, keep it as a regression test. If it passed, call it a smoke check in the changelog, and cover the regression with a unit test instead when the e2e environment can't show it (for example, the Aura example communities didn't show the facet manager reconnect, but Jest did).
+3. If the test failed at the old version, call it a regression test. If it passed, call it a smoke check in the changelog, and cover the regression with a unit test instead when the e2e environment can't show it (for example, the Aura example communities didn't show the facet manager reconnect, but Jest did).
 
 ### Run every suite with LWS enabled and with LWS disabled
 
@@ -123,8 +130,21 @@ Ask the user to check the example community pages visually on both orgs (LWS ena
 
 The scratch org scripts set the local `target-org` in `packages/quantic/.sf/config.json`; restore that file before committing.
 
-## 6. Ship
+## 6. Save the full run, then remove the migration tests
+
+Do this in order. The run is the only record of the migration tests once they are gone.
+
+1. Push the branch with every test in it and wait for the full run to pass: the Jest suite, and the Playwright suite on both runtimes.
+2. Save the run in the PR description, with:
+   - the commit that contains the tests, and a link to its CI run;
+   - the `quantic-playwright-report` artifact of that run. It expires after a few days, so also ask the user to attach the downloaded zip to the PR;
+   - the passed, failed and skipped counts for Jest and for each Playwright project;
+   - the list of the migration tests with their results, and which tests stay.
+3. Remove the migration tests, with the page object members, fixtures and mock data that only they used. Keep the gap tests and the fixes.
+4. Run the Jest suite and the linter again, and let CI run the remaining Playwright tests.
+
+## 7. Ship
 
 - Changesets: a patch for `@coveo/quantic` for the alignment, and one per fix.
-- PR description: what changed, the changelog in `<details>`, the new tests, the e2e results for each runtime (LWS enabled and LWS disabled, passed and skipped counts for each), the manual visual check, and links to the issues filed for problems that already existed.
+- PR description: what changed, the changelog in `<details>`, the saved run from step 6, the gap tests that stay, the e2e results for each runtime (LWS enabled and LWS disabled, passed and skipped counts for each), the manual visual check, and links to the issues filed for problems that already existed.
 - Ship the bump in a major release unless the changelog shows no visible behavior change.
