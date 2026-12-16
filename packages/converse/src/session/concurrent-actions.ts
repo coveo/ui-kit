@@ -9,6 +9,7 @@
  * page actions of `SessionShell` (ADR-022), which name no surface.
  */
 
+import type {PlatformEnvironment} from '@/src/internal/api/organization-endpoint.js';
 import {readEventStream} from '@/src/internal/api/protocol/stream.js';
 import {parseSSEEvent} from '@/src/internal/api/protocol/sse-parser.js';
 import type {NormalizedStreamEvent, RawSSEEvent} from '@/src/internal/api/protocol/stream-types.js';
@@ -45,7 +46,7 @@ export interface ConcurrentActionsOptions {
   config: {
     contracts: ContractsSchema;
     organizationId: string;
-    environment?: 'prod' | 'dev' | 'stg' | 'hipaa';
+    environment?: PlatformEnvironment;
     accessToken: string;
     endpoint?: string;
   };

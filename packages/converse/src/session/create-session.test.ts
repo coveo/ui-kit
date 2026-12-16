@@ -299,14 +299,17 @@ describe('createSession lifecycle', () => {
       ).toThrow('navigatorContextProvider');
     });
 
-    it.each<unknown>(['production', 'PROD', '', ['prod'], new String('prod')])(
-      'throws when environment is %j',
-      (environment) => {
-        expect(() => createSession({...baseConfig, environment: environment as never})).toThrow(
-          'environment'
-        );
-      }
-    );
+    it.each<[string, unknown]>([
+      ['an unknown name', 'production'],
+      ['a name in the wrong case', 'PROD'],
+      ['empty', ''],
+      ['an array', ['prod']],
+      ['a String object', new String('prod')],
+    ])('throws when environment is %s', (_, environment) => {
+      expect(() => createSession({...baseConfig, environment: environment as never})).toThrow(
+        'environment'
+      );
+    });
 
     it.each([
       ['a prompt', baseConfig.contracts, {name: 'submitPrompt', payload: {prompt: 'find shoes'}}],

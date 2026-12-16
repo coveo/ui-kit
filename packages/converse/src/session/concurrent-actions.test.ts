@@ -252,6 +252,20 @@ describe('concurrent and cached actions (ADR-020)', () => {
     expect(session.turns).toEqual([]);
   });
 
+  it('sends a concurrent action to the configured environment', async () => {
+    const session = createSession({
+      ...baseConfig,
+      environment: 'stg',
+      sessionToRestore: restoredShell(),
+    });
+
+    const sent = dispatch(session, 'boots');
+
+    expect(callMock.mock.calls[0][1]).toMatchObject({organizationId: 'org-1', environment: 'stg'});
+    answer(calls[0], 'boots');
+    await sent;
+  });
+
   it('answers a cached action from the cache, sending nothing', async () => {
     const session = shellSession();
     const boots = dispatch(session, 'boots');
