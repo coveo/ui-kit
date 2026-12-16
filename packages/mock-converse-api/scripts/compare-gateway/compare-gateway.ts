@@ -9,6 +9,7 @@ import {randomUUID} from 'node:crypto';
 import {CONVERSE_CATALOG_ID} from '@coveo/converse-schema';
 import {
   collectAnnouncements,
+  collectSurfaces,
   compareAnnouncements,
   parseSse,
   sessionKeysOf,
@@ -23,6 +24,8 @@ const CONVERSE_PATH = '/api/preview/organizations/{org}/agents/commerce/agui/con
 // without an agent. A prompt that produces a NextActionsBar depends on the LLM, so none is sent.
 const SEARCH_PROMPT = 'kayak';
 const REQUEST_TIMEOUT_MS = 120_000;
+// Agent Gateway refuses a blank `context.view.url`.
+const VIEW_URL = 'https://example.com/';
 
 interface Config {
   mockUrl: string;
@@ -97,60 +100,78 @@ async function send(
 ) {
   const baseUrl = side === 'mock' ? config.mockUrl : config.gatewayUrl;
   const url = baseUrl + CONVERSE_PATH.replace('{org}', encodeURIComponent(config.organizationId));
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.accessToken}`,
-      'Content-Type': 'application/json',
-      Accept: 'text/event-stream, application/json',
-    },
-    body: JSON.stringify({
-      language: config.language,
-      country: config.country,
-      currency: config.currency,
-      agentConfigurationId: config.agentConfigurationId,
-      trackingId: config.trackingId,
-      clientId,
-      ...keys,
-      context: {view: {url: null, referrer: null}, user: {}, capture: false, cart: []},
-      a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [CONVERSE_CATALOG_ID]}},
-      ...step.request,
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  }).catch((error: unknown) => {
+  let response: Response;
+  let body: string;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${config.accessToken}`,
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream, application/json',
+      },
+      body: JSON.stringify({
+        language: config.language,
+        country: config.country,
+        currency: config.currency,
+        agentConfigurationId: config.agentConfigurationId,
+        trackingId: config.trackingId,
+        clientId,
+        ...keys,
+        context: {view: {url: VIEW_URL, referrer: null}, user: {}, capture: false, cart: []},
+        a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [CONVERSE_CATALOG_ID]}},
+        ...step.request,
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    body = await response.text();
+  } catch (error) {
     const cause = error instanceof Error ? (error.cause ?? error) : error;
     throw new Error(
       `The ${side} at ${url} didn't answer ${step.name}: ${cause instanceof Error ? cause.message : String(cause)}`
     );
-  });
-  const body = await response.text();
+  }
   if (!response.ok || !response.headers.get('content-type')?.includes('text/event-stream')) {
     throw new Error(
       `The ${side} answered ${step.name} at ${url} with HTTP ${response.status}: ${body.slice(0, 500)}`
     );
   }
   const events = parseSse(body);
-  // A failed run announces nothing, which would hide what the other side announces.
-  const runError = events.find(({name, data}) => name === 'RUN_ERROR' || data.type === 'RUN_ERROR');
-  if (runError) {
+  // A failed or cut-off run announces nothing, which would hide what the other side announces.
+  const failure = events.find(
+    ({name, data}) => ['RUN_ERROR', 'error'].includes(name) || data.type === 'RUN_ERROR'
+  );
+  if (failure) {
     throw new Error(
-      `The ${side} ended ${step.name} with RUN_ERROR: ${JSON.stringify(runError.data)}`
+      `The ${side} ended ${step.name} with ${failure.name}: ${JSON.stringify(failure.data)}`
     );
+  }
+  const runEvents = events.filter(({name, data}) =>
+    [name, data.type].some((type) => type === 'RUN_STARTED' || type === 'RUN_FINISHED')
+  );
+  const lastRunEvent = runEvents.at(-1);
+  if (!lastRunEvent || ![lastRunEvent.name, lastRunEvent.data.type].includes('RUN_FINISHED')) {
+    throw new Error(`The ${side}'s answer to ${step.name} ended without RUN_FINISHED.`);
   }
   return events;
 }
 
-/** Runs the scenario as one session, and returns the announcements of each step. */
-async function runScenario(config: Config, side: Side): Promise<Announcement[][]> {
+interface StepResult {
+  announcements: Announcement[];
+  surfaces: Set<string>;
+}
+
+/** Runs the scenario as one session, and returns the announcements and surfaces of each step. */
+async function runScenario(config: Config, side: Side): Promise<StepResult[]> {
   const clientId = randomUUID();
   let keys: SessionKeys | undefined;
-  const announcements: Announcement[][] = [];
+  const results: StepResult[] = [];
   for (const step of STEPS) {
     const events = await send(config, side, clientId, step, keys);
     keys = sessionKeysOf(events) ?? keys;
-    announcements.push(collectAnnouncements(events));
+    results.push({announcements: collectAnnouncements(events), surfaces: collectSurfaces(events)});
   }
-  return announcements;
+  return results;
 }
 
 function printStep(step: string, differences: SortedDifference[]) {
@@ -185,8 +206,9 @@ async function main() {
   const differences = STEPS.flatMap(({name}, index) => {
     const sorted = sortDifferences(
       name,
-      compareAnnouncements(mock[index], gateway[index]),
-      knownDifferences
+      compareAnnouncements(mock[index].announcements, gateway[index].announcements),
+      knownDifferences,
+      {mock: mock[index].surfaces, gateway: gateway[index].surfaces}
     );
     printStep(name, sorted);
     return sorted;

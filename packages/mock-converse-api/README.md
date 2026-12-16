@@ -104,10 +104,14 @@ step:
 
 It keys each announcement by the operation that carries its surface (`createSurface` or
 `updateComponents`) and the surface's component types, and ignores ids, text, products and turn ids.
+So two surfaces of a step with the same component types count as one, and an announcement for a
+surface its snapshot doesn't carry is keyed under the operation `none`.
 
 [`known-differences.json`](scripts/compare-gateway/known-differences.json), next to the script,
-lists the known differences, each with its reason. The script exits `0` when only known differences
-remain, and `1` otherwise, or when a request fails. When the gateway changes, fix the mock, or list
+lists the known differences, each with its reason. An announcement only one side makes counts as
+known only when the other side draws the same surface in that step. The script exits `0` when only
+known differences remain, and `1` otherwise, or when a request fails, its stream carries an error,
+or its run doesn't finish. When the gateway changes, fix the mock, or list
 the new difference with its reason. When a known difference no longer shows, the script says so:
 remove it.
 
@@ -117,8 +121,9 @@ CI doesn't run it, since it needs a local gateway. To run it against the
 1. Start the stack (the **Start Converse Stack** launch), so Agent Gateway listens on
    `http://127.0.0.1:8990`.
 2. Start the mock from this checkout (see [Quick start](#quick-start)).
-3. From the stack's `integration/ui-kit`, load the demo's env, which names the organization, agent
-   configuration and token the stack seeds, then run the script:
+3. From the same checkout, load the stack demo's env, which names the organization, agent
+   configuration and token the stack seeds, then run the script. In the stack's own
+   `integration/ui-kit` checkout, the env is at `samples/converse/demo-schema-react/.env`:
 
    ```bash
    set -a && . samples/converse/demo-schema-react/.env && set +a

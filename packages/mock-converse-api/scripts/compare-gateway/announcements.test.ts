@@ -2,6 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {
   collectAnnouncements,
+  collectSurfaces,
   compareAnnouncements,
   parseSse,
   sessionKeysOf,
@@ -129,6 +130,24 @@ describe('collectAnnouncements', () => {
   });
 });
 
+describe('collectSurfaces', () => {
+  it('lists the operation and component types of each surface, whether announced or not', () => {
+    const raw =
+      snapshot([createSurface('a', ['ProductList', 'CommerceSearch'])]) +
+      snapshot([updateComponents('b', ['Text'])], undefined, {named: false});
+
+    expect(collectSurfaces(parseSse(raw))).toEqual(
+      new Set(['createSurface [CommerceSearch, ProductList]', 'updateComponents [Text]'])
+    );
+  });
+});
+
+describe('parseSse', () => {
+  it('keeps a named frame whose data is not JSON, with empty data', () => {
+    expect(parseSse('event:error\ndata:upstream failed\n\n')).toEqual([{name: 'error', data: {}}]);
+  });
+});
+
 describe('sessionKeysOf', () => {
   it('returns the keys of the last event that carries both', () => {
     const events = parseSse(
@@ -238,6 +257,7 @@ describe('compareAnnouncements', () => {
 });
 
 describe('sortDifferences', () => {
+  const bothDraw = (...keys: string[]) => ({mock: new Set(keys), gateway: new Set(keys)});
   const productSurface = (components: string[], policy: Record<string, unknown>) =>
     announce(
       snapshot([createSurface('s', components)], {
@@ -249,11 +269,23 @@ describe('sortDifferences', () => {
     const sorted = sortDifferences(
       'prompt "kayak"',
       compareAnnouncements(productSurface(['CommerceSearch', 'ProductList'], {logOnly: true}), []),
-      knownDifferences
+      knownDifferences,
+      bothDraw('createSurface [CommerceSearch, ProductList]')
     );
 
     expect(sorted).toHaveLength(2);
     expect(sorted.every(({known}) => known === knownDifferences[0])).toBe(true);
+  });
+
+  it('leaves them unknown when the gateway draws no such surface', () => {
+    const sorted = sortDifferences(
+      'prompt "kayak"',
+      compareAnnouncements(productSurface(['CommerceSearch', 'ProductList'], {logOnly: true}), []),
+      knownDifferences,
+      {mock: new Set(['createSurface [CommerceSearch, ProductList]']), gateway: new Set()}
+    );
+
+    expect(sorted.map(({known}) => known)).toEqual([undefined, undefined]);
   });
 
   it.each([
@@ -269,7 +301,12 @@ describe('sortDifferences', () => {
         ? compareAnnouncements(announcements, [])
         : compareAnnouncements([], announcements);
 
-    const sorted = sortDifferences('prompt "kayak"', differences, knownDifferences);
+    const sorted = sortDifferences(
+      'prompt "kayak"',
+      differences,
+      knownDifferences,
+      bothDraw('createSurface [ProductList]')
+    );
 
     expect(sorted.map(({known}) => known)).toEqual([undefined, undefined]);
   });
@@ -278,7 +315,8 @@ describe('sortDifferences', () => {
     const sorted = sortDifferences(
       'prompt "kayak"',
       compareAnnouncements(productSurface(['Text'], {logOnly: true}), []),
-      knownDifferences
+      knownDifferences,
+      bothDraw('createSurface [Text]')
     );
 
     expect(sorted.map(({known}) => known)).toEqual([undefined, undefined]);
@@ -288,8 +326,12 @@ describe('sortDifferences', () => {
     const known: KnownDifference = {reason: 'r', difference: 'onlyMock', steps: ['initialize']};
     const differences = compareAnnouncements(productSurface(['ProductList'], {}), []);
 
-    expect(sortDifferences('initialize', differences, [known])[0].known).toBe(known);
-    expect(sortDifferences('prompt "kayak"', differences, [known])[0].known).toBeUndefined();
+    const surfaces = bothDraw('createSurface [ProductList]');
+
+    expect(sortDifferences('initialize', differences, [known], surfaces)[0].known).toBe(known);
+    expect(
+      sortDifferences('prompt "kayak"', differences, [known], surfaces)[0].known
+    ).toBeUndefined();
   });
 
   it('describes a policy difference with both policies', () => {
@@ -299,7 +341,8 @@ describe('sortDifferences', () => {
         productSurface(['ProductList'], {logOnly: true}),
         productSurface(['ProductList'], {})
       ),
-      []
+      [],
+      bothDraw('createSurface [ProductList]')
     );
 
     expect(sorted[0]).toEqual({

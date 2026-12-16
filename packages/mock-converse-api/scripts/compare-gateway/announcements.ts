@@ -63,7 +63,10 @@ interface SseEvent {
   data: Record<string, unknown>;
 }
 
-/** Splits a server-sent event stream into events whose data is a JSON object. */
+/**
+ * Splits a server-sent event stream into events. Data that isn't a JSON object reads as `{}`, so an
+ * error frame with plain-text data still counts.
+ */
 export function parseSse(raw: string): SseEvent[] {
   const events: SseEvent[] = [];
   for (const frame of raw.replace(/\r\n/g, '\n').split('\n\n')) {
@@ -76,17 +79,16 @@ export function parseSse(raw: string): SseEvent[] {
         dataLines.push(line.slice('data:'.length).replace(/^ /, ''));
       }
     }
-    if (dataLines.length === 0) {
+    if (dataLines.length === 0 && name === 'message') {
       continue;
     }
+    let data: unknown;
     try {
-      const data: unknown = JSON.parse(dataLines.join('\n'));
-      if (isRecord(data)) {
-        events.push({name, data});
-      }
+      data = JSON.parse(dataLines.join('\n'));
     } catch {
-      // A frame that isn't JSON carries no announcement.
+      data = {};
     }
+    events.push({name, data: isRecord(data) ? data : {}});
   }
   return events;
 }
@@ -152,9 +154,31 @@ export function collectAnnouncements(events: SseEvent[]): Announcement[] {
   return announcements;
 }
 
+/** The operation and component types of every surface the stream's snapshots carry. */
+export function collectSurfaces(events: SseEvent[]): Set<string> {
+  const keys = new Set<string>();
+  for (const {name, data} of events) {
+    if (name !== 'ACTIVITY_SNAPSHOT' && data.type !== 'ACTIVITY_SNAPSHOT') {
+      continue;
+    }
+    const content = isRecord(data.content) ? data.content.messages : undefined;
+    for (const {operation, components} of surfacesOf(content).values()) {
+      keys.add(surfaceKey({operation, components: [...components].sort()}));
+    }
+  }
+  return keys;
+}
+
+export function surfaceKey({
+  operation,
+  components,
+}: Pick<Announcement, 'operation' | 'components'>): string {
+  return `${operation} [${components.join(', ')}]`;
+}
+
 /** What identifies an announcement on both sides: everything but its policy. */
-export function announcementKey({kind, action, operation, components}: Announcement): string {
-  return `${kind} ${action} on ${operation} [${components.join(', ')}]`;
+export function announcementKey(announcement: Announcement): string {
+  return `${announcement.kind} ${announcement.action} on ${surfaceKey(announcement)}`;
 }
 
 export function policyOf({policy}: Announcement): string {
@@ -190,23 +214,32 @@ export function compareAnnouncements(
   return differences;
 }
 
-/** Each difference of the step, with the known difference that explains it, if any. */
+/**
+ * Each difference of the step, with the known difference that explains it, if any. An announcement
+ * only one side makes is known only when the other side carries the same surface in the step: a
+ * side that drew no such surface, such as one whose search failed, differs in more than its
+ * announcements.
+ */
 export function sortDifferences(
   step: string,
   differences: StepDifferences,
-  knownDifferences: KnownDifference[]
+  knownDifferences: KnownDifference[],
+  surfaces: {mock: Set<string>; gateway: Set<string>}
 ): SortedDifference[] {
   const sorted: SortedDifference[] = [];
   for (const difference of ['onlyMock', 'onlyGateway'] as const) {
+    const otherSurfaces = difference === 'onlyMock' ? surfaces.gateway : surfaces.mock;
     for (const announcement of differences[difference]) {
       sorted.push({
         step,
         difference,
         key: announcementKey(announcement),
         detail: policyOf(announcement),
-        known: knownDifferences.find((known) =>
-          matches(known, step, difference, announcement, announcement.policy)
-        ),
+        known: otherSurfaces.has(surfaceKey(announcement))
+          ? knownDifferences.find((known) =>
+              matches(known, step, difference, announcement, announcement.policy)
+            )
+          : undefined,
       });
     }
   }
