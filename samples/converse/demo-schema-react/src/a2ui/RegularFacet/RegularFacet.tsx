@@ -22,7 +22,8 @@ export const RegularFacet = createSurfaceView(
     name: 'RegularFacet',
     schema: RegularFacetPropsSchema,
   },
-  ({props, dispatch}) => {
+  ({props, dispatch: dispatchAction}) => {
+    const dispatch = (action: RegularFacetAction) => dispatchAction(action);
     const search = useOptimisticFacetSearch(props.facetSearch?.query ?? '', dispatch);
     const optimisticFacet = useOptimisticRegularFacet(props, dispatch);
 

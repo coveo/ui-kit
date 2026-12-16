@@ -6,6 +6,7 @@ import {CartProvider} from '../../cart/CartProvider.js';
 import {createFakeCartStore, type FakeCartStore} from '../../test/fake-cart-store.js';
 import {mountSurface} from '../mount-surface.harness.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
+import {EarlierTurnContext} from '../surface-controls.js';
 
 afterEach(() => cleanup());
 
@@ -156,5 +157,29 @@ describe('BundleDisplay slots', () => {
 
     expect(await screen.findByText('boards')).toBeDefined();
     expect(screen.queryByText('Surfboard')).toBeNull();
+  });
+
+  it("disables a slot component's surface controls in an earlier turn", async () => {
+    mountSurface({
+      wrapper: ({children}) => (
+        <EarlierTurnContext.Provider value={true}>{children}</EarlierTurnContext.Provider>
+      ),
+      component: {component: 'BundleDisplay', heading: 'Surf kit', tiers: TIERS},
+      children: [
+        {
+          id: 'starter_board',
+          component: 'QuerySummary',
+          query: 'boards',
+          firstIndex: 1,
+          lastIndex: 12,
+          totalEntries: 43,
+        },
+        {id: 'starter_wax', component: 'ProductSummary', categoryLabel: 'Wax', product: WAX},
+        {id: 'pro_board', component: 'ProductSummary', categoryLabel: 'Board', product: PRO_BOARD},
+      ],
+    });
+
+    const summary = await screen.findByText('boards');
+    expect(summary.closest('fieldset[data-surface-controls]')).toHaveProperty('disabled', true);
   });
 });

@@ -4,6 +4,7 @@ import {
   useA2uiSurface,
   useNodeView,
   type NodeViewProps,
+  type ReactA2uiComponentProps,
   type ReactCatalogComponent,
   type ReactComponentImplementation,
 } from '@a2ui/react';
@@ -29,6 +30,17 @@ export interface SurfaceViewProps<Props> {
   componentId: string;
 }
 
+/** Drawn around a renderer, with the id of the node it draws. */
+export type SurfaceViewFrame = FC<{componentId: string; children: ReactNode}>;
+
+/** A catalog component built with {@link createSurfaceView}. */
+export interface SurfaceViewImplementation extends ReactComponentImplementation {
+  /** The same component, with its renderer drawn inside `Frame`, through `view` and `render`. */
+  framed(Frame: SurfaceViewFrame): SurfaceViewImplementation;
+}
+
+const NO_FRAME: SurfaceViewFrame = ({children}) => children;
+
 /**
  * Builds a catalog component that the surface draws through its `view({node, buildChild})`: the
  * renderer gets the node's resolved props from `useNodeView`, its surface from `useA2uiSurface`,
@@ -39,11 +51,13 @@ export interface SurfaceViewProps<Props> {
  */
 export function createSurfaceView<Api extends ComponentApi>(
   api: Api,
-  Renderer: FC<SurfaceViewProps<ResolveA2uiProps<InferredComponentApiSchemaType<Api>>>>
-): ReactComponentImplementation {
+  Renderer: FC<SurfaceViewProps<ResolveA2uiProps<InferredComponentApiSchemaType<Api>>>>,
+  Frame: SurfaceViewFrame = NO_FRAME
+): SurfaceViewImplementation {
   type Props = ResolveA2uiProps<InferredComponentApiSchemaType<Api>>;
   const MemoizedRenderer = memo(Renderer);
   MemoizedRenderer.displayName = api.name;
+
   const View: FC<NodeViewProps> = ({node, buildChild}) => {
     const {viewProps, viewBuildChild} = useNodeView(node, buildChild);
     const surface = useA2uiSurface();
@@ -54,24 +68,43 @@ export function createSurfaceView<Api extends ComponentApi>(
       [surface, componentId]
     );
     return (
-      <MemoizedRenderer
-        props={viewProps as Props}
-        buildChild={viewBuildChild}
-        dispatch={dispatch}
-        surface={surface}
-        componentId={componentId}
-      />
+      <Frame componentId={componentId}>
+        <MemoizedRenderer
+          props={viewProps as Props}
+          buildChild={viewBuildChild}
+          dispatch={dispatch}
+          surface={surface}
+          componentId={componentId}
+        />
+      </Frame>
     );
   };
   View.displayName = `${api.name}.view`;
-  const {render} = createComponentImplementation(api, ({props, buildChild, context}) => (
-    <MemoizedRenderer
-      props={props}
-      buildChild={buildChild}
-      dispatch={(action) => context.dispatchAction(action)}
-      surface={context.dataContext.surface as SurfaceModel<ReactCatalogComponent> | undefined}
-      componentId={context.componentModel.id}
-    />
-  ));
-  return {...api, render, view: View};
+
+  const RenderFromContext: FC<ReactA2uiComponentProps<Props>> = ({props, buildChild, context}) => {
+    const dispatch = useCallback(
+      (action: SurfaceAction) => context.dispatchAction(action),
+      [context]
+    );
+    const componentId = context.componentModel.id;
+    return (
+      <Frame componentId={componentId}>
+        <MemoizedRenderer
+          props={props}
+          buildChild={buildChild}
+          dispatch={dispatch}
+          surface={context.dataContext.surface as SurfaceModel<ReactCatalogComponent> | undefined}
+          componentId={componentId}
+        />
+      </Frame>
+    );
+  };
+  const {render} = createComponentImplementation(api, RenderFromContext);
+
+  return {
+    ...api,
+    render,
+    view: View,
+    framed: (OuterFrame) => createSurfaceView(api, Renderer, OuterFrame),
+  };
 }

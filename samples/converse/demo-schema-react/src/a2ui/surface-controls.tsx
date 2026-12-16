@@ -1,6 +1,7 @@
 import {createContext, useContext, useLayoutEffect, type ReactNode} from 'react';
-import {useA2uiSurface, type ReactComponentImplementation} from '@a2ui/react';
+import {useA2uiSurface} from '@a2ui/react';
 import {useComponentActionError} from './session-request.js';
+import type {SurfaceViewImplementation} from './surface-view.js';
 import styles from './surfaces.module.css';
 
 /** Whether the surfaces drawn below belong to an earlier turn, whose actions the session ignores. */
@@ -76,7 +77,7 @@ function ComponentActionErrorNote({componentId}: {componentId: string}) {
   return message === undefined ? null : <ActionErrorMessage message={message} />;
 }
 
-function SurfaceControls({children}: {children: ReactNode}) {
+function SurfaceControls({componentId, children}: {componentId: string; children: ReactNode}) {
   const earlier = useContext(EarlierTurnContext);
   return (
     <fieldset
@@ -86,6 +87,7 @@ function SurfaceControls({children}: {children: ReactNode}) {
       role="none"
     >
       {children}
+      <ComponentActionErrorNote componentId={componentId} />
     </fieldset>
   );
 }
@@ -95,23 +97,7 @@ function SurfaceControls({children}: {children: ReactNode}) {
  * chip, so an earlier turn disables them and the failure of its last action shows right after it.
  * Other controls, such as opening a product or adding it to the cart, never act on the surface and
  * stay enabled.
- *
- * The surface draws the component through its `view`, which the component must have.
  */
-export function actsOnSurface(
-  component: ReactComponentImplementation
-): ReactComponentImplementation {
-  const {view: View} = component;
-  if (!View) {
-    throw new Error(`${component.name} acts on its surface, so it must be drawn through a view.`);
-  }
-  return {
-    ...component,
-    view: (props) => (
-      <SurfaceControls>
-        <View {...props} />
-        <ComponentActionErrorNote componentId={props.node.componentId} />
-      </SurfaceControls>
-    ),
-  };
+export function actsOnSurface(component: SurfaceViewImplementation): SurfaceViewImplementation {
+  return component.framed(SurfaceControls);
 }

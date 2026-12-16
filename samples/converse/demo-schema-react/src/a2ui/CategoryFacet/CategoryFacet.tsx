@@ -39,7 +39,8 @@ export const CategoryFacet = createSurfaceView(
     name: 'CategoryFacet',
     schema: CategoryFacetPropsSchema,
   },
-  ({props, dispatch}) => {
+  ({props, dispatch: dispatchAction}) => {
+    const dispatch = (action: CategoryFacetAction) => dispatchAction(action);
     const labelId = useId();
     const searchInputId = useId();
 

@@ -18,7 +18,8 @@ export const Breadbox = createSurfaceView(
     name: 'Breadbox',
     schema: BreadboxPropsSchema,
   },
-  ({props, dispatch}) => {
+  ({props, dispatch: dispatchAction}) => {
+    const dispatch = (action: BreadboxAction) => dispatchAction(action);
     const {facets, deselect, clearAll} = useOptimisticBreadbox(props, dispatch);
     const section = useRef<HTMLElement>(null);
     const keepFocusAfterRemoving = useRemovalFocus(section, facets);

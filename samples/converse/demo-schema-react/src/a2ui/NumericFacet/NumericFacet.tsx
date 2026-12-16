@@ -15,7 +15,8 @@ export const NumericFacet = createSurfaceView(
     name: 'NumericFacet',
     schema: NumericFacetPropsSchema,
   },
-  ({props, dispatch}) => {
+  ({props, dispatch: dispatchAction}) => {
+    const dispatch = (action: NumericFacetAction) => dispatchAction(action);
     const labelId = useId();
     const startId = useId();
     const endId = useId();
