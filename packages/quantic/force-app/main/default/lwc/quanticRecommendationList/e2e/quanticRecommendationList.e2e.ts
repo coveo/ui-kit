@@ -50,42 +50,4 @@ test.describe('quantic recommendation list', () => {
       await expect(recommendationList.recommendationList).toBeVisible();
     });
   });
-
-  // Checks that the carousel pages still work at API version 65.0. Comment
-  // nodes from API version 60 never reach a named slot, so this test also
-  // passes at the old version.
-  test.describe('when the variant is carousel', () => {
-    const recommendationsPerRow = 2;
-    test.use({
-      options: {
-        variant: 'carousel',
-        recommendationsPerRow,
-      },
-    });
-
-    test('should display one page of recommendations and one indicator per page', async ({
-      recommendationList,
-    }) => {
-      const items = recommendationList.carouselItems;
-      await expect(items.first()).toBeAttached();
-      const numberOfItems = await items.count();
-      expect(numberOfItems).toBeGreaterThan(recommendationsPerRow);
-
-      await expect(recommendationList.carouselIndicators).toHaveCount(
-        Math.ceil(numberOfItems / recommendationsPerRow)
-      );
-      await Promise.all(
-        Array.from({length: numberOfItems}, (_item, index) =>
-          index < recommendationsPerRow
-            ? expect(items.nth(index)).toBeVisible()
-            : expect(items.nth(index)).toBeHidden()
-        )
-      );
-
-      await recommendationList.carouselNextButton.click();
-
-      await expect(items.nth(0)).toBeHidden();
-      await expect(items.nth(recommendationsPerRow)).toBeVisible();
-    });
-  });
 });

@@ -20,10 +20,4 @@ export class FacetManagerObject {
   getFacetManagerItemByIndex(index: number): Locator {
     return this.facetManagerItems.nth(index);
   }
-
-  getFacetValuesByFacetId(facetId: string): Locator {
-    return this.facetManager
-      .locator(`[data-facet-id="${facetId}"]`)
-      .getByTestId('facet__value');
-  }
 }

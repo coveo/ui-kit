@@ -40,10 +40,6 @@ useCaseTestCases.forEach((useCase) => {
       });
     });
 
-    // Checks that the quickview content and its focus handling still work at
-    // API version 65.0. Comment nodes from API version 60 never reach a named
-    // slot, so this test also passes at the old version. The focus helper Jest
-    // tests cover the comment nodes.
     test.describe('when the quickview is open', () => {
       test.beforeEach(async ({resultQuickview, search}) => {
         await search.mockQuickviewResponse(
