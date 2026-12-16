@@ -60,6 +60,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isA2uiMessage(message: unknown): message is A2uiMessage {
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: only asked of a message rendererRejection accepted, a record of this version; it narrows the type.
   return isRecord(message) && message['version'] === RENDERER_PROTOCOL_VERSION;
 }
 
@@ -142,6 +143,7 @@ export function inRendererProtocol(messages: readonly unknown[]): readonly unkno
 
 function operationSurfaceId(message: A2uiMessage, operation: string): string | null {
   const body = message[operation];
+  // Stryker disable next-line ConditionalExpression: rendererRejection accepted the message, so a surface operation's body names a string surfaceId; the check narrows the type.
   return isRecord(body) && typeof body['surfaceId'] === 'string' ? body['surfaceId'] : null;
 }
 

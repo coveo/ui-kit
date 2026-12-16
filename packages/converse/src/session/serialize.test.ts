@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import {describe, expect, it} from 'vitest';
 import {
   restoreSession,
@@ -9,7 +10,7 @@ import {
   type SerializedSession,
 } from './serialize.js';
 import type {SessionStoreState} from './store.js';
-import type {Turn, TurnResponse} from './types.js';
+import type {StoredTurn, Turn, TurnResponse} from './types.js';
 
 const CATALOG_ID = 'catalog-1';
 
@@ -134,9 +135,18 @@ describe('serializeSession', () => {
 describe('restoreSession', () => {
   it('rejects an unsupported version without partially populating a session', () => {
     const bad = {version: 999, turns: []} as unknown as SerializedSession;
-    expect(() => restoreSession(bad, {catalogId: CATALOG_ID})).toThrow(
-      UnsupportedSerializedSessionVersionError
-    );
+    let caught: unknown;
+    try {
+      restoreSession(bad, {catalogId: CATALOG_ID});
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(caught).toBeInstanceOf(UnsupportedSerializedSessionVersionError);
+    expect(caught).toMatchObject({
+      name: 'UnsupportedSerializedSessionVersionError',
+      message: `Unsupported serialized-session version: 999. This client supports version ${SERIALIZED_SESSION_VERSION}.`,
+    });
   });
 
   it.each([
@@ -159,7 +169,12 @@ describe('restoreSession', () => {
       }
 
       expect(caught).toBeInstanceOf(SerializedSessionCatalogIdMismatchError);
-      expect(caught).toMatchObject({serializedCatalogId: id, catalogId: CATALOG_ID});
+      expect(caught).toMatchObject({
+        name: 'SerializedSessionCatalogIdMismatchError',
+        message: `Serialized-session catalog ID mismatch: ${String(id)}. This session declares ${CATALOG_ID}.`,
+        serializedCatalogId: id,
+        catalogId: CATALOG_ID,
+      });
       expect(produced).toBeUndefined();
     }
   );
@@ -362,5 +377,93 @@ describe('restoreSession', () => {
     // Surfaces are re-derived from `activities` via the fold's derivation, not
     // read from the (never-persisted) input value: empty activities → [].
     expect(restored.turns[0].response.surfaces).toEqual([]);
+  });
+
+  it('does not feed non-surface activity messages to the renderer on restore', () => {
+    const restored = restoreSession(
+      serializeSession(
+        state({
+          turns: [
+            turn({
+              id: 't1',
+              response: {
+                activities: [
+                  {
+                    id: 'other',
+                    kind: 'tool',
+                    replace: false,
+                    payload: {
+                      messages: [{version: '1.0', createSurface: {surfaceId: 'not-a-surface'}}],
+                    },
+                  },
+                ],
+              },
+            }),
+          ],
+        }),
+        CATALOG_ID
+      ),
+      {catalogId: CATALOG_ID}
+    );
+
+    expect(restored.rendererStream?.messages).toEqual([]);
+  });
+
+  it('restores optional session keys only when they were persisted (ADR-011)', () => {
+    const optionalString = fc.oneof(fc.constant(undefined), fc.string({maxLength: 24}));
+    fc.assert(
+      fc.property(
+        optionalString,
+        optionalString,
+        optionalString,
+        (sessionId, sessionToken, activeTurnId) => {
+          const original = state({
+            turns: [],
+            ...(sessionId !== undefined && {sessionId}),
+            ...(sessionToken !== undefined && {sessionToken}),
+            ...(activeTurnId !== undefined && {activeTurnId}),
+          });
+          const serialized = serializeSession(original, CATALOG_ID);
+          const restored = restoreSession(serialized, {catalogId: CATALOG_ID});
+
+          expect(Object.hasOwn(serialized, 'sessionId')).toBe(sessionId !== undefined);
+          expect(Object.hasOwn(serialized, 'sessionToken')).toBe(sessionToken !== undefined);
+          expect(Object.hasOwn(serialized, 'activeTurnId')).toBe(activeTurnId !== undefined);
+          expect(serialized.sessionId).toBe(sessionId);
+          expect(serialized.sessionToken).toBe(sessionToken);
+          expect(serialized.activeTurnId).toBe(activeTurnId);
+          expect(Object.hasOwn(restored, 'sessionId')).toBe(sessionId !== undefined);
+          expect(Object.hasOwn(restored, 'sessionToken')).toBe(sessionToken !== undefined);
+          expect(Object.hasOwn(restored, 'activeTurnId')).toBe(activeTurnId !== undefined);
+          expect(restored.sessionId).toBe(sessionId);
+          expect(restored.sessionToken).toBe(sessionToken);
+          expect(restored.activeTurnId).toBe(activeTurnId);
+          expect(Object.hasOwn(restored, 'initialization')).toBe(false);
+        }
+      ),
+      {numRuns: 100}
+    );
+  });
+
+  it('restores private server turn IDs only when explicitly requested (ADR-011)', () => {
+    const serialized = serializeSession(
+      state({
+        turns: [
+          {...turn({id: 'private'}), serverTurnId: 'server-turn-1'} as StoredTurn,
+          turn({id: 'public'}),
+        ],
+      }),
+      CATALOG_ID
+    );
+
+    const publicRestore = restoreSession(serialized, {catalogId: CATALOG_ID});
+    const privateRestore = restoreSession(serialized, {
+      catalogId: CATALOG_ID,
+      keepServerTurnIds: true,
+    });
+
+    expect(publicRestore.turns[0]).not.toHaveProperty('serverTurnId');
+    expect(privateRestore.turns[0]).toHaveProperty('serverTurnId', 'server-turn-1');
+    expect(privateRestore.turns[1]).not.toHaveProperty('serverTurnId');
   });
 });
