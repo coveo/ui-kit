@@ -98,7 +98,7 @@ By default, the session sends every request to `https://<organizationId>.org.cov
 
 The access token, `agentConfigurationId` and `trackingId` come from your Coveo organization. See the Coveo documentation for how to get them.
 
-The context providers are synchronous. The session calls them before every request and never stores or serializes what they return.
+The context providers are synchronous. The session calls them before every request and never serializes what they return. A request it sends again after renewing the access token, and a concurrent action that waited for a renewal, keep the context they were built with, except that consent withdrawn meanwhile removes the shopper's identifiers.
 
 ### Consent
 

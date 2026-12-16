@@ -154,7 +154,9 @@ export interface SubmitPromptAction {
  *
  * @remarks
  * The context providers are synchronous functions the session calls before every request, so each
- * request carries the app's current context and the session keeps no copy of it.
+ * request carries the app's current context. A request resent after renewing the access token, and
+ * a concurrent action that waited for a renewal, keep the context they were built with, except that
+ * consent withdrawn meanwhile removes the shopper's identifiers.
  *
  * @group Session
  */
