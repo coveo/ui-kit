@@ -7,7 +7,7 @@ import priceStyles from '../a2ui/product-price.module.css';
  */
 export const PRICE_CASES: Array<{
   case: string;
-  prices: {ec_price?: number; ec_promo_price?: number};
+  prices: {ec_price?: number | null; ec_promo_price?: number | null};
   price: number;
   originalPrice?: number;
 }> = [
@@ -21,6 +21,8 @@ export const PRICE_CASES: Array<{
   {case: 'a higher promotional price', prices: {ec_price: 100, ec_promo_price: 120}, price: 100},
   {case: 'no promotional price', prices: {ec_price: 100}, price: 100},
   {case: 'no regular price', prices: {ec_promo_price: 80}, price: 80},
+  {case: 'a null promotional price', prices: {ec_price: 100, ec_promo_price: null}, price: 100},
+  {case: 'a null regular price', prices: {ec_price: null, ec_promo_price: 80}, price: 80},
 ];
 
 export const formatUsd = (value: number) => `$${value.toFixed(2)}`;

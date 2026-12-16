@@ -1,7 +1,8 @@
 import {useId} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {ProductResearchCardPropsSchema} from '@coveo/converse-schema/zod3';
-import {A2UIProductCard, displayedPriceProps} from '../ProductCard/ProductCard.js';
+import {displayedPriceProps} from '../../context/displayed-price.js';
+import {A2UIProductCard} from '../ProductCard/ProductCard.js';
 import {A2UISkeleton} from '../Skeleton/Skeleton.js';
 import {
   DEFAULT_MAX_LINKS,

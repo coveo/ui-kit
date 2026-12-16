@@ -539,7 +539,10 @@ describe('InstantProducts children', () => {
 });
 
 describe('InstantProducts prices', () => {
-  it.each(PRICE_CASES)('shows only the displayed price for $case', async ({prices, price}) => {
+  // Its props schema rejects a null price, so the panel never renders such a product.
+  const numericCases = PRICE_CASES.filter(({prices}) => !Object.values(prices).includes(null));
+
+  it.each(numericCases)('shows only the displayed price for $case', async ({prices, price}) => {
     const answerWithPrices: ConverseHandler = (request) =>
       request.action?.name === 'fetchInstantProducts'
         ? sseResponse(

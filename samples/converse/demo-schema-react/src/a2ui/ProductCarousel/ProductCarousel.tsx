@@ -3,7 +3,8 @@ import {useState, useRef, useEffect, useCallback} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import type {Product} from '@coveo/converse-schema';
 import {ProductCarouselPropsSchema} from '@coveo/converse-schema/zod3';
-import {A2UIProductCard, displayedPriceProps} from '../ProductCard/ProductCard.js';
+import {displayedPriceProps} from '../../context/displayed-price.js';
+import {A2UIProductCard} from '../ProductCard/ProductCard.js';
 import styles from './ProductCarousel.module.css';
 
 /**
