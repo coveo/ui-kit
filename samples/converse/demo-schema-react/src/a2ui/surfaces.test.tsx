@@ -114,6 +114,40 @@ const WITH_GROUPED_LIST = [
   },
 ] as unknown as A2uiMessage[];
 
+/** The page size select beside a facet whose search shows results. */
+const WITH_FACET_SEARCH = [
+  ...surfaceMessages(SURFACE_ID),
+  {
+    version: '1.0',
+    updateComponents: {
+      surfaceId: SURFACE_ID,
+      components: [
+        {id: ROOT_COMPONENT_ID, component: 'LayoutStack', children: ['page_size', 'color']},
+        {id: 'page_size', component: 'PageSize', pageSize: {'@path': '/state/root/pageSize'}},
+        {
+          id: 'color',
+          component: 'RegularFacet',
+          field: 'ec_color',
+          displayName: 'Color',
+          hasActiveValues: false,
+          canShowMoreValues: false,
+          canShowLessValues: false,
+          values: [],
+          facetSearch: {'@path': '/state/color/facetSearch'},
+        },
+      ],
+    },
+  },
+  {
+    version: '1.0',
+    updateDataModel: {
+      surfaceId: SURFACE_ID,
+      path: '/state/color/facetSearch',
+      value: {query: 'bl', canShowMoreResults: false, results: []},
+    },
+  },
+] as unknown as A2uiMessage[];
+
 const MESSAGES = surfaceMessages(SURFACE_ID);
 
 /** A session whose request in flight locks the surface, or that is idle. */
@@ -339,6 +373,21 @@ describe('TurnSurfaces while a request is in flight', () => {
 
     rerender(<Turn interactive searching cart={cart} messages={WITH_PRODUCTS} />);
     rerender(<Turn interactive cart={cart} messages={WITH_PRODUCTS} />);
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('leaves the focus on the body when the shopper pressed another control during the request', async () => {
+    const {rerender} = render(<Turn interactive messages={WITH_FACET_SEARCH} />);
+    await waitFor(() => expect(isDisabled(pageSizeSelect())).toBe(false));
+    const select = pageSizeSelect() as HTMLSelectElement;
+    select.focus();
+    select.blur();
+
+    rerender(<Turn interactive searching messages={WITH_FACET_SEARCH} />);
+    // Safari records the press of a button without focusing it.
+    fireEvent.pointerDown(screen.getByRole('button', {name: 'Clear Color search'}));
+    rerender(<Turn interactive messages={WITH_FACET_SEARCH} />);
 
     expect(document.activeElement).toBe(document.body);
   });
