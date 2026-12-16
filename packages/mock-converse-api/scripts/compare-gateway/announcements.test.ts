@@ -311,6 +311,42 @@ describe('sortDifferences', () => {
     expect(sorted.map(({known}) => known)).toEqual([undefined, undefined]);
   });
 
+  it('leaves an action unknown on a surface whose components do not dispatch it', () => {
+    const sorted = sortDifferences(
+      'prompt "kayak"',
+      compareAnnouncements(
+        announce(
+          snapshot([createSurface('s', ['CommerceSearch', 'ProductList'])], {
+            concurrentActions: {s: {documentClick: {logOnly: true}}},
+          })
+        ),
+        []
+      ),
+      knownDifferences,
+      bothDraw('createSurface [CommerceSearch, ProductList]')
+    );
+
+    expect(sorted.map(({known}) => known)).toEqual([undefined]);
+  });
+
+  it('explains documentClick on a comparison surface', () => {
+    const sorted = sortDifferences(
+      'prompt "kayak"',
+      compareAnnouncements(
+        announce(
+          snapshot([createSurface('s', ['ComparisonTable'])], {
+            concurrentActions: {s: {documentClick: {logOnly: true}}},
+          })
+        ),
+        []
+      ),
+      knownDifferences,
+      bothDraw('createSurface [ComparisonTable]')
+    );
+
+    expect(sorted.map(({known}) => known)).toEqual([knownDifferences[0]]);
+  });
+
   it('leaves them unknown on a surface without a product or document component', () => {
     const sorted = sortDifferences(
       'prompt "kayak"',

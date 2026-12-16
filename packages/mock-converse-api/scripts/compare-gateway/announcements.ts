@@ -44,8 +44,11 @@ export interface KnownDifference {
   steps?: string[];
   kind?: AnnouncementKind;
   actions?: string[];
-  /** Matches when the surface has at least one of these component types. */
-  componentsIncludeAnyOf?: string[];
+  /**
+   * The actions it covers by component type: matches when the surface has a component type whose
+   * list holds the action.
+   */
+  actionsByComponent?: Record<string, string[]>;
   /** Matches when the side that announces it, for `onlyMock` or `onlyGateway`, has this policy. */
   policy?: Record<string, unknown>;
 }
@@ -270,8 +273,10 @@ function matches(
     (known.steps === undefined || known.steps.includes(step)) &&
     (known.kind === undefined || known.kind === announcement.kind) &&
     (known.actions === undefined || known.actions.includes(announcement.action)) &&
-    (known.componentsIncludeAnyOf === undefined ||
-      known.componentsIncludeAnyOf.some((type) => announcement.components.includes(type))) &&
+    (known.actionsByComponent === undefined ||
+      announcement.components.some((type) =>
+        known.actionsByComponent?.[type]?.includes(announcement.action)
+      )) &&
     (known.policy === undefined ||
       (policy !== undefined && canonicalJson(known.policy) === canonicalJson(policy)))
   );
