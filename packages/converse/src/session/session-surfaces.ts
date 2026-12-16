@@ -104,11 +104,10 @@ function deriveSurfaceRuns(
       for (const message of Array.isArray(messages) ? messages : []) {
         const {created, deleted} = surfaceLifecycle(message);
         if (created !== undefined) {
-          const runIds = live.has(created) ? [creatorTurnIds] : [ownerTurnIds, creatorTurnIds];
-          for (const ids of runIds) {
-            if (turnId === undefined) {
-              ids.delete(created);
-            } else {
+          // The initialization's activities come first, so a surface it creates has no turn yet.
+          if (turnId !== undefined) {
+            const runIds = live.has(created) ? [creatorTurnIds] : [ownerTurnIds, creatorTurnIds];
+            for (const ids of runIds) {
               ids.set(created, turnId);
             }
           }
@@ -119,8 +118,8 @@ function deriveSurfaceRuns(
           }
           live.add(created);
         } else if (deleted !== undefined) {
+          // Only live surfaces are asked for their creator, and one created again gets a new one.
           ownerTurnIds.delete(deleted);
-          creatorTurnIds.delete(deleted);
           restoredIds.delete(deleted);
           live.delete(deleted);
         }
