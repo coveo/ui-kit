@@ -23,8 +23,10 @@ export default {
   ],
   incremental: true,
   incrementalFile: 'reports/mutation/stryker-incremental.json',
-  thresholds: {high: 80, low: 60, break: null},
-  concurrency: 8,
+  // Every mutant is killed or marked equivalent with its reason in the source, so any survivor
+  // fails the run: a new survivor is either a missing rule (a law or a test) or a mutant to explain.
+  thresholds: {high: 100, low: 99, break: 100},
+  // Stryker's default, one runner per CPU but one: 8 overloads a 4-CPU CI runner.
   reporters: ['clear-text', 'progress', 'html', 'json'],
   htmlReporter: {fileName: 'reports/mutation/mutation.html'},
   jsonReporter: {fileName: 'reports/mutation/mutation.json'},
