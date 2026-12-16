@@ -9,21 +9,16 @@ import {
 import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
 import {buildRestoreSnapshot} from './restore-snapshot.js';
 
-// TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build the component
-// through `view({node, buildChild})`, read `dataModel`, `componentsModel` and `id` from
-// `useA2uiSurface()`, and dispatch with its `dispatchAction(action, node.componentId)`.
-/** The part of a renderer component context that the search history reads. */
-export interface SearchSurfaceContext {
-  componentModel: {id: string};
-  dataContext: {
-    surface?: {id: string};
-    dataModel: {
-      get(path: string): unknown;
-      subscribe(path: string, onChange: () => void): {unsubscribe(): void};
-    };
-  };
-  surfaceComponents: {entries: Iterable<[string, {type: string}]>};
-  dispatchAction(action: CommerceSearchAction): Promise<void>;
+/** The data model of a surface, as far as the search history reads it. */
+export interface SearchDataModel {
+  get(path: string): unknown;
+  subscribe(path: string, onChange: () => void): {unsubscribe(): void};
+}
+
+/** The surface whose searches the history keeps. */
+export interface SearchSurface {
+  id: string;
+  componentsModel: {entries: Iterable<[string, {type: string}]>};
 }
 
 const HISTORY_KEY = 'converseSearch';
@@ -43,9 +38,13 @@ function entryOf(state: unknown): SearchHistoryEntry | undefined {
   return (state as Record<string, SearchHistoryEntry> | null)?.[HISTORY_KEY];
 }
 
-function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefined {
-  const nodes = Array.from(context.surfaceComponents.entries, ([id, {type}]) => ({id, type}));
-  return buildRestoreSnapshot(nodes, (id) => context.dataContext.dataModel.get(`/state/${id}`));
+/** The search the surface shows, as `restoreState` sends it. */
+export function snapshotOf(
+  surface: SearchSurface,
+  dataModel: SearchDataModel
+): RestoreStatePayload | undefined {
+  const nodes = Array.from(surface.componentsModel.entries, ([id, {type}]) => ({id, type}));
+  return buildRestoreSnapshot(nodes, (id) => dataModel.get(`/state/${id}`));
 }
 
 /**
@@ -57,12 +56,17 @@ function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefi
  * Agent Gateway answers only the latest search surface it showed and restoring an earlier one
  * would leave the latest one failing every action. Nor does a `readOnly` surface, which the
  * session refuses every action of.
+ *
+ * `dispatch` sends an action to the surface, as sent by the component that keeps the history.
  */
-export function useSearchHistory(context: SearchSurfaceContext): void {
+export function useSearchHistory(
+  surface: SearchSurface | undefined,
+  dataModel: SearchDataModel | undefined,
+  dispatch: (action: CommerceSearchAction) => Promise<void>
+): void {
   const restored = useContext(RestoredSurfacesContext);
   const earlier = useContext(EarlierTurnContext);
-  // A context built from a bare data model has no surface, so it keeps no history.
-  const surfaceId = restored || earlier ? '' : (context.dataContext.surface?.id ?? '');
+  const surfaceId = restored || earlier || !surface ? '' : surface.id;
   const busy = useSessionBusy();
   // The surface may hold its state before it mounts, so its first render counts as a change.
   const [stateVersion, setStateVersion] = useState(1);
@@ -81,18 +85,18 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
   }, [actionError]);
 
   useEffect(() => {
-    const subscription = context.dataContext.dataModel.subscribe('/state', () =>
+    const subscription = dataModel?.subscribe('/state', () =>
       setStateVersion((version) => version + 1)
     );
-    return () => subscription.unsubscribe();
-  }, [context]);
+    return () => subscription?.unsubscribe();
+  }, [dataModel]);
 
   useEffect(() => {
-    if (!surfaceId || busy || stateVersion === recordedVersion.current) {
+    if (!surface || !dataModel || !surfaceId || busy || stateVersion === recordedVersion.current) {
       return;
     }
     recordedVersion.current = stateVersion;
-    const snapshot = snapshotOf(context);
+    const snapshot = snapshotOf(surface, dataModel);
     if (!snapshot) {
       return;
     }
@@ -118,7 +122,7 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     } else {
       window.history.pushState(entry, '');
     }
-  }, [busy, stateVersion, context, surfaceId, pendingRestore]);
+  }, [busy, stateVersion, surface, dataModel, surfaceId, pendingRestore]);
 
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
@@ -135,6 +139,6 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
   useLatestWhenFree(pendingRestore, (snapshot) => {
     restoreAnswer.current = 'replace';
     setPendingRestore(undefined);
-    void context.dispatchAction({event: {name: 'restoreState', context: snapshot}});
+    void dispatch({event: {name: 'restoreState', context: snapshot}});
   });
 }

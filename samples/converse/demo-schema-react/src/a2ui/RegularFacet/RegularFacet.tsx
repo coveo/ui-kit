@@ -1,4 +1,3 @@
-import {createComponentImplementation} from '@a2ui/react';
 import {type RegularFacetAction, RegularFacetPropsSchema} from '@coveo/converse-schema/zod3';
 import {HighlightedText} from '../../components/HighlightedText/HighlightedText.js';
 import {FacetSearchMoreMatches} from '../FacetSearchMoreMatches/FacetSearchMoreMatches.js';
@@ -6,6 +5,7 @@ import {SearchIcon} from '../icons/index.js';
 import {useOptimisticFacetSearch} from '../use-optimistic-facet-search.js';
 import {useOptimisticRegularFacet} from './use-optimistic-regular-facet.js';
 import styles from './RegularFacet.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 /**
  * A2-UI component for the `regular-facet` (multi-select). The generic binder resolves the facet
@@ -17,16 +17,12 @@ import styles from './RegularFacet.module.css';
  * value pair declare NOTHING: the producer answers them by rebuilding the facet value list alone,
  * not the result set the grid and summary read, so they dispatch plainly and mark no stale region.
  */
-export const RegularFacet = createComponentImplementation(
+export const RegularFacet = createSurfaceView(
   {
     name: 'RegularFacet',
     schema: RegularFacetPropsSchema,
   },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
-    const dispatch = (action: RegularFacetAction) => context.dispatchAction(action);
+  ({props, dispatch}) => {
     const search = useOptimisticFacetSearch(props.facetSearch?.query ?? '', dispatch);
     const optimisticFacet = useOptimisticRegularFacet(props, dispatch);
 

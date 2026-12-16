@@ -1,20 +1,17 @@
 import {useId, useOptimistic, useRef} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import type {PageSizeAction} from '@coveo/converse-schema';
 import {PageSizePropsSchema} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 import {usePageChangeFocus} from '../use-page-change-focus.js';
 import styles from './PageSize.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 const DEFAULT_PAGE_SIZE_OPTIONS = [12, 24, 48];
 
 /** A2-UI component for the `page-size` selector. */
-export const PageSize = createComponentImplementation(
+export const PageSize = createSurfaceView(
   {name: 'PageSize', schema: PageSizePropsSchema},
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch}) => {
     const selectId = useId();
 
     const [pageSize, addOptimisticPageSize] = useOptimistic(props.pageSize);
@@ -43,7 +40,7 @@ export const PageSize = createComponentImplementation(
           markPageChange();
           addOptimisticPageSize(newSize);
         },
-        () => context.dispatchAction(setPageSizeAction)
+        () => dispatch(setPageSizeAction)
       );
     };
 

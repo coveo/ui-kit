@@ -1,4 +1,3 @@
-import {createComponentImplementation} from '@a2ui/react';
 import {useRef} from 'react';
 import type {QueryCorrection, QuerySummaryAction} from '@coveo/converse-schema';
 import {QuerySummaryPropsSchema} from '@coveo/converse-schema/zod3';
@@ -6,6 +5,7 @@ import {resultsFocusTarget} from '../results-focus.js';
 import {useGesture} from '../session-request.js';
 import {useRemovalFocus} from '../use-removal-focus.js';
 import styles from './QuerySummary.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 /**
  * A2-UI component for the `query-summary`.
@@ -25,15 +25,12 @@ import styles from './QuerySummary.module.css';
  * did-you-mean follows, ending with a "Search instead" link (`overrideCorrection`) if `canOverride`.
  * Once the search runs, keyboard focus moves from the link to the results.
  */
-export const QuerySummary = createComponentImplementation(
+export const QuerySummary = createSurfaceView(
   {
     name: 'QuerySummary',
     schema: QuerySummaryPropsSchema,
   },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch}) => {
     const {query, firstIndex, lastIndex, totalEntries, correction} = props;
     const startGesture = useGesture();
     const summary = useRef<HTMLDivElement>(null);
@@ -53,7 +50,7 @@ export const QuerySummary = createComponentImplementation(
       };
       startGesture(
         () => {},
-        () => context.dispatchAction(overrideCorrectionAction)
+        () => dispatch(overrideCorrectionAction)
       );
     };
 

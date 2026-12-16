@@ -1,8 +1,8 @@
 import {useId, useOptimistic} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import {SortPropsSchema, type SortAction, type SortCriterion} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 import styles from './Sort.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 // Relevance is built into the Commerce API and carries no label, not even in the merchant's
 // configuration: the UI names it, as Atomic does. A field sort is named by its fields'
@@ -15,12 +15,9 @@ function sortLabel(sort: SortCriterion): string {
 }
 
 /** A2-UI component for the `sort` selector. */
-export const Sort = createComponentImplementation(
+export const Sort = createSurfaceView(
   {name: 'Sort', schema: SortPropsSchema},
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch}) => {
     const selectId = useId();
     const availableSorts = props.availableSorts ?? [];
 
@@ -36,7 +33,7 @@ export const Sort = createComponentImplementation(
         };
         startGesture(
           () => addOptimisticSort(selected),
-          () => context.dispatchAction(selectSortAction)
+          () => dispatch(selectSortAction)
         );
       }
     };

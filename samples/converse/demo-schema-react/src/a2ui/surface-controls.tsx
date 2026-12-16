@@ -67,24 +67,13 @@ export function ActionErrorMessage({message}: {message: string}) {
 }
 
 /** Says, next to a node, that the last action it dispatched failed. */
-function ComponentActionErrorNote({
-  surfaceId,
-  componentId,
-}: {
-  surfaceId: string;
-  componentId: string;
-}) {
+function ComponentActionErrorNote({componentId}: {componentId: string}) {
+  const surfaceId = useA2uiSurface()?.id ?? '';
   const notes = useContext(ActionErrorNotesContext);
   // Layout, so the block never draws the same failure for a paint.
   useLayoutEffect(() => notes?.add(componentId), [notes, componentId]);
   const message = useComponentActionError(surfaceId, componentId);
   return message === undefined ? null : <ActionErrorMessage message={message} />;
-}
-
-/** {@link ComponentActionErrorNote} for a node drawn through its `view`, on the surface it is in. */
-function ViewActionErrorNote({componentId}: {componentId: string}) {
-  const surfaceId = useA2uiSurface()?.id ?? '';
-  return <ComponentActionErrorNote surfaceId={surfaceId} componentId={componentId} />;
 }
 
 function SurfaceControls({children}: {children: ReactNode}) {
@@ -107,31 +96,22 @@ function SurfaceControls({children}: {children: ReactNode}) {
  * Other controls, such as opening a product or adding it to the cart, never act on the surface and
  * stay enabled.
  *
- * A surface draws a component through its `view`, and falls back to its `render` without one, so
- * both are wrapped.
+ * The surface draws the component through its `view`, which the component must have.
  */
 export function actsOnSurface(
   component: ReactComponentImplementation
 ): ReactComponentImplementation {
-  const {render: Render, view: View} = component;
+  const {view: View} = component;
+  if (!View) {
+    throw new Error(`${component.name} acts on its surface, so it must be drawn through a view.`);
+  }
   return {
     ...component,
-    render: (props) => (
+    view: (props) => (
       <SurfaceControls>
-        <Render {...props} />
-        <ComponentActionErrorNote
-          surfaceId={props.context.dataContext.surface?.id ?? ''}
-          componentId={props.context.componentModel.id}
-        />
+        <View {...props} />
+        <ComponentActionErrorNote componentId={props.node.componentId} />
       </SurfaceControls>
     ),
-    ...(View && {
-      view: (props) => (
-        <SurfaceControls>
-          <View {...props} />
-          <ViewActionErrorNote componentId={props.node.componentId} />
-        </SurfaceControls>
-      ),
-    }),
   };
 }

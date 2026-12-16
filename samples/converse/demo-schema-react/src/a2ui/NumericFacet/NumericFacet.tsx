@@ -1,29 +1,25 @@
 import {useId} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import {type NumericFacetAction, NumericFacetPropsSchema} from '@coveo/converse-schema/zod3';
 import {formatFieldNumber} from '../../context/format-configured-price.js';
 import {useOptimisticNumericFacet} from './use-optimistic-numeric-facet.js';
 import styles from './NumericFacet.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 /**
  * A2-UI component for the `numeric-facet`. The generic binder resolves the facet state from
  * `NumericFacetPropsSchema`; its three gestures all carry an optimistic value, so they live in
  * `useOptimisticNumericFacet` and what is left here is the rendering.
  */
-export const NumericFacet = createComponentImplementation(
+export const NumericFacet = createSurfaceView(
   {
     name: 'NumericFacet',
     schema: NumericFacetPropsSchema,
   },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch}) => {
     const labelId = useId();
     const startId = useId();
     const endId = useId();
 
-    const dispatch = (action: NumericFacetAction) => context.dispatchAction(action);
     const optimisticFacet = useOptimisticNumericFacet(props, dispatch);
 
     const {displayName, domain} = props;

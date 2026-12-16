@@ -1,5 +1,4 @@
 import {useEffect, useMemo, useState} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import type {FetchSuggestionsPayload} from '@coveo/converse-schema';
 import {QuerySuggestionsPropsSchema} from '@coveo/converse-schema/zod3';
 import type {SuggestionSection} from '../../components/SuggestionsDropdown/index.js';
@@ -15,6 +14,7 @@ import {
 } from '../session-request.js';
 import {useRecentQueryEdits} from './use-recent-query-edits.js';
 import styles from './QuerySuggestions.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 /** How long typing must pause before the query is sent with `fetchSuggestions`. */
 export const SUGGESTIONS_DEBOUNCE_MS = 150;
@@ -25,12 +25,9 @@ export const SUGGESTIONS_DEBOUNCE_MS = 150;
  * typing pauses, and an empty one while the input has the focus. It waits for the session to be
  * free unless the producer announces `fetchSuggestions` as concurrent (ADR-020).
  */
-export const QuerySuggestions = createComponentImplementation(
+export const QuerySuggestions = createSurfaceView(
   {name: 'QuerySuggestions', schema: QuerySuggestionsPropsSchema},
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch, surface, componentId}) => {
     const {query, submitted, focused, showSuggestions} = useSearchBoxQuery();
     const locked = useSurfaceLocked();
     const busy = useSessionBusy();
@@ -38,7 +35,7 @@ export const QuerySuggestions = createComponentImplementation(
     const debouncedQuery = useDebouncedValue(typed, SUGGESTIONS_DEBOUNCE_MS);
 
     const {answered, hide, remove, clear, refreshed, announcement} = useRecentQueryEdits(
-      ({name, payload}) => context.dispatchAction({event: {name, context: payload}})
+      ({name, payload}) => dispatch({event: {name, context: payload}})
     );
 
     // The answer for the empty input goes stale once the shopper leaves it, as a search may follow:
@@ -64,14 +61,13 @@ export const QuerySuggestions = createComponentImplementation(
       () => (wanted ? {query: debouncedQuery, answered, epoch} : undefined),
       [wanted, debouncedQuery, answered, epoch]
     );
-    const surfaceId = context.dataContext.surface?.id;
-    const nodeId = context.componentModel.id;
+    const surfaceId = surface?.id;
     const suggestions = useMemo<NodeAction | undefined>(
       () =>
         surfaceId === undefined
           ? undefined
-          : {surfaceId, sourceComponentId: nodeId, name: 'fetchSuggestions'},
-      [surfaceId, nodeId]
+          : {surfaceId, sourceComponentId: componentId, name: 'fetchSuggestions'},
+      [surfaceId, componentId]
     );
     // A concurrent suggestion is not the session's request: the session lists it apart.
     const suggestionsInFlight = useConcurrentInFlight(suggestions);
@@ -80,8 +76,7 @@ export const QuerySuggestions = createComponentImplementation(
       request,
       (latest) => {
         const payload: FetchSuggestionsPayload = {query: latest.query};
-        const send = () =>
-          context.dispatchAction({event: {name: 'fetchSuggestions', context: payload}});
+        const send = () => dispatch({event: {name: 'fetchSuggestions', context: payload}});
         // Only an applied suggestion refreshes the lists: a superseded one leaves that to the
         // dispatch that took over.
         void (
