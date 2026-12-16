@@ -44,10 +44,8 @@
     "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
     "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update"
   },
-  "dependencies": {
-    "@ag-ui/core": "0.0.59"
-  },
   "devDependencies": {
+    "@ag-ui/core": "0.0.59",
     "@coveo/documentation": "workspace:*",
     "@size-limit/preset-small-lib": "catalog:",
     "fast-check": "4.11.0",

@@ -10,6 +10,11 @@
           {
             "paths": [
               {
+                "name": "@ag-ui/core",
+                "allowTypeImports": true,
+                "message": "@ag-ui/core is a dev-only dependency of @coveo/converse: import types only (import type). A value import would load @ag-ui/core and its Zod 3 at runtime. Check AG-UI events by hand in sse-parser.ts instead."
+              },
+              {
                 "name": "zod",
                 "allowTypeImports": true,
                 "message": "zod is a peer-only dependency of @coveo/converse: import types only (import type). A value import would make zod a runtime dependency and risk a second zod instance (dual-instance parsing hazard). Validate against the consumer-supplied schema instance instead. See ADR-014."
