@@ -1,4 +1,13 @@
-import {afterEach, beforeEach, describe, expect, it, vi, type MockInstance} from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+  type MockInstance,
+} from 'vitest';
 
 /**
  * Actions the producer announces as concurrent or cached (ADR-020): they are sent beside the
@@ -1513,64 +1522,87 @@ describe('concurrent and cached actions (ADR-020)', () => {
     expect(session.turns[0].status).toBe('complete');
   });
 
-  it('resends a refused action with its signal and the request of its dispatch, without the consent withdrawn while the token renews', async () => {
-    let renew!: (token: string) => void;
-    const renewAccessToken = vi.fn(() => new Promise<string>((resolve) => (renew = resolve)));
-    let shopper = {capture: true, location: 'https://store.example.com/jackets'};
-    const session = createSession({
-      ...baseConfig,
-      navigatorContextProvider: () => ({...baseConfig.navigatorContextProvider(), ...shopper}),
-      renewAccessToken,
-      sessionToRestore: restoredShell(),
-    });
-    const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'jackets'}});
-    await vi.waitFor(() => expect(calls).toHaveLength(1));
-    callMock.mockImplementationOnce(async () => ({
-      success: false as const,
-      error: 'Refused',
-      status: 401,
-    }));
-    const context = {query: 'boots'};
-    const products = session.dispatchAction({
-      name: UNCACHED,
-      surfaceId: SHELL_ID,
-      sourceComponentId: PRODUCTS_ID,
-      context,
-    });
-    await vi.waitFor(() => expect(renewAccessToken).toHaveBeenCalledTimes(1));
+  it.each([
+    ['resends a refused action with its signal and', false],
+    ['sends an action that waited for a renewal ahead of expiry with', true],
+  ])(
+    '%s the request of its dispatch, without the consent withdrawn while the token renews',
+    async (_, ahead) => {
+      let renew!: (token: string) => void;
+      const renewAccessToken = vi.fn(() => new Promise<string>((resolve) => (renew = resolve)));
+      let shopper = {capture: true, location: 'https://store.example.com/jackets'};
+      const start = Date.now();
+      const encode = (part: object) =>
+        btoa(JSON.stringify(part)).replaceAll('=', '').replaceAll('+', '-').replaceAll('/', '_');
+      const expiring = `${encode({alg: 'HS256'})}.${encode({exp: Math.floor(start / 1000) + 120})}.sig`;
+      const session = createSession({
+        ...baseConfig,
+        accessToken: ahead ? expiring : baseConfig.accessToken,
+        navigatorContextProvider: () => ({...baseConfig.navigatorContextProvider(), ...shopper}),
+        renewAccessToken,
+        sessionToRestore: restoredShell(),
+      });
+      const turn = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'jackets'}});
+      await vi.waitFor(() => expect(calls).toHaveLength(1));
+      if (ahead) {
+        // The token enters its last minute after the prompt, before the action.
+        const now = vi.spyOn(Date, 'now').mockReturnValue(start + 61_000);
+        onTestFinished(() => now.mockRestore());
+      } else {
+        callMock.mockImplementationOnce(async () => ({
+          success: false as const,
+          error: 'Refused',
+          status: 401,
+        }));
+      }
+      const context = {query: 'boots'};
+      const products = session.dispatchAction({
+        name: UNCACHED,
+        surfaceId: SHELL_ID,
+        sourceComponentId: PRODUCTS_ID,
+        context,
+      });
+      await vi.waitFor(() => expect(renewAccessToken).toHaveBeenCalledTimes(1));
 
-    context.query = 'sandals';
-    shopper = {capture: false, location: 'https://store.example.com/boots'};
-    calls[0].emit({
-      type: 'RUN_STARTED',
-      conversationSessionId: 'session-2',
-      conversationToken: 'k-2',
-    });
-    await vi.waitFor(() => expect(session.sessionId).toBe('session-2'));
-    renew('token-2');
-    await vi.waitFor(() => expect(calls).toHaveLength(2));
+      context.query = 'sandals';
+      shopper = {capture: false, location: 'https://store.example.com/boots'};
+      calls[0].emit({
+        type: 'RUN_STARTED',
+        conversationSessionId: 'session-2',
+        conversationToken: 'k-2',
+      });
+      await vi.waitFor(() => expect(session.sessionId).toBe('session-2'));
+      renew('token-2');
+      await vi.waitFor(() => expect(calls).toHaveLength(2));
 
-    const [, [refused, , refusedOptions], [resent, , resentOptions]] = callMock.mock.calls;
-    expect(resentOptions?.signal).toBe(refusedOptions?.signal);
-    expect(refused).toMatchObject({clientId: 'client-1', context: {capture: true}});
-    expect(resent).toMatchObject({
-      action: {context: {query: 'boots'}},
-      conversationSessionId: 'gateway-session',
-      conversationToken: 'gateway-token',
-      context: {
-        capture: false,
-        view: {url: 'https://store.example.com/jackets', referrer: null},
-        user: {userAgent: null},
-      },
-    });
-    expect(resent).not.toHaveProperty('clientId');
-    answer(calls[1], 'boots');
-    await products;
-    expect(shownQuery(session)).toBe('boots');
-    calls[0].emit({type: 'RUN_FINISHED'});
-    calls[0].close();
-    await turn;
-  });
+      const actionCalls = callMock.mock.calls.slice(1);
+      expect(actionCalls).toHaveLength(ahead ? 1 : 2);
+      const [sent, sentWith, sentOptions] = actionCalls.at(-1)!;
+      expect(sentWith).toMatchObject({accessToken: 'token-2'});
+      if (!ahead) {
+        const [[refused, , refusedOptions]] = actionCalls;
+        expect(sentOptions?.signal).toBe(refusedOptions?.signal);
+        expect(refused).toMatchObject({clientId: 'client-1', context: {capture: true}});
+      }
+      expect(sent).toMatchObject({
+        action: {context: {query: 'boots'}},
+        conversationSessionId: 'gateway-session',
+        conversationToken: 'gateway-token',
+        context: {
+          capture: false,
+          view: {url: 'https://store.example.com/jackets', referrer: null},
+          user: {userAgent: null},
+        },
+      });
+      expect(sent).not.toHaveProperty('clientId');
+      answer(calls[1], 'boots');
+      await products;
+      expect(shownQuery(session)).toBe('boots');
+      calls[0].emit({type: 'RUN_FINISHED'});
+      calls[0].close();
+      await turn;
+    }
+  );
 
   it('sends an action announced as both concurrent and turn-opening as concurrent, with a warning', async () => {
     const session = shellSession(
