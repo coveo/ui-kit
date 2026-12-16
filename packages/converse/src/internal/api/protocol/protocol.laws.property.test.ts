@@ -379,6 +379,54 @@ describe('protocol laws', () => {
     });
   });
 
+  describe('an abort while a read waits (readEventStream TSDoc: the read loop reports the abort)', () => {
+    it('rejects with the abort error, never reports the end, and cancels the stream', async () => {
+      await fc.assert(
+        fc.asyncProperty(fc.array(frame, {maxLength: 3}), abortReason, async (frames, reason) => {
+          const controller = new AbortController();
+          const encoded = frames.map((one) => new TextEncoder().encode(serializeFrame(one)));
+          let next = 0;
+          const cancel = vi.fn();
+          // A stream that is not tied to the signal: after its frames, its next read waits forever.
+          const stream = new ReadableStream<Uint8Array>({
+            pull(streamController) {
+              if (next < encoded.length) {
+                streamController.enqueue(encoded[next]);
+                next += 1;
+                return undefined;
+              }
+              return new Promise<void>(() => {});
+            },
+            cancel,
+          });
+          const events: RawSSEEvent[] = [];
+          const onDone = vi.fn();
+          const onError = vi.fn();
+          const read = readEventStream({
+            stream,
+            signal: controller.signal,
+            onEvent: (event) => events.push(event),
+            onDone,
+            onError,
+          }).then(
+            () => undefined,
+            (caught: unknown) => caught
+          );
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          controller.abort(reason);
+          const error = await read;
+          expectAbortError(error, controller.signal.reason);
+          expect(events).toHaveLength(frames.length);
+          expect(onDone).not.toHaveBeenCalled();
+          expect(onError.mock.calls).toStrictEqual([[error]]);
+          expect(cancel).toHaveBeenCalledTimes(1);
+          expect(stream.locked).toBe(false);
+        }),
+        {numRuns: 50}
+      );
+    });
+  });
+
   describe('normalizing an SSE frame (parseSSEEvent TSDoc: never throws, validates in order)', () => {
     const id = fc.constantFrom('m1', 't1');
     const agUiEvent = fc.oneof(
