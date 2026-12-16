@@ -48,12 +48,6 @@ export async function readEventStream({
   onDone,
   onError,
 }: ReadEventStreamOptions): Promise<void> {
-  if (signal?.aborted) {
-    const error = createAbortError(signal.reason);
-    onError?.(error);
-    throw error;
-  }
-
   const reader = stream.getReader();
   const decoder = new TextDecoder();
   const processor = createBufferProcessor(onEvent);
@@ -62,14 +56,14 @@ export async function readEventStream({
     // A fetch body that shares the signal is already errored by the abort, and
     // cancelling an errored stream rejects. The read loop reports the abort, so
     // that rejection is handled here instead of surfacing as unhandled.
-    reader.cancel(createAbortError(signal?.reason)).catch(() => {});
+    // Only registered on a signal.
+    reader.cancel(createAbortError(signal!.reason)).catch(() => {});
   };
 
-  if (signal) {
-    signal.addEventListener('abort', handleAbort, {once: true});
-  }
+  signal?.addEventListener('abort', handleAbort);
 
   try {
+    // An aborted signal stops the loop before the first read, and between reads.
     while (true) {
       if (signal?.aborted) {
         throw createAbortError(signal.reason);
@@ -81,24 +75,18 @@ export async function readEventStream({
         break;
       }
 
-      if (value) {
-        processor.processChunk(decoder.decode(value, {stream: true}));
-      }
+      processor.processChunk(decoder.decode(value, {stream: true}));
     }
 
-    const trailing = decoder.decode();
-    if (trailing) {
-      processor.processChunk(trailing);
-    }
+    // The bytes of a character the stream ended in the middle of.
+    processor.processChunk(decoder.decode());
     processor.flush();
     onDone?.();
   } catch (error) {
     onError?.(error);
     throw error;
   } finally {
-    if (signal) {
-      signal.removeEventListener('abort', handleAbort);
-    }
+    signal?.removeEventListener('abort', handleAbort);
     reader.releaseLock();
   }
 }

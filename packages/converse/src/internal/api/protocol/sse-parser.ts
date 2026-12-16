@@ -48,56 +48,43 @@ function normalizeNamedEvent(eventName: string, payload: unknown): NormalizedStr
  * ```
  */
 export function parseSSEEvent(raw: RawSSEEvent): NormalizedStreamEvent {
-  let parsedPayload: unknown = raw.data;
-
-  if (raw.data) {
-    try {
-      parsedPayload = JSON.parse(raw.data);
-    } catch {
-      // Non-JSON payloads are handled below
-      parsedPayload = raw.data;
-    }
+  let parsedPayload: unknown;
+  try {
+    parsedPayload = JSON.parse(raw.data);
+  } catch {
+    // Non-JSON payloads, the empty one included, are handled below
+    parsedPayload = raw.data;
   }
 
-  // If the payload is an object with a `type` field, try AG-UI schema validation
-  if (parsedPayload && typeof parsedPayload === 'object') {
-    const record = parsedPayload as Record<string, unknown>;
-    if (typeof record.type === 'string') {
-      const result = EventSchemas.safeParse(parsedPayload);
-      if (result.success) {
-        const event = result.data as NormalizedStreamEvent;
-        if (record.type !== 'RUN_STARTED' && record.type !== 'RUN_FINISHED') {
-          return event;
-        }
-        const {turnId: _rawTurnId, ...run} = event as NormalizedStreamEvent & {
-          turnId?: unknown;
-        };
-        return {
-          ...run,
-          ...(typeof record.conversationSessionId === 'string'
-            ? {conversationSessionId: record.conversationSessionId}
-            : {}),
-          ...(typeof record.conversationToken === 'string'
-            ? {conversationToken: record.conversationToken}
-            : {}),
-          ...(typeof record.turnId === 'string' && record.turnId ? {turnId: record.turnId} : {}),
-        } as NormalizedStreamEvent;
+  // If the payload has a `type` field, try AG-UI schema validation
+  const record = parsedPayload as Record<string, unknown> | null | undefined;
+  if (typeof record?.type === 'string') {
+    const result = EventSchemas.safeParse(parsedPayload);
+    if (result.success) {
+      // AG-UI's schemas keep unknown keys, such as `conversationSessionId`. A run event keeps the
+      // gateway's `turnId` only when it is a non-empty string.
+      const event = result.data as NormalizedStreamEvent & {turnId?: unknown};
+      const isRun = record.type === 'RUN_STARTED' || record.type === 'RUN_FINISHED';
+      if (!isRun || (typeof event.turnId === 'string' && event.turnId)) {
+        return event;
       }
-
-      // CUSTOM events that failed Zod validation — handle gracefully
-      if (record.type === 'CUSTOM') {
-        const name =
-          typeof record.name === 'string' && record.name.trim() ? record.name.trim() : 'custom';
-        const value =
-          'value' in record ? record.value : 'payload' in record ? record.payload : record;
-        return {type: 'CUSTOM', name, value} as NormalizedStreamEvent;
-      }
-
-      // Payload has a `type` but didn't match AG-UI schemas — return as-is
-      // for backward compatibility (e.g. Coveo-specific event types not yet
-      // in AG-UI, or slightly different shapes from the wire).
-      return record as NormalizedStreamEvent;
+      const {turnId: _rawTurnId, ...run} = event;
+      return run as NormalizedStreamEvent;
     }
+
+    // CUSTOM events that failed Zod validation — handle gracefully
+    if (record.type === 'CUSTOM') {
+      const name =
+        typeof record.name === 'string' && record.name.trim() ? record.name.trim() : 'custom';
+      const value =
+        'value' in record ? record.value : 'payload' in record ? record.payload : record;
+      return {type: 'CUSTOM', name, value} as NormalizedStreamEvent;
+    }
+
+    // Payload has a `type` but didn't match AG-UI schemas — return as-is
+    // for backward compatibility (e.g. Coveo-specific event types not yet
+    // in AG-UI, or slightly different shapes from the wire).
+    return record as NormalizedStreamEvent;
   }
 
   // Named SSE event without embedded `type` (e.g. event: turn_started)

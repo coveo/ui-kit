@@ -11,34 +11,16 @@ import type {RawSSEEvent} from './stream-types.js';
 
 export type EventProcessor = (event: RawSSEEvent) => void;
 
-function findEventBoundary(buffer: string): number {
-  const lfIndex = buffer.indexOf('\n\n');
-  const crlfIndex = buffer.indexOf('\r\n\r\n');
-  if (lfIndex === -1) {
-    return crlfIndex;
-  }
-  if (crlfIndex === -1) {
-    return lfIndex;
-  }
-  return Math.min(lfIndex, crlfIndex);
-}
-
-function getBoundaryLength(buffer: string, index: number): number {
-  return buffer.startsWith('\r\n\r\n', index) ? 4 : 2;
-}
-
 function parseRawEvent(rawEvent: string): RawSSEEvent | null {
   if (!rawEvent.trim()) {
     return null;
   }
 
-  const lines = rawEvent.split(/\r?\n/);
   let eventType = 'message';
   const dataLines: string[] = [];
 
-  for (const line of lines) {
-    if (!line || line.startsWith(':')) continue;
-
+  // A comment (`:`), an `id:`, a `retry:` or any other line carries nothing the session reads.
+  for (const line of rawEvent.split('\n')) {
     if (line.startsWith('event:')) {
       eventType = line.slice(6).trim();
     } else if (line.startsWith('data:')) {
@@ -78,12 +60,11 @@ export function createBufferProcessor(onEvent: EventProcessor) {
 
   const extractAndProcessEvents = () => {
     while (true) {
-      const boundaryIndex = findEventBoundary(buffer);
+      const boundaryIndex = buffer.indexOf('\n\n');
       if (boundaryIndex === -1) break;
 
-      const delimiterLength = getBoundaryLength(buffer, boundaryIndex);
       const rawEvent = buffer.slice(0, boundaryIndex);
-      buffer = buffer.slice(boundaryIndex + delimiterLength);
+      buffer = buffer.slice(boundaryIndex + 2);
 
       processRawEvent(rawEvent);
     }
@@ -91,16 +72,15 @@ export function createBufferProcessor(onEvent: EventProcessor) {
 
   return {
     processChunk(chunk: string) {
-      buffer += chunk;
+      // CRLF reads as LF, even when a chunk ends between the two; a frame ends at a blank line.
+      buffer = (buffer + chunk).replace(/\r\n/g, '\n');
       extractAndProcessEvents();
     },
 
     /** Call after the stream closes to process any remaining buffered data */
     flush() {
-      if (buffer.trim()) {
-        processRawEvent(buffer);
-        buffer = '';
-      }
+      processRawEvent(buffer);
+      buffer = '';
     },
 
     reset() {

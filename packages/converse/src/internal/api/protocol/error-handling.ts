@@ -78,7 +78,20 @@ function transformHttpError(status: number, statusText: string): string {
  * @returns true if response is successful
  */
 export function isSuccessResponse(response: Response): boolean {
-  return response.ok && response.status >= 200 && response.status < 300;
+  // `ok` is a status in the range 200-299.
+  return response.ok;
+}
+
+/**
+ * The JSON body of an error response, or `{}` when it has none. Reading a key of a body that is no
+ * object, such as a number, gives `undefined`. Never throws.
+ */
+async function readErrorBody(response: Response): Promise<Record<string, unknown>> {
+  try {
+    return (JSON.parse(await response.text()) ?? {}) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
 }
 
 export interface ActionInFlightConflict {
@@ -93,24 +106,14 @@ export async function readActionInFlightConflict(
     return undefined;
   }
 
-  let body: unknown;
-  try {
-    body = JSON.parse(await response.text());
-  } catch {
-    return undefined;
-  }
-  if (typeof body !== 'object' || body === null) {
-    return undefined;
-  }
-
-  const {errorCode, inFlightSequence} = body as Record<string, unknown>;
+  const {errorCode, inFlightSequence} = await readErrorBody(response);
   if (errorCode !== 'AGENT:ACTION_IN_FLIGHT') {
     return undefined;
   }
 
   const conflict: ActionInFlightConflict = {};
-  if (typeof inFlightSequence === 'number' && Number.isFinite(inFlightSequence)) {
-    conflict.inFlightSequence = inFlightSequence;
+  if (Number.isFinite(inFlightSequence)) {
+    conflict.inFlightSequence = inFlightSequence as number;
   }
   return conflict;
 }
@@ -124,17 +127,7 @@ export async function readCatalogNotSupported(response: Response): Promise<strin
     return undefined;
   }
 
-  let body: unknown;
-  try {
-    body = JSON.parse(await response.text());
-  } catch {
-    return undefined;
-  }
-  if (typeof body !== 'object' || body === null) {
-    return undefined;
-  }
-
-  const {errorCode, message} = body as Record<string, unknown>;
+  const {errorCode, message} = await readErrorBody(response);
   if (errorCode !== 'AGENT:CATALOG_NOT_SUPPORTED') {
     return undefined;
   }
