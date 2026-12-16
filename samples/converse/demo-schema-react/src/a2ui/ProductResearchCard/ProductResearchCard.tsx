@@ -1,7 +1,7 @@
 import {useId} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {ProductResearchCardPropsSchema} from '@coveo/converse-schema/zod3';
-import {A2UIProductCard} from '../ProductCard/ProductCard.js';
+import {A2UIProductCard, displayedPriceProps} from '../ProductCard/ProductCard.js';
 import {A2UISkeleton} from '../Skeleton/Skeleton.js';
 import {
   DEFAULT_MAX_LINKS,
@@ -58,7 +58,7 @@ export function createProductResearchCard({
               <A2UIProductCard
                 ec_name={product.ec_name}
                 ec_brand={product.ec_brand}
-                ec_price={product.ec_promo_price ?? product.ec_price}
+                {...displayedPriceProps(product)}
                 ec_image={product.ec_images?.[0]}
                 ec_product_id={product.permanentid}
                 clickUri={product.clickUri}

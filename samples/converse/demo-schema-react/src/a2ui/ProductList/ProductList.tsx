@@ -8,6 +8,8 @@ import {ProductChildren} from '../ProductChildren/ProductChildren.js';
 import {usePromotedProduct} from '../ProductChildren/use-promoted-product.js';
 import {productListTarget, resultsFocusTarget} from '../results-focus.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
+import {resolveDisplayedPrice} from '../../context/displayed-price.js';
+import priceStyles from '../product-price.module.css';
 import styles from './ProductList.module.css';
 
 function resolveProductImage(product: Product): string | null {
@@ -21,13 +23,13 @@ function resolveProductImage(product: Product): string | null {
 function ProductCard({product: listed}: {product: Product}) {
   const [product, promote] = usePromotedProduct(listed);
   const imageUrl = resolveProductImage(product);
-  const {ec_name: name, ec_brand: brand, ec_price: price, ec_promo_price: promoPrice} = product;
-  const hasPromo = promoPrice !== undefined && price !== undefined && promoPrice < price;
+  const {ec_name: name, ec_brand: brand} = product;
+  const {price, originalPrice} = resolveDisplayedPrice(product);
   const renderActions = useContext(ProductCardActionsContext);
   const actions = renderActions?.({
     productId: product.permanentid,
     name: name ?? product.permanentid,
-    price: hasPromo ? promoPrice : price,
+    price,
     imageUrl: imageUrl ?? undefined,
     clickUri: product.clickUri,
   });
@@ -53,13 +55,13 @@ function ProductCard({product: listed}: {product: Product}) {
         <div className={styles.pricing}>
           {price === undefined ? (
             <span className={styles.price}>&mdash;</span>
-          ) : hasPromo ? (
-            <>
-              <span className={styles.promoPrice}>{formatPrice(promoPrice!)}</span>
-              <span className={styles.originalPrice}>{formatPrice(price)}</span>
-            </>
-          ) : (
+          ) : originalPrice === undefined ? (
             <span className={styles.price}>{formatPrice(price)}</span>
+          ) : (
+            <>
+              <span className={styles.promoPrice}>{formatPrice(price)}</span>
+              <span className={priceStyles.originalPrice}>{formatPrice(originalPrice)}</span>
+            </>
           )}
         </div>
       </div>

@@ -14,6 +14,7 @@ import {
   SHELL_SURFACE_ID,
   type ConverseHandler,
 } from '../../test/session.js';
+import {formatUsd, PRICE_CASES, pricesShown} from '../../test/price-cases.js';
 import {SUGGESTIONS_DEBOUNCE_MS} from '../QuerySuggestions/QuerySuggestions.js';
 import {INSTANT_PRODUCTS_SETTLE_MS, PRODUCTS_PANEL_MEDIA_QUERY} from './InstantProducts.js';
 
@@ -534,5 +535,34 @@ describe('InstantProducts children', () => {
     // The renderer keeps an unchanged product as the same object, so the pick stays.
     expect(option.textContent).toContain('$420.00');
     expect(queriesSent()).toEqual(['surf boards']);
+  });
+});
+
+describe('InstantProducts prices', () => {
+  it.each(PRICE_CASES)('shows only the displayed price for $case', async ({prices, price}) => {
+    const answerWithPrices: ConverseHandler = (request) =>
+      request.action?.name === 'fetchInstantProducts'
+        ? sseResponse(
+            instantProductsRunOf(
+              request.action.surfaceId!,
+              String(request.action.context['query']),
+              [
+                {
+                  permanentid: 'board',
+                  analyticsRef: '',
+                  ec_name: 'Surf board',
+                  clickUri: 'https://example.com/board',
+                  additionalFields: {},
+                  ...prices,
+                },
+              ]
+            )
+          )
+        : answerInstantProductsShell(request);
+    const {type} = await renderSearchBox({handler: answerWithPrices});
+    type('surf');
+
+    const option = await screen.findByRole('option', {name: /Surf board/});
+    expect(pricesShown(option)).toEqual([formatUsd(price)]);
   });
 });

@@ -7,6 +7,7 @@ import {
   ASIDE_LISTBOX_ID,
 } from '../../components/SuggestionsDropdown/index.js';
 import {useMediaQuery} from '../../hooks/use-media-query.js';
+import {resolveDisplayedPrice} from '../../context/displayed-price.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import {useSearchBoxQuery} from '../SearchBox/search-box-context.js';
 import {ProductChildren} from '../ProductChildren/ProductChildren.js';
@@ -184,7 +185,7 @@ function ProductRow({
 }) {
   const [product, promote] = usePromotedProduct(listed);
   const image = product.ec_images?.[0];
-  const price = product.ec_promo_price ?? product.ec_price;
+  const {price} = resolveDisplayedPrice(product);
   return (
     <div
       id={optionId}

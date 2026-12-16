@@ -4,6 +4,7 @@ import {afterEach, describe, expect, it} from 'vitest';
 import {mountSurface} from '../../a2ui/mount-surface.harness.js';
 import {ProductCardActionsContext} from '../../a2ui/ProductCard/product-card-actions.js';
 import {createFakeCartStore, type FakeCartStore} from '../../test/fake-cart-store.js';
+import {PRICE_CASES} from '../../test/price-cases.js';
 import {CartProvider} from '../CartProvider.js';
 import {renderProductCardCartActions} from './product-card-cart-actions.js';
 
@@ -65,6 +66,21 @@ describe('add to cart from product cards', () => {
 
     expect(store.add).toHaveBeenCalledWith(WETSUIT_LINE, 1);
   });
+
+  it.each(PRICE_CASES)(
+    'adds a product at its displayed price for $case',
+    async ({prices, price}) => {
+      const store = createFakeCartStore();
+      const {ec_price: _price, ec_promo_price: _promoPrice, ...wetsuit} = WETSUIT;
+      mountCarousel(store, [{...wetsuit, ...prices}]);
+
+      fireEvent.click(
+        await screen.findByRole('button', {name: 'Add to cart, ThermoFlex Winter Wetsuit'})
+      );
+
+      expect(store.add.mock.calls[0][0]).toMatchObject({unitPrice: price});
+    }
+  );
 
   it('adds the product of a research card', async () => {
     const store = createFakeCartStore();

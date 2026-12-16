@@ -1,19 +1,32 @@
 import {useContext} from 'react';
+import type {Product} from '@coveo/converse-schema';
+import {resolveDisplayedPrice} from '../../context/displayed-price.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import {ProductCardActionsContext} from './product-card-actions.js';
+import priceStyles from '../product-price.module.css';
 import styles from './ProductCard.module.css';
 
 interface A2UIProductCardProps {
   ec_name?: string;
   ec_brand?: string;
   ec_price?: number;
+  /** The regular price, struck through next to a lower `ec_price`. */
+  originalPrice?: number;
   ec_image?: string;
   ec_product_id?: string;
   clickUri?: string;
 }
 
+/** The price props of an {@link A2UIProductCard} for `product`. */
+export function displayedPriceProps(
+  product: Pick<Product, 'ec_price' | 'ec_promo_price'>
+): Pick<A2UIProductCardProps, 'ec_price' | 'originalPrice'> {
+  const {price, originalPrice} = resolveDisplayedPrice(product);
+  return {ec_price: price, originalPrice};
+}
+
 export function A2UIProductCard(props: A2UIProductCardProps) {
-  const {ec_name, ec_brand, ec_price, ec_image, ec_product_id, clickUri} = props;
+  const {ec_name, ec_brand, ec_price, originalPrice, ec_image, ec_product_id, clickUri} = props;
   const renderActions = useContext(ProductCardActionsContext);
   const actions =
     renderActions && ec_product_id
@@ -40,7 +53,14 @@ export function A2UIProductCard(props: A2UIProductCardProps) {
           <span className={styles.name}>{ec_name}</span>
         )}
         {ec_brand && <span className={styles.brand}>{ec_brand}</span>}
-        {ec_price !== undefined && <span className={styles.price}>{formatPrice(ec_price)}</span>}
+        {ec_price !== undefined && (
+          <div className={styles.pricing}>
+            <span className={styles.price}>{formatPrice(ec_price)}</span>
+            {originalPrice !== undefined && (
+              <span className={priceStyles.originalPrice}>{formatPrice(originalPrice)}</span>
+            )}
+          </div>
+        )}
         {actions != null && <div className={styles.actions}>{actions}</div>}
       </div>
     </div>
