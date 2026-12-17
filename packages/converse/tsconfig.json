@@ -15,8 +15,8 @@
     "outDir": "dist/",
     "moduleResolution": "NodeNext",
     "module": "NodeNext",
-    "target": "ES2022",
-    "lib": ["DOM", "ES2023"],
+    "target": "ES2024",
+    "lib": ["DOM", "ES2024"],
     "types": ["node"],
     "paths": {
       "@/*": ["./*"]
