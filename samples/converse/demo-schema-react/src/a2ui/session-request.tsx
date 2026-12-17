@@ -46,16 +46,34 @@ const SessionRequestContext = createContext<SessionRequestSource>(IDLE);
 /** Shares the session's request state with the surfaces; `AppShell` passes the session itself. */
 export const SessionRequestProvider = SessionRequestContext.Provider;
 
-/** Facet searches and recent-query edits keep the surface usable. */
+/**
+ * The analytics actions only log. A producer announces them as log-only, so the session sends them
+ * beside any request and reports neither their request nor their failure. From a producer that
+ * does not, they still neither lock the surface nor show a failure.
+ */
+const ANALYTICS_ACTIONS = {
+  ComparisonTable: ['documentClick'],
+  ProductCarousel: ['productClick', 'updateCart'],
+  ProductList: ['productClick', 'updateCart'],
+  ProductResearchCard: ['productClick', 'updateCart', 'documentClick'],
+  ProductSummary: ['productClick', 'updateCart'],
+} satisfies ComponentActionNames<typeof ComponentContractsSchema>;
+
+/** Facet searches, recent-query edits and analytics actions keep the surface usable. */
 const NON_BLOCKING_ACTIONS: ComponentActionNames<typeof ComponentContractsSchema> = {
   CategoryFacet: ['clearSearch', 'search', 'showMoreSearchResults'],
   QuerySuggestions: ['clearRecentQueries', 'removeRecentQuery'],
   RegularFacet: ['clearSearch', 'search', 'showMoreSearchResults'],
+  ...ANALYTICS_ACTIONS,
 };
 
-/** A failed recent-query edit only leaves the search box as it was. */
+/**
+ * A failed recent-query edit only leaves the search box as it was, and a failed analytics action
+ * changes nothing the shopper sees.
+ */
 const SILENT_FAILURES: ComponentActionNames<typeof ComponentContractsSchema> = {
   QuerySuggestions: ['clearRecentQueries', 'removeRecentQuery'],
+  ...ANALYTICS_ACTIONS,
 };
 
 function lists(

@@ -61,6 +61,20 @@ describe('isBlocking', () => {
     expect(isBlocking({kind: 'initialize'})).toBe(true);
   });
 
+  it('keeps the surfaces usable while an analytics action is sent as an ordinary one', () => {
+    const click: SessionRequest = {
+      kind: 'action',
+      component: 'ProductList',
+      name: 'productClick',
+      surfaceId: 'results',
+      sourceComponentId: 'product_list',
+    };
+    expect(isBlocking(click)).toBe(false);
+    expect(isBlocking({...click, name: 'updateCart'})).toBe(false);
+    expect(isBlocking({...click, component: 'ComparisonTable', name: 'documentClick'})).toBe(false);
+    expect(isBlocking({...click, name: 'selectProducts'})).toBe(true);
+  });
+
   it('keeps the surfaces usable while recent queries are removed or cleared', () => {
     expect(isBlocking({...SHELL_ACTION, name: 'removeRecentQuery'})).toBe(false);
     expect(isBlocking({...SHELL_ACTION, name: 'clearRecentQueries'})).toBe(false);
@@ -133,6 +147,17 @@ describe('useActionError', () => {
 
   it('does not report a failed recent-query edit', () => {
     expect(actionErrorOn('shell', failedRecentQueryEdit)).toBeUndefined();
+  });
+
+  it('does not report a failed analytics action', () => {
+    const failedClick: ActionError = {
+      message: 'Bad gateway',
+      component: 'ProductResearchCard',
+      name: 'documentClick',
+      surfaceId: 'answer',
+      sourceComponentId: 'root',
+    };
+    expect(actionErrorOn('answer', failedClick)).toBeUndefined();
   });
 });
 

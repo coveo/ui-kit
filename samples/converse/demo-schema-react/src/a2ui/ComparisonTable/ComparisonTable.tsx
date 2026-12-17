@@ -1,8 +1,9 @@
 import {useContext} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import type {ComparisonAttribute, ComparisonProduct} from '@coveo/converse-schema';
 import {ComparisonTablePropsSchema} from '@coveo/converse-schema/zod3';
+import {useAnalyticsActions} from '../analytics-actions.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
+import {createSurfaceView} from '../surface-view.js';
 import {
   DEFAULT_MAX_LINKS,
   RelatedDocumentList,
@@ -22,9 +23,7 @@ export interface ComparisonTableOptions {
 }
 
 const comparisonTableApi = {name: 'ComparisonTable', schema: ComparisonTablePropsSchema};
-type ComparisonTableRender = Parameters<
-  typeof createComponentImplementation<typeof comparisonTableApi>
->[1];
+type ComparisonTableRender = Parameters<typeof createSurfaceView<typeof comparisonTableApi>>[1];
 
 function ComparisonProductHeader({product}: {product: ComparisonProduct}) {
   const renderActions = useContext(ProductCardActionsContext);
@@ -57,13 +56,15 @@ function ComparisonProductHeader({product}: {product: ComparisonProduct}) {
  * the A2-UI data model) and renders the aligned comparison grid: a header row with each product's
  * image and name, a price row, one row per attribute (excluding `brand`), and an Additional
  * information row with each product's related documents, omitted when none has any. Each header
- * cell renders the `ProductCardActionsContext` actions for its product. No surface actions: the
- * framing, products, and attributes are owned by the backend and delivered through the component's
- * `{"@path"}` bindings.
+ * cell renders the `ProductCardActionsContext` actions for its product. Opening a related document
+ * sends `documentClick` with the document's `analyticsRef`; the table declares no product action, so
+ * its products send none. The framing, products, and attributes are owned by the backend and
+ * delivered through the component's `{"@path"}` bindings.
  */
 const renderComparisonTable =
   (linkLimit: number): ComparisonTableRender =>
-  ({props}) => {
+  ({props, dispatch}) => {
+    const analytics = useAnalyticsActions(dispatch);
     const heading = props.heading ?? '';
     const summary = props.summary ?? '';
     const products = props.products ?? [];
@@ -142,7 +143,11 @@ const renderComparisonTable =
                       role="cell"
                     >
                       {documentsByProduct[index].length > 0 ? (
-                        <RelatedDocumentList documents={documentsByProduct[index]} compact />
+                        <RelatedDocumentList
+                          documents={documentsByProduct[index]}
+                          compact
+                          onOpen={analytics.documentClick}
+                        />
                       ) : (
                         '—'
                       )}
@@ -167,8 +172,5 @@ const renderComparisonTable =
   };
 
 export function createComparisonTable({maxLinks = DEFAULT_MAX_LINKS}: ComparisonTableOptions = {}) {
-  return createComponentImplementation(
-    comparisonTableApi,
-    renderComparisonTable(toLinkLimit(maxLinks))
-  );
+  return createSurfaceView(comparisonTableApi, renderComparisonTable(toLinkLimit(maxLinks)));
 }
