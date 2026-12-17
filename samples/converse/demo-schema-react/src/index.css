@@ -119,6 +119,11 @@ body {
   animation: viewFadeIn 250ms ease-out;
 }
 
+/* Focused only for a moment, coming back from a product's page. */
+.view-panel:focus {
+  outline: none;
+}
+
 /*
  * Kept in the layout, so it keeps its scroll position, but out of the way. Transparent rather than
  * only hidden, since a descendant can set its own visibility; `inert` keeps it from the keyboard,

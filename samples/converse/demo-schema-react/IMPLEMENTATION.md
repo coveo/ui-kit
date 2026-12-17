@@ -173,7 +173,7 @@ A product's link, in a block, in the instant products or in the cart, opens the 
 - **The products of a group link to each other.** A product with `children` lists its group as links to their pages, the shown one marked, and `+N more` for the others its group holds. Opening one is another visit, which sends `productView`; the page keeps the group for it.
 - **Each page is a browser history entry.** Back and Forward move between the conversation and the product pages, and **Back to the conversation** shows the conversation as a new entry. A conversation opened from the drawer shows in place of the product page.
 - **The conversation stays as it was.** `AppShell` keeps the conversation's panel mounted behind the product page, transparent and `inert`, so its scroll position, its streaming answer and its search box come back with it.
-- **The focus comes back too.** The page's heading takes the focus as the page opens. Back in the conversation, when no element holds the focus, it returns to the element that had it as the page opened, such as the product's link, or to the prompt when that element is gone, as after a reload or from a cart line. A conversation opened from the drawer leaves the focus in the drawer.
+- **The focus comes back too.** The page's heading takes the focus as the page opens. Back in the conversation, when no element holds the focus, it returns to the element that had it as the page opened, such as the product's link. When that element is gone, as after a reload or from a cart line, the conversation's panel takes it until it moves on, rather than the prompt, whose focus would open its suggestions. A conversation opened from the drawer leaves the focus in the drawer.
 
 ## Optimistic updates
 

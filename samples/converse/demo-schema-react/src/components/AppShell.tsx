@@ -40,11 +40,19 @@ export function AppShell() {
     createProductSnapshots({scope: getSampleConfiguration().organizationId})
   );
   const conversationRef = useRef<HTMLDivElement>(null);
-  const focusPrompt = useCallback(() => {
-    conversationRef.current?.querySelector<HTMLElement>('[aria-label="Prompt"]')?.focus();
+  // The conversation's panel takes the focus until it moves on, rather than the prompt, whose
+  // focus would open its suggestions.
+  const focusConversation = useCallback(() => {
+    const panel = conversationRef.current;
+    if (!panel) {
+      return;
+    }
+    panel.tabIndex = -1;
+    panel.addEventListener('blur', () => panel.removeAttribute('tabindex'), {once: true});
+    panel.focus({preventScroll: true});
   }, []);
   const {visit, pages, conversationHref, showConversation} = useProductRoute(snapshots, {
-    focusConversation: focusPrompt,
+    focusConversation,
   });
   // Another conversation, opened from the drawer, shows in place of the product page.
   const shownConversationId = useRef(currentId);

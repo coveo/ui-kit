@@ -168,9 +168,10 @@ describe('AppShell page actions', () => {
     expect(conversation.hasAttribute('inert')).toBe(false);
   });
 
-  it("returns the focus to the product's link back in the conversation, and to the prompt when no element had it", async () => {
+  it("returns the focus to the product's link back in the conversation, and to the conversation's panel when no element had it", async () => {
     renderApp();
     const answer = await ask('wax', 'answer-1');
+    const conversation = answer.closest<HTMLElement>('.view-panel')!;
     const link = await within(answer).findByRole('link', {name: 'Wax'});
     link.focus();
 
@@ -188,10 +189,12 @@ describe('AppShell page actions', () => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     expect(await screen.findByRole('heading', {level: 1, name: 'Wax'})).toBeDefined();
-    const prompt = await findSearchBox();
     fireEvent.click(screen.getByRole('link', {name: '← Back to the conversation'}));
 
-    expect(document.activeElement).toBe(prompt);
+    expect(document.activeElement).toBe(conversation);
+    expect(screen.getByLabelText('Prompt').getAttribute('aria-expanded')).toBe('false');
+    link.focus();
+    expect(conversation.hasAttribute('tabindex')).toBe(false);
   });
 
   it("sends updateCart from the product page's add-to-cart control, with no analyticsRef", async () => {
