@@ -12,6 +12,9 @@ export const EarlierTurnContext = createContext(false);
  */
 export const RestoredSurfacesContext = createContext(false);
 
+/** Whether the surfaces drawn below belong to an expired conversation, whose session is gone. */
+export const ExpiredConversationContext = createContext(false);
+
 /**
  * The nodes of one block that show the failure of their own actions, so the block shows only the
  * failures of the others.

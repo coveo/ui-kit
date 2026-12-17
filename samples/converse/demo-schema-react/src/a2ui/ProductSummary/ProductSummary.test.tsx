@@ -5,8 +5,9 @@ import {mountSurface} from '../mount-surface.harness.js';
 /**
  * ProductSummary is a `createComponentImplementation` implementation driven by the generic binder, mounted
  * end-to-end through the real Converse catalog: `categoryLabel` / `product` are `{"@path"}` bindings
- * resolved from the surface data model. Presentational — no actions. An unresolved binding (no
- * data-model write) leaves the field `undefined`, exercising the loading guard.
+ * resolved from the surface data model. An unresolved binding (no data-model write) leaves the
+ * field `undefined`, exercising the loading guard. Its analytics actions are tested in
+ * `analytics-actions.test.tsx`.
  */
 
 afterEach(() => cleanup());

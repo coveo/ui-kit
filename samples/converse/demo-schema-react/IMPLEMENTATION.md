@@ -128,6 +128,25 @@ The producer replies by writing updated component state inline through the A2-UI
 - A whole-component op targets the component's state root (`/state/<id>`); a partial op targets a sub-path beneath it and updates only the addressed fields (the incremental semantics of the A2-UI data model). The renderer owns the data model and re-resolves the affected `{ "@path": ... }` bindings.
 - `@coveo/converse` validates each inbound op in transit (a whole-component op against the `*State` schema, a partial op against the sub-schema at its path) before applying it to `session.state`. The renderer stream is not filtered by that validation; see [Known limitations](#inbound-component-state-reaches-the-renderer-without-validation).
 
+## Analytics actions
+
+The product and document layouts send the analytics actions their contract declares, as the [Converse Analytics RFC](https://coveord.atlassian.net/wiki/spaces/RD/pages/7176880290/Thermidor+Analytics) describes. Each carries the item's `analyticsRef`, as the producer wrote it: the sample never reads it, so a placeholder such as `""` and a real reference are sent the same way. `useAnalyticsActions` (`src/a2ui/analytics-actions.ts`) builds them and sends them with the component's `context.dispatchAction`.
+
+| Action          | Sent when the shopper                                         | Sent by                                                                        | Payload                                                                                              |
+| --------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `productClick`  | Opens a product's link                                        | `ProductList`, `ProductCarousel`, `ProductResearchCard`, `ProductSummary`      | `productId`, `name`, the price shown (`null` without one), `position`, `analyticsRef`                |
+| `updateCart`    | Adds or removes one unit with a product's add-to-cart control | The same four components                                                       | `productId`, `name`, the price shown, `quantity: 1`, `operation` (`add` or `remove`), `analyticsRef` |
+| `documentClick` | Opens a related document's link                               | `ProductResearchCard`, and `ComparisonTable` in its Additional information row | `title`, `url` (the link opened), `analyticsRef`                                                     |
+
+- **The component that draws the item sends it.** A `ProductSummary` in a `BundleDisplay` slot sends its own actions, as the bundle declares none. `ComparisonTable` declares only `documentClick`, so adding one of its products to the cart sends nothing. `position` counts from 1 among the products the component draws; the `analyticsRef` carries the item's position in the answer. A card that shows a promoted child sends the child's fields and `analyticsRef`.
+- **A link opens and navigates as usual.** Its `click` handler, which Enter also fires, and its `auxclick` handler for a middle click send the action without preventing the navigation. The action reaches `fetch` within the handler, so a link that leaves the page has started its request. A document drawn as plain text, without a web link, has nothing to open and sends nothing. The product links of `ProductList` and `ProductSummary` follow the same rule: a product without a web `clickUri` has no link.
+- **A cart action is sent with each change the control sends to the cart**, before the cart answers. A press dropped while the product is pending sends nothing.
+- **The producer announces these actions as log-only** (`@coveo/converse` ADR-021), so the session sends every one at once, beside a turn that streams or another action, with `keepalive`, and never aborts it. Earlier turns and the restored turns of a conversation send them too: their product links and add-to-cart controls stay enabled. The sample sends nothing from an expired conversation, whose session is gone.
+- **They never lock a surface or show a failure.** `NON_BLOCKING_ACTIONS` and `SILENT_FAILURES` list them, for a producer that does not announce them as log-only: the session then sends them one request at a time, and withholds one dispatched while another request is in flight.
+- **The sample does not deduplicate.** Two clicks send two actions; the producer decides what a repeat means.
+
+The cart panel's quantity controls and the sample's own pages send no analytics action.
+
 ## Optimistic updates
 
 Search controls show the shopper's choice right away instead of waiting for the producer's reply:
