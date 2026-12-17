@@ -882,6 +882,50 @@ describe('c-quantic-facet', () => {
         });
       });
 
+      describe('when the search input is cleared while the facet search values are still displayed', () => {
+        beforeEach(() => {
+          facetState = {
+            ...initialFacetState,
+            values: exampleFacetValues,
+            canShowMoreValues: true,
+            facetSearch: {
+              values: exampleFacetSearchValues,
+            },
+          };
+        });
+
+        it('should select the clicked facet search value', async () => {
+          const element = createTestComponent();
+          await flushPromises();
+          const searchboxInput = element.shadowRoot.querySelector(
+            selectors.searchboxInput
+          );
+          searchboxInput.value = 'foo';
+          await flushPromises();
+
+          const facetSearchValueElement = element.shadowRoot.querySelector(
+            selectors.facetValue
+          );
+          searchboxInput.value = '';
+          facetSearchValueElement.dispatchEvent(
+            new CustomEvent('quantic__selectvalue', {
+              bubbles: true,
+              detail: {item: facetSearchValueElement.item},
+            })
+          );
+          await flushPromises();
+
+          const [selection] = exampleFacetSearchValues;
+          expect(functionsMocks.toggleSelect).not.toHaveBeenCalled();
+          expect(functionsMocks.select).toHaveBeenCalledTimes(1);
+          expect(functionsMocks.select).toHaveBeenCalledWith({
+            displayValue: selection.rawValue,
+            rawValue: selection.rawValue,
+            count: selection.count,
+          });
+        });
+      });
+
       describe('when the property noSearch is set to true', () => {
         it('should not display the facet search box input', async () => {
           const element = createTestComponent({

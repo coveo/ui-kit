@@ -148,7 +148,7 @@ Set `name` on every `c-quantic-tab`. To keep the URLs that are already shared an
 
 #### `quantic__selectvalue` of the Quantic facet values <!-- SFINT-7071 -->
 
-`c-quantic-facet-value` and `c-quantic-category-facet-value` send the clicked facet value in `detail.item` instead of its displayed caption in `detail.value`. Two values that showed the same caption, such as two values mapped to the same custom caption, selected the same value.
+`c-quantic-facet-value` and `c-quantic-category-facet-value` send the clicked facet value in `detail.item` instead of its displayed caption in `detail.value`. Before, when two values showed the same caption, clicking the second one selected the first one.
 
 **Version released with UI-Kit 3**
 

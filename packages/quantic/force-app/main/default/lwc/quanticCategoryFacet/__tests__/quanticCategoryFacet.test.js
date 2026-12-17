@@ -819,6 +819,66 @@ describe('c-quantic-category-facet', () => {
               });
             });
 
+            describe('when the search input is cleared while the facet search values are still displayed', () => {
+              const europeTreeValue = {
+                value: 'Europe',
+                state: 'idle',
+                numberOfResults: 30,
+                children: [],
+                path: ['Europe'],
+                isLeafValue: false,
+              };
+              const europeSearchValue = {
+                displayValue: 'Europe',
+                rawValue: 'Europe',
+                count: 30,
+                path: [],
+              };
+
+              beforeEach(() => {
+                facetState = {
+                  ...facetState,
+                  valuesAsTrees: [europeTreeValue],
+                  facetSearch: {
+                    values: [europeSearchValue],
+                  },
+                };
+              });
+
+              it('should select the clicked facet search value', async () => {
+                const element = createTestComponent({
+                  ...defaultOptions,
+                  withSearch: true,
+                });
+                await flushPromises();
+                const facetSearchboxInput = element.shadowRoot.querySelector(
+                  selectors.facetSearchboxInput
+                );
+                facetSearchboxInput.value = 'Eur';
+                await flushPromises();
+
+                const facetSearchValueElement =
+                  element.shadowRoot.querySelector(selectors.facetSearchValue);
+                facetSearchboxInput.value = '';
+                facetSearchValueElement.dispatchEvent(
+                  new CustomEvent('quantic__selectvalue', {
+                    bubbles: true,
+                    detail: {item: facetSearchValueElement.item},
+                  })
+                );
+                await flushPromises();
+
+                expect(functionsMocks.toggleSelect).not.toHaveBeenCalled();
+                expect(functionsMocks.select).toHaveBeenCalledTimes(1);
+                expect(functionsMocks.select).toHaveBeenCalledWith({
+                  count: europeSearchValue.count,
+                  path: europeSearchValue.path,
+                  rawValue: europeSearchValue.rawValue,
+                  displayValue: europeSearchValue.rawValue,
+                });
+              });
+            });
+
             describe('when two facet search values have the same name', () => {
               const parisInFrance = {
                 displayValue: 'Paris',
