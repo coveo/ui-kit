@@ -91,7 +91,7 @@ const sanitizeSvg = (source: SVGSVGElement) => {
     FORBID_ATTR: ['tabindex'],
     RETURN_DOM_FRAGMENT: true,
   });
-  const svg = fragment.firstElementChild;
+  const svg = fragment?.firstElementChild;
   if (!(svg instanceof SVGSVGElement)) {
     return null;
   }
