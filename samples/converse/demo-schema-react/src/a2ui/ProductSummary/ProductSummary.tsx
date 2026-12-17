@@ -1,8 +1,10 @@
 import {useContext} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import type {Product} from '@coveo/converse-schema';
 import {ProductSummaryPropsSchema} from '@coveo/converse-schema/zod3';
+import {openHandlers, useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
+import {safeHref} from '../safe-href.js';
+import {createSurfaceView} from '../surface-view.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import styles from './ProductSummary.module.css';
 
@@ -25,17 +27,19 @@ function resolvePrice(product: Product): number | undefined {
 /**
  * A2-UI component for the `product-summary`: a compact single-product summary row for a bundle
  * category slot. The generic binder resolves `categoryLabel` / `product` from
- * `ProductSummaryPropsSchema`. No surface actions; the row renders the
- * `ProductCardActionsContext` actions for its product. `categoryLabel === undefined` (bindings not
- * yet resolved) renders a loading state.
+ * `ProductSummaryPropsSchema`. The row renders the `ProductCardActionsContext` actions for its
+ * product. Opening the product sends `productClick`, and a cart change from the row `updateCart`,
+ * each with the product's `analyticsRef`. `categoryLabel === undefined` (bindings not yet resolved)
+ * renders a loading state.
  */
-export const ProductSummary = createComponentImplementation(
+export const ProductSummary = createSurfaceView(
   {
     name: 'ProductSummary',
     schema: ProductSummaryPropsSchema,
   },
-  ({props}) => {
+  ({props, dispatch}) => {
     const renderActions = useContext(ProductCardActionsContext);
+    const analytics = useAnalyticsActions(dispatch);
 
     if (props.categoryLabel === undefined) {
       return (
@@ -49,14 +53,25 @@ export const ProductSummary = createComponentImplementation(
     const name = product?.ec_name ?? categoryLabel;
     const imageUrl = product ? resolveProductImage(product) : null;
     const price = product ? resolvePrice(product) : undefined;
+    const shown: AnalyticsProduct | undefined = product
+      ? {
+          productId: product.permanentid,
+          name: product.ec_name,
+          price,
+          analyticsRef: product.analyticsRef,
+        }
+      : undefined;
+    const href = safeHref(product?.clickUri);
     const actions =
       product &&
+      shown &&
       renderActions?.({
         productId: product.permanentid,
         name: product.ec_name ?? product.permanentid,
         price,
         imageUrl: imageUrl ?? undefined,
         clickUri: product.clickUri,
+        onCartChange: (change) => analytics.updateCart(shown, change),
       });
 
     return (
@@ -67,9 +82,22 @@ export const ProductSummary = createComponentImplementation(
           <div className={styles.itemImage} aria-label="No image available" />
         )}
         <div className={styles.itemInfo}>
-          <span className={styles.itemName} title={name ?? ''}>
-            {name}
-          </span>
+          {shown && href ? (
+            <a
+              className={`${styles.itemName} ${styles.itemLink}`}
+              href={href}
+              title={name ?? ''}
+              target="_blank"
+              rel="noopener noreferrer"
+              {...openHandlers(() => analytics.productClick(shown, 1))}
+            >
+              {name}
+            </a>
+          ) : (
+            <span className={styles.itemName} title={name ?? ''}>
+              {name}
+            </span>
+          )}
           {product?.ec_shortdesc && (
             <span className={styles.itemDescription} title={product.ec_shortdesc}>
               {product.ec_shortdesc}

@@ -4,14 +4,21 @@ import {useComponentActionError} from './session-request.js';
 import type {SurfaceViewImplementation} from './surface-view.js';
 import styles from './surfaces.module.css';
 
-/** Whether the surfaces drawn below belong to an earlier turn, whose actions the session ignores. */
+/**
+ * Whether the surfaces drawn below belong to an earlier turn, whose controls that act on the
+ * surface are disabled (see `actsOnSurface`).
+ */
 export const EarlierTurnContext = createContext(false);
 
 /**
- * Whether the surfaces drawn below send nothing: restored `readOnly`, or from an expired
- * conversation, whose session is gone.
+ * Whether the surfaces drawn below are restored `readOnly`, whose actions the session refuses but
+ * for those the producer announces as log-only, or belong to an expired conversation, whose
+ * session is gone.
  */
 export const RestoredSurfacesContext = createContext(false);
+
+/** Whether the surfaces drawn below belong to an expired conversation, whose session is gone. */
+export const ExpiredConversationContext = createContext(false);
 
 /**
  * The nodes of one block that show the failure of their own actions, so the block shows only the
@@ -93,10 +100,13 @@ function SurfaceControls({componentId, children}: {componentId: string; children
 }
 
 /**
- * Marks a component whose controls send actions to its surface, such as a facet or a follow-up
- * chip, so an earlier turn disables them and the failure of its last action shows right after it.
- * Other controls, such as opening a product or adding it to the cart, never act on the surface and
- * stay enabled.
+ * Marks a component whose controls send actions that change its surface, such as a facet or a
+ * follow-up chip, so an earlier turn disables them and the failure of its last action shows right
+ * after it. Other controls, such as opening a product or adding it to the cart, change nothing on
+ * the surface, since their analytics actions only log, and stay enabled.
+ *
+ * The frame wraps both the component's `view`, which a surface draws, and its `render`, which a
+ * bundle slot draws.
  */
 export function actsOnSurface(component: SurfaceViewImplementation): SurfaceViewImplementation {
   return component.framed(SurfaceControls);
