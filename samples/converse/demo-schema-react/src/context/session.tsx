@@ -312,12 +312,12 @@ function createConverseSession(
   const {
     organizationId,
     accessToken,
-    endpoint,
     agentConfigurationId,
     trackingId,
     language,
     country,
     currency,
+    ...transport
   } = getSampleConfiguration();
 
   return createSession({
@@ -325,7 +325,7 @@ function createConverseSession(
     catalogId: CONVERSE_CATALOG_ID,
     organizationId,
     accessToken,
-    endpoint,
+    ...transport,
     agentConfigurationId,
     trackingId,
     navigatorContextProvider: () => ({...getNavigatorContext(), language, country, currency}),

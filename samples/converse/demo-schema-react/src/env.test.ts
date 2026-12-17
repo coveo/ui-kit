@@ -27,7 +27,8 @@ describe('public sample configuration is a bundle', () => {
     );
     expect(c.trackingId).toBe('sports-ui-samples');
     expect(c).toMatchObject({language: 'en', country: 'US', currency: 'USD'});
-    expect(c.endpoint).toContain('https://searchuisamples.org.coveo.com');
+    expect(c).toMatchObject({environment: 'prod'});
+    expect(c).not.toHaveProperty('endpoint');
   });
 
   it('IGNORES a stray locale', async () => {
@@ -41,8 +42,7 @@ describe('public sample configuration is a bundle', () => {
 
   it('IGNORES a stray platform environment (the reported bug)', async () => {
     const c = await load({VITE_COVEO_PLATFORM_ENVIRONMENT: 'dev'});
-    expect(c.endpoint).toContain('https://searchuisamples.org.coveo.com');
-    expect(c.endpoint).not.toContain('orgdev');
+    expect(c).toMatchObject({environment: 'prod'});
   });
 
   it('IGNORES a stray tracking id', async () => {
@@ -64,9 +64,12 @@ describe('public sample configuration is a bundle', () => {
 
   it('still honours transport settings without an organization (dev:agent-gateway)', async () => {
     const c = await load({VITE_COVEO_ENDPOINT: 'http://localhost:8990'});
-    expect(c.endpoint).toBe(
-      'http://localhost:8990/api/preview/organizations/searchuisamples/converse'
+    expect(c).toEqual(
+      expect.objectContaining({
+        endpoint: 'http://localhost:8990/api/preview/organizations/searchuisamples/converse',
+      })
     );
+    expect(c).not.toHaveProperty('environment');
   });
 
   it('opts out entirely once an organization is set', async () => {
@@ -84,7 +87,30 @@ describe('public sample configuration is a bundle', () => {
     expect(c.trackingId).toBe('mine');
     expect(c).toMatchObject({language: 'fr', country: 'CA', currency: 'CAD'});
     expect(c.accessToken).toBe('');
-    expect(c.endpoint).toContain('https://myorg.orgdev.coveo.com');
+    expect(c).toMatchObject({environment: 'dev'});
+    expect(c).not.toHaveProperty('endpoint');
+  });
+});
+
+describe('transport', () => {
+  it('sends requests through the Vite proxy when it applies', async () => {
+    const c = await load({VITE_COVEO_USE_VITE_PROXY: 'true'});
+    expect(c).toEqual(
+      expect.objectContaining({
+        endpoint: 'http://localhost:5173/api/preview/organizations/searchuisamples/converse',
+      })
+    );
+    expect(c).not.toHaveProperty('environment');
+  });
+
+  it('prefers the Vite proxy over VITE_COVEO_ENDPOINT', async () => {
+    const c = await load({
+      VITE_COVEO_USE_VITE_PROXY: 'true',
+      VITE_COVEO_ENDPOINT: 'http://localhost:8990',
+    });
+    expect(c).toMatchObject({
+      endpoint: 'http://localhost:5173/api/preview/organizations/searchuisamples/converse',
+    });
   });
 });
 
