@@ -12,7 +12,7 @@ export default class ExampleQuanticRecentQueriesList extends LightningElement {
     {
       attribute: 'maxLength',
       label: 'Max length',
-      description: 'The maximum number of queries to keep in the list.',
+      description: 'The maximum number of queries to display in the list.',
       defaultValue: 10,
     },
     {
