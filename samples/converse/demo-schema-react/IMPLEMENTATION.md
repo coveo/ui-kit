@@ -130,7 +130,7 @@ The producer replies by writing updated component state inline through the A2-UI
 
 ## Analytics actions
 
-The product and document layouts send the analytics actions their contract declares, as the [Converse Analytics RFC](https://coveord.atlassian.net/wiki/spaces/RD/pages/7176880290/Converse+Analytics) describes. Each carries the item's `analyticsRef`, as the producer wrote it: the sample never reads it, so a placeholder such as `""` and a real reference are sent the same way. `useAnalyticsActions` (`src/a2ui/analytics-actions.ts`) builds them and sends them with the component's `context.dispatchAction`.
+The product and document layouts send the analytics actions their contract declares, as the [Converse Analytics RFC](https://coveord.atlassian.net/wiki/spaces/RD/pages/7176880290/Converse+Analytics) describes. Each carries the item's `analyticsRef`, as the producer wrote it: the sample never reads it, so a placeholder such as `""` and a real reference are sent the same way. `useAnalyticsActions` (`src/a2ui/analytics-actions.ts`) builds them and sends them with the `dispatch` that `createSurfaceView` hands the component, so each is sent as the node that draws the item.
 
 | Action          | Sent when the shopper                                         | Sent by                                                                        | Payload                                                                                              |
 | --------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |

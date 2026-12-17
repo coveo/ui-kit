@@ -222,6 +222,24 @@ describe('productClick', () => {
     });
   });
 
+  it('is sent on its surface by the component that draws the product, not by its parent', async () => {
+    const surface = mount({
+      component: {component: 'LayoutStack', direction: 'column', children: ['results']},
+      children: [
+        {id: 'results', component: 'ProductList', products: {'@path': '/state/results/products'}},
+      ],
+      dataModel: [{path: '/state/results/products', value: [BOARD]}],
+    });
+
+    fireEvent.click(await screen.findByRole('link', {name: 'Surfboard'}));
+
+    expect(surface.lastAction()).toMatchObject({
+      name: 'productClick',
+      surfaceId: 'test-surface',
+      sourceComponentId: 'results',
+    });
+  });
+
   it('is sent by the ProductSummary of a bundle slot, not by the bundle', async () => {
     const surface = mount({
       component: {
@@ -249,6 +267,7 @@ describe('productClick', () => {
 
     expect(surface.lastAction()).toMatchObject({
       name: 'productClick',
+      surfaceId: 'test-surface',
       sourceComponentId: 'starter_wax',
       context: {productId: 'wax', position: 1, analyticsRef: 'djE.d2F4'},
     });

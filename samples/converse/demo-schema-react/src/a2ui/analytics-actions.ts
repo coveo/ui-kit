@@ -1,11 +1,11 @@
 import {useContext, type MouseEvent} from 'react';
-import type {ComponentContext} from '@a2ui/web_core';
 import type {
   DocumentClickPayload,
   ProductClickPayload,
   UpdateCartPayload,
 } from '@coveo/converse-schema';
 import {ExpiredConversationContext} from './surface-controls.js';
+import type {SurfaceViewProps} from './surface-view.js';
 
 /** A product as the shopper sees it, with the `analyticsRef` the producer wrote on it. */
 export interface AnalyticsProduct {
@@ -35,11 +35,11 @@ export interface CartChange {
  * declares. They are sent at once, in the event handler, so a click that navigates has started its
  * request. An expired conversation sends nothing.
  */
-export function useAnalyticsActions(context: Pick<ComponentContext, 'dispatchAction'>) {
+export function useAnalyticsActions(dispatch: SurfaceViewProps<unknown>['dispatch']) {
   const expired = useContext(ExpiredConversationContext);
   const send = (name: string, payload: Record<string, unknown>) => {
     if (!expired) {
-      void context.dispatchAction({event: {name, context: payload}});
+      void dispatch({event: {name, context: payload}});
     }
   };
 
