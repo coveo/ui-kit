@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {ProductPages} from '../../a2ui/product-link.js';
 import type {ProductSnapshots} from './product-snapshots.js';
 
@@ -32,19 +32,67 @@ function hrefOf(productId?: string): string {
   return url.href;
 }
 
+interface ProductRouteOptions {
+  /** Focuses the conversation, when the element that had the focus in it is gone. */
+  focusConversation?(): void;
+}
+
+/** Whether no element holds the focus, as when the focused one was removed. */
+function focusLost() {
+  return document.activeElement === null || document.activeElement === document.body;
+}
+
 /**
  * The page the address shows: a product's page at `?product=<id>`, or the conversation. Showing a
  * product's page or the conversation adds a browser history entry, so Back and Forward move
  * between them, and each move is a new visit. Opening the page already shown does nothing.
+ *
+ * Coming back to the conversation returns the focus, when no element holds it, to the element that
+ * had it as a product's page replaced the conversation, such as the product's link, or, when that
+ * element is gone, to `focusConversation`. An element that took the focus, such as a conversation
+ * opened from the drawer, keeps it.
  */
-export function useProductRoute(snapshots: ProductSnapshots) {
+export function useProductRoute(
+  snapshots: ProductSnapshots,
+  {focusConversation}: ProductRouteOptions = {}
+) {
   const [visit, setVisit] = useState(() => visitOf(window.location.href));
+  const shownVisit = useRef(visit);
+  // The element that had the focus as a product's page replaced the conversation.
+  const opener = useRef<Element | null>(null);
+
+  const show = useCallback((next: ProductVisit | undefined) => {
+    if (next !== undefined && shownVisit.current === undefined) {
+      opener.current = document.activeElement;
+    }
+    shownVisit.current = next;
+    setVisit(next);
+  }, []);
+
+  const renderedVisit = useRef(visit);
+  useEffect(() => {
+    const returned = renderedVisit.current !== undefined && visit === undefined;
+    renderedVisit.current = visit;
+    if (!returned) {
+      return;
+    }
+    const element = opener.current;
+    opener.current = null;
+    if (!focusLost()) {
+      return;
+    }
+    if (element instanceof HTMLElement && element !== document.body && element.isConnected) {
+      element.focus({preventScroll: true});
+    } else {
+      focusConversation?.();
+    }
+  }, [visit, focusConversation]);
 
   useEffect(() => {
-    const onPopState = () => setVisit(visitOf(window.location.href));
+    const onPopState = () => show(visitOf(window.location.href));
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [show]);
 
   const pages = useMemo<ProductPages>(
     () => ({
@@ -56,18 +104,18 @@ export function useProductRoute(snapshots: ProductSnapshots) {
           return;
         }
         window.history.pushState(null, '', hrefOf(product.productId));
-        setVisit({id: ++visitCount, productId: product.productId});
+        show({id: ++visitCount, productId: product.productId});
       },
     }),
-    [snapshots]
+    [snapshots, show]
   );
 
   const showConversation = useCallback(() => {
     if (productIdOf(window.location.href) !== undefined) {
       window.history.pushState(null, '', hrefOf());
     }
-    setVisit(undefined);
-  }, []);
+    show(undefined);
+  }, [show]);
 
   return {visit, pages, conversationHref: hrefOf(), showConversation};
 }

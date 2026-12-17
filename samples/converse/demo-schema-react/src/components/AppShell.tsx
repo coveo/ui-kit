@@ -39,7 +39,13 @@ export function AppShell() {
   const [snapshots] = useState(() =>
     createProductSnapshots({scope: getSampleConfiguration().organizationId})
   );
-  const {visit, pages, conversationHref, showConversation} = useProductRoute(snapshots);
+  const conversationRef = useRef<HTMLDivElement>(null);
+  const focusPrompt = useCallback(() => {
+    conversationRef.current?.querySelector<HTMLElement>('[aria-label="Prompt"]')?.focus();
+  }, []);
+  const {visit, pages, conversationHref, showConversation} = useProductRoute(snapshots, {
+    focusConversation: focusPrompt,
+  });
   // Another conversation, opened from the drawer, shows in place of the product page.
   const shownConversationId = useRef(currentId);
   useEffect(() => {
@@ -118,6 +124,7 @@ export function AppShell() {
               {/* Keyed by conversation, so another conversation starts with a fresh page. */}
               {/* Covered while a product page shows, so it keeps its scroll position. */}
               <div
+                ref={conversationRef}
                 className={`view-panel view-panel--active${visit ? ' view-panel--covered' : ''}`}
                 key={currentId}
                 inert={visit !== undefined}

@@ -1,14 +1,29 @@
 import {act, renderHook} from '@testing-library/react';
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {memoryStorage} from '../../test/memory-storage.js';
 import {useProductRoute} from './product-route.js';
 import {createProductSnapshots} from './product-snapshots.js';
 
 const BOARD = {productId: 'board', name: 'Surfboard'};
+const FIN = {productId: 'fin', name: 'Fin'};
 
-function renderRoute() {
+function renderRoute(options?: Parameters<typeof useProductRoute>[1]) {
   const snapshots = createProductSnapshots({storage: () => memoryStorage()});
-  return {snapshots, ...renderHook(() => useProductRoute(snapshots))};
+  return {snapshots, ...renderHook(() => useProductRoute(snapshots, options))};
+}
+
+const added: HTMLElement[] = [];
+afterEach(() => {
+  added.splice(0).forEach((element) => element.remove());
+});
+
+/** A button with the focus, such as a product's link or a row of the conversation drawer. */
+function focusedButton() {
+  const button = document.createElement('button');
+  document.body.append(button);
+  added.push(button);
+  button.focus();
+  return button;
 }
 
 function popTo(path: string) {
@@ -71,5 +86,44 @@ describe('useProductRoute', () => {
 
     expect(result.current.visit).toMatchObject({productId: 'board'});
     expect(result.current.visit?.id).not.toBe(first?.id);
+  });
+
+  it('returns the focus to the element that had it as a product page replaced the conversation', () => {
+    const {result} = renderRoute();
+    const link = focusedButton();
+
+    act(() => result.current.pages.open(BOARD));
+    link.blur();
+    act(() => result.current.showConversation());
+    expect(document.activeElement).toBe(link);
+
+    act(() => result.current.pages.open(BOARD));
+    focusedButton();
+    act(() => result.current.pages.open(FIN));
+    (document.activeElement as HTMLElement).blur();
+    popTo('/');
+    expect(document.activeElement).toBe(link);
+  });
+
+  it('focuses the conversation when that element is gone, and leaves the focus where another element took it', () => {
+    const focusConversation = vi.fn();
+    window.history.replaceState(null, '', '/?product=board');
+    const {result} = renderRoute({focusConversation});
+
+    act(() => result.current.showConversation());
+    expect(focusConversation).toHaveBeenCalledTimes(1);
+
+    const link = focusedButton();
+    act(() => result.current.pages.open(BOARD));
+    link.remove();
+    act(() => result.current.showConversation());
+    expect(focusConversation).toHaveBeenCalledTimes(2);
+
+    focusedButton();
+    act(() => result.current.pages.open(BOARD));
+    const drawerRow = focusedButton();
+    act(() => result.current.showConversation());
+    expect(document.activeElement).toBe(drawerRow);
+    expect(focusConversation).toHaveBeenCalledTimes(2);
   });
 });
