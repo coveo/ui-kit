@@ -1,4 +1,4 @@
-import {IconButton} from 'storybook/internal/components';
+import {Button} from 'storybook/internal/components';
 import {STORY_MISSING, STORY_RENDERED} from 'storybook/internal/core-events';
 import {CogIcon, GithubIcon} from '@storybook/icons';
 import {addons, types, useStorybookApi, useStorybookState} from 'storybook/manager-api';
@@ -153,7 +153,9 @@ const coveoTheme = create({
 
 addons.setConfig({
   theme: coveoTheme,
-  enableShortcuts: false,
+  ui: {
+    enableShortcuts: false,
+  },
 });
 
 addons.register('SELECT-FIRST-STORY-BY-DEFAULT-ONCE', (api) => {
@@ -183,9 +185,11 @@ addons.register('custom/onetrust-button', () => {
     title: 'Cookie Preferences',
     match: () => true,
     render: () => (
-      <IconButton
+      <Button
         key="onetrust-button"
-        title="Open Cookie Preferences"
+        padding="small"
+        variant="ghost"
+        ariaLabel="Open Cookie Preferences"
         onClick={() => {
           if (window.OneTrust && typeof window.OneTrust.ToggleInfoDisplay === 'function') {
             window.OneTrust.ToggleInfoDisplay();
@@ -195,7 +199,7 @@ addons.register('custom/onetrust-button', () => {
         }}
       >
         <CogIcon />
-      </IconButton>
+      </Button>
     ),
   });
 });
@@ -255,16 +259,18 @@ function EditInGithubToolbarButton() {
   if (!githubUrl) return null;
 
   return (
-    <IconButton
+    <Button
       key="edit-in-github"
-      title="Edit in GitHub"
+      padding="small"
+      variant="ghost"
+      ariaLabel="Edit in GitHub"
       onClick={() => {
         const w = window.open(githubUrl, '_blank', 'noopener,noreferrer');
         if (w) w.opener = null;
       }}
     >
       <GithubIcon />
-    </IconButton>
+    </Button>
   );
 }
 

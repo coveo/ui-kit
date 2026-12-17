@@ -143,6 +143,14 @@ const config: StorybookConfig = {
     name: '@storybook/web-components-vite',
     options: {},
   },
+  features: {
+    // Storybook 11 turns server-side docgen on by default. It builds argTypes from the Custom
+    // Elements Manifest itself and ignores what our stories get from @wc-toolkit/storybook-helpers
+    // (it adds a methods category and changes the category order), and its Code panel snippets
+    // don't follow args yet. Keep builder docgen until the stories move off
+    // @wc-toolkit/storybook-helpers; builder docgen is removed in Storybook 12.
+    docgenServer: false,
+  },
   async viteFinal(config, {configType}) {
     const {default: tailwindcss} = await import('@tailwindcss/vite');
     const version = getPackageVersion();
@@ -179,6 +187,25 @@ const config: StorybookConfig = {
       ],
     });
   },
+  storySorts: [
+    {
+      method: 'alphabetical',
+      order: [
+        'Coveo Atomic Storybook',
+        'Search',
+        ['Introduction', 'Example Pages', '*'],
+        'Commerce',
+        ['Introduction', 'Example Pages', '*'],
+        'Recommendations',
+        ['Introduction', 'Example Pages', '*'],
+        'Insight',
+        ['Introduction', 'Example Pages', '*'],
+        'Common',
+        ['Introduction', 'Example Pages', '*'],
+        '*',
+      ],
+    },
+  ],
 };
 
 const virtualAssetsList = (): Plugin => {

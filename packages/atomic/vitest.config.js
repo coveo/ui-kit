@@ -54,7 +54,7 @@ if (!isVitestVscodeExt) {
       storybookTest({
         configDir: path.join(import.meta.dirname, '.storybook'),
         storybookUrl: 'http://localhost:4400',
-        storybookScript: 'npx storybook dev -p 4400 --no-open',
+        storybookScript: 'npx storybook dev -p 4400',
       }),
     ],
     test: {
