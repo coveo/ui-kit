@@ -1,7 +1,11 @@
 import {interfaceLoad, logInterfaceLoad} from '../features/analytics/analytics-actions.js';
 import {executeSearch} from '../features/search/search-actions.js';
 import {getSampleCommerceEngineConfiguration} from './commerce-engine/commerce-engine-configuration.js';
-import {fetchSampleAccessToken, getSampleEngineConfiguration} from './engine-configuration.js';
+import {
+  fetchSampleAccessToken,
+  getRenewAccessToken,
+  getSampleEngineConfiguration,
+} from './engine-configuration.js';
 import {buildSearchEngine} from './search-engine/search-engine.js';
 import {getSampleSearchEngineConfiguration} from './search-engine/search-engine-configuration.js';
 
@@ -76,6 +80,29 @@ describe('sample engine configuration', () => {
     expect(configuration.renewAccessToken).toBe(fetchSampleAccessToken);
   });
 
+  describe('#getRenewAccessToken', () => {
+    it('keeps the sample key renewal for the sample credentials', () => {
+      expect(getRenewAccessToken(getSampleEngineConfiguration())).toBe(fetchSampleAccessToken);
+    });
+
+    it.each([
+      ['organization', {organizationId: 'my-org'}],
+      ['access token', {accessToken: 'my-token'}],
+    ])('drops the sample key renewal when the %s is replaced', (_, overrides) => {
+      expect(
+        getRenewAccessToken({...getSampleEngineConfiguration(), ...overrides})
+      ).toBeUndefined();
+    });
+
+    it('keeps a renewAccessToken function of the app', () => {
+      const renewAccessToken = async () => 'renewed';
+
+      expect(
+        getRenewAccessToken({organizationId: 'my-org', accessToken: 'my-token', renewAccessToken})
+      ).toBe(renewAccessToken);
+    });
+  });
+
   it('retries a search with the key of the sample config when the built-in key is rejected', async () => {
     const searchAuthorizations: (string | null)[] = [];
     fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -113,5 +140,26 @@ describe('sample engine configuration', () => {
       ])
     );
     expect(engine.state.configuration.accessToken).toBe(rotatedAccessToken);
+  });
+
+  it('does not fetch the sample config when an app replaces the sample credentials and its key is rejected', async () => {
+    fetchMock.mockImplementation(
+      async () => new Response(JSON.stringify({statusCode: 401}), {status: 401})
+    );
+    const engine = buildSearchEngine({
+      configuration: {
+        ...getSampleSearchEngineConfiguration(),
+        organizationId: 'my-org',
+        accessToken: 'my-token',
+        analytics: {enabled: false},
+      },
+      loggerOptions: {level: 'silent'},
+    });
+
+    await engine.dispatch(executeSearch({legacy: logInterfaceLoad(), next: interfaceLoad()}));
+
+    await vi.waitFor(() => expect(engine.state.search.error?.statusCode).toBe(401));
+    expect(fetchMock).not.toHaveBeenCalledWith(sampleConfigUrl, expect.anything());
+    expect(engine.state.configuration.accessToken).toBe('my-token');
   });
 });
