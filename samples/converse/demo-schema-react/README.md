@@ -19,7 +19,7 @@ This single command:
 
 The mock API is automatically stopped when you close Vite (Ctrl+C).
 
-With `VITE_COVEO_ENDPOINT=http://localhost:3456/schema`, the sample posts to the mock's `/schema/api/preview/organizations/:orgId/converse` route, which serves the schema-driven templates (`schema-response-*.ts` in `@coveo/platform-mock-api`). `/schema/rest/organizations/:orgId/commerce/unstable/agentic/converse` and the short `/converse-schema` route serve the same templates. The `/converse`, `/rest/...` and `/api/preview/...` routes, without the `/schema` prefix, serve older templates this sample does not support.
+With `VITE_COVEO_ENDPOINT=http://localhost:3456/schema` and the Vite proxy off, the sample posts to the mock's `/schema/api/preview/organizations/:orgId/converse` route, which serves the schema-driven templates (`schema-response-*.ts` in `@coveo/platform-mock-api`). `/schema/rest/organizations/:orgId/commerce/unstable/agentic/converse` and the short `/converse-schema` route serve the same templates. The `/converse`, `/rest/...` and `/api/preview/...` routes, without the `/schema` prefix, serve older templates this sample does not support.
 
 ### The progress block
 
@@ -68,6 +68,17 @@ configuration. Set the ones you need alongside it: `VITE_COVEO_AGENT_CONFIGURATI
 navigator context.
 
 See [`src/public-sample-configuration.ts`](src/public-sample-configuration.ts).
+
+Where requests go depends on the first of these that applies:
+
+1. `VITE_COVEO_USE_VITE_PROXY` (on by default in development, except in `demo` mode, which turns
+   it off): the sample posts to the Vite dev server, which proxies to your organization's
+   platform host, or to `VITE_COVEO_ENDPOINT` when set.
+2. `VITE_COVEO_ENDPOINT`: the sample posts to
+   `<VITE_COVEO_ENDPOINT>/api/preview/organizations/<organizationId>/converse`.
+3. Otherwise, the sample passes `VITE_COVEO_PLATFORM_ENVIRONMENT` (`prod`, `dev`, `stg` or
+   `hipaa`; `dev` when unset or invalid) to `createSession` as `environment`, and Converse builds
+   the URL on the organization's platform host. Converse isn't available on HIPAA yet.
 
 ## Cart
 
