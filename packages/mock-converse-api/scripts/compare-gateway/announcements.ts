@@ -8,10 +8,10 @@
  * component types. Surface ids, text, products and turn ids are left out.
  */
 
-export type AnnouncementKind = 'turnOpeningActions' | 'concurrentActions';
+type AnnouncementKind = 'turnOpeningActions' | 'concurrentActions';
 
 /** The operation that carries the surface in the snapshot, or `none` when the snapshot has none. */
-export type SurfaceOperation = 'createSurface' | 'updateComponents' | 'none';
+type SurfaceOperation = 'createSurface' | 'updateComponents' | 'none';
 
 export interface Announcement {
   kind: AnnouncementKind;
@@ -23,7 +23,7 @@ export interface Announcement {
   policy: Record<string, unknown>;
 }
 
-export interface PolicyDifference {
+interface PolicyDifference {
   key: string;
   mock: Announcement[];
   gateway: Announcement[];
@@ -35,7 +35,7 @@ export interface StepDifferences {
   policies: PolicyDifference[];
 }
 
-export type DifferenceType = keyof StepDifferences;
+type DifferenceType = keyof StepDifferences;
 
 /** An entry of `known-differences.json`. Each field but `reason` and `difference` narrows it. */
 export interface KnownDifference {
@@ -175,7 +175,7 @@ export function collectSurfaces(events: SseEvent[]): Set<string> {
   return keys;
 }
 
-export function surfaceKey({
+function surfaceKey({
   operation,
   components,
 }: Pick<Announcement, 'operation' | 'components'>): string {
@@ -183,11 +183,11 @@ export function surfaceKey({
 }
 
 /** What identifies an announcement on both sides: everything but its policy. */
-export function announcementKey(announcement: Announcement): string {
+function announcementKey(announcement: Announcement): string {
   return `${announcement.kind} ${announcement.action} on ${surfaceKey(announcement)}`;
 }
 
-export function policyOf({policy}: Announcement): string {
+function policyOf({policy}: Announcement): string {
   return canonicalJson(policy);
 }
 
