@@ -1,7 +1,12 @@
 import {describe, it, expect, afterEach, beforeEach, vi} from 'vitest';
 import {act, cleanup, waitFor} from '@testing-library/react';
+import {useSyncExternalStore} from 'react';
 import {mountSurface} from '../mount-surface.harness.js';
-import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
+import {
+  CoveredSurfacesContext,
+  EarlierTurnContext,
+  RestoredSurfacesContext,
+} from '../surface-controls.js';
 
 const SURFACE_ID = 'test-surface';
 
@@ -9,16 +14,45 @@ function paginationState(page: number) {
   return {path: '/state/pagination', value: {page, pageSize: 12, totalEntries: 43, totalPages: 4}};
 }
 
+/** Whether a page of the app, such as a product's page, covers the surface, as a test sets it. */
+function createCover() {
+  let covered = false;
+  const listeners = new Set<() => void>();
+  return {
+    set(value: boolean) {
+      act(() => {
+        covered = value;
+        listeners.forEach((listener) => listener());
+      });
+    },
+    use() {
+      return useSyncExternalStore(
+        (listener) => {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
+        },
+        () => covered
+      );
+    },
+  };
+}
+
 function mountSearch(
   dispatchGate?: () => Promise<void>,
-  {restored = false, earlier = false}: {restored?: boolean; earlier?: boolean} = {}
+  {
+    restored = false,
+    earlier = false,
+    cover = createCover(),
+  }: {restored?: boolean; earlier?: boolean; cover?: ReturnType<typeof createCover>} = {}
 ) {
   return mountSurface({
     dispatchGate,
     wrapper: ({children}) => (
       <EarlierTurnContext.Provider value={earlier}>
         <RestoredSurfacesContext.Provider value={restored}>
-          {children}
+          <CoveredSurfacesContext.Provider value={cover.use()}>
+            {children}
+          </CoveredSurfacesContext.Provider>
         </RestoredSurfacesContext.Provider>
       </EarlierTurnContext.Provider>
     ),
@@ -166,6 +200,41 @@ describe('useSearchHistory', () => {
 
     await waitFor(() => expect(actions.map((action) => action.name)).toEqual(['selectPage']));
     expect(window.history.state).toBeNull();
+    expect(pushState).toHaveBeenCalledTimes(1);
+  });
+
+  it('records nothing while a page covers the surface, and the search it settled on once it shows again', async () => {
+    const cover = createCover();
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const {pushDataModel} = mountSearch(undefined, {cover});
+    await waitFor(() => expect(pushState).toHaveBeenCalledTimes(1));
+
+    cover.set(true);
+    pushDataModel([paginationState(1)]);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(pushState).toHaveBeenCalledTimes(1);
+
+    cover.set(false);
+
+    await waitFor(() => expect(pushState).toHaveBeenCalledTimes(2));
+    expect(window.history.state).toEqual({
+      converseSearch: {surfaceId: SURFACE_ID, snapshot: {query: '', page: 1, pageSize: 12}},
+    });
+  });
+
+  it('restores nothing when the browser goes back from a page that covers the surface', async () => {
+    const cover = createCover();
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const {actions} = mountSearch(undefined, {cover});
+    await waitFor(() => expect(pushState).toHaveBeenCalledTimes(1));
+    const shown = window.history.state;
+
+    cover.set(true);
+    popTo(shown);
+    cover.set(false);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(actions).toEqual([]);
     expect(pushState).toHaveBeenCalledTimes(1);
   });
 

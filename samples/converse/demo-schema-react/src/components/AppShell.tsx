@@ -12,6 +12,7 @@ import {usePageActions} from '../context/page-actions.js';
 import {getSampleConfiguration} from '../env.js';
 import {createConverseCatalog} from '../a2ui/components.js';
 import {ProductPagesContext} from '../a2ui/product-link.js';
+import {CoveredSurfacesContext} from '../a2ui/surface-controls.js';
 import {ConverseA2UIStream} from '../a2ui/surfaces.js';
 import {isBlocking, SessionRequestProvider, submitQuery} from '../a2ui/session-request.js';
 import {LandingPage} from './LandingPage/LandingPage.js';
@@ -137,17 +138,19 @@ export function AppShell() {
                 key={currentId}
                 inert={visit !== undefined}
               >
-                {turns.length === 0 ? (
-                  <LandingPage onSubmit={handleSubmit} isStreaming={locked} />
-                ) : (
-                  <ConversationPage
-                    onSubmit={handleSubmit}
-                    isStreaming={isStreaming}
-                    promptDisabled={locked}
-                    expired={expired}
-                    turns={[...turns]}
-                  />
-                )}
+                <CoveredSurfacesContext.Provider value={visit !== undefined}>
+                  {turns.length === 0 ? (
+                    <LandingPage onSubmit={handleSubmit} isStreaming={locked} />
+                  ) : (
+                    <ConversationPage
+                      onSubmit={handleSubmit}
+                      isStreaming={isStreaming}
+                      promptDisabled={locked}
+                      expired={expired}
+                      turns={[...turns]}
+                    />
+                  )}
+                </CoveredSurfacesContext.Provider>
               </div>
               {visit && (
                 <div className="view-panel view-panel--active" key={`product-${visit.id}`}>

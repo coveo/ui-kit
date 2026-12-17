@@ -6,7 +6,11 @@ import {
   useSessionBusy,
   useSurfaceActionInFlight,
 } from '../session-request.js';
-import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
+import {
+  CoveredSurfacesContext,
+  EarlierTurnContext,
+  RestoredSurfacesContext,
+} from '../surface-controls.js';
 import {buildRestoreSnapshot} from './restore-snapshot.js';
 
 // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build the component
@@ -57,10 +61,15 @@ function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefi
  * Agent Gateway answers only the latest search surface it showed and restoring an earlier one
  * would leave the latest one failing every action. Nor does a `readOnly` surface, which the
  * session refuses every action of.
+ *
+ * While one of the app's pages, such as a product's page, covers the surface, the browser history
+ * is that page's: a search the surface settles on meanwhile becomes an entry once it shows again,
+ * and going back from that page leaves the search as it is.
  */
 export function useSearchHistory(context: SearchSurfaceContext): void {
   const restored = useContext(RestoredSurfacesContext);
   const earlier = useContext(EarlierTurnContext);
+  const covered = useContext(CoveredSurfacesContext);
   // A context built from a bare data model has no surface, so it keeps no history.
   const surfaceId = restored || earlier ? '' : (context.dataContext.surface?.id ?? '');
   const busy = useSessionBusy();
@@ -88,7 +97,7 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
   }, [context]);
 
   useEffect(() => {
-    if (!surfaceId || busy || stateVersion === recordedVersion.current) {
+    if (!surfaceId || busy || covered || stateVersion === recordedVersion.current) {
       return;
     }
     recordedVersion.current = stateVersion;
@@ -118,10 +127,14 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     } else {
       window.history.pushState(entry, '');
     }
-  }, [busy, stateVersion, context, surfaceId, pendingRestore]);
+  }, [busy, covered, stateVersion, context, surfaceId, pendingRestore]);
 
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
+      // Going back or forward from a page that covers the surface, such as a product's page.
+      if (covered) {
+        return;
+      }
       const entry = entryOf(event.state);
       if (actionInFlight) {
         restoreAnswer.current = 'ignore';
@@ -130,7 +143,7 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [surfaceId, actionInFlight]);
+  }, [surfaceId, actionInFlight, covered]);
 
   useLatestWhenFree(pendingRestore, (snapshot) => {
     restoreAnswer.current = 'replace';

@@ -21,6 +21,19 @@ function visitOf(href: string): ProductVisit | undefined {
   return productId === undefined ? undefined : {id: ++visitCount, productId};
 }
 
+const CONVERSATION_STATE = 'converseConversationState';
+
+/**
+ * The history state of the conversation that a product page's entry keeps, such as the search it
+ * showed, `null` when there is none.
+ */
+function conversationStateOf(href: string, state: unknown): unknown {
+  if (productIdOf(href) === undefined) {
+    return state ?? null;
+  }
+  return (state as Record<string, unknown> | null)?.[CONVERSATION_STATE] ?? null;
+}
+
 /** The current address, showing the product's page, or the conversation without `productId`. */
 function hrefOf(productId?: string): string {
   const url = new URL(window.location.href);
@@ -45,7 +58,9 @@ function focusLost() {
 /**
  * The page the address shows: a product's page at `?product=<id>`, or the conversation. Showing a
  * product's page or the conversation adds a browser history entry, so Back and Forward move
- * between them, and each move is a new visit. Opening the page already shown does nothing.
+ * between them, and each move is a new visit. Opening the page already shown does nothing. A
+ * product page's entry keeps the conversation's history state, such as the search it showed, and
+ * the conversation's new entry gets it back.
  *
  * Coming back to the conversation returns the focus, when no element holds it, to the element that
  * had it as a product's page replaced the conversation, such as the product's link, or, when that
@@ -103,7 +118,12 @@ export function useProductRoute(
         if (productIdOf(window.location.href) === product.productId) {
           return;
         }
-        window.history.pushState(null, '', hrefOf(product.productId));
+        const conversationState = conversationStateOf(window.location.href, window.history.state);
+        window.history.pushState(
+          {[CONVERSATION_STATE]: conversationState},
+          '',
+          hrefOf(product.productId)
+        );
         show({id: ++visitCount, productId: product.productId});
       },
     }),
@@ -112,7 +132,8 @@ export function useProductRoute(
 
   const showConversation = useCallback(() => {
     if (productIdOf(window.location.href) !== undefined) {
-      window.history.pushState(null, '', hrefOf());
+      const conversationState = conversationStateOf(window.location.href, window.history.state);
+      window.history.pushState(conversationState, '', hrefOf());
     }
     show(undefined);
   }, [show]);

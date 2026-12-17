@@ -63,6 +63,19 @@ describe('useProductRoute', () => {
     expect(result.current.visit).toBeUndefined();
   });
 
+  it("gives the conversation's new entry the history state it had as a product page opened", () => {
+    const search = {converseSearch: {surfaceId: 'search', snapshot: {query: 'surf'}}};
+    window.history.replaceState(search, '', '/');
+    const {result} = renderRoute();
+
+    act(() => result.current.pages.open(BOARD));
+    act(() => result.current.pages.open(FIN));
+    act(() => result.current.showConversation());
+
+    expect(window.location.search).toBe('');
+    expect(window.history.state).toEqual(search);
+  });
+
   it('does nothing when the page shown is opened again', () => {
     const {result} = renderRoute();
     act(() => result.current.pages.open(BOARD));
