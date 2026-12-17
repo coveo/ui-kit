@@ -74,6 +74,7 @@ export function createProductResearchCard({
                 ec_price={shown.price}
                 ec_image={product.ec_images?.[0]}
                 ec_product_id={product.permanentid}
+                description={product.ec_description ?? product.ec_shortdesc}
                 clickUri={product.clickUri}
                 onOpen={() => analytics.productClick(shown, 1)}
                 onCartChange={(change) => analytics.updateCart(shown, change)}

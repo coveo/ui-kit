@@ -119,6 +119,18 @@ body {
   animation: viewFadeIn 250ms ease-out;
 }
 
+/*
+ * Kept in the layout, so it keeps its scroll position, but out of the way. Transparent rather than
+ * only hidden, since a descendant can set its own visibility; `inert` keeps it from the keyboard,
+ * the pointer and assistive technologies.
+ */
+.view-panel--covered {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
 @keyframes viewFadeIn {
   from {
     opacity: 0;

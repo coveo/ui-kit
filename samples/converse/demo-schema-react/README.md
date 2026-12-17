@@ -44,7 +44,8 @@ Every turn the agent runs sends its progress as a `ProgressBlock` surface (Conve
 | `pnpm dev:local`         | Start dev server using your `.env.local`                                         |
 | `pnpm dev:mock`          | Build deps, start mock API, and open dev server                                  |
 | `pnpm dev:agent-gateway` | Start dev server against a local agent-gateway on port 8990 (needs `.env.local`) |
-| `pnpm build`             | Production build                                                                 |
+| `pnpm build`             | Type-check, then production build                                                |
+| `pnpm typecheck`         | Type-check the sample against the installed schema and `@coveo/converse`         |
 | `pnpm test`              | Run Vitest unit tests                                                            |
 | `pnpm preview`           | Preview production build                                                         |
 
@@ -96,7 +97,8 @@ The app is a single page managed by `AppShell`:
 ```
 AppShell (the session's renderer stream, fed to one A2-UI message processor)
 ├── LandingPage        — The search box with suggestion pills, until the first prompt
-└── ConversationPage   — One feed of every turn, search and conversation alike, with the search box pinned below
+├── ConversationPage   — One feed of every turn, search and conversation alike, with the search box pinned below
+└── ProductPage        — A product's page, opened from a product's link, in place of the conversation
 ```
 
 Every turn shows the blocks the server produced for it, in order: the agent's text and display surfaces, and the gateway's search blocks. A search, a facet selection and a question to the agent all stay on the same page.
@@ -166,9 +168,15 @@ There is no `search-box` on this surface: the query input is the session shell's
 
 These controls dispatch component actions: an interaction (sort, page, page size, facet selection or search, breadbox) surfaces through the message processor's action handler and is sent through the session, one request at a time. The session recovers the dispatching component from its live surfaces, validates the action payload against the component's Zod action schema, and POSTs it over the HTTP Action_Channel; the producer replies with `/state/<id>` `updateDataModel` operations. Each control shows the shopper's choice optimistically until the reply lands, and the results dim meanwhile. In-progress facet-search input is held in local React state and is never written to the shared A2-UI data model.
 
+### Product page
+
+A product's link, in a block, in the instant products or in the cart, opens the product's page at `?product=<id>`, in place of the conversation, which stays as it was behind it. The page stands in for the store's own: it shows the product as the link showed it, which the sample keeps in `localStorage` since it has no catalog, with an add-to-cart control and a link to the product's web page. Each page is a browser history entry, so Back returns to the conversation. See [IMPLEMENTATION.md](./IMPLEMENTATION.md#product-page).
+
 ### Analytics actions
 
-Opening a product's link or changing the cart from a product sends `productClick` or `updateCart`, and opening a related document's link sends `documentClick`, each with the item's `analyticsRef` as the producer wrote it. The producer announces them as log-only, so they are sent at once, while an answer streams too, and outlive a link that navigates away. See [IMPLEMENTATION.md](./IMPLEMENTATION.md#analytics-actions).
+Opening a product's link or changing the cart from a product sends `productClick` or `updateCart`, and opening a related document's link sends `documentClick`, each with the item's `analyticsRef` as the producer wrote it. The producer announces them as log-only, so they are sent at once, while an answer streams too, and outlive a link that navigates away.
+
+The sample's own pages send the page actions, `SessionShell`'s, with no surface and no `analyticsRef`: the product page sends `productView` on each visit, the product page and the cart panel send `updateCart` with each change, and the cart sends `purchase` once an order is placed. They are typed with the schema's `SessionShellAction`, so `pnpm typecheck` and `pnpm build` fail when the installed schema or `@coveo/converse` no longer accepts them. See [IMPLEMENTATION.md](./IMPLEMENTATION.md#analytics-actions).
 
 ### Saved conversations
 
@@ -191,6 +199,9 @@ Opening a product's link or changing the cart from a product sends `productClick
 | `src/a2ui/LayoutStack/`                                  | Generic layout container — stacks its declared children in a column or row (direction is a presentation node prop); reused for the sidebar, main, and top/bottom rows                                                                                                                                                                                           |
 | `src/a2ui/session-request.tsx`                           | Reads the session's request in flight: the surface lock rule (`isBlocking`: every request but the facet search, suggestion and analytics actions it lists in `NON_BLOCKING_ACTIONS`, by component), `useGesture`, which runs a gesture's optimistic update in a transition that lasts until the session has answered it, `useLatestWhenFree` and `submitQuery`  |
 | `src/a2ui/analytics-actions.ts`                          | `useAnalyticsActions`: the `productClick`, `updateCart` and `documentClick` a component sends, with the item's `analyticsRef`; `openHandlers` sends one when the shopper opens a link                                                                                                                                                                           |
+| `src/a2ui/product-link.ts`                               | `useProductLink`: a product's link, to its page in the app through `ProductPagesContext`, or to its web page in a new tab without one                                                                                                                                                                                                                           |
+| `src/context/page-actions.ts`                            | `usePageActions`: the `productView`, `updateCart` and `purchase` page actions of the product page and the cart, typed with the schema's `SessionShellAction`                                                                                                                                                                                                    |
+| `src/components/ProductPage/`                            | The product page, the `?product=<id>` address it lives at, and the products it shows, kept as their links showed them                                                                                                                                                                                                                                           |
 | `src/a2ui/use-optimistic-facet-search.ts`                | Keeps in-progress facet-search input in local React state and dispatches `search` once typing pauses; never writes in-progress input to the shared data model                                                                                                                                                                                                   |
 | `src/a2ui/Skeleton/`                                     | Skeletons drawn in place of loading surfaces                                                                                                                                                                                                                                                                                                                    |
 | `src/components/ConversationPage/AgentResponseBlock.tsx` | Orchestrates streaming display: ThinkingBlock → StreamingMessage → the turn's surfaces                                                                                                                                                                                                                                                                          |

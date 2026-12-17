@@ -139,13 +139,38 @@ The product and document layouts send the analytics actions their contract decla
 | `documentClick` | Opens a related document's link                               | `ProductResearchCard`, and `ComparisonTable` in its Additional information row | `title`, `url` (the link opened), `analyticsRef`                                                     |
 
 - **The component that draws the item sends it.** A `ProductSummary` in a `BundleDisplay` slot sends its own actions, as the bundle declares none. `ComparisonTable` declares only `documentClick`, so adding one of its products to the cart sends nothing. `position` counts from 1 among the products the component draws; the `analyticsRef` carries the item's position in the answer. A card that shows a promoted child sends the child's fields and `analyticsRef`.
-- **A link opens and navigates as usual.** Its `click` handler, which Enter also fires, its `auxclick` handler for a middle click, and its `contextmenu` handler for the menu that can open it in a new tab send the action without preventing the navigation or the menu. A menu closed without opening the link has sent it too. The action reaches `fetch` within the handler, so a link that leaves the page has started its request. A document drawn as plain text, without a web link, has nothing to open and sends nothing. The product links of `ProductList` and `ProductSummary` follow the same rule: a product without a web `clickUri` has no link.
+- **A link opens as usual.** Its `click` handler, which Enter also fires, its `auxclick` handler for a middle click, and its `contextmenu` handler for the menu that can open it in a new tab send the action without preventing the navigation or the menu. A menu closed without opening the link has sent it too. The action reaches `fetch` within the handler, so a link that leaves the page has started its request. A document drawn as plain text, without a web link, has nothing to open and sends nothing.
+- **A product's link opens its [product page](#product-page)**, at the sample's own address: a click opens it in place, after sending `productClick`, and a middle click, a modified click or the context menu open the address in a new tab. Every product with an id has a link. Without product pages, as in `demo-multi-surface-react`, which reuses these layouts, a product's link opens its web `clickUri` in a new tab, and a product without one has no link.
 - **A cart action is sent with each change the control sends to the cart**, before the cart answers. A press dropped while the product is pending sends nothing.
 - **The producer announces these actions as log-only** (`@coveo/converse` ADR-021), so the session sends every one at once, beside a turn that streams or another action, with `keepalive`, and never aborts it. Earlier turns and the restored turns of a conversation send them too: their product links and add-to-cart controls stay enabled. The sample sends nothing from an expired conversation, whose session is gone.
 - **They never lock a surface or show a failure.** `NON_BLOCKING_ACTIONS` and `SILENT_FAILURES` list them, for a producer that does not announce them as log-only: the session then sends them one request at a time, and withholds one dispatched while another request is in flight.
 - **The sample does not deduplicate.** Two clicks send two actions; the producer decides what a repeat means.
 
-The cart panel's quantity controls and the sample's own pages send no analytics action.
+### Page actions
+
+The sample's own pages, the product page and the cart, send the page actions: the actions of the schema's `SessionShell`, dispatched with no surface (`@coveo/converse` ADR-022, converse-schema ADR-033). `usePageActions` (`src/context/page-actions.ts`) builds them and sends them with `session.dispatchAction`.
+
+| Action        | Sent when the shopper                                                                         | Sent by                    | Payload                                                                                             |
+| ------------- | --------------------------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `productView` | Visits a product page                                                                         | `ProductPage`              | `productId`, `name`, the price shown (`null` without one)                                           |
+| `updateCart`  | Adds or removes one unit with the product page's add-to-cart control or a cart line's − and + | `ProductPage`, `CartPanel` | `productId`, `name`, the price, `quantity`, `operation` (`add` or `remove`)                         |
+| `updateCart`  | Removes a line from the cart                                                                  | `CartPanel`                | The same, with the line's whole `quantity`                                                          |
+| `purchase`    | Places an order, once the merchant's API confirms it                                          | `CartButton`               | `products` (`productId`, `name`, `price`, `quantity` of each line), `transaction` (`id`, `revenue`) |
+
+- **They type-check against the installed schema.** Each is typed with the schema's `SessionShellAction` and passed to `session.dispatchAction`, which accepts the page actions `@coveo/converse` derives from the same contracts. A change to the schema's page actions, or to `PageAction` in `@coveo/converse`, that no longer accepts them fails `pnpm typecheck` and `pnpm build`, which runs `tsc` first.
+- **They carry no `analyticsRef`.** The producer logs them without joining them to a turn.
+- **A product page sends `productView` once per visit.** Each move to it, Back and Forward included, is a visit; opening the page already shown is not. A page whose product is not found sends nothing.
+- **A cart action is sent with each change sent to the cart**, before the cart answers, as with a product's add-to-cart control. A press dropped while the line is pending sends nothing.
+- **`purchase` is sent once per order**, when the merchant's API confirms it, with the order it returns. A failed order sends nothing.
+- **The session sends them as log-only actions**, at once, beside a turn that streams, with `keepalive`. The sample sends nothing from an expired conversation, whose session is gone.
+
+## Product page
+
+A product's link, in a block, in the instant products or in the cart, opens the product's page in place of the conversation, at `?product=<id>`. The page stands in for the store's own: it shows the product as the link that opened it showed it, with an add-to-cart control and a link to its web page, **View on the store**.
+
+- **The sample has no catalog to read the page from.** A link keeps what it shows of the product as it opens (`src/components/ProductPage/product-snapshots.ts`), in `localStorage`, at most 50 products, so a reload or a new tab still shows the page. A product the sample has never opened is not found.
+- **Each page is a browser history entry.** Back and Forward move between the conversation and the product pages, and **Back to the conversation** shows the conversation as a new entry. A conversation opened from the drawer shows in place of the product page.
+- **The conversation stays as it was.** `AppShell` keeps the conversation's panel mounted behind the product page, transparent and `inert`, so its scroll position, its streaming answer and its search box come back with it.
 
 ## Optimistic updates
 

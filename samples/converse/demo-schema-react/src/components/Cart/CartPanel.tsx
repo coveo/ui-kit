@@ -1,4 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
+import type {CartChange} from '../../a2ui/analytics-actions.js';
+import {useProductLink} from '../../a2ui/product-link.js';
 import type {CartLine} from '../../cart/cart-api.js';
 import {useCart} from '../../cart/CartProvider.js';
 import {QuantityStepper} from '../../cart/QuantityStepper/QuantityStepper.js';
@@ -7,19 +9,39 @@ import styles from './CartPanel.module.css';
 
 const ERROR_DISPLAY_MS = 5000;
 
+/** A change the shopper sends to the cart from a line: its product and the change. */
+export type CartLineChangeHandler = (
+  product: {productId: string; name: string; price: number},
+  change: CartChange
+) => void;
+
 interface CartLineItemProps {
   line: CartLine;
   pending: boolean;
   onFocus(): void;
+  onCartChange?: CartLineChangeHandler;
 }
 
 // `aria-disabled` rather than `disabled`, so a focused control keeps the focus while pending.
-function CartLineItem({line, pending, onFocus}: CartLineItemProps) {
+function CartLineItem({line, pending, onFocus, onCartChange}: CartLineItemProps) {
   const {add, remove} = useCart();
+  const productLink = useProductLink();
   const {productId, name, imageUrl, clickUri, unitPrice, quantity, lineTotal} = line;
   const unlessPending = (action: () => void) => () => {
     if (!pending) action();
   };
+  const changed = (change: CartChange) =>
+    onCartChange?.({productId, name, price: unitPrice}, change);
+  const link = productLink(
+    {
+      productId,
+      name,
+      price: unitPrice,
+      imageUrl: imageUrl ?? undefined,
+      clickUri: clickUri ?? undefined,
+    },
+    clickUri ?? undefined
+  );
 
   return (
     <li className={styles.line} aria-busy={pending} onFocus={onFocus}>
@@ -29,8 +51,8 @@ function CartLineItem({line, pending, onFocus}: CartLineItemProps) {
         <span className={styles.image} aria-hidden="true" />
       )}
       <div className={styles.details}>
-        {clickUri ? (
-          <a className={styles.name} href={clickUri} target="_blank" rel="noopener noreferrer">
+        {link ? (
+          <a className={styles.name} {...link}>
             {name}
           </a>
         ) : (
@@ -42,8 +64,14 @@ function CartLineItem({line, pending, onFocus}: CartLineItemProps) {
             productName={name}
             quantity={quantity}
             pending={pending}
-            onDecrement={() => void remove(productId, 1)}
-            onIncrement={() => void add({productId, name, imageUrl, clickUri, unitPrice}, 1)}
+            onDecrement={() => {
+              changed({operation: 'remove', quantity: 1});
+              void remove(productId, 1);
+            }}
+            onIncrement={() => {
+              changed({operation: 'add', quantity: 1});
+              void add({productId, name, imageUrl, clickUri, unitPrice}, 1);
+            }}
             decrementLabel={`Remove one ${name}`}
             incrementLabel={`Add one ${name}`}
           />
@@ -52,7 +80,10 @@ function CartLineItem({line, pending, onFocus}: CartLineItemProps) {
             className={styles.removeLine}
             aria-label={`Remove ${name} from the cart`}
             aria-disabled={pending}
-            onClick={unlessPending(() => void remove(productId))}
+            onClick={unlessPending(() => {
+              changed({operation: 'remove', quantity});
+              void remove(productId);
+            })}
           >
             Remove
           </button>
@@ -89,9 +120,11 @@ interface CartPanelProps {
   purchasing: boolean;
   orderId: string | null;
   onPurchase(): void;
+  /** Called with each change a line sends to the cart, as it is sent. */
+  onCartChange?: CartLineChangeHandler;
 }
 
-export function CartPanel({id, purchasing, orderId, onPurchase}: CartPanelProps) {
+export function CartPanel({id, purchasing, orderId, onPurchase, onCartChange}: CartPanelProps) {
   const {cart, status, pendingProductIds, error} = useCart();
   const panelRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -148,6 +181,7 @@ export function CartPanel({id, purchasing, orderId, onPurchase}: CartPanelProps)
             key={line.productId}
             line={line}
             pending={purchasing || pendingProductIds.has(line.productId)}
+            onCartChange={onCartChange}
             onFocus={() => {
               focusedLine.current = {productId: line.productId, index};
             }}

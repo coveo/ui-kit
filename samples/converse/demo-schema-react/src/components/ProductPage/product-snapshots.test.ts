@@ -1,0 +1,72 @@
+import {describe, expect, it} from 'vitest';
+import {memoryStorage} from '../../test/memory-storage.js';
+import {createProductSnapshots} from './product-snapshots.js';
+
+const BOARD = {productId: 'board', name: 'Surfboard', price: 350};
+const WAX = {productId: 'wax', name: 'Wax', price: 5};
+
+describe('createProductSnapshots', () => {
+  it('finds a kept product, in another page on the same storage too', () => {
+    const storage = memoryStorage();
+    createProductSnapshots({storage: () => storage}).keep(BOARD);
+
+    const otherPage = createProductSnapshots({storage: () => storage});
+
+    expect(otherPage.find('board')).toEqual(BOARD);
+    expect(otherPage.find('wax')).toBeUndefined();
+  });
+
+  it('keeps the latest of a product, and drops the oldest products past the cap', () => {
+    const storage = memoryStorage();
+    const snapshots = createProductSnapshots({storage: () => storage, max: 2});
+
+    snapshots.keep(BOARD);
+    snapshots.keep(WAX);
+    snapshots.keep({...BOARD, price: 300});
+    snapshots.keep({productId: 'leash'});
+
+    expect(snapshots.find('board')).toEqual({...BOARD, price: 300});
+    expect(snapshots.find('leash')).toEqual({productId: 'leash'});
+    expect(snapshots.find('wax')).toBeUndefined();
+  });
+
+  it('keeps the products of each scope apart', () => {
+    const storage = memoryStorage();
+    createProductSnapshots({scope: 'org-a', storage: () => storage}).keep(BOARD);
+
+    expect(createProductSnapshots({scope: 'org-b', storage: () => storage}).find('board')).toBe(
+      undefined
+    );
+    expect(createProductSnapshots({scope: 'org-a', storage: () => storage}).find('board')).toEqual(
+      BOARD
+    );
+  });
+
+  it("keeps the page's products in memory when storage is unavailable or full", () => {
+    const unavailable = createProductSnapshots({
+      storage: () => {
+        throw new DOMException('Denied', 'SecurityError');
+      },
+    });
+    const full = createProductSnapshots({storage: () => memoryStorage(0)});
+
+    unavailable.keep(BOARD);
+    full.keep(WAX);
+
+    expect(unavailable.find('board')).toEqual(BOARD);
+    expect(full.find('wax')).toEqual(WAX);
+  });
+
+  it('ignores what it cannot read as products', () => {
+    const storage = memoryStorage();
+    storage.setItem('demo-opened-products', '[{"productId":"board"},{"name":"No id"},null]');
+    storage.setItem('broken:demo-opened-products', '{not json');
+
+    expect(createProductSnapshots({storage: () => storage}).find('board')).toEqual({
+      productId: 'board',
+    });
+    expect(
+      createProductSnapshots({scope: 'broken', storage: () => storage}).find('board')
+    ).toBeUndefined();
+  });
+});
