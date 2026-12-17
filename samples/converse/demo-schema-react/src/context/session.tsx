@@ -317,7 +317,7 @@ function createConverseSession(
     language,
     country,
     currency,
-    ...transport
+    transport,
   } = getSampleConfiguration();
 
   return createSession({

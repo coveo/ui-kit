@@ -143,6 +143,6 @@ export function getSampleConfiguration() {
 
   return {
     ...organization,
-    ...resolveTransport(organization.organizationId, environment),
+    transport: resolveTransport(organization.organizationId, environment),
   };
 }
