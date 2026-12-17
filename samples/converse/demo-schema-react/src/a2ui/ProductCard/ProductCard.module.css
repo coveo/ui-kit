@@ -8,11 +8,14 @@
   border-radius: var(--radius-md);
   background: var(--color-bg-primary);
   overflow: hidden;
-  transition: box-shadow var(--transition-fast);
+  transition:
+    box-shadow var(--transition-normal),
+    border-color var(--transition-normal);
 }
 
-.card:hover {
-  box-shadow: 0 2px 8px var(--color-shadow);
+.card:has(a.name):hover {
+  border-color: var(--color-border-active);
+  box-shadow: 0 4px 12px var(--color-shadow);
 }
 
 .card:has(a.name:focus-visible) {

@@ -17,6 +17,14 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   width: 100%;
+  transition:
+    box-shadow var(--transition-normal),
+    border-color var(--transition-normal);
+}
+
+.itemRow:has(.itemLink):hover {
+  border-color: var(--color-border-active);
+  box-shadow: 0 4px 12px var(--color-shadow);
 }
 
 .itemImage {
