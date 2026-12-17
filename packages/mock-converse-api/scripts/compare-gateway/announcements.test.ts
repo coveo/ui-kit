@@ -153,6 +153,10 @@ describe('parseSse', () => {
     expect(events.map(({name}) => name)).toEqual(['RUN_STARTED']);
   });
 
+  it('leaves out a frame without data, which an event stream does not dispatch', () => {
+    expect(parseSse('event:RUN_FINISHED\n\n')).toEqual([]);
+  });
+
   it('keeps a named frame whose data is not JSON, with empty data', () => {
     expect(parseSse('event:error\ndata:upstream failed\n\n')).toEqual([{name: 'error', data: {}}]);
   });

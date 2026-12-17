@@ -67,8 +67,9 @@ interface SseEvent {
 }
 
 /**
- * Splits a server-sent event stream into its complete events. Data that isn't a JSON object reads as
- * `{}`, so an error frame with plain-text data still counts.
+ * Splits a server-sent event stream into the events it dispatches: those with data, ended by a blank
+ * line. Data that isn't a JSON object reads as `{}`, so an error frame with plain-text data still
+ * counts.
  */
 export function parseSse(raw: string): SseEvent[] {
   const events: SseEvent[] = [];
@@ -84,7 +85,7 @@ export function parseSse(raw: string): SseEvent[] {
         dataLines.push(line.slice('data:'.length).replace(/^ /, ''));
       }
     }
-    if (dataLines.length === 0 && name === 'message') {
+    if (dataLines.length === 0) {
       continue;
     }
     let data: unknown;
