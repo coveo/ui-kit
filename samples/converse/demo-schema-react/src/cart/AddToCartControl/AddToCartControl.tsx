@@ -1,4 +1,5 @@
 import {useContext, useEffect, useRef, type SyntheticEvent} from 'react';
+import type {CartChange} from '../../a2ui/analytics-actions.js';
 import {CartStoreContext, useCart} from '../CartProvider.js';
 import type {CartProduct} from '../cart-store.js';
 import {QuantityStepper} from '../QuantityStepper/QuantityStepper.js';
@@ -10,6 +11,8 @@ export type AddToCartControlProduct = Omit<CartProduct, 'unitPrice'> & {
 
 export interface AddToCartControlProps {
   product: AddToCartControlProduct;
+  /** Called with each change the control sends to the cart. */
+  onCartChange?: (change: CartChange) => void;
 }
 
 function stopAndPrevent(event: SyntheticEvent) {
@@ -20,9 +23,10 @@ function stopAndPrevent(event: SyntheticEvent) {
 /**
  * Add to cart, then a − N + stepper. Swallows clicks, presses and Enter/Space so it can sit in
  * cards, links and popovers; keeps focus where it is on mouse press. Pending buttons are
- * `aria-disabled` (not `disabled`) to keep focus.
+ * `aria-disabled` (not `disabled`) to keep focus. Each change it sends to the cart goes to
+ * `onCartChange` as it is sent; a press dropped while the product is pending sends nothing.
  */
-export function AddToCartControl({product}: AddToCartControlProps) {
+export function AddToCartControl({product, onCartChange}: AddToCartControlProps) {
   const {cart, pendingProductIds, add, remove} = useCart();
   const store = useContext(CartStoreContext);
   const controlRef = useRef<HTMLDivElement>(null);
@@ -47,8 +51,9 @@ export function AddToCartControl({product}: AddToCartControlProps) {
   }
   const cartProduct: CartProduct = {...product, unitPrice: product.unitPrice};
 
-  const send = (request: () => Promise<void>, swaps: boolean) => {
+  const send = (request: () => Promise<void>, change: CartChange, swaps: boolean) => {
     if (pending) return;
+    onCartChange?.(change);
     if (!swaps) {
       void request();
       return;
@@ -63,8 +68,9 @@ export function AddToCartControl({product}: AddToCartControlProps) {
       }
     });
   };
-  const addOne = () => send(() => add(cartProduct, 1), !inCart);
-  const removeOne = () => send(() => remove(product.productId, 1), quantity === 1);
+  const addOne = () => send(() => add(cartProduct, 1), {operation: 'add', quantity: 1}, !inCart);
+  const removeOne = () =>
+    send(() => remove(product.productId, 1), {operation: 'remove', quantity: 1}, quantity === 1);
 
   return (
     <div
