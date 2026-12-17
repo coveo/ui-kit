@@ -74,7 +74,7 @@ function ProductCard({product: listed, position, context}: ProductCardProps) {
               rel="noopener noreferrer"
               {...openHandlers(() => analytics.productClick(shown, position))}
             >
-              {name}
+              {name ?? product.permanentid}
             </a>
           ) : (
             name

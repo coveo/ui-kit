@@ -176,6 +176,15 @@ describe('productClick', () => {
     });
   });
 
+  it("names the link of a product without a name by the product's id", async () => {
+    const {ec_name: _name, ...unnamed} = BOARD;
+    const surface = mountList([unnamed]);
+
+    fireEvent.click(await screen.findByRole('link', {name: 'board'}));
+
+    expect(surface.lastAction()?.context).toMatchObject({productId: 'board'});
+  });
+
   it('gives a product without a web link no link to open', async () => {
     mountList([{...BOARD, clickUri: 'javascript:alert(1)'}]);
 
