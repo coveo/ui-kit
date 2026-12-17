@@ -179,8 +179,8 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
   organizationId: string;
   /**
    * The Coveo environment of the organization, which picks the host of the derived converse URL.
-   * The session ignores it when `endpoint` is set. Converse isn't available on `hipaa` yet: its
-   * URL there answers nothing.
+   * The session ignores it when `endpoint` is set. The converse API has no consumers on `hipaa`
+   * yet.
    *
    * @defaultValue 'prod'
    */
