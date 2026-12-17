@@ -268,11 +268,30 @@ function isSampleConfig(config: unknown): config is {organizationId: string; acc
   );
 }
 
+// This API key is intentionally public — it belongs to a sample organization used for samples/docs.
+const sampleAccessToken = 'xx564559b1-0045-48e1-953c-3addd1ee4457';
+
 export function getSampleEngineConfiguration(): EngineConfiguration {
   return {
     organizationId: sampleOrganizationId,
-    // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-    accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
+    accessToken: sampleAccessToken,
     renewAccessToken: fetchSampleAccessToken,
   };
+}
+
+/**
+ * Returns the `renewAccessToken` function of an engine configuration. The sample key renewal is
+ * dropped when the configuration spreads a sample configuration but replaces its organization or
+ * access token, so a rejected key of another organization is not replaced with the sample key.
+ */
+export function getRenewAccessToken(
+  configuration: EngineConfiguration
+): EngineConfiguration['renewAccessToken'] {
+  const {renewAccessToken, organizationId, accessToken} = configuration;
+  const usesSampleCredentials =
+    organizationId === sampleOrganizationId && accessToken === sampleAccessToken;
+  if (renewAccessToken === fetchSampleAccessToken && !usesSampleCredentials) {
+    return undefined;
+  }
+  return renewAccessToken;
 }
