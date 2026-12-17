@@ -170,13 +170,13 @@ These controls dispatch component actions: an interaction (sort, page, page size
 
 ### Product page
 
-A product's link, in a block, in the instant products or in the cart, opens the product's page at `?product=<id>`, in place of the conversation, which stays as it was behind it. The page stands in for the store's own: it shows the product as the link showed it, which the sample keeps in `localStorage` since it has no catalog, with an add-to-cart control and a link to the product's web page. Each page is a browser history entry, so Back returns to the conversation. See [IMPLEMENTATION.md](./IMPLEMENTATION.md#product-page).
+A product's link, in a block, in the instant products or in the cart, opens the product's page at `?product=<id>`, in place of the conversation, which stays as it was behind it. The page stands in for the store's own: it shows the product as the link showed it, which the sample keeps in `localStorage` since it has no catalog, with its category, badges, rating, price, availability and the other products of its group, and an add-to-cart control. Each page is a browser history entry, so Back returns to the conversation. See [IMPLEMENTATION.md](./IMPLEMENTATION.md#product-page).
 
 ### Analytics actions
 
-Opening a product's link or changing the cart from a product sends `productClick` or `updateCart`, and opening a related document's link sends `documentClick`, each with the item's `analyticsRef` as the producer wrote it. The producer announces them as log-only, so they are sent at once, while an answer streams too, and outlive a link that navigates away.
+Opening a product's link or changing the cart from a product sends `productClick` or `updateCart`, and opening a related document's link sends `documentClick`, each with the item's `analyticsRef` as the producer wrote it. The producer announces them as log-only, so they are sent at once, while an answer streams too, and outlive a link that navigates away. See [IMPLEMENTATION.md](./IMPLEMENTATION.md#analytics-actions).
 
-The sample's own pages send the page actions, `SessionShell`'s, with no surface and no `analyticsRef`: the product page sends `productView` on each visit, the product page and the cart panel send `updateCart` with each change, and the cart sends `purchase` once an order is placed. They are typed with the schema's `SessionShellAction`, so `pnpm typecheck` and `pnpm build` fail when the installed schema or `@coveo/converse` no longer accepts them. See [IMPLEMENTATION.md](./IMPLEMENTATION.md#analytics-actions).
+The sample's own pages send the page actions, `SessionShell`'s, with no surface and no `analyticsRef`: the product page sends `productView` on each visit, the product page and the cart panel send `updateCart` with each change, and the cart sends `purchase` once an order is placed. They are typed with the schema's `SessionShellAction`, so `pnpm typecheck` and `pnpm build` fail when the installed schema or `@coveo/converse` no longer accepts them. See [IMPLEMENTATION.md](./IMPLEMENTATION.md#page-actions).
 
 ### Saved conversations
 

@@ -166,9 +166,11 @@ The sample's own pages, the product page and the cart, send the page actions: th
 
 ## Product page
 
-A product's link, in a block, in the instant products or in the cart, opens the product's page in place of the conversation, at `?product=<id>`. The page stands in for the store's own: it shows the product as the link that opened it showed it, with an add-to-cart control and a link to its web page, **View on the store**.
+A product's link, in a block, in the instant products or in the cart, opens the product's page in place of the conversation, at `?product=<id>`. The page stands in for the store's own: it shows the product as the link that opened it showed it, with its category, badges, rating, price with the regular price beside a promotion, description, availability, color and an add-to-cart control. It has no link to the product's web page: it is that page in the sample.
 
 - **The sample has no catalog to read the page from.** A link keeps what it shows of the product as it opens (`src/components/ProductPage/product-snapshots.ts`), in `localStorage`, at most 50 products, so a reload or a new tab still shows the page. A product the sample has never opened is not found.
+- **A later link updates what was kept.** A field it shows, even as missing, replaces the kept one, so a promotion that ended goes; a field it leaves out keeps what an earlier link showed, so a product opened from the cart, whose lines show no brand or description, still shows them.
+- **The products of a group link to each other.** A product with `children` lists its group as links to their pages, the shown one marked, and `+N more` for the others its group holds. Opening one is another visit, which sends `productView`; the page keeps the group for it.
 - **Each page is a browser history entry.** Back and Forward move between the conversation and the product pages, and **Back to the conversation** shows the conversation as a new entry. A conversation opened from the drawer shows in place of the product page.
 - **The conversation stays as it was.** `AppShell` keeps the conversation's panel mounted behind the product page, transparent and `inert`, so its scroll position, its streaming answer and its search box come back with it.
 

@@ -4,7 +4,10 @@ const KEY = 'demo-opened-products';
 const MAX_PRODUCTS = 50;
 
 export interface ProductSnapshots {
-  /** Keeps the product as the newest one, in place of what was kept for its id. */
+  /**
+   * Keeps the product as the newest one, over what was kept for its id: a field it sets, even to
+   * `undefined`, replaces the kept one, and a field it leaves out keeps it.
+   */
   keep(product: LinkedProduct): void;
   find(productId: string): LinkedProduct | undefined;
 }
@@ -44,10 +47,15 @@ export function createProductSnapshots({
     return inMemory;
   }
 
+  function find(productId: string) {
+    const matches = (product: LinkedProduct) => product.productId === productId;
+    return read().find(matches) ?? inMemory.find(matches);
+  }
+
   return {
     keep(product) {
       const products = [
-        product,
+        {...find(product.productId), ...product},
         ...read().filter(({productId}) => productId !== product.productId),
       ].slice(0, max);
       inMemory = products;
@@ -57,10 +65,7 @@ export function createProductSnapshots({
         // Kept in memory only.
       }
     },
-    find(productId) {
-      const matches = (product: LinkedProduct) => product.productId === productId;
-      return read().find(matches) ?? inMemory.find(matches);
-    },
+    find,
   };
 }
 

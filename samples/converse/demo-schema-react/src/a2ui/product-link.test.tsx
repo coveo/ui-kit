@@ -6,7 +6,7 @@ import {CartProvider} from '../cart/CartProvider.js';
 import {createFakeCartStore} from '../test/fake-cart-store.js';
 import {mountSurface, type MountSurfaceConfig} from './mount-surface.harness.js';
 import {ProductCardActionsContext} from './ProductCard/product-card-actions.js';
-import {ProductPagesContext, type ProductPages} from './product-link.js';
+import {linkedProduct, ProductPagesContext, type ProductPages} from './product-link.js';
 
 /**
  * The product links of the product layouts when the app has product pages: each opens the
@@ -34,6 +34,7 @@ const SHOWN_BOARD = {
   name: 'Surfboard',
   brand: 'Wavecraft',
   price: 350,
+  originalPrice: 400,
   imageUrl: 'https://example.com/board.png',
   description: 'A board for every wave.',
   clickUri: 'https://example.com/board',
@@ -152,5 +153,88 @@ describe('a product link, with product pages', () => {
       expect(pages.open).toHaveBeenCalledWith(SHOWN_BOARD);
       expect(actions.map(({name}) => name)).toEqual(['productClick']);
     }
+  });
+});
+
+describe('linkedProduct', () => {
+  const WETSUIT = {
+    permanentid: 'wetsuit-black',
+    analyticsRef: 'djE.d2V0c3VpdA',
+    ec_name: 'Wetsuit',
+    ec_price: 200,
+    ec_rating: 4.4,
+    ec_in_stock: true,
+    ec_color: 'Black',
+    ec_category: ['Water Sports', 'Water Sports|Surfing', 'Water Sports|Surfing|Wetsuits'],
+    ec_images: ['https://example.com/black.png'],
+    badgePlacements: [{placementId: 'top', badges: [{text: 'New'}]}],
+    additionalFields: {},
+  };
+
+  it("keeps the product's rating, availability, deepest category, color and badges", () => {
+    expect(linkedProduct(WETSUIT, 200)).toEqual({
+      productId: 'wetsuit-black',
+      name: 'Wetsuit',
+      price: 200,
+      imageUrl: 'https://example.com/black.png',
+      rating: 4.4,
+      inStock: true,
+      category: ['Water Sports', 'Surfing', 'Wetsuits'],
+      color: 'Black',
+      badges: [{placementId: 'top', badges: [{text: 'New'}]}],
+    });
+  });
+
+  it('keeps the products of its group with the price each shows, and how many the group holds', () => {
+    const red = {
+      ...WETSUIT,
+      permanentid: 'wetsuit-red',
+      ec_color: 'Red',
+      ec_promo_price: 180,
+      ec_images: ['https://example.com/red.png'],
+    };
+
+    const linked = linkedProduct(
+      {...WETSUIT, children: [WETSUIT, red], totalNumberOfChildren: 5},
+      200
+    );
+
+    expect(linked.variants).toEqual([
+      linkedProduct(WETSUIT, 200),
+      expect.objectContaining({
+        productId: 'wetsuit-red',
+        color: 'Red',
+        price: 180,
+        originalPrice: 200,
+      }),
+    ]);
+    expect(linked.variantCount).toBe(5);
+  });
+
+  it('sets every field, undefined when the product has none, so that keeping it replaces what was kept', () => {
+    const linked = linkedProduct(
+      {permanentid: 'leash', analyticsRef: 'djE.bGVhc2g', ec_name: 'Leash', additionalFields: {}},
+      undefined
+    );
+
+    expect(Object.keys(linked).sort()).toEqual(
+      [
+        'badges',
+        'brand',
+        'category',
+        'clickUri',
+        'color',
+        'description',
+        'imageUrl',
+        'inStock',
+        'name',
+        'originalPrice',
+        'price',
+        'productId',
+        'rating',
+        'variantCount',
+        'variants',
+      ].sort()
+    );
   });
 });

@@ -30,6 +30,29 @@ describe('createProductSnapshots', () => {
     expect(snapshots.find('wax')).toBeUndefined();
   });
 
+  it('keeps what an earlier link showed of a product that a later link leaves out, as a cart line its brand', () => {
+    const snapshots = createProductSnapshots({storage: () => memoryStorage()});
+
+    snapshots.keep({...BOARD, brand: 'Wavecraft', description: 'Light.'});
+    snapshots.keep({productId: 'board', name: 'Surfboard', price: 320});
+
+    expect(snapshots.find('board')).toEqual({
+      ...BOARD,
+      brand: 'Wavecraft',
+      description: 'Light.',
+      price: 320,
+    });
+  });
+
+  it('drops what a later link shows the product no longer has', () => {
+    const snapshots = createProductSnapshots({storage: () => memoryStorage()});
+
+    snapshots.keep({...BOARD, price: 300, originalPrice: 350});
+    snapshots.keep({...BOARD, price: 350, originalPrice: undefined});
+
+    expect(snapshots.find('board')).toEqual({...BOARD, price: 350});
+  });
+
   it('keeps the products of each scope apart', () => {
     const storage = memoryStorage();
     createProductSnapshots({scope: 'org-a', storage: () => storage}).keep(BOARD);

@@ -16,16 +16,17 @@
   text-decoration: underline;
 }
 
-.back:focus-visible,
-.webLink:focus-visible {
+.back:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
 
+/* Each column as tall as its content: the add-to-cart control grows to fill a card's row. */
 .product {
   display: grid;
   grid-template-columns: 1fr;
+  align-items: start;
   gap: var(--space-6);
 }
 
@@ -35,7 +36,12 @@
   }
 }
 
+.media {
+  position: relative;
+}
+
 .image {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
@@ -44,11 +50,24 @@
   border-radius: var(--radius-lg);
 }
 
+.badges {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: var(--space-3);
+}
+
 .details {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-3);
+}
+
+.category {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
 .brand {
@@ -70,11 +89,104 @@
   outline: none;
 }
 
+.rating {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
 .price {
   margin: 0;
   color: var(--color-text-primary);
   font-size: var(--font-size-lg);
   font-weight: 600;
+}
+
+.originalPrice {
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+}
+
+.inStock,
+.outOfStock {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.inStock {
+  color: #15803d;
+}
+
+.outOfStock {
+  color: var(--color-error-text);
+}
+
+.variants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.color {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.variantList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.variant {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 48px;
+  height: 48px;
+  padding: 2px var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  text-decoration: none;
+}
+
+a.variant:hover {
+  border-color: var(--color-border-active);
+}
+
+.variant:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.shownVariant,
+a.shownVariant:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.variantImage {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.moreVariants {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
 }
 
 .description {
@@ -84,7 +196,6 @@
   line-height: 1.6;
 }
 
-.webLink {
-  color: var(--color-text-link);
-  font-size: var(--font-size-base);
+.visuallyHidden {
+  composes: visuallyHidden from '../../cart/QuantityStepper/QuantityStepper.module.css';
 }

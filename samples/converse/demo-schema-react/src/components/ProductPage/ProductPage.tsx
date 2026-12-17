@@ -1,6 +1,6 @@
-import {useEffect, useRef, type MouseEvent} from 'react';
-import type {LinkedProduct} from '../../a2ui/product-link.js';
-import {safeHref} from '../../a2ui/safe-href.js';
+import {useEffect, useId, useRef, useState, type MouseEvent} from 'react';
+import {ProductBadges} from '../../a2ui/ProductBadges/ProductBadges.js';
+import {useProductLink, type LinkedProduct} from '../../a2ui/product-link.js';
 import {AddToCartControl} from '../../cart/AddToCartControl/AddToCartControl.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import {usePageActions} from '../../context/page-actions.js';
@@ -17,9 +17,10 @@ interface ProductPageProps {
 
 /**
  * The sample's product page, which stands in for the store's: the product as the link that opened
- * it showed it, with an add-to-cart control and a link to its web page. It sends `productView` once
- * per visit, and `updateCart` with each change its control sends to the cart. The heading takes the
- * focus, as the page replaces the conversation.
+ * it showed it, its category, badges, rating, price, availability and the other products of its
+ * group, with an add-to-cart control. It sends `productView` once per visit, and `updateCart` with
+ * each change its control sends to the cart. The heading takes the focus, as the page replaces the
+ * conversation.
  */
 export function ProductPage({
   visit,
@@ -72,19 +73,37 @@ export function ProductPage({
     );
   }
 
-  const {productId, name = productId, brand, price, imageUrl, description, clickUri} = product;
-  const webHref = safeHref(clickUri);
+  const {
+    productId,
+    name = productId,
+    brand,
+    price,
+    originalPrice,
+    imageUrl,
+    description,
+    clickUri,
+    rating,
+    inStock,
+    category,
+    badges,
+  } = product;
 
   return (
     <div className={styles.page}>
       {backLink}
       <article className={styles.product} aria-labelledby={`product-page-${visit.id}`}>
-        {imageUrl ? (
-          <img className={styles.image} src={imageUrl} alt={name} />
-        ) : (
-          <div className={styles.image} aria-label="No image available" />
-        )}
+        <div className={styles.media}>
+          {imageUrl ? (
+            <img className={styles.image} src={imageUrl} alt={name} />
+          ) : (
+            <div className={styles.image} aria-label="No image available" />
+          )}
+          <div className={styles.badges}>
+            <ProductBadges placements={badges} />
+          </div>
+        </div>
         <div className={styles.details}>
+          {category && <p className={styles.category}>{category.join(' › ')}</p>}
           {brand && <p className={styles.brand}>{brand}</p>}
           <h1
             ref={headingRef}
@@ -94,19 +113,104 @@ export function ProductPage({
           >
             {name}
           </h1>
-          {price !== undefined && <p className={styles.price}>{formatPrice(price)}</p>}
+          {rating !== undefined && <Rating rating={rating} />}
+          {price !== undefined && (
+            <p className={styles.price}>
+              {formatPrice(price)}
+              {originalPrice !== undefined && (
+                <s className={styles.originalPrice}>
+                  <span className={styles.visuallyHidden}>Regular price: </span>
+                  {formatPrice(originalPrice)}
+                </s>
+              )}
+            </p>
+          )}
           {description && <p className={styles.description}>{description}</p>}
+          {inStock !== undefined && (
+            <p className={inStock ? styles.inStock : styles.outOfStock}>
+              {inStock ? 'In stock' : 'Out of stock'}
+            </p>
+          )}
+          <ProductVariants product={product} />
           <AddToCartControl
             product={{productId, name, imageUrl, clickUri, unitPrice: price}}
             onCartChange={(change) => pageActions.updateCart(product, change)}
           />
-          {webHref && (
-            <a className={styles.webLink} href={webHref} target="_blank" rel="noopener noreferrer">
-              View on the store
-            </a>
-          )}
         </div>
       </article>
     </div>
+  );
+}
+
+function Rating({rating}: {rating: number}) {
+  const shown = Number(rating.toFixed(1));
+  return (
+    <p className={styles.rating} role="img" aria-label={`Rated ${shown} out of 5`}>
+      ★ {shown} / 5
+    </p>
+  );
+}
+
+/**
+ * The product's color, and the products of its group as links to their pages, the shown one
+ * marked. A group's other products open as the product's links do, as another visit; the page
+ * keeps the group for them. A product alone in its group shows its color only.
+ */
+function ProductVariants({product}: {product: LinkedProduct}) {
+  const labelId = useId();
+  const productLink = useProductLink();
+  const {color, variants = [], variantCount = variants.length} = product;
+  if (variants.length < 2) {
+    return color ? <p className={styles.color}>Color: {color}</p> : null;
+  }
+  const more = variantCount - variants.length;
+
+  return (
+    <div className={styles.variants}>
+      <p id={labelId} className={styles.color}>
+        {color ? `Color: ${color}` : 'Available in:'}
+      </p>
+      <ul className={styles.variantList} aria-labelledby={labelId}>
+        {variants.map((variant) => {
+          const shown = variant.productId === product.productId;
+          const label = variant.color ?? variant.name ?? variant.productId;
+          const link = productLink({...variant, variants, variantCount}, undefined);
+          const content = <VariantSwatch imageUrl={variant.imageUrl} label={label} />;
+          return (
+            <li key={variant.productId}>
+              {link ? (
+                <a
+                  className={`${styles.variant} ${shown ? styles.shownVariant : ''}`}
+                  title={label}
+                  aria-current={shown ? 'page' : undefined}
+                  {...link}
+                >
+                  {content}
+                </a>
+              ) : (
+                <span className={styles.variant}>{content}</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {more > 0 && <p className={styles.moreVariants}>+{more} more</p>}
+    </div>
+  );
+}
+
+/** A variant's image, or its label when it has none or its image fails to load. */
+function VariantSwatch({imageUrl, label}: {imageUrl?: string; label: string}) {
+  const [failed, setFailed] = useState<string>();
+  if (!imageUrl || failed === imageUrl) {
+    return label;
+  }
+  return (
+    <img
+      className={styles.variantImage}
+      src={imageUrl}
+      alt={label}
+      onError={() => setFailed(imageUrl)}
+    />
   );
 }
