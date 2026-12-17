@@ -1,8 +1,4 @@
-import {
-  buildCommerceEngine,
-  type CommerceEngine,
-  getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/commerce';
+import {buildCommerceEngine, type CommerceEngine} from '@coveo/headless/commerce';
 import {loadCartItemsFromLocalStorage} from '../utils/cart-utils.js';
 
 export const getEngine = () => {
@@ -10,10 +6,24 @@ export const getEngine = () => {
     return _engine;
   }
 
+  const organizationId = 'searchuisamples';
+
   _engine = buildCommerceEngine({
     configuration: {
-      // The public `searchuisamples` credentials, which renew themselves when the sample key is rotated.
-      ...getSampleCommerceEngineConfiguration(),
+      // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
+      accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
+      organizationId,
+      analytics: {
+        trackingId: 'sports-ui-samples',
+      },
+      context: {
+        language: 'en',
+        country: 'US',
+        currency: 'USD',
+        view: {
+          url: 'https://sports.barca.group',
+        },
+      },
       cart: {
         items: loadCartItemsFromLocalStorage() ?? [],
       },
