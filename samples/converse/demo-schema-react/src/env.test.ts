@@ -27,8 +27,7 @@ describe('public sample configuration is a bundle', () => {
     );
     expect(c.trackingId).toBe('sports-ui-samples');
     expect(c).toMatchObject({language: 'en', country: 'US', currency: 'USD'});
-    expect(c).toMatchObject({environment: 'prod'});
-    expect(c).not.toHaveProperty('endpoint');
+    expect(c.transport).toEqual({environment: 'prod'});
   });
 
   it('IGNORES a stray locale', async () => {
@@ -42,7 +41,7 @@ describe('public sample configuration is a bundle', () => {
 
   it('IGNORES a stray platform environment (the reported bug)', async () => {
     const c = await load({VITE_COVEO_PLATFORM_ENVIRONMENT: 'dev'});
-    expect(c).toMatchObject({environment: 'prod'});
+    expect(c.transport).toEqual({environment: 'prod'});
   });
 
   it('IGNORES a stray tracking id', async () => {
@@ -62,14 +61,14 @@ describe('public sample configuration is a bundle', () => {
     expect(c.accessToken).toBe('xx564559b1-0045-48e1-953c-3addd1ee4457');
   });
 
-  it('still honours transport settings without an organization (dev:agent-gateway)', async () => {
-    const c = await load({VITE_COVEO_ENDPOINT: 'http://localhost:8990'});
-    expect(c).toEqual(
-      expect.objectContaining({
-        endpoint: 'http://localhost:8990/api/preview/organizations/searchuisamples/converse',
-      })
-    );
-    expect(c).not.toHaveProperty('environment');
+  it('still honours VITE_COVEO_ENDPOINT without an organization (dev:mock)', async () => {
+    const c = await load({
+      VITE_COVEO_ENDPOINT: 'http://localhost:3456/schema',
+      VITE_COVEO_USE_VITE_PROXY: 'false',
+    });
+    expect(c.transport).toEqual({
+      endpoint: 'http://localhost:3456/schema/api/preview/organizations/searchuisamples/converse',
+    });
   });
 
   it('opts out entirely once an organization is set', async () => {
@@ -87,31 +86,55 @@ describe('public sample configuration is a bundle', () => {
     expect(c.trackingId).toBe('mine');
     expect(c).toMatchObject({language: 'fr', country: 'CA', currency: 'CAD'});
     expect(c.accessToken).toBe('');
-    expect(c).toMatchObject({environment: 'dev'});
-    expect(c).not.toHaveProperty('endpoint');
+    expect(c.transport).toEqual({environment: 'dev'});
   });
 });
 
 describe('transport', () => {
-  it('sends requests through the Vite proxy when it applies', async () => {
-    const c = await load({VITE_COVEO_USE_VITE_PROXY: 'true'});
-    expect(c).toEqual(
-      expect.objectContaining({
-        endpoint: 'http://localhost:5173/api/preview/organizations/searchuisamples/converse',
-      })
-    );
-    expect(c).not.toHaveProperty('environment');
-  });
+  const organization = {
+    VITE_COVEO_ORGANIZATION_ID: 'myorg',
+    VITE_COVEO_AGENT_CONFIGURATION_ID: 'my-agent',
+    VITE_COVEO_TRACKING_ID: 'mine',
+    VITE_COVEO_LANGUAGE: 'en',
+    VITE_COVEO_COUNTRY: 'US',
+    VITE_COVEO_CURRENCY: 'USD',
+  };
 
-  it('prefers the Vite proxy over VITE_COVEO_ENDPOINT', async () => {
+  it('prefers the Vite proxy over VITE_COVEO_ENDPOINT (dev:agent-gateway)', async () => {
     const c = await load({
       VITE_COVEO_USE_VITE_PROXY: 'true',
       VITE_COVEO_ENDPOINT: 'http://localhost:8990',
     });
-    expect(c).toMatchObject({
+    expect(c.transport).toEqual({
       endpoint: 'http://localhost:5173/api/preview/organizations/searchuisamples/converse',
     });
   });
+
+  it('prefers VITE_COVEO_ENDPOINT over the environment of an organization', async () => {
+    const c = await load({
+      ...organization,
+      VITE_COVEO_PLATFORM_ENVIRONMENT: 'stg',
+      VITE_COVEO_ENDPOINT: 'https://gateway.example.com',
+    });
+    expect(c.transport).toEqual({
+      endpoint: 'https://gateway.example.com/api/preview/organizations/myorg/converse',
+    });
+  });
+
+  it('drops trailing slashes from VITE_COVEO_ENDPOINT', async () => {
+    const c = await load({VITE_COVEO_ENDPOINT: 'https://gateway.example.com//'});
+    expect(c.transport).toEqual({
+      endpoint: 'https://gateway.example.com/api/preview/organizations/searchuisamples/converse',
+    });
+  });
+
+  it.each(['', 'production'])(
+    'falls back to dev for an organization with the environment %j',
+    async (value) => {
+      const c = await load({...organization, VITE_COVEO_PLATFORM_ENVIRONMENT: value});
+      expect(c.transport).toEqual({environment: 'dev'});
+    }
+  );
 });
 
 describe('an organization of your own', () => {
