@@ -1,3 +1,4 @@
+import {getResultFromHeadlessState} from 'c/quanticHeadlessLoader';
 import {TimeSpan} from 'c/quanticUtils';
 import {LightningElement, api, track} from 'lwc';
 // @ts-ignore
@@ -23,11 +24,35 @@ export default class QuanticResult extends LightningElement {
    */
   @api engineId;
   /**
-   * The [result item](https://docs.coveo.com/en/headless/latest/reference/interfaces/Search.Result.html).
+   * The unique ID of the result. When set, the result is read from the Headless state
+   * instead of being received as a property, so no result object crosses component boundaries.
+   * @api
+   * @type {string}
+   */
+  @api resultId;
+  /**
+   * The result, when the parent passes the object instead of its ID.
    * @api
    * @type {Result}
    */
-  @api result;
+  @api
+  get result() {
+    if (this.resultId) {
+      return getResultFromHeadlessState(this.engineId, this.resultId);
+    }
+    return this._result;
+  }
+  set result(result) {
+    this._result = result;
+  }
+  _result;
+
+  /**
+   * What to pass as `result` to child components: nothing when they can read it by ID.
+   */
+  get resultForChildren() {
+    return this.resultId ? undefined : this._result;
+  }
   /**
    * The template manager from which to get registered custom templates.
    * @api

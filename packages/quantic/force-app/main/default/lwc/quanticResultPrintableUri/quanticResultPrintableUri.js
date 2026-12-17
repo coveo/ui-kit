@@ -1,3 +1,4 @@
+import {getResultFromHeadlessState} from 'c/quanticHeadlessLoader';
 import {parseXML} from 'c/quanticUtils';
 import {LightningElement, api} from 'lwc';
 
@@ -19,11 +20,32 @@ export default class QuanticResultPrintableUri extends LightningElement {
    */
   @api engineId;
   /**
-   * The [result item](https://docs.coveo.com/en/headless/latest/reference/interfaces/Search.Result.html).
+   * The unique ID of the result. When set, the result is read from the Headless state
+   * instead of being received as a property, so no result object crosses component boundaries.
+   * @api
+   * @type {string}
+   */
+  @api resultId;
+  /**
+   * The result, when the parent passes the object instead of its ID.
    * @api
    * @type {Result}
    */
-  @api result;
+  @api
+  get result() {
+    if (this.resultId) {
+      return getResultFromHeadlessState(this.engineId, this.resultId);
+    }
+    return this._result;
+  }
+  set result(result) {
+    this._result = result;
+  }
+  _result;
+
+  get resultForChildren() {
+    return this.resultId ? undefined : this._result;
+  }
   /**
    * The maximum number of URI parts to display. This has to be over the minimum of `3` in order to be effective. Putting `Infinity` will disable the ellipsis.
    * @api

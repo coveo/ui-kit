@@ -359,6 +359,18 @@ function getHeadlessBindings(engineId) {
 }
 
 /**
+ * Returns the result with the given unique ID from the Headless search state.
+ * The state is a plain object, so reading it costs no Locker proxy layers.
+ * @param {string} engineId The ID of the engine.
+ * @param {string} uniqueId The unique ID of the result.
+ * @returns {Object | undefined} The result, if it is in the current search response.
+ */
+function getResultFromHeadlessState(engineId, uniqueId) {
+  const results = getHeadlessBindings(engineId)?.engine?.state?.search?.results;
+  return results?.find((result) => result.uniqueId === uniqueId);
+}
+
+/**
  * Returns the Quantic store associated with an engine.
  * @param {string} engineId The ID of the engine.
  * @returns {Object | undefined} The store, if initialized.
@@ -525,6 +537,7 @@ function isHeadlessBundle(engineId, expectedBundleName) {
 }
 
 export {
+  getResultFromHeadlessState,
   loadDependencies,
   setInitializedCallback,
   setEngineOptions,

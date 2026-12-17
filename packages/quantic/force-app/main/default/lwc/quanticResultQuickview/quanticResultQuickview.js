@@ -3,6 +3,7 @@ import noPreview from '@salesforce/label/c.quantic_NoPreviewAvailable';
 import openFileForPreview from '@salesforce/label/c.quantic_OpenFileForPreview';
 import openPreview from '@salesforce/label/c.quantic_OpenPreview';
 import {
+  getResultFromHeadlessState,
   getHeadlessBundle,
   getHeadlessEnginePromise,
   HeadlessBundleNames,
@@ -42,12 +43,22 @@ export default class QuanticResultQuickview extends LightningElement {
    */
   @api engineId;
   /**
-   * The result to retrieve a quickview for.
+   * The unique ID of the result. When set, the result is read from the Headless state
+   * instead of being received as a property, so no result object crosses component boundaries.
    * @api
-   * @type {ResultWithFolding}
+   * @type {string}
+   */
+  @api resultId;
+  /**
+   * The result, when the parent passes the object instead of its ID.
+   * @api
+   * @type {Result}
    */
   @api
   get result() {
+    if (this.resultId) {
+      return getResultFromHeadlessState(this.engineId, this.resultId);
+    }
     return this._result;
   }
   set result(result) {
@@ -171,6 +182,10 @@ export default class QuanticResultQuickview extends LightningElement {
 
   disconnectedCallback() {
     this.unsubscribe?.();
+  }
+
+  get resultForChildren() {
+    return this.resultId ? undefined : this._result;
   }
 
   updateState() {

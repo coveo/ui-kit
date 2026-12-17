@@ -1,6 +1,7 @@
 import navigateToRecord from '@salesforce/label/c.quantic_NavigateToRecord';
 import opensInBrowserTab from '@salesforce/label/c.quantic_OpensInBrowserTab';
 import {
+  getResultFromHeadlessState,
   getHeadlessBundle,
   getHeadlessEnginePromise,
 } from 'c/quanticHeadlessLoader';
@@ -36,12 +37,22 @@ export default class QuanticResultLink extends NavigationMixin(
    */
   @api engineId;
   /**
-   * The [result item](https://docs.coveo.com/en/headless/latest/reference/interfaces/Search.Result.html).
+   * The unique ID of the result. When set, the result is read from the Headless state
+   * instead of being received as a property, so no result object crosses component boundaries.
+   * @api
+   * @type {string}
+   */
+  @api resultId;
+  /**
+   * The result, when the parent passes the object instead of its ID.
    * @api
    * @type {Result}
    */
   @api
   get result() {
+    if (this.resultId) {
+      return getResultFromHeadlessState(this.engineId, this.resultId);
+    }
     return this._result;
   }
   set result(result) {
@@ -190,6 +201,10 @@ export default class QuanticResultLink extends NavigationMixin(
     return this.result[this.field] || this.result.raw?.[this.field]
       ? this.field
       : 'clickUri';
+  }
+
+  get resultForChildren() {
+    return this.resultId ? undefined : this._result;
   }
 
   get shouldNavigateToSalesforceRecord() {

@@ -329,10 +329,7 @@ describe('c-quantic-result-list', () => {
       results.forEach((resultElement, index) => {
         expect(resultElement.engineId).toBe(exampleEngine.id);
         const fakeResult = fakeResults[index];
-        expect(resultElement.result).toEqual({
-          ...fakeResult,
-          keyResultList: `${mockSearchResponseId}_${fakeResult.uniqueId}`,
-        });
+        expect(resultElement.resultId).toBe(fakeResult.uniqueId);
         expect(resultElement.resultTemplateManager).toEqual(
           functionsMocks.buildResultTemplatesManager()
         );

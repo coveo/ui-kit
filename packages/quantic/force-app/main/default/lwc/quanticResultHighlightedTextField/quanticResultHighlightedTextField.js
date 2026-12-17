@@ -1,4 +1,6 @@
-import {getBueno} from 'c/quanticHeadlessLoader';
+import {
+  getResultFromHeadlessState,
+getBueno} from 'c/quanticHeadlessLoader';
 import {
   registerComponentForInit,
   initializeWithHeadless,
@@ -25,12 +27,22 @@ export default class QuanticResultHighlightedTextField extends LightningElement 
    */
   @api engineId;
   /**
-   * The [result item](https://docs.coveo.com/en/headless/latest/reference/interfaces/Search.Result.html) to use.
+   * The unique ID of the result. When set, the result is read from the Headless state
+   * instead of being received as a property, so no result object crosses component boundaries.
+   * @api
+   * @type {string}
+   */
+  @api resultId;
+  /**
+   * The result, when the parent passes the object instead of its ID.
    * @api
    * @type {Result}
    */
   @api
   get result() {
+    if (this.resultId) {
+      return getResultFromHeadlessState(this.engineId, this.resultId);
+    }
     return this._result;
   }
   set result(result) {
