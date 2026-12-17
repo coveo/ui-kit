@@ -80,6 +80,21 @@ describe('createProductSnapshots', () => {
     expect(full.find('wax')).toEqual(WAX);
   });
 
+  it('reads the products kept in memory, over those storage still holds, once storage is full', () => {
+    const storage = memoryStorage(JSON.stringify([WAX, BOARD]).length);
+    const snapshots = createProductSnapshots({storage: () => storage});
+    snapshots.keep(BOARD);
+    snapshots.keep(WAX);
+
+    snapshots.keep({...BOARD, name: 'Surfboard Pro'});
+    snapshots.keep({productId: 'leash'});
+    snapshots.keep({productId: 'fin'});
+
+    expect(snapshots.find('board')).toEqual({...BOARD, name: 'Surfboard Pro'});
+    expect(snapshots.find('leash')).toEqual({productId: 'leash'});
+    expect(snapshots.find('wax')).toEqual(WAX);
+  });
+
   it('ignores what it cannot read as products', () => {
     const storage = memoryStorage();
     storage.setItem('demo-opened-products', '[{"productId":"board"},{"name":"No id"},null]');

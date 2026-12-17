@@ -24,7 +24,8 @@ interface ProductSnapshotsOptions {
  * The products the shopper opened, newest first, as their links showed them: the sample has no
  * catalog to read a product page from. They are kept in `localStorage`, at most 50, so a product
  * page reloaded or opened in a new tab still shows its product. When storage is unavailable or
- * full, the products opened in this page are kept in memory.
+ * full, the products opened in this page are kept in memory, and read from there until storage
+ * takes them again.
  */
 export function createProductSnapshots({
   scope,
@@ -33,8 +34,13 @@ export function createProductSnapshots({
 }: ProductSnapshotsOptions = {}): ProductSnapshots {
   const key = scope ? `${scope}:${KEY}` : KEY;
   let inMemory: LinkedProduct[] = [];
+  // Whether the products in memory are newer than storage's, since a write failed.
+  let unsaved = false;
 
   function read(): LinkedProduct[] {
+    if (unsaved) {
+      return inMemory;
+    }
     try {
       const raw = storage().getItem(key);
       const products: unknown = raw ? JSON.parse(raw) : [];
@@ -61,8 +67,9 @@ export function createProductSnapshots({
       inMemory = products;
       try {
         storage().setItem(key, JSON.stringify(products));
+        unsaved = false;
       } catch {
-        // Kept in memory only.
+        unsaved = true;
       }
     },
     find,
