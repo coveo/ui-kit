@@ -4,8 +4,14 @@ import {
   initializeWithHeadless,
   getHeadlessBundle,
 } from 'c/quanticHeadlessLoader';
-import {getItemFromLocalStorage, setItemInLocalStorage} from 'c/quanticUtils';
+import {
+  RECENT_QUERIES_STORAGE_LIMIT,
+  getItemFromLocalStorage,
+  setItemInLocalStorage,
+} from 'c/quanticUtils';
 import {LightningElement, api, track} from 'lwc';
+
+const MAX_RECENT_QUERIES_SUGGESTED = 20;
 
 /** @typedef {import("coveo").SearchEngine} SearchEngine */
 /** @typedef {import("coveo").SearchBoxState} SearchBoxState */
@@ -133,7 +139,7 @@ export default class QuanticSearchBox extends LightningElement {
           queries: getItemFromLocalStorage(this.localStorageKey) ?? [],
         },
         options: {
-          maxLength: 20,
+          maxLength: RECENT_QUERIES_STORAGE_LIMIT,
           clearFilters: !this.keepFiltersOnSearch,
         },
       });
@@ -189,7 +195,10 @@ export default class QuanticSearchBox extends LightningElement {
 
   updateRecentQueriesListState() {
     if (this.recentQueriesList.state?.queries) {
-      this.recentQueries = this.recentQueriesList.state.queries;
+      this.recentQueries = this.recentQueriesList.state.queries.slice(
+        0,
+        MAX_RECENT_QUERIES_SUGGESTED
+      );
       setItemInLocalStorage(
         this.localStorageKey,
         this.recentQueriesList.state.queries

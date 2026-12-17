@@ -232,6 +232,13 @@ export class I18nUtils {
 export const STANDALONE_SEARCH_BOX_STORAGE_KEY = 'coveo-standalone-search-box';
 
 /**
+ * Number of recent queries kept in storage. Every component building a recent queries controller must use it: the controller is shared by the engine, so the last component to initialize sets its size for all the others. Each component cuts what it displays instead.
+ * Same value as the `atomic-search-box-recent-queries` component.
+ * @constant {number}
+ */
+export const RECENT_QUERIES_STORAGE_LIMIT = 1000;
+
+/**
  * Key codes for common keyboard interactions.
  * @readonly
  * @enum {string}

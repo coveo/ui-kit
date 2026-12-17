@@ -42,6 +42,7 @@ jest.mock(
 const defaultRecentQueriesTitle = 'Recent Queries';
 const defaultQueries = [];
 const defaultMaxLength = 10;
+const recentQueriesStorageLimit = 1000;
 let isInitialized = false;
 let updateRecentQueriesState;
 
@@ -159,7 +160,7 @@ describe('c-quantic-recent-queries-list', () => {
         {
           initialState: {queries: defaultQueries},
           options: expect.objectContaining({
-            maxLength: defaultMaxLength,
+            maxLength: recentQueriesStorageLimit,
           }),
         }
       );
@@ -168,6 +169,38 @@ describe('c-quantic-recent-queries-list', () => {
       );
     });
   });
+
+  describe.each(['0', '-2', 'abc'])(
+    'when the #maxLength property receives the invalid value %p',
+    (invalidMaxLength) => {
+      let consoleErrorSpy;
+
+      beforeEach(() => {
+        mockSuccessfulHeadlessInitialization();
+        prepareHeadlessState();
+        consoleErrorSpy = jest
+          .spyOn(console, 'error')
+          .mockImplementation(() => {});
+      });
+
+      afterEach(() => {
+        consoleErrorSpy.mockRestore();
+      });
+
+      it('should display the error component and not build the controller', async () => {
+        const element = createTestComponent({
+          ...defaultOptions,
+          maxLength: invalidMaxLength,
+        });
+        await flushPromises();
+
+        expect(
+          element.shadowRoot.querySelector(selectors.initializationError)
+        ).not.toBeNull();
+        expect(functionMocks.buildRecentQueriesList).not.toHaveBeenCalled();
+      });
+    }
+  );
 
   describe('when an initialization error occurs', () => {
     beforeEach(() => {
@@ -298,7 +331,7 @@ describe('c-quantic-recent-queries-list', () => {
           exampleEngine,
           {
             initialState: {queries: exampleRecentQueries},
-            options: {maxLength: defaultMaxLength},
+            options: {maxLength: recentQueriesStorageLimit},
           }
         );
 
@@ -332,7 +365,7 @@ describe('c-quantic-recent-queries-list', () => {
     });
 
     describe('with a custom #maxLength value', () => {
-      it('should set the #maxLength value in the controller', async () => {
+      it('should build the controller with the storage limit shared with the search box', async () => {
         const exampleQueries = ['query1', 'query2'];
         const customMaxLength = 5;
         createTestComponent({...defaultOptions, maxLength: customMaxLength});
@@ -343,8 +376,63 @@ describe('c-quantic-recent-queries-list', () => {
           exampleEngine,
           {
             initialState: {queries: exampleQueries},
-            options: {maxLength: customMaxLength},
+            options: {maxLength: recentQueriesStorageLimit},
           }
+        );
+      });
+    });
+
+    describe('when the controller holds more queries than #maxLength', () => {
+      const storedQueries = Array.from(
+        {length: 12},
+        (_, index) => `query${index + 1}`
+      );
+      const customMaxLength = 3;
+
+      function getRenderedQueries(element) {
+        return Array.from(
+          element.shadowRoot.querySelectorAll(selectors.recentQueryItemText)
+        ).map((item) => item.textContent);
+      }
+
+      it('should display only the first #maxLength queries', async () => {
+        recentQueriesListState = {queries: storedQueries};
+        const element = createTestComponent({
+          ...defaultOptions,
+          maxLength: customMaxLength,
+        });
+        updateRecentQueriesState();
+        await flushPromises();
+
+        expect(getRenderedQueries(element)).toEqual([
+          'query1',
+          'query2',
+          'query3',
+        ]);
+      });
+
+      it('should display only the first 10 queries with the default #maxLength', async () => {
+        recentQueriesListState = {queries: storedQueries};
+        const element = createTestComponent();
+        updateRecentQueriesState();
+        await flushPromises();
+
+        expect(getRenderedQueries(element)).toEqual(storedQueries.slice(0, 10));
+      });
+
+      it('should save every query to the local storage, not only the displayed ones', async () => {
+        const setItemInLocalStorageSpy = jest.spyOn(
+          utils,
+          'setItemInLocalStorage'
+        );
+        recentQueriesListState = {queries: storedQueries};
+        createTestComponent({...defaultOptions, maxLength: customMaxLength});
+        updateRecentQueriesState();
+        await flushPromises();
+
+        expect(setItemInLocalStorageSpy).toHaveBeenCalledWith(
+          localStorageKey,
+          storedQueries
         );
       });
     });

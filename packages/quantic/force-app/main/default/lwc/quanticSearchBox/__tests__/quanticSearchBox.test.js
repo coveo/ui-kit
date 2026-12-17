@@ -4,6 +4,7 @@ import QuanticSearchBox from 'c/quanticSearchBox';
 // @ts-ignore
 import {cleanup, flushPromises, buildCreateTestComponent} from 'c/testUtils';
 import * as mockHeadlessLoader from 'c/quanticHeadlessLoader';
+import * as utils from 'c/quanticUtils';
 
 jest.mock('c/quanticHeadlessLoader');
 
@@ -22,6 +23,8 @@ const initialRecentQueriesState = {
 };
 
 let recentQueriesState = initialRecentQueriesState;
+
+const recentQueriesStorageLimit = 1000;
 
 const functionsMocks = {
   buildSearchBox: jest.fn(() => ({
@@ -158,7 +161,7 @@ describe('c-quantic-search-box', () => {
       expect(functionsMocks.searchBoxSubscriber).toHaveBeenCalledTimes(1);
     });
 
-    it('should build the recent queries controller with the right maxLength value and subscribe to its state', async () => {
+    it('should build the recent queries controller with the storage limit shared with the recent queries list and subscribe to its state', async () => {
       createTestComponent();
       await flushPromises();
 
@@ -167,7 +170,7 @@ describe('c-quantic-search-box', () => {
         exampleEngine,
         expect.objectContaining({
           options: expect.objectContaining({
-            maxLength: 20,
+            maxLength: recentQueriesStorageLimit,
           }),
         })
       );
@@ -314,6 +317,42 @@ describe('c-quantic-search-box', () => {
       expect(searchBoxInput.maxNumberOfSuggestions).toBe(
         defaultOptions.numberOfSuggestions
       );
+    });
+
+    describe('when the controller holds more than 20 recent queries', () => {
+      const storedQueries = Array.from(
+        {length: 21},
+        (_, index) => `query ${index + 1}`
+      );
+
+      it('should pass only the 20 most recent queries to the search box input', async () => {
+        recentQueriesState = {queries: storedQueries};
+        const element = createTestComponent();
+        await flushPromises();
+
+        const searchBoxInput = element.shadowRoot.querySelector(
+          selectors.searchBoxInput
+        );
+
+        expect(searchBoxInput.recentQueries).toEqual(
+          storedQueries.slice(0, 20)
+        );
+      });
+
+      it('should save every recent query to the local storage, not only the 20 passed to the search box input', async () => {
+        const setItemInLocalStorageSpy = jest.spyOn(
+          utils,
+          'setItemInLocalStorage'
+        );
+        recentQueriesState = {queries: storedQueries};
+        createTestComponent();
+        await flushPromises();
+
+        expect(setItemInLocalStorageSpy).toHaveBeenCalledWith(
+          `${exampleEngine.id}_quantic-recent-queries`,
+          storedQueries
+        );
+      });
     });
 
     describe.each([null, undefined])(
