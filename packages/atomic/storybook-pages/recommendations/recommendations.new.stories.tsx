@@ -18,12 +18,14 @@ import '@/src/components/search/atomic-result-section-title/atomic-result-sectio
 import '@/src/components/search/atomic-result-section-title-metadata/atomic-result-section-title-metadata.js';
 import '@/src/components/search/atomic-result-section-visual/atomic-result-section-visual.js';
 import '@/src/components/search/atomic-result-text/atomic-result-text.js';
+import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 async function initializeRecsInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-recs-interface');
   const recsInterface = canvasElement.querySelector('atomic-recs-interface');
   await recsInterface!.initialize({
     ...getSampleRecommendationEngineConfiguration(),
+    accessToken: await fetchSampleAccessToken(),
   });
 }
 

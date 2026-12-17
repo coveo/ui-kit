@@ -13,15 +13,21 @@ import {
   type CategoryFieldSuggestions,
 } from '../controllers/field-suggestions/category-facet/headless-category-field-suggestions.js';
 import {waitForNextStateChange} from '../test/functional-test-utils.js';
+import {fetchSampleAccessToken} from '../test/sample-access-token.js';
 
 describe('category field suggestions', () => {
   let engine: SearchEngine;
   const field = 'geographicalhierarchy';
   const unrelatedFacetField = 'author';
+  let accessToken: string;
+  beforeAll(async () => {
+    accessToken = await fetchSampleAccessToken();
+  });
   beforeEach(() => {
     engine = buildSearchEngine({
       configuration: {
         ...getSampleSearchEngineConfiguration(),
+        accessToken,
         analytics: {enabled: false},
       },
       loggerOptions: {level: 'silent'},

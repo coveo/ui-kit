@@ -6,6 +6,7 @@ import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';
 import type {AtomicInsightInterface} from '@/src/components/insight/atomic-insight-interface/atomic-insight-interface.js';
 import '@/src/components/insight/atomic-insight-interface/atomic-insight-interface.js';
+import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 export const wrapInInsightInterface = (
   config?: Partial<InsightEngineConfiguration>,
@@ -42,6 +43,7 @@ export const wrapInInsightInterface = (
     await step('Render the Insight Interface', async () => {
       await insightInterface!.initialize({
         ...getSampleInsightEngineConfiguration(),
+        accessToken: await fetchSampleAccessToken(),
         ...config,
       });
     });

@@ -3,9 +3,23 @@ import {createMockEvent} from './__mocks__/event.js';
 
 const sampleAnalyticsEndpoint =
   'https://searchuisamples.analytics.org.coveo.com/rest/organizations';
-const sampleAccessToken = 'xx564559b1-0045-48e1-953c-3addd1ee4457';
+const sampleConfigUrl = 'https://static.cloud.coveo.com/sample-config/v1/sample-config.json';
 
 describe('functional tests', () => {
+  let sampleAccessToken: string;
+
+  beforeAll(async () => {
+    const response = await fetch(sampleConfigUrl, {cache: 'no-cache'});
+    if (!response.ok) {
+      throw new Error(`Could not fetch the sample config: HTTP ${response.status}`);
+    }
+    const config: {accessToken?: unknown} = await response.json();
+    if (typeof config.accessToken !== 'string' || !config.accessToken) {
+      throw new Error('The sample config has no access token');
+    }
+    sampleAccessToken = config.accessToken;
+  });
+
   it('can send an event', async () => {
     const relay = createRelay({
       token: sampleAccessToken,
