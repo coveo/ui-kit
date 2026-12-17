@@ -43,7 +43,9 @@
   font-size: var(--font-size-sm);
 }
 
+/* The card is the link's positioning box: `.link::after` stretches over it. */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--color-border);
@@ -58,6 +60,11 @@
 .card:hover {
   border-color: var(--color-border-active);
   box-shadow: 0 4px 12px var(--color-shadow);
+}
+
+.card:has(.link:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .imageWrapper {
@@ -129,6 +136,16 @@
   color: var(--color-text-link);
 }
 
+.link:focus-visible {
+  outline: none;
+}
+
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .pricing {
   display: flex;
   align-items: center;
@@ -157,4 +174,9 @@
 .actions {
   display: flex;
   padding: 0 var(--space-4) var(--space-4);
+}
+
+/* After the link, so the controls paint above `.link::after` and keep their clicks. */
+.actions > * {
+  position: relative;
 }

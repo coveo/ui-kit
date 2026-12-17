@@ -6,7 +6,9 @@
   font-size: var(--font-size-sm);
 }
 
+/* The row is the link's positioning box: `.itemLink::after` stretches over it. */
 .itemRow {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -40,6 +42,11 @@
   width: 9rem;
 }
 
+/* After the link, so the controls paint above `.itemLink::after` and keep their clicks. */
+.itemActions > * {
+  position: relative;
+}
+
 .itemName {
   font-size: var(--font-size-base);
   font-weight: 600;
@@ -53,6 +60,21 @@
 
 .itemLink:hover {
   color: var(--color-text-link);
+}
+
+.itemLink:focus-visible {
+  outline: none;
+}
+
+.itemLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.itemRow:has(.itemLink:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .itemDescription {

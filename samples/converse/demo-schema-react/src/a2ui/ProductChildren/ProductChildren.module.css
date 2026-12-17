@@ -13,7 +13,9 @@
   min-width: 0;
 }
 
+/* Positioned, so it paints above a card's stretched link and keeps its own hover and click. */
 .child {
+  position: relative;
   flex: 0 1 32px;
   min-width: 24px;
   aspect-ratio: 1;
