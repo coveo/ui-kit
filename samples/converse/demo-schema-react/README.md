@@ -80,7 +80,7 @@ Where requests go depends on the first of these that applies:
    `environment`, and Converse builds the URL on the organization's platform host. With
    `VITE_COVEO_ORGANIZATION_ID` set, the environment is `VITE_COVEO_PLATFORM_ENVIRONMENT`
    (`prod`, `dev`, `stg` or `hipaa`; `dev` when unset or invalid). The public `searchuisamples`
-   organization is always `prod`. Converse isn't available on HIPAA yet.
+   organization is always `prod`. The converse API has no consumers on HIPAA yet.
 
 ## Cart
 
