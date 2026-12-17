@@ -28,9 +28,3 @@ export function resolveDisplayedPrice(product: PriceFields): DisplayedPrice {
   }
   return promoPrice < price ? {price: promoPrice, originalPrice: price} : {price};
 }
-
-/** The price props of an `A2UIProductCard` for `product`. */
-export function displayedPriceProps(product: PriceFields) {
-  const {price, originalPrice} = resolveDisplayedPrice(product);
-  return {ec_price: price, originalPrice};
-}

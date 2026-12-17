@@ -120,6 +120,15 @@
   text-overflow: ellipsis;
 }
 
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-text-link);
+}
+
 .pricing {
   display: flex;
   align-items: center;

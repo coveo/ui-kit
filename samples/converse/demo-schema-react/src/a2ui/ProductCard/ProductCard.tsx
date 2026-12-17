@@ -1,5 +1,6 @@
 import {useContext} from 'react';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
+import {openHandlers, type CartChange} from '../analytics-actions.js';
 import {ProductCardActionsContext} from './product-card-actions.js';
 import priceStyles from '../product-price.module.css';
 import styles from './ProductCard.module.css';
@@ -13,10 +14,24 @@ interface A2UIProductCardProps {
   ec_image?: string;
   ec_product_id?: string;
   clickUri?: string;
+  /** Called when the shopper opens the product's link, before it navigates. */
+  onOpen?: () => void;
+  /** Called with each change the shopper makes to the cart from the card. */
+  onCartChange?: (change: CartChange) => void;
 }
 
 export function A2UIProductCard(props: A2UIProductCardProps) {
-  const {ec_name, ec_brand, ec_price, originalPrice, ec_image, ec_product_id, clickUri} = props;
+  const {
+    ec_name,
+    ec_brand,
+    ec_price,
+    originalPrice,
+    ec_image,
+    ec_product_id,
+    clickUri,
+    onOpen,
+    onCartChange,
+  } = props;
   const renderActions = useContext(ProductCardActionsContext);
   const actions =
     renderActions && ec_product_id
@@ -26,6 +41,7 @@ export function A2UIProductCard(props: A2UIProductCardProps) {
           price: ec_price,
           imageUrl: ec_image,
           clickUri,
+          onCartChange,
         })
       : null;
 
@@ -36,7 +52,13 @@ export function A2UIProductCard(props: A2UIProductCardProps) {
       )}
       <div className={styles.content}>
         {clickUri ? (
-          <a className={styles.name} href={clickUri} target="_blank" rel="noopener noreferrer">
+          <a
+            className={styles.name}
+            href={clickUri}
+            target="_blank"
+            rel="noopener noreferrer"
+            {...(onOpen && openHandlers(onOpen))}
+          >
             {ec_name}
           </a>
         ) : (

@@ -47,6 +47,14 @@
   line-height: 1.3;
 }
 
+.itemLink {
+  text-decoration: none;
+}
+
+.itemLink:hover {
+  color: var(--color-text-link);
+}
+
 .itemDescription {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
