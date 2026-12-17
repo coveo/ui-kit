@@ -28,7 +28,7 @@ export interface LinkedProduct {
 }
 
 /** The price a product shows: its promotion, when below its price. */
-export function shownPrice({ec_price: price, ec_promo_price: promo}: ProductChild) {
+function shownPrice({ec_price: price, ec_promo_price: promo}: ProductChild) {
   return promo !== undefined && (price === undefined || promo < price) ? promo : price;
 }
 
