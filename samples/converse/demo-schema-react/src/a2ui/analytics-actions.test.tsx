@@ -135,6 +135,15 @@ describe('productClick', () => {
     expect(surface.actions.map(({name}) => name)).toEqual(['productClick']);
   });
 
+  it('is sent when the link opens its context menu, which can open it in a new tab', async () => {
+    const surface = mountList([BOARD]);
+
+    const menuOpened = fireEvent.contextMenu(await screen.findByRole('link', {name: 'Surfboard'}));
+
+    expect(menuOpened).toBe(true);
+    expect(surface.actions.map(({name}) => name)).toEqual(['productClick']);
+  });
+
   it('sends the analyticsRef as the producer wrote it, the empty placeholder included', async () => {
     const surface = mountList([{...BOARD, analyticsRef: ''}]);
 

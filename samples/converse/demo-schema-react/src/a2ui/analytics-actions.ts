@@ -73,8 +73,9 @@ export function useAnalyticsActions(context: Pick<ComponentContext, 'dispatchAct
 }
 
 /**
- * The handlers of a link that call `onOpen` when the shopper opens it: a click, Enter, or a middle
- * click. They let the link navigate.
+ * The handlers of a link that call `onOpen` when the shopper opens it: a click, Enter, a middle
+ * click, or its context menu, which can open it in a new tab. They let the link navigate and the
+ * menu open.
  */
 export function openHandlers(onOpen: () => void) {
   return {
@@ -84,5 +85,6 @@ export function openHandlers(onOpen: () => void) {
         onOpen();
       }
     },
+    onContextMenu: () => onOpen(),
   };
 }
