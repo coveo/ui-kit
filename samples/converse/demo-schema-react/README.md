@@ -72,13 +72,15 @@ See [`src/public-sample-configuration.ts`](src/public-sample-configuration.ts).
 Where requests go depends on the first of these that applies:
 
 1. `VITE_COVEO_USE_VITE_PROXY` (on by default in development, except in `demo` mode, which turns
-   it off): the sample posts to the Vite dev server, which proxies to your organization's
-   platform host, or to `VITE_COVEO_ENDPOINT` when set.
+   it off): the sample posts to the Vite dev server, which proxies to the organization's
+   platform host in its environment, or to `VITE_COVEO_ENDPOINT` when set.
 2. `VITE_COVEO_ENDPOINT`: the sample posts to
    `<VITE_COVEO_ENDPOINT>/api/preview/organizations/<organizationId>/converse`.
-3. Otherwise, the sample passes `VITE_COVEO_PLATFORM_ENVIRONMENT` (`prod`, `dev`, `stg` or
-   `hipaa`; `dev` when unset or invalid) to `createSession` as `environment`, and Converse builds
-   the URL on the organization's platform host. Converse isn't available on HIPAA yet.
+3. Otherwise, the sample passes the organization's environment to `createSession` as
+   `environment`, and Converse builds the URL on the organization's platform host. With
+   `VITE_COVEO_ORGANIZATION_ID` set, the environment is `VITE_COVEO_PLATFORM_ENVIRONMENT`
+   (`prod`, `dev`, `stg` or `hipaa`; `dev` when unset or invalid). The public `searchuisamples`
+   organization is always `prod`. Converse isn't available on HIPAA yet.
 
 ## Cart
 
