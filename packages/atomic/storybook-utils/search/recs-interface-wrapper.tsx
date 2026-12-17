@@ -8,6 +8,7 @@ import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';
 import type {AtomicRecsInterface} from '@/src/components/recommendations/atomic-recs-interface/atomic-recs-interface.js';
 import '@/src/components/recommendations/atomic-recs-interface/atomic-recs-interface.js';
+import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 export const wrapInRecommendationInterface = ({
   config,
@@ -42,6 +43,7 @@ export const wrapInRecommendationInterface = ({
       await step('Render the Recs Interface', async () => {
         await recsInterface!.initialize({
           ...getSampleRecommendationEngineConfiguration(),
+          accessToken: await fetchSampleAccessToken(),
           ...config,
         });
       });

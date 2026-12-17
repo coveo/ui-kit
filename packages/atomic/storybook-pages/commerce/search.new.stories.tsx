@@ -37,13 +37,17 @@ import '@/src/components/commerce/atomic-product-section-name/atomic-product-sec
 import '@/src/components/commerce/atomic-product-section-visual/atomic-product-section-visual.js';
 import '@/src/components/commerce/atomic-product-template/atomic-product-template.js';
 import '@/src/components/commerce/atomic-product-text/atomic-product-text.js';
+import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 const mockCommerceApi = new MockCommerceApi();
 
 async function initializeCommerceInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-commerce-interface');
   const commerceInterface = canvasElement.querySelector('atomic-commerce-interface');
-  await commerceInterface!.initialize(getSampleCommerceEngineConfiguration());
+  await commerceInterface!.initialize({
+    ...getSampleCommerceEngineConfiguration(),
+    accessToken: await fetchSampleAccessToken(),
+  });
 }
 
 const meta: Meta = {

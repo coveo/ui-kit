@@ -22,6 +22,7 @@ import '@/src/components/commerce/atomic-product-section-visual/atomic-product-s
 import '@/src/components/commerce/atomic-product-template/atomic-product-template.js';
 import '@/src/components/commerce/atomic-product-text/atomic-product-text.js';
 import {MockCommerceApi, recommendationResponses} from '@coveo/platform-mock-api/commerce';
+import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 const commerceApiHarness = new MockCommerceApi();
 
@@ -38,7 +39,12 @@ async function initializeCommerceRecommendationInterface(canvasElement: HTMLElem
     'atomic-commerce-recommendation-interface'
   );
   await commerceRecommendationInterface!.initializeWithEngine(
-    buildCommerceEngine({configuration: getSampleCommerceEngineConfiguration()})
+    buildCommerceEngine({
+      configuration: {
+        ...getSampleCommerceEngineConfiguration(),
+        accessToken: await fetchSampleAccessToken(),
+      },
+    })
   );
 }
 const meta: Meta = {

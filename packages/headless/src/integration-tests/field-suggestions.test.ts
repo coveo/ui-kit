@@ -10,15 +10,21 @@ import {
   type FieldSuggestionsValue,
 } from '../controllers/field-suggestions/facet/headless-field-suggestions.js';
 import {waitForNextStateChange} from '../test/functional-test-utils.js';
+import {fetchSampleAccessToken} from '../test/sample-access-token.js';
 
 describe('field suggestions', () => {
   let engine: SearchEngine;
   const field = 'filetype';
   const facetField = 'author';
+  let accessToken: string;
+  beforeAll(async () => {
+    accessToken = await fetchSampleAccessToken();
+  });
   beforeEach(() => {
     engine = buildSearchEngine({
       configuration: {
         ...getSampleSearchEngineConfiguration(),
+        accessToken,
         analytics: {enabled: false},
       },
       loggerOptions: {level: 'silent'},

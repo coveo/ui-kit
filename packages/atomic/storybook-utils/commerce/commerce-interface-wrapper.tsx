@@ -8,6 +8,7 @@ import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';
 import type {AtomicCommerceInterface} from '@/src/components/commerce/atomic-commerce-interface/atomic-commerce-interface.js';
 import '@/src/components/commerce/atomic-commerce-interface/atomic-commerce-interface.js';
+import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 export const wrapInCommerceInterface = ({
   engineConfig,
@@ -44,6 +45,7 @@ export const wrapInCommerceInterface = ({
     )!;
     await commerceInterface.initialize({
       ...getSampleCommerceEngineConfiguration(),
+      accessToken: await fetchSampleAccessToken(),
       ...engineConfig,
     });
     if (skipFirstRequest) {

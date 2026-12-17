@@ -12,6 +12,7 @@ import '@/src/components/search/atomic-result-list/atomic-result-list.js';
 import '@/src/components/search/atomic-search-box/atomic-search-box.js';
 import '@/src/components/search/atomic-search-interface/atomic-search-interface.js';
 import {MockSearchApi} from '@coveo/platform-mock-api/search';
+import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 const {events, args, argTypes, template} = getStorybookHelpers('atomic-external', {
   excludeCategories: ['methods'],
@@ -109,6 +110,7 @@ const meta: Meta = {
     ) as NodeListOf<AtomicSearchInterface>;
 
     const initPromises: Promise<void>[] = [];
+    const sampleAccessToken = await fetchSampleAccessToken();
 
     searchInterfaces1.forEach((searchInterface1) => {
       initPromises.push(
@@ -126,8 +128,7 @@ const meta: Meta = {
     searchInterfaces2.forEach((searchInterface2) => {
       initPromises.push(
         searchInterface2.initialize({
-          // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-          accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
+          accessToken: sampleAccessToken,
           organizationId: 'searchuisamples',
           analytics: {
             analyticsMode: 'legacy',

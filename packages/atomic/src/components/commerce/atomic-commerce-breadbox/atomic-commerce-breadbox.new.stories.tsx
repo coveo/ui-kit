@@ -59,7 +59,11 @@ commerceApiHarness.productListingEndpoint.mock(
     }) as typeof response
 );
 
-const {context, ...restOfConfiguration} = getSampleCommerceEngineConfiguration();
+const {
+  context,
+  accessToken: _sampleAccessToken,
+  ...restOfConfiguration
+} = getSampleCommerceEngineConfiguration();
 
 const productListingEngineConfiguration: Partial<CommerceEngineConfiguration> = {
   context: {
