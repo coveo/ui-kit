@@ -8,7 +8,6 @@ import {
   type AnalyticsConfiguration,
   type EngineConfiguration,
   engineConfigurationDefinitions,
-  getSampleEngineConfiguration,
 } from '../engine-configuration.js';
 
 /**
@@ -72,7 +71,8 @@ export const commerceEngineConfigurationSchema = new Schema<CommerceEngineConfig
 
 export function getSampleCommerceEngineConfiguration(): CommerceEngineConfiguration {
   return {
-    ...getSampleEngineConfiguration(),
+    // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
+    accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
     analytics: {
       trackingId: 'sports-ui-samples',
     },
@@ -112,5 +112,6 @@ export function getSampleCommerceEngineConfiguration(): CommerceEngineConfigurat
         },
       ],
     },
+    organizationId: 'searchuisamples',
   };
 }
