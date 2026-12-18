@@ -16,6 +16,11 @@ function productIdOf(href: string): string | undefined {
   return new URL(href).searchParams.get(PRODUCT_PARAM) || undefined;
 }
 
+/** Whether the browser's address shows a product's page, such as one Back or Forward moved to. */
+export function showsProductPage(): boolean {
+  return productIdOf(window.location.href) !== undefined;
+}
+
 function visitOf(href: string): ProductVisit | undefined {
   const productId = productIdOf(href);
   return productId === undefined ? undefined : {id: ++visitCount, productId};

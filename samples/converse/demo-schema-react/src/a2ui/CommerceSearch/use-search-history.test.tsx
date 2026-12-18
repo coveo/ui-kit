@@ -4,6 +4,7 @@ import {useSyncExternalStore} from 'react';
 import {mountSurface} from '../mount-surface.harness.js';
 import {
   CoveredSurfacesContext,
+  CoveringAddressContext,
   EarlierTurnContext,
   RestoredSurfacesContext,
 } from '../surface-controls.js';
@@ -14,9 +15,13 @@ function paginationState(page: number) {
   return {path: '/state/pagination', value: {page, pageSize: 12, totalEntries: 43, totalPages: 4}};
 }
 
-/** Whether a page of the app, such as a product's page, covers the surface, as a test sets it. */
+/**
+ * Whether a page of the app, such as a product's page, covers the surface, and whether the address
+ * shows one, as a test sets them.
+ */
 function createCover() {
   let covered = false;
+  let address = false;
   const listeners = new Set<() => void>();
   return {
     set(value: boolean) {
@@ -25,6 +30,10 @@ function createCover() {
         listeners.forEach((listener) => listener());
       });
     },
+    setAddress(value: boolean) {
+      address = value;
+    },
+    coversAddress: () => address,
     use() {
       return useSyncExternalStore(
         (listener) => {
@@ -51,7 +60,9 @@ function mountSearch(
       <EarlierTurnContext.Provider value={earlier}>
         <RestoredSurfacesContext.Provider value={restored}>
           <CoveredSurfacesContext.Provider value={cover.use()}>
-            {children}
+            <CoveringAddressContext.Provider value={cover.coversAddress}>
+              {children}
+            </CoveringAddressContext.Provider>
           </CoveredSurfacesContext.Provider>
         </RestoredSurfacesContext.Provider>
       </EarlierTurnContext.Provider>
@@ -236,6 +247,36 @@ describe('useSearchHistory', () => {
 
     expect(actions).toEqual([]);
     expect(pushState).toHaveBeenCalledTimes(1);
+  });
+
+  it('records the search that answers after the browser went forward to a page that covers the surface', async () => {
+    let release = () => {};
+    const gate = () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      });
+    const cover = createCover();
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const {actions, findByRole, pushDataModel} = mountSearch(gate, {cover});
+    await waitFor(() => expect(pushState).toHaveBeenCalledTimes(1));
+    const conversation = window.history.state;
+
+    const page2 = await findByRole('button', {name: 'Page 2'});
+    act(() => page2.click());
+    await waitFor(() => expect(actions).toHaveLength(1));
+    cover.setAddress(true);
+    popTo({product: 'board'});
+    cover.set(true);
+    await act(async () => release());
+    pushDataModel([paginationState(1)]);
+    cover.setAddress(false);
+    popTo(conversation);
+    cover.set(false);
+
+    await waitFor(() => expect(pushState).toHaveBeenCalledTimes(2));
+    expect(window.history.state).toEqual({
+      converseSearch: {surfaceId: SURFACE_ID, snapshot: {query: '', page: 1, pageSize: 12}},
+    });
   });
 
   it('adds an entry for the next search after a restore fails', async () => {

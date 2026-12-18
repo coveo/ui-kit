@@ -8,6 +8,7 @@ import {
 } from '../session-request.js';
 import {
   CoveredSurfacesContext,
+  CoveringAddressContext,
   EarlierTurnContext,
   RestoredSurfacesContext,
 } from '../surface-controls.js';
@@ -64,12 +65,13 @@ function snapshotOf(context: SearchSurfaceContext): RestoreStatePayload | undefi
  *
  * While one of the app's pages, such as a product's page, covers the surface, the browser history
  * is that page's: a search the surface settles on meanwhile becomes an entry once it shows again,
- * and going back from that page leaves the search as it is.
+ * and going back or forward to or from that page leaves the search as it is.
  */
 export function useSearchHistory(context: SearchSurfaceContext): void {
   const restored = useContext(RestoredSurfacesContext);
   const earlier = useContext(EarlierTurnContext);
   const covered = useContext(CoveredSurfacesContext);
+  const coversAddress = useContext(CoveringAddressContext);
   // A context built from a bare data model has no surface, so it keeps no history.
   const surfaceId = restored || earlier ? '' : (context.dataContext.surface?.id ?? '');
   const busy = useSessionBusy();
@@ -131,8 +133,8 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
 
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
-      // Going back or forward from a page that covers the surface, such as a product's page.
-      if (covered) {
+      // Going back or forward from or to a page that covers the surface, such as a product's page.
+      if (covered || coversAddress()) {
         return;
       }
       const entry = entryOf(event.state);
@@ -143,7 +145,7 @@ export function useSearchHistory(context: SearchSurfaceContext): void {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [surfaceId, actionInFlight, covered]);
+  }, [surfaceId, actionInFlight, covered, coversAddress]);
 
   useLatestWhenFree(pendingRestore, (snapshot) => {
     restoreAnswer.current = 'replace';

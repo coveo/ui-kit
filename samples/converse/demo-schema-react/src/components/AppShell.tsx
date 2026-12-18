@@ -12,13 +12,13 @@ import {usePageActions} from '../context/page-actions.js';
 import {getSampleConfiguration} from '../env.js';
 import {createConverseCatalog} from '../a2ui/components.js';
 import {ProductPagesContext} from '../a2ui/product-link.js';
-import {CoveredSurfacesContext} from '../a2ui/surface-controls.js';
+import {CoveredSurfacesContext, CoveringAddressContext} from '../a2ui/surface-controls.js';
 import {ConverseA2UIStream} from '../a2ui/surfaces.js';
 import {isBlocking, SessionRequestProvider, submitQuery} from '../a2ui/session-request.js';
 import {LandingPage} from './LandingPage/LandingPage.js';
 import {ConversationPage} from './ConversationPage/index.js';
 import {ProductPage} from './ProductPage/ProductPage.js';
-import {useProductRoute} from './ProductPage/product-route.js';
+import {showsProductPage, useProductRoute} from './ProductPage/product-route.js';
 import {createProductSnapshots} from './ProductPage/product-snapshots.js';
 import {TopBar} from './TopBar/TopBar.js';
 import {ConversationDrawer} from './ConversationDrawer/ConversationDrawer.js';
@@ -139,17 +139,19 @@ export function AppShell() {
                 inert={visit !== undefined}
               >
                 <CoveredSurfacesContext.Provider value={visit !== undefined}>
-                  {turns.length === 0 ? (
-                    <LandingPage onSubmit={handleSubmit} isStreaming={locked} />
-                  ) : (
-                    <ConversationPage
-                      onSubmit={handleSubmit}
-                      isStreaming={isStreaming}
-                      promptDisabled={locked}
-                      expired={expired}
-                      turns={[...turns]}
-                    />
-                  )}
+                  <CoveringAddressContext.Provider value={showsProductPage}>
+                    {turns.length === 0 ? (
+                      <LandingPage onSubmit={handleSubmit} isStreaming={locked} />
+                    ) : (
+                      <ConversationPage
+                        onSubmit={handleSubmit}
+                        isStreaming={isStreaming}
+                        promptDisabled={locked}
+                        expired={expired}
+                        turns={[...turns]}
+                      />
+                    )}
+                  </CoveringAddressContext.Provider>
                 </CoveredSurfacesContext.Provider>
               </div>
               {visit && (
