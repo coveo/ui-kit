@@ -91,9 +91,22 @@
       ],
       "outputs": []
     },
+    "lint:check:api-version": {
+      "inputs": [
+        "sfdx-project.json",
+        "scripts/lint/check-api-version.mjs",
+        "force-app/**/*.js-meta.xml"
+      ],
+      "outputs": []
+    },
     "lint:check:all": {
       "extends": false,
-      "dependsOn": ["lint:check:eslint", "lint:check:prettier", "//#lint:check:cspell"],
+      "dependsOn": [
+        "lint:check:eslint",
+        "lint:check:prettier",
+        "lint:check:api-version",
+        "//#lint:check:cspell"
+      ],
       "outputs": []
     },
     "lint:fix:eslint": {
@@ -115,9 +128,23 @@
       ],
       "outputs": []
     },
+    "lint:fix:api-version": {
+      "inputs": [
+        "sfdx-project.json",
+        "scripts/lint/check-api-version.mjs",
+        "force-app/**/*.js-meta.xml"
+      ],
+      "outputs": [],
+      "cache": false
+    },
     "lint:fix:all": {
       "extends": false,
-      "dependsOn": ["lint:fix:eslint", "lint:fix:prettier", "//#lint:check:cspell"],
+      "dependsOn": [
+        "lint:fix:eslint",
+        "lint:fix:prettier",
+        "lint:fix:api-version",
+        "//#lint:check:cspell"
+      ],
       "outputs": []
     }
   }
