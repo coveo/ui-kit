@@ -1,5 +1,6 @@
 import {testSearch, testInsight, expect} from './fixture';
 import {useCaseTestCases} from '../../../../../../playwright/utils/useCase';
+import {result as exampleResult} from '../../../../../playgroundComponents/main/lwc/exampleQuanticResultQuickview/result';
 
 const fixtures = {
   search: testSearch as typeof testSearch,
@@ -57,7 +58,7 @@ useCaseTestCases.forEach((useCase) => {
       }) => {
         await expect(resultQuickview.quickviewFooterContent).toHaveAttribute(
           'data-id',
-          /.+/
+          exampleResult.uniqueId
         );
       });
 
