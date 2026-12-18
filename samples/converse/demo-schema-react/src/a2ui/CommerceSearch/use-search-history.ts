@@ -6,7 +6,12 @@ import {
   useSessionBusy,
   useSurfaceActionInFlight,
 } from '../session-request.js';
-import {EarlierTurnContext, RestoredSurfacesContext} from '../surface-controls.js';
+import {
+  CoveredSurfacesContext,
+  CoveringAddressContext,
+  EarlierTurnContext,
+  RestoredSurfacesContext,
+} from '../surface-controls.js';
 import {buildRestoreSnapshot} from './restore-snapshot.js';
 
 /** The data model of a surface, as far as the search history reads it. */
@@ -61,6 +66,10 @@ export function snapshotOf(
  * would leave the latest one failing every action. Nor does a `readOnly` surface, which the
  * session refuses every action of.
  *
+ * While one of the app's pages, such as a product's page, covers the surface, the browser history
+ * is that page's: a search the surface settles on meanwhile becomes an entry once it shows again,
+ * and going back or forward to or from that page leaves the search as it is.
+ *
  * `dispatch` sends an action to the surface, as sent by the component that keeps the history.
  */
 export function useSearchHistory(
@@ -70,6 +79,8 @@ export function useSearchHistory(
 ): void {
   const restored = useContext(RestoredSurfacesContext);
   const earlier = useContext(EarlierTurnContext);
+  const covered = useContext(CoveredSurfacesContext);
+  const coversAddress = useContext(CoveringAddressContext);
   const surfaceId = restored || earlier || !surface ? '' : surface.id;
   const busy = useSessionBusy();
   // The surface may hold its state before it mounts, so its first render counts as a change.
@@ -96,7 +107,14 @@ export function useSearchHistory(
   }, [dataModel]);
 
   useEffect(() => {
-    if (!surface || !dataModel || !surfaceId || busy || stateVersion === recordedVersion.current) {
+    if (
+      !surface ||
+      !dataModel ||
+      !surfaceId ||
+      busy ||
+      covered ||
+      stateVersion === recordedVersion.current
+    ) {
       return;
     }
     recordedVersion.current = stateVersion;
@@ -126,10 +144,14 @@ export function useSearchHistory(
     } else {
       window.history.pushState(entry, '');
     }
-  }, [busy, stateVersion, surface, dataModel, surfaceId, pendingRestore]);
+  }, [busy, covered, stateVersion, surface, dataModel, surfaceId, pendingRestore]);
 
   useEffect(() => {
     const onPopState = (event: PopStateEvent) => {
+      // Going back or forward from or to a page that covers the surface, such as a product's page.
+      if (covered || coversAddress()) {
+        return;
+      }
       const entry = entryOf(event.state);
       if (actionInFlight) {
         restoreAnswer.current = 'ignore';
@@ -138,7 +160,7 @@ export function useSearchHistory(
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [surfaceId, actionInFlight]);
+  }, [surfaceId, actionInFlight, covered, coversAddress]);
 
   useLatestWhenFree(pendingRestore, (snapshot) => {
     restoreAnswer.current = 'replace';

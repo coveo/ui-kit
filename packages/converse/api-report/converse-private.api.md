@@ -26,6 +26,7 @@ export type A2uiState = Record<string, unknown>;
 export interface ActionError {
     component: string;
     errorCode?: string;
+    httpStatus?: number;
     message: string;
     name: string;
     sourceComponentId: string;
@@ -103,6 +104,7 @@ export interface ComponentContractSchema {
 // @public
 export interface ConcurrentFailure extends ConcurrentRequest {
     errorCode?: string;
+    httpStatus?: number;
     message: string;
 }
 
@@ -256,6 +258,7 @@ export interface SerializedInitialization {
     activities: Activity[];
     error?: string;
     errorCode?: string;
+    httpStatus?: number;
     reason?: TurnErrorReason;
     status: TurnStatus;
 }
@@ -276,6 +279,7 @@ export interface SerializedSession {
 export interface SerializedTurn {
     error?: string;
     errorCode?: string;
+    httpStatus?: number;
     id: string;
     input: TurnInput;
     reason?: TurnErrorReason;
@@ -333,6 +337,7 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
     initialize?: boolean;
     navigatorContextProvider: NavigatorContextProvider;
     organizationId: string;
+    renewAccessToken?: () => Promise<string>;
     sessionId?: string;
     sessionToken?: string;
     sessionToRestore?: SerializedSession;
@@ -344,6 +349,7 @@ export interface SessionInitialization {
     activities: Activity[];
     error?: string;
     errorCode?: string;
+    httpStatus?: number;
     reason?: TurnErrorReason;
     status: TurnStatus;
 }
@@ -388,6 +394,7 @@ export type ToolCallStatus = 'calling' | 'completed';
 export interface Turn {
     error?: string;
     errorCode?: string;
+    httpStatus?: number;
     id: string;
     input: TurnInput;
     reason?: TurnErrorReason;

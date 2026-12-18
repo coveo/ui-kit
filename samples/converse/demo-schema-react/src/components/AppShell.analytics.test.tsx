@@ -169,7 +169,7 @@ function analyticsRequests() {
 }
 
 describe('AppShell analytics actions', () => {
-  it('sends each click at once while an answer streams, with keepalive, and lets the link navigate', async () => {
+  it('sends each click at once while an answer streams, with keepalive, and lets the link open', async () => {
     const {session, finish} = renderStreamingConversation();
     await ask('boards', 'answer-1');
     await waitFor(() => expect(session.getSnapshot().request).toBeUndefined());
@@ -177,13 +177,16 @@ describe('AppShell analytics actions', () => {
     const productLink = await within(answer).findByRole('link', {name: 'Surfboard'});
     expect(session.getSnapshot().request?.kind).toBe('prompt');
 
-    const navigates = fireEvent.click(productLink);
+    fireEvent.click(productLink, {button: 1});
     // Read before awaiting anything: a link that navigates away has already started the request.
     const sentInHandler = analyticsRequests();
+    const documentNavigates = fireEvent.click(
+      within(answer).getByRole('link', {name: 'Owner manual'})
+    );
     fireEvent.click(productLink);
-    fireEvent.click(within(answer).getByRole('link', {name: 'Owner manual'}));
 
-    expect(navigates).toBe(true);
+    expect(documentNavigates).toBe(true);
+    expect(screen.getByRole('heading', {level: 1, name: 'Surfboard'})).toBeDefined();
     expect(sentInHandler).toEqual([
       {
         name: 'productClick',
@@ -199,7 +202,6 @@ describe('AppShell analytics actions', () => {
     ]);
     expect(analyticsRequests()).toEqual([
       expect.objectContaining({name: 'productClick'}),
-      expect.objectContaining({name: 'productClick'}),
       {
         name: 'documentClick',
         context: {
@@ -209,6 +211,7 @@ describe('AppShell analytics actions', () => {
         },
         keepalive: true,
       },
+      expect.objectContaining({name: 'productClick'}),
     ]);
     expect(session.getSnapshot().request?.kind).toBe('prompt');
 
