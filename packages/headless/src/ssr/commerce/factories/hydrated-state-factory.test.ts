@@ -1,18 +1,23 @@
 import {describe, expect, it, type Mock, vi} from 'vitest';
 import * as commerceEngine from '../../../app/commerce-engine/commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {buildMockNavigatorContextProvider} from '../../../test/mock-navigator-context-provider.js';
 import {SolutionType} from '../types/controller-constants.js';
 import type {CommerceEngineDefinitionOptions} from './build-factory.js';
 import {hydratedStaticStateFactory} from './hydrated-state-factory.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 describe('hydratedStaticStateFactory', () => {
   const definitionToken = 'definition-token';
 
   const createEngineOptions = (
     overrides: Partial<CommerceEngineDefinitionOptions> = {}
   ): CommerceEngineDefinitionOptions => ({
-    configuration: {...getSampleCommerceEngineConfiguration(), accessToken: definitionToken},
+    configuration: {
+      ...buildSampleCommerceEngineConfiguration(testSampleCredentials),
+      accessToken: definitionToken,
+    },
     navigatorContextProvider: buildMockNavigatorContextProvider(),
     ...overrides,
   });

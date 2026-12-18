@@ -1,6 +1,6 @@
 import type {MockInstance} from 'vitest';
 import {PlatformClient, type PlatformClientCallError} from '../api/platform-client.js';
-import {getSampleEngineConfiguration} from '../app/engine-configuration.js';
+
 import {
   buildInsightEngine,
   type InsightEngineConfiguration,
@@ -65,9 +65,10 @@ import {
   excludedBaseProperties,
 } from './analytics-migration.test.js';
 
+import {testSampleCredentials} from '../test/sample-credentials.js';
 function getSampleInsightEngineConfiguration(): InsightEngineConfiguration {
   return {
-    ...getSampleEngineConfiguration(),
+    ...testSampleCredentials,
     insightId: 'sample-insight-id',
   };
 }

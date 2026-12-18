@@ -1,9 +1,7 @@
-import {
-  getSampleRecommendationEngineConfiguration,
-  type RecommendationEngineConfiguration,
-} from '@coveo/headless/recommendation';
+import type {RecommendationEngineConfiguration} from '@coveo/headless/recommendation';
 import {describe, expect, it, vi} from 'vitest';
 import {getAnalyticsConfig} from './analytics-config';
+import {buildTestRecommendationEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@coveo/headless/recommendation', {spy: true});
 
@@ -30,7 +28,7 @@ describe('#getAnalyticsConfig', () => {
 
   it('should merge default configuration with recommendationEngineConfig.analytics', () => {
     const recommendationEngineConfig: RecommendationEngineConfiguration = {
-      ...getSampleRecommendationEngineConfiguration(),
+      ...buildTestRecommendationEngineConfiguration(),
       analytics: {
         trackingId: 'test-tracking-id',
       },
@@ -55,7 +53,7 @@ describe('#getAnalyticsConfig', () => {
 
   it('should add the Atomic analytics middleware when analyticsMode is "legacy"', () => {
     const recommendationEngineConfig: RecommendationEngineConfiguration = {
-      ...getSampleRecommendationEngineConfiguration(),
+      ...buildTestRecommendationEngineConfiguration(),
       analytics: {analyticsMode: 'legacy'},
     };
     const config = getAnalyticsConfig(recommendationEngineConfig, true);
@@ -65,7 +63,7 @@ describe('#getAnalyticsConfig', () => {
 
   it('should use next analytics config when analyticsMode is "next"', () => {
     const recommendationEngineConfig: RecommendationEngineConfiguration = {
-      ...getSampleRecommendationEngineConfiguration(),
+      ...buildTestRecommendationEngineConfiguration(),
       analytics: {
         analyticsMode: 'next',
         trackingId: 'next-tracking-id',

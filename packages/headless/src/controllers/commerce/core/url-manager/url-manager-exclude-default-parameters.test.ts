@@ -4,7 +4,7 @@ import {
   buildCommerceEngine,
   type CommerceEngine,
 } from '../../../../app/commerce-engine/commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {toggleSelectFacetValue} from '../../../../features/commerce/facets/regular-facet/regular-facet-actions.js';
 import {updateQuery} from '../../../../features/commerce/query/query-actions.js';
 import {selectQuerySuggestion} from '../../../../features/commerce/query-suggest/query-suggest-actions.js';
@@ -13,11 +13,13 @@ import {buildMockCommerceRegularFacetValue} from '../../../../test/mock-commerce
 import {buildContext} from '../../context/headless-context.js';
 import {buildSearch} from '../../search/headless-search.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../../test/sample-credentials.js';
 describe('url manager with excludeDefaultParameters', () => {
   let engine: CommerceEngine;
 
   beforeEach(() => {
-    const configuration = getSampleCommerceEngineConfiguration();
+    const configuration = buildSampleCommerceEngineConfiguration(testSampleCredentials);
     engine = buildCommerceEngine({
       configuration: {
         ...configuration,

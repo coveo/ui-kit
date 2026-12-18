@@ -1,4 +1,4 @@
-import {getSampleSearchEngineConfiguration, type SearchEngine} from '@coveo/headless/ssr';
+import type {SearchEngine} from '@coveo/headless/ssr';
 import {render, renderHook, screen} from '@testing-library/react';
 import type {PropsWithChildren} from 'react';
 import {afterEach, beforeEach, describe, expect, it, type MockInstance, vi} from 'vitest';
@@ -12,6 +12,7 @@ import {createMockSearchEngine} from '../__tests__/mock-ssr-engine.js';
 import {renderWithProvider, waitForAsyncUpdates} from '../__tests__/test-utils.js';
 import {MissingEngineProviderError} from '../errors.js';
 import {defineSearchEngine} from './search-engine.js';
+import {buildTestSearchEngineConfiguration} from '../__tests__/sample-engine-configuration.js';
 
 type MockControllerDefinitions = {
   resultList: ReturnType<typeof defineMockSearchController>;
@@ -39,7 +40,7 @@ describe('Search Engine', () => {
 
     engineDefinition = defineSearchEngine({
       configuration: {
-        ...getSampleSearchEngineConfiguration(),
+        ...buildTestSearchEngineConfiguration(),
         analytics: {enabled: false}, // TODO: KIT-2585 Remove after analytics SSR support is added
       },
       navigatorContextProvider: mockNavigatorContextProvider,

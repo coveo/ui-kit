@@ -65,7 +65,7 @@ import {
 
 export const engineDefinition = defineSearchEngine({
   configuration: {
-    ...getSampleSearchEngineConfiguration(),
+    ...(await getSampleSearchEngineConfiguration()),
     analytics: {enabled: false},
   },
   controllers: {

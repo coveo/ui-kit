@@ -5,7 +5,6 @@ import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';
 import type {AtomicSearchInterface} from '@/src/components/search/atomic-search-interface/atomic-search-interface.js';
 import '@/src/components/search/atomic-search-interface/atomic-search-interface.js';
-import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 export const wrapInSearchInterface = ({
   config = {},
@@ -38,8 +37,7 @@ export const wrapInSearchInterface = ({
       canvasElement.querySelector<AtomicSearchInterface>('atomic-search-interface')!;
     await step('Render the Search Interface', async () => {
       await searchInterface.initialize({
-        ...getSampleSearchEngineConfiguration(),
-        accessToken: await fetchSampleAccessToken(),
+        ...(await getSampleSearchEngineConfiguration()),
         ...config,
       });
     });

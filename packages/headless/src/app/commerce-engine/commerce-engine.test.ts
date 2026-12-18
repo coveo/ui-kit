@@ -5,8 +5,9 @@ import {
   type CommerceEngine,
   type CommerceEngineOptions,
 } from './commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from './commerce-engine-configuration.js';
 
+import {buildSampleCommerceEngineConfiguration} from './commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 describe('buildCommerceEngine', () => {
   let options: CommerceEngineOptions;
   let engine: CommerceEngine;
@@ -17,7 +18,7 @@ describe('buildCommerceEngine', () => {
 
   beforeEach(() => {
     options = {
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
       loggerOptions: {level: 'silent'},
     };
 

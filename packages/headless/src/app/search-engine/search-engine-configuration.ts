@@ -8,7 +8,8 @@ import {nonEmptyString, requiredNonEmptyString} from '../../utils/validate-paylo
 import {
   type EngineConfiguration,
   engineConfigurationDefinitions,
-  getSampleEngineConfiguration,
+  fetchSampleCredentials,
+  type SampleCredentials,
 } from '../engine-configuration.js';
 
 /**
@@ -100,13 +101,20 @@ export const searchEngineConfigurationSchema = new Schema<SearchEngineConfigurat
 });
 
 /**
- * Creates a sample search engine configuration.
+ * Creates a sample search engine configuration. The organization ID and API key are fetched from the
+ * Coveo CDN on every call, so the configuration keeps working when the sample API key is rotated.
  *
- * @returns The sample search engine configuration.
+ * @returns A promise that resolves to the sample search engine configuration.
  */
-export function getSampleSearchEngineConfiguration(): SearchEngineConfiguration {
+export async function getSampleSearchEngineConfiguration(): Promise<SearchEngineConfiguration> {
+  return buildSampleSearchEngineConfiguration(await fetchSampleCredentials());
+}
+
+export function buildSampleSearchEngineConfiguration(
+  credentials: SampleCredentials
+): SearchEngineConfiguration {
   return {
-    ...getSampleEngineConfiguration(),
+    ...credentials,
     search: {
       searchHub: 'default',
     },

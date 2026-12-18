@@ -1,4 +1,4 @@
-import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
+import {buildSearchEngine} from '@coveo/headless';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {
   type AppProxyOptions,
@@ -10,16 +10,17 @@ import {
   fetchAppProxyConfig,
   publishCustomShopifyEvent,
 } from './search';
+import {buildTestSearchEngineConfiguration} from '../test/sample-engine-configuration';
 
-const getSampleSearchEngineConfigurationWithTrackingId = () => ({
-  ...getSampleSearchEngineConfiguration(),
+const buildTestSearchEngineConfigurationWithTrackingId = () => ({
+  ...buildTestSearchEngineConfiguration(),
   analytics: {
     trackingId: 'mock-tracking-id',
   },
 });
 
-const getSampleSearchEngineConfigurationWithoutTrackingId = () => ({
-  ...getSampleSearchEngineConfiguration(),
+const buildTestSearchEngineConfigurationWithoutTrackingId = () => ({
+  ...buildTestSearchEngineConfiguration(),
   analytics: {},
 });
 
@@ -48,7 +49,7 @@ describe('buildShopifySearchEngine', () => {
     expect(() =>
       buildShopifySearchEngine({
         searchEngineOptions: {
-          configuration: getSampleSearchEngineConfigurationWithoutTrackingId(),
+          configuration: buildTestSearchEngineConfigurationWithoutTrackingId(),
         },
       })
     ).toThrowError(
@@ -63,7 +64,7 @@ describe('buildShopifySearchEngine', () => {
       },
     };
 
-    const configuration = getSampleSearchEngineConfigurationWithTrackingId();
+    const configuration = buildTestSearchEngineConfigurationWithTrackingId();
 
     const engine = buildShopifySearchEngine({
       searchEngineOptions: {
@@ -94,7 +95,7 @@ describe('buildShopifySearchEngine', () => {
       },
     };
 
-    const configuration = getSampleSearchEngineConfigurationWithTrackingId();
+    const configuration = buildTestSearchEngineConfigurationWithTrackingId();
     const searchEngineOptions = {configuration};
 
     const shopifyEngine = buildShopifySearchEngine({

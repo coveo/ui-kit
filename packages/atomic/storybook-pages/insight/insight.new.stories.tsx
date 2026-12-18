@@ -50,15 +50,11 @@ import '@/src/components/search/atomic-result-section-title-metadata/atomic-resu
 import '@/src/components/search/atomic-result-text/atomic-result-text.js';
 import '@/src/components/search/atomic-text/atomic-text.js';
 import '@/src/components/common/atomic-timeframe/atomic-timeframe.js';
-import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 async function initializeInsightInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-insight-interface');
   const insightInterface = canvasElement.querySelector('atomic-insight-interface');
-  await insightInterface!.initialize({
-    ...getSampleInsightEngineConfiguration(),
-    accessToken: await fetchSampleAccessToken(),
-  });
+  await insightInterface!.initialize(await getSampleInsightEngineConfiguration());
 }
 
 const mockInsightApi = new MockInsightApi();

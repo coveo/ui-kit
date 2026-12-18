@@ -2,7 +2,7 @@ import * as InsightInterfaceActions from '../../features/insight-interface/insig
 import * as ConfigurationActions from '../../features/configuration/configuration-actions.js';
 import {generatedAnswerInsightAnalyticsClient} from '../../features/generated-answer/generated-answer-insight-analytics-actions.js';
 import {nextAnalyticsUsageWithServiceFeatureWarning} from '../engine.js';
-import {getSampleEngineConfiguration} from '../engine-configuration.js';
+
 import {
   buildInsightEngine,
   type InsightEngine,
@@ -11,12 +11,13 @@ import {
   type InsightEngineOptions,
 } from './insight-engine.js';
 
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 const fetchInterfaceSpy = vi.spyOn(InsightInterfaceActions, 'fetchInterface');
 const updateSearchConfigurationSpy = vi.spyOn(ConfigurationActions, 'updateSearchConfiguration');
 
 function getSampleInsightEngineConfiguration(): InsightEngineConfiguration {
   return {
-    ...getSampleEngineConfiguration(),
+    ...testSampleCredentials,
     insightId: 'sample-insight-id',
   };
 }

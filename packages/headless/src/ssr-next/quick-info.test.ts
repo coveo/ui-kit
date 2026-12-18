@@ -61,8 +61,10 @@ describe('the states of a commerce engine definition, as editors show them', () 
       type NavigatorContext,
     } from '../ssr-commerce-next.index.js';
 
+    declare const configuration: Awaited<ReturnType<typeof getSampleCommerceEngineConfiguration>>;
+
     const {listingEngineDefinition} = defineCommerceEngine({
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration,
       controllers: {productList: defineProductList()},
     });
     type ListingStaticState = InferStaticState<typeof listingEngineDefinition>;
@@ -121,8 +123,10 @@ describe('the states of a search engine definition, as editors show them', () =>
       type NavigatorContext,
     } from '../ssr-next.index.js';
 
+    declare const configuration: Awaited<ReturnType<typeof getSampleSearchEngineConfiguration>>;
+
     const {searchEngineDefinition} = defineSearchEngine({
-      configuration: getSampleSearchEngineConfiguration(),
+      configuration,
       controllers: {searchBox: defineSearchBox(), resultList: defineResultList()},
     });
     type StaticState = InferStaticState<typeof searchEngineDefinition>;

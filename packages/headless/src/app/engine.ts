@@ -29,7 +29,7 @@ import type {SearchParametersState} from '../state/search-app-state.js';
 import {doNotTrack} from '../utils/utils.js';
 import {analyticsMiddleware} from './analytics-middleware.js';
 import {configuration} from './common-reducers.js';
-import {type EngineConfiguration, getRenewAccessToken} from './engine-configuration.js';
+import type {EngineConfiguration} from './engine-configuration.js';
 import {instantlyCallableThunkActionMiddleware} from './instantly-callable-middleware.js';
 import {createGenerateAnswerListener} from './listener-middleware/generate-answer-listener-middleware.js';
 import type {LoggerOptions} from './logger.js';
@@ -443,10 +443,8 @@ function createMiddleware<Reducers extends ReducersMapObject>(
   logger: Logger,
   getNavigatorContext: () => NavigatorContext
 ) {
-  const renewTokenMiddleware = createRenewAccessTokenMiddleware(
-    logger,
-    getRenewAccessToken(options.configuration)
-  );
+  const {renewAccessToken} = options.configuration;
+  const renewTokenMiddleware = createRenewAccessTokenMiddleware(logger, renewAccessToken);
   const generateAnswerListener = createGenerateAnswerListener({
     getNavigatorContext,
   });

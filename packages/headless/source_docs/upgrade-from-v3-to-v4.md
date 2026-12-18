@@ -450,7 +450,7 @@ Remove `context: defineContext()` and `searchParameterManager: defineSearchParam
 
 ```ts
 export default {
-  configuration: {...getSampleCommerceEngineConfiguration()},
+  configuration: {...(await getSampleCommerceEngineConfiguration())},
   controllers: {
     productList: defineProductList({enableResults: true}),
     searchBox: defineSearchBox({options: {enableResults: true}}),
@@ -463,7 +463,7 @@ export default {
 
 ```ts
 export default {
-  configuration: {...getSampleCommerceEngineConfiguration()},
+  configuration: {...(await getSampleCommerceEngineConfiguration())},
   enableResults: {search: true, listing: true},
   controllers: {
     productList: defineProductList(),

@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {getSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import {defineContext} from '../controllers/context/headless-context.ssr.js';
 import {defineSearchParameterManager} from '../controllers/search-parameter-manager/headless-search-parameter-manager.ssr.js';
@@ -8,6 +8,8 @@ import type {HydrateStaticStateParameters} from '../types/engine.js';
 import {buildFactory} from './build-factory.js';
 import {hydratedStaticStateFactory} from './hydrated-state-factory.js';
 
+import {buildSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('./build-factory.js');
 
 describe('hydratedStaticStateFactory', () => {
@@ -15,7 +17,7 @@ describe('hydratedStaticStateFactory', () => {
     parameterManager: defineSearchParameterManager(),
     context: defineContext(),
   };
-  const options = {configuration: getSampleSearchEngineConfiguration()};
+  const options = {configuration: buildSampleSearchEngineConfiguration(testSampleCredentials)};
   const searchActions = [
     {type: 'search/executeSearch/fulfilled'},
     {type: 'search/executeSearch/fulfilled'},

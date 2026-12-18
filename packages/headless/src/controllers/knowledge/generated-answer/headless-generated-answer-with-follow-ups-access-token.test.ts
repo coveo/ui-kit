@@ -4,7 +4,7 @@
  * `renewAccessToken` was never called.
  */
 import {buildSearchEngine} from '../../../app/search-engine/search-engine.js';
-import {getSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+
 import {
   setFollowUpAnswersConversationId,
   setFollowUpAnswersConversationToken,
@@ -15,6 +15,8 @@ import {updateQuery} from '../../../features/query/query-actions.js';
 import {queryReducer as query} from '../../../features/query/query-slice.js';
 import {buildGeneratedAnswerWithFollowUps} from './headless-generated-answer-with-follow-ups.js';
 
+import {buildSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 describe('generated answer with follow-ups, when the access token expires', () => {
   const agentId = 'agent-123';
   const question = 'Could you elaborate?';
@@ -58,7 +60,7 @@ describe('generated answer with follow-ups, when the access token expires', () =
   const buildController = (accessToken: string) => {
     const engine = buildSearchEngine({
       configuration: {
-        ...getSampleSearchEngineConfiguration(),
+        ...buildSampleSearchEngineConfiguration(testSampleCredentials),
         accessToken,
         renewAccessToken,
         analytics: {enabled: false},

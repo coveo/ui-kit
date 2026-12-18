@@ -1,5 +1,5 @@
 import type {Mock, MockInstance} from 'vitest';
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {
   buildProductListing,
   type ProductListing,
@@ -19,6 +19,8 @@ import type {CommerceControllerDefinitionsMap} from '../types/engine.js';
 import * as buildFactory from './build-factory.js';
 import {fetchStaticStateFactory} from './static-state-factory.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('../../../controllers/commerce/product-listing/headless-product-listing.js');
 vi.mock('../../../controllers/commerce/search/headless-search.js');
 
@@ -30,7 +32,7 @@ describe('fetchStaticStateFactory', () => {
   const mockedExecuteFirstSearch = vi.fn();
   const mockEngine = buildMockSSRCommerceEngine(buildMockCommerceState());
   const mockEngineOptions = {
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
   };
 
   const definition = {

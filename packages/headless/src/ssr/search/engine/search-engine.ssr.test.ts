@@ -2,7 +2,7 @@ import type {Middleware, UnknownAction} from '@reduxjs/toolkit';
 import type {Mock} from 'vitest';
 import type {SearchResponseSuccess} from '../../../api/search/search/search-response.js';
 import {buildLogger, type LoggerOptions} from '../../../app/logger.js';
-import {getSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine.js';
+
 import {
   buildController,
   type Controller,
@@ -27,6 +27,8 @@ import {
   type SSRSearchEngine,
 } from './search-engine.ssr.js';
 
+import {buildSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('../../../app/logger.js');
 
 interface CustomEngineStateReader<TState extends {}> extends Controller {
@@ -130,7 +132,7 @@ describe('SSR', () => {
 
       engineDefinition = defineSearchEngine({
         configuration: {
-          ...getSampleSearchEngineConfiguration(),
+          ...buildSampleSearchEngineConfiguration(testSampleCredentials),
           analytics: {enabled: false},
           preprocessRequest: mockPreprocessRequest,
         },
@@ -183,7 +185,10 @@ describe('SSR', () => {
 
     it('logs the Coveo UA-only analytics option warning once per engine definition', async () => {
       const definition = defineSearchEngine({
-        configuration: {...getSampleSearchEngineConfiguration(), analytics: {anonymous: true}},
+        configuration: {
+          ...buildSampleSearchEngineConfiguration(testSampleCredentials),
+          analytics: {anonymous: true},
+        },
         navigatorContextProvider: mockNavigatorContextProvider,
       });
       await definition.fetchStaticState();
@@ -307,7 +312,10 @@ describe('SSR', () => {
     describe('when the definition has no navigator context provider', () => {
       function defineSearchEngineWithoutNavigatorContext() {
         return defineSearchEngine({
-          configuration: {...getSampleSearchEngineConfiguration(), analytics: {enabled: false}},
+          configuration: {
+            ...buildSampleSearchEngineConfiguration(testSampleCredentials),
+            analytics: {enabled: false},
+          },
           controllers: {},
         });
       }
@@ -468,7 +476,7 @@ describe('SSR', () => {
         const hydrateStaticState = vi.mocked(engineDefinition.hydrateStaticState);
         const hydratedState = await hydrateStaticState(staticState);
         expect(hydratedState.engine.state.configuration.organizationId).toEqual(
-          getSampleSearchEngineConfiguration().organizationId
+          buildSampleSearchEngineConfiguration(testSampleCredentials).organizationId
         );
         expect(getResultsPerPage(hydratedState)).toBe(defaultNumberOfResults);
       });
@@ -526,7 +534,7 @@ describe('SSR', () => {
     describe('access token management', () => {
       it('#getAccessToken should return the access token', () => {
         expect(engineDefinition.getAccessToken()).toBe(
-          getSampleSearchEngineConfiguration().accessToken
+          buildSampleSearchEngineConfiguration(testSampleCredentials).accessToken
         );
       });
 

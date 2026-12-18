@@ -1,5 +1,5 @@
 import {describe, expectTypeOf, it} from 'vitest';
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import type {Controller} from '../../../controllers/controller/headless-controller.js';
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import type {EngineDefinition, EngineStaticState} from '../../common/types/engine.js';
@@ -21,6 +21,8 @@ import type {CommerceHydratedState} from '../types/hydrate-static-state.js';
 import type {CommerceEngineDefinition, CommerceEngineDefinitionOptions} from '../types/engine.js';
 import {defineCommerceEngine} from './commerce-engine.ssr.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 const controllers = {
   productList: defineProductList(),
   searchBox: defineSearchBox(),
@@ -33,7 +35,7 @@ const controllers = {
 // of the definition, with no annotation on the customer's side.
 const {listingEngineDefinition, searchEngineDefinition, standaloneEngineDefinition, ...rest} =
   defineCommerceEngine({
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
     controllers,
   });
 
@@ -64,7 +66,7 @@ describe('defineCommerceEngine', () => {
   });
 
   it('should take the navigator context per request, not on the definition', () => {
-    const options = {configuration: getSampleCommerceEngineConfiguration()};
+    const options = {configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials)};
     const withProvider = {...options, navigatorContextProvider: () => buildMockNavigatorContext()};
     defineCommerceEngine({...options, controllers: {}});
     // @ts-expect-error: a navigatorContextProvider spread from shared options.
@@ -81,7 +83,7 @@ describe('defineCommerceEngine', () => {
       build: () => customController,
     } satisfies ControllerDefinition<Controller>;
     const definitions = defineCommerceEngine({
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
       controllers: {custom},
     });
 
@@ -297,7 +299,7 @@ describe('the static and hydrated states of a commerce engine definition', () =>
 
   it('should keep the baked-in controllers typed when the controllers map is omitted or widened', () => {
     const {listingEngineDefinition: withoutControllers} = defineCommerceEngine({
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
     });
     type Widened = ControllerDefinitionsMap<Controller>;
     expectTypeOf<

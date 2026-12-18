@@ -39,15 +39,11 @@ import '@/src/components/search/atomic-smart-snippet-suggestions/atomic-smart-sn
 import '@/src/components/search/atomic-text/atomic-text.js';
 import '@/src/components/common/atomic-timeframe/atomic-timeframe.js';
 import '@/src/components/search/atomic-timeframe-facet/atomic-timeframe-facet.js';
-import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 async function initializeIpxInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-search-interface');
   const searchInterface = canvasElement.querySelector('atomic-search-interface');
-  await searchInterface!.initialize({
-    ...getSampleSearchEngineConfiguration(),
-    accessToken: await fetchSampleAccessToken(),
-  });
+  await searchInterface!.initialize(await getSampleSearchEngineConfiguration());
 }
 
 const mockSearchApi = new MockSearchApi();

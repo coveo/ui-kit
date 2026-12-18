@@ -6,7 +6,7 @@
  * import { buildSearchBox, buildInsightEngine, getSampleInsightEngineConfiguration } from '@coveo/headless/insight';
  *
  * const engine = buildInsightEngine({
- *    configuration: getSampleInsightEngineConfiguration()
+ *    configuration: await getSampleInsightEngineConfiguration()
  * });
  *
  * const searchBox = buildSearchBox(engine);

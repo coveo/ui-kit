@@ -45,7 +45,7 @@ The strategy for implementing SSR in [Headless](https://docs.coveo.com/en/lcdf04
 
    export const engineDefinition = defineSearchEngine({
      configuration: {
-       ...getSampleSearchEngineConfiguration(),
+       ...(await getSampleSearchEngineConfiguration()),
        analytics: {enabled: false},
      },
      controllers: {

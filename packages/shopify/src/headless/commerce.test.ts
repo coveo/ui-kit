@@ -1,4 +1,4 @@
-import {buildCommerceEngine, getSampleCommerceEngineConfiguration} from '@coveo/headless/commerce';
+import {buildCommerceEngine} from '@coveo/headless/commerce';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {
   type AppProxyOptions,
@@ -10,6 +10,7 @@ import {
   fetchAppProxyConfig,
   publishCustomShopifyEvent,
 } from './commerce';
+import {buildTestCommerceEngineConfiguration} from '../test/sample-engine-configuration';
 
 it('should export the correct types', () => {
   void ({} as AppProxyOptions);
@@ -39,7 +40,7 @@ describe('buildShopifyCommerceEngine', () => {
       },
     };
 
-    const configuration = getSampleCommerceEngineConfiguration();
+    const configuration = buildTestCommerceEngineConfiguration();
 
     const engine = buildShopifyCommerceEngine({
       commerceEngineOptions: {
@@ -70,7 +71,7 @@ describe('buildShopifyCommerceEngine', () => {
       },
     };
 
-    const configuration = getSampleCommerceEngineConfiguration();
+    const configuration = buildTestCommerceEngineConfiguration();
     const commerceEngineOptions = {configuration};
 
     const shopifyEngine = buildShopifyCommerceEngine({

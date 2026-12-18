@@ -111,7 +111,7 @@ import {
 } from '@coveo/headless-react/ssr';
 
 const engineDefinition = defineSearchEngine({ ①
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
   controllers: {
     searchBox: defineSearchBox(),
     resultList: defineResultList(),
@@ -197,7 +197,7 @@ const hydratedState = await hydrateStaticState({
 >
 > export const engineDefinition = defineSearchEngine({
 >   configuration: {
->     ...getSampleSearchEngineConfiguration(),
+>     ...(await getSampleSearchEngineConfiguration()),
 >     analytics: {enabled: false},
 >   },
 >   controllers: {

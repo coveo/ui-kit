@@ -1,8 +1,9 @@
 import {warnOnDeprecatedFacetRequestProperties} from '../../api/commerce/deprecated-facet-request-properties.js';
 import type {PreprocessRequest} from '../../api/preprocess-request.js';
 import {buildCommerceEngine} from './commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from './commerce-engine-configuration.js';
 
+import {buildSampleCommerceEngineConfiguration} from './commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 vi.mock('../../api/commerce/deprecated-facet-request-properties.js', {spy: true});
 
 describe('buildCommerceEngine #preprocessRequest', () => {
@@ -14,7 +15,10 @@ describe('buildCommerceEngine #preprocessRequest', () => {
     const preprocessRequest: PreprocessRequest = (request) => request;
 
     const engine = buildCommerceEngine({
-      configuration: {...getSampleCommerceEngineConfiguration(), preprocessRequest},
+      configuration: {
+        ...buildSampleCommerceEngineConfiguration(testSampleCredentials),
+        preprocessRequest,
+      },
       loggerOptions: {level: 'silent'},
     });
 
@@ -26,7 +30,7 @@ describe('buildCommerceEngine #preprocessRequest', () => {
 
   it('when the configuration has no #preprocessRequest hook, watches nothing', () => {
     buildCommerceEngine({
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
       loggerOptions: {level: 'silent'},
     });
 

@@ -1,12 +1,9 @@
 /* oxlint-disable @typescript-eslint/no-explicit-any -- <> */
-import {
-  buildSearchEngine,
-  getSampleSearchEngineConfiguration,
-  type SearchEngineConfiguration,
-} from '@coveo/headless';
+import {buildSearchEngine, type SearchEngineConfiguration} from '@coveo/headless';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {getAnalyticsConfig} from './analytics-config';
 import {createSearchStore} from './store';
+import {buildTestSearchEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@/src/global/environment', () => ({
   getAtomicVersion: vi.fn(() => '0.0.0'),
@@ -26,7 +23,7 @@ describe('analyticsConfig', () => {
   };
 
   const getLegacyConfig = (): SearchEngineConfiguration => ({
-    ...getSampleSearchEngineConfiguration(),
+    ...buildTestSearchEngineConfiguration(),
     analytics: {analyticsMode: 'legacy'},
   });
 
@@ -45,7 +42,7 @@ describe('analyticsConfig', () => {
     });
 
     it('does not add the Atomic analytics middleware, and keeps the other out of the box values', () => {
-      const resultingConfig = getAnalyticsConfig(getSampleSearchEngineConfiguration(), true, store);
+      const resultingConfig = getAnalyticsConfig(buildTestSearchEngineConfiguration(), true, store);
 
       expect(resultingConfig.analyticsClientMiddleware).toBeUndefined();
       expect(resultingConfig.documentLocation).toBe(document.location.href);
@@ -55,7 +52,7 @@ describe('analyticsConfig', () => {
     it('keeps the custom analytics middleware as is', () => {
       const resultingConfig = getAnalyticsConfig(
         {
-          ...getSampleSearchEngineConfiguration(),
+          ...buildTestSearchEngineConfiguration(),
           analytics: {analyticsClientMiddleware: customAnalyticsClientMiddleware},
         },
         true,
@@ -67,7 +64,7 @@ describe('analyticsConfig', () => {
 
     it('builds a search engine that logs no Coveo UA-only analytics option warning', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const engineConfig = getSampleSearchEngineConfiguration();
+      const engineConfig = buildTestSearchEngineConfiguration();
 
       buildSearchEngine({
         configuration: {...engineConfig, analytics: getAnalyticsConfig(engineConfig, true, store)},

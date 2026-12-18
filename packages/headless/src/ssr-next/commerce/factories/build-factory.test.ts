@@ -1,7 +1,7 @@
 import type {CurrencyCodeISO4217} from '@coveo/relay-event-types';
 import {describe, expect, it, type Mock, type MockInstance, vi} from 'vitest';
 import {buildCommerceEngine} from '../../../app/commerce-engine/commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {buildLogger} from '../../../app/logger.js';
 import type {NavigatorContext} from '../../../app/navigator-context-provider.js';
 import {buildMockCommerceState} from '../../../test/mock-commerce-state.js';
@@ -27,6 +27,8 @@ import {validateBuildConfig} from '../utils/controller-wiring.js';
 import * as augmentCommerceEngineOptions from '../utils/engine-wiring.js';
 import {buildFactory} from './build-factory.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('../utils/controller-wiring.js');
 vi.mock('../../../app/logger.js');
 vi.mock('../../../app/commerce-engine/commerce-engine.js');
@@ -44,7 +46,7 @@ describe('buildFactory', () => {
 
   let mockDispatch: MockInstance;
   const mockEngineOptions: SSRCommerceEngineOptions = {
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
   };
 
   const mockEmptyDefinition = {};
@@ -141,14 +143,14 @@ describe('buildFactory', () => {
       'augmentCommerceEngineOptions'
     );
     const factory = buildFactory(mockEmptyDefinition, {
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
     });
     const build = factory(SolutionType.listing);
 
     await build(mockBuildOptions as ListingBuildConfig);
 
     expect(mockedAugmentCommerceEngineOptions).toHaveBeenCalledExactlyOnceWith(
-      {configuration: getSampleCommerceEngineConfiguration()},
+      {configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials)},
       {
         context: {
           country: 'US',

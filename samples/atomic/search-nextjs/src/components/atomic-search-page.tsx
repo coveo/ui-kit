@@ -33,18 +33,33 @@ import {
   AtomicTimeframe,
   AtomicTimeframeFacet,
 } from '@coveo/atomic-react';
-import {buildSearchEngine, getSampleSearchEngineConfiguration, type Result} from '@coveo/headless';
+import {
+  buildSearchEngine,
+  getSampleSearchEngineConfiguration,
+  type Result,
+  type SearchEngine,
+} from '@coveo/headless';
 import type {NextPage} from 'next';
-import {useMemo} from 'react';
+import {useEffect, useState} from 'react';
 
 const SearchPage: NextPage = () => {
-  const engine = useMemo(
-    () =>
-      buildSearchEngine({
-        configuration: getSampleSearchEngineConfiguration(),
-      }),
-    []
-  );
+  const [engine, setEngine] = useState<SearchEngine>();
+
+  useEffect(() => {
+    let ignore = false;
+    getSampleSearchEngineConfiguration().then((configuration) => {
+      if (!ignore) {
+        setEngine(buildSearchEngine({configuration}));
+      }
+    });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  if (!engine) {
+    return null;
+  }
 
   return (
     <AtomicSearchInterface engine={engine}>

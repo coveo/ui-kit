@@ -25,7 +25,7 @@ import {
 
 const engineConfig = {
   configuration: {
-    ...getSampleSearchEngineConfiguration(),
+    ...(await getSampleSearchEngineConfiguration()),
   },
   controllers: {
     searchBox: defineSearchBox(),

@@ -1,7 +1,3 @@
-import {
-  type CommerceEngineConfiguration,
-  getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/commerce';
 import type {Meta, StoryObj as Story} from '@storybook/web-components-vite';
 import {getStorybookHelpers} from '@wc-toolkit/storybook-helpers';
 import {html} from 'lit';
@@ -59,27 +55,17 @@ commerceApiHarness.productListingEndpoint.mock(
     }) as typeof response
 );
 
-const {
-  context,
-  accessToken: _sampleAccessToken,
-  ...restOfConfiguration
-} = getSampleCommerceEngineConfiguration();
-
-const productListingEngineConfiguration: Partial<CommerceEngineConfiguration> = {
-  context: {
-    ...context,
-    country: 'US',
-    currency: 'USD',
-    language: 'en',
-    view: {
-      url: `${context.view.url}/browse/promotions/ui-kit-testing`,
+const {decorator, play} = wrapInCommerceInterface({
+  engineConfig: {
+    context: {
+      country: 'US',
+      currency: 'USD',
+      language: 'en',
+      view: {
+        url: 'https://sports.barca.group/browse/promotions/ui-kit-testing',
+      },
     },
   },
-  ...restOfConfiguration,
-};
-
-const {decorator, play} = wrapInCommerceInterface({
-  engineConfig: productListingEngineConfiguration,
   type: 'product-listing',
   includeCodeRoot: false,
 });

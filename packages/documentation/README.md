@@ -28,7 +28,7 @@ For example,
 
 ```javascript
 const searchEngine = buildSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(), // callout[Refer to <a href="#instantiating-the-engine-and-the-controller">Instantiating the engine and the controller</a> to better understand your `searchEngine` controller.]
+  configuration: await getSampleSearchEngineConfiguration(), // callout[Refer to <a href="#instantiating-the-engine-and-the-controller">Instantiating the engine and the controller</a> to better understand your `searchEngine` controller.]
 });
 ```
 

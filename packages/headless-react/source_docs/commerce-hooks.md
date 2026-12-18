@@ -25,7 +25,7 @@ import {
 
 const config : CommerceEngineDefinitionOptions {
     configuration: {
-    ...getSampleCommerceEngineConfiguration(),
+    ...(await getSampleCommerceEngineConfiguration()),
   },
   controllers: {
     summary: defineSummary(),

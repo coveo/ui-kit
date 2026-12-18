@@ -10,12 +10,14 @@ import {
   type CommerceEngine,
 } from '../../../../app/commerce-engine/commerce-engine.js';
 import {stateKey} from '../../../../app/state-key.js';
-import {getSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {buildMockBaseProduct} from '../../../../test/mock-product.js';
 import {buildMockBaseSpotlightContent} from '../../../../test/mock-spotlight-content.js';
 import {buildProductListing} from '../../product-listing/headless-product-listing.js';
 import {buildSearch} from '../../search/headless-search.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../../test/sample-credentials.js';
 const PER_PAGE = 5;
 const TOTAL_PRODUCTS = 18;
 const SPOTLIGHT_INDEXES = new Set([2, 9, 13]);
@@ -82,7 +84,7 @@ describe('load more with spotlight content', () => {
 
   beforeEach(() => {
     catalog = buildCatalog();
-    const configuration = getSampleCommerceEngineConfiguration();
+    const configuration = buildSampleCommerceEngineConfiguration(testSampleCredentials);
     engine = buildCommerceEngine({
       configuration: {
         ...configuration,

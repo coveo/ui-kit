@@ -2,6 +2,7 @@ import {
   buildSearchEngine,
   getSampleSearchEngineConfiguration,
   type SearchEngine,
+  type SearchEngineConfiguration,
 } from '../app/search-engine/search-engine.js';
 import {
   buildCategoryFacet,
@@ -13,21 +14,19 @@ import {
   type CategoryFieldSuggestions,
 } from '../controllers/field-suggestions/category-facet/headless-category-field-suggestions.js';
 import {waitForNextStateChange} from '../test/functional-test-utils.js';
-import {fetchSampleAccessToken} from '../test/sample-access-token.js';
 
 describe('category field suggestions', () => {
   let engine: SearchEngine;
   const field = 'geographicalhierarchy';
   const unrelatedFacetField = 'author';
-  let accessToken: string;
+  let sampleConfiguration: SearchEngineConfiguration;
   beforeAll(async () => {
-    accessToken = await fetchSampleAccessToken();
+    sampleConfiguration = await getSampleSearchEngineConfiguration();
   });
   beforeEach(() => {
     engine = buildSearchEngine({
       configuration: {
-        ...getSampleSearchEngineConfiguration(),
-        accessToken,
+        ...sampleConfiguration,
         analytics: {enabled: false},
       },
       loggerOptions: {level: 'silent'},

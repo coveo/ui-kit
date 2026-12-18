@@ -14,8 +14,8 @@ const searchHub = 'BarcaKnowledge';
  * Builds a search engine pointed at the public sample organization and the
  * `BarcaKnowledge` search hub.
  */
-export function buildEngine(): SearchEngine {
-  const sampleConfiguration = getSampleSearchEngineConfiguration();
+export async function buildEngine(): Promise<SearchEngine> {
+  const sampleConfiguration = await getSampleSearchEngineConfiguration();
 
   return buildSearchEngine({
     configuration: {

@@ -22,7 +22,6 @@ import {
   SortOrder,
 } from '../features/sort-criteria/criteria.js';
 import {waitForNextStateChange} from '../test/functional-test-utils.js';
-import {fetchSampleAccessToken} from '../test/sample-access-token.js';
 
 let configuration: SearchEngineConfiguration;
 let engine: SearchEngine;
@@ -34,8 +33,7 @@ let sort: Sort;
 
 beforeAll(async () => {
   configuration = {
-    ...getSampleSearchEngineConfiguration(),
-    accessToken: await fetchSampleAccessToken(),
+    ...(await getSampleSearchEngineConfiguration()),
   };
 });
 
@@ -177,7 +175,7 @@ describe('search app with expired token and #renewAccessToken configured to retu
   let validToken: string;
 
   beforeAll(async () => {
-    validToken = await fetchSampleAccessToken();
+    validToken = (await getSampleSearchEngineConfiguration()).accessToken;
     configuration.accessToken = expiredToken;
     configuration.renewAccessToken = () => Promise.resolve(validToken);
 

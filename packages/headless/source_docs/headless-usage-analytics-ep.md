@@ -66,7 +66,7 @@ To re-enable UA tracking, call the [`enableAnalytics`](../../../interfaces/Searc
 ```typescript
 // initialize an engine instance
 const headlessEngine = buildSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
 });
 
 headlessEngine.disableAnalytics();

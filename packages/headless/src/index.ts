@@ -6,7 +6,7 @@
  * import { buildSearchBox, buildSearchEngine, getSampleSearchEngineConfiguration } from '@coveo/headless';
  *
  * const engine = buildSearchEngine({
- *    configuration: getSampleSearchEngineConfiguration()
+ *    configuration: await getSampleSearchEngineConfiguration()
  * });
  *
  * const searchBox = buildSearchBox(engine);

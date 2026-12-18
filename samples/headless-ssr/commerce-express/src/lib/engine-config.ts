@@ -14,7 +14,7 @@ import {
 } from '@coveo/headless/ssr-commerce';
 
 export const engineConfig = {
-  configuration: getSampleCommerceEngineConfiguration(),
+  configuration: await getSampleCommerceEngineConfiguration(),
   controllers: {
     // `context`, `parameterManager`, and `cart` require props at fetch time
     // (see `server.ts`). The remaining controllers are seeded from the fetched

@@ -2,6 +2,7 @@ import {
   buildSearchEngine,
   getSampleSearchEngineConfiguration,
   type SearchEngine,
+  type SearchEngineConfiguration,
 } from '../app/search-engine/search-engine.js';
 import {buildFacet, type Facet} from '../controllers/facets/facet/headless-facet.js';
 import {
@@ -10,21 +11,19 @@ import {
   type FieldSuggestionsValue,
 } from '../controllers/field-suggestions/facet/headless-field-suggestions.js';
 import {waitForNextStateChange} from '../test/functional-test-utils.js';
-import {fetchSampleAccessToken} from '../test/sample-access-token.js';
 
 describe('field suggestions', () => {
   let engine: SearchEngine;
   const field = 'filetype';
   const facetField = 'author';
-  let accessToken: string;
+  let sampleConfiguration: SearchEngineConfiguration;
   beforeAll(async () => {
-    accessToken = await fetchSampleAccessToken();
+    sampleConfiguration = await getSampleSearchEngineConfiguration();
   });
   beforeEach(() => {
     engine = buildSearchEngine({
       configuration: {
-        ...getSampleSearchEngineConfiguration(),
-        accessToken,
+        ...sampleConfiguration,
         analytics: {enabled: false},
       },
       loggerOptions: {level: 'silent'},

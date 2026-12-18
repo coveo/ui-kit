@@ -72,7 +72,7 @@ import {
 } from '@coveo/headless/recommendation';
 
 const engine = buildRecommendationEngine({
-  configuration: getSampleRecommendationEngineConfiguration(),
+  configuration: await getSampleRecommendationEngineConfiguration(),
 });
 
 const recommendationList = buildRecommendationList(engine);
@@ -109,7 +109,7 @@ recommendationList.refresh();
       } from 'https://static.cloud.coveo.com/headless/v{{packageVersion}}/recommendation/headless.esm.js';
 
       const engine = buildRecommendationEngine({
-        configuration: getSampleRecommendationEngineConfiguration(),
+        configuration: await getSampleRecommendationEngineConfiguration(),
       });
 
       const recommendationList = buildRecommendationList(engine);

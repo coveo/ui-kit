@@ -10,8 +10,9 @@ import {getRelayInstanceFromState} from '../../api/analytics/analytics-relay-cli
 import {fetchProductListing} from '../../features/commerce/product-listing/product-listing-actions.js';
 import type {NavigatorContextProvider} from '../navigator-context-provider.js';
 import {buildCommerceEngine} from './commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from './commerce-engine-configuration.js';
 
+import {buildSampleCommerceEngineConfiguration} from './commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 describe('commerce engine with a custom navigatorContextProvider', () => {
   const visitorId = '11111111-2222-4333-8444-555555555555';
   let visitorCookie: string;
@@ -30,7 +31,7 @@ describe('commerce engine with a custom navigatorContextProvider', () => {
   }
 
   function buildEngine() {
-    const configuration = getSampleCommerceEngineConfiguration();
+    const configuration = buildSampleCommerceEngineConfiguration(testSampleCredentials);
     configuration.analytics = {...configuration.analytics, enabled: true};
     return buildCommerceEngine({configuration, navigatorContextProvider: buildProvider()});
   }

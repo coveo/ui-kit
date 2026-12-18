@@ -1,7 +1,8 @@
 import {createRoot} from 'react-dom/client';
 import App from './App';
+import {buildEngine} from './engine';
 import './index.css';
 
 const container = document.getElementById('root')!;
 const root = createRoot(container);
-root.render(<App />);
+buildEngine().then((engine) => root.render(<App engine={engine} />));
