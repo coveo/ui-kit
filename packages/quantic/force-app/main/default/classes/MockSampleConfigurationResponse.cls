@@ -1,21 +1,18 @@
 @isTest
-public class MockSampleOrganizationConfigurationResponse implements HttpCalloutMock {
+public class MockSampleConfigurationResponse implements HttpCalloutMock {
   public static final String SAMPLE_HEADLESS_CONFIGURATION = '{"accessToken":"xx-test-access-token","organizationId":"searchuisamples"}';
 
   private Integer statusCode;
   private String body;
 
-  public MockSampleOrganizationConfigurationResponse() {
+  public MockSampleConfigurationResponse() {
     this(
       200,
       '{"organizationId":"searchuisamples","accessToken":"xx-test-access-token"}'
     );
   }
 
-  public MockSampleOrganizationConfigurationResponse(
-    Integer statusCode,
-    String body
-  ) {
+  public MockSampleConfigurationResponse(Integer statusCode, String body) {
     this.statusCode = statusCode;
     this.body = body;
   }

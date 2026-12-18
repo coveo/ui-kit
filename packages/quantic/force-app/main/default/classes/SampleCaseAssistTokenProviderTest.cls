@@ -2,13 +2,10 @@
 private class SampleCaseAssistTokenProviderTest {
   @IsTest
   static void shouldReturnStringifiedConfiguration() {
-    Test.setMock(
-      HttpCalloutMock.class,
-      new MockSampleOrganizationConfigurationResponse()
-    );
+    Test.setMock(HttpCalloutMock.class, new MockSampleConfigurationResponse());
     Test.startTest();
     System.assertEquals(
-      MockSampleOrganizationConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
+      MockSampleConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
       SampleCaseAssistTokenProvider.getHeadlessConfiguration()
     );
     Test.stopTest();
@@ -18,7 +15,7 @@ private class SampleCaseAssistTokenProviderTest {
   static void shouldThrowWhenTheConfigurationCannotBeFetched() {
     Test.setMock(
       HttpCalloutMock.class,
-      new MockSampleOrganizationConfigurationResponse(503, 'Unavailable')
+      new MockSampleConfigurationResponse(503, 'Unavailable')
     );
     Test.startTest();
     try {
@@ -37,7 +34,7 @@ private class SampleCaseAssistTokenProviderTest {
   static void shouldThrowWhenTheConfigurationHasNoAccessToken() {
     Test.setMock(
       HttpCalloutMock.class,
-      new MockSampleOrganizationConfigurationResponse(
+      new MockSampleConfigurationResponse(
         200,
         '{"organizationId":"searchuisamples","accessToken":""}'
       )
@@ -59,7 +56,7 @@ private class SampleCaseAssistTokenProviderTest {
   static void shouldThrowWhenTheConfigurationIsNotAnObject() {
     Test.setMock(
       HttpCalloutMock.class,
-      new MockSampleOrganizationConfigurationResponse(200, '[]')
+      new MockSampleConfigurationResponse(200, '[]')
     );
     Test.startTest();
     try {
