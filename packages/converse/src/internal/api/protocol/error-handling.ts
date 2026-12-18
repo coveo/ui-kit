@@ -85,29 +85,76 @@ export interface ActionInFlightConflict {
   inFlightSequence?: number;
 }
 
-// Never throws: a 409 with another `errorCode`, or an unreadable body, is not a conflict.
-export async function readActionInFlightConflict(
-  response: Response
-): Promise<ActionInFlightConflict | undefined> {
-  if (response.status !== 409) {
-    return undefined;
-  }
+// A stalled body would hold the failure, and the retry budget that waits on it.
+const REJECTION_BODY_TIMEOUT_MS = 2_000;
 
-  let body: unknown;
+/**
+ * The JSON object in the body of a response that rejected a request. A body can be read only
+ * once, so the client reads it here and passes it to `readErrorCode`, `readActionInFlightConflict`
+ * and `readCatalogNotSupported`. Never throws: any other body, or one still unread after
+ * {@link REJECTION_BODY_TIMEOUT_MS}, which is cancelled, is `undefined`.
+ */
+export async function readRejectionBody(
+  response: Response
+): Promise<Record<string, unknown> | undefined> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    body = JSON.parse(await response.text());
+    // Throws on a body already locked, such as by a fetch wrapper.
+    const reader = response.body?.getReader();
+    if (!reader) {
+      return undefined;
+    }
+    let timedOut = false;
+    timer = setTimeout(() => {
+      timedOut = true;
+      reader.cancel().catch(() => {});
+    }, REJECTION_BODY_TIMEOUT_MS);
+    const decoder = new TextDecoder();
+    let text = '';
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      text += decoder.decode(chunk.value, {stream: true});
+    }
+    const body: unknown = timedOut ? undefined : JSON.parse(text + decoder.decode());
+    return typeof body === 'object' && body !== null
+      ? (body as Record<string, unknown>)
+      : undefined;
   } catch {
     return undefined;
+  } finally {
+    clearTimeout(timer);
   }
-  if (typeof body !== 'object' || body === null) {
+}
+
+/** The rejection body's `errorCode`, when it is a non-empty string. */
+export function readErrorCode(body: Record<string, unknown> | undefined): string | undefined {
+  const errorCode = body?.['errorCode'];
+  return typeof errorCode === 'string' && errorCode ? errorCode : undefined;
+}
+
+/**
+ * The `httpStatus` and `errorCode` of a call the endpoint rejected before streaming, without the
+ * keys it lacks: neither for a call that got no answer.
+ */
+export function rejectionOf({status, errorCode}: {status?: number; errorCode?: string}): {
+  httpStatus?: number;
+  errorCode?: string;
+} {
+  return {
+    ...(status !== undefined && {httpStatus: status}),
+    ...(errorCode !== undefined && {errorCode}),
+  };
+}
+
+// A 409 with another `errorCode`, or an unreadable body, is not a conflict.
+export function readActionInFlightConflict(
+  status: number,
+  body: Record<string, unknown> | undefined
+): ActionInFlightConflict | undefined {
+  if (status !== 409 || body?.['errorCode'] !== 'AGENT:ACTION_IN_FLIGHT') {
     return undefined;
   }
 
-  const {errorCode, inFlightSequence} = body as Record<string, unknown>;
-  if (errorCode !== 'AGENT:ACTION_IN_FLIGHT') {
-    return undefined;
-  }
-
+  const {inFlightSequence} = body;
   const conflict: ActionInFlightConflict = {};
   if (typeof inFlightSequence === 'number' && Number.isFinite(inFlightSequence)) {
     conflict.inFlightSequence = inFlightSequence;
@@ -117,27 +164,16 @@ export async function readActionInFlightConflict(
 
 /**
  * The error of a `400` that refuses the declared catalog ID, with the endpoint's message, which
- * names the schema version it serves. Never throws: any other answer is `undefined`.
+ * names the schema version it serves. Any other answer is `undefined`.
  */
-export async function readCatalogNotSupported(response: Response): Promise<string | undefined> {
-  if (response.status !== 400) {
+export function readCatalogNotSupported(
+  status: number,
+  body: Record<string, unknown> | undefined
+): string | undefined {
+  if (status !== 400 || body?.['errorCode'] !== 'AGENT:CATALOG_NOT_SUPPORTED') {
     return undefined;
   }
-
-  let body: unknown;
-  try {
-    body = JSON.parse(await response.text());
-  } catch {
-    return undefined;
-  }
-  if (typeof body !== 'object' || body === null) {
-    return undefined;
-  }
-
-  const {errorCode, message} = body as Record<string, unknown>;
-  if (errorCode !== 'AGENT:CATALOG_NOT_SUPPORTED') {
-    return undefined;
-  }
+  const {message} = body;
   const detail = typeof message === 'string' && message.trim() ? ` ${message.trim()}` : '';
   return `Catalog not supported: the endpoint refused the declared catalogId.${detail}`;
 }

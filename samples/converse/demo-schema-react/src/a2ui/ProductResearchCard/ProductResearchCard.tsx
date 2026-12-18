@@ -1,7 +1,9 @@
 import {useId} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import {ProductResearchCardPropsSchema} from '@coveo/converse-schema/zod3';
+import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {A2UIProductCard} from '../ProductCard/ProductCard.js';
+import {linkedProduct} from '../product-link.js';
 import {A2UISkeleton} from '../Skeleton/Skeleton.js';
 import {
   DEFAULT_MAX_LINKS,
@@ -24,8 +26,10 @@ export interface ProductResearchCardOptions {
  * next to a short research summary and a list of product-education bullets. When the agent sends
  * related documents, a "Documentation & manuals" section lists them under the card, one row each.
  * The generic binder resolves `product` / `summary` / `bullets` / `relatedDocuments` from
- * `ProductResearchCardPropsSchema`. The app may add actions to
- * its product card through `ProductCardActionsContext`. `product`, `summary` and `bullets` resolve independently, so any of them still
+ * `ProductResearchCardPropsSchema`. The app may add actions to its product card through
+ * `ProductCardActionsContext`. Opening the product sends `productClick`, a cart change from its card
+ * `updateCart`, and opening a related document `documentClick`, each with the item's `analyticsRef`.
+ * `product`, `summary` and `bullets` resolve independently, so any of them still
  * `undefined` renders the research skeleton: the conversation drops its own skeleton as soon as the
  * surface is created, before the state arrives. `relatedDocuments` is optional and never holds the
  * card in its loading state.
@@ -40,9 +44,13 @@ export function createProductResearchCard({
       name: 'ProductResearchCard',
       schema: ProductResearchCardPropsSchema,
     },
-    ({props}) => {
+    // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
+    // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
+    // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
+    ({props, context}) => {
       const {product, summary, bullets, relatedDocuments} = props;
       const documentsHeadingId = useId();
+      const analytics = useAnalyticsActions(context);
       if (product === undefined || summary === undefined || bullets === undefined) {
         return <A2UISkeleton componentType="ProductResearchCard" />;
       }
@@ -50,6 +58,12 @@ export function createProductResearchCard({
       const rating =
         typeof product.ec_rating === 'number' ? Number(product.ec_rating.toFixed(1)) : null;
       const documents = visibleDocuments(relatedDocuments, linkLimit);
+      const shown: AnalyticsProduct = {
+        productId: product.permanentid,
+        name: product.ec_name,
+        price: product.ec_promo_price ?? product.ec_price,
+        analyticsRef: product.analyticsRef,
+      };
 
       return (
         <div className={styles.root}>
@@ -58,10 +72,13 @@ export function createProductResearchCard({
               <A2UIProductCard
                 ec_name={product.ec_name}
                 ec_brand={product.ec_brand}
-                ec_price={product.ec_promo_price ?? product.ec_price}
+                ec_price={shown.price}
                 ec_image={product.ec_images?.[0]}
                 ec_product_id={product.permanentid}
+                linked={linkedProduct(product, shown.price)}
                 clickUri={product.clickUri}
+                onOpen={() => analytics.productClick(shown, 1)}
+                onCartChange={(change) => analytics.updateCart(shown, change)}
               />
               {rating !== null && (
                 <span className={styles.rating} role="img" aria-label={`Rated ${rating} out of 5`}>
@@ -87,7 +104,7 @@ export function createProductResearchCard({
               <h3 id={documentsHeadingId} className={styles.documentsHeading}>
                 Documentation &amp; manuals
               </h3>
-              <RelatedDocumentList documents={documents} />
+              <RelatedDocumentList documents={documents} onOpen={analytics.documentClick} />
             </section>
           )}
         </div>

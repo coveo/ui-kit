@@ -9,7 +9,7 @@
       "@coveo/atomic-angular": ["../../../packages/atomic-angular/projects/atomic-angular/dist/"]
     }
   },
-  "files": ["src/main.ts", "src/polyfills.ts"],
+  "files": ["src/main.ts"],
   "include": ["src/**/*.d.ts"],
   "angularCompilerOptions": {
     "enableIvy": true

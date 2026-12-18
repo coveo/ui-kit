@@ -33,6 +33,7 @@ import {
   ActionErrorNotesContext,
   createActionErrorNotes,
   EarlierTurnContext,
+  ExpiredConversationContext,
   RestoredSurfacesContext,
   type ActionErrorNotes,
 } from './surface-controls.js';
@@ -284,14 +285,16 @@ export function TurnSurfaces({surfaces, latest, isStreaming, expired = false}: T
       )}
       <EarlierTurnContext.Provider value={!interactive}>
         <RestoredSurfacesContext.Provider value={restored || expired}>
-          {surfaces.map(({surfaceId, rootComponentType, isLoading}) => (
-            <Surface
-              key={surfaceId}
-              surfaceId={surfaceId}
-              rootComponentType={rootComponentType}
-              isLoading={isLoading}
-            />
-          ))}
+          <ExpiredConversationContext.Provider value={expired}>
+            {surfaces.map(({surfaceId, rootComponentType, isLoading}) => (
+              <Surface
+                key={surfaceId}
+                surfaceId={surfaceId}
+                rootComponentType={rootComponentType}
+                isLoading={isLoading}
+              />
+            ))}
+          </ExpiredConversationContext.Provider>
         </RestoredSurfacesContext.Provider>
       </EarlierTurnContext.Provider>
     </fieldset>

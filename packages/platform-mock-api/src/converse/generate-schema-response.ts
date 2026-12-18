@@ -63,6 +63,14 @@ function withSessionKeys(events: ConverseEvent[], keys: SessionKeys): ConverseEv
   );
 }
 
+// `buildConversationResponse` builds `turn_started` and `turn_complete` with placeholder session
+// keys, and they are the only events of this mock that carry them.
+function withoutSessionKeys(events: ConverseEvent[]): ConverseEvent[] {
+  return events.map((event) =>
+    event.event === 'turn_started' || event.event === 'turn_complete' ? {...event, data: {}} : event
+  );
+}
+
 function isInitialize(action: SchemaAction): boolean {
   return action.name === 'initialize' && !action.surfaceId && !action.sourceComponentId;
 }
@@ -407,24 +415,33 @@ function withAnalyticsRefs(events: ConverseEvent[], turnId: string): ConverseEve
 
 let logOnlySequence = 0;
 
-/** The answer to a log-only action under Converse ADR-021: an empty run, which writes nothing. */
-function buildLogOnlyResponse(session: SessionKeys) {
+/**
+ * The answer to a log-only action under Converse ADR-021: an empty run, which writes nothing. Without
+ * `session`, it carries no session keys, as the answer to a page action that names no session.
+ */
+function buildLogOnlyResponse(session?: SessionKeys) {
+  const events = buildConversationResponse({
+    runId: `schema-log-only-${++logOnlySequence}`,
+    middleEvents: [],
+    includeInitialStateSnapshot: false,
+    includeFinalStateSnapshot: false,
+  });
   return buildStreamingResponse(
-    withSessionKeys(
-      buildConversationResponse({
-        runId: `schema-log-only-${++logOnlySequence}`,
-        middleEvents: [],
-        includeInitialStateSnapshot: false,
-        includeFinalStateSnapshot: false,
-      }),
-      session
-    ),
+    session ? withSessionKeys(events, session) : withoutSessionKeys(events),
     {delayBetweenMessages: 0}
   );
 }
 
+// The page actions: an app sends the actions of SessionShell from its own pages, with no surface
+// (converse-schema ADR-033). Agent Gateway only logs them, as it does a log-only action.
+const PAGE_ACTIONS = new Set(['productView', 'updateCart', 'purchase']);
+
+function isPageAction(action: SchemaAction): boolean {
+  return !action.surfaceId && PAGE_ACTIONS.has(action.name);
+}
+
 function isLogOnlyAction(action: SchemaAction): boolean {
-  return LOG_ONLY_ACTIONS.has(action.name);
+  return LOG_ONLY_ACTIONS.has(action.name) || isPageAction(action);
 }
 
 // Agent Gateway answers these beside the turn (Converse ADR-022): they take no turn slot and save
@@ -714,10 +731,12 @@ function buildSchemaActionResponse(action: SchemaAction, session: SessionKeys) {
 export {
   schemaBaseResponse,
   matchSchemaPrompt,
+  buildLogOnlyResponse,
   buildSchemaActionResponse,
   buildSearchActionEvents,
   isConcurrentAction,
   isInitialize,
   isLogOnlyAction,
+  isPageAction,
 };
 export type {SchemaAction, SessionKeys};

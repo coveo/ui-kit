@@ -59,8 +59,8 @@ const initializedSessionKeys = (sessionId?: string, sessionToken?: string) => {
   return {conversationSessionId: randomUUID(), conversationToken: randomUUID()};
 };
 
-// Agent Gateway validates the keys of every other request: an unknown session id with a token is not
-// found, and a wrong token, or an existing session's id without one, is refused.
+// Agent Gateway validates the keys of every other request but a page action: an unknown session id
+// with a token is not found, and a wrong token, or an existing session's id without one, is refused.
 const continuedSessionKeys = (sessionId?: string, sessionToken?: string) => {
   if (sessionId && sessionToken) {
     if (!tokensBySession.has(sessionId)) {
@@ -272,9 +272,9 @@ const handleConversePost = async ({request}: {request: Request}) => {
   return withCors(converseResponses.baseResponse(body));
 };
 
-// Prints what Agent Gateway would log for a log-only action (Converse ADR-021), so a developer can
-// check the consent and the analyticsRef a client sends. Agent Gateway logs nothing when `capture`
-// is `false`.
+// Prints what Agent Gateway would log for a log-only action (Converse ADR-021) or a page action
+// (converse-schema ADR-033), so a developer can check the consent and the analyticsRef a client
+// sends. Agent Gateway logs nothing when `capture` is `false`.
 const reportLogOnlyAction = (
   body: Record<string, unknown> | undefined,
   action: converseSchemaResponses.SchemaAction
@@ -283,8 +283,11 @@ const reportLogOnlyAction = (
     return;
   }
   const context = body?.context as {capture?: unknown} | undefined;
+  const origin = converseSchemaResponses.isPageAction(action)
+    ? 'from the page'
+    : `on ${action.surfaceId}/${action.sourceComponentId}`;
   console.info(
-    `[log-only] ${action.name} on ${action.surfaceId}/${action.sourceComponentId}`,
+    `[log-only] ${action.name} ${origin}`,
     JSON.stringify({
       capture: context?.capture,
       clientId: body?.clientId,
@@ -340,6 +343,20 @@ const handleSchemaConversePost = async ({request}: {request: Request}) => {
   const schemaAction = hasAction ? (action as converseSchemaResponses.SchemaAction) : undefined;
   const sessionId = stringField(bodyRecord, 'conversationSessionId');
   const sessionToken = stringField(bodyRecord, 'conversationToken');
+
+  // As Converse ADR-022 has Agent Gateway do, a page action is logged whatever keys it carries, none
+  // or ones the mock doesn't know, since it reads nothing from the session, and never starts a
+  // session. Its answer carries the keys only when they are a session's.
+  if (schemaAction && converseSchemaResponses.isPageAction(schemaAction)) {
+    reportLogOnlyAction(bodyRecord, schemaAction);
+    const sessionKeys =
+      sessionId && sessionToken && tokensBySession.get(sessionId) === sessionToken
+        ? {conversationSessionId: sessionId, conversationToken: sessionToken}
+        : undefined;
+    return withCors(
+      withDeclaredCatalogId(converseSchemaResponses.buildLogOnlyResponse(sessionKeys), catalogId)
+    );
+  }
 
   const initializes =
     schemaAction !== undefined && converseSchemaResponses.isInitialize(schemaAction);

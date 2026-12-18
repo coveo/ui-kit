@@ -67,6 +67,12 @@ each surface with a `ProductResearchCard` or a `ComparisonTable`:
 "metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}, "updateCart": {"logOnly": true}}}}
 ```
 
+It answers the page actions as log-only too: `productView`, `updateCart` and `purchase` sent with
+no surface, as an app sends the actions of `SessionShell` from its own pages (converse-schema
+ADR-033). As Converse ADR-022 has Agent Gateway do, it logs a page action whatever session keys it
+carries, none or ones the mock doesn't know, and never starts a session for one. Its answer carries
+the keys only when they are a session's.
+
 It answers a log-only action at once, even while a turn streams, with an empty run
 (`RUN_STARTED`, then `RUN_FINISHED`) that writes nothing. Outside tests, the server prints each one
 with the `capture` and `clientId` of its request and its payload, so you can check the consent and
@@ -74,6 +80,7 @@ the `analyticsRef` a client sends:
 
 ```text
 [log-only] productClick on <surfaceId>/<sourceComponentId> {"capture":true,"clientId":"…","payload":{…}}
+[log-only] productView from the page {"capture":true,"clientId":"…","payload":{…}}
 ```
 
 Each product, product child and related document of a `ProductResearchCard` or a `ComparisonTable`

@@ -6,38 +6,36 @@ Angular components that wrap the [Atomic](https://docs.coveo.com/en/atomic/lates
 
 ## Install
 
+To start a new app, scaffold an Angular template, `atomic-search-angular` or `atomic-commerce-angular`:
+
+```sh
+npm create @coveo/ui@latest my-app -- --template atomic-search-angular
+```
+
+To add Atomic Angular to an existing app:
+
 ```sh
 npm install @coveo/atomic-angular @coveo/atomic @coveo/headless
 ```
 
-`@coveo/atomic-angular` ships ES modules only and requires Node.js 24.11 or a later 24.x release. For the supported Angular versions, see the package's `peerDependencies`. Install `@coveo/atomic` at the version `@coveo/atomic-angular` depends on: its theme is listed in `angular.json` below.
+`@coveo/atomic-angular` ships ES modules only and requires Node.js 24.11 or a later 24.x release. For the supported Angular versions, see the package's `peerDependencies`. Install `@coveo/atomic` at the version `@coveo/atomic-angular` depends on, since you reference its theme, and `@coveo/headless`, a peer dependency that `@coveo/atomic-angular` doesn't re-export.
 
 ## Usage
 
-Import `AtomicAngularModule` in the module that uses Atomic components:
+Import `AtomicAngularModule` in each component that uses Atomic components, then initialize the interface once the view exists:
 
 ```ts
-import {NgModule} from '@angular/core';
-import {BrowserModule} from '@angular/platform-browser';
-import {AtomicAngularModule} from '@coveo/atomic-angular';
-import {AppComponent} from './app.component';
+import {type AfterViewInit, Component, viewChild} from '@angular/core';
+import {AtomicAngularModule, AtomicSearchInterface} from '@coveo/atomic-angular';
+import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
 
-@NgModule({
-  declarations: [AppComponent],
-  imports: [BrowserModule, AtomicAngularModule],
-  bootstrap: [AppComponent],
-})
-export class AppModule {}
-```
-
-Then add `<atomic-search-interface>` to the component's template and initialize it once the view exists:
-
-```ts
-import {AfterViewInit, Component} from '@angular/core';
+const engine = buildSearchEngine({
+  configuration: getSampleSearchEngineConfiguration(),
+});
 
 @Component({
-  selector: 'app-root',
-  standalone: false,
+  selector: 'app-search-page',
+  imports: [AtomicAngularModule],
   template: `
     <atomic-search-interface>
       <atomic-search-box></atomic-search-box>
@@ -45,31 +43,32 @@ import {AfterViewInit, Component} from '@angular/core';
     </atomic-search-interface>
   `,
 })
-export class AppComponent implements AfterViewInit {
+export class SearchPage implements AfterViewInit {
+  private readonly searchInterface = viewChild.required(AtomicSearchInterface);
+
   async ngAfterViewInit() {
-    const searchInterface = document.querySelector('atomic-search-interface');
-    await searchInterface?.initialize({
-      accessToken: '<ACCESS_TOKEN>',
-      organizationId: '<ORGANIZATION_ID>',
-    });
-    searchInterface?.executeFirstSearch();
+    await this.searchInterface().initializeWithSearchEngine(engine);
+    await this.searchInterface().executeFirstSearch();
   }
 }
 ```
 
-Atomic Angular loads its languages and icons at runtime. Copy them into your app, keeping the `assets` and `lang` folder names, and list them, with the default theme, in `angular.json`:
+Atomic Angular works in zoneless apps: store values from callbacks Angular doesn't run, such as Headless subscriptions, in signals.
 
-```sh
-cp -r node_modules/@coveo/atomic-angular/assets src/assets
-cp -r node_modules/@coveo/atomic-angular/lang src/lang
-```
+Atomic Angular loads its languages and icons at runtime. Serve them from your app, keeping the `assets` and `lang` folder names, and add the default theme, in `angular.json`:
 
 ```json
 "options": {
-  "assets": ["src/assets", "src/lang"],
+  "assets": [
+    {"glob": "**/*", "input": "public"},
+    {"glob": "**/*", "input": "node_modules/@coveo/atomic-angular/assets", "output": "assets"},
+    {"glob": "**/*", "input": "node_modules/@coveo/atomic-angular/lang", "output": "lang"}
+  ],
   "styles": ["node_modules/@coveo/atomic/dist/themes/coveo.css", "src/styles.css"]
 }
 ```
+
+For NgModule apps, inputs and events, change detection and result templates, see the [Atomic Angular usage notes](https://github.com/coveo/ui-kit/blob/main/packages/atomic-angular/docs/usage.md).
 
 ## Bundlers
 
@@ -78,6 +77,7 @@ Build Atomic Angular apps with [Nx's Angular Rspack builder](https://www.npmjs.c
 ## Documentation
 
 - [Atomic documentation](https://docs.coveo.com/en/atomic/latest/)
+- [Atomic Angular usage notes](https://github.com/coveo/ui-kit/blob/main/packages/atomic-angular/docs/usage.md): NgModule apps, inputs and events, zoneless apps, result templates and bundlers
 - [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/packages/atomic/upgrade-from-v3-to-v4.md)
 - [Samples](https://github.com/coveo/ui-kit/tree/main/samples/atomic/search-commerce-angular)
 

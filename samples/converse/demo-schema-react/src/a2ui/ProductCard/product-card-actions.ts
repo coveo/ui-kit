@@ -1,4 +1,5 @@
 import {createContext, type ReactNode} from 'react';
+import type {CartChange} from '../analytics-actions.js';
 
 /** The product a card shows, as handed to its actions. */
 export interface ProductCardProduct {
@@ -7,6 +8,11 @@ export interface ProductCardProduct {
   price: number | undefined;
   imageUrl?: string;
   clickUri?: string;
+  /**
+   * Records a change the shopper makes to the cart from this product, with the component's
+   * `updateCart`. Absent when the component declares no `updateCart`.
+   */
+  onCartChange?: (change: CartChange) => void;
 }
 
 /**

@@ -1,12 +1,16 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {useContext} from 'react';
+import type {ComponentContext} from '@a2ui/web_core';
 import type {Product} from '@coveo/converse-schema';
 import {ProductListPropsSchema} from '@coveo/converse-schema/zod3';
+import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
+import {linkedProduct, useProductLink} from '../product-link.js';
 import {ProductBadges} from '../ProductBadges/ProductBadges.js';
 import {ProductChildren} from '../ProductChildren/ProductChildren.js';
 import {usePromotedProduct} from '../ProductChildren/use-promoted-product.js';
 import {productListTarget, resultsFocusTarget} from '../results-focus.js';
+import {safeHref} from '../safe-href.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import styles from './ProductList.module.css';
 
@@ -18,18 +22,37 @@ function resolveProductImage(product: Product): string | null {
   return null;
 }
 
-function ProductCard({product: listed}: {product: Product}) {
+interface ProductCardProps {
+  product: Product;
+  /** The product's position in the list, counted from 1. */
+  position: number;
+  context: Pick<ComponentContext, 'dispatchAction'>;
+}
+
+function ProductCard({product: listed, position, context}: ProductCardProps) {
   const [product, promote] = usePromotedProduct(listed);
   const imageUrl = resolveProductImage(product);
   const {ec_name: name, ec_brand: brand, ec_price: price, ec_promo_price: promoPrice} = product;
   const hasPromo = promoPrice !== undefined && price !== undefined && promoPrice < price;
+  const analytics = useAnalyticsActions(context);
+  const shown: AnalyticsProduct = {
+    productId: product.permanentid,
+    name,
+    price: hasPromo ? promoPrice : price,
+    analyticsRef: product.analyticsRef,
+  };
+  const productLink = useProductLink();
+  const link = productLink(linkedProduct(product, shown.price), safeHref(product.clickUri), () =>
+    analytics.productClick(shown, position)
+  );
   const renderActions = useContext(ProductCardActionsContext);
   const actions = renderActions?.({
     productId: product.permanentid,
     name: name ?? product.permanentid,
-    price: hasPromo ? promoPrice : price,
+    price: shown.price,
     imageUrl: imageUrl ?? undefined,
     clickUri: product.clickUri,
+    onCartChange: (change) => analytics.updateCart(shown, change),
   });
 
   return (
@@ -47,7 +70,13 @@ function ProductCard({product: listed}: {product: Product}) {
       <div className={styles.content}>
         {brand && <span className={styles.brand}>{brand}</span>}
         <h3 className={styles.name} title={name ?? ''}>
-          {name}
+          {link ? (
+            <a className={styles.link} {...link}>
+              {name ?? product.permanentid}
+            </a>
+          ) : (
+            name
+          )}
         </h3>
         <ProductChildren product={product} onPromote={promote} />
         <div className={styles.pricing}>
@@ -71,7 +100,9 @@ function ProductCard({product: listed}: {product: Product}) {
 /**
  * A2-UI component for the `product-list`. The generic binder resolves `products` from
  * `ProductListPropsSchema`; a grid of product cards for decomposed commerce search surfaces.
- * Presentational — no surface actions; cards render `ProductCardActionsContext` actions.
+ * Cards render `ProductCardActionsContext` actions. Opening a product sends `productClick`, and a
+ * cart change from a card `updateCart`, each with the shown product's `analyticsRef`: a promoted
+ * child's when the card shows one.
  * `products === undefined` (bindings not yet resolved) renders a loading state; an empty list
  * renders nothing.
  *
@@ -80,7 +111,10 @@ function ProductCard({product: listed}: {product: Product}) {
  */
 export const ProductList = createComponentImplementation(
   {name: 'ProductList', schema: ProductListPropsSchema},
-  ({props}) => {
+  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
+  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
+  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
+  ({props, context}) => {
     const products = props.products;
 
     if (products === undefined) {
@@ -104,8 +138,13 @@ export const ProductList = createComponentImplementation(
           {...resultsFocusTarget}
           {...productListTarget}
         >
-          {products.map((product) => (
-            <ProductCard key={product.permanentid} product={product} />
+          {products.map((product, index) => (
+            <ProductCard
+              key={product.permanentid}
+              product={product}
+              position={index + 1}
+              context={context}
+            />
           ))}
         </div>
       </section>
