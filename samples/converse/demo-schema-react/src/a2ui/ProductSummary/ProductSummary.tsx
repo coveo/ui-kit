@@ -2,7 +2,8 @@ import {useContext} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import type {Product} from '@coveo/converse-schema';
 import {ProductSummaryPropsSchema} from '@coveo/converse-schema/zod3';
-import {openHandlers, useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
+import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
+import {linkedProduct, useProductLink} from '../product-link.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
 import {safeHref} from '../safe-href.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
@@ -43,6 +44,7 @@ export const ProductSummary = createComponentImplementation(
   ({props, context}) => {
     const renderActions = useContext(ProductCardActionsContext);
     const analytics = useAnalyticsActions(context);
+    const productLink = useProductLink();
 
     if (props.categoryLabel === undefined) {
       return (
@@ -64,7 +66,12 @@ export const ProductSummary = createComponentImplementation(
           analyticsRef: product.analyticsRef,
         }
       : undefined;
-    const href = safeHref(product?.clickUri);
+    const link =
+      product &&
+      shown &&
+      productLink(linkedProduct(product, price), safeHref(product.clickUri), () =>
+        analytics.productClick(shown, 1)
+      );
     const actions =
       product &&
       shown &&
@@ -85,15 +92,8 @@ export const ProductSummary = createComponentImplementation(
           <div className={styles.itemImage} aria-label="No image available" />
         )}
         <div className={styles.itemInfo}>
-          {shown && href ? (
-            <a
-              className={`${styles.itemName} ${styles.itemLink}`}
-              href={href}
-              title={name ?? ''}
-              target="_blank"
-              rel="noopener noreferrer"
-              {...openHandlers(() => analytics.productClick(shown, 1))}
-            >
+          {link ? (
+            <a className={`${styles.itemName} ${styles.itemLink}`} title={name ?? ''} {...link}>
               {name}
             </a>
           ) : (

@@ -21,3 +21,9 @@ window.matchMedia ??= (query: string) =>
     removeListener() {},
     dispatchEvent: () => false,
   }) as MediaQueryList;
+
+// A product's link changes the address to show the product's page; each test starts on the
+// conversation. Some tests stub `window` with an object that has no history.
+afterEach(() => {
+  window.history?.replaceState(null, '', '/');
+});
