@@ -38,13 +38,15 @@ const coveoHeadlessRga = async () => {
       `;
   }); // callout[This function is executed every time that the state of `rgaController` is updated.]
 
-  document.getElementById(SUBMIT_BUTTON_ID).addEventListener('click', () => {
+  const submitButton = document.getElementById(SUBMIT_BUTTON_ID);
+  submitButton.addEventListener('click', () => {
     const queryInput = document.getElementById(QUERY_INPUT_ID);
     const query = queryInput.value; // callout[The example configuration will only respond to the query 'how to resolve netflix connection with tivo']
     if (!query) return;
     searchEngine.dispatch(updateQuery({q: query}));
     searchEngine.dispatch(executeSearch(logSearchboxSubmit()));
   });
+  submitButton.disabled = false; // callout[The button is disabled in the HTML until the sample configuration is fetched and the engine is ready.]
 
   searchEngine.dispatch(executeSearch(logInterfaceLoad()));
 };
