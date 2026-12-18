@@ -63,6 +63,10 @@ log-only on each surface with a `ProductList`, `ProductCarousel`, `ProductSummar
 "metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}, "updateCart": {"logOnly": true}}}}
 ```
 
+It answers the page actions as log-only too: `productView`, `updateCart` and `purchase` sent with
+no surface, as an app sends the actions of `SessionShell` from its own pages (converse-schema
+ADR-033).
+
 It answers a log-only action at once, even while a turn streams, with an empty run
 (`RUN_STARTED`, then `RUN_FINISHED`) that writes nothing. Outside tests, the server prints each one
 with the `capture` and `clientId` of its request and its payload, so you can check the consent and
@@ -70,6 +74,7 @@ the `analyticsRef` a client sends:
 
 ```text
 [log-only] productClick on <surfaceId>/<sourceComponentId> {"capture":true,"clientId":"…","payload":{…}}
+[log-only] productView from the page {"capture":true,"clientId":"…","payload":{…}}
 ```
 
 Each product, product child and related document of a `ProductResearchCard` or a `ComparisonTable`

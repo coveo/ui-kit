@@ -55,6 +55,9 @@ test('takes the public config with optional ids, and no locale fields', () => {
   expectTypeOf<PrivateSessionConfig['trackingId']>().toEqualTypeOf<string | undefined>();
   expectTypeOf<PrivateSessionConfig['sessionId']>().toEqualTypeOf<string | undefined>();
   expectTypeOf<PrivateSessionConfig['sessionToken']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<PrivateSessionConfig['renewAccessToken']>().toEqualTypeOf<
+    (() => Promise<string>) | undefined
+  >();
   expectTypeOf<
     PrivateSessionConfig['navigatorContextProvider']
   >().toEqualTypeOf<NavigatorContextProvider>();

@@ -204,3 +204,9 @@ their `query` is highlighted are the renderer's.
   producer announces `fetchSuggestions` as concurrent.
 - The mock converse service announces `fetchInstantProducts` on the shell, and answers `fetchInstantProducts`
   without taking its turn slot.
+
+## Amendment: a refused access token is renewed
+
+Accepted on 2026-12-15 (KIT-7004). With `renewAccessToken`, a concurrent action the endpoint
+rejects with a `401` or `419` before streaming is renewed and sent once more, with the request of
+its dispatch. Any other failure is still never retried.

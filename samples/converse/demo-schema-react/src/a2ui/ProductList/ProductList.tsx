@@ -3,8 +3,9 @@ import {useContext} from 'react';
 import type {ComponentContext} from '@a2ui/web_core';
 import type {Product} from '@coveo/converse-schema';
 import {ProductListPropsSchema} from '@coveo/converse-schema/zod3';
-import {openHandlers, useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
+import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
+import {linkedProduct, useProductLink} from '../product-link.js';
 import {ProductBadges} from '../ProductBadges/ProductBadges.js';
 import {ProductChildren} from '../ProductChildren/ProductChildren.js';
 import {usePromotedProduct} from '../ProductChildren/use-promoted-product.js';
@@ -40,7 +41,10 @@ function ProductCard({product: listed, position, context}: ProductCardProps) {
     price: hasPromo ? promoPrice : price,
     analyticsRef: product.analyticsRef,
   };
-  const href = safeHref(product.clickUri);
+  const productLink = useProductLink();
+  const link = productLink(linkedProduct(product, shown.price), safeHref(product.clickUri), () =>
+    analytics.productClick(shown, position)
+  );
   const renderActions = useContext(ProductCardActionsContext);
   const actions = renderActions?.({
     productId: product.permanentid,
@@ -66,14 +70,8 @@ function ProductCard({product: listed, position, context}: ProductCardProps) {
       <div className={styles.content}>
         {brand && <span className={styles.brand}>{brand}</span>}
         <h3 className={styles.name} title={name ?? ''}>
-          {href ? (
-            <a
-              className={styles.link}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              {...openHandlers(() => analytics.productClick(shown, position))}
-            >
+          {link ? (
+            <a className={styles.link} {...link}>
               {name ?? product.permanentid}
             </a>
           ) : (

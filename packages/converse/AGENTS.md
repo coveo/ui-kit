@@ -11,6 +11,7 @@ Run from `packages/converse`:
 - `pnpm run test`: Vitest unit and property tests, the `*.test-d.ts` typechecks, then the TypeDoc checks of both entry points (`check:typedoc` and `check:typedoc:private`)
 - `pnpm run build && pnpm run update:api`: builds `dist/`, then validates the `.d.ts` of both entry points with api-extractor and updates their reports in `api-report/`
 - `pnpm run build:typedoc`: writes the API reference to `docs/`
+- `pnpm run build && pnpm run size`: builds `dist/`, then checks `dist/index.js` and `dist/private.js` against the limits in `.size-limit.json`
 
 ## Boundaries
 
@@ -24,6 +25,7 @@ Run from `packages/converse`:
 - Give each export of `src/index.ts` a `@group` tag naming one of the groups in `typedoc.json`; `src/public-groups.test.ts` checks it.
 - Copy each ` ```ts ` block of a public `@example` tag verbatim into `src/tsdoc-examples.test-d.ts`; `src/tsdoc-examples.test.ts` fails when they differ.
 - Commit the updated `api-report/*.api.md` with any change to the public surface; CI's `check:api` fails on a stale report.
+- Treat the `.size-limit.json` limits as a guardrail, not a ceiling. Keep the package as small as the change allows, but never at the expense of developer experience. When a change that improves it goes over, raise the limit in that PR, only by what the change needs, and say why in the PR description.
 
 **Never**:
 

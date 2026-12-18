@@ -1,15 +1,22 @@
-import type {Ref} from 'react';
+import type {ComponentProps, Ref} from 'react';
 import {CartButton} from '../Cart/CartButton.js';
 import styles from './TopBar.module.css';
 
-interface TopBarProps {
+interface TopBarProps extends ComponentProps<typeof CartButton> {
   drawerId: string;
   drawerOpen: boolean;
   onToggleDrawer: () => void;
   drawerToggleRef: Ref<HTMLButtonElement>;
 }
 
-export function TopBar({drawerId, drawerOpen, onToggleDrawer, drawerToggleRef}: TopBarProps) {
+export function TopBar({
+  drawerId,
+  drawerOpen,
+  onToggleDrawer,
+  drawerToggleRef,
+  onCartChange,
+  onOrderPlaced,
+}: TopBarProps) {
   return (
     <header className={styles.bar}>
       <button
@@ -35,7 +42,7 @@ export function TopBar({drawerId, drawerOpen, onToggleDrawer, drawerToggleRef}: 
           <path d="M9 4v16" stroke="currentColor" strokeWidth="1.8" />
         </svg>
       </button>
-      <CartButton />
+      <CartButton onCartChange={onCartChange} onOrderPlaced={onOrderPlaced} />
     </header>
   );
 }
