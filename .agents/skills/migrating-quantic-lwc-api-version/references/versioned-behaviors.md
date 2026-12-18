@@ -1,6 +1,6 @@
 # Versioned LWC Behaviors and Their Effect on Quantic
 
-Feature names are the `APIFeature` entries printed by `scripts/list-api-version-gates.mjs`. The "Quantic notes" come from the 52-66 → 65.0 alignment (SFINT-7079, PR #9091). Re-check them: code changes between migrations. The "Tests" entries say what to write for a migration. Those tests are temporary (see step 6 of the skill), so the ones written for PR #9091 are only in its history, at commit `a9c6eb1d47`.
+Feature names are the `APIFeature` entries printed by `scripts/list-api-version-gates.mjs`. The "Quantic notes" come from the 52-66 → 65.0 alignment (SFINT-7079, PR #9091). Re-check them: code changes between migrations. The "Scenario" entries say what to run in the scratch orgs at the old and the new version (steps 2 to 5 of the skill).
 
 Run the greps from `packages/quantic/force-app`.
 
@@ -33,7 +33,7 @@ CSS scope tokens become lowercase, and static `<svg>` subtrees are optimized.
 - **Quantic notes:**
   - The focus helpers in `quanticUtils/accessibilityUtils.js` and `quanticModalA11yHandler` only skipped text nodes. They were fixed to skip every non-element node.
   - `quanticResultQuickview`, `quanticDocumentSuggestion`, `quanticSort` and `quanticCarousel` read named slots only.
-- **Tests:** Jest tests of the focus helpers with comment nodes among the children. The quickview, sort and carousel e2e tests read named slots, so they pass at the old version too: they are smoke checks.
+- **Scenario:** in a quickview or a modal, Tab and Shift+Tab move the focus between its first and last focusable elements. Check the sort with custom options and the recommendation carousel too; they read named slots, so they were expected to behave the same at both versions.
 
 ### USE_FRAGMENTS_FOR_LIGHT_DOM_SLOTS
 
@@ -49,12 +49,12 @@ Changes to the compiler output only. Existing tests cover them.
 
 ### Native lifecycle timing
 
-`connectedCallback` and `disconnectedCallback` run again when a component is moved in the DOM, including when a list is reordered. It isn't listed in the `@lwc/shared` map. It was observed in Jest: moving a facet to a new parent fired `disconnectedCallback` then `connectedCallback`. On the Aura example communities, a facet manager move didn't stop the facets from updating, and the e2e spec passed with the code from before the fix, so e2e on those sites can't show this regression.
+`connectedCallback` and `disconnectedCallback` run again when a component is moved in the DOM, including when a list is reordered. It isn't listed in the `@lwc/shared` map.
 
 - **Affects:** components that subscribe or register in `connectedCallback` and are moved by `appendChild` or `insertBefore`, or rendered in a reordered `for:each`.
 - **Grep:** `grep -rnE 'appendChild|insertBefore|replaceChildren' --include='*.js' . | grep -v __tests__`
-- **Quantic notes:** `quanticFacetManager` moves facets with `appendChild`, so each facet reconnects. The facet resubscription had to skip facets that failed to build.
-- **Tests:** unit tests that move the component to a new parent and expect it to subscribe again. An e2e test that reorders facets several times and expects values in every facet and no page errors is a smoke check on the Aura sites. Check an LWR site separately.
+- **Quantic notes:** `quanticFacetManager` moves facets with `appendChild`. A Jest test showed the facets unsubscribing on the move, but Jest ignores the apiVersion. In a scratch org at 65.0, the facets kept updating after every facet manager move, so no fix was made.
+- **Scenario:** reorder the facets of a facet manager several times with searches: every facet keeps showing updated values, and no page error is thrown. Check an LWR site too.
 
 ### USE_LIGHT_DOM_SLOT_FORWARDING, ENABLE_ELEMENT_INTERNALS_AND_FACE
 
