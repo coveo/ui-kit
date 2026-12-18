@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it, vi, type MockedFunction} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi, type MockedFunction} from 'vitest';
 import {createUnifiedEndpointClient} from './unified-endpoint-client.js';
 import type {CommerceRequestModel} from './unified-endpoint-types.js';
 
@@ -29,10 +29,18 @@ describe('UnifiedEndpointClient', () => {
     pinnedProducts: [],
   };
 
+  // Several tests replace `Response.prototype.body`; a later rejection must read its own body.
+  const responseBody = Object.getOwnPropertyDescriptor(Response.prototype, 'body')!;
+
   beforeEach(() => {
     client = createUnifiedEndpointClient();
     mockedFetch = vi.fn();
     vi.stubGlobal('fetch', mockedFetch);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(Response.prototype, 'body', responseBody);
   });
 
   it('returns configuration error when accessToken is missing', async () => {
@@ -86,7 +94,7 @@ describe('UnifiedEndpointClient', () => {
     );
   });
 
-  it('accepts both an event stream and JSON so a gateway rejection keeps its status', async () => {
+  it('accepts both an event stream and JSON so a gateway rejection keeps its status and errorCode', async () => {
     mockedFetch.mockResolvedValue(
       new Response(JSON.stringify({errorCode: 'PRECONDITION_FAILED', message: 'Rejected'}), {
         status: 412,
@@ -101,7 +109,47 @@ describe('UnifiedEndpointClient', () => {
 
     const [, options] = mockedFetch.mock.calls[0];
     expect(options?.headers).toHaveProperty('Accept', 'text/event-stream, application/json;q=0.9');
-    expect(response).toMatchObject({success: false, status: 412});
+    expect(response).toMatchObject({
+      success: false,
+      error: 'HTTP 412: ',
+      status: 412,
+      errorCode: 'PRECONDITION_FAILED',
+    });
+  });
+
+  it.each([
+    [503, 'Server error: The Coveo platform is experiencing issues. Please try again later.'],
+    [419, 'HTTP 419: '],
+  ])('cancels a %i body that stalls, and fails without its errorCode', async (status, error) => {
+    vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']});
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({
+      start: (controller) => controller.enqueue(new TextEncoder().encode('{"errorCode":"AGENT:')),
+      cancel,
+    });
+    mockedFetch.mockResolvedValue(new Response(body, {status}));
+
+    const call = client.call(request, {organizationId: 'test-org-id', accessToken: 'test-token'});
+    await vi.advanceTimersByTimeAsync(2_000);
+
+    const response = await call;
+    expect(response).toMatchObject({success: false, error, status});
+    expect(response).not.toHaveProperty('errorCode');
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it('keeps the status of a rejection whose body is already locked', async () => {
+    const rejection = new Response(JSON.stringify({errorCode: 'AGENT:UNAVAILABLE'}), {status: 503});
+    rejection.body!.getReader();
+    mockedFetch.mockResolvedValue(rejection);
+
+    const response = await client.call(request, {
+      organizationId: 'test-org-id',
+      accessToken: 'test-token',
+    });
+
+    expect(response).toMatchObject({success: false, status: 503, transient: true});
+    expect(response).not.toHaveProperty('errorCode');
   });
 
   it('does not send temporary AgentCore runtime override headers', async () => {
@@ -333,6 +381,7 @@ describe('UnifiedEndpointClient', () => {
       );
       expect(result.conflict).toEqual({inFlightSequence: 7});
       expect(result.status).toBe(409);
+      expect(result.errorCode).toBe('AGENT:ACTION_IN_FLIGHT');
     });
 
     it('reads a conflict without an in-flight sequence', async () => {
@@ -342,15 +391,23 @@ describe('UnifiedEndpointClient', () => {
     });
 
     it.each([
-      ['no body', null],
-      ['a non-JSON body', 'busy'],
-      ['another error code', conflictBody({...gatewayError, errorCode: 'AGENT:VERSION_MISMATCH'})],
-      ['the code in another field', conflictBody({code: 'AGENT:ACTION_IN_FLIGHT'})],
-    ])('is not an in-flight conflict with %s', async (_label, body) => {
+      ['no body', null, undefined],
+      ['a non-JSON body', 'busy', undefined],
+      [
+        'another error code',
+        conflictBody({...gatewayError, errorCode: 'AGENT:VERSION_MISMATCH'}),
+        'AGENT:VERSION_MISMATCH',
+      ],
+      ['the code in another field', conflictBody({code: 'AGENT:ACTION_IN_FLIGHT'}), undefined],
+      ['a non-string error code', conflictBody({errorCode: 409}), undefined],
+      ['an empty error code', conflictBody({errorCode: ''}), undefined],
+    ])('is not an in-flight conflict with %s', async (_label, body, errorCode) => {
       const result = await callFailing(new Response(body, {status: 409}));
 
       expect(result.error).toBe('Conflict: The request conflicts with the current session state.');
       expect(result.conflict).toBeUndefined();
+      expect(result.status).toBe(409);
+      expect(result.errorCode).toBe(errorCode);
     });
 
     it('is never read from another status', async () => {
@@ -386,17 +443,23 @@ describe('UnifiedEndpointClient', () => {
         'Catalog not supported: the endpoint refused the declared catalogId. Schema version not supported. This service serves schema versions up to 1.3.'
       );
       expect(result.status).toBe(400);
+      expect(result.errorCode).toBe('AGENT:CATALOG_NOT_SUPPORTED');
       expect(result.transient).toBeUndefined();
     });
 
     it.each([
-      ['no body', null],
-      ['a non-JSON body', 'bad'],
-      ['another error code', JSON.stringify({...gatewayError, errorCode: 'INVALID_PARAMETER'})],
-    ])('is a plain bad request with %s', async (_label, body) => {
+      ['no body', null, undefined],
+      ['a non-JSON body', 'bad', undefined],
+      [
+        'another error code',
+        JSON.stringify({...gatewayError, errorCode: 'INVALID_PARAMETER'}),
+        'INVALID_PARAMETER',
+      ],
+    ])('is a plain bad request with %s', async (_label, body, errorCode) => {
       const result = await callFailing(new Response(body, {status: 400}));
 
       expect(result.error).toContain('Bad request');
+      expect(result.errorCode).toBe(errorCode);
     });
   });
 

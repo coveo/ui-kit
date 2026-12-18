@@ -6,6 +6,7 @@ import {ProductCarouselPropsSchema} from '@coveo/converse-schema/zod3';
 import {resolveDisplayedPrice} from '../../context/displayed-price.js';
 import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {A2UIProductCard} from '../ProductCard/ProductCard.js';
+import {linkedProduct} from '../product-link.js';
 import styles from './ProductCarousel.module.css';
 
 /**
@@ -102,6 +103,7 @@ export const ProductCarousel = createComponentImplementation(
                     originalPrice={originalPrice}
                     ec_image={product.ec_images?.[0]}
                     ec_product_id={product.permanentid}
+                    linked={linkedProduct(product, shown.price)}
                     clickUri={product.clickUri}
                     onOpen={() => analytics.productClick(shown, index + 1)}
                     onCartChange={(change) => analytics.updateCart(shown, change)}

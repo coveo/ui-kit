@@ -335,10 +335,17 @@ export interface ConcurrentFailure extends ConcurrentRequest {
   /** Why the dispatch failed. */
   message: string;
   /**
-   * The code of the endpoint's `RUN_ERROR` that failed the dispatch, such as
-   * `'AGENT:UPSTREAM_TIMEOUT'`. Absent when the endpoint sent none or the dispatch failed otherwise.
+   * The code the endpoint failed the dispatch with, such as `'AGENT:UPSTREAM_TIMEOUT'`: its
+   * `RUN_ERROR`'s, or the `errorCode` of the JSON body of its rejection before streaming. Absent
+   * when the endpoint sent none or the dispatch failed otherwise.
    */
   errorCode?: string;
+  /**
+   * The HTTP status of the endpoint's answer when it rejected the dispatch before streaming, such
+   * as `401`. Absent when the dispatch failed otherwise: a network error, a `RUN_ERROR`, a stream
+   * that broke, or a request never sent.
+   */
+  httpStatus?: number;
 }
 
 /**
@@ -351,10 +358,17 @@ export interface ActionError {
   /** Why the action failed. */
   message: string;
   /**
-   * The code of the endpoint's `RUN_ERROR` that failed the action, such as
-   * `'AGENT:UPSTREAM_TIMEOUT'`. Absent when the endpoint sent none or the action failed otherwise.
+   * The code the endpoint failed the action with, such as `'AGENT:UPSTREAM_TIMEOUT'`: its
+   * `RUN_ERROR`'s, or the `errorCode` of the JSON body of its rejection before streaming. Absent
+   * when the endpoint sent none or the action failed otherwise.
    */
   errorCode?: string;
+  /**
+   * The HTTP status with which the endpoint rejected the action before streaming, such as `401`:
+   * the last attempt's when the session resent it after a conflict. Absent when the action failed
+   * otherwise: a network error, a `RUN_ERROR`, a stream that broke, or a request never sent.
+   */
+  httpStatus?: number;
   /** The PascalCase `component` discriminant of the node that dispatched the action. */
   component: string;
   /** The action name declared by the dispatching component's contract. */
@@ -462,10 +476,18 @@ export interface SessionInitialization {
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
   /**
-   * The code of the endpoint's `RUN_ERROR`, such as `'AGENT:UPSTREAM_TIMEOUT'`. Present only when
-   * `reason === 'failed'` and the endpoint sent one.
+   * The code the endpoint failed `initialize` with, such as `'AGENT:UPSTREAM_TIMEOUT'`: its
+   * `RUN_ERROR`'s, or the `errorCode` of the JSON body of its rejection before streaming. Present
+   * only when `reason === 'failed'` and the endpoint sent one.
    */
   errorCode?: string;
+  /**
+   * The HTTP status with which the endpoint rejected `initialize` before streaming, such as `401`:
+   * the last attempt's when the session resent it after a conflict or a transient failure. Absent
+   * when it failed otherwise: a network error, a `RUN_ERROR`, a stream that broke, or a request
+   * never sent.
+   */
+  httpStatus?: number;
 }
 
 /**
@@ -499,10 +521,18 @@ export interface Turn {
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
   /**
-   * The code of the endpoint's `RUN_ERROR`, such as `'AGENT:UPSTREAM_TIMEOUT'`. Present only when
-   * `reason === 'failed'` and the endpoint sent one.
+   * The code the endpoint failed the turn with, such as `'AGENT:UPSTREAM_TIMEOUT'`: its
+   * `RUN_ERROR`'s, or the `errorCode` of the JSON body of its rejection before streaming. Present
+   * only when `reason === 'failed'` and the endpoint sent one.
    */
   errorCode?: string;
+  /**
+   * The HTTP status with which the endpoint rejected the turn's request before streaming, such as
+   * `401`: the last attempt's when the session resent it after a conflict. Not `status`, which is
+   * the turn's lifecycle. Absent when the turn failed otherwise: a network error, a `RUN_ERROR`, a
+   * stream that broke, or a request never sent.
+   */
+  httpStatus?: number;
 }
 
 /**

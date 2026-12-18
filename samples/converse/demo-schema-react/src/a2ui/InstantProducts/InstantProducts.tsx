@@ -14,6 +14,7 @@ import {ProductChildren} from '../ProductChildren/ProductChildren.js';
 import {usePromotedProduct} from '../ProductChildren/use-promoted-product.js';
 import {InstantProductsSkeleton} from '../Skeleton/Skeleton.js';
 import {useDispatchOutcome, useIsConcurrent, type NodeAction} from '../session-request.js';
+import {linkedProduct, ProductPagesContext} from '../product-link.js';
 import styles from './InstantProducts.module.css';
 
 /** The viewports wide enough to show products beside the suggestions. */
@@ -27,10 +28,16 @@ export const INSTANT_PRODUCTS_SETTLE_MS = 150;
 
 type InstantProduct = InstantProductsState['products'][number];
 
-function openProduct({clickUri}: InstantProduct) {
-  if (clickUri) {
-    window.open(clickUri, '_blank', 'noopener,noreferrer');
-  }
+/** Opens the product's page in the app, or, when the app has none, its web page in a new tab. */
+function useOpenProduct() {
+  const pages = useContext(ProductPagesContext);
+  return (product: InstantProduct, price: number | undefined) => {
+    if (pages) {
+      pages.open(linkedProduct(product, price));
+    } else if (product.clickUri) {
+      window.open(product.clickUri, '_blank', 'noopener,noreferrer');
+    }
+  };
 }
 
 /** Whether the screen is wide enough for the products panel; small screens show suggestions only. */
@@ -184,6 +191,7 @@ function ProductRow({
   active: boolean;
 }) {
   const [product, promote] = usePromotedProduct(listed);
+  const openProduct = useOpenProduct();
   const image = product.ec_images?.[0];
   const {price} = resolveDisplayedPrice(product);
   return (
@@ -192,7 +200,7 @@ function ProductRow({
       className={`${styles.row} ${active ? styles.active : ''}`}
       role="option"
       aria-selected={active}
-      onClick={() => openProduct(product)}
+      onClick={() => openProduct(product, price)}
     >
       {image ? (
         <img className={styles.image} src={image} alt="" loading="lazy" />
