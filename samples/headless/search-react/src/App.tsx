@@ -23,16 +23,13 @@ import {QuerySummary} from './components/query-summary';
 import {ResultList} from './components/result-list';
 import {Sort, type SortOption} from './components/sort';
 import {SearchBox} from './components/search-box';
-import {buildEngine} from './engine';
 
 interface AppProps {
-  /** Inject an engine for testing or SSR; defaults to a BarcaKnowledge engine. */
-  engine?: SearchEngine;
+  /** The search engine to build the controllers from, such as the one `buildEngine` returns. */
+  engine: SearchEngine;
 }
 
-function App({engine: providedEngine}: AppProps) {
-  const engine = useMemo(() => providedEngine ?? buildEngine(), [providedEngine]);
-
+function App({engine}: AppProps) {
   const controllers = useMemo(() => {
     return {
       searchBox: buildSearchBox(engine, {

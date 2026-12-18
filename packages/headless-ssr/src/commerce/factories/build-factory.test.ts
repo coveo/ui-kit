@@ -1,7 +1,6 @@
 import type {CurrencyCodeISO4217} from '@coveo/relay-event-types';
 import {describe, expect, it, type Mock, type MockInstance, vi} from 'vitest';
 import {buildCommerceEngine} from '@coveo/headless-src/app/commerce-engine/commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
 import {buildLogger} from '@coveo/headless-src/app/logger.js';
 import type {NavigatorContext} from '@coveo/headless-src/app/navigator-context-provider.js';
 import {buildMockCommerceState} from '@coveo/headless-src/test/mock-commerce-state.js';
@@ -26,6 +25,8 @@ import {SolutionType} from '../types/controller-constants.js';
 import {validateBuildConfig} from '../utils/controller-wiring.js';
 import * as augmentCommerceEngineOptions from '../utils/engine-wiring.js';
 import {buildFactory} from './build-factory.js';
+import {buildSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '@coveo/headless-src/test/sample-credentials.js';
 
 vi.mock('../utils/controller-wiring.js');
 vi.mock('@coveo/headless-src/app/logger.js');
@@ -44,7 +45,7 @@ describe('buildFactory', () => {
 
   let mockDispatch: MockInstance;
   const mockEngineOptions: SSRCommerceEngineOptions = {
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
   };
 
   const mockEmptyDefinition = {};
@@ -166,14 +167,14 @@ describe('buildFactory', () => {
       'augmentCommerceEngineOptions'
     );
     const factory = buildFactory(mockEmptyDefinition, {
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
     });
     const build = factory(SolutionType.listing);
 
     await build(mockBuildOptions as ListingBuildConfig);
 
     expect(mockedAugmentCommerceEngineOptions).toHaveBeenCalledExactlyOnceWith(
-      {configuration: getSampleCommerceEngineConfiguration()},
+      {configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials)},
       {
         context: {
           country: 'US',

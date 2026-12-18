@@ -46,7 +46,7 @@ For a detailed breakdown of how to configure a recommendation engine, please ref
 
       await customElements.whenDefined('atomic-recs-interface');
       const recommendationInterface = document.querySelector('atomic-recs-interface');
-      await recommendationInterface.initialize(getSampleRecommendationEngineConfiguration());
+      await recommendationInterface.initialize(await getSampleRecommendationEngineConfiguration());
       recommendationInterface.getRecommendations();
     </script>
   </head>
@@ -70,7 +70,7 @@ const {
 } = await import('https://static.cloud.coveo.com/headless/v3/recommendation/headless.esm.js');
 
 export const recommendationEngine = buildRecommendationEngine({
-  configuration: getSampleRecommendationEngineConfiguration(),
+  configuration: await getSampleRecommendationEngineConfiguration(),
 });
 ```
 

@@ -15,7 +15,7 @@
  * // Shared by the server and the browser. The navigator context is per-request data: it is passed
  * // to `fetchStaticState()`, not to the configuration.
  * export const {searchEngineDefinition, standaloneEngineDefinition} = defineSearchEngine({
- *   configuration: getSampleSearchEngineConfiguration(),
+ *   configuration: await getSampleSearchEngineConfiguration(),
  *   controllers: {
  *     searchBox: defineSearchBox(),
  *     resultList: defineResultList(),

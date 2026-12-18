@@ -5,20 +5,30 @@ import {
 } from '@coveo/headless/commerce';
 import {loadCartItemsFromLocalStorage} from '../utils/cart-utils.js';
 
-export const getEngine = () => {
+export const initEngine = async () => {
   if (_engine !== null) {
     return _engine;
   }
 
-  _engine = buildCommerceEngine({
+  // The public `searchuisamples` credentials, fetched at runtime so that they keep working when the sample key is rotated.
+  const configuration = await getSampleCommerceEngineConfiguration();
+
+  _engine ??= buildCommerceEngine({
     configuration: {
-      // The public `searchuisamples` credentials, which renew themselves when the sample key is rotated.
-      ...getSampleCommerceEngineConfiguration(),
+      ...configuration,
       cart: {
         items: loadCartItemsFromLocalStorage() ?? [],
       },
     },
   });
+
+  return _engine;
+};
+
+export const getEngine = () => {
+  if (_engine === null) {
+    throw new Error('The engine is not initialized yet. Call `initEngine` first.');
+  }
 
   return _engine;
 };

@@ -9,7 +9,7 @@ import {
 } from '@coveo/headless-ssr';
 import {MOCK_API_URL_GLOBAL} from './mock-api-url';
 
-const sampleConfiguration = getSampleSearchEngineConfiguration();
+const sampleConfiguration = await getSampleSearchEngineConfiguration();
 
 // Used internally in https://github.com/coveo/ui-kit for testing purposes, not
 // needed in your own implementation.

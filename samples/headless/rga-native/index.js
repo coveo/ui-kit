@@ -7,14 +7,14 @@ import {
   loadSearchAnalyticsActions,
 } from 'https://static.cloud.coveo.com/headless/v3/headless.esm.js';
 
-const coveoHeadlessRga = () => {
+const coveoHeadlessRga = async () => {
   const SUBMIT_BUTTON_ID = 'fetch-answer';
   const QUERY_INPUT_ID = 'query-input';
   const RESPONSE_DIV_ID = 'response';
 
   const searchEngine = buildSearchEngine({
     configuration: {
-      ...getSampleSearchEngineConfiguration(),
+      ...(await getSampleSearchEngineConfiguration()),
       search: {
         pipeline: 'genqatest',
       },

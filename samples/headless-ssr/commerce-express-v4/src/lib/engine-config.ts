@@ -11,7 +11,7 @@ import {
 } from '@coveo/headless-ssr/commerce';
 
 export const engineConfig = {
-  configuration: getSampleCommerceEngineConfiguration(),
+  configuration: await getSampleCommerceEngineConfiguration(),
   // Every engine definition also builds the `cart`, `context` and `parameterManager` controllers,
   // from the cart, the context and the search parameters passed to `fetchStaticState()` (see
   // `server.ts`).

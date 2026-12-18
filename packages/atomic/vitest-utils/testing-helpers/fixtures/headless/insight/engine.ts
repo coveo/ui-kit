@@ -1,9 +1,6 @@
-import {
-  getSampleInsightEngineConfiguration,
-  type InsightEngine,
-  type InsightEngineConfiguration,
-} from '@coveo/headless/insight';
+import type {InsightEngine, InsightEngineConfiguration} from '@coveo/headless/insight';
 import {vi} from 'vitest';
+import {buildTestInsightEngineConfiguration} from '../sample-engine-configuration';
 
 export const buildFakeInsightEngine = ({
   implementation,
@@ -27,9 +24,7 @@ export const buildFakeInsightEngine = ({
       debug: vi.fn(),
     },
     subscribe: vi.fn(() => ({unsubscribe: vi.fn()})),
-    configuration: {
-      ...getSampleInsightEngineConfiguration(),
-    },
+    configuration: buildTestInsightEngineConfiguration(),
   };
 
   return {

@@ -92,7 +92,7 @@ Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bun
 ```ts
 const engine = buildSearchEngine({
   configuration: {
-    ...getSampleSearchEngineConfiguration(),
+    ...(await getSampleSearchEngineConfiguration()),
     analytics: {anonymous: true, analyticsClientMiddleware: (_event, payload) => payload},
   },
 });
@@ -103,7 +103,7 @@ const engine = buildSearchEngine({
 ```ts
 const engine = buildSearchEngine({
   configuration: {
-    ...getSampleSearchEngineConfiguration(),
+    ...(await getSampleSearchEngineConfiguration()),
     analytics: {
       analyticsMode: 'legacy',
       anonymous: true,
@@ -644,7 +644,7 @@ Remove `context: defineContext()` and `searchParameterManager: defineSearchParam
 
 ```ts
 export default {
-  configuration: {...getSampleCommerceEngineConfiguration()},
+  configuration: {...(await getSampleCommerceEngineConfiguration())},
   controllers: {
     productList: defineProductList({enableResults: true}),
     searchBox: defineSearchBox({options: {enableResults: true}}),
@@ -657,7 +657,7 @@ export default {
 
 ```ts
 export default {
-  configuration: {...getSampleCommerceEngineConfiguration()},
+  configuration: {...(await getSampleCommerceEngineConfiguration())},
   enableResults: {search: true, listing: true},
   controllers: {
     productList: defineProductList(),

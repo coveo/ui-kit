@@ -12,8 +12,7 @@ import {
   AtomicCommerceSortDropdown,
   AtomicLayoutSection,
 } from '@coveo/atomic-react/commerce';
-import {useMemo} from 'react';
-import {buildEngine} from '../engine';
+import {useEngine} from '../engine';
 import {ProductTemplate} from './ProductTemplate';
 
 type Props = {
@@ -23,7 +22,11 @@ type Props = {
 
 export const ListingPage = ({title, viewUrl}: Props) => {
   // `key`ed by viewUrl in the router so the engine rebuilds per listing.
-  const engine = useMemo(() => buildEngine(viewUrl), [viewUrl]);
+  const engine = useEngine(viewUrl);
+
+  if (!engine) {
+    return null;
+  }
 
   return (
     <>

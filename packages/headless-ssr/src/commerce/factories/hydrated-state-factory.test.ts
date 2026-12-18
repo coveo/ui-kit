@@ -1,5 +1,4 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {getSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import {defineCart} from '../controllers/cart/headless-cart.ssr.js';
 import {defineContext} from '../controllers/context/headless-context.ssr.js';
@@ -8,6 +7,8 @@ import {SolutionType} from '../types/controller-constants.js';
 import type {HydrateStaticStateParameters} from '../types/engine.js';
 import {buildFactory} from './build-factory.js';
 import {hydratedStaticStateFactory} from './hydrated-state-factory.js';
+import {buildSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '@coveo/headless-src/test/sample-credentials.js';
 
 vi.mock('./build-factory.js');
 
@@ -17,7 +18,7 @@ describe('hydratedStaticStateFactory', () => {
     context: defineContext(),
     cart: defineCart(),
   };
-  const options = {configuration: getSampleCommerceEngineConfiguration()};
+  const options = {configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials)};
 
   const engine = {
     dispatch: vi.fn(),

@@ -14,17 +14,13 @@ import '@/src/components/search/atomic-search-interface/atomic-search-interface.
 import '@/src/components/search/atomic-search-layout/atomic-search-layout.js';
 import '@/src/components/search/atomic-sort-dropdown/atomic-sort-dropdown.js';
 import '@/src/components/search/atomic-sort-expression/atomic-sort-expression.js';
-import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 const searchApiHarness = new MockSearchApi();
 
 async function initializeSearchInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-search-interface');
   const searchInterface = canvasElement.querySelector('atomic-search-interface');
-  await searchInterface!.initialize({
-    ...getSampleSearchEngineConfiguration(),
-    accessToken: await fetchSampleAccessToken(),
-  });
+  await searchInterface!.initialize(await getSampleSearchEngineConfiguration());
 }
 
 const {events, args, argTypes, template} = getStorybookHelpers('atomic-search-interface', {

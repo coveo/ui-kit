@@ -6,10 +6,10 @@ import {
   type SearchEngineOptions,
 } from '@coveo/headless';
 
-export const getSearchEngine = (): SearchEngine => {
+export const getSearchEngine = async (): Promise<SearchEngine> => {
   const searchEngineOptions: SearchEngineOptions = {
     configuration: {
-      ...getSampleSearchEngineConfiguration(),
+      ...(await getSampleSearchEngineConfiguration()),
       search: {
         pipeline: 'genqatest',
       },

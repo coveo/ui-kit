@@ -1,6 +1,7 @@
-import {type EngineConfiguration, getSampleSearchEngineConfiguration} from '@coveo/headless';
+import type {EngineConfiguration} from '@coveo/headless';
 import {describe, expect, it, vi} from 'vitest';
 import {getNextAnalyticsConfig} from './analytics-config';
+import {buildTestSearchEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@/src/global/environment', () => ({
   getAtomicVersion: vi.fn(() => '0.0.0'),
@@ -9,7 +10,7 @@ vi.mock('@/src/global/environment', () => ({
 describe('analytics-config', () => {
   describe('#getNextAnalyticsConfig', () => {
     const buildConfig = (analytics: EngineConfiguration['analytics']): EngineConfiguration => ({
-      ...getSampleSearchEngineConfiguration(),
+      ...buildTestSearchEngineConfiguration(),
       analytics,
     });
 

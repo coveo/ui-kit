@@ -257,62 +257,43 @@ export const engineConfigurationDefinitions: SchemaDefinition<EngineConfiguratio
   }),
 };
 
-const sampleOrganizationId = 'searchuisamples';
 const sampleConfigUrl = 'https://static.cloud.coveo.com/sample-config/v1/sample-config.json';
 
 /**
- * Fetches the current public API key of the sample organization from the Coveo CDN. The key is
- * rotated without a release, so a sample engine renews its token with this function when the
- * built-in key is rejected.
- *
- * @returns The current public API key of the sample organization.
+ * The organization ID and public API key of the Coveo sample organization.
  */
-export async function fetchSampleAccessToken(): Promise<string> {
+export interface SampleCredentials {
+  organizationId: string;
+  accessToken: string;
+}
+
+/**
+ * Fetches the organization ID and current public API key of the Coveo sample organization from the
+ * Coveo CDN. The key can be rotated without a release, so it is fetched on every call.
+ *
+ * @returns The credentials of the sample organization.
+ */
+export async function fetchSampleCredentials(): Promise<SampleCredentials> {
   const response = await fetch(sampleConfigUrl, {cache: 'no-cache'});
   if (!response.ok) {
     throw new Error(`Unable to fetch the sample configuration (HTTP ${response.status}).`);
   }
   const config: unknown = await response.json();
-  if (!isSampleConfig(config)) {
-    throw new Error('The sample configuration does not hold a sample organization API key.');
+  if (!isSampleCredentials(config)) {
+    throw new Error('The sample configuration does not hold an organization ID and an API key.');
   }
-  return config.accessToken;
+  return {organizationId: config.organizationId, accessToken: config.accessToken};
 }
 
-function isSampleConfig(config: unknown): config is {organizationId: string; accessToken: string} {
+function isSampleCredentials(config: unknown): config is SampleCredentials {
   if (typeof config !== 'object' || config === null) {
     return false;
   }
   const {organizationId, accessToken} = config as Record<string, unknown>;
   return (
-    organizationId === sampleOrganizationId && typeof accessToken === 'string' && accessToken !== ''
+    typeof organizationId === 'string' &&
+    organizationId !== '' &&
+    typeof accessToken === 'string' &&
+    accessToken !== ''
   );
-}
-
-// This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-const sampleAccessToken = 'xx564559b1-0045-48e1-953c-3addd1ee4457';
-
-export function getSampleEngineConfiguration(): EngineConfiguration {
-  return {
-    organizationId: sampleOrganizationId,
-    accessToken: sampleAccessToken,
-    renewAccessToken: fetchSampleAccessToken,
-  };
-}
-
-/**
- * Returns the `renewAccessToken` function of an engine configuration. The sample key renewal is
- * dropped when the configuration spreads a sample configuration but replaces its organization or
- * access token, so a rejected key of another organization is not replaced with the sample key.
- */
-export function getRenewAccessToken(
-  configuration: EngineConfiguration
-): EngineConfiguration['renewAccessToken'] {
-  const {renewAccessToken, organizationId, accessToken} = configuration;
-  const usesSampleCredentials =
-    organizationId === sampleOrganizationId && accessToken === sampleAccessToken;
-  if (renewAccessToken === fetchSampleAccessToken && !usesSampleCredentials) {
-    return undefined;
-  }
-  return renewAccessToken;
 }

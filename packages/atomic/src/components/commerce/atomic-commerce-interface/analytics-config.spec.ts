@@ -1,9 +1,7 @@
-import {
-  type CommerceEngineConfiguration,
-  getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/commerce';
+import type {CommerceEngineConfiguration} from '@coveo/headless/commerce';
 import {describe, expect, it, vi} from 'vitest';
 import {getAnalyticsConfig} from './analytics-config';
+import {buildTestCommerceEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
 
@@ -23,7 +21,7 @@ describe('#getAnalyticsConfig', () => {
 
   it('should merge default configuration with commerceEngineConfig.analytics', () => {
     const commerceEngineConfig: CommerceEngineConfiguration =
-      getSampleCommerceEngineConfiguration();
+      buildTestCommerceEngineConfiguration();
     const enabled = false;
     const config = getAnalyticsConfig(commerceEngineConfig, enabled);
 

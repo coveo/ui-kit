@@ -16,17 +16,13 @@ import '@/src/components/commerce/atomic-commerce-query-summary/atomic-commerce-
 import '@/src/components/commerce/atomic-commerce-search-box/atomic-commerce-search-box.js';
 import '@/src/components/commerce/atomic-commerce-sort-dropdown/atomic-commerce-sort-dropdown.js';
 import '@/src/components/common/atomic-layout-section/atomic-layout-section.js';
-import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 const commerceApiHarness = new MockCommerceApi();
 
 async function initializeCommerceInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-commerce-interface');
   const commerceInterface = canvasElement.querySelector('atomic-commerce-interface');
-  await commerceInterface!.initialize({
-    ...getSampleCommerceEngineConfiguration(),
-    accessToken: await fetchSampleAccessToken(),
-  });
+  await commerceInterface!.initialize(await getSampleCommerceEngineConfiguration());
 }
 
 const {events, args, argTypes, template} = getStorybookHelpers('atomic-commerce-interface', {

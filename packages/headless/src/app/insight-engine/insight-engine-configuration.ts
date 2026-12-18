@@ -3,7 +3,8 @@ import {nonEmptyString, requiredNonEmptyString} from '../../utils/validate-paylo
 import {
   type EngineConfiguration,
   engineConfigurationDefinitions,
-  getSampleEngineConfiguration,
+  fetchSampleCredentials,
+  type SampleCredentials,
 } from '../engine-configuration.js';
 
 /**
@@ -59,13 +60,20 @@ export const insightEngineConfigurationSchema = new Schema<InsightEngineConfigur
 const sampleInsightId = '2729db39-d7fd-4504-a06e-668c64968c95';
 
 /**
- * Creates a sample search engine configuration.
+ * Creates a sample insight engine configuration. The organization ID and API key are fetched from the
+ * Coveo CDN on every call, so the configuration keeps working when the sample API key is rotated.
  *
- * @returns The sample search engine configuration.
+ * @returns A promise that resolves to the sample insight engine configuration.
  */
-export function getSampleInsightEngineConfiguration(): InsightEngineConfiguration {
+export async function getSampleInsightEngineConfiguration(): Promise<InsightEngineConfiguration> {
+  return buildSampleInsightEngineConfiguration(await fetchSampleCredentials());
+}
+
+export function buildSampleInsightEngineConfiguration(
+  credentials: SampleCredentials
+): InsightEngineConfiguration {
   return {
-    ...getSampleEngineConfiguration(),
+    ...credentials,
     insightId: sampleInsightId,
   };
 }

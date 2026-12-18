@@ -69,7 +69,7 @@ import {
 } from '@coveo/headless/commerce';
 
 const engine = buildCommerceEngine({
-  configuration: getSampleCommerceEngineConfiguration(),
+  configuration: await getSampleCommerceEngineConfiguration(),
 });
 
 const search = buildSearch(engine);
@@ -106,7 +106,7 @@ search.executeFirstSearch();
       } from 'https://static.cloud.coveo.com/headless/v{{packageVersion}}/commerce/headless.esm.js';
 
       const engine = buildCommerceEngine({
-        configuration: getSampleCommerceEngineConfiguration(),
+        configuration: await getSampleCommerceEngineConfiguration(),
       });
 
       const search = buildSearch(engine);

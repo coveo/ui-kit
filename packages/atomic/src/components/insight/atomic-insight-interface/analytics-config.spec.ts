@@ -1,10 +1,8 @@
 /* oxlint-disable @typescript-eslint/no-explicit-any -- <> */
-import {
-  type EngineConfiguration,
-  getSampleInsightEngineConfiguration,
-} from '@coveo/headless/insight';
+import type {EngineConfiguration} from '@coveo/headless/insight';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {getAnalyticsConfig} from './analytics-config';
+import {buildTestInsightEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@/src/global/environment', () => ({
   getAtomicVersion: vi.fn(() => '0.0.0'),
@@ -16,7 +14,7 @@ describe('analytics-config', () => {
     Object.defineProperty(document, 'referrer', {value, configurable: true});
   };
   const buildConfig = (analytics: EngineConfiguration['analytics']): EngineConfiguration => ({
-    ...getSampleInsightEngineConfiguration(),
+    ...buildTestInsightEngineConfiguration(),
     analytics,
   });
 

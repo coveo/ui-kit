@@ -1,9 +1,6 @@
-import {
-  type CommerceEngine,
-  type CommerceEngineConfiguration,
-  getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/commerce';
+import type {CommerceEngine, CommerceEngineConfiguration} from '@coveo/headless/commerce';
 import {vi} from 'vitest';
+import {buildTestCommerceEngineConfiguration} from '../sample-engine-configuration';
 
 export const buildFakeCommerceEngine = ({
   implementation,
@@ -27,7 +24,7 @@ export const buildFakeCommerceEngine = ({
     },
     subscribe: vi.fn(() => ({unsubscribe: vi.fn()})),
     configuration: {
-      ...getSampleCommerceEngineConfiguration(),
+      ...buildTestCommerceEngineConfiguration(),
       commerce: {
         apiBaseUrl: 'https://fake-commerce-api.com',
       },

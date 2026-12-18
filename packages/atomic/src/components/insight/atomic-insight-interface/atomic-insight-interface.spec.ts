@@ -15,12 +15,12 @@ import './atomic-insight-interface.js';
 import {
   buildInsightEngine,
   buildResultsPerPage,
-  getSampleInsightEngineConfiguration,
   type InsightEngineConfiguration,
   type LogLevel,
   loadFieldActions,
 } from '@coveo/headless/insight';
 import {buildFakeInsightEngine} from '@/vitest-utils/testing-helpers/fixtures/headless/insight/engine.js';
+import {buildTestInsightEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@coveo/headless/insight', {spy: true});
 vi.mock('./analytics-config.js', {spy: true});
@@ -42,7 +42,7 @@ class TestElement extends LitElement implements InitializableComponent<InsightBi
 }
 
 describe('atomic-insight-interface', () => {
-  const insightEngineConfig: InsightEngineConfiguration = getSampleInsightEngineConfiguration();
+  const insightEngineConfig: InsightEngineConfiguration = buildTestInsightEngineConfiguration();
 
   const setupElement = async (
     props: {

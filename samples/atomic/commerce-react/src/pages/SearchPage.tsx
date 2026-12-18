@@ -12,12 +12,15 @@ import {
   AtomicCommerceSortDropdown,
   AtomicLayoutSection,
 } from '@coveo/atomic-react/commerce';
-import {useMemo} from 'react';
-import {buildEngine} from '../engine';
+import {useEngine} from '../engine';
 import {ProductTemplate} from './ProductTemplate';
 
 export const SearchPage = () => {
-  const engine = useMemo(() => buildEngine('https://sports.barca.group/commerce-search'), []);
+  const engine = useEngine('https://sports.barca.group/commerce-search');
+
+  if (!engine) {
+    return null;
+  }
 
   return (
     <AtomicCommerceInterface engine={engine} type="search" languageAssetsPath="/lang">

@@ -1,13 +1,9 @@
 /* oxlint-disable no-template-curly-in-string -- <> */
-import {
-  buildSearchEngine,
-  getSampleSearchEngineConfiguration,
-  type Raw,
-  type Result,
-} from '@coveo/headless';
+import {buildSearchEngine, type Raw, type Result} from '@coveo/headless';
 import {describe, expect, it, vi} from 'vitest';
 import type {Bindings} from '../components/search/atomic-search-interface/atomic-search-interface';
 import {buildStringTemplateFromResult} from './result-utils';
+import {buildTestSearchEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 describe('buildStringTemplateFromResult', () => {
   const mockRaw = {source: 'the source'} as Raw;
@@ -17,7 +13,7 @@ describe('buildStringTemplateFromResult', () => {
     raw: mockRaw,
   } as Result;
   const engine = buildSearchEngine({
-    configuration: getSampleSearchEngineConfiguration(),
+    configuration: buildTestSearchEngineConfiguration(),
   });
   const bindings = {engine} as Bindings;
 

@@ -4,7 +4,8 @@ import {nonEmptyString} from '../../utils/validate-payload.js';
 import {
   type EngineConfiguration,
   engineConfigurationDefinitions,
-  getSampleEngineConfiguration,
+  fetchSampleCredentials,
+  type SampleCredentials,
 } from '../engine-configuration.js';
 
 /**
@@ -66,13 +67,20 @@ export const recommendationEngineConfigurationSchema =
   });
 
 /**
- * Creates a sample recommendation engine configuration.
+ * Creates a sample recommendation engine configuration. The organization ID and API key are fetched from the
+ * Coveo CDN on every call, so the configuration keeps working when the sample API key is rotated.
  *
- * @returns The sample recommendation engine configuration.
+ * @returns A promise that resolves to the sample recommendation engine configuration.
  */
-export function getSampleRecommendationEngineConfiguration(): RecommendationEngineConfiguration {
+export async function getSampleRecommendationEngineConfiguration(): Promise<RecommendationEngineConfiguration> {
+  return buildSampleRecommendationEngineConfiguration(await fetchSampleCredentials());
+}
+
+export function buildSampleRecommendationEngineConfiguration(
+  credentials: SampleCredentials
+): RecommendationEngineConfiguration {
   return {
-    ...getSampleEngineConfiguration(),
+    ...credentials,
     searchHub: 'default',
   };
 }

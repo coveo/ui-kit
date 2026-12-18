@@ -38,8 +38,13 @@ import {
   AtomicSearchInterface,
   AtomicResultList,
 } from '@coveo/atomic-react';
-import {type Result, buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
-import {useMemo} from 'react';
+import {
+  type Result,
+  buildSearchEngine,
+  getSampleSearchEngineConfiguration,
+  type SearchEngine,
+} from '@coveo/headless';
+import {useEffect, useState} from 'react';
 
 const MyResultTemplateForYouTubeVideos: React.FC<{result: Result}> = ({result}) => {
   return (
@@ -115,13 +120,17 @@ const MyResultTemplateFunction = (result: Result) => {
 };
 
 const MyPage = () => {
-  const engine = useMemo(
-    () =>
-      buildSearchEngine({
-        configuration: getSampleSearchEngineConfiguration(),
-      }),
-    []
-  );
+  const [engine, setEngine] = useState<SearchEngine>();
+
+  useEffect(() => {
+    getSampleSearchEngineConfiguration().then((configuration) =>
+      setEngine(buildSearchEngine({configuration}))
+    );
+  }, []);
+
+  if (!engine) {
+    return null;
+  }
 
   return (
     <AtomicSearchInterface engine={engine}>
@@ -145,8 +154,12 @@ For example, if you want to modify the color of all result links in a template t
 
 ```tsx
 import {AtomicResultLink, AtomicSearchInterface, AtomicResultList} from '@coveo/atomic-react';
-import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
-import {useMemo} from 'react';
+import {
+  buildSearchEngine,
+  getSampleSearchEngineConfiguration,
+  type SearchEngine,
+} from '@coveo/headless';
+import {useEffect, useState} from 'react';
 
 const MyStyledResultLink: React.FC<React.ComponentProps<typeof AtomicResultLink>> = (props) => {
   return (
@@ -157,13 +170,17 @@ const MyStyledResultLink: React.FC<React.ComponentProps<typeof AtomicResultLink>
 };
 
 const MyPage = () => {
-  const engine = useMemo(
-    () =>
-      buildSearchEngine({
-        configuration: getSampleSearchEngineConfiguration(),
-      }),
-    []
-  );
+  const [engine, setEngine] = useState<SearchEngine>();
+
+  useEffect(() => {
+    getSampleSearchEngineConfiguration().then((configuration) =>
+      setEngine(buildSearchEngine({configuration}))
+    );
+  }, []);
+
+  if (!engine) {
+    return null;
+  }
 
   return (
     <AtomicSearchInterface engine={engine}>
@@ -190,8 +207,12 @@ The following is an example that makes the text of an `AtomicResultBadge` pink:
 
 ```tsx
 import {AtomicSearchInterface, AtomicResultList, AtomicResultBadge} from '@coveo/atomic-react';
-import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
-import {useMemo} from 'react';
+import {
+  buildSearchEngine,
+  getSampleSearchEngineConfiguration,
+  type SearchEngine,
+} from '@coveo/headless';
+import {useEffect, useState} from 'react';
 
 const myStyles = `
 atomic-result-badge::part(result-badge-element) {
@@ -200,13 +221,17 @@ atomic-result-badge::part(result-badge-element) {
 `;
 
 const MyPage = () => {
-  const engine = useMemo(
-    () =>
-      buildSearchEngine({
-        configuration: getSampleSearchEngineConfiguration(),
-      }),
-    []
-  );
+  const [engine, setEngine] = useState<SearchEngine>();
+
+  useEffect(() => {
+    getSampleSearchEngineConfiguration().then((configuration) =>
+      setEngine(buildSearchEngine({configuration}))
+    );
+  }, []);
+
+  if (!engine) {
+    return null;
+  }
 
   return (
     <AtomicSearchInterface engine={engine}>

@@ -50,7 +50,7 @@ import {
 
 export const {listingEngineDefinition, searchEngineDefinition, standaloneEngineDefinition} =
   defineCommerceEngine({
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: await getSampleCommerceEngineConfiguration(),
     controllers: {
       productList: defineProductList(),
       pagination: definePagination({options: {pageSize: 15}}),

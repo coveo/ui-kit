@@ -31,7 +31,7 @@ import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/head
 defineCustomElements();
 
 const engine = buildSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
 });
 const searchInterface = document.querySelector('atomic-search-interface')!;
 await customElements.whenDefined('atomic-search-interface');

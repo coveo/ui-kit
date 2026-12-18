@@ -6,7 +6,6 @@ import {spreadProps} from '@open-wc/lit-helpers';
 import {isTestMode} from '@/storybook-utils/common/is-test-mode';
 import type {AtomicCommerceRecommendationInterface} from '@/src/components/commerce/atomic-commerce-recommendation-interface/atomic-commerce-recommendation-interface.js';
 import '@/src/components/commerce/atomic-commerce-recommendation-interface/atomic-commerce-recommendation-interface.js';
-import {fetchSampleAccessToken} from '@/storybook-utils/common/sample-access-token';
 
 export const wrapInCommerceRecommendationInterface = (
   engineConfig?: Partial<CommerceEngineConfiguration>,
@@ -32,8 +31,7 @@ export const wrapInCommerceRecommendationInterface = (
       );
     const engine = buildCommerceEngine({
       configuration: {
-        ...getSampleCommerceEngineConfiguration(),
-        accessToken: await fetchSampleAccessToken(),
+        ...(await getSampleCommerceEngineConfiguration()),
         ...engineConfig,
       },
     });

@@ -67,7 +67,7 @@ import {
 } from '@coveo/headless/insight';
 
 const engine = buildInsightEngine({
-  configuration: getSampleInsightEngineConfiguration(),
+  configuration: await getSampleInsightEngineConfiguration(),
 });
 
 const resultList = buildResultList(engine);
@@ -104,7 +104,7 @@ engine.executeFirstSearch();
       } from 'https://static.cloud.coveo.com/headless/v{{packageVersion}}/insight/headless.esm.js';
 
       const engine = buildInsightEngine({
-        configuration: getSampleInsightEngineConfiguration(),
+        configuration: await getSampleInsightEngineConfiguration(),
       });
 
       const resultList = buildResultList(engine);

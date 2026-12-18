@@ -19,6 +19,6 @@ if (!viewUrl) {
 
 await customElements.whenDefined('atomic-commerce-interface');
 
-await commerceInterface.initializeWithEngine(buildEngine(viewUrl));
+await commerceInterface.initializeWithEngine(await buildEngine(viewUrl));
 
 commerceInterface.executeFirstRequest();

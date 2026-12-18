@@ -4,5 +4,5 @@
     "isolatedModules": true,
     "emitDeclarationOnly": true
   },
-  "exclude": ["./**/*.test.ts"]
+  "exclude": ["./**/*.test.ts", "./test/**"]
 }

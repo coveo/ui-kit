@@ -7,7 +7,8 @@ import {nonEmptyString} from '../../utils/validate-payload.js';
 import {
   type EngineConfiguration,
   engineConfigurationDefinitions,
-  getSampleEngineConfiguration,
+  fetchSampleCredentials,
+  type SampleCredentials,
   type SharedAnalytics,
 } from '../engine-configuration.js';
 
@@ -70,9 +71,21 @@ export const commerceEngineConfigurationSchema = new Schema<CommerceEngineConfig
   proxyBaseUrl: new StringValue({required: false, url: true}),
 });
 
-export function getSampleCommerceEngineConfiguration(): CommerceEngineConfiguration {
+/**
+ * Creates a sample commerce engine configuration. The organization ID and API key are fetched from the
+ * Coveo CDN on every call, so the configuration keeps working when the sample API key is rotated.
+ *
+ * @returns A promise that resolves to the sample commerce engine configuration.
+ */
+export async function getSampleCommerceEngineConfiguration(): Promise<CommerceEngineConfiguration> {
+  return buildSampleCommerceEngineConfiguration(await fetchSampleCredentials());
+}
+
+export function buildSampleCommerceEngineConfiguration(
+  credentials: SampleCredentials
+): CommerceEngineConfiguration {
   return {
-    ...getSampleEngineConfiguration(),
+    ...credentials,
     analytics: {
       trackingId: 'sports-ui-samples',
     },

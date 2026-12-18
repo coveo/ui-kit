@@ -1,16 +1,17 @@
-import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
+import {buildSearchEngine} from '@coveo/headless';
 import {html, LitElement} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import type {Bindings} from '../components/search/atomic-search-interface/interfaces';
 import {bindingGuard} from './binding-guard';
+import {buildTestSearchEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 describe('@bindingGuard decorator', () => {
   let element: TestElement;
   const renderSpy = vi.fn();
   const bindings = {
     engine: buildSearchEngine({
-      configuration: getSampleSearchEngineConfiguration(),
+      configuration: buildTestSearchEngineConfiguration(),
     }),
   } as Bindings;
 

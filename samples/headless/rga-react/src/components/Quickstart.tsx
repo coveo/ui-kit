@@ -18,18 +18,32 @@ import {
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
 export const AnswerGenerator = () => {
+  const [engine, setEngine] = useState<SearchEngine>();
+
+  useEffect(() => {
+    let ignore = false;
+    getSampleSearchEngineConfiguration().then((configuration) => {
+      if (!ignore) {
+        const searchEngineOptions: SearchEngineOptions = {
+          configuration: {
+            ...configuration,
+          },
+        };
+
+        setEngine(buildSearchEngine(searchEngineOptions));
+      }
+    });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  return engine ? <AnswerGeneratorWithEngine engine={engine} /> : null;
+};
+
+const AnswerGeneratorWithEngine = ({engine}: {engine: SearchEngine}) => {
   const [rgaState, setRgaState] = useState<GeneratedAnswerState | undefined>();
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const engine: SearchEngine = useMemo(() => {
-    const searchEngineOptions: SearchEngineOptions = {
-      configuration: {
-        ...getSampleSearchEngineConfiguration(),
-      },
-    };
-
-    return buildSearchEngine(searchEngineOptions);
-  }, []);
 
   const {generatedAnswer, updateQuery, logSearchboxSubmit, executeSearch} = useMemo(() => {
     const {updateQuery}: QueryActionCreators = loadQueryActions(engine);

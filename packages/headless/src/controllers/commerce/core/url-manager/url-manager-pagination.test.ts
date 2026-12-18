@@ -6,7 +6,7 @@ import {
   buildCommerceEngine,
   type CommerceEngine,
 } from '../../../../app/commerce-engine/commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+import {buildSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
 import {stateKey} from '../../../../app/state-key.js';
 import {setPageSize} from '../../../../features/commerce/pagination/pagination-actions.js';
 import {selectQuerySuggestion} from '../../../../features/commerce/query-suggest/query-suggest-actions.js';
@@ -17,6 +17,7 @@ import {
   buildRelevanceSortCriterion,
   SortDirection,
 } from '../../../../features/commerce/sort/sort.js';
+import {testSampleCredentials} from '../../../../test/sample-credentials.js';
 import {buildProductListing} from '../../product-listing/headless-product-listing.js';
 import {buildSearch} from '../../search/headless-search.js';
 
@@ -53,7 +54,7 @@ describe('commerce URL manager and pagination', () => {
   let engine: CommerceEngine;
 
   beforeEach(() => {
-    const configuration = getSampleCommerceEngineConfiguration();
+    const configuration = buildSampleCommerceEngineConfiguration(testSampleCredentials);
     engine = buildCommerceEngine({
       configuration: {
         ...configuration,
