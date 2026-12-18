@@ -69,7 +69,7 @@ export async function getSampleInsightEngineConfiguration(): Promise<InsightEngi
   return buildSampleInsightEngineConfiguration(await fetchSampleCredentials());
 }
 
-export function buildSampleInsightEngineConfiguration(
+function buildSampleInsightEngineConfiguration(
   credentials: SampleCredentials
 ): InsightEngineConfiguration {
   return {

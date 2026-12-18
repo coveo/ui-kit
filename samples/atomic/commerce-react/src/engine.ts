@@ -11,7 +11,7 @@ import {useEffect, useState} from 'react';
  * identifies the current page: for a product listing it selects which listing
  * to load; for search it identifies the commerce-search page.
  */
-export async function buildEngine(viewUrl: string) {
+async function buildEngine(viewUrl: string) {
   const {context, ...rest} = await getSampleCommerceEngineConfiguration();
   return buildCommerceEngine({
     configuration: {
