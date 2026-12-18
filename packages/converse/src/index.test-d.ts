@@ -312,12 +312,14 @@ test("types the app's page actions from the contracts' SessionShell, initialize 
   // @ts-expect-error The payload is the action's own.
   void session.dispatchAction({event: {name: 'productView', context: {productId: 1}}});
 
-  // A constant typed with the contract package's union of SessionShell actions, as
-  // `@coveo/converse-schema`'s `SessionShellAction`, passes once narrowed to a page action.
-  type SessionShellAction =
+  // A constant typed with a union of SessionShell actions that holds `initialize`, as these
+  // contracts declare it, passes once narrowed to a page action.
+  type ShellActionWithInitialize =
     | {event: {name: 'initialize'; context: Record<string, never>}}
     | {event: {name: 'productView'; context: {productId: string; name?: string}}};
-  const viewed: SessionShellAction = {event: {name: 'productView', context: {productId: 'b'}}};
+  const viewed: ShellActionWithInitialize = {
+    event: {name: 'productView', context: {productId: 'b'}},
+  };
   void session.dispatchAction(viewed);
   // A component's `updateCart` typed as such type-checks; its `analyticsRef` is withheld at runtime.
   const clicked: {event: {name: 'updateCart'; context: CartChange & {analyticsRef?: string}}} = {
@@ -327,6 +329,70 @@ test("types the app's page actions from the contracts' SessionShell, initialize 
 
   // A session typed with concrete contracts is still a `Session`.
   expectTypeOf(session).toMatchTypeOf<Session>();
+});
+
+// Stand-ins for a contract package whose `SessionShell` declares the page actions only, as
+// `@coveo/converse-schema` does: its contracts, and a `SessionShellAction` written by hand after
+// the type that package generates, the union of each action's `{event: {name, context}}`. Built
+// from the same payloads, it checks the type `PageAction` derives, not the published one.
+const productViewPayload = z.strictObject({
+  productId: z.string().min(1),
+  name: z.string().optional(),
+  price: z.number().nullable().optional(),
+});
+const updateCartPayload = z.strictObject({
+  productId: z.string().min(1),
+  quantity: z.number().int().min(1),
+  operation: z.enum(['add', 'remove', 'setQuantity']),
+});
+const purchasePayload = z.strictObject({
+  products: z.array(z.strictObject({productId: z.string(), quantity: z.number()})),
+  transaction: z.strictObject({id: z.string(), revenue: z.number()}),
+});
+const pageActionContracts = z.discriminatedUnion('component', [
+  z.looseObject({
+    component: z.literal('SessionShell'),
+    actions: z
+      .object({
+        productView: z.object({payload: productViewPayload}),
+        updateCart: z.object({payload: updateCartPayload}),
+        purchase: z.object({payload: purchasePayload}),
+      })
+      .optional(),
+  }),
+]);
+const sessionShellActionSchema = z.union([
+  z.object({event: z.object({name: z.literal('productView'), context: productViewPayload})}),
+  z.object({event: z.object({name: z.literal('updateCart'), context: updateCartPayload})}),
+  z.object({event: z.object({name: z.literal('purchase'), context: purchasePayload})}),
+]);
+type SessionShellAction = z.infer<typeof sessionShellActionSchema>;
+
+test('passes a SessionShellAction of page actions only, even as a parameter', () => {
+  const session = createSession({
+    contracts: pageActionContracts,
+    catalogId: 'my-catalog-id',
+    organizationId: 'my-org',
+    accessToken: 'xx-token',
+    agentConfigurationId: '00000000-0000-0000-0000-000000000000',
+    trackingId: 'my-tracking-id',
+    navigatorContextProvider: () => ({
+      clientId: 'my-client-id',
+      location: null,
+      referrer: null,
+      userAgent: null,
+      language: 'en',
+      country: 'US',
+      currency: 'USD',
+    }),
+  });
+
+  expectTypeOf<SessionShellAction>().toEqualTypeOf<PageAction<typeof pageActionContracts>>();
+  // A parameter isn't narrowed: it passes because the two types are equal.
+  function report(action: SessionShellAction): void {
+    void session.dispatchAction(action);
+  }
+  void report;
 });
 
 test('types no page action without a SessionShell, or from structural contracts', () => {

@@ -12,7 +12,7 @@ The package is in public beta. It is published as `0.x`: breaking changes ship i
 
 ```sh
 npm i @coveo/converse zod
-npm i --save-exact @coveo/converse-schema@1.0.0-beta.66
+npm i --save-exact @coveo/converse-schema@1.0.0-beta.67
 ```
 
 - `zod` is a peer dependency, in the range `3.25.76 || ^4`. `@coveo/converse-schema` declares its own `zod` peer range, so install a version both accept.
@@ -231,9 +231,7 @@ const productView: SessionShellAction = {
 void session.dispatchAction(productView);
 ```
 
-`dispatchAction` accepts the page actions as `PageAction<typeof ComponentContractsSchema>`, a type it derives from your contracts, so a page action written in the call type-checks too, and `initialize`, a component's action or an `analyticsRef` doesn't. No page action type-checks on a `Session` typed with the structural `ContractsSchema` rather than your contracts.
-
-While the schema declares `initialize` on `SessionShell`, as 1.0.0-beta.66 does, `SessionShellAction` includes it. A value of that type then passes only where TypeScript has narrowed it from its initializer, as in the example above, not as a function parameter, imported from another module or in a function declaration: type those with `PageAction<typeof ComponentContractsSchema>`.
+`dispatchAction` takes the page actions as `PageAction<typeof ComponentContractsSchema>`, a type it derives from your contracts. A page action typed with it, or written in the call, type-checks too, and `initialize`, a component's action or an `analyticsRef` doesn't. No page action type-checks on a `Session` typed with the structural `ContractsSchema` rather than your contracts.
 
 - Its payload is validated against `SessionShell`'s contract before it is sent. An unknown name, `initialize`, which only the session sends, or an invalid payload is dropped with a warning in development. A page action never carries an `analyticsRef`: its payload rejects one.
 - It is sent as a [log-only action](#log-only-actions) is, with no surface: at once, whatever request is in flight, with `keepalive`, and never aborted. Nothing from its answer is applied, it is listed nowhere, and a failure is only a warning in development, never retried.

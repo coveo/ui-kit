@@ -264,7 +264,6 @@ These are intentionally **not yet implemented**:
 - **Interim surface derivation** from raw activities (ADR-015 interim) — see above. It is retired once the server sends typed routing.
 - **Renderer stream bypasses validation** — `session.a2uiMessages` is built from raw activities, so inbound ops that in-transit validation drops from `session.state` still reach the renderer, and so do the node states of a `createSurface.dataModel` that validation leaves out of `session.state`. A fix must cover both: filtering only the streamed `updateDataModel` ops still lets those seeded states through.
 - **Enforced action-payload typing at the renderer boundary** — the renderer hands `dispatchAction` a loosely typed action, so per-component action typing is applied by convention (the consumer opts into the contract package's action types) rather than enforced at the boundary ([ADR-016](./adr/0016-inline-state-consumption-remove-remote-controller.md)). Recoverable later if the package owns binding resolution.
-- **Page actions** — [ADR-022](./adr/0022-session-shell-page-actions.md) (`SessionShell` page actions with no surface) is accepted but not implemented.
 
 ## How a turn flows end-to-end
 
