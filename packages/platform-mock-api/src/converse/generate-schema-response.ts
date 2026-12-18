@@ -63,6 +63,14 @@ function withSessionKeys(events: ConverseEvent[], keys: SessionKeys): ConverseEv
   );
 }
 
+// `buildConversationResponse` builds `turn_started` and `turn_complete` with placeholder session
+// keys, and they are the only events of this mock that carry them.
+function withoutSessionKeys(events: ConverseEvent[]): ConverseEvent[] {
+  return events.map((event) =>
+    event.event === 'turn_started' || event.event === 'turn_complete' ? {...event, data: {}} : event
+  );
+}
+
 function isInitialize(action: SchemaAction): boolean {
   return action.name === 'initialize' && !action.surfaceId && !action.sourceComponentId;
 }
@@ -418,13 +426,7 @@ function buildLogOnlyResponse(session?: SessionKeys) {
     includeFinalStateSnapshot: false,
   });
   return buildStreamingResponse(
-    session
-      ? withSessionKeys(events, session)
-      : events.map((event) =>
-          event.event === 'turn_started' || event.event === 'turn_complete'
-            ? {...event, data: {}}
-            : event
-        ),
+    session ? withSessionKeys(events, session) : withoutSessionKeys(events),
     {delayBetweenMessages: 0}
   );
 }
