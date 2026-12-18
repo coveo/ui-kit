@@ -57,7 +57,7 @@
     border-color var(--transition-normal);
 }
 
-.card:hover {
+.card:has(.link):hover {
   border-color: var(--color-border-active);
   box-shadow: 0 4px 12px var(--color-shadow);
 }
