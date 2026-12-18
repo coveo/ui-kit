@@ -9,6 +9,7 @@ related:
   - ./0020-cached-and-concurrent-actions.md
   - ./0021-delivered-log-actions.md
   - thermidor-schema/ADR-021 (session shell)
+  - converse-schema/ADR-033 (`initialize` outside `SessionShell`)
   - https://coveord.atlassian.net/wiki/spaces/RD/pages/7176880290/Thermidor+Analytics
   - https://coveord.atlassian.net/browse/KIT-6813
 ---
@@ -221,6 +222,32 @@ agent-gateway:
   action.
 - agent-gateway documents page actions in `docs/commerce-protocol.md`, so any consumer can send
   them. The Explore team, which owns agent-gateway, reviews this ADR.
+
+## Amendment: `initialize` is declared by no component
+
+Accepted on 2026-12-14 (KIT-6817). The schema's `SessionShellAction` held `initialize`, the one
+action of `SessionShell` that is not a page action, so a constant typed with it passed
+`dispatchAction` only where TypeScript kept it narrowed to the action it holds: not in a function
+declaration, as a parameter, or imported. converse-schema/ADR-033 moves `initialize` out of
+`SessionShell` to an action definition that no component declares. This ADR's mentions of
+`initialize` on `SessionShell` describe the schema before it.
+
+- **The page actions are the actions of `SessionShell`**, with no exception. Its description
+  states the rule.
+- **`SessionShellAction` holds the page actions only**, so a constant typed with it type-checks
+  wherever it is passed to `dispatchAction`:
+
+  ```ts
+  function onProductPageLoad() {
+    void session.dispatchAction(productViewAction);
+  }
+  ```
+
+- **`dispatchAction` still excludes `initialize`**, from its type and at runtime, for contracts
+  from before converse-schema/ADR-033, which declare it on `SessionShell`.
+- **Only page actions are validated against `SessionShell`'s contract.** The session no longer
+  validates `initialize` against the contracts
+  ([ADR-018, as amended](./0018-session-scoped-surfaces-and-initialize.md#amendment-initialize-is-declared-by-no-component)).
 
 ## Considered Options
 

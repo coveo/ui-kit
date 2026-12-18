@@ -15,6 +15,7 @@ import {
   type ConverseHandler,
 } from '../../test/session.js';
 import {SUGGESTIONS_DEBOUNCE_MS} from '../QuerySuggestions/QuerySuggestions.js';
+import {ProductPagesContext, type ProductPages} from '../product-link.js';
 import {INSTANT_PRODUCTS_SETTLE_MS, PRODUCTS_PANEL_MEDIA_QUERY} from './InstantProducts.js';
 
 afterEach(() => {
@@ -37,12 +38,18 @@ const pause = () =>
 async function renderSearchBox({
   wide = true,
   handler = answerInstantProductsShell,
-}: {wide?: boolean; handler?: ConverseHandler} = {}) {
+  pages = null,
+}: {wide?: boolean; handler?: ConverseHandler; pages?: ProductPages | null} = {}) {
   stubScreen({wide});
   const onSubmit = vi.fn();
   const test = createTestSession(handler);
   const dispatchAction = vi.spyOn(test.session, 'dispatchAction');
-  renderWithSession(<SessionSearchBox onSubmit={onSubmit} busy={false} />, test.session);
+  renderWithSession(
+    <ProductPagesContext.Provider value={pages}>
+      <SessionSearchBox onSubmit={onSubmit} busy={false} />
+    </ProductPagesContext.Provider>,
+    test.session
+  );
   const textarea = await findSearchBox();
   textarea.focus();
   const type = (value: string) => fireEvent.change(textarea, {target: {value}});
@@ -437,6 +444,27 @@ describe('InstantProducts keyboard navigation', () => {
     expect(open).toHaveBeenCalledTimes(2);
   });
 
+  it("opens the highlighted product's page in the app when the app has product pages", async () => {
+    const open = vi.fn();
+    vi.stubGlobal('open', open);
+    const pages = {href: (id: string) => `/?product=${id}`, keep: vi.fn(), open: vi.fn()};
+    const {type, textarea} = await renderSearchBox({pages});
+    type('surf');
+    await waitFor(() => expect(productsShown()).toBe('Products for surf boards'));
+
+    fireEvent.keyDown(textarea, {key: 'ArrowDown'});
+    fireEvent.keyDown(textarea, {key: 'ArrowRight'});
+    fireEvent.keyDown(textarea, {key: 'Enter'});
+
+    expect(pages.open).toHaveBeenCalledWith(
+      expect.objectContaining({
+        productId: 'surf boards product',
+        clickUri: 'https://example.com/surf%20boards%20product',
+      })
+    );
+    expect(open).not.toHaveBeenCalled();
+  });
+
   it('sends nothing more once the shopper comes back from an opened product', async () => {
     vi.stubGlobal('open', vi.fn());
     const {type, textarea, actions, queriesSent} = await renderSearchBox();
@@ -472,6 +500,7 @@ describe('InstantProducts children', () => {
   const children = [
     {
       permanentid: 'board-white',
+      analyticsRef: '',
       ec_name: 'Surf board, white',
       ec_price: 400,
       clickUri: 'https://example.com/board-white',
@@ -479,6 +508,7 @@ describe('InstantProducts children', () => {
     },
     {
       permanentid: 'board-blue',
+      analyticsRef: '',
       ec_name: 'Surf board, blue',
       ec_price: 420,
       clickUri: 'https://example.com/board-blue',

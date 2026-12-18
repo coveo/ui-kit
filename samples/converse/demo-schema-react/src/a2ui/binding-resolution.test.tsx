@@ -7,7 +7,7 @@ import {mountSurface} from './mount-surface.harness.js';
  *
  * This drives the whole A2-UI v1.0 pipeline: a `createSurface` carrying `{'@path'}` bindings and
  * `updateDataModel` writes to `/state/<id>/...`. The binder classifies each catalog prop field
- * from its `XxxPropsSchema` (`@coveo/thermidor-schema/zod3`) and resolves the binding before the
+ * from its `XxxPropsSchema` (`@coveo/converse-schema/zod3`) and resolves the binding before the
  * component renders. An unresolved binding would reach `NextActionsBar` as an object, and it would
  * throw `actions.map is not a function`.
  *

@@ -91,7 +91,7 @@ describe('atomic-result-date', () => {
       const element = await renderComponent({field: 'date'});
 
       expect(element).toBeDefined();
-      expect(element.textContent?.trim()).toBe('3/9/2021');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('3/9/2021');
     });
 
     it('should render the date with custom format', async () => {
@@ -101,7 +101,7 @@ describe('atomic-result-date', () => {
       });
 
       expect(element).toBeDefined();
-      expect(element.textContent?.trim()).toBe('2021-09-03');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('2021-09-03');
     });
 
     describe('when #format is a localized format', () => {
@@ -117,7 +117,7 @@ describe('atomic-result-date', () => {
 
         const element = await renderComponent({field: 'date', format: 'L'});
 
-        expect(element.textContent?.trim()).toBe(expected);
+        expect(element.shadowRoot?.textContent?.trim()).toBe(expected);
       });
     });
   });
@@ -181,7 +181,7 @@ describe('atomic-result-date', () => {
         result: resultWithYesterday,
       });
 
-      expect(element.textContent?.trim()).toBe('Yesterday');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('Yesterday');
     });
 
     it('should render relative time for today date', async () => {
@@ -199,7 +199,7 @@ describe('atomic-result-date', () => {
         result: resultWithToday,
       });
 
-      expect(element.textContent?.trim()).toBe('Today');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('Today');
     });
 
     it('should render relative time for tomorrow date', async () => {
@@ -217,7 +217,7 @@ describe('atomic-result-date', () => {
         result: resultWithTomorrow,
       });
 
-      expect(element.textContent?.trim()).toBe('Tomorrow');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('Tomorrow');
     });
 
     it('should use format for older dates', async () => {
@@ -235,7 +235,7 @@ describe('atomic-result-date', () => {
         result: resultWithOldDate,
       });
 
-      expect(element.textContent?.trim()).toBe('15/1/2020');
+      expect(element.shadowRoot?.textContent?.trim()).toBe('15/1/2020');
     });
 
     it('should render the weekday for a date in the next 2 to 6 days', async () => {
@@ -253,7 +253,7 @@ describe('atomic-result-date', () => {
         result: resultInThreeDays,
       });
 
-      expect(element.textContent?.trim()).toBe(date.format('dddd'));
+      expect(element.shadowRoot?.textContent?.trim()).toBe(date.format('dddd'));
     });
 
     it('should render the weekday for a date in the last 2 to 6 days', async () => {
@@ -271,7 +271,7 @@ describe('atomic-result-date', () => {
         result: resultThreeDaysAgo,
       });
 
-      expect(element.textContent?.trim()).toBe(`Last ${date.format('dddd')}`);
+      expect(element.shadowRoot?.textContent?.trim()).toBe(`Last ${date.format('dddd')}`);
     });
 
     describe('when the dayjs locale has a region', () => {
@@ -297,7 +297,7 @@ describe('atomic-result-date', () => {
           result: resultWithToday,
         });
 
-        expect(element.textContent?.trim()).toBe('Today');
+        expect(element.shadowRoot?.textContent?.trim()).toBe('Today');
       });
 
       it('should use format for older dates', async () => {
@@ -315,7 +315,7 @@ describe('atomic-result-date', () => {
           result: resultWithOldDate,
         });
 
-        expect(element.textContent?.trim()).toBe('2020-01-15');
+        expect(element.shadowRoot?.textContent?.trim()).toBe('2020-01-15');
       });
     });
   });

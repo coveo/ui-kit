@@ -57,6 +57,7 @@ describe('engine privacy (disableBrowserPrivacySignals)', () => {
   });
 
   it('has no effect when analyticsMode is omitted (existing behavior preserved)', () => {
+    // @ts-expect-error JavaScript callers can still pass it without analyticsMode
     options.configuration.analytics = {disableBrowserPrivacySignals: true};
     vi.mocked(utils.doNotTrack).mockReturnValue(true);
 
@@ -68,6 +69,7 @@ describe('engine privacy (disableBrowserPrivacySignals)', () => {
   it('has no effect in next mode', () => {
     options.configuration.analytics = {
       analyticsMode: 'next',
+      // @ts-expect-error JavaScript callers can still pass it in next mode
       disableBrowserPrivacySignals: true,
     };
     vi.mocked(utils.doNotTrack).mockReturnValue(true);

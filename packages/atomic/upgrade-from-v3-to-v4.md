@@ -372,6 +372,77 @@ The `fields-to-include-in-citations` attribute of `atomic-generated-answer` and 
 
 Write the attribute as a JSON array, or set the `fieldsToIncludeInCitations` property to an array of strings in JavaScript, React or Angular. A string property value is ignored.
 
+### Result and product templates
+
+#### Field components in shadow DOM <!-- KIT-6954 -->
+
+The field and action components that you put in a result or product template now render their markup in their own shadow root, so a `<style>` element in the template, or page CSS, no longer reaches the elements inside them. Style them from the template's `<style>` element through the parts listed below, such as `atomic-result-text::part(highlight)`, or through the CSS custom properties, which also inherit from page CSS, such as `atomic-result-list { --atomic-result-link-color: darkblue; }`. Page CSS can't use the parts: the lists render each item in their own shadow root, so a rule such as `atomic-result::part(highlight)` doesn't reach the fields of a listed item. The layout of the fields doesn't change.
+
+**Atomic Version 3**
+
+```html
+<atomic-result-template>
+  <template>
+    <style>
+      atomic-result-text b {
+        background-color: yellow;
+      }
+      atomic-result-link a {
+        color: darkblue;
+      }
+    </style>
+    <atomic-result-section-title
+      ><atomic-result-link></atomic-result-link
+    ></atomic-result-section-title>
+  </template>
+</atomic-result-template>
+```
+
+**Atomic Version 4**
+
+```html
+<atomic-result-template>
+  <template>
+    <style>
+      atomic-result-link::part(highlight) {
+        background-color: yellow;
+      }
+      atomic-result-link {
+        --atomic-result-link-color: darkblue;
+      }
+    </style>
+    <atomic-result-section-title
+      ><atomic-result-link></atomic-result-link
+    ></atomic-result-section-title>
+  </template>
+</atomic-result-template>
+```
+
+Replace each selector that reaches inside a field with its part or custom property:
+
+| Atomic Version 3 selector                                                                                                                                         | Atomic Version 4 replacement                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-result-text b`                                                                                                                                            | `atomic-result-text::part(highlight)`                                                                                                                                                                                                                                                                                         |
+| `atomic-result-link a`                                                                                                                                            | `atomic-result-link::part(link)`, or `--atomic-result-link-color`, `--atomic-result-link-hover-color` and `--atomic-result-link-visited-color`                                                                                                                                                                                |
+| `atomic-result-link atomic-result-text b`                                                                                                                         | `atomic-result-link::part(highlight)`                                                                                                                                                                                                                                                                                         |
+| `atomic-result-printable-uri ul`, `li`, `a`, `button`                                                                                                             | `atomic-result-printable-uri::part(list)`, `::part(list-item)`, `::part(link)`, `::part(ellipsis-button)`                                                                                                                                                                                                                     |
+| `atomic-result-printable-uri .result-printable-uri-separator`                                                                                                     | `atomic-result-printable-uri::part(separator)`                                                                                                                                                                                                                                                                                |
+| `atomic-result-image img`                                                                                                                                         | `atomic-result-image::part(image)`, or `--atomic-result-image-object-fit`                                                                                                                                                                                                                                                     |
+| `atomic-result-fields-list > *::after` (the dividers)                                                                                                             | `--atomic-result-fields-list-divider-color`, `-width`, `-height` and `-spacing`; the children stay in the template, so `atomic-result-fields-list > .my-field` still works                                                                                                                                                    |
+| `atomic-product-text b`                                                                                                                                           | `atomic-product-text::part(highlight)`                                                                                                                                                                                                                                                                                        |
+| `atomic-product-link a`                                                                                                                                           | `atomic-product-link::part(link)`, or `--atomic-product-link-color`, `--atomic-product-link-hover-color` and `--atomic-product-link-visited-color`                                                                                                                                                                            |
+| `atomic-product-price div`, `atomic-product-price .original-price`                                                                                                | `atomic-product-price::part(price)`, `atomic-product-price::part(original-price)`                                                                                                                                                                                                                                             |
+| `atomic-product-rating .rating-details`                                                                                                                           | `atomic-product-rating::part(rating-details)`, next to the existing `value-rating` and `value-rating-icon` parts                                                                                                                                                                                                              |
+| `atomic-product-description .expandable-text`, `.expandable-text-button` (and the same in `atomic-product-excerpt`)                                               | `::part(expandable-text)`, `::part(expandable-text-button)`                                                                                                                                                                                                                                                                   |
+| `atomic-product-children .product-child`, `img`                                                                                                                   | `atomic-product-children::part(child)`, `::part(active-child)`, `::part(child-image)`, `::part(more-button)` and `::part(label)`, or `--atomic-product-child-width`, `-height`, `-max-width` and `-aspect-ratio`, set on `atomic-product-children` from the template's `<style>`, since the sections set them in every layout |
+| `atomic-insight-result-action button`, `atomic-icon` (and the same in `atomic-insight-result-attach-to-case-action` and `atomic-insight-result-quickview-action`) | `::part(result-action-button)`, `::part(result-action-icon)` and `::part(result-action-container)`, or `--atomic-insight-result-action-size`                                                                                                                                                                                  |
+| `atomic-insight-result-action-bar button`, `atomic-insight-result-action-bar atomic-icon`                                                                         | `atomic-insight-result-action-bar > *::part(result-action-button)`, `atomic-insight-result-action-bar > *::part(result-action-icon)`                                                                                                                                                                                          |
+| `atomic-ipx-result-link a`                                                                                                                                        | `atomic-ipx-result-link::part(link)`, or `--atomic-ipx-result-link-color`, `--atomic-ipx-result-link-hover-color` and `--atomic-ipx-result-link-visited-color`                                                                                                                                                                |
+| `atomic-insight-tabs atomic-tab-bar`, `atomic-insight-tabs [role="tablist"]` (and the same in `atomic-ipx-tabs`)                                                  | Style the tabs themselves, which stay children of `atomic-insight-tabs` or `atomic-ipx-tabs`                                                                                                                                                                                                                                  |
+| `atomic-insight-tabs atomic-tab-bar::part(popover-button)` and the other popover parts (and the same in `atomic-ipx-tabs`)                                        | `atomic-insight-tabs::part(popover-button)`, `::part(value-label)`, `::part(arrow-icon)`, `::part(backdrop)`, `::part(overflow-tabs)` and `::part(popover-tab)`, which the wrappers forward                                                                                                                                   |
+
+Content that you slot into `atomic-result-link`, `atomic-product-link`, `atomic-ipx-result-link` or `atomic-result-fields-list` stays in the template, and the template's `<style>` element still styles it, but it's no longer a descendant of the field's `<a>` element. The link components still show their default title when their default slot is empty or holds only whitespace, such as a link that holds only an `attributes` slot; any other content replaces it. The `textContent` and `innerHTML` of a field host no longer hold the rendered value, and `:empty` matches a field host that renders a value: read the value from the result or product instead. `atomic-result-date`, `atomic-result-number`, `atomic-result-localized-text`, `atomic-result-timespan`, `atomic-result-html` and `atomic-product-numeric-field-value` have no part, since they render text, or `atomic-html`, which already had its own shadow root.
+
 ### Entry points
 
 #### CommonJS build <!-- KIT-6872 KIT-6873 -->
@@ -409,12 +480,63 @@ import {defineCustomElements} from '@coveo/atomic/loader';
 import {defineCustomElements, initializeBindings} from '@coveo/atomic';
 ```
 
-`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular and Atomic React import those same files, and once esbuild keeps a file, it keeps their import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.20 MB to 2.59 MB and the registered components from 26 to 203. In an app without a wrapper, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
+`defineCustomElements` holds one dynamic `import()` per Atomic component. When esbuild splits code into several files, it keeps the file behind every `import()`, even when your app never calls the function ([esbuild issue 3252](https://github.com/evanw/esbuild/issues/3252)). Atomic Angular imports those same files from `@coveo/atomic/components`, and once esbuild keeps a file, it keeps that import of it too, so the page loads and registers components it doesn't use. On a small Angular page built with Angular CLI's default builder, which runs esbuild, importing a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, takes the JavaScript from 1.16 MB to 2.47 MB and the registered components from 25 to 199. With Atomic React, or in an app without a wrapper that imports each component from its own entry point, such as `@coveo/atomic/components/atomic-facet`, the same import registers no extra component: the page loads about 0.1 MB more, split into many more files. Importing classes from `@coveo/atomic/components` instead also registers components the page doesn't use. Type-only imports aren't affected, and neither is Atomic loaded from the CDN.
 
 Build your app with a bundler that drops the unused imports:
 
 - **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. Angular CLI's default builder (`@angular/build:application`) avoids the cost only when your app imports nothing but types from `@coveo/atomic`. An app that needs a value, such as `initializeBindings` in a custom component, has two choices: move to Nx's builder, or keep Angular CLI's builder and its larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
+
+#### Classes imported from `@coveo/atomic/components` with esbuild <!-- KIT-6159 -->
+
+With esbuild, which Angular CLI's default builder runs, importing one class from `@coveo/atomic/components`, as Atomic Angular does, also bundled and registered many components that the app didn't use. esbuild now keeps only the components your app uses, so a component that your app inserts only as HTML, such as through `innerHTML`, is no longer registered unless you import it. This doesn't apply to an app that also imports a value from `@coveo/atomic`: see "`defineCustomElements` and esbuild".
+
+**Atomic Version 3**
+
+```ts
+import {AtomicSearchInterface} from '@coveo/atomic/components';
+
+container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+```
+
+**Atomic Version 4**
+
+```ts
+import {AtomicSearchInterface} from '@coveo/atomic/components';
+import '@coveo/atomic/components/atomic-text';
+
+container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+```
+
+Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it. In an app that uses Atomic Angular or Atomic React, add `@coveo/atomic` to the app's dependencies at the exact version that the wrapper depends on, so that only one copy gets installed.
+
+#### Atomic React components with Next.js or esbuild <!-- KIT-6160 -->
+
+Atomic React now ships one module per component, each importing its component from `@coveo/atomic/components/<tag>`. With Next.js, whether it builds with Turbopack or webpack, and with esbuild in an app that imports a value from `@coveo/atomic`, such as `initializeBindings`, importing Atomic React components also bundled and registered many Atomic components that the app didn't render. The page now registers only the components that your app renders, so a tag that your app writes only as HTML, such as a lowercase tag in JSX, is no longer registered unless you import it.
+
+**Atomic Version 3**
+
+```tsx
+import {AtomicSearchBox} from '@coveo/atomic-react';
+
+<>
+  <AtomicSearchBox />
+  <atomic-query-summary></atomic-query-summary>
+</>;
+```
+
+**Atomic Version 4**
+
+```tsx
+import {AtomicQuerySummary, AtomicSearchBox} from '@coveo/atomic-react';
+
+<>
+  <AtomicSearchBox />
+  <AtomicQuerySummary />
+</>;
+```
+
+Render the Atomic React component of each Atomic component. For a tag that your app inserts as HTML, such as through `innerHTML`, import its entry point, `@coveo/atomic/components/<tag>`. Apps built with Vite, Rspack or webpack outside Next.js already needed it. To import an entry point, add `@coveo/atomic` to your app's dependencies at the exact version that Atomic React depends on, so that only one copy gets installed.
 
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
 
@@ -517,6 +639,62 @@ In `atomic-search-box` and `atomic-commerce-search-box`, the option to clear the
 
 To keep the clear option as the first suggestion, set `clear-recent-button-position` to `top`. Otherwise, move your styles to the `recent-query-clear-button` and `recent-query-title` parts.
 
+### Translations
+
+#### `coveo-online-help` translation key <!-- KIT-4438 -->
+
+The documentation link of `atomic-query-error`, `atomic-commerce-query-error`, `atomic-insight-query-error` and `atomic-recs-error` now reads "Coveo documentation", since the "Coveo Online Help" site no longer exists. Its translation key is renamed from `coveo-online-help` to `coveo-documentation`.
+
+**Atomic Version 3**
+
+```ts
+searchInterface.i18n.addResourceBundle('en', 'translation', {
+  'coveo-online-help': 'Read the docs',
+});
+```
+
+**Atomic Version 4**
+
+```ts
+searchInterface.i18n.addResourceBundle('en', 'translation', {
+  'coveo-documentation': 'Read the docs',
+});
+```
+
+If you register your own translation for this link, rename its key to `coveo-documentation`. A translation still registered under `coveo-online-help` is ignored, without an error, and the link shows the default text. Otherwise, there's nothing to do.
+
+### Analytics
+
+#### Coveo UA-only analytics options <!-- KIT-6961 -->
+
+The `initialize` method of `atomic-search-interface`, `atomic-recs-interface` and `atomic-insight-interface` takes the Headless engine configuration, whose `analytics` option is now typed by protocol: `analyticsClientMiddleware`, `anonymous` and `disableBrowserPrivacySignals` are TypeScript errors unless `analyticsMode` is `'legacy'`.
+
+**Atomic Version 3**
+
+```ts
+await searchInterface.initialize({
+  accessToken: '<ACCESS_TOKEN>',
+  organizationId: '<ORGANIZATION_ID>',
+  analytics: {anonymous: true},
+});
+```
+
+**Atomic Version 4**
+
+```ts
+await searchInterface.initialize({
+  accessToken: '<ACCESS_TOKEN>',
+  organizationId: '<ORGANIZATION_ID>',
+  analytics: {analyticsMode: 'legacy', anonymous: true},
+});
+```
+
+If you use Coveo UA, set `analyticsMode: 'legacy'` in `initialize`; otherwise, remove these options. The same applies to the `initialize` method of the Atomic Angular wrappers.
+
+Without `analyticsMode`, the interfaces now build the same analytics configuration as with `analyticsMode: 'next'`, the Headless default. They no longer add their Coveo UA analytics client middleware, and `atomic-insight-interface` now reports the `@coveo/atomic` version in the analytics `source` of its Insight API requests and Event Protocol events, as it already did with `'next'`. Apart from that, the requests that Atomic's components send don't change.
+
+Atomic adds its Coveo UA augmentation (the Atomic version and, in `atomic-search-interface`, the facet titles) only when `initialize` gets `analyticsMode: 'legacy'`. An engine that starts on Event Protocol and switches to Coveo UA later with `updateAnalyticsConfiguration` sends Coveo UA events without it.
+
 ### Commerce interfaces
 
 #### Regional formatting in commerce interfaces <!-- KIT-6282 -->
@@ -561,16 +739,17 @@ Links that carry `perPage` or `sortCriteria` still restore them, and an explicit
 
 ### Interface components
 
-| Removed                                                                                                                                                                  | Replacement                                                                                                                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                                                                   | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                          |
-| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                                                                 | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                   |
-| `store` and `registerFieldsToInclude()` on `atomic-insight-interface`                                                                                                    | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight` <!-- decided 2026-10-31, not yet built --> |
-| The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6943 -->                     | `updateLocale({language, country, currency})`, where each property is optional. A call with separate arguments, or with none, logs an error and changes nothing                                 |
-| The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                      | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                            |
-| The `localize-with-country` attribute and `localizeWithCountry` property on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 --> | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                     |
-| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                                                                  | None: nothing sets it, so it never holds an error                                                                                                                                               |
-| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                                                                | None: nothing sets it, so it never holds an error                                                                                                                                               |
+| Removed                                                                                                                                                                  | Replacement                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scrollToTop()` on `atomic-search-interface` and its Angular wrapper <!-- KIT-6864 -->                                                                                   | `scrollIntoView()` on the element that `scroll-container` selects. The pager, results-per-page and external components still scroll to it on their own                                                                 |
+| `scrollToTop()` on `atomic-commerce-interface` and its Angular wrapper <!-- KIT-4991 -->                                                                                 | `scrollIntoView()` on the element that `scroll-container` selects. The pager and products-per-page components still scroll to it on their own                                                                          |
+| `store` and `registerFieldsToInclude()` on `atomic-insight-interface` <!-- KIT-5008 -->                                                                                  | The `store` of the bindings that `initializeBindings` returns, and `loadFieldActions(engine).registerFieldsToInclude` from `@coveo/headless/insight`. The interface still registers its `fields-to-include` on its own |
+| The `updateLocale(language, country, currency)` form on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6943 -->                     | `updateLocale({language, country, currency})`, where each property is optional. A call with separate arguments, or with none, logs an error and changes nothing                                                        |
+| The `language` property and attribute on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface`                                                      | The `language` of the `context` in the engine configuration, then `updateLocale({language})` to change it <!-- decided 2026-11-24, not yet built -->                                                                   |
+| The `localize-with-country` attribute and `localizeWithCountry` property on `atomic-commerce-interface` and `atomic-commerce-recommendation-interface` <!-- KIT-6282 --> | None: the interfaces always localize with the country of the context, as "Regional formatting in commerce interfaces" shows                                                                                            |
+| `error` on `atomic-commerce-recommendation-interface` <!-- KIT-6756 -->                                                                                                  | None: nothing sets it, so it never holds an error                                                                                                                                                                      |
+| `error` on `atomic-search-layout`, `atomic-insight-layout` and `atomic-commerce-layout` <!-- KIT-6756 -->                                                                | None: nothing sets it, so it never holds an error                                                                                                                                                                      |
+| `closeRelevanceInspector()` on `atomic-search-interface`, its Angular wrapper and its React components <!-- KIT-6385 -->                                                 | None: the relevance inspector closes from its own dialog. Delete the call                                                                                                                                              |
 
 ### Boolean attributes that default to `true` <!-- KIT-4412 -->
 
@@ -609,9 +788,10 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Generated answer
 
-| Removed                                                                                                | Replacement                                                                                                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `with-toggle` and the `toggle` part on `atomic-generated-answer` and `atomic-insight-generated-answer` | None: the answer is always shown, and the visibility saved in the local storage under `coveo-generated-answer-data` is no longer read, so end users who had hidden the answer now see it. To save space, set `collapsible`, which has no effect on `atomic-generated-answer` when follow-up questions are enabled <!-- SFINT-7087 --> |
+| Removed                                                                                                                                    | Replacement                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `with-toggle` and the `toggle` part on `atomic-generated-answer` and `atomic-insight-generated-answer`                                     | None: the answer is always shown, and the visibility saved in the local storage under `coveo-generated-answer-data` is no longer read, so end users who had hidden the answer now see it. To save space, set `collapsible`, which has no effect on `atomic-generated-answer` when follow-up questions are enabled <!-- SFINT-7087 --> |
+| The `show-timeline-dot` attribute and `showTimelineDot` property of the internal `atomic-generated-answer-thread-item` <!-- SFINT-6853 --> | None: the timeline dot is always shown                                                                                                                                                                                                                                                                                                |
 
 ### Search box suggestions
 
@@ -632,11 +812,12 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Loader
 
-| Removed                                                                                                                                 | Replacement                                                                                                                     |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` <!-- KIT-6386 --> | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page, as "`defineCustomElements` arguments" shows  |
-| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class <!-- KIT-6386 -->               | `defineCustomElements(shadowRoot)`, called with that element's shadow root in its `componentWillLoad()` or `componentDidLoad()` |
-| `applyPolyfills` and `setNonce`, from `@coveo/atomic/loader` and the CDN `index.js` and `index.esm.js` <!-- KIT-6866 -->                | None: neither does anything in v3, where `applyPolyfills` throws and `setNonce` only logs a warning. Delete the calls           |
+| Removed                                                                                                                                 | Replacement                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` <!-- KIT-6386 --> | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page, as "`defineCustomElements` arguments" shows                                                                                                                                                                       |
+| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class <!-- KIT-6386 -->               | `defineCustomElements(shadowRoot)`, called with that element's shadow root in its `componentWillLoad()` or `componentDidLoad()`                                                                                                                                                                      |
+| `applyPolyfills` and `setNonce`, from `@coveo/atomic/loader` and the CDN `index.js` and `index.esm.js` <!-- KIT-6866 -->                | None: neither does anything in v3, where `applyPolyfills` throws and `setNonce` only logs a warning. Delete the calls                                                                                                                                                                                |
+| The CDN `index.js` address, such as `https://static.cloud.coveo.com/atomic/v3/index.js`, which has no v4 counterpart <!-- KIT-6287 -->  | `index.esm.js` in the same folder, such as `https://static.cloud.coveo.com/atomic/v4/index.esm.js`, which exports `defineCustomElements`, `atomicVersion` and `headlessVersion` as `index.js` did. The v3 `index.esm.js` has exported them since Atomic 3.68.0, so you can switch before you upgrade |
 
 ### Types
 
@@ -646,9 +827,10 @@ searchInterface.disableAnalytics = !consentGiven;
 
 ### Other components
 
-| Removed                               | Replacement                                                                                                                                                                                                           |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `atomic-focus-trap` <!-- KIT-6750 --> | The native `<dialog>` element opened with `showModal()`, the `inert` attribute on the content to hide, or a focus trap library such as `focus-trap`. Atomic's own modals and facet popovers trap the focus without it |
+| Removed                                                                                                                                                         | Replacement                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `atomic-focus-trap` <!-- KIT-6750 -->                                                                                                                           | The native `<dialog>` element opened with `showModal()`, the `inert` attribute on the content to hide, or a focus trap library such as `focus-trap`. Atomic's own modals and facet popovers trap the focus without it |
+| The `onSelectSource`, `onBeginDelayedSelectSource` and `onCancelPendingSelectSource` properties of the internal `atomic-smart-snippet-source` <!-- KIT-6385 --> | The `select-source`, `begin-delayed-select-source` and `cancel-pending-select-source` events of the same component                                                                                                    |
 
 ### Atomic Angular
 

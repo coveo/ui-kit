@@ -14,7 +14,8 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {InitializeBindingsMixin} from '@/src/mixins/bindings-mixin';
-import {LightDomMixin} from '@/src/mixins/light-dom';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-result-number` component renders the value of a numeric result field.
@@ -22,10 +23,13 @@ import {LightDomMixin} from '@/src/mixins/light-dom';
  */
 @customElement('atomic-result-number')
 @bindings()
+@withTailwindStyles
 export class AtomicResultNumber
-  extends LightDomMixin(InitializeBindingsMixin(LitElement))
+  extends InitializeBindingsMixin(LitElement)
   implements InitializableComponent<Bindings>
 {
+  static styles = itemFieldStyles;
+
   private static readonly propsSchema = new Schema({
     field: new StringValue({
       emptyAllowed: false,

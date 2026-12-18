@@ -106,6 +106,7 @@ function requests(): Record<string, unknown>[] {
 function config(overrides: Partial<PrivateSessionConfig> = {}): PrivateSessionConfig {
   return {
     contracts,
+    catalogId: 'catalog-1',
     organizationId: 'org-1',
     accessToken: 'token-1',
     navigatorContextProvider,
@@ -171,6 +172,23 @@ describe('createPrivateSession', () => {
     }
   });
 
+  it('sends the catalog ID as the renderer capabilities on initialize, prompt and action', async () => {
+    const catalogId = 'https://schema.converse.coveo.com/a2-ui/v1.3/catalog.json';
+    const {sent} = await sendEachRequestKind({catalogId});
+
+    for (const request of sent) {
+      expect(request.a2uiRendererCapabilities).toEqual({
+        '1.0': {supportedCatalogIds: [catalogId]},
+      });
+    }
+  });
+
+  it.each([undefined, '', '  '])('throws when the catalogId is %j', (catalogId) => {
+    expect(() => createPrivateSession(config({catalogId: catalogId as never}))).toThrow(
+      'catalogId'
+    );
+  });
+
   it('throws when the navigatorContextProvider is missing', () => {
     expect(() =>
       createPrivateSession(config({navigatorContextProvider: undefined as never}))
@@ -183,9 +201,24 @@ describe('createPrivateSession', () => {
     ]) as unknown as ContractsSchema;
 
     expect(() => createPrivateSession(config({contracts: withoutShell, initialize: true}))).toThrow(
-      "declare SessionShell's initialize"
+      'requires contracts that declare SessionShell.'
     );
     expect(() => createPrivateSession(config({contracts: withoutShell}))).not.toThrow();
+  });
+
+  it('sends initialize when the SessionShell of the contracts declares none (converse-schema ADR-033)', async () => {
+    const shellWithoutInitialize = z.discriminatedUnion('component', [
+      z.strictObject({component: z.literal('SessionShell')}),
+      z.strictObject({component: z.literal('Pagination')}),
+    ]) as unknown as ContractsSchema;
+    answerWith({type: 'RUN_STARTED'}, {type: 'RUN_FINISHED'});
+
+    createPrivateSession(config({contracts: shellWithoutInitialize, initialize: true}));
+    await flush();
+
+    expect(requests()).toEqual([
+      expect.objectContaining({action: expect.objectContaining({name: 'initialize'})}),
+    ]);
   });
 
   it.each(['language', 'country', 'currency'])(
@@ -414,6 +447,7 @@ describe('createPrivateSession', () => {
   it('leaves the public createSession on its required ids and navigator locale', async () => {
     const session = createSession({
       contracts,
+      catalogId: 'catalog-1',
       organizationId: 'org-1',
       accessToken: 'token-1',
       agentConfigurationId: 'agent-configuration-1',
@@ -426,6 +460,7 @@ describe('createPrivateSession', () => {
 
     expect(Object.keys(requests()[0]).sort()).toEqual(
       [
+        'a2uiRendererCapabilities',
         'action',
         'agentConfigurationId',
         'context',

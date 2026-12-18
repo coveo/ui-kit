@@ -13,17 +13,24 @@ import {getFieldValueCaption} from '@/src/utils/field-utils';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface';
 import '../atomic-commerce-text/atomic-commerce-text';
 import {getStringValueFromProductOrNull} from '@/src/components/commerce/product-template-component-utils/product-utils';
-import {LightDomMixin} from '@/src/mixins/light-dom';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-product-text` component renders the value of a string field for a given product.
+ *
+ * @part highlight - The highlighted keywords in the field value.
  */
 @customElement('atomic-product-text')
 @bindings()
+@withTailwindStyles
 export class AtomicProductText
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<CommerceBindings>
 {
+  static styles = itemFieldStyles;
+
   /**
    * The string field whose value the component should render.
    * The component will look for the specified field in the product's properties first, and then in the product's `additionalFields` property.
@@ -53,6 +60,11 @@ export class AtomicProductText
   @state() public bindings!: CommerceBindings;
 
   @state() public error?: Error;
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['highlight']);
+  }
 
   initialize() {
     if (!this.product && this.productController.item) {

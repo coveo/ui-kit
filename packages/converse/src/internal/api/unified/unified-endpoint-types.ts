@@ -10,7 +10,7 @@ export type ClientOwnedRequestFields = {
   /** Absent when `context.capture` is `false`, or when the navigator context has none. */
   clientId?: string;
   message: string | null;
-  action: A2uiAction | InitializeAction | null;
+  action: A2uiAction | InitializeAction | PageActionEnvelope | null;
   conversationSessionId?: string;
   conversationToken?: string;
   context: CommerceRequestContext;
@@ -20,6 +20,16 @@ export type ClientOwnedRequestFields = {
    * "no commerce context" from a present-but-empty context.
    */
   pinnedProducts?: string[];
+  /** The session's `catalogId`. */
+  a2uiRendererCapabilities: A2uiRendererCapabilities;
+};
+
+/**
+ * The renderer's declaration of the catalogs it draws, in A2-UI v1.0's shape. `1.0` is the A2-UI
+ * protocol version.
+ */
+type A2uiRendererCapabilities = {
+  '1.0': {supportedCatalogIds: string[]};
 };
 
 /** The locale every request carries, read from the navigator context. */
@@ -78,4 +88,14 @@ export interface InitializeAction {
   name: 'initialize';
   timestamp: string;
   context: Record<string, never>;
+}
+
+/**
+ * An action of `SessionShell` the app sends from its own pages (ADR-022), such as `productView`.
+ * Like `initialize`, it names no surface or source component.
+ */
+export interface PageActionEnvelope {
+  name: string;
+  timestamp: string;
+  context: unknown;
 }

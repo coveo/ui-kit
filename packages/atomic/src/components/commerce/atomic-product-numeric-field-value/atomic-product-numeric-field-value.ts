@@ -6,10 +6,11 @@ import {bindingGuard} from '@/src/decorators/binding-guard.js';
 import {bindings} from '@/src/decorators/bindings.js';
 import {errorGuard} from '@/src/decorators/error-guard.js';
 import type {InitializableComponent} from '@/src/decorators/types.js';
-import {LightDomMixin} from '@/src/mixins/light-dom.js';
 import {defaultNumberFormatter, type NumberFormatter} from '../../common/formats/format-common.js';
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface.js';
 import {parseValue} from '../product-template-component-utils/product-utils.js';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-product-numeric-field-value` component renders the value of a number product field.
@@ -18,10 +19,13 @@ import {parseValue} from '../product-template-component-utils/product-utils.js';
  */
 @customElement('atomic-product-numeric-field-value')
 @bindings()
+@withTailwindStyles
 export class AtomicProductNumericFieldValue
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<CommerceBindings>
 {
+  static styles = itemFieldStyles;
+
   @state()
   bindings!: CommerceBindings;
 

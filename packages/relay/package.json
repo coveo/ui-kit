@@ -35,6 +35,8 @@
   },
   "scripts": {
     "check:package": "node ../../scripts/ci/package-check/check-package.mjs",
+    "check:api": "node ../../scripts/ci/api-report/check-api-report.mjs",
+    "update:api": "node ../../scripts/ci/api-report/check-api-report.mjs --update",
     "build": "pnpm run clean && rollup --config ./config/rollup.config.mjs && pnpm run typedoc",
     "clean": "node ../../utils/ci/rm-rf.mjs lib",
     "test": "vitest run",

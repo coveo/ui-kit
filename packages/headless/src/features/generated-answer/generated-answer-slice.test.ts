@@ -237,6 +237,24 @@ describe('generated answer slice', () => {
   });
 
   describe('#resetAnswer', () => {
+    // generateAnswer relies on this to tell a reset from a display change.
+    it('should replace generationSteps, which display changes keep', () => {
+      const state = getGeneratedAnswerInitialState();
+
+      expect(generatedAnswerReducer(state, resetAnswer()).generationSteps).not.toBe(
+        state.generationSteps
+      );
+      for (const action of [
+        expandGeneratedAnswer(),
+        collapseGeneratedAnswer(),
+        likeGeneratedAnswer(),
+        openGeneratedAnswerFeedbackModal(),
+        registerFieldsToIncludeInCitations(['foo']),
+      ]) {
+        expect(generatedAnswerReducer(state, action).generationSteps).toBe(state.generationSteps);
+      }
+    });
+
     it('should reset the answer', () => {
       const responseFormat: GeneratedResponseFormat = {
         contentFormat: ['text/markdown'],

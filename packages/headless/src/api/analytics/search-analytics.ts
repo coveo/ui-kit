@@ -330,8 +330,8 @@ export const configureLegacyAnalytics = <
   return client;
 };
 
-export const getPageID = () => {
-  const actions = HistoryStore.getInstance().getHistory();
+export const getPageID = async () => {
+  const actions = await HistoryStore.getInstance().getHistoryAsync();
   const lastPageView = actions.reverse().find((action) => {
     return action.name === 'PageView' && action.value;
   });

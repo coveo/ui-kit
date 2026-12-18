@@ -1,13 +1,16 @@
+import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {expect, test as base} from '@chromatic-com/playwright';
 import {defineNetworkFixture, type NetworkFixture} from '@msw/playwright';
 import {MockSearchApi, MockCommerceApi, MockInsightApi} from '@coveo/platform-mock-api';
 import type {HttpHandler} from 'msw';
 
+const atomicPackageJsonPath = path.resolve(import.meta.dirname, '../atomic/package.json');
+const atomicMajor = JSON.parse(readFileSync(atomicPackageJsonPath, 'utf8')).version.split('.')[0];
 const COMMIT_SHA = process.env.COMMIT_SHA;
 const BASE_URL = COMMIT_SHA
   ? `https://static.cloud.coveo.com/atomic/commits/${COMMIT_SHA}`
-  : 'https://static.cloud.coveo.com/atomic/v3';
+  : `https://static.cloud.coveo.com/atomic/v${atomicMajor}`;
 const ATOMIC_URL = `${BASE_URL}/atomic.esm.js`;
 const THEME_URL = `${BASE_URL}/themes/coveo.css`;
 

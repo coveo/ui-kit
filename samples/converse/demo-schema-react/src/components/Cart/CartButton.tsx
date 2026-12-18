@@ -1,8 +1,8 @@
 import {useEffect, useId, useRef, useState, type FocusEvent} from 'react';
-import type {Cart} from '../../cart/cart-api.js';
+import type {Cart, PurchaseResult} from '../../cart/cart-api.js';
 import {useCart} from '../../cart/CartProvider.js';
 import {EMPTY_CART} from '../../cart/cart-store.js';
-import {CartPanel} from './CartPanel.js';
+import {CartPanel, type CartLineChangeHandler} from './CartPanel.js';
 import styles from './CartButton.module.css';
 
 interface PlacedOrder {
@@ -11,7 +11,14 @@ interface PlacedOrder {
   cart: Cart;
 }
 
-export function CartButton() {
+interface CartButtonProps {
+  /** Called with each change a line of the panel sends to the cart, as it is sent. */
+  onCartChange?: CartLineChangeHandler;
+  /** Called once with each order the cart places, as the merchant's API confirms it. */
+  onOrderPlaced?: (order: PurchaseResult) => void;
+}
+
+export function CartButton({onCartChange, onOrderPlaced}: CartButtonProps) {
   const {cart, purchase} = useCart();
   const [open, setOpen] = useState(false);
   const [purchasing, setPurchasing] = useState(false);
@@ -48,6 +55,7 @@ export function CartButton() {
     try {
       const result = await purchase();
       setOrder({id: result.transaction.id, cart: EMPTY_CART});
+      onOrderPlaced?.(result);
     } catch {
       // The store exposes the failure in `error`.
     } finally {
@@ -101,6 +109,7 @@ export function CartButton() {
           purchasing={purchasing}
           orderId={order?.cart === cart ? order.id : null}
           onPurchase={() => void handlePurchase()}
+          onCartChange={onCartChange}
         />
       )}
     </div>

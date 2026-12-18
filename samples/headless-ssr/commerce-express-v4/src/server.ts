@@ -77,6 +77,7 @@ app.get('/search', async (req, res) => {
       fetchStaticState({})
     );
 
+    // See the XSS note on `getCartItems`.
     res.send(renderHtml(renderApp(staticState, '/search'), staticState));
   } catch (error) {
     console.error('Error fetching search static state:', error);
@@ -107,6 +108,7 @@ app.get('/listing/:listingId', async (req, res) => {
       fetchStaticState({})
     );
 
+    // See the XSS note on `getCartItems`.
     res.send(renderHtml(renderApp(staticState, `/listing/${listingId}`), staticState));
   } catch (error) {
     console.error('Error fetching listing static state:', error);

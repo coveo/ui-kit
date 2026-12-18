@@ -3,9 +3,14 @@ import type {InteractiveResult, IPXActionsHistoryActionCreators} from '@coveo/he
 import {loadIPXActionsHistoryActions} from '@coveo/headless';
 import {type CSSResultGroup, html, LitElement} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
+import {createRef} from 'lit/directives/ref.js';
 import {when} from 'lit/directives/when.js';
 import {getAttributesFromLinkSlotContent} from '@/src/components/common/item-link/attributes-slot';
-import {renderLinkWithItemAnalytics} from '@/src/components/common/item-link/item-link';
+import {
+  clickItemLink,
+  isSlotOnlyWhitespace,
+  renderLinkWithItemAnalytics,
+} from '@/src/components/common/item-link/item-link';
 import type {AnyUnfoldedItem} from '@/src/components/common/item-list/unfolded-item';
 import type {RecsBindings} from '@/src/components/recommendations/atomic-recs-interface/atomic-recs-interface';
 import {createInteractiveResultContextController} from '@/src/components/search/result-template-component-utils/context/interactive-result-context-controller';
@@ -14,12 +19,13 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
-import {SlotsForNoShadowDOMMixin} from '@/src/mixins/slots-for-no-shadow-dom-mixin';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
+import {itemLinkStyles} from '@/src/components/common/item-field/item-link-styles';
 import {buildCustomEvent} from '@/src/utils/event-utils';
 import {buildStringTemplateFromResult} from '@/src/utils/result-utils';
 import '@/src/components/search/atomic-result-text/atomic-result-text';
-import styles from './atomic-ipx-result-link.tw.css';
 
 /**
  * The `atomic-ipx-result-link` component automatically transforms a search result title into a clickable link that points to the original item.
@@ -28,14 +34,25 @@ import styles from './atomic-ipx-result-link.tw.css';
  *
  * @slot default - Lets you display alternative content inside the link
  * @slot attributes - Lets you pass [attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a#attributes) down to the link element, overriding other attributes, to be used exclusively with an "a" tag such as `<a slot="attributes" target="_blank" download></a>`.
+ *
+ * @part link - The link element.
+ * @part highlight - The highlighted keywords in the default title.
+ *
+ * @cssprop --atomic-ipx-result-link-color - The color of the link. Defaults to `--atomic-on-background`.
+ * @cssprop --atomic-ipx-result-link-hover-color - The color of the link on hover and keyboard focus. Defaults to `--atomic-primary`.
+ * @cssprop --atomic-ipx-result-link-visited-color - The color of a visited link. Defaults to `--atomic-visited`.
  */
 @customElement('atomic-ipx-result-link')
 @bindings()
+@withTailwindStyles
 export class AtomicIpxResultLink
-  extends LightDomMixin(SlotsForNoShadowDOMMixin(LitElement))
+  extends LitElement
   implements InitializableComponent<RecsBindings>
 {
-  static styles: CSSResultGroup = styles;
+  static styles: CSSResultGroup = [
+    itemFieldStyles,
+    itemLinkStyles('atomic-ipx-result-link', {underline: true}),
+  ];
 
   /**
    * A template literal from which to generate the `href` attribute value (see
@@ -59,6 +76,12 @@ export class AtomicIpxResultLink
   @state() private interactiveResult!: InteractiveResult;
   @state() private actionsHistoryActions?: IPXActionsHistoryActionCreators;
   private removeLinkEventHandlers?: () => void;
+  private anchorRef = createRef<HTMLAnchorElement>();
+  @state() private isDefaultSlotWhitespace = false;
+
+  private onDefaultSlotChange = (event: Event) => {
+    this.isDefaultSlotWhitespace = isSlotOnlyWhitespace(event);
+  };
 
   private resultContext = createResultContextController(this);
   private interactiveResultContext = createInteractiveResultContextController(this);
@@ -84,6 +107,25 @@ export class AtomicIpxResultLink
     );
 
     this.actionsHistoryActions = loadIPXActionsHistoryActions(this.bindings.engine);
+  }
+
+  /**
+   * Clicks the rendered link, the same way a user would. This logs the result click and opens the link's `href`.
+   *
+   * Use this method rather than querying the `a` element rendered by the component, whose markup may change.
+   *
+   * Does nothing if the link isn't rendered yet.
+   *
+   * @param options - The click options.
+   * @param options.newTab - Whether to open the link in a new tab, as with a Ctrl or Cmd click. The link's `target` is set to `_blank` for this click only. Call it from a user event handler: browsers block a new tab opened outside one, but the click is still logged.
+   */
+  public clickLink(options?: {newTab?: boolean}): void {
+    clickItemLink(this.anchorRef.value, options);
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['link', 'highlight']);
   }
 
   disconnectedCallback() {
@@ -119,9 +161,16 @@ export class AtomicIpxResultLink
         ? result.clickUri
         : buildStringTemplateFromResult(this.hrefTemplate, result, this.bindings);
 
+      const fallback = html`<atomic-result-text
+        field="title"
+        default="no-title"
+      ></atomic-result-text>`;
+
       return renderLinkWithItemAnalytics({
         props: {
           href,
+          part: 'link',
+          ref: this.anchorRef,
           onSelect: () => this.onSelect(),
           onBeginDelayedSelect: () => interactiveResult.beginDelayedSelect(),
           onCancelPendingSelect: () => interactiveResult.cancelPendingSelect(),
@@ -135,9 +184,8 @@ export class AtomicIpxResultLink
           },
         },
       })(html`
-        ${this.renderDefaultSlotContent(
-          html`<atomic-result-text field="title" default="no-title"></atomic-result-text>`
-        )}
+        <slot @slotchange=${this.onDefaultSlotChange}>${fallback}</slot
+        >${when(this.isDefaultSlotWhitespace, () => fallback)}
       `);
     })}`;
   }

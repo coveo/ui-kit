@@ -5,12 +5,6 @@ file_patterns:
   - packages/atomic-playground/**
   - packages/atomic-react/**
   - packages/atomic-hosted-page/**
-  - packages/create-atomic/**
-  - packages/create-atomic-component/**
-  - packages/create-atomic-component-project/**
-  - packages/create-atomic-result-component/**
-  - packages/create-atomic-rollup-plugin/**
-  - packages/create-atomic-template/**
 
   - samples/atomic/**
 reviewers:

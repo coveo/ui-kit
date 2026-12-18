@@ -103,14 +103,14 @@ describe('NumericFacet', () => {
 
   describe('#state', () => {
     it('includes #domain if present in the response state', () => {
-      const domain = {increment: 1, max: 100, min: 0};
+      const domain = {max: 100, min: 0};
       facetResponseSelector.mockReturnValue(
         buildMockCommerceNumericFacetResponse({facetId, domain})
       );
 
       initFacet();
 
-      expect(facet.state.domain).toEqual({min: domain.min, max: domain.max});
+      expect(facet.state.domain).toEqual(domain);
     });
 
     it('does not include #domain if not present in the response state', () => {

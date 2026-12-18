@@ -240,10 +240,8 @@ describe('sourcesFor', () => {
       'cli.js': "import './lib/run.js';\n",
       'lib/run.js': "import '../cli.js';\n",
     });
-    assert.deepEqual(sourcesFor(dir, 'fixture'), ['cli.js']);
-    assert.deepEqual(findLoopGroups(buildGraph(dir, sourcesFor(dir, 'fixture'))), [
-      ['cli.js', 'lib/run.js'],
-    ]);
+    assert.deepEqual(sourcesFor(dir), ['cli.js']);
+    assert.deepEqual(findLoopGroups(buildGraph(dir, sourcesFor(dir))), [['cli.js', 'lib/run.js']]);
   });
 });
 

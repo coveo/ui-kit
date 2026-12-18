@@ -1,4 +1,4 @@
-import {buildAttachToCase} from '@coveo/headless/insight';
+import {buildAttachedResults} from '@coveo/headless/insight';
 import {html} from 'lit';
 import {beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {
@@ -25,7 +25,7 @@ describe('atomic-insight-result-attach-to-case-indicator', () => {
       return () => {};
     });
 
-    vi.mocked(buildAttachToCase).mockReturnValue({
+    vi.mocked(buildAttachedResults).mockReturnValue({
       isAttached: mockIsAttached,
       attach: vi.fn(),
       detach: vi.fn(),
@@ -107,19 +107,24 @@ describe('atomic-insight-result-attach-to-case-indicator', () => {
   });
 
   describe('when initializing the controller', () => {
-    it('should build the AttachToCase controller with the result and caseId', async () => {
+    it('should build the AttachedResults controller with the caseId', async () => {
       await renderIndicator({caseId: 'my-case-id'});
 
-      expect(buildAttachToCase).toHaveBeenCalledWith(
+      expect(buildAttachedResults).toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({
           options: expect.objectContaining({
             caseId: 'my-case-id',
-            result: expect.objectContaining({
-              uniqueId: 'test-result-id',
-            }),
           }),
         })
+      );
+    });
+
+    it('should check whether the result of its context is attached', async () => {
+      await renderIndicator({isAttached: true});
+
+      expect(mockIsAttached).toHaveBeenCalledWith(
+        expect.objectContaining({uniqueId: 'test-result-id'})
       );
     });
   });

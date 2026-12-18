@@ -44,11 +44,11 @@ describe('atomic-product-numeric-field-value', () => {
 
   it('should render nothing when the field value is null', async () => {
     const {element} = await renderProductNumericFieldValue('non_existent_field');
-    expect(element).toHaveTextContent('');
+    expect(element.shadowRoot?.textContent?.trim()).toBe('');
   });
 
   it('should render the formatted value when the field value is present', async () => {
     const {element} = await renderProductNumericFieldValue();
-    expect(element).toHaveTextContent('4.37');
+    expect(element.shadowRoot?.textContent).toContain('4.37');
   });
 });

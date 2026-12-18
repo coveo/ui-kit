@@ -20,6 +20,7 @@
  * configuration share no mutable state.
  */
 
+import {rejectionOf} from '@/src/internal/api/protocol/error-handling.js';
 import {readEventStream} from '@/src/internal/api/protocol/stream.js';
 import {parseSSEEvent} from '@/src/internal/api/protocol/sse-parser.js';
 import type {NormalizedStreamEvent, RawSSEEvent} from '@/src/internal/api/protocol/stream-types.js';
@@ -29,6 +30,7 @@ import type {
   ClientOwnedRequestFields,
   ConverseRequestModel,
   InitializeAction,
+  PageActionEnvelope,
   RequestLocale,
   RequestScopeFields,
 } from '@/src/internal/api/unified/unified-endpoint-types.js';
@@ -39,10 +41,11 @@ import type {
 } from '@/src/internal/context/index.js';
 import {devWarn} from '@/src/internal/utils/dev-warn.js';
 import {generateId} from '@/src/internal/utils/id-generator.js';
+import {holdAccessToken} from './access-token.js';
 import type {ActionOrigin} from './action-cache.js';
 import {validateActionPayload} from './action-payload-validation.js';
 import {concurrentAction, type ConcurrentAction} from './announced-actions.js';
-import type {ContractsSchema} from './contracts.js';
+import type {ContractsSchema, PageAction} from './contracts.js';
 import {
   NO_CONCURRENT_FAILURES,
   NO_CONCURRENT_REQUESTS,
@@ -151,7 +154,9 @@ export interface SubmitPromptAction {
  *
  * @remarks
  * The context providers are synchronous functions the session calls before every request, so each
- * request carries the app's current context and the session keeps no copy of it.
+ * request carries the app's current context. A request resent after renewing the access token, and
+ * a concurrent action that waited for a renewal, keep the context they were built with, except that
+ * consent withdrawn meanwhile removes the shopper's identifiers.
  *
  * @group Session
  */
@@ -168,7 +173,7 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    *   the part of it the operation's path addresses, before it applies to {@link Session.state}.
    * - Each action payload is validated against the component's `actions` schema for the dispatched
    *   action name before the action is sent.
-   * - Any A2-UI contract package of this shape works, such as `@coveo/thermidor-schema`.
+   * - Any A2-UI contract package of this shape works, such as `@coveo/converse-schema`.
    */
   contracts: TContracts;
   /**
@@ -179,8 +184,35 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
   /**
    * The token that authenticates every request, sent as a bearer token. A request without one
    * fails without being sent.
+   *
+   * @remarks
+   * The session reads it once, when it is created. To replace it once it expires, pass
+   * {@link SessionConfig.renewAccessToken}.
    */
   accessToken: string;
+  /**
+   * Returns a new access token, to replace the session's once it expires. Every later request
+   * carries the new token.
+   *
+   * @remarks
+   * - The session calls it before a request when its token is a JWT that expires within 60
+   *   seconds, and when the endpoint rejects a request with a `401` or `419` before streaming. It
+   *   then sends the request once more, with the new token, as it was first sent but without the
+   *   shopper's identifiers if consent was withdrawn meanwhile. A request is renewed once at most.
+   * - A token that isn't a JWT, or that is already within 60 seconds of its expiry when the session
+   *   gets it, as with a clock that runs ahead, is renewed only once it is rejected.
+   * - A log-only action or a {@link PageAction} is sent at once with the current token, without
+   *   waiting for a renewal, so it survives a navigation. It is renewed only once it is rejected.
+   * - Requests that need a new token at the same time share one call.
+   * - The new token must belong to the caller the session's token belongs to: the endpoint binds a
+   *   conversation to its caller and refuses another caller's token with a `403`, which the session
+   *   never renews. To change caller, create a new session.
+   * - A call that hasn't settled within 10 seconds counts as failed. When it fails, rejects or
+   *   resolves with a blank token, or the endpoint also rejects the new token, the request fails as
+   *   it would without it. If the request waited for the call before it was sent, it is still sent
+   *   once more with a token another call renewed since, when no call is running.
+   */
+  renewAccessToken?: () => Promise<string>;
   /**
    * The full converse URL, to override the derived one. When set, the session sends every request
    * to it as is, appending nothing.
@@ -202,6 +234,18 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * from a provided one, even one whose cart is empty.
    */
   commerceContextProvider?: CommerceContextProvider;
+  /**
+   * The catalog ID that the app's A2-UI contract package exports, such as `CONVERSE_CATALOG_ID`.
+   * Sent with every request, as `a2uiRendererCapabilities`.
+   *
+   * @remarks
+   * - The catalog ID carries the schema version the app is built on. The endpoint writes it on
+   *   every surface it sends, so register the renderer's catalog under the same ID.
+   * - The endpoint refuses a catalog ID it doesn't serve, such as one of a later schema version
+   *   than its own, with a `400` before the turn starts. The request fails, and its error starts
+   *   with `Catalog not supported` and names the schema version the endpoint serves.
+   */
+  catalogId: string;
   /** The identifier of the configured agent that answers the session. Sent with every request. */
   agentConfigurationId: string;
   /** The tracking identifier of the experience. Sent with every request. */
@@ -220,6 +264,7 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    * - Without a token, the session doesn't send `initialize` by itself.
    * - If the endpoint answers with another session instead, the restored turns are dropped, and
    *   `a2uiMessages` deletes their surfaces.
+   * - It must have been serialized with the session's {@link SessionConfig.catalogId}.
    * - It can't be combined with `sessionId`.
    */
   sessionToRestore?: SerializedSession;
@@ -248,11 +293,11 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
    *
    * @remarks
    * A restored session sends it only when it has a token. A prompt or non-concurrent action that
-   * starts a request in the same task opens the session instead; a concurrent action or a
-   * withheld dispatch does not suppress `initialize`. Pass `false` for tests, or for a server that
-   * creates a session while rendering; the session keys then go out with the first prompt or
-   * action. Unless `false`, {@link createSession} throws when the contracts don't accept
-   * `SessionShell`'s `initialize` with an empty payload.
+   * starts a request in the same task opens the session instead; a concurrent action, a page
+   * action or a withheld dispatch does not suppress `initialize`. Pass `false` for tests, or for a
+   * server that creates a session while rendering; the session keys then go out with the first
+   * prompt or action. Unless `false`, {@link createSession} throws when the contracts don't
+   * declare `SessionShell`.
    *
    * @defaultValue `true`
    */
@@ -394,7 +439,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * - The session sends one request at a time: `initialize`, a prompt or a component action. A
    *   dispatch made while one is in flight is withheld, not queued.
    * - An action the endpoint announces as concurrent is sent beside it and never sets it:
-   *   {@link Session.concurrentRequests} lists it.
+   *   {@link Session.concurrentRequests} lists it. A {@link PageAction} never sets it either.
    * - Read it synchronously, or through {@link Session.subscribe}.
    */
   readonly request: SessionRequest | undefined;
@@ -466,7 +511,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    */
   getSnapshot(): SessionSnapshot;
   /**
-   * Sends a prompt or a component action, and is the renderer's action handler.
+   * Sends a prompt, a component action or a page action, and is the renderer's action handler.
    *
    * @remarks
    * - The returned Promise always resolves once the dispatch's own request ends, and never
@@ -501,13 +546,19 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    *   and none is aborted. Its Promise resolves once its answer ends, but nothing from that answer
    *   is applied, neither {@link Session.concurrentRequests} nor {@link Session.concurrentFailures}
    *   lists it, and its failure is only a warning in development.
+   * - A {@link PageAction}, dispatched from the app's own pages, such as a product view or a
+   *   purchase, is validated against the `SessionShell` contract and sent as a log-only action,
+   *   with no surface. It needs no announcement, no surface and no token: it is sent before
+   *   `initialize` answers, after it failed, or with `initialize: false`, carrying the session's
+   *   keys once the session has them. It never opens or joins a turn.
    * - A message that can't be sent is dropped with a warning in development, and nothing is sent:
-   *   for example one with no `sourceComponentId`, from a node that matches no component, from a
-   *   {@link DiscoveredSurface.readOnly | read-only} surface (except an action announced as
-   *   log-only) or with an invalid payload, or a concurrent action before the session has a token.
+   *   for example a component action with no `sourceComponentId`, from a node that matches no
+   *   component, from a {@link DiscoveredSurface.readOnly | read-only} surface (except an action
+   *   announced as log-only) or with an invalid payload, a concurrent action before the session
+   *   has a token, or a page action named `initialize`, which only the session sends.
    *
-   * @param message - A {@link SubmitPromptAction}, or the {@link A2uiRendererAction} the renderer
-   * passes to its action handler.
+   * @param message - A {@link SubmitPromptAction}, the {@link A2uiRendererAction} the renderer
+   * passes to its action handler, or a {@link PageAction}.
    * @returns A Promise that resolves once the dispatch's request ends, or at once when nothing is
    * sent.
    *
@@ -519,7 +570,9 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * const processor = new MessageProcessor(catalogs, session.dispatchAction, {version: '1.0'});
    * ```
    */
-  dispatchAction: (message: A2uiRendererAction | SubmitPromptAction) => Promise<void>;
+  dispatchAction: (
+    message: A2uiRendererAction | SubmitPromptAction | PageAction<TContracts>
+  ) => Promise<void>;
   /**
    * Whether a dispatch of an action would now be sent at once, whatever request is in flight,
    * without setting {@link Session.request}.
@@ -572,8 +625,7 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * - Does nothing when the initialization is `undefined`, streaming or complete, or while a
    *   request is in flight.
    *
-   * @throws An `Error`, and sends nothing, when the contracts don't accept `SessionShell`'s
-   * `initialize` with an empty payload.
+   * @throws An `Error`, and sends nothing, when the contracts don't declare `SessionShell`.
    */
   retryInitialization(): void;
   /**
@@ -588,6 +640,18 @@ export interface Session<TContracts extends ContractsSchema = ContractsSchema> {
    * {@link SessionConfig.sessionToRestore}.
    */
   serialize(): SerializedSession;
+}
+
+/** A page action as the runtime reads it, whatever the contracts' types say. */
+interface PageActionMessage {
+  event: {name?: unknown; context?: unknown} | null;
+}
+
+/** What {@link Session.dispatchAction} receives at runtime. */
+type DispatchedMessage = A2uiRendererAction | SubmitPromptAction | PageActionMessage;
+
+function isPageAction(message: DispatchedMessage): message is PageActionMessage {
+  return 'event' in message && !('surfaceId' in message);
 }
 
 function isSubmitPromptAction(
@@ -606,10 +670,14 @@ interface RecoveredAction extends ActionOrigin {
 }
 
 /** The fields that settle a run. */
-type RunSettlement = Pick<Turn, 'status' | 'error' | 'reason' | 'errorCode'>;
+type RunSettlement = Pick<Turn, 'status' | 'error' | 'reason' | 'errorCode' | 'httpStatus'>;
+
+/** What the endpoint answered when it rejected a request before streaming. */
+type Rejection = Pick<Turn, 'httpStatus' | 'errorCode'>;
 
 interface RequestFailure {
   error: string;
+  rejection: Rejection;
   /** The endpoint kept rejecting it as concurrent, past the retry budget. */
   conflict: boolean;
 }
@@ -691,7 +759,8 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * - The session sends an `initialize` action a microtask after this returns, so a listener
  *   subscribed in the same task sees it start. It sends none when `config.initialize` is `false`,
  *   when `config.sessionToRestore` has no token, or when a prompt or non-concurrent action starts
- *   a request in the same task. A concurrent action or a withheld dispatch does not suppress it.
+ *   a request in the same task. A concurrent action, a page action or a withheld dispatch does
+ *   not suppress it.
  * - Two sessions created from the same configuration share no state.
  *
  * @param config - The organization, credentials, contracts and context providers of the session,
@@ -699,18 +768,19 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  * @returns The new session.
  * @throws An `Error` when the configuration is invalid:
  *
- * - `agentConfigurationId` or `trackingId` is missing or blank.
+ * - `agentConfigurationId`, `trackingId` or `catalogId` is missing or blank.
  * - `navigatorContextProvider` isn't a function.
  * - `sessionId` isn't a UUID, `sessionToken` is blank or set without `sessionId`, or `sessionId`
  *   and `sessionToRestore` are both set.
- * - `sessionToRestore` has a `version` this client doesn't support.
- * - `initialize` isn't `false`, and the contracts don't accept `SessionShell`'s `initialize` with
- *   an empty payload.
+ * - `sessionToRestore` has a `version` this client doesn't support, or a `catalogId` other than
+ *   the session's.
+ * - `initialize` isn't `false`, and the contracts don't declare `SessionShell`.
  *
  * @example
  * ```ts
  * const session = createSession({
  *   contracts: ComponentContractsSchema,
+ *   catalogId: CONVERSE_CATALOG_ID,
  *   organizationId: 'my-org',
  *   accessToken: 'xx-token',
  *   agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -774,6 +844,30 @@ function readCapture(navigatorContext: NavigatorContext): boolean {
   return hasClientId && navigatorContext.capture !== false;
 }
 
+/**
+ * `request` without the shopper's identifiers once `navigatorContext` no longer captures. Consent
+ * only narrows: a request built without it stays as it is.
+ */
+function withConsentOf(
+  request: ConverseRequestModel,
+  navigatorContext: NavigatorContext
+): ConverseRequestModel {
+  if (!request.context.capture || readCapture(navigatorContext)) {
+    return request;
+  }
+  const withdrawn: ConverseRequestModel = {
+    ...request,
+    context: {
+      ...request.context,
+      capture: false,
+      view: {...request.context.view, referrer: null},
+      user: {...request.context.user, userAgent: null},
+    },
+  };
+  delete withdrawn.clientId;
+  return withdrawn;
+}
+
 function validateSessionKeys({sessionId, sessionToken, sessionToRestore}: SessionRuntimeConfig) {
   if (sessionId !== undefined && !UUID.test(sessionId)) {
     throw new Error('A session requires its sessionId to be a UUID.');
@@ -792,11 +886,15 @@ function validateSessionKeys({sessionId, sessionToken, sessionToRestore}: Sessio
 const SESSION_SHELL = 'SessionShell';
 const INITIALIZE = 'initialize';
 
-function requireInitializeContract(contracts: ContractsSchema, hint = ''): void {
-  const validation = validateActionPayload(SESSION_SHELL, INITIALIZE, {}, contracts);
-  if (!validation.valid) {
+/**
+ * Contracts that declare `SessionShell` open their session with `initialize`. The check reads the
+ * component only, never `initialize`'s payload: converse-schema declares `initialize` on
+ * `SessionShell` before its ADR-033 and on no component from it, and both behave the same.
+ */
+function requireSessionShellContract(contracts: ContractsSchema, hint = ''): void {
+  if (!contracts.options.some((member) => member.shape.component.value === SESSION_SHELL)) {
     throw new Error(
-      `Sending ${INITIALIZE} requires contracts that declare ${SESSION_SHELL}'s ${INITIALIZE} with an empty payload (${validation.reason}).${hint}`
+      `Sending ${INITIALIZE} requires contracts that declare ${SESSION_SHELL}.${hint}`
     );
   }
 }
@@ -820,8 +918,10 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     throw new Error('A session requires a navigatorContextProvider.');
   }
   validateSessionKeys(config);
+  requireNonBlank(config, ['catalogId'], 'A session');
+  const catalogId = config.catalogId.trim();
   if (config.initialize !== false) {
-    requireInitializeContract(
+    requireSessionShellContract(
       config.contracts,
       ' Pass initialize: false for a session that never sends it by itself.'
     );
@@ -831,7 +931,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   const seed = config.sessionToRestore ?? config;
   let unconfirmedSessionId = seed.sessionToken === undefined ? seed.sessionId : undefined;
   const initialState: SessionStoreState<Turn> = config.sessionToRestore
-    ? restoreSession(config.sessionToRestore, {keepServerTurnIds})
+    ? restoreSession(config.sessionToRestore, {catalogId, keepServerTurnIds})
     : {
         turns: [],
         activeTurnId: undefined,
@@ -911,6 +1011,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   const client = createUnifiedEndpointClient();
+  const withAccessToken = holdAccessToken(config);
 
   // The currently in-flight stream's abort controller, or null when idle. Held
   // per session instance — never module-level — so two sessions never contend.
@@ -1173,8 +1274,8 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     );
   }
 
-  function failRun(target: RunTarget, error: string): void {
-    settleRun(target, () => ({status: 'error', error, reason: 'failed'}));
+  function failRun(target: RunTarget, error: string, rejection?: Rejection): void {
+    settleRun(target, () => ({status: 'error', error, reason: 'failed', ...rejection}));
   }
 
   // An action streams into a run that is already complete; cancelling it must leave that run be.
@@ -1221,6 +1322,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       ...(capture && {clientId: navigatorContext.clientId}),
       conversationSessionId: sessionId,
       conversationToken: sessionToken,
+      a2uiRendererCapabilities: {'1.0': {supportedCatalogIds: [catalogId]}},
       context:
         commerceContext === undefined
           ? // "absent" encoding: cart only, no source/custom.
@@ -1249,21 +1351,28 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   function buildActionRequest(
-    action: A2uiAction | InitializeAction,
+    action: A2uiAction | InitializeAction | PageActionEnvelope,
     navigatorContext?: NavigatorContext
   ): ConverseRequestModel {
     return {...requestScope, ...buildBaseRequest(navigatorContext), message: null, action};
   }
 
+  /** A request built earlier, with the shopper's consent as it is now. */
+  function withCurrentConsent(request: ConverseRequestModel): ConverseRequestModel {
+    return withConsentOf(request, config.navigatorContextProvider());
+  }
+
   const concurrentActions = createConcurrentActions({
     store,
     client,
+    withAccessToken,
     config,
     readNavigatorContext: () => {
       const navigatorContext = config.navigatorContextProvider();
       return {navigatorContext, locale: readLocale(navigatorContext)};
     },
     buildActionRequest,
+    withCurrentConsent,
   });
 
   /**
@@ -1377,26 +1486,40 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     retryOptions?: RetryOptions
   ): Promise<RequestFailure | undefined> {
     try {
-      // Rebuilt on every attempt, so context providers and session keys are read fresh. Only a
-      // request the endpoint rejected is retried: once a stream starts, nothing is sent again.
-      const result = await callWithRetry(
-        async () => {
-          const attempt = await client.call(
-            buildRequest(),
-            {
-              organizationId: config.organizationId,
-              accessToken: config.accessToken,
-              endpoint: config.endpoint,
+      // Rebuilt on every attempt, so context providers and session keys are read fresh, except the
+      // resend after a renewal: it is the refused request, with the shopper's current consent. Only
+      // a request the endpoint rejected is retried: once a stream starts, nothing is sent again. A
+      // renewed token starts the retries over, so they keep their budgets.
+      let lastSent: ConverseRequestModel | undefined;
+      const result = await withAccessToken(
+        (accessToken) => {
+          let resent = lastSent && withCurrentConsent(lastSent);
+          return callWithRetry(
+            async () => {
+              const built = resent ?? buildRequest();
+              resent = undefined;
+              // A copy, read once and sent, so a resend is the refused request. It keeps the
+              // built keys, undefined where JSON omits them.
+              const wire = JSON.parse(JSON.stringify(built)) as Record<string, unknown>;
+              const request = Object.fromEntries(
+                Object.keys(built).map((key) => [key, wire[key]])
+              ) as ConverseRequestModel;
+              lastSent = request;
+              const attempt = await client.call(
+                request,
+                {organizationId: config.organizationId, accessToken, endpoint: config.endpoint},
+                {signal: abortController.signal}
+              );
+              if (mayHaveReservedSessionId(attempt)) {
+                requestMayHaveReservedSessionId = true;
+              }
+              return attempt;
             },
-            {signal: abortController.signal}
+            abortController.signal,
+            retryOptions
           );
-          if (mayHaveReservedSessionId(attempt)) {
-            requestMayHaveReservedSessionId = true;
-          }
-          return attempt;
         },
-        abortController.signal,
-        retryOptions
+        {signal: abortController.signal}
       );
 
       if (!result.success) {
@@ -1407,7 +1530,11 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
           }
           return undefined;
         }
-        return {error: result.error, conflict: result.conflict !== undefined};
+        return {
+          error: result.error,
+          rejection: rejectionOf(result),
+          conflict: result.conflict !== undefined,
+        };
       }
 
       await consumeStream(target, result.data.stream, abortController, action);
@@ -1448,7 +1575,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       abortController
     );
     if (failure) {
-      failRun(target, failure.error);
+      failRun(target, failure.error, failure.rejection);
     }
   }
 
@@ -1526,7 +1653,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
             retryOptions
           );
           if (failure) {
-            failRun(INITIALIZATION, failure.error);
+            failRun(INITIALIZATION, failure.error, failure.rejection);
           }
         } finally {
           // Only the resume replaces the shell; a later action into the initialization keeps it.
@@ -1715,10 +1842,10 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
       return;
     }
     if (!ownsTurn || failure.conflict) {
-      setActionError({message: failure.error, ...source});
+      setActionError({message: failure.error, ...failure.rejection, ...source});
     }
     if (ownsTurn) {
-      failRun(target, failure.error);
+      failRun(target, failure.error, failure.rejection);
     }
   }
 
@@ -1786,6 +1913,33 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   }
 
   /**
+   * Sends an action of `SessionShell` other than `initialize` from the app's own pages
+   * (ADR-022): validated against `SessionShell`'s contract, then delivered as a log-only action
+   * with no surface, whether the shell, a token or a request in flight exists or not.
+   */
+  function issuePageAction({event}: PageActionMessage): Promise<void> {
+    if (typeof event !== 'object' || event === null || typeof event.name !== 'string') {
+      devWarn('dispatchAction: a page action needs an `event` with a `name`; nothing sent.');
+      return withhold();
+    }
+    const {name, context} = event;
+    if (name === INITIALIZE) {
+      devWarn(
+        `dispatchAction: ${INITIALIZE} is sent by the session itself, never as a page action; nothing sent.`
+      );
+      return withhold();
+    }
+    const validation = validateActionPayload(SESSION_SHELL, name, context, config.contracts);
+    if (!validation.valid) {
+      devWarn(
+        `dispatchAction: page action "${name}" withheld: ${SESSION_SHELL}'s contract refuses it: ${validation.reason}`
+      );
+      return withhold();
+    }
+    return concurrentActions.logPageAction(name, context);
+  }
+
+  /**
    * The single consumer-facing action-dispatch entry point. See
    * {@link Session.dispatchAction}. Pre-bound arrow field so it works when passed by reference as a
    * renderer's action handler.
@@ -1794,8 +1948,17 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
    * returned Promise always resolves.
    */
   const dispatchAction = async (
-    message: A2uiRendererAction | SubmitPromptAction
+    received: A2uiRendererAction | SubmitPromptAction | PageAction<TContracts>
   ): Promise<void> => {
+    const message = received as DispatchedMessage;
+    if (isPageAction(message)) {
+      try {
+        await issuePageAction(message);
+      } catch (error) {
+        devWarn(`dispatchAction: page action withheld: ${getErrorMessage(error)}`);
+      }
+      return;
+    }
     if (isSubmitPromptAction(message)) {
       try {
         await startPromptTurn(message.payload.prompt);
@@ -1888,12 +2051,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
     if (initialization?.status !== 'error' || request) {
       return;
     }
-    requireInitializeContract(config.contracts);
+    requireSessionShellContract(config.contracts);
     void initialize(false);
   }
 
   function serialize(): SerializedSession {
-    return serializeSession(store.getState());
+    return serializeSession(store.getState(), catalogId);
   }
 
   let snapshot: SessionSnapshot | undefined;

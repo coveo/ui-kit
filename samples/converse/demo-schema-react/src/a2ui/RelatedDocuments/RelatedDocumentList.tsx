@@ -1,5 +1,7 @@
-import type {ProductResearchRelatedDocument} from '@coveo/thermidor-schema';
+import type {ProductResearchRelatedDocument} from '@coveo/converse-schema';
+import {openHandlers} from '../analytics-actions.js';
 import {FileIcon} from '../icons/index.js';
+import {safeHref} from '../safe-href.js';
 import styles from './RelatedDocumentList.module.css';
 
 export const DEFAULT_MAX_LINKS = 10;
@@ -44,22 +46,20 @@ export function visibleDocuments(
     .slice(0, linkLimit);
 }
 
-// Renderers navigate only to http(s); any other scheme renders the title as plain text.
-function safeHref(clickUri: string | undefined): string | undefined {
-  return clickUri && /^https?:\/\//i.test(clickUri) ? clickUri : undefined;
-}
-
 /**
  * Lists related documents one row each: a file icon, the title linking to the document, and the
  * file type and size. Pass the documents through `visibleDocuments` first. `compact` drops the row
- * card and shrinks the row to fit a table cell.
+ * card and shrinks the row to fit a table cell. `onOpen` is called with a document and the URL its
+ * link opens when the shopper opens it; a document drawn as plain text has no link to open.
  */
 export function RelatedDocumentList({
   documents,
   compact = false,
+  onOpen,
 }: {
   documents: ProductResearchRelatedDocument[];
   compact?: boolean;
+  onOpen?: (document: ProductResearchRelatedDocument, url: string) => void;
 }) {
   return (
     <ul className={compact ? `${styles.documentRows} ${styles.compact}` : styles.documentRows}>
@@ -83,6 +83,7 @@ export function RelatedDocumentList({
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
+                  {...(onOpen && openHandlers(() => onOpen(document, href)))}
                 >
                   {label}
                 </a>

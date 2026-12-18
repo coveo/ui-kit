@@ -81,6 +81,40 @@ import {buildSearchEngine} from '@coveo/headless'; // dist/esm/index.js
 
 Use `import`, or `require()` on Node.js 24, which loads the ES module build. Bundlers need no change.
 
+### Analytics
+
+#### Coveo UA-only analytics options <!-- KIT-6961 -->
+
+`AnalyticsConfiguration` is a union on `analyticsMode`, so `analyticsClientMiddleware`, `anonymous` and `disableBrowserPrivacySignals`, which only Coveo UA reads, are TypeScript errors unless `analyticsMode` is `'legacy'`. Only the types change: Headless reads these options as in v3.
+
+**Headless Version 3**
+
+```ts
+const engine = buildSearchEngine({
+  configuration: {
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {anonymous: true, analyticsClientMiddleware: (_event, payload) => payload},
+  },
+});
+```
+
+**Headless Version 4**
+
+```ts
+const engine = buildSearchEngine({
+  configuration: {
+    ...getSampleSearchEngineConfiguration(),
+    analytics: {
+      analyticsMode: 'legacy',
+      anonymous: true,
+      analyticsClientMiddleware: (_event, payload) => payload,
+    },
+  },
+});
+```
+
+If you use Coveo UA, set `analyticsMode: 'legacy'`, also in the payload of `updateAnalyticsConfiguration` when it sets `anonymous`; otherwise, remove these options. Every other option works in both modes, and the new `EventProtocolAnalytics`, `LegacyAnalytics` and `SharedAnalytics` types name the members of the union.
+
 ### Commerce
 
 #### Default parameters in commerce URLs <!-- KIT-6893 -->
@@ -139,6 +173,30 @@ const showMoreButton = categoryFacet.state.canShowMoreValues;
 
 `canShowMoreValues` in the category facet state tells whether more values are available: the selected value's children, or the root values when nothing is selected. Version 3 already has it, so you can switch to it before you upgrade. Handle `null` wherever you read `moreValuesAvailable` on a value.
 
+### Insight
+
+#### Attached results action types <!-- KIT-6953 -->
+
+The action types of the attached results actions start with `insight/attachedResults/` instead of `insight/attachToCase/`, to match the `AttachedResults` controller and the `loadAttachedResultsActions` loader. Only the type strings change: the action creators of `loadAttachedResultsActions` keep their names. The same release also removes `loading` from the `setAttachedResults` payload (see the Insight removals).
+
+**Headless Version 3**
+
+```ts
+if (action.type === 'insight/attachToCase/attach') {
+  // ...
+}
+```
+
+**Headless Version 4**
+
+```ts
+if (action.type === 'insight/attachedResults/attach') {
+  // ...
+}
+```
+
+If your code matches these actions by their type string, for example in a Redux middleware, use `insight/attachedResults/setAttachedResults`, `insight/attachedResults/attach` and `insight/attachedResults/detach`.
+
 ### Search and Insight
 
 #### `next` is the default query correction mode <!-- KIT-6944 -->
@@ -179,11 +237,9 @@ You pass the facts of the page (navigator context, context, cart, search paramet
 | Controller props   | Per request, through `controllers`                                                   | Static options in the definers; page facts in `fetchStaticState()`                                                                                                                                              |
 | `enableResults`    | On each definer                                                                      | Once, on the engine definition                                                                                                                                                                                  |
 
-#### Sub-package paths
+#### Sub-package paths <!-- KIT-6941 -->
 
-<!-- decided 2026-12-02, not yet built: the v3 API still ships under /ssr and /ssr-commerce -->
-
-The v3 API of `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` is removed. Server-side rendering moves to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import search from `@coveo/headless-ssr` and commerce from `@coveo/headless-ssr/commerce`.
+The v3 API of `@coveo/headless/ssr` and `@coveo/headless/ssr-commerce` is removed. Server-side rendering moves to the `@coveo/headless-ssr` package, which Coveo releases with the same version number as Headless: import search from `@coveo/headless-ssr` and commerce from `@coveo/headless-ssr/commerce`. The `ssr` and `ssr-commerce` CDN bundles, which set the `CoveoHeadlessSSR` and `CoveoHeadlessCommerceSSR` globals, are removed with no replacement: `@coveo/headless-ssr` ships on npm only, so a page that loads them from the CDN must install it from npm instead.
 
 **Headless Version 3**
 
@@ -638,6 +694,9 @@ The Commerce API doesn't support facet value exclusion: it ignores an excluded f
 | `retrieveCount` of `ToggleSelectCategoryFacetValuePayload`, and on hierarchical facets in the commerce requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                     | `numberOfValues`, which a facet search pick after a show more now resets to the initial count <!-- KIT-4347 -->                                                                                                          |
 | `isFieldExpanded` on every facet in the commerce requests that a `preprocessRequest` hook receives, on the commerce facet requests of the engine state, and in the commerce facet response types                                                                                                                                                                                                                                                             | None: the Commerce API only copies it back to the response, and removes it in June 2027 <!-- KIT-6924 -->                                                                                                                |
 | `facetId` in the commerce facet value search requests that a `preprocessRequest` hook receives                                                                                                                                                                                                                                                                                                                                                               | `field`, which identifies the same facet <!-- KIT-6923 -->                                                                                                                                                               |
+| In the commerce requests that a `preprocessRequest` hook receives: `facetId`, `displayName`, `preventAutoSelect` and `initialNumberOfValues` on every facet, `numberOfValues` and `domain` on numerical facets, `freezeCurrentValues` on numerical and hierarchical facets, and `delimitingCharacter` on hierarchical facets                                                                                                                                 | None: the Commerce API ignores them. Identify a facet by its `field` <!-- KIT-6925 -->                                                                                                                                   |
+| In the same requests: `isAutoSelected`, `isSuggested` and `moreValuesAvailable` on facet values restored from a shared link or built from a numeric response                                                                                                                                                                                                                                                                                                 | None: the Commerce API ignores them <!-- KIT-6925 -->                                                                                                                                                                    |
+| `preventAutoSelect` on the commerce facet requests of the engine state, `domain` on numerical ones and `delimitingCharacter` on hierarchical ones, and `increment` in the `domain` of numerical facets and `delimitingCharacter` on hierarchical facets in the commerce facet response types                                                                                                                                                                 | None: the Commerce API ignores the first three, and Headless no longer reads the last two <!-- KIT-6925 -->                                                                                                              |
 | `toggleExclude`, `toggleSingleExclude` and `isValueExcluded` on commerce regular and numeric facets, `exclude` and `singleExclude` on the commerce regular facet's `facetSearch`, `toggleExcludeFacetValue` of `loadRegularFacetActions`, `ToggleExcludeFacetValuePayload`, `toggleExcludeNumericFacetValue` of `loadNumericFacetActions`, `ToggleExcludeNumericFacetValuePayload`, and the `fExcluded`, `nfExcluded` and `mnfExcluded` keys of `Parameters` | None: the Commerce API has never supported facet value exclusion <!-- KIT-6895 -->                                                                                                                                       |
 | `excludeDefaultParameters` of `ParameterManagerProps` and `UrlManagerProps`                                                                                                                                                                                                                                                                                                                                                                                  | None: the commerce parameter and URL managers always leave out the default parameters <!-- KIT-6893 -->                                                                                                                  |
 | `buildFieldSuggestionsGenerator`, `FieldSuggestionsGenerator`, `GeneratedFieldSuggestionsControllers`, `CategoryFieldSuggestions` and `CategoryFieldSuggestionsState` of the commerce sub-package                                                                                                                                                                                                                                                            | `buildFilterSuggestionsGenerator` and its `filterSuggestions`, `FilterSuggestionsGenerator`, `GeneratedFilterSuggestionsControllers`, `CategoryFilterSuggestions` and `CategoryFilterSuggestionsState` <!-- KIT-6383 --> |
@@ -675,9 +734,38 @@ Render each controller by its `type`, `'regular'` or `'hierarchical'`, and call 
 
 Headless never uses the `loading` property of the attached results, so version 4 removes it.
 
-| Removed                                                                                                                             | Replacement                                                                           |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 --> |
+The `AttachedResults` controller replaces the `AttachToCase` controller, which v3 deprecated. One `AttachedResults` controller covers every result of a case, so version 4 removes `AttachToCase`.
+
+| Removed                                                                                                                             | Replacement                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `loading` in the `AttachedResults` controller state, the `attachedResults` engine state and the `setAttachedResults` action payload | None: track the loading of your attached results in your own code <!-- SFINT-6404 -->                              |
+| `buildAttachToCase`, `AttachToCase`, `AttachToCaseOptions` and `AttachToCaseProps`                                                  | `buildAttachedResults`, `AttachedResults`, `AttachedResultsOptions` and `AttachedResultsProps` <!-- SFINT-6395 --> |
+
+#### `AttachToCase` controller <!-- KIT-6953 -->
+
+The `AttachToCase` controller, built for one result, is removed. Build one `AttachedResults` controller for the case instead, and pass the result to each of its methods.
+
+**Headless Version 3**
+
+```ts
+const attachToCase = buildAttachToCase(engine, {options: {result, caseId}});
+
+attachToCase.isAttached();
+attachToCase.attach();
+attachToCase.detach();
+```
+
+**Headless Version 4**
+
+```ts
+const attachedResults = buildAttachedResults(engine, {options: {caseId}});
+
+attachedResults.isAttached(result);
+attachedResults.attach(result);
+attachedResults.detach(result);
+```
+
+The `AttachedResults` state lists the attached results of the case in `results`.
 
 ### Search
 

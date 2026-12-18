@@ -25,6 +25,12 @@
     "ComponentActionNames.__type.shape",
     "ComponentActionNames.__type.shape.__type.actions",
     "ComponentActionNames.__type.unwrap",
-    "ComponentActionNames.__type.unwrap.__type.shape"
+    "ComponentActionNames.__type.unwrap.__type.shape",
+    "PageAction.__type.shape",
+    "PageAction.__type.shape.__type.actions",
+    "PageAction.__type.shape.__type.component",
+    "PageAction.__type.shape.__type.component.__type.value",
+    "PageAction.__type.unwrap",
+    "PageAction.__type.unwrap.__type.shape"
   ]
 }

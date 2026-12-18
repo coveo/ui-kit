@@ -5,6 +5,8 @@ import type {
 } from '@coveo/headless/insight';
 import {html} from 'lit';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
+import '@/src/components/insight/atomic-insight-result-action/atomic-insight-result-action';
 import {page, userEvent} from 'vitest/browser';
 import {
   buildMockInsightFoldedResult,
@@ -71,9 +73,9 @@ describe('atomic-insight-result-attach-to-case-action', () => {
       element,
       button: page.getByRole('button'),
       parts: {
-        container: element.querySelector('[part="result-action-container"]'),
-        button: element.querySelector('[part="result-action-button"]'),
-        icon: element.querySelector('[part="result-action-icon"]'),
+        container: element.shadowRoot!.querySelector('[part="result-action-container"]'),
+        button: element.shadowRoot!.querySelector('[part="result-action-button"]'),
+        icon: element.shadowRoot!.querySelector('[part="result-action-icon"]'),
       },
     };
   };
@@ -105,7 +107,7 @@ describe('atomic-insight-result-attach-to-case-action', () => {
 
       for (const part of expectedParts) {
         expect(
-          element.querySelector(`[part="${part}"]`),
+          element.shadowRoot!.querySelector(`[part="${part}"]`),
           `Part "${part}" should be in document`
         ).toBeInTheDocument();
       }
@@ -121,14 +123,14 @@ describe('atomic-insight-result-attach-to-case-action', () => {
         isAttached: false,
       });
       const detachedIcon = (
-        detachedElement.querySelector('atomic-icon') as AtomicIcon | null | undefined
+        detachedElement.shadowRoot!.querySelector('atomic-icon') as AtomicIcon | null | undefined
       )?.internalIcon;
 
       const {element: attachedElement} = await renderComponent({
         isAttached: true,
       });
       const attachedIcon = (
-        attachedElement.querySelector('atomic-icon') as AtomicIcon | null | undefined
+        attachedElement.shadowRoot!.querySelector('atomic-icon') as AtomicIcon | null | undefined
       )?.internalIcon;
 
       expect(detachedIcon).toBeTruthy();
@@ -222,11 +224,45 @@ describe('atomic-insight-result-attach-to-case-action', () => {
       );
     });
 
-    element.querySelector('button')!.focus();
+    element.shadowRoot!.querySelector('button')!.focus();
     await userEvent.keyboard('{Enter}');
 
     const event = await eventPromise;
     expect(event.detail.callback).toBeInstanceOf(Function);
     expect(event.detail.result).toBeDefined();
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the button in its shadow root and export its parts', async () => {
+      const {element, parts} = await renderComponent();
+
+      expect(element.querySelector('button')).toBeNull();
+      expect(parts.button).not.toBeNull();
+      expect(element.getAttribute('exportparts')).toBe(
+        'result-action-container, result-action-button, result-action-icon'
+      );
+    });
+
+    it('should let the item style the button part', async () => {
+      addPageStyle('fixture-atomic-insight-result::part(result-action-button) { opacity: 0.5; }');
+      const {parts} = await renderComponent();
+
+      expect(getComputedStyle(parts.button!).opacity).toBe('0.5');
+    });
+
+    it('should keep the size of an icon button when it is the only action', async () => {
+      const {parts} = await renderComponent();
+
+      expect(parts.button!.getBoundingClientRect().width).toBeCloseTo(41.6, 1);
+    });
+
+    it('should take the size of an atomic-insight-result-action in the same result', async () => {
+      const {element, parts} = await renderComponent();
+
+      element.after(document.createElement('atomic-insight-result-action'));
+
+      expect(parts.button!.getBoundingClientRect().width).toBe(32);
+      expect(parts.button!.getBoundingClientRect().height).toBe(32);
+    });
   });
 });

@@ -104,9 +104,6 @@ describe('generated-answer-thread', () => {
     const {locators} = await renderComponent({generatedAnswers});
 
     expect(locators().threadItems).toHaveLength(2);
-    locators().threadItems.forEach((item) => {
-      expect(item.hideTimelineDot).toBe(false);
-    });
     expect(locators().answerContents[0]?.generatedAnswer.question).toBe('Question 1');
     expect(locators().answerContents[1]?.generatedAnswer.question).toBe('Question 2');
     expect(locators().showPreviousAnswersButton).toBeNull();
@@ -146,7 +143,6 @@ describe('generated-answer-thread', () => {
     const {locators} = await renderComponent({generatedAnswers});
 
     const [latestItem] = locators().threadItems;
-    expect(latestItem?.hideTimelineDot).toBe(false);
     expect(latestItem?.hideLine).toBe(true);
     expect(latestItem?.disableCollapse).toBe(true);
     expect(latestItem?.isExpanded).toBe(true);

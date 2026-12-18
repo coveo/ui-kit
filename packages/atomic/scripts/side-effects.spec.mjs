@@ -1,9 +1,12 @@
-import {dirname} from 'node:path';
+import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 import {
   findUndeclaredSideEffects,
   findUnusedSideEffectsPatterns,
+  listBuiltModules,
   moduleSideEffects,
   sideEffectsPatternToRegExp,
 } from './side-effects.mjs';
@@ -148,6 +151,25 @@ describe('side-effects', () => {
       ].join('\n');
 
       expect(moduleSideEffects('a.ts', code)).toEqual([]);
+    });
+  });
+
+  describe('#listBuiltModules', () => {
+    it('should count a per-component entry point as a module with a side effect', () => {
+      const root = mkdtempSync(join(tmpdir(), 'atomic-side-effects-'));
+      try {
+        mkdirSync(join(root, 'src/entry-points'), {recursive: true});
+        writeFileSync(
+          join(root, 'src/entry-points/atomic-x.ts'),
+          "export {AtomicX} from '../components/search/atomic-x/atomic-x.js';"
+        );
+
+        expect(listBuiltModules(root)).toEqual([
+          {builtPath: 'dist/esm/entry-points/atomic-x.js', effects: ['component entry point']},
+        ]);
+      } finally {
+        rmSync(root, {recursive: true, force: true});
+      }
     });
   });
 

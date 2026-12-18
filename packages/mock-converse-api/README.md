@@ -36,6 +36,22 @@ words fails, so a client can show a failed action. Search a facet of the `water 
 The words match whole and ignore case and surrounding spaces. Neither failure changes the search
 surface, and the next action is answered as usual.
 
+## Declaring a catalog ID
+
+As Agent Gateway does, the mock reads the catalog ID a request declares:
+
+```json
+"a2uiRendererCapabilities": {"1.0": {"supportedCatalogIds": ["https://schema.converse.coveo.com/a2-ui/v<version>/catalog.json"]}}
+```
+
+| The request declares                                                                          | What the mock answers                                              |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Nothing, an empty list, or only `THERMIDOR_CATALOG_ID`, the catalog ID without a version      | Every surface keeps the catalog ID without a version               |
+| A list with at least one versioned catalog ID, one that matches `CONVERSE_CATALOG_ID_PATTERN` | Every surface carries the first versioned catalog ID of the list   |
+| Any other list, such as one malformed ID                                                      | HTTP `400` `AGENT:CATALOG_NOT_SUPPORTED`, before the stream starts |
+
+Agent Gateway refuses a schema version above its own. The mock serves every schema version.
+
 ## Log-only actions
 
 As Agent Gateway does under Converse ADR-021, the mock announces `productClick` and `updateCart` as
@@ -47,6 +63,10 @@ log-only on each surface with a `ProductList`, `ProductCarousel`, `ProductSummar
 "metadata": {"concurrentActions": {"<surfaceId>": {"productClick": {"logOnly": true}, "updateCart": {"logOnly": true}}}}
 ```
 
+It answers the page actions as log-only too: `productView`, `updateCart` and `purchase` sent with
+no surface, as an app sends the actions of `SessionShell` from its own pages (converse-schema
+ADR-033).
+
 It answers a log-only action at once, even while a turn streams, with an empty run
 (`RUN_STARTED`, then `RUN_FINISHED`) that writes nothing. Outside tests, the server prints each one
 with the `capture` and `clientId` of its request and its payload, so you can check the consent and
@@ -54,10 +74,11 @@ the `analyticsRef` a client sends:
 
 ```text
 [log-only] productClick on <surfaceId>/<sourceComponentId> {"capture":true,"clientId":"…","payload":{…}}
+[log-only] productView from the page {"capture":true,"clientId":"…","payload":{…}}
 ```
 
 Each product, product child and related document of a `ProductResearchCard` or a `ComparisonTable`
-carries an `analyticsRef`, as the Thermidor Analytics RFC describes for step 1:
+carries an `analyticsRef`, as the analytics RFC describes for step 1:
 `base64url('v1').base64url(content)`, where the content is compact JSON with sorted keys, as
 agent-smith's encoder writes it: `{"position":1,"turnId":"…"}` for a product, and
 `{"permanentid":"…","position":1,"turnId":"…"}` for a related document, whose `clickUri` stands in

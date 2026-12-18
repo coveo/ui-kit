@@ -10,6 +10,7 @@ related:
   - ./0016-inline-state-consumption-remove-remote-controller.md
   - ./0018-annex-session-shell-in-code.md
   - thermidor-schema ADR-021 (session shell)
+  - converse-schema ADR-033 (`initialize` outside `SessionShell`)
 ---
 
 # Session-scoped surfaces and automatic initialization
@@ -275,6 +276,24 @@ against retries.
 - **`retryInitialization()`.** Re-sends `initialize` when the initialization is `'error'`, a
   restored session's included, unless a request is in flight. It carries the session's keys when
   it has them, so the Agent Gateway resumes that session. It does not retry by itself.
+
+## Amendment: `initialize` is declared by no component
+
+Accepted on 2026-12-14 (KIT-6817). converse-schema ADR-033 moves `initialize` out of
+`SessionShell` to an action definition that no component declares, so that `SessionShell`'s
+actions are the page actions ([ADR-022](./0022-session-shell-page-actions.md)). The session
+checked that the contracts declare `SessionShell`'s `initialize` with a payload that accepts `{}`,
+so with that schema it threw in `createSession`.
+
+- **Which contracts open the session.** Unless `initialize` is `false`, `createSession` and
+  `retryInitialization()` throw when the contracts don't declare `SessionShell`. Contracts that
+  declare it open the session with `initialize`, whether or not `SessionShell` declares an
+  `initialize` action, so a view's contracts behave the same with the schema before and after
+  ADR-033.
+- **`initialize` is not validated against the contracts.** Its payload is the package's own `{}`,
+  never the app's, so the check only caught a schema whose `initialize` refuses it, which needs a
+  new release of the package either way. The Agent Gateway decides whether to accept it; if it
+  refuses, the initialization fails as any failed `initialize` does.
 
 ## Considered Options
 

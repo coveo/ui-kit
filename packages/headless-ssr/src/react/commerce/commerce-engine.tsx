@@ -50,7 +50,7 @@ const getSupportedSolutionTypes = (definition: unknown) =>
 /**
  * Returns engine and controller hooks, and context providers.
  *
- * See [Define the commerce engine and controllers](https://docs.coveo.com/en/obif0156#define-the-commerce-engine-and-controllers).
+ * See [Getting started with React commerce](../../../source_docs/getting-started-react-commerce.md#define-the-commerce-engine).
  *
  * @group Engine
  */

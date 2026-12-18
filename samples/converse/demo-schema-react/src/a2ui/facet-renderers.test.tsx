@@ -4,7 +4,7 @@ import type {
   RegularFacetProps,
   NumericFacetProps,
   CategoryFacetProps,
-} from '@coveo/thermidor-schema/zod3';
+} from '@coveo/converse-schema/zod3';
 import {mountSurface} from './mount-surface.harness.js';
 
 /**

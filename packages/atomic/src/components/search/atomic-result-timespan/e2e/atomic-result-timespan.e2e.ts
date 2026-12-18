@@ -9,7 +9,6 @@ test.describe('atomic-result-timespan', () => {
   test('should display time in HH:mm:ss format', async ({resultTimespan}) => {
     await expect(resultTimespan.hydrated).toBeVisible();
 
-    const text = await resultTimespan.hydrated.textContent();
-    expect(text).toMatch(/^\d{2}:\d{2}:\d{2}$/);
+    await expect(resultTimespan.hydrated).toHaveText(/^\d{2}:\d{2}:\d{2}$/);
   });
 });

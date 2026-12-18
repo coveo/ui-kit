@@ -113,9 +113,7 @@ export const RecsOpeningInNewTab: Story = {
   args: {
     'default-slot': `<atomic-recs-result-template>
             <template slot="link">
-              <atomic-result-link>
-                <a slot="attributes" target="_blank"></a>
-              </atomic-result-link>
+              <atomic-result-link><a slot="attributes" target="_blank"></a></atomic-result-link>
             </template>
             <template>
               <atomic-result-section-title>

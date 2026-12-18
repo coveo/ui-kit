@@ -4,7 +4,7 @@ import {
   type CartState,
   getCartInitialState,
 } from '../../../../features/commerce/context/cart/cart-state.js';
-import {createCartKey} from './headless-cart.js';
+import {createCartKey} from '../../../../features/commerce/context/cart/cart-key.js';
 import {
   itemSelector,
   totalPriceSelector,

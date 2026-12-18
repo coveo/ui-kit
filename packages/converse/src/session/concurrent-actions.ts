@@ -5,9 +5,11 @@
  * each lane whose latest dispatch awaits its answer, and each lane whose latest dispatch failed.
  *
  * Log-only actions (ADR-021) are sent outside the lanes: every dispatch at once, with `keepalive`,
- * never aborted, and nothing applied, listed or reported but a development warning.
+ * never aborted, and nothing applied, listed or reported but a development warning. So are the
+ * page actions of `SessionShell` (ADR-022), which name no surface.
  */
 
+import {rejectionOf} from '@/src/internal/api/protocol/error-handling.js';
 import {readEventStream} from '@/src/internal/api/protocol/stream.js';
 import {parseSSEEvent} from '@/src/internal/api/protocol/sse-parser.js';
 import type {NormalizedStreamEvent, RawSSEEvent} from '@/src/internal/api/protocol/stream-types.js';
@@ -15,10 +17,12 @@ import type {UnifiedEndpointClient} from '@/src/internal/api/unified/unified-end
 import type {
   A2uiAction,
   ConverseRequestModel,
+  PageActionEnvelope,
   RequestLocale,
 } from '@/src/internal/api/unified/unified-endpoint-types.js';
 import type {NavigatorContext} from '@/src/internal/context/index.js';
 import {devWarn} from '@/src/internal/utils/dev-warn.js';
+import type {AccessTokenOptions, WithAccessToken} from './access-token.js';
 import {actionCacheKey, createActionCache, type ActionOrigin} from './action-cache.js';
 import type {CachePolicy} from './announced-actions.js';
 import type {ContractsSchema} from './contracts.js';
@@ -40,18 +44,21 @@ import type {ConcurrentFailure, ConcurrentRequest, Turn} from './types.js';
 export interface ConcurrentActionsOptions {
   store: SessionStore<Turn>;
   client: UnifiedEndpointClient;
+  /** The session's access token holder, shared with its other requests. */
+  withAccessToken: WithAccessToken;
   config: {
     contracts: ContractsSchema;
     organizationId: string;
-    accessToken: string;
     endpoint?: string;
   };
   /** The navigator context and its locale; throws when the locale is missing or blank. */
   readNavigatorContext: () => {navigatorContext: NavigatorContext; locale: RequestLocale};
   buildActionRequest: (
-    action: A2uiAction,
+    action: A2uiAction | PageActionEnvelope,
     navigatorContext: NavigatorContext
   ) => ConverseRequestModel;
+  /** Strips a request built earlier of the shopper's identifiers once consent is withdrawn. */
+  withCurrentConsent: (request: ConverseRequestModel) => ConverseRequestModel;
 }
 
 export interface ConcurrentActions {
@@ -78,6 +85,12 @@ export interface ConcurrentActions {
    * Resolves once its answer ends; never rejects.
    */
   log(dispatch: ConcurrentRequest, context: unknown): Promise<void>;
+  /**
+   * Sends a validated page action of `SessionShell` (ADR-022) as {@link ConcurrentActions.log}
+   * sends a log-only action, with no surface or source component, whether the session has a token
+   * or not.
+   */
+  logPageAction(name: string, context: unknown): Promise<void>;
 }
 
 interface Lanes {
@@ -155,15 +168,20 @@ export const NO_CONCURRENT_FAILURES: readonly ConcurrentFailure[] = Object.freez
 
 type Update = (state: SessionStoreState<Turn>) => SessionStoreState<Turn>;
 
-/** A `RUN_ERROR`'s message, with its code when the gateway sent one. */
-type RunError = Error & {errorCode?: string};
+/**
+ * Why a dispatch failed, with the code the endpoint sent, from a `RUN_ERROR` or a rejection, and
+ * the HTTP status of a rejection.
+ */
+type DispatchError = Error & {errorCode?: string; httpStatus?: number};
 
 export function createConcurrentActions({
   store,
   client,
+  withAccessToken,
   config,
   readNavigatorContext,
   buildActionRequest,
+  withCurrentConsent,
 }: ConcurrentActionsOptions): ConcurrentActions {
   const cache = createActionCache();
   const lanes = createLanes();
@@ -174,11 +192,21 @@ export function createConcurrentActions({
   const requests = new Map<string, ConcurrentRequest>();
   const failures = new Map<string, ConcurrentFailure>();
 
-  function failureOf(dispatch: ConcurrentRequest, error: unknown): ConcurrentFailure {
+  function warnFailure(name: string, error: unknown): string {
     const message = error instanceof Error ? error.message : String(error);
-    devWarn(`dispatchAction: ${dispatch.name} failed: ${message}`);
-    const errorCode = (error as RunError | undefined)?.errorCode;
-    return {...dispatch, message, ...(errorCode ? {errorCode} : {})};
+    devWarn(`dispatchAction: ${name} failed: ${message}`);
+    return message;
+  }
+
+  function failureOf(dispatch: ConcurrentRequest, error: unknown): ConcurrentFailure {
+    const message = warnFailure(dispatch.name, error);
+    const {errorCode, httpStatus} = (error ?? {}) as Partial<DispatchError>;
+    return {
+      ...dispatch,
+      message,
+      ...(errorCode ? {errorCode} : {}),
+      ...(httpStatus !== undefined && {httpStatus}),
+    };
   }
 
   /**
@@ -298,6 +326,37 @@ export function createConcurrentActions({
   }
 
   /**
+   * Sends `action` with the session's access token. A send that waited for a renewal, or follows a
+   * refused one, carries the request last sent, from its dispatch, with the shopper's current
+   * consent, so a resend never carries identifiers the refused request dropped.
+   */
+  function sendAction(
+    action: A2uiAction | PageActionEnvelope,
+    navigatorContext: NavigatorContext,
+    callOptions: {signal?: AbortSignal; keepalive?: boolean},
+    tokenOptions: AccessTokenOptions
+  ) {
+    // A copy, as it goes on the wire, so what the caller changes later is never sent.
+    let request = JSON.parse(
+      JSON.stringify(buildActionRequest(action, navigatorContext))
+    ) as ConverseRequestModel;
+    let waited = false;
+    const sending = withAccessToken((accessToken) => {
+      if (waited) {
+        request = withCurrentConsent(request);
+      }
+      return client.call(
+        request,
+        {organizationId: config.organizationId, accessToken, endpoint: config.endpoint},
+        callOptions
+      );
+    }, tokenOptions);
+    // A send made from here on waited.
+    waited = true;
+    return sending;
+  }
+
+  /**
    * Applies each surface snapshot only while the dispatch is its node's latest. When a snapshot was
    * passed over, or another dispatch joined the request, the node may show something else since
    * (A, B, then A, or a recorded write in between), so the whole answer is applied again once the
@@ -310,23 +369,15 @@ export function createConcurrentActions({
     key: string,
     {signal, joined = () => false}: {signal?: AbortSignal; joined?: () => boolean} = {}
   ): Promise<readonly unknown[]> {
-    const result = await client.call(
-      buildActionRequest(action, navigatorContext),
-      {
-        organizationId: config.organizationId,
-        accessToken: config.accessToken,
-        endpoint: config.endpoint,
-      },
-      {signal}
-    );
+    const result = await sendAction(action, navigatorContext, {signal}, {signal});
     if (!result.success) {
-      throw new Error(result.error);
+      throw Object.assign(new Error(result.error), rejectionOf(result));
     }
 
     const answer: unknown[] = [];
     let passedOver = false;
     let finished = false;
-    let runError: RunError | undefined;
+    let runError: DispatchError | undefined;
     await readEventStream({
       stream: result.data.stream,
       signal,
@@ -375,18 +426,10 @@ export function createConcurrentActions({
 
   /** Reads a log-only answer to its end, for its failure only. */
   async function sendLogOnly(
-    action: A2uiAction,
+    action: A2uiAction | PageActionEnvelope,
     navigatorContext: NavigatorContext
   ): Promise<void> {
-    const result = await client.call(
-      buildActionRequest(action, navigatorContext),
-      {
-        organizationId: config.organizationId,
-        accessToken: config.accessToken,
-        endpoint: config.endpoint,
-      },
-      {keepalive: true}
-    );
+    const result = await sendAction(action, navigatorContext, {keepalive: true}, {atOnce: true});
     if (!result.success) {
       throw new Error(result.error);
     }
@@ -417,24 +460,39 @@ export function createConcurrentActions({
     }
   }
 
+  /**
+   * Starts a log-only delivery before it returns; its failure, even building its request, is only
+   * a development warning.
+   */
+  function deliverLogOnly(
+    name: string,
+    build: (timestamp: string) => A2uiAction | PageActionEnvelope
+  ): Promise<void> {
+    try {
+      const {navigatorContext} = readNavigatorContext();
+      return sendLogOnly(build(new Date().toISOString()), navigatorContext).catch(
+        (error: unknown) => {
+          warnFailure(name, error);
+        }
+      );
+    } catch (error) {
+      warnFailure(name, error);
+      return Promise.resolve();
+    }
+  }
+
   return {
     log(dispatch, context) {
-      try {
-        const {navigatorContext} = readNavigatorContext();
-        const action: A2uiAction = {
-          surfaceId: dispatch.surfaceId,
-          name: dispatch.name,
-          sourceComponentId: dispatch.sourceComponentId,
-          timestamp: new Date().toISOString(),
-          context,
-        };
-        return sendLogOnly(action, navigatorContext).catch((error: unknown) => {
-          failureOf(dispatch, error);
-        });
-      } catch (error) {
-        failureOf(dispatch, error);
-        return Promise.resolve();
-      }
+      return deliverLogOnly(dispatch.name, (timestamp) => ({
+        surfaceId: dispatch.surfaceId,
+        name: dispatch.name,
+        sourceComponentId: dispatch.sourceComponentId,
+        timestamp,
+        context,
+      }));
+    },
+    logPageAction(name, context) {
+      return deliverLogOnly(name, (timestamp) => ({name, timestamp, context}));
     },
     supersede(dispatch) {
       lanes.claim(dispatch);

@@ -4,17 +4,19 @@
  * A distinct, versioned persistence model for a session. The serialized shape
  * is intentionally NOT `= Turn` so persistence never silently couples to the
  * runtime domain shape; a persisted blob carries an integer `version` that is
- * bumped whenever the shape changes.
+ * bumped when a blob of the previous version would restore wrongly or not at all.
  *
  * Persistence scope (ADR-018):
  *
  *   | Field                                       | Persist | Scope            |
  *   | ------------------------------------------- | ------- | ---------------- |
- *   | id, input, status, error, reason, errorCode | yes     | all turns        |
+ *   | id, input, status, error, reason,           | yes     | all turns        |
+ *   |   errorCode, httpStatus                     |         |                  |
  *   | serverTurnId                                | yes     | private sessions |
  *   | initialization (activities, status, error,  | yes     | session-level    |
- *   |   reason, errorCode)                        |         |                  |
+ *   |   reason, errorCode, httpStatus)            |         |                  |
  *   | sessionId, sessionToken, activeTurnId       | yes     | session-level    |
+ *   | catalogId                                   | yes     | session-level    |
  *   | response.activities                         | yes     | all turns        |
  *   | response.agent.{messages,toolCalls}         | yes     | all turns        |
  *   | state (validated data model)                | yes     | session-level    |
@@ -29,8 +31,8 @@
  *     downgraded to `status: 'error'` (`'Stream was interrupted'`,
  *     `reason: 'failed'`), preserving
  *     whatever partial `response` had streamed in.
- *   - an unsupported `version` is rejected without partially populating a
- *     session.
+ *   - an unsupported `version`, or a `catalogId` other than the restoring
+ *     session's, is rejected without partially populating a session.
  */
 
 import {deriveSurfaces, runOutcome, SURFACE_ACTIVITY_KIND} from './fold.js';
@@ -54,16 +56,16 @@ import type {
 } from './types.js';
 
 /**
- * The current serialized-session shape version. Bumped whenever the persisted
- * shape changes. Restoration rejects any `version` that is not this value.
+ * The current serialized-session shape version. Bumped when a snapshot of the previous version
+ * would restore wrongly or not at all: a field removed, renamed, retyped, newly required, or whose
+ * meaning changes. A new optional field keeps it. Restoration rejects any `version` that is not
+ * this value.
  *
- * Version 7 persists A2-UI messages of the final 1.0 protocol: `version: '1.0'` envelopes,
- * `{"@path": ...}` bindings and snake_case component ids. Version 6 sessions hold candidate
- * `v1.0` messages, which the renderer stream drops and the endpoint no longer recognizes, and
- * telling their bindings from literal values takes the component catalog, so they are rejected
- * rather than migrated.
+ * Version 8 records the `catalogId` the session declared, which the endpoint wrote on every
+ * surface the session holds. Version 7 sessions don't record it, so they are rejected rather than
+ * migrated.
  */
-export const SERIALIZED_SESSION_VERSION = 7;
+export const SERIALIZED_SESSION_VERSION = 8;
 
 /**
  * The error message used when a mid-stream turn is restored.
@@ -123,8 +125,10 @@ export interface SerializedTurn {
   error?: string;
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
-  /** The code of the endpoint's `RUN_ERROR`, as in {@link Turn.errorCode}. */
+  /** The code the endpoint failed the turn with, as in {@link Turn.errorCode}. */
   errorCode?: string;
+  /** The HTTP status of the endpoint's rejection, as in {@link Turn.httpStatus}. */
+  httpStatus?: number;
   /** What the endpoint streamed for the turn, without the surfaces, which are derived again. */
   response: SerializedTurnResponse;
 }
@@ -146,8 +150,10 @@ export interface SerializedInitialization {
   error?: string;
   /** Why it ended in `'error'`. Present when `status === 'error'`, absent otherwise. */
   reason?: TurnErrorReason;
-  /** The code of the endpoint's `RUN_ERROR`, as in {@link SessionInitialization.errorCode}. */
+  /** The code the endpoint failed `initialize` with, as in {@link SessionInitialization.errorCode}. */
   errorCode?: string;
+  /** The HTTP status of the endpoint's rejection, as in {@link SessionInitialization.httpStatus}. */
+  httpStatus?: number;
 }
 
 // Kept distinct from the runtime store shape to avoid implicit coupling across serialization
@@ -160,11 +166,18 @@ export interface SerializedInitialization {
  */
 export interface SerializedSession {
   /**
-   * The version of the persisted shape, an integer. A release that changes the shape bumps it, and
-   * a session restores only the version its own release writes: {@link createSession} throws on any
-   * other.
+   * The version of the persisted shape, an integer. A release bumps it when a snapshot of the
+   * previous version would restore wrongly or not at all, such as when a field is removed, renamed,
+   * retyped, newly required or changes meaning; a new optional field keeps it. A session restores
+   * only the version its own release writes: {@link createSession} throws on any other.
    */
   version: number;
+  /**
+   * The {@link SessionConfig.catalogId} of the session that was serialized, which the endpoint
+   * wrote on every surface it holds. A session restores only a session serialized with its own
+   * `catalogId`: {@link createSession} throws on any other.
+   */
+  catalogId: string;
   /** The conversation session id, so a restored session continues the same conversation. */
   sessionId?: string;
   /** The session token the restored session's requests carry with `sessionId`. */
@@ -213,15 +226,38 @@ export class UnsupportedSerializedSessionVersionError extends Error {
 }
 
 /**
+ * Thrown when {@link restoreSession} is given a serialized session whose `catalogId` is not the
+ * restoring session's: its surfaces carry a catalog ID the session's renderer has no catalog for.
+ * No session is partially populated when this is thrown.
+ */
+export class SerializedSessionCatalogIdMismatchError extends Error {
+  constructor(
+    readonly serializedCatalogId: unknown,
+    readonly catalogId: string
+  ) {
+    super(
+      `Serialized-session catalog ID mismatch: ${String(
+        serializedCatalogId
+      )}. This session declares ${catalogId}.`
+    );
+    this.name = 'SerializedSessionCatalogIdMismatchError';
+  }
+}
+
+/**
  * Serializes a session's runtime store state into a versioned, persistable
  * {@link SerializedSession}.
  *
- * Persists `id`/`input`/`status`/`error`/`reason`/`errorCode` and `response.activities` for every
- * turn, `serverTurnId` for turns that have one, `response.agent.{messages,toolCalls}` for turns
- * that have an agent, and session-level `initialization`, `sessionId`/`sessionToken`/`activeTurnId`
- * and `state`. Never persists the derived `response.surfaces` or renderer stream.
+ * Persists `id`/`input`/`status`/`error`/`reason`/`errorCode`/`httpStatus` and
+ * `response.activities` for every turn, `serverTurnId` for turns that have one,
+ * `response.agent.{messages,toolCalls}` for turns that have an agent, and session-level
+ * `initialization`, `sessionId`/`sessionToken`/`activeTurnId` and `state`, with the `catalogId` the
+ * session declares. Never persists the derived `response.surfaces` or renderer stream.
  */
-export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSerializedSession {
+export function serializeSession(
+  state: SessionStoreState<StoredTurn>,
+  catalogId: string
+): StoredSerializedSession {
   const {turns, initialization, activeTurnId, sessionId, sessionToken, state: sessionState} = state;
 
   const serializedTurns: StoredSerializedTurn[] = turns.map((turn) => {
@@ -248,6 +284,7 @@ export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSe
 
   const session: StoredSerializedSession = {
     version: SERIALIZED_SESSION_VERSION,
+    catalogId,
     turns: serializedTurns,
   };
   if (sessionId !== undefined) {
@@ -276,7 +313,8 @@ export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSe
  * Restores a runtime store state from a versioned {@link SerializedSession}.
  *
  * Rejects an unsupported `version` (throwing
- * {@link UnsupportedSerializedSessionVersionError}) before building any turns,
+ * {@link UnsupportedSerializedSessionVersionError}), then a `catalogId` other than the restoring
+ * session's (throwing {@link SerializedSessionCatalogIdMismatchError}), before building any turns,
  * so no session is partially populated. Otherwise reproduces every persisted
  * turn, the initialization and the session's `state`, re-derives `surfaces` and
  * the renderer stream from the persisted `activities`, and downgrades any
@@ -285,10 +323,13 @@ export function serializeSession(state: SessionStoreState<StoredTurn>): StoredSe
  */
 export function restoreSession(
   serialized: StoredSerializedSession,
-  {keepServerTurnIds = false}: {keepServerTurnIds?: boolean} = {}
+  {catalogId, keepServerTurnIds = false}: {catalogId: string; keepServerTurnIds?: boolean}
 ): SessionStoreState<StoredTurn> {
   if (serialized.version !== SERIALIZED_SESSION_VERSION) {
     throw new UnsupportedSerializedSessionVersionError(serialized.version);
+  }
+  if (serialized.catalogId !== catalogId) {
+    throw new SerializedSessionCatalogIdMismatchError(serialized.catalogId, catalogId);
   }
 
   const {turns, activeTurnId, sessionId, sessionToken} = serialized;

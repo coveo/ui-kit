@@ -2,7 +2,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import type {ActionPayload} from '@a2ui/web_core';
 import type {A2uiMessage, ActionError} from '@coveo/converse';
-import {createConverseCatalog, THERMIDOR_CATALOG_ID} from './components.js';
+import {createConverseCatalog, CONVERSE_CATALOG_ID} from './components.js';
 import {ConverseA2UIStream, TurnSurfaces} from './surfaces.js';
 import {SessionRequestProvider, type SessionRequestSource} from './session-request.js';
 import {makeSurfaces} from '../test/turn-fixtures.js';
@@ -40,7 +40,7 @@ function surfaceMessages(surfaceId: string) {
       version: '1.0',
       createSurface: {
         surfaceId,
-        catalogId: THERMIDOR_CATALOG_ID,
+        catalogId: CONVERSE_CATALOG_ID,
         components: [
           {
             id: ROOT_COMPONENT_ID,
@@ -532,7 +532,7 @@ describe('the failure of an action', () => {
       version: '1.0',
       createSurface: {
         surfaceId: SURFACE_ID,
-        catalogId: THERMIDOR_CATALOG_ID,
+        catalogId: CONVERSE_CATALOG_ID,
         components: [
           {id: ROOT_COMPONENT_ID, component: 'LayoutStack', children: ['first', 'second']},
           {id: 'first', component: 'PageSize', pageSize: {'@path': '/state/first/pageSize'}},

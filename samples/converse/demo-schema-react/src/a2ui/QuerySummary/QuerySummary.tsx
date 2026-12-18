@@ -1,7 +1,7 @@
 import {createComponentImplementation} from '@a2ui/react';
 import {useRef} from 'react';
-import type {QueryCorrection, QuerySummaryAction} from '@coveo/thermidor-schema';
-import {QuerySummaryPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {QueryCorrection, QuerySummaryAction} from '@coveo/converse-schema';
+import {QuerySummaryPropsSchema} from '@coveo/converse-schema/zod3';
 import {resultsFocusTarget} from '../results-focus.js';
 import {useGesture} from '../session-request.js';
 import {useRemovalFocus} from '../use-removal-focus.js';

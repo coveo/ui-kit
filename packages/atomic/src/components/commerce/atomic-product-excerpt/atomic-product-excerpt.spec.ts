@@ -8,6 +8,7 @@ import {ifDefined} from 'lit/directives/if-defined.js';
 import {userEvent} from 'vitest/browser';
 import type {TruncateAfter} from '../../common/expandable-text/expandable-text';
 import type {AtomicProductExcerpt} from './atomic-product-excerpt';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 const LINE_HEIGHT = 16;
 
@@ -46,13 +47,20 @@ describe('atomic-product-excerpt', () => {
       element,
       locators: {
         get text() {
-          return element.querySelector('atomic-commerce-text');
+          return (
+            element.shadowRoot
+              ?.querySelector('atomic-product-text')
+              ?.shadowRoot?.querySelector('atomic-commerce-text') ?? null
+          );
         },
         get expandableDiv() {
-          return element.querySelector('.expandable-text');
+          return element.shadowRoot?.querySelector<HTMLElement>('[part="expandable-text"]') ?? null;
         },
         get button() {
-          return element.querySelector('button');
+          return (
+            element.shadowRoot?.querySelector<HTMLElement>('[part="expandable-text-button"]') ??
+            null
+          );
         },
       },
     };
@@ -60,7 +68,8 @@ describe('atomic-product-excerpt', () => {
 
   it('should render nothing when there are no excerpt', async () => {
     const {element} = await renderProductExcerpt({excerpt: ''});
-    expect(element).toBeEmptyDOMElement();
+    expect(element.shadowRoot?.querySelector('[part="expandable-text"]')).toBeNull();
+    expect(element.shadowRoot?.textContent?.trim()).toBe('');
   });
 
   it('should have isCollapsible as `false` by default', async () => {
@@ -148,5 +157,25 @@ describe('atomic-product-excerpt', () => {
   it('should have the correct part attribute on the expandable text', async () => {
     const {locators} = await renderProductExcerpt();
     expect(locators.expandableDiv).toHaveAttribute('part', 'expandable-text');
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the text in its shadow root with its parts', async () => {
+      const {element, locators} = await renderProductExcerpt();
+
+      expect(element.querySelector('.expandable-text')).toBeNull();
+      expect(locators.expandableDiv).not.toBeNull();
+      expect(locators.button).not.toBeNull();
+      expect(element.getAttribute('exportparts')).toBe(
+        'expandable-text, expandable-text-button, highlight'
+      );
+    });
+
+    it('should let the item style the expandable text part', async () => {
+      addPageStyle('atomic-product::part(expandable-text) { color: rgb(255, 0, 0); }');
+      const {locators} = await renderProductExcerpt();
+
+      expect(getComputedStyle(locators.expandableDiv!).color).toBe('rgb(255, 0, 0)');
+    });
   });
 });

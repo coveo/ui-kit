@@ -1,24 +1,31 @@
 import {useState, useRef, useEffect, useCallback} from 'react';
 
 import {createComponentImplementation} from '@a2ui/react';
-import type {Product} from '@coveo/thermidor-schema';
-import {ProductCarouselPropsSchema} from '@coveo/thermidor-schema/zod3';
+import type {Product} from '@coveo/converse-schema';
+import {ProductCarouselPropsSchema} from '@coveo/converse-schema/zod3';
+import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {A2UIProductCard} from '../ProductCard/ProductCard.js';
+import {linkedProduct} from '../product-link.js';
 import styles from './ProductCarousel.module.css';
 
 /**
  * A2-UI component for the `product-carousel`. The generic binder resolves `products` / `heading`
  * from `ProductCarouselPropsSchema`; a horizontally scrollable track of product cards, with
  * scroll-affordance nav buttons driven by local scroll state. The app may add actions to each card
- * through `ProductCardActionsContext`.
+ * through `ProductCardActionsContext`. Opening a product sends `productClick`, and a cart change
+ * from a card `updateCart`, each with the product's `analyticsRef`.
  */
 export const ProductCarousel = createComponentImplementation(
   {
     name: 'ProductCarousel',
     schema: ProductCarouselPropsSchema,
   },
-  ({props}) => {
+  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
+  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
+  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
+  ({props, context}) => {
     const products = props.products ?? [];
+    const analytics = useAnalyticsActions(context);
     const heading = props.heading ?? '';
     const trackRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -78,18 +85,29 @@ export const ProductCarousel = createComponentImplementation(
             role="region"
             aria-label={heading || 'Products'}
           >
-            {products.map((product: Product) => (
-              <div className={styles.cardSlot} key={product.permanentid}>
-                <A2UIProductCard
-                  ec_name={product.ec_name}
-                  ec_brand={product.ec_brand}
-                  ec_price={product.ec_promo_price ?? product.ec_price}
-                  ec_image={product.ec_images?.[0]}
-                  ec_product_id={product.permanentid}
-                  clickUri={product.clickUri}
-                />
-              </div>
-            ))}
+            {products.map((product: Product, index: number) => {
+              const shown: AnalyticsProduct = {
+                productId: product.permanentid,
+                name: product.ec_name,
+                price: product.ec_promo_price ?? product.ec_price,
+                analyticsRef: product.analyticsRef,
+              };
+              return (
+                <div className={styles.cardSlot} key={product.permanentid}>
+                  <A2UIProductCard
+                    ec_name={product.ec_name}
+                    ec_brand={product.ec_brand}
+                    ec_price={shown.price}
+                    ec_image={product.ec_images?.[0]}
+                    ec_product_id={product.permanentid}
+                    linked={linkedProduct(product, shown.price)}
+                    clickUri={product.clickUri}
+                    onOpen={() => analytics.productClick(shown, index + 1)}
+                    onCartChange={(change) => analytics.updateCart(shown, change)}
+                  />
+                </div>
+              );
+            })}
           </div>
           {canScrollRight && (
             <button

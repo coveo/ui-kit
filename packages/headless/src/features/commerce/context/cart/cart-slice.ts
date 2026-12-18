@@ -1,5 +1,5 @@
 import {createReducer} from '@reduxjs/toolkit';
-import {createCartKey} from '../../../../controllers/commerce/context/cart/headless-cart.js';
+import {createCartKey} from './cart-key.js';
 import {purchase, setItems, updateItemQuantity} from './cart-actions.js';
 import {type CartItemWithMetadata, type CartState, getCartInitialState} from './cart-state.js';
 

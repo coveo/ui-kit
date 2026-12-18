@@ -36,7 +36,7 @@ describe('atomic-ipx-tabs', () => {
 
     return {
       element,
-      tabBar: element.querySelector('atomic-tab-bar'),
+      tabBar: element.shadowRoot!.querySelector('atomic-tab-bar'),
     };
   };
 
@@ -53,7 +53,12 @@ describe('atomic-ipx-tabs', () => {
 
     it('should render atomic-tab-bar', async () => {
       const {tabBar} = await renderComponent();
-      expect(tabBar).toBeDefined();
+      expect(tabBar).not.toBeNull();
+      expect(tabBar?.tagName.toLowerCase()).toBe('atomic-tab-bar');
+      expect(tabBar).toHaveAttribute(
+        'exportparts',
+        'popover-button, value-label, arrow-icon, backdrop, overflow-tabs, popover-tab'
+      );
     });
 
     it('should pass slotted content to atomic-tab-bar', async () => {
@@ -63,6 +68,8 @@ describe('atomic-ipx-tabs', () => {
 
       const customTab = element.querySelector('.custom-tab');
       expect(customTab).toBeTruthy();
+      expect(customTab?.assignedSlot?.closest('[role="tablist"]')).not.toBeNull();
+      expect(customTab?.assignedSlot?.getRootNode()).toBe(element.shadowRoot);
     });
   });
 

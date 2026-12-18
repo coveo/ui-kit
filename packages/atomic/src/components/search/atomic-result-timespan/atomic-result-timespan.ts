@@ -13,7 +13,8 @@ import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
 import {InitializeBindingsMixin} from '@/src/mixins/bindings-mixin';
-import {LightDomMixin} from '@/src/mixins/light-dom';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 dayjs.extend(duration);
 
@@ -22,10 +23,13 @@ dayjs.extend(duration);
  */
 @customElement('atomic-result-timespan')
 @bindings()
+@withTailwindStyles
 export class AtomicResultTimespan
-  extends LightDomMixin(InitializeBindingsMixin(LitElement))
+  extends InitializeBindingsMixin(LitElement)
   implements InitializableComponent<Bindings>
 {
+  static styles = itemFieldStyles;
+
   private static readonly propsSchema = new Schema({
     field: new StringValue({required: true, emptyAllowed: false}),
     unit: new StringValue({

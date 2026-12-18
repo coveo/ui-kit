@@ -525,7 +525,7 @@ describe('schema-response-search stateful surface across actions', () => {
 
 const BREADBOX_ID = 'breadbox_2';
 
-// The closed property sets of the thermidor-schema Breadbox definitions
+// The closed property sets of the converse-schema Breadbox definitions
 // (`additionalProperties: false`), keyed by the BreadboxFacet `type` discriminator.
 const BREADBOX_FACET_PROPERTIES: Record<string, string[]> = {
   regular: ['facetId', 'field', 'displayName', 'type', 'values'],

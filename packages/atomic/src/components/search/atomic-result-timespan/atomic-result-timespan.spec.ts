@@ -162,7 +162,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'ms'},
       });
 
-      expect(element).toHaveTextContent('01:00:00');
+      expect(element.shadowRoot?.textContent).toContain('01:00:00');
     });
 
     it('should render 1 hour in seconds', async () => {
@@ -172,7 +172,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 's'},
       });
 
-      expect(element).toHaveTextContent('01:00:00');
+      expect(element.shadowRoot?.textContent).toContain('01:00:00');
     });
 
     it('should render 60 minutes', async () => {
@@ -182,7 +182,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'm'},
       });
 
-      expect(element).toHaveTextContent('01:00:00');
+      expect(element.shadowRoot?.textContent).toContain('01:00:00');
     });
 
     it('should render 3 seconds', async () => {
@@ -192,7 +192,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'ms'},
       });
 
-      expect(element).toHaveTextContent('00:00:03');
+      expect(element.shadowRoot?.textContent).toContain('00:00:03');
     });
 
     it('should set error for zero duration', async () => {
@@ -213,7 +213,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'ms'},
       });
 
-      expect(element).toHaveTextContent('-1:00:00');
+      expect(element.shadowRoot?.textContent).toContain('-1:00:00');
     });
 
     it('should handle very large duration values', async () => {
@@ -233,7 +233,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'ms'},
       });
 
-      expect(element).toHaveTextContent('00:00:00');
+      expect(element.shadowRoot?.textContent).toContain('00:00:00');
     });
 
     it('should handle decimal values', async () => {
@@ -243,7 +243,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'ms'},
       });
 
-      expect(element).toHaveTextContent('00:00:01');
+      expect(element.shadowRoot?.textContent).toContain('00:00:01');
     });
   });
 
@@ -255,7 +255,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'h'},
       });
 
-      expect(element).toHaveTextContent('About a day');
+      expect(element.shadowRoot?.textContent).toContain('About a day');
     });
 
     it('should render day approximation for 150 hours', async () => {
@@ -265,7 +265,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'h'},
       });
 
-      expect(element).toHaveTextContent('About a day');
+      expect(element.shadowRoot?.textContent).toContain('About a day');
     });
 
     it('should render month approximation for 60 days', async () => {
@@ -275,7 +275,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'd'},
       });
 
-      expect(element).toHaveTextContent('About 2 months');
+      expect(element.shadowRoot?.textContent).toContain('About 2 months');
     });
 
     it('should render year approximation for 365 days', async () => {
@@ -285,7 +285,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'd'},
       });
 
-      expect(element).toHaveTextContent('About a year');
+      expect(element.shadowRoot?.textContent).toContain('About a year');
     });
 
     it('should render years approximation for 730 days', async () => {
@@ -295,7 +295,7 @@ describe('atomic-result-timespan', () => {
         props: {field: 'duration', unit: 'd'},
       });
 
-      expect(element).toHaveTextContent('About 2 years');
+      expect(element.shadowRoot?.textContent).toContain('About 2 years');
     });
   });
 
@@ -311,7 +311,7 @@ describe('atomic-result-timespan', () => {
         },
       });
 
-      expect(element).toHaveTextContent('1 hours, 0 minutes and 0 seconds');
+      expect(element.shadowRoot?.textContent).toContain('1 hours, 0 minutes and 0 seconds');
     });
 
     it('should render seconds with custom format', async () => {
@@ -325,7 +325,7 @@ describe('atomic-result-timespan', () => {
         },
       });
 
-      expect(element).toHaveTextContent('0 hours, 0 minutes and 3 seconds');
+      expect(element.shadowRoot?.textContent).toContain('0 hours, 0 minutes and 3 seconds');
     });
   });
 });

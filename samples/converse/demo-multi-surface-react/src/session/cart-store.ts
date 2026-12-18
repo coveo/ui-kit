@@ -1,5 +1,5 @@
 import type {CommerceCartItem} from '@coveo/converse';
-import type {UpdateCartPayload} from '@coveo/thermidor-schema';
+import type {UpdateCartPayload} from '@coveo/converse-schema';
 
 export interface CartStore {
   getItems(): readonly CommerceCartItem[];

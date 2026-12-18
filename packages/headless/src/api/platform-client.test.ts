@@ -288,6 +288,10 @@ describe('PlatformClient call', () => {
   });
 
   describe('retry configuration for 429 responses', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it('should use startingDelay of 100ms for exponential component', async () => {
       const backOffSpy = vi.spyOn(BackOff, 'backOff');
       mockFetch.mockReturnValueOnce(
@@ -349,15 +353,19 @@ describe('PlatformClient call', () => {
     });
 
     it('should wait minimum 1s between retries', async () => {
-      const startTime = Date.now();
+      vi.useFakeTimers();
       mockFetch
         .mockReturnValueOnce(Promise.resolve(new Response(JSON.stringify({}), {status: 429})))
         .mockReturnValueOnce(Promise.resolve(new Response(JSON.stringify({}), {status: 200})));
 
-      await platformCall();
+      const call = platformCall();
 
-      const elapsedTime = Date.now() - startTime;
-      expect(elapsedTime).toBeGreaterThanOrEqual(1000);
+      await vi.advanceTimersByTimeAsync(999);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      await vi.runAllTimersAsync();
+      await call;
+      expect(mockFetch).toHaveBeenCalledTimes(2);
     });
 
     it('should retry on 429', async () => {
@@ -371,11 +379,19 @@ describe('PlatformClient call', () => {
       const retryFn = backOffSpy.mock.calls[0][1]?.retry;
       expect(retryFn).toBeDefined();
 
+      vi.useFakeTimers();
       const response429 = new Response(JSON.stringify({}), {status: 429});
-      const startTime = Date.now();
-      expect(await retryFn!(response429, 1)).toBe(true);
-      const elapsedTime = Date.now() - startTime;
-      expect(elapsedTime).toBeGreaterThanOrEqual(1000);
+      let settled = false;
+      const shouldRetry = Promise.resolve(retryFn!(response429, 1)).finally(() => {
+        settled = true;
+      });
+
+      await vi.advanceTimersByTimeAsync(999);
+      expect(settled).toBe(false);
+
+      await vi.advanceTimersByTimeAsync(1);
+      expect(settled).toBe(true);
+      expect(await shouldRetry).toBe(true);
     });
 
     it('should not retry on 500', async () => {
@@ -389,11 +405,9 @@ describe('PlatformClient call', () => {
       const retryFn = backOffSpy.mock.calls[0][1]?.retry;
       expect(retryFn).toBeDefined();
 
+      vi.useFakeTimers();
       const response500 = new Response(JSON.stringify({}), {status: 500});
-      const startTime = Date.now();
       expect(await retryFn!(response500, 1)).toBe(false);
-      const elapsedTime = Date.now() - startTime;
-      expect(elapsedTime).toBeLessThan(100);
     });
 
     it('should not retry on 200', async () => {
@@ -407,11 +421,9 @@ describe('PlatformClient call', () => {
       const retryFn = backOffSpy.mock.calls[0][1]?.retry;
       expect(retryFn).toBeDefined();
 
+      vi.useFakeTimers();
       const response200 = new Response(JSON.stringify({}), {status: 200});
-      const startTime = Date.now();
       expect(await retryFn!(response200, 1)).toBe(false);
-      const elapsedTime = Date.now() - startTime;
-      expect(elapsedTime).toBeLessThan(100);
     });
   });
 

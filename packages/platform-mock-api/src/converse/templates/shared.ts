@@ -42,7 +42,7 @@ const buildRoutedResponse = ({routedEvent}: {routedEvent: ConverseEvent}): Conve
 const CATALOG_ID = 'https://schema.thermidor.coveo.com/a2-ui/catalog.json';
 
 // The server-owned root prefix under which all Component_State lives in the A2-UI data model.
-// Mirrors @coveo/thermidor-schema's STATE_NAMESPACE. This package intentionally has NO dependency
+// Mirrors @coveo/converse-schema's STATE_NAMESPACE. This package intentionally has NO dependency
 // on the schema package (adding one would mutate the lockfile/catalog), so the small path helper
 // is duplicated locally rather than imported.
 const STATE_NAMESPACE = '/state';

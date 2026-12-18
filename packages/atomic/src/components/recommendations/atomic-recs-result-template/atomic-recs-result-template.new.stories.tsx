@@ -163,9 +163,7 @@ export const WithLinkSlot: Story = {
   name: 'With link slot',
   args: {
     'default-slot': `<template slot="link">
-      <atomic-result-link>
-        <a slot="attributes" target="_blank"></a>
-      </atomic-result-link>
+      <atomic-result-link><a slot="attributes" target="_blank"></a></atomic-result-link>
     </template>
     <template>
       <atomic-result-section-title>

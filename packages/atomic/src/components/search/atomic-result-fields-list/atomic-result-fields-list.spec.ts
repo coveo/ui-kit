@@ -9,6 +9,7 @@ import {buildFakeResult} from '@/vitest-utils/testing-helpers/fixtures/headless/
 import {createTestI18n} from '@/vitest-utils/testing-helpers/i18n-utils';
 import type {AtomicResultFieldsList} from './atomic-result-fields-list';
 import './atomic-result-fields-list';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless', {spy: true});
 
@@ -106,9 +107,12 @@ describe('atomic-result-fields-list', () => {
     });
 
     const firstChild = element?.querySelector('.field') as HTMLElement;
-    expect(firstChild).toBeDefined();
+    expect(firstChild).not.toBeNull();
 
     expect(firstChild?.classList.contains('hide-divider')).toBe(false);
+    const divider = getComputedStyle(firstChild, '::after');
+    expect(divider.display).toBe('block');
+    expect(divider.width).toBe('1px');
   });
 
   it('should hide divider on last visible child', async () => {
@@ -171,5 +175,28 @@ describe('atomic-result-fields-list', () => {
     }
 
     disconnectSpy.mockRestore();
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should slot its children, which stay in the result template', async () => {
+      const {element} = await renderResultFieldsList({
+        slottedContent: '<span class="field">Field 1</span>',
+      });
+
+      const child = element.querySelector('.field')!;
+      expect(element.shadowRoot?.querySelector('slot')).not.toBeNull();
+      expect(child.assignedSlot?.getRootNode()).toBe(element.shadowRoot);
+      expect(child.getRootNode()).not.toBe(element.shadowRoot);
+    });
+
+    it('should apply --atomic-result-fields-list-divider-color to the dividers', async () => {
+      addPageStyle('atomic-result { --atomic-result-fields-list-divider-color: rgb(1, 2, 3); }');
+      const {element} = await renderResultFieldsList({
+        slottedContent: '<span class="field">Field 1</span><span class="field">Field 2</span>',
+      });
+
+      const firstChild = element.querySelector('.field')!;
+      expect(getComputedStyle(firstChild, '::after').backgroundColor).toBe('rgb(1, 2, 3)');
+    });
   });
 });

@@ -1,6 +1,5 @@
 ---
 '@coveo/headless': major
-'@coveo/headless-react': major
 '@coveo/atomic': major
 '@coveo/atomic-react': major
 '@coveo/atomic-angular': major

@@ -5,7 +5,7 @@ import type {ActionPayload} from '@a2ui/web_core';
 import type {A2uiMessage} from '@coveo/converse';
 import {
   createConverseCatalog,
-  THERMIDOR_CATALOG_ID,
+  CONVERSE_CATALOG_ID,
   type ConverseCatalogOptions,
 } from './components.js';
 import {createFakeSessionRequests} from '../test/fake-session-requests.js';
@@ -111,7 +111,7 @@ export function mountSurface(config: MountSurfaceConfig): MountSurfaceResult {
   const messages: A2uiMessage[] = [
     {
       version: '1.0',
-      createSurface: {surfaceId: SURFACE_ID, catalogId: THERMIDOR_CATALOG_ID, components: nodes},
+      createSurface: {surfaceId: SURFACE_ID, catalogId: CONVERSE_CATALOG_ID, components: nodes},
     },
     ...(config.dataModel ?? []).map(({path, value}) => updateDataModel(path, value)),
   ];

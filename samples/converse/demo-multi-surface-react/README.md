@@ -18,11 +18,11 @@ runs Vite in `demo` mode, which loads the committed [`.env.demo`](.env.demo); in
 gives `.env.demo` precedence over `.env.local`. There is no mock: every request goes to a real
 Agent Gateway.
 
-| Command                  | Backend                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `pnpm dev`               | The public demo organization (no configuration needed)                             |
-| `pnpm dev:local`         | The organization in your `.env.local`                                              |
-| `pnpm dev:agent-gateway` | A local Agent Gateway on port 8990, such as thermidor-stack's (needs `.env.local`) |
+| Command                  | Backend                                                 |
+| ------------------------ | ------------------------------------------------------- |
+| `pnpm dev`               | The public demo organization (no configuration needed)  |
+| `pnpm dev:local`         | The organization in your `.env.local`                   |
+| `pnpm dev:agent-gateway` | A local Agent Gateway on port 8990 (needs `.env.local`) |
 
 For `dev:local` and `dev:agent-gateway`, copy `.env.example` to `.env.local` and set
 `VITE_COVEO_ORGANIZATION_ID` with its token, agent configuration ID, tracking ID and locale
@@ -114,7 +114,9 @@ The behaviour is kept:
 - **The cart is app state.** The app draws it in the header and sends it in `context.cart` on every
   request, whichever view sends it. No surface owns it.
 - **Every surface uses the one public catalog** (`createSurface.catalogId`). The views
-  differ in which of its components they use, not in which catalog.
+  differ in which of its components they use, not in which catalog. The session declares that
+  catalog's ID, `CONVERSE_CATALOG_ID`, which carries the schema version, and the endpoint writes it
+  on every surface.
 - **The server keeps every surface.** Each one gets a fresh `ui-<uuid>` id and stays in the
   session's state until the agent deletes it; a new page does not delete the previous page's
   surfaces. The app draws only the current visit's.

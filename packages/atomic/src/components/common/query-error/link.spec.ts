@@ -32,7 +32,17 @@ describe('#renderQueryErrorLink', () => {
     const {link} = await renderComponent('NoEndpointsException');
 
     expect(link).not.toBeNull();
-    expect(link).toHaveTextContent('Coveo Online Help');
+    expect(link).toHaveTextContent('Coveo documentation');
+  });
+
+  it('should render the custom translation of the "coveo-documentation" key', async () => {
+    i18n.addResourceBundle('en', 'translation', {
+      'coveo-documentation': 'Read the docs',
+    });
+
+    const {link} = await renderComponent('NoEndpointsException');
+
+    expect(link).toHaveTextContent('Read the docs');
   });
 
   it('should render link with correct href when errorType is NoEndpointsException', async () => {

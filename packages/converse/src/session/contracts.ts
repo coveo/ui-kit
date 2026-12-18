@@ -1,6 +1,6 @@
 // The component contracts are injected through `SessionConfig.contracts`, never imported from a
 // schema package, so the runtime works with any A2-UI contract schema of this shape.
-// `@coveo/thermidor-schema`'s `ComponentContractsSchema` is one: a
+// `@coveo/converse-schema`'s `ComponentContractsSchema` is one: a
 // `z.discriminatedUnion('component', [...])` of `z.object({component: z.literal(...), state?,
 // actions?})` members.
 //
@@ -112,7 +112,7 @@ export interface ComponentContractSchema {
  * whose `options` list one {@link ComponentContractSchema} per component.
  *
  * @remarks
- * The `ComponentContractsSchema` of an A2-UI contract package, such as `@coveo/thermidor-schema`,
+ * The `ComponentContractsSchema` of an A2-UI contract package, such as `@coveo/converse-schema`,
  * is assignable to it, whether it was built with Zod 3 or Zod 4.
  *
  * @group Contracts
@@ -159,3 +159,88 @@ export type ComponentActionNames<TComponents extends ContractsSchema = Contracts
         : string
     : string)[];
 };
+
+/**
+ * The page actions {@link Session.dispatchAction} accepts: the actions the app dispatches from its
+ * own pages, such as a product page, its cart or its checkout, outside any surface. Each is one of
+ * the actions of the contracts' `SessionShell` member other than `initialize`, with its payload as
+ * `context`.
+ *
+ * @remarks
+ * - Type a page action with your contract package's type for the actions of `SessionShell`, such
+ *   as `@coveo/converse-schema`'s `SessionShellAction`, or with `PageAction`, the type the session
+ *   derives from your contracts to check it.
+ * - A page action only logs: the session sends it at once, with no surface, and applies nothing
+ *   from its answer.
+ * - It is typed from the concrete contracts type, such as `typeof ComponentContractsSchema`.
+ *   It is `never`, so that no page action type-checks, when the contracts declare no
+ *   `SessionShell`, or when their type doesn't expose its actions, as for the structural
+ *   {@link ContractsSchema}.
+ *
+ * @example
+ * ```ts
+ * import type {SessionShellAction} from '@coveo/converse-schema';
+ *
+ * const productView: SessionShellAction = {
+ *   event: {
+ *     name: 'productView',
+ *     context: {productId: 'prod-hiking-boot-1', name: 'Waterproof Hiking Boot', price: 149.99},
+ *   },
+ * };
+ * void session.dispatchAction(productView);
+ * ```
+ *
+ * @group Actions
+ */
+// One self-contained alias, as `ComponentActionNames`, so no helper type reaches the public
+// surface. Payload types are read through `safeParse`, public API of both Zod majors, rather than
+// a Zod type helper, so the package stays independent of the consumer's Zod copy. `safeParse`
+// gives the payload's output type, the same as its input type unless the payload has a default, a
+// transform or a coercion, which the generated contracts don't use.
+export type PageAction<TContracts extends ContractsSchema> =
+  Extract<
+    TContracts['options'][number],
+    {readonly shape: {readonly component: {readonly value: 'SessionShell'}}}
+  > extends infer TShell
+    ? [TShell] extends [never]
+      ? never
+      : TShell extends {readonly shape: {readonly actions?: infer TActions}}
+        ? (
+            NonNullable<TActions> extends {unwrap(): {readonly shape: infer TShape}}
+              ? TShape
+              : NonNullable<TActions> extends {readonly shape: infer TShape}
+                ? TShape
+                : never
+          ) extends infer TShape
+          ? [TShape] extends [never]
+            ? never
+            : string extends keyof TShape
+              ? never
+              : {
+                  [TName in Exclude<keyof TShape, 'initialize'> & string]: {
+                    /** The action and its payload. */
+                    event: {
+                      /** The name of the page action. */
+                      name: TName;
+                      /** The payload, validated against the action's contract before it is sent. */
+                      context: (
+                        TShape[TName] extends {unwrap(): infer TEnvelope}
+                          ? TEnvelope
+                          : TShape[TName]
+                      ) extends {
+                        readonly shape: {
+                          readonly payload: {safeParse(value: unknown): infer TResult};
+                        };
+                      }
+                        ? Extract<TResult, {readonly success: true}> extends {
+                            readonly data: infer TData;
+                          }
+                          ? TData
+                          : never
+                        : never;
+                    };
+                  };
+                }[Exclude<keyof TShape, 'initialize'> & string]
+          : never
+        : never
+    : never;

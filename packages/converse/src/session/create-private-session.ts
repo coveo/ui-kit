@@ -128,6 +128,7 @@ const REQUEST_SCOPE_KEYS = [
  *
  * const session = createPrivateSession({
  *   contracts,
+ *   catalogId,
  *   organizationId,
  *   accessToken,
  *   endpoint: privateConverseUrl,

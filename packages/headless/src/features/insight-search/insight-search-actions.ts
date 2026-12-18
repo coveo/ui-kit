@@ -1,5 +1,4 @@
 import {createAsyncThunk} from '@reduxjs/toolkit';
-import HistoryStore from '../../api/analytics/coveo.analytics/history-store.js';
 import {isErrorResponse, type SearchOptions} from '../../api/search/search-api-client.js';
 import type {
   AsyncThunkInsightOptions,
@@ -35,6 +34,7 @@ import type {
 } from '../query-suggest/query-suggest-actions.js';
 import type {ExecuteSearchThunkReturn, SearchAction} from '../search/search-actions.js';
 import {type MappedSearchRequest, mapSearchResponse} from '../search/search-mappings.js';
+import {addEntryInActionsHistory} from './insight-actions-history.js';
 import {buildInsightQuerySuggestRequest} from './insight-query-suggest-request.js';
 import {
   AsyncInsightSearchThunkProcessor,
@@ -106,7 +106,7 @@ export const executeSearch = createAsyncThunk<
       return legacyExecuteSearch(state, config, analyticsAction.legacy);
     }
 
-    addEntryInActionsHistory(state);
+    await addEntryInActionsHistory(state);
 
     const processor = new AsyncInsightSearchThunkProcessor({
       ...config,
@@ -136,7 +136,7 @@ export const fetchPage = createAsyncThunk<
       return legacyFetchPage(state, config, analyticsAction.legacy);
     }
 
-    addEntryInActionsHistory(state);
+    await addEntryInActionsHistory(state);
 
     const processor = new AsyncInsightSearchThunkProcessor({
       ...config,
@@ -235,18 +235,6 @@ export const fetchQuerySuggestions = createAsyncThunk<
     };
   }
 );
-
-export const addEntryInActionsHistory = (state: StateNeededByExecuteSearch) => {
-  if (state.configuration.analytics.enabled) {
-    HistoryStore.getInstance().addElement({
-      name: 'Query',
-      ...(state.query?.q && {
-        value: state.query.q,
-      }),
-      time: JSON.stringify(new Date()),
-    });
-  }
-};
 
 const buildEventDescription = (action: SearchAction) => ({
   actionCause: action.actionCause,

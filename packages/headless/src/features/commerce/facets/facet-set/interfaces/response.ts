@@ -1,12 +1,7 @@
 import type {FacetValueState} from '../../../../facets/facet-api/value.js';
-import type {
-  CategoryFacetDelimitingCharacter,
-  FacetType,
-  NumericFacetExtraProperties,
-} from './common.js';
+import type {FacetType, NumericFacetExtraProperties} from './common.js';
 
 export type CategoryFacetResponse = BaseFacetResponse<CategoryFacetValue, 'hierarchical'> &
-  CategoryFacetDelimitingCharacter &
   InitialNumberOfValuesProperty;
 
 interface InitialNumberOfValuesProperty {

@@ -46,15 +46,7 @@ const ALLOWED_LIGHT_DOM_COMPONENTS = new Set([
   'src/components/commerce/atomic-commerce-facet-number-input/atomic-commerce-facet-number-input.ts',
   'src/components/commerce/atomic-commerce-facets/atomic-commerce-facets.ts',
   'src/components/commerce/atomic-commerce-layout/atomic-commerce-layout.ts',
-  'src/components/commerce/atomic-product-children/atomic-product-children.ts',
-  'src/components/commerce/atomic-product-description/atomic-product-description.ts',
-  'src/components/commerce/atomic-product-excerpt/atomic-product-excerpt.ts',
   'src/components/commerce/atomic-product-field-condition/atomic-product-field-condition.ts',
-  'src/components/commerce/atomic-product-link/atomic-product-link.ts',
-  'src/components/commerce/atomic-product-numeric-field-value/atomic-product-numeric-field-value.ts',
-  'src/components/commerce/atomic-product-price/atomic-product-price.ts',
-  'src/components/commerce/atomic-product-rating/atomic-product-rating.ts',
-  'src/components/commerce/atomic-product-text/atomic-product-text.ts',
 
   // Commerce product section components
   'src/components/commerce/atomic-product-section-actions/atomic-product-section-actions.ts',
@@ -70,14 +62,8 @@ const ALLOWED_LIGHT_DOM_COMPONENTS = new Set([
   // Insight components
   'src/components/insight/atomic-insight-result-action-bar/atomic-insight-result-action-bar.ts',
   'src/components/insight/atomic-insight-layout/atomic-insight-layout.ts',
-  'src/components/insight/atomic-insight-tabs/atomic-insight-tabs.ts',
-  'src/components/insight/atomic-insight-result-quickview-action/atomic-insight-result-quickview-action.ts',
-  'src/components/insight/atomic-insight-result-attach-to-case-action/atomic-insight-result-attach-to-case-action.ts',
-  'src/components/insight/atomic-insight-result-action/atomic-insight-result-action.ts',
 
   // IPX components
-  'src/components/ipx/atomic-ipx-tabs/atomic-ipx-tabs.ts',
-  'src/components/ipx/atomic-ipx-result-link/atomic-ipx-result-link.ts',
 
   // Search result section components
   'src/components/search/atomic-result-section-actions/atomic-result-section-actions.ts',
@@ -94,16 +80,6 @@ const ALLOWED_LIGHT_DOM_COMPONENTS = new Set([
   'src/components/search/atomic-automatic-facet-generator/atomic-automatic-facet-generator.ts',
   'src/components/search/atomic-facet-manager/atomic-facet-manager.ts',
   'src/components/search/atomic-field-condition/atomic-field-condition.ts',
-  'src/components/search/atomic-result-date/atomic-result-date.ts',
-  'src/components/search/atomic-result-fields-list/atomic-result-fields-list.ts',
-  'src/components/search/atomic-result-html/atomic-result-html.ts',
-  'src/components/search/atomic-result-image/atomic-result-image.ts',
-  'src/components/search/atomic-result-link/atomic-result-link.ts',
-  'src/components/search/atomic-result-localized-text/atomic-result-localized-text.ts',
-  'src/components/search/atomic-result-number/atomic-result-number.ts',
-  'src/components/search/atomic-result-printable-uri/atomic-result-printable-uri.ts',
-  'src/components/search/atomic-result-text/atomic-result-text.ts',
-  'src/components/search/atomic-result-timespan/atomic-result-timespan.ts',
   'src/components/search/atomic-search-layout/atomic-search-layout.ts',
   'src/components/search/atomic-sort-expression/atomic-sort-expression.ts',
   'src/components/search/atomic-tab/atomic-tab.ts',

@@ -2,6 +2,41 @@
 
 The releases up to 0.13.0 were published as `@coveo/thermidor`.
 
+## 0.16.0
+
+### Minor Changes
+
+- [#9450](https://github.com/coveo/ui-kit/pull/9450) [`b29e1da`](https://github.com/coveo/ui-kit/commit/b29e1da06e0e2bfffd2d3164cc04e2a660deeef9) - Dispatch analytics actions from the app's own pages, such as a product view, a cart change or a purchase, with `session.dispatchAction`.
+  
+  - A page action is `{event: {name, context}}`, one of the actions of your contracts' `SessionShell` other than `initialize`, typed with the schema's `SessionShellAction`, checked by the new `PageAction` and validated against its contract. An unknown name, `initialize` or an invalid payload is dropped with a development warning.
+  - It needs no surface or session token, so a page can dispatch it as it loads. It is sent at once, with `keepalive`, and nothing from its answer is applied.
+  - While `SessionShellAction` includes `initialize`, as in `@coveo/converse-schema` 1.0.0-beta.66, type a function parameter or an imported value with `PageAction<typeof ComponentContractsSchema>`.
+  - The endpoint doesn't accept page actions yet: until it does, each one fails, and only a development build warns.
+
+### Patch Changes
+
+- [#9449](https://github.com/coveo/ui-kit/pull/9449) [`799779e`](https://github.com/coveo/ui-kit/commit/799779e149bc463fe1e525b05de53c14c7ffc487) - `createSession` and `retryInitialization()` accept contracts whose `SessionShell` declares no `initialize` action. Unless you pass `initialize: false`, they throw only when the contracts don't declare `SessionShell` at all, and they no longer check the `initialize` payload against the contracts. Contracts that declare `SessionShell` open the session with `initialize`, as before.
+  
+  Take this release before the `@coveo/converse-schema` beta that declares `initialize` on no component: with that schema, `createSession` throws in every earlier release from 0.11.0 on, `@coveo/thermidor` 0.11.0 to 0.13.0 included.
+
+## 0.15.0
+
+### Minor Changes
+
+- [#9403](https://github.com/coveo/ui-kit/pull/9403) [`9dfcf27`](https://github.com/coveo/ui-kit/commit/9dfcf27dced260d5701fb1f5761395e21541e328) - Add the `catalogId` session option. Every converse request sends it as `a2uiRendererCapabilities` (`{"1.0": {"supportedCatalogIds": [catalogId]}}`), and the endpoint writes it on every surface. Pass the catalog ID your contract package exports, such as `CONVERSE_CATALOG_ID`, and register your renderer's catalog under the same ID. When the endpoint refuses the catalog ID (`400` `AGENT:CATALOG_NOT_SUPPORTED`), the request's error starts with `Catalog not supported` and names the schema version the endpoint serves.
+  
+  **Breaking:** `catalogId` is required in `SessionConfig` and `PrivateSessionConfig`. `createSession` and `createPrivateSession` throw when it is missing or blank.
+
+- [#9403](https://github.com/coveo/ui-kit/pull/9403) [`9dfcf27`](https://github.com/coveo/ui-kit/commit/9dfcf27dced260d5701fb1f5761395e21541e328) - The session's default endpoint is now `https://<organizationId>.org.coveo.com/api/preview/organizations/<organizationId>/converse`. The endpoint still answers the former `/agents/commerce/agui/converse` path.
+
+- [#9403](https://github.com/coveo/ui-kit/pull/9403) [`9dfcf27`](https://github.com/coveo/ui-kit/commit/9dfcf27dced260d5701fb1f5761395e21541e328) - `session.serialize()` records the session's `catalogId` in the `SerializedSession`, whose `version` is now 8.
+  
+  **Breaking:** `createSession` and `createPrivateSession` throw when `sessionToRestore` was serialized with another `catalogId` than the session's (an error named `SerializedSessionCatalogIdMismatchError`), or by an earlier release (`UnsupportedSerializedSessionVersionError`). Catch it and start a new session. A `SerializedSession` built by hand needs a `catalogId`.
+
+### Patch Changes
+
+- [#9390](https://github.com/coveo/ui-kit/pull/9390) [`faddd63`](https://github.com/coveo/ui-kit/commit/faddd635aba1385b3fecc7de17b2911aa0a4e7b4) - The README and the reference name `@coveo/converse-schema` as the package that provides the component contracts, so the install commands now read `npm i @coveo/converse zod` and `npm i --save-exact @coveo/converse-schema@1.0.0-beta.66`. `@coveo/thermidor-schema`, its former name, gets no further releases.
+
 ## 0.14.0
 
 ### Minor Changes
@@ -14,7 +49,7 @@ The releases up to 0.13.0 were published as `@coveo/thermidor`.
   - An action the producer announces as log-only, with `"logOnly": true` in its `concurrentActions` entry, is sent at once whatever request is in flight, with `keepalive` so it survives navigation, and is never aborted. Nothing from its answer is applied, it is listed in neither `concurrentRequests` nor `concurrentFailures`, and a failure is only a development warning. It is sent from any surface the session holds, the `readOnly` surfaces of a restored session included.
   - `productClick` is no longer sent from a `readOnly` surface unless the producer announces it as log-only.
 
-- [#9330](https://github.com/coveo/ui-kit/pull/9330) [`dc1c617`](https://github.com/coveo/ui-kit/commit/dc1c6175a52268bb4addf62b186af43684871abe) - Thermidor now declares `"sideEffects": false` in its `package.json`, so a bundler drops the modules your code doesn't import. Nothing changes in how your page behaves.
+- [#9330](https://github.com/coveo/ui-kit/pull/9330) [`dc1c617`](https://github.com/coveo/ui-kit/commit/dc1c6175a52268bb4addf62b186af43684871abe) - The Converse SDK now declares `"sideEffects": false` in its `package.json`, so a bundler drops the modules your code doesn't import. Nothing changes in how your page behaves.
 
 - [#9350](https://github.com/coveo/ui-kit/pull/9350) [`971f113`](https://github.com/coveo/ui-kit/commit/971f11328011f5b48c14df329a3c83e764fde823) - Drop an `updateDataModel` operation again when it carries an `analyticsRef` the app's contract doesn't declare, like any other undeclared field. The same applies to a node state in a `createSurface`'s inline `dataModel`, which is left out. Before taking this release, move the app to a schema that declares `analyticsRef`: `@coveo/thermidor-schema` or `@coveo-platform/thermidor-private-schema` 1.0.0-beta.63 or later.
 

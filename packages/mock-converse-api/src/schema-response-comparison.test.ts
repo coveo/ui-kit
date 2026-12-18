@@ -8,7 +8,7 @@ const COMPARISON_PROMPT = 'i like cold-water surfing. compare wetsuits for it';
 const COMPARISON_SURFACE_ID = 'comparison-surface';
 const STATE_PREFIX = '/state/';
 
-// The property set of the thermidor-schema `ComparisonProduct` definition, which is closed
+// The property set of the converse-schema `ComparisonProduct` definition, which is closed
 // (`additionalProperties: false`).
 const COMPARISON_PRODUCT_PROPERTIES = new Set([
   'productId',
@@ -20,7 +20,7 @@ const COMPARISON_PRODUCT_PROPERTIES = new Set([
   'relatedDocuments',
 ]);
 
-// The property set of the thermidor-schema `ProductResearchRelatedDocument` definition, which
+// The property set of the converse-schema `ProductResearchRelatedDocument` definition, which
 // `ComparisonProduct.relatedDocuments` reuses and which is closed (`additionalProperties: false`).
 const RELATED_DOCUMENT_PROPERTIES = ['clickUri', 'filetype', 'size', 'title'];
 

@@ -10,9 +10,10 @@ import {bindingGuard} from '@/src/decorators/binding-guard';
 import {bindings} from '@/src/decorators/bindings';
 import {errorGuard} from '@/src/decorators/error-guard';
 import type {InitializableComponent} from '@/src/decorators/types';
-import {LightDomMixin} from '@/src/mixins/light-dom';
 import {getStringValueFromResultOrNull} from '@/src/utils/result-utils';
 import '../atomic-html/atomic-html';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-result-html` component renders the HTML value of a string result field.
@@ -23,10 +24,10 @@ import '../atomic-html/atomic-html';
  */
 @customElement('atomic-result-html')
 @bindings()
-export class AtomicResultHtml
-  extends LightDomMixin(LitElement)
-  implements InitializableComponent<Bindings>
-{
+@withTailwindStyles
+export class AtomicResultHtml extends LitElement implements InitializableComponent<Bindings> {
+  static styles = itemFieldStyles;
+
   private static readonly propsSchema = new Schema({
     field: new StringValue({required: true, emptyAllowed: false}),
   });

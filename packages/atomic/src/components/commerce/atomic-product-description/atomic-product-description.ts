@@ -14,17 +14,26 @@ import {
 import type {CommerceBindings} from '../atomic-commerce-interface/atomic-commerce-interface.js';
 import '../atomic-product-text/atomic-product-text.js';
 import {createProductContextController} from '@/src/components/commerce/product-template-component-utils/context/product-context-controller.js';
-import {LightDomMixin} from '@/src/mixins/light-dom.js';
+import {withTailwindStyles} from '@/src/decorators/with-tailwind-styles';
+import {exportItemFieldParts} from '@/src/components/common/item-field/export-parts';
+import {itemFieldStyles} from '@/src/components/common/item-field/item-field-styles';
 
 /**
  * The `atomic-product-description` component renders the description of a product.
+ *
+ * @part expandable-text - The text, truncated to the number of lines set by `truncate-after`.
+ * @part expandable-text-button - The button that shows more or less of the text.
+ * @part highlight - The highlighted keywords in the text.
  */
 @customElement('atomic-product-description')
 @bindings()
+@withTailwindStyles
 export class AtomicProductDescription
-  extends LightDomMixin(LitElement)
+  extends LitElement
   implements InitializableComponent<CommerceBindings>
 {
+  static styles = itemFieldStyles;
+
   private static readonly propsSchema = new Schema({
     truncateAfter: new StringValue({
       constrainTo: ['none', '1', '2', '3', '4'],
@@ -76,6 +85,11 @@ export class AtomicProductDescription
 
   initialize() {
     this.validateProps();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    exportItemFieldParts(this, ['expandable-text', 'expandable-text-button', 'highlight']);
   }
 
   constructor() {

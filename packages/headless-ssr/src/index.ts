@@ -54,6 +54,9 @@ export type {
   AnalyticsConfiguration,
   AnalyticsRuntimeEnvironment,
   EngineConfiguration,
+  EventProtocolAnalytics,
+  LegacyAnalytics,
+  SharedAnalytics,
 } from '@coveo/headless';
 export type {LoggerOptions, LogLevel} from '@coveo/headless';
 export type {NavigatorContext} from '@coveo/headless';
@@ -512,8 +515,11 @@ export {
 export {loadBreadcrumbActions, type BreadcrumbActionCreators} from '@coveo/headless';
 export {
   loadConfigurationActions,
+  type EventProtocolAnalyticsConfigurationPayload,
+  type LegacyAnalyticsConfigurationPayload,
   type SetOriginLevel2ActionCreatorPayload,
   type SetOriginLevel3ActionCreatorPayload,
+  type SharedAnalyticsConfigurationPayload,
   type UpdateAnalyticsConfigurationActionCreatorPayload,
   type UpdateBasicConfigurationActionCreatorPayload,
   type ConfigurationActionCreators,

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {createConverseCatalog, THERMIDOR_CATALOG_ID} from './components.js';
+import {createConverseCatalog, CONVERSE_CATALOG_ID} from './components.js';
 import {
   ProductCarouselSchema,
   ProductCarouselPropsSchema,
@@ -11,7 +11,7 @@ import {
   QuerySummarySchema,
   PageSizeSchema,
   BreadboxSchema,
-} from '@coveo/thermidor-schema/zod3';
+} from '@coveo/converse-schema/zod3';
 
 const EXPECTED_COMPONENTS = [
   'ProductCarousel',
@@ -51,8 +51,11 @@ describe('createConverseCatalog (catalog build smoke)', () => {
     }
   });
 
-  it('exports the correct catalog ID', () => {
-    expect(THERMIDOR_CATALOG_ID).toBe('https://schema.thermidor.coveo.com/a2-ui/catalog.json');
+  it('registers the catalog under the catalog ID of the schema version', () => {
+    expect(createConverseCatalog().id).toBe(CONVERSE_CATALOG_ID);
+    expect(CONVERSE_CATALOG_ID).toMatch(
+      /^https:\/\/schema\.converse\.coveo\.com\/a2-ui\/v[^/]+\/catalog\.json$/
+    );
   });
 });
 
@@ -74,18 +77,20 @@ describe('component state contracts', () => {
     expect(
       ProductSchema.safeParse({
         permanentid: 'p1',
+        analyticsRef: '',
         ec_name: 'Trail shoes',
         ec_rating: null,
         additionalFields: {},
         children: [
-          {permanentid: 'p1', ec_name: 'Trail shoes', additionalFields: {}},
-          {permanentid: 'p1-blue', ec_name: 'Trail shoes', additionalFields: {}},
+          {permanentid: 'p1', analyticsRef: '', ec_name: 'Trail shoes', additionalFields: {}},
+          {permanentid: 'p1-blue', analyticsRef: '', ec_name: 'Trail shoes', additionalFields: {}},
         ],
       }).success
     ).toBe(true);
     expect(
       ProductSchema.safeParse({
         permanentid: 'p1',
+        analyticsRef: '',
         ec_name: 'Trail shoes',
         ec_rating: -1,
         additionalFields: {},
@@ -97,7 +102,9 @@ describe('component state contracts', () => {
     expect(
       ProductCarouselSchema.shape.state.safeParse({
         heading: 'Trail shoes',
-        products: [{permanentid: 'p1', ec_name: 'Trail shoes', additionalFields: {}}],
+        products: [
+          {permanentid: 'p1', analyticsRef: '', ec_name: 'Trail shoes', additionalFields: {}},
+        ],
       }).success
     ).toBe(true);
   });
@@ -106,7 +113,7 @@ describe('component state contracts', () => {
     expect(
       ProductSummarySchema.shape.state.safeParse({
         categoryLabel: 'Surfboard',
-        product: {permanentid: 'p1', ec_name: 'Board', additionalFields: {}},
+        product: {permanentid: 'p1', analyticsRef: '', ec_name: 'Board', additionalFields: {}},
       }).success
     ).toBe(true);
     expect(
@@ -117,7 +124,7 @@ describe('component state contracts', () => {
 
   it('validates product-research-card state with a product, summary and non-empty bullets', () => {
     const validState = {
-      product: {permanentid: 'p1', ec_name: 'Board', additionalFields: {}},
+      product: {permanentid: 'p1', analyticsRef: '', ec_name: 'Board', additionalFields: {}},
       summary: 'A short research summary.',
       bullets: ['Durable epoxy shell.'],
     };
@@ -126,7 +133,7 @@ describe('component state contracts', () => {
     expect(stateSchema.safeParse({...validState, bullets: []}).success).toBe(false);
     expect(stateSchema.safeParse({...validState, bullets: ['']}).success).toBe(false);
     expect(stateSchema.safeParse({...validState, summary: ''}).success).toBe(false);
-    expect(stateSchema.safeParse({...validState, heading: 'Extra'}).success).toBe(false);
+    expect(stateSchema.parse({...validState, heading: 'Extra'})).toEqual(validState);
   });
 
   it('validates comparison-table state with heading, summary, products and attributes', () => {
@@ -149,7 +156,7 @@ describe('component state contracts', () => {
 
   it('validates the layout-stack empty state contract', () => {
     expect(LayoutStackSchema.shape.state.safeParse({}).success).toBe(true);
-    expect(LayoutStackSchema.shape.state.safeParse({direction: 'row'}).success).toBe(false);
+    expect(LayoutStackSchema.shape.state.parse({direction: 'row'})).toEqual({});
   });
 
   it('validates the query-summary aggregate state contract', () => {

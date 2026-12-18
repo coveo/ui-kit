@@ -8,6 +8,8 @@ import {renderInAtomicProduct} from '@/vitest-utils/testing-helpers/fixtures/ato
 import {buildFakeProduct} from '@/vitest-utils/testing-helpers/fixtures/headless/commerce/product';
 import {AtomicProductChildren} from './atomic-product-children';
 import './atomic-product-children';
+import '@/src/components/commerce/atomic-product-section-children/atomic-product-section-children';
+import {addPageStyle} from '@/vitest-utils/testing-helpers/page-style';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
 vi.mock('@/src/utils/dom-utils', {spy: true});
@@ -65,13 +67,13 @@ describe('atomic-product-children', () => {
     return {
       element,
       get label() {
-        return element.querySelector('atomic-commerce-text');
+        return element.shadowRoot!.querySelector('atomic-commerce-text');
       },
       get childProducts() {
-        return element.querySelectorAll('button');
+        return element.shadowRoot!.querySelectorAll('button');
       },
       get image() {
-        return element.querySelector('img');
+        return element.shadowRoot!.querySelector('img');
       },
     };
   };
@@ -410,6 +412,91 @@ describe('atomic-product-children', () => {
       });
       const plusButton = childProducts[childProducts.length - 1];
       expect(plusButton).toHaveTextContent('+4');
+    });
+  });
+
+  describe('in the shadow DOM', () => {
+    it('should render the child products in its shadow root with their parts', async () => {
+      const {element, childProducts, image} = await renderProductChildren();
+
+      expect(element.querySelector('button')).toBeNull();
+      expect(childProducts[0]).toHaveAttribute('part', 'child active-child');
+      expect(childProducts[1]).toHaveAttribute('part', 'child');
+      expect(childProducts[childProducts.length - 1].getAttribute('part')).toContain('more-button');
+      expect(image).toHaveAttribute('part', 'child-image');
+      expect(element.shadowRoot!.querySelector('[part="label"]')).not.toBeNull();
+      expect(element.getAttribute('exportparts')).toBe(
+        'label, child, active-child, child-image, more-button'
+      );
+    });
+
+    it('should let the item style the child part', async () => {
+      addPageStyle('atomic-product::part(child) { opacity: 0.5; }');
+      const {childProducts} = await renderProductChildren();
+
+      expect(getComputedStyle(childProducts[0]).opacity).toBe('0.5');
+    });
+
+    it('should size the child products with the --atomic-product-child-* properties', async () => {
+      addPageStyle(
+        'atomic-product { --atomic-product-child-width: 40px; --atomic-product-child-height: 30px; }'
+      );
+      const {childProducts} = await renderProductChildren();
+
+      expect(childProducts[0].getBoundingClientRect().width).toBe(40);
+      expect(childProducts[0].getBoundingClientRect().height).toBe(30);
+    });
+
+    it('should let the template override the sizes that the children section sets', async () => {
+      const {element} = await renderInAtomicProduct<AtomicProductChildren>({
+        template: html`
+          <style>
+            atomic-product-children {
+              --atomic-product-child-width: 48px;
+              --atomic-product-child-height: 48px;
+            }
+          </style>
+          <atomic-product-section-children class="with-sections display-list image-small">
+            <atomic-product-children></atomic-product-children>
+          </atomic-product-section-children>
+        `,
+        selector: 'atomic-product-children',
+        product: buildFakeProduct({
+          children: [
+            buildFakeProduct({
+              permanentid: 'child-1',
+              ec_thumbnails: ['https://example.com/1.png'],
+            }),
+          ] as ChildProduct[],
+          totalNumberOfChildren: 1,
+        }),
+      });
+      const section = element.closest('atomic-product-section-children')!;
+      const [child] = element.shadowRoot!.querySelectorAll('button');
+
+      expect(
+        getComputedStyle(section).getPropertyValue('--atomic-product-child-width').trim()
+      ).toBe('2rem');
+      expect(child.getBoundingClientRect().width).toBe(48);
+      expect(child.getBoundingClientRect().height).toBe(48);
+    });
+
+    it('should stop the click propagation when slotted in an atomic-product-link', async () => {
+      const {element} = await renderProductChildren();
+      const link = document.createElement('a');
+      const linkHost = document.createElement('div');
+      linkHost.attachShadow({mode: 'open'}).append(link);
+      link.append(document.createElement('slot'));
+      element.replaceWith(linkHost);
+      linkHost.append(element);
+      await element.updateComplete;
+      const clickEvent = new MouseEvent('click', {bubbles: true});
+      const stopPropagationSpy = vi.spyOn(clickEvent, 'stopPropagation');
+
+      element.shadowRoot!.querySelector('button')!.dispatchEvent(clickEvent);
+
+      expect(element.assignedSlot).not.toBeNull();
+      expect(stopPropagationSpy).toHaveBeenCalled();
     });
   });
 });

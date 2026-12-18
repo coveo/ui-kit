@@ -1,6 +1,7 @@
 import {describe, it, expect, afterEach} from 'vitest';
 import http from 'node:http';
 import {randomUUID} from 'node:crypto';
+import {THERMIDOR_CATALOG_ID} from '@coveo/converse-schema';
 import {createMockConverseServer} from './server.js';
 
 function makeRequest(
@@ -119,6 +120,23 @@ describe('createMockConverseServer', () => {
         path: '/rest/organizations/myorg/commerce/unstable/agentic/converse',
         headers: {'Content-Type': 'application/json'},
       },
+      JSON.stringify({message: 'kayaks'})
+    );
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toBe('text/event-stream');
+  });
+
+  it.each([
+    '/api/preview/organizations/myorg/converse',
+    '/api/preview/organizations/myorg/agents/commerce/agui/converse',
+    '/schema/api/preview/organizations/myorg/converse',
+    '/schema/api/preview/organizations/myorg/agents/commerce/agui/converse',
+  ])('answers the preview route at %s', async (path) => {
+    await startServer();
+    const res = await makeRequest(
+      server,
+      {method: 'POST', path, headers: {'Content-Type': 'application/json'}},
       JSON.stringify({message: 'kayaks'})
     );
 
@@ -358,6 +376,73 @@ describe('createMockConverseServer', () => {
       });
       return parseEvents(res.body);
     };
+
+    describe('a declared catalog ID', () => {
+      const VERSIONED_ID = 'https://schema.converse.coveo.com/a2-ui/v1.0.0-beta.64/catalog.json';
+      const capabilities = (supportedCatalogIds: unknown[]) => ({
+        a2uiRendererCapabilities: {'1.0': {supportedCatalogIds}},
+      });
+      const surfaceCatalogIds = (events: SseEvent[]) =>
+        surfaceMessages(events)
+          .map((message) => message.createSurface as {catalogId?: string} | undefined)
+          .filter((createSurface) => createSurface !== undefined)
+          .map(({catalogId}) => catalogId);
+
+      it('is written on every surface of the answer', async () => {
+        await startServer();
+        const opened = await initialize();
+
+        const res = await postSchema({
+          message: 'water sports',
+          ...sessionKeys(opened),
+          ...capabilities([VERSIONED_ID]),
+        });
+
+        expect(res.statusCode).toBe(200);
+        const catalogIds = surfaceCatalogIds(parseEvents(res.body));
+        expect(catalogIds.length).toBeGreaterThan(0);
+        expect(new Set(catalogIds)).toEqual(new Set([VERSIONED_ID]));
+      });
+
+      it('is written on the session shell of initialize', async () => {
+        await startServer();
+        const res = await postSchema({
+          message: null,
+          action: {name: 'initialize', context: {}},
+          ...capabilities([VERSIONED_ID]),
+        });
+
+        expect(surfaceCatalogIds(parseEvents(res.body))).toEqual([VERSIONED_ID]);
+      });
+
+      it.each([
+        ['no declaration', {}],
+        ['an empty list', capabilities([])],
+        ['only the catalog ID without a version', capabilities([THERMIDOR_CATALOG_ID])],
+      ])('leaves the catalog ID without a version with %s', async (_label, declaration) => {
+        await startServer();
+        const res = await postSchema({
+          message: null,
+          action: {name: 'initialize', context: {}},
+          ...declaration,
+        });
+
+        expect(res.statusCode).toBe(200);
+        expect(surfaceCatalogIds(parseEvents(res.body))).toEqual([THERMIDOR_CATALOG_ID]);
+      });
+
+      it.each([
+        ['a malformed ID', 'not-a-catalog-id'],
+        ['a non-string ID', 42],
+      ])('refuses %s with AGENT:CATALOG_NOT_SUPPORTED before the stream', async (_label, id) => {
+        await startServer();
+        const res = await postSchema({message: 'water sports', ...capabilities([id])});
+
+        expect(res.statusCode).toBe(400);
+        expect(res.headers['content-type']).toContain('application/json');
+        expect(JSON.parse(res.body)).toMatchObject({errorCode: 'AGENT:CATALOG_NOT_SUPPORTED'});
+      });
+    });
 
     it('answers initialize with new session keys and the session shell', async () => {
       await startServer();
@@ -908,6 +993,41 @@ describe('createMockConverseServer', () => {
         'turn_complete',
       ]);
       expect(sessionKeys(events)).toEqual(keys);
+      expect((await prompt.completed).statusCode).toBe(200);
+    });
+
+    it('answers the page actions, sent with no surface, with an empty run beside a turn in flight', async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+      const prompt = await streamingSchemaRequest({message: 'hello', ...keys});
+      const pageActions = [
+        {name: 'productView', context: {productId: 'wetsuit-1', name: 'Wetsuit', price: 199}},
+        {
+          name: 'updateCart',
+          context: {productId: 'wetsuit-1', quantity: 1, operation: 'add'},
+        },
+        {
+          name: 'purchase',
+          context: {
+            products: [{productId: 'wetsuit-1', quantity: 1}],
+            transaction: {id: 'order-1', revenue: 199},
+          },
+        },
+      ];
+
+      for (const action of pageActions) {
+        const answer = await postSchema({message: null, ...keys, action});
+
+        expect(answer.statusCode).toBe(200);
+        const events = parseEvents(answer.body);
+        expect(events.map(({event}) => event)).toEqual([
+          'turn_started',
+          'RUN_STARTED',
+          'RUN_FINISHED',
+          'turn_complete',
+        ]);
+        expect(sessionKeys(events)).toEqual(keys);
+      }
       expect((await prompt.completed).statusCode).toBe(200);
     });
 

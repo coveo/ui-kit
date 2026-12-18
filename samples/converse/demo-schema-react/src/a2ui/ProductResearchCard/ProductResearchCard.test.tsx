@@ -7,9 +7,9 @@ import {formatDocumentSize} from '../RelatedDocuments/RelatedDocumentList.js';
 /**
  * ProductResearchCard is a `createComponentImplementation` implementation driven by the generic binder,
  * mounted end-to-end through the real Converse catalog: `product` / `summary` / `bullets` are
- * `{"@path"}` bindings resolved from the surface data model. Presentational — no actions. An
- * unresolved binding (no data-model write) leaves the field `undefined`, exercising the loading
- * guard.
+ * `{"@path"}` bindings resolved from the surface data model. An unresolved binding (no data-model
+ * write) leaves the field `undefined`, exercising the loading guard. Its analytics actions are
+ * tested in `analytics-actions.test.tsx`.
  */
 
 afterEach(() => cleanup());

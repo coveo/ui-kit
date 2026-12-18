@@ -12,6 +12,7 @@ import type {
   ComponentActionNames,
   ContractsSchema,
   NavigatorContextProvider,
+  PageAction,
   Session,
   SessionConfig,
   SessionRequest,
@@ -20,7 +21,9 @@ import type {
 } from '@/src/index.js';
 
 declare const ComponentContractsSchema: ContractsSchema;
+declare const CONVERSE_CATALOG_ID: string;
 declare const session: Session;
+declare const getNavigatorContext: NavigatorContextProvider;
 declare function useSyncExternalStore<T>(
   subscribe: (onStoreChange: () => void) => () => void,
   getSnapshot: () => T
@@ -35,6 +38,7 @@ test('@packageDocumentation example', () => {
 
   const session = createSession({
     contracts: ComponentContractsSchema,
+    catalogId: CONVERSE_CATALOG_ID,
     organizationId: 'my-org',
     accessToken: 'xx-token',
     agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -75,6 +79,7 @@ test('createSession examples', () => {
   {
     const session = createSession({
       contracts: ComponentContractsSchema,
+      catalogId: CONVERSE_CATALOG_ID,
       organizationId: 'my-org',
       accessToken: 'xx-token',
       agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -86,6 +91,7 @@ test('createSession examples', () => {
 
   const config: SessionConfig = {
     contracts: ComponentContractsSchema,
+    catalogId: CONVERSE_CATALOG_ID,
     organizationId: 'my-org',
     accessToken: 'xx-token',
     agentConfigurationId: '00000000-0000-0000-0000-000000000000',
@@ -154,4 +160,48 @@ test('ComponentActionNames example', () => {
   type FacetActions = ComponentActionNames<typeof contracts>;
   // {readonly RegularFacet?: readonly 'search'[]}
   expectTypeOf<FacetActions>().toEqualTypeOf<{readonly RegularFacet?: readonly 'search'[]}>();
+});
+
+test('PageAction example', () => {
+  const ComponentContractsSchema = z.discriminatedUnion('component', [
+    z.strictObject({
+      component: z.literal('SessionShell'),
+      actions: z
+        .strictObject({
+          productView: z.strictObject({
+            payload: z.strictObject({
+              productId: z.string().min(1),
+              name: z.string().optional(),
+              price: z.number().nullable().optional(),
+            }),
+          }),
+        })
+        .optional(),
+    }),
+  ]);
+  const session = createSession({
+    contracts: ComponentContractsSchema,
+    catalogId: CONVERSE_CATALOG_ID,
+    organizationId: 'my-org',
+    accessToken: 'xx-token',
+    agentConfigurationId: '00000000-0000-0000-0000-000000000000',
+    trackingId: 'my-tracking-id',
+    navigatorContextProvider: getNavigatorContext,
+  });
+  // Stands for the contract package's type for the actions of `SessionShell`.
+  type SessionShellAction = {
+    event: {
+      name: 'productView';
+      context: {productId: string; name?: string; price?: number | null};
+    };
+  };
+  expectTypeOf<SessionShellAction>().toEqualTypeOf<PageAction<typeof ComponentContractsSchema>>();
+
+  const productView: SessionShellAction = {
+    event: {
+      name: 'productView',
+      context: {productId: 'prod-hiking-boot-1', name: 'Waterproof Hiking Boot', price: 149.99},
+    },
+  };
+  void session.dispatchAction(productView);
 });
