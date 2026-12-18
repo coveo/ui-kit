@@ -1,5 +1,6 @@
 import {type AfterViewInit, Component, ViewChild} from '@angular/core';
 import type {AtomicCommerceInterface} from '@coveo/atomic-angular';
+import {fetchSampleCredentials} from '../sample-credentials';
 
 @Component({
   standalone: false,
@@ -12,10 +13,10 @@ export class AtomicCommerceAngularPageComponent implements AfterViewInit {
   commerceInterface!: AtomicCommerceInterface;
 
   async ngAfterViewInit(): Promise<void> {
+    const credentials = await fetchSampleCredentials();
     this.commerceInterface
       ?.initialize({
-        // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-        accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
+        ...credentials,
         analytics: {
           trackingId: 'sports-ui-samples',
         },
@@ -55,7 +56,6 @@ export class AtomicCommerceAngularPageComponent implements AfterViewInit {
             },
           ],
         },
-        organizationId: 'searchuisamples',
       })
       .then(() => {
         this?.commerceInterface.executeFirstRequest();

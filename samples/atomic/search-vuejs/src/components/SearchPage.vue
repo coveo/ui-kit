@@ -5,18 +5,26 @@ import ResultsList from './ResultsList.vue';
 import SearchPageFacets from './SearchPageFacets.vue';
 import TopBar from './TopBar.vue';
 
+async function fetchSampleCredentials() {
+  const response = await fetch(
+    'https://static.cloud.coveo.com/sample-config/v1/sample-config.json',
+    {cache: 'no-cache'}
+  );
+  if (!response.ok) {
+    throw new Error(`Unable to fetch the sample configuration (HTTP ${response.status}).`);
+  }
+  const {organizationId, accessToken} = await response.json();
+  return {organizationId, accessToken};
+}
+
 async function initInterface() {
   await customElements.whenDefined('atomic-search-interface');
   const searchInterface = document.querySelector(
     'atomic-search-interface'
   ) as HTMLAtomicSearchInterfaceElement;
 
-  // Initialization
-  await searchInterface.initialize({
-    // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-    accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
-    organizationId: 'searchuisamples',
-  });
+  // Initialization, with the public sample organization's API key from the Coveo CDN
+  await searchInterface.initialize(await fetchSampleCredentials());
 
   // Trigger a first search
   searchInterface.executeFirstSearch();

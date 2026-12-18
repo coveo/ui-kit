@@ -1,12 +1,14 @@
 @isTest
 private class SampleInsightTokenProviderTest {
-  // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-  static final String sampleHeadlessConfiguration = '{"accessToken":"xx564559b1-0045-48e1-953c-3addd1ee4457","organizationId":"searchuisamples"}';
   @IsTest
   static void shouldReturnStringifiedConfiguration() {
+    Test.setMock(
+      HttpCalloutMock.class,
+      new MockSampleOrganizationConfigurationResponse()
+    );
     Test.startTest();
     System.assertEquals(
-      sampleHeadlessConfiguration,
+      MockSampleOrganizationConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
       SampleInsightTokenProvider.getHeadlessConfiguration('')
     );
     Test.stopTest();
@@ -14,11 +16,34 @@ private class SampleInsightTokenProviderTest {
 
   @IsTest
   static void shouldReturnStringifiedConfigurationWithNoArgs() {
+    Test.setMock(
+      HttpCalloutMock.class,
+      new MockSampleOrganizationConfigurationResponse()
+    );
     Test.startTest();
     System.assertEquals(
-      sampleHeadlessConfiguration,
+      MockSampleOrganizationConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
       SampleInsightTokenProvider.getHeadlessConfiguration()
     );
+    Test.stopTest();
+  }
+
+  @IsTest
+  static void shouldThrowWhenTheConfigurationCannotBeFetched() {
+    Test.setMock(
+      HttpCalloutMock.class,
+      new MockSampleOrganizationConfigurationResponse(404, 'Not Found')
+    );
+    Test.startTest();
+    try {
+      SampleInsightTokenProvider.getHeadlessConfiguration('');
+      System.assert(false, 'An exception should have been thrown.');
+    } catch (SampleOrganizationConfiguration.SampleConfigurationException e) {
+      System.assertEquals(
+        'Unable to fetch the sample configuration (HTTP 404).',
+        e.getMessage()
+      );
+    }
     Test.stopTest();
   }
 }
