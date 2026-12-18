@@ -63,6 +63,14 @@ function withSessionKeys(events: ConverseEvent[], keys: SessionKeys): ConverseEv
   );
 }
 
+// `buildConversationResponse` builds `turn_started` and `turn_complete` with placeholder session
+// keys, and they are the only events of this mock that carry them.
+function withoutSessionKeys(events: ConverseEvent[]): ConverseEvent[] {
+  return events.map((event) =>
+    event.event === 'turn_started' || event.event === 'turn_complete' ? {...event, data: {}} : event
+  );
+}
+
 function isInitialize(action: SchemaAction): boolean {
   return action.name === 'initialize' && !action.surfaceId && !action.sourceComponentId;
 }
@@ -406,18 +414,19 @@ function withAnalyticsRefs(events: ConverseEvent[], turnId: string): ConverseEve
 
 let logOnlySequence = 0;
 
-/** Agent Gateway's answer to a log-only action: an empty run, which writes nothing. */
-function buildLogOnlyResponse(session: SessionKeys) {
+/**
+ * Agent Gateway's answer to a log-only action: an empty run, which writes nothing. Without
+ * `session`, it carries no session keys, as the answer to a page action that names no session.
+ */
+function buildLogOnlyResponse(session?: SessionKeys) {
+  const events = buildConversationResponse({
+    runId: `schema-log-only-${++logOnlySequence}`,
+    middleEvents: [],
+    includeInitialStateSnapshot: false,
+    includeFinalStateSnapshot: false,
+  });
   return buildStreamingResponse(
-    withSessionKeys(
-      buildConversationResponse({
-        runId: `schema-log-only-${++logOnlySequence}`,
-        middleEvents: [],
-        includeInitialStateSnapshot: false,
-        includeFinalStateSnapshot: false,
-      }),
-      session
-    ),
+    session ? withSessionKeys(events, session) : withoutSessionKeys(events),
     {delayBetweenMessages: 0}
   );
 }
@@ -721,6 +730,7 @@ function buildSchemaActionResponse(action: SchemaAction, session: SessionKeys) {
 export {
   schemaBaseResponse,
   matchSchemaPrompt,
+  buildLogOnlyResponse,
   buildSchemaActionResponse,
   buildSearchActionEvents,
   isConcurrentAction,

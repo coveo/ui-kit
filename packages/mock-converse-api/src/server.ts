@@ -59,8 +59,8 @@ const initializedSessionKeys = (sessionId?: string, sessionToken?: string) => {
   return {conversationSessionId: randomUUID(), conversationToken: randomUUID()};
 };
 
-// Agent Gateway validates the keys of every other request: an unknown session id with a token is not
-// found, and a wrong token, or an existing session's id without one, is refused.
+// Agent Gateway validates the keys of every other request but a page action: an unknown session id
+// with a token is not found, and a wrong token, or an existing session's id without one, is refused.
 const continuedSessionKeys = (sessionId?: string, sessionToken?: string) => {
   if (sessionId && sessionToken) {
     if (!tokensBySession.has(sessionId)) {
@@ -343,6 +343,20 @@ const handleSchemaConversePost = async ({request}: {request: Request}) => {
   const schemaAction = hasAction ? (action as converseSchemaResponses.SchemaAction) : undefined;
   const sessionId = stringField(bodyRecord, 'conversationSessionId');
   const sessionToken = stringField(bodyRecord, 'conversationToken');
+
+  // As Converse ADR-022 has Agent Gateway do, a page action is logged whatever keys it carries, none
+  // or ones the mock doesn't know, since it reads nothing from the session, and never starts a
+  // session. Its answer carries the keys only when they are a session's.
+  if (schemaAction && converseSchemaResponses.isPageAction(schemaAction)) {
+    reportLogOnlyAction(bodyRecord, schemaAction);
+    const sessionKeys =
+      sessionId && sessionToken && tokensBySession.get(sessionId) === sessionToken
+        ? {conversationSessionId: sessionId, conversationToken: sessionToken}
+        : undefined;
+    return withCors(
+      withDeclaredCatalogId(converseSchemaResponses.buildLogOnlyResponse(sessionKeys), catalogId)
+    );
+  }
 
   const initializes =
     schemaAction !== undefined && converseSchemaResponses.isInitialize(schemaAction);
