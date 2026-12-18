@@ -135,6 +135,14 @@ describe('ProductPage', () => {
     expect(screen.queryByRole('list', {name: 'Color: Blue'})).toBeNull();
   });
 
+  it('shows how many more products a group holds when it returns only the shown one', () => {
+    renderPage({product: {...BOARD, color: 'Blue', variants: [BOARD], variantCount: 5}});
+
+    const list = screen.getByRole('list', {name: 'Color: Blue'});
+    expect(within(list).getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByText('+4 more')).toBeDefined();
+  });
+
   it('sends productView once per visit, with the product as shown', () => {
     const {rerender} = renderPage();
     rerender(1);

@@ -160,7 +160,8 @@ function ProductVariants({product}: {product: LinkedProduct}) {
   const labelId = useId();
   const productLink = useProductLink();
   const {color, variants = [], variantCount = variants.length} = product;
-  if (variants.length < 2) {
+  // A group can return fewer of its products than it holds, as few as the one shown.
+  if (variants.length === 0 || variantCount < 2) {
     return color ? <p className={styles.color}>Color: {color}</p> : null;
   }
   const more = variantCount - variants.length;
