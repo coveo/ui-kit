@@ -65,7 +65,9 @@ log-only on each surface with a `ProductList`, `ProductCarousel`, `ProductSummar
 
 It answers the page actions as log-only too: `productView`, `updateCart` and `purchase` sent with
 no surface, as an app sends the actions of `SessionShell` from its own pages (converse-schema
-ADR-033).
+ADR-033). As Converse ADR-022 has Agent Gateway do, it logs a page action whatever session keys it
+carries, none or ones the mock doesn't know, and never starts a session for one. Its answer carries
+the keys only when they are a session's.
 
 It answers a log-only action at once, even while a turn streams, with an empty run
 (`RUN_STARTED`, then `RUN_FINISHED`) that writes nothing. Outside tests, the server prints each one

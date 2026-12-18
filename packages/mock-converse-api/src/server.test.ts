@@ -1031,6 +1031,62 @@ describe('createMockConverseServer', () => {
       expect((await prompt.completed).statusCode).toBe(200);
     });
 
+    it.each<[string, (keys: Keys) => Record<string, string>]>([
+      ['no session keys', () => ({})],
+      ['a new session id and no token', () => ({conversationSessionId: randomUUID()})],
+      [
+        'an unknown session id and a token',
+        () => ({conversationSessionId: randomUUID(), conversationToken: randomUUID()}),
+      ],
+      ["a session's id and a wrong token", (keys) => ({...keys, conversationToken: randomUUID()})],
+    ])(
+      'answers a page action sent with %s with an empty run that carries no session keys',
+      async (_, keysToSend) => {
+        await startServer();
+        const keys = sessionKeys(await initialize());
+
+        const answer = await postSchema({
+          message: null,
+          ...keysToSend(keys),
+          action: {
+            name: 'purchase',
+            context: {
+              products: [{productId: 'wetsuit-1', quantity: 1}],
+              transaction: {id: 'order-1', revenue: 199},
+            },
+          },
+        });
+
+        expect(answer.statusCode).toBe(200);
+        expect(parseEvents(answer.body)).toEqual([
+          {event: 'turn_started', data: {}},
+          expect.objectContaining({event: 'RUN_STARTED'}),
+          expect.objectContaining({event: 'RUN_FINISHED'}),
+          {event: 'turn_complete', data: {}},
+        ]);
+        expect(sessionKeys(await initialize(keys))).toEqual(keys);
+      }
+    );
+
+    it('starts no session for a page action sent with a new session id', async () => {
+      await startServer();
+      const conversationSessionId = randomUUID();
+
+      await postSchema({
+        message: null,
+        conversationSessionId,
+        action: {
+          name: 'productView',
+          context: {productId: 'wetsuit-1', name: 'Wetsuit', price: 199},
+        },
+      });
+
+      expect(sessionKeys(await initialize({conversationSessionId}))).toEqual({
+        conversationSessionId,
+        conversationToken: expect.any(String),
+      });
+    });
+
     it('answers fetchSuggestions beside another request, and another request beside it', async () => {
       await startServer();
       const opened = await initialize();
