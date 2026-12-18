@@ -22,6 +22,8 @@ Every non-search page has a search box (`redirection-url="/search"`) so a query 
 
 ## Getting started
 
+Requires Node.js 24.15 or a later 24.x release: Angular CLI 22 needs at least 24.15, and the Coveo packages support Node.js 24. npm and pnpm 9 or later both work; the published `pnpm-workspace.yaml` lists which dependency build scripts pnpm may skip.
+
 ```sh
 pnpm install
 pnpm dev      # start the dev server (http://localhost:4200)

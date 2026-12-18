@@ -43,5 +43,8 @@
     "@playwright/test": "catalog:",
     "msw": "catalog:",
     "typescript": "catalog:"
+  },
+  "engines": {
+    "node": "^24.15.0"
   }
 }
