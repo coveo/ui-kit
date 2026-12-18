@@ -84,7 +84,8 @@ By default, the session sends every request to `https://<organizationId>.org.cov
 | --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `contracts`                 | Yes      | The component contracts, such as `ComponentContractsSchema` from `@coveo/converse-schema`. See [Validation](#validation).                                                                                          |
 | `organizationId`            | Yes      | The ID of your Coveo organization. The default endpoint URL is derived from it.                                                                                                                                    |
-| `accessToken`               | Yes      | The token that authenticates every request, sent as a bearer token.                                                                                                                                                |
+| `accessToken`               | Yes      | The token that authenticates every request, sent as a bearer token. The session reads it once, when it is created.                                                                                                 |
+| `renewAccessToken`          | No       | Returns a new token for the same caller. The session renews a token any request gets a `401` or `419` for, then resends it, and a JWT about to expire before a request, but not before a log-only or page action.  |
 | `agentConfigurationId`      | Yes      | The ID of the agent configuration, in your organization, that answers the session. Sent with every request. `createSession` throws when it is blank.                                                               |
 | `trackingId`                | Yes      | The tracking ID of your site or storefront in your organization. Sent with every request. `createSession` throws when it is blank.                                                                                 |
 | `navigatorContextProvider`  | Yes      | Returns the browser context: `clientId`, `location`, `referrer`, `userAgent`, the `language`, `country` and `currency` of the experience, which must not be blank, and the optional [`capture`](#consent) consent. |
@@ -97,7 +98,7 @@ By default, the session sends every request to `https://<organizationId>.org.cov
 
 The access token, `agentConfigurationId` and `trackingId` come from your Coveo organization. See the Coveo documentation for how to get them.
 
-The context providers are synchronous. The session calls them before every request and never stores or serializes what they return.
+The context providers are synchronous. The session calls them before every request and never serializes what they return. A request it sends again after renewing the access token, and a concurrent action that waited for a renewal, keep the context they were built with, except that consent withdrawn meanwhile removes the shopper's identifiers.
 
 ### Consent
 
@@ -138,7 +139,7 @@ The session opens itself: `createSession` sends an `initialize` action a microta
 
 - While `initialize` is in flight, `session.request` is `{kind: 'initialize'}`. Its run is recorded as `session.initialization` (`activities`, `status`, `error`, `reason`, `errorCode`, `httpStatus`), never as a turn.
 - Unless `initialize` is `false`, `createSession` throws when the contracts don't declare `SessionShell`. `retryInitialization()` throws in that case too. Contracts that declare `SessionShell` open the session, whether or not `SessionShell` declares an `initialize` action.
-- When the `initialize` the session sends itself fails with a network error or a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds. One sent by `retryInitialization()` isn't retried.
+- When the `initialize` the session sends itself fails with a network error or a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds. One sent by `retryInitialization()` isn't retried. Either is sent once more, with these retries started over, when the endpoint rejects its access token and `renewAccessToken` renews it.
 - Once it has failed, `initialization.status` is `'error'`. The first prompt still opens the session, and `retryInitialization()` sends `initialize` again.
 - `cancel()` stops it like any request.
 - A prompt or non-concurrent action dispatched in the same task as `createSession` opens the session instead of `initialize`. A concurrent action or a [page action](#page-actions) doesn't.
@@ -190,7 +191,7 @@ The endpoint can answer some actions beside the conversation, such as instant pr
 - Each node and action name is a lane: only the latest dispatch is applied, and an older request of the lane still in flight is aborted, unless the action is cached.
 - A cached action dispatched again with the same surface, node, action name, payload, `language`, `country` and `currency`, while its answer is younger than the announced lifetime, is answered from the cache and sends nothing. Other context changes, such as the page URL or the cart, don't reach a cached answer until it expires. Only answers that complete without error are cached. The cache holds the 100 most recently used answers, in memory only.
 - Its answer may only update the data model of nodes the session already holds; anything else, such as a new surface, is dropped with a warning in development. Its writes reach `session.a2uiMessages` and `session.state`, but no run records them: a later recorded write to the same path replaces them, and `serialize()` leaves them out.
-- It is sent once, never retried. It sets no `actionError` and changes no turn.
+- It is sent once, never retried, unless the endpoint rejects its access token and `renewAccessToken` renews it. It sets no `actionError` and changes no turn.
 - `session.concurrentRequests` lists the concurrent actions whose latest dispatch from their node awaits its answer (`component`, `name`, `surfaceId`, `sourceComponentId`). A dispatch answered from the cache is never listed.
 - `session.concurrentFailures` lists those whose latest dispatch failed, with `message` and, when the endpoint sent them, `errorCode` and `httpStatus`. An entry stays until the node dispatches that action again.
 - Once a concurrent dispatch's promise resolves, read its outcome from these lists: it **failed** when `concurrentFailures` lists its node's action, a later dispatch is **awaited** when `concurrentRequests` lists it, and its answer was **applied** otherwise. If the endpoint stops announcing the action as concurrent, its next dispatch is sent as the session's request, and its outcome follows `request` and `actionError` instead.
@@ -210,7 +211,7 @@ A renderer dispatches a log-only action as any other, then may navigate in the s
 - Every dispatch is sent at once, whatever request is in flight, with `keepalive`, as Relay sends its events, so it survives navigation. A newer dispatch, a prompt, `cancel()` or a revoked announcement never aborts it.
 - It is sent from any surface the session holds, the `readOnly` surfaces of a restored session included.
 - Nothing from its answer is applied. It is listed in neither `concurrentRequests` nor `concurrentFailures`, and sets no `session.actionError`.
-- It is withheld before the session has its token and when its payload is invalid, as any concurrent action. It is never retried: a failure, including a request the browser refuses because its `keepalive` quota is full, is only a dev-only warning.
+- It is withheld before the session has its token and when its payload is invalid, as any concurrent action. It is never retried, unless the endpoint rejects its access token and `renewAccessToken` renews it: a failure, including a request the browser refuses because its `keepalive` quota is full, is only a dev-only warning.
 - The payload is sent as the renderer dispatched it, an `analyticsRef` included, which the session never reads.
 
 ### Page actions
@@ -234,7 +235,7 @@ void session.dispatchAction(productView);
 `dispatchAction` takes the page actions as `PageAction<typeof ComponentContractsSchema>`, a type it derives from your contracts. A page action typed with it, or written in the call, type-checks too, and `initialize`, a component's action or an `analyticsRef` doesn't. No page action type-checks on a `Session` typed with the structural `ContractsSchema` rather than your contracts.
 
 - Its payload is validated against `SessionShell`'s contract before it is sent. An unknown name, `initialize`, which only the session sends, or an invalid payload is dropped with a warning in development. A page action never carries an `analyticsRef`: its payload rejects one.
-- It is sent as a [log-only action](#log-only-actions) is, with no surface: at once, whatever request is in flight, with `keepalive`, and never aborted. Nothing from its answer is applied, it is listed nowhere, and a failure is only a warning in development, never retried.
+- It is sent as a [log-only action](#log-only-actions) is, with no surface: at once, whatever request is in flight, with `keepalive`, and never aborted. Nothing from its answer is applied, it is listed nowhere, and a failure is only a warning in development, never retried, unless the endpoint rejects its access token and `renewAccessToken` renews it.
 - It needs no announcement, surface or token, so a page can dispatch it as it loads: before `initialize` answers, after it failed, or with `initialize: false`. It carries the session's keys once the session has them, and the shopper's [consent](#consent) as any request does.
 - It never opens or joins a turn. The endpoint counts every dispatch, so dispatch `purchase` once per order.
 
@@ -261,7 +262,7 @@ A withheld dispatch resolves at once, so its optimistic value disappears as soon
 
 ### Concurrency conflicts
 
-When the endpoint is still busy with another request for the session, it rejects the new one with a `409` whose `errorCode` is `AGENT:ACTION_IN_FLIGHT`. The session sends the request again, reading the context providers again, after a backoff that starts at 250 ms and doubles up to 4 seconds, with jitter, while less than 30 seconds have passed since the first attempt. `session.request` stays set meanwhile, and `cancel()` stops the retries. Concurrent actions are never retried, and other rejections, such as a `429` or a `503`, aren't retried either, except for the `initialize` the session sends itself (see [Opening the session](#opening-the-session)).
+When the endpoint is still busy with another request for the session, it rejects the new one with a `409` whose `errorCode` is `AGENT:ACTION_IN_FLIGHT`. The session sends the request again, reading the context providers again, after a backoff that starts at 250 ms and doubles up to 4 seconds, with jitter, while less than 30 seconds have passed since the first attempt. `session.request` stays set meanwhile, and `cancel()` stops the retries. Concurrent actions are never retried, and other rejections, such as a `429` or a `503`, aren't retried either, except for the `initialize` the session sends itself (see [Opening the session](#opening-the-session)). When the endpoint rejects a request's access token with a `401` or `419`, a concurrent action's included, and `renewAccessToken` renews it, the session sends the request once more, and these retries start over, with 30 seconds again.
 
 If it gives up, a prompt's turn becomes `'error'`, an action that opens a turn fails its turn and sets `actionError`, and any other action sets `actionError`.
 
@@ -298,7 +299,7 @@ Read `turn.input.prompt`, `turn.response.surfaces` to know where to draw the tur
 
 ### Stopped and failed turns
 
-An errored turn, and an errored `session.initialization`, says why in `reason`: `'cancelled'` when `cancel()` stopped it, `'failed'` otherwise (a `RUN_ERROR`, a rejected or broken request, a stream that ended early, or a run restored while it was streaming). A `RUN_ERROR` also sets `errorCode`, such as `AGENT:INTERNAL_ERROR`, `AGENT:UPSTREAM_TIMEOUT`, `AGENT:RESPONSE_SIZE_EXCEEDED` or `AGENT:INCOMPLETE_AGENT_RESPONSE`. A request the endpoint rejects before streaming sets `httpStatus`, such as `401` or `419` for an access token it refused, and `errorCode` when its JSON body has one. When the session resends the request after a conflict or a transient failure, they are its last attempt's. A network error, a broken stream and a request never sent set neither. Pick the text to show from these rather than from `error`, which is written for developers:
+An errored turn, and an errored `session.initialization`, says why in `reason`: `'cancelled'` when `cancel()` stopped it, `'failed'` otherwise (a `RUN_ERROR`, a rejected or broken request, a stream that ended early, or a run restored while it was streaming). A `RUN_ERROR` also sets `errorCode`, such as `AGENT:INTERNAL_ERROR`, `AGENT:UPSTREAM_TIMEOUT`, `AGENT:RESPONSE_SIZE_EXCEEDED` or `AGENT:INCOMPLETE_AGENT_RESPONSE`. A request the endpoint rejects before streaming sets `httpStatus`, such as `401` or `419` for an access token it refused, and `errorCode` when its JSON body has one. When the session resends the request after a conflict, a transient failure or a renewed access token, they are its last attempt's. A network error, a broken stream and a request never sent set neither. Pick the text to show from these rather than from `error`, which is written for developers:
 
 ```tsx
 import type {Session, Turn} from '@coveo/converse';

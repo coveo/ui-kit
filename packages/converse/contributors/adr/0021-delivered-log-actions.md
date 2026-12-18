@@ -169,6 +169,13 @@ agent-gateway:
 - How the app's own pages dispatch actions, such as `productView` and `purchase`, is decided in
   KIT-6813.
 
+## Amendment: a refused access token is renewed
+
+Accepted on 2026-12-15 (KIT-7004). With `renewAccessToken`, a log-only action the endpoint rejects
+with a `401` or `419` is renewed and sent once more, with the request of its dispatch and
+`keepalive`. It is still sent at once, never waiting for a renewal. Any other failure is still not
+retried.
+
 ## Considered Options
 
 ### Option A (selected): a `logOnly` flag on the `concurrentActions` announcement

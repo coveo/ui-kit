@@ -16,7 +16,8 @@ const callMock =
       configuration: unknown,
       options?: {signal?: AbortSignal; keepalive?: boolean}
     ) => Promise<
-      {success: true; data: {stream: ReadableStream<Uint8Array>}} | {success: false; error: string}
+      | {success: true; data: {stream: ReadableStream<Uint8Array>}}
+      | {success: false; error: string; status?: number}
     >
   >();
 
@@ -51,9 +52,18 @@ const CommerceSearchSchema = z.strictObject({
   state: z.strictObject({}).optional(),
 });
 
+// Its page actions share the log-only actions' send path.
+const SessionShellSchema = z.strictObject({
+  component: z.literal('SessionShell'),
+  actions: z
+    .strictObject({productView: z.strictObject({payload: z.strictObject({productId: z.string()})})})
+    .optional(),
+});
+
 const contracts = z.discriminatedUnion('component', [
   ProductListSchema,
   CommerceSearchSchema,
+  SessionShellSchema,
 ]) as unknown as ContractsSchema;
 
 const SHELL_ID = 'ui-shell';
@@ -210,6 +220,55 @@ describe('log-only actions (ADR-021)', () => {
     expect(calls[0].options).toEqual({keepalive: true});
     expect(calls[0].request.action).toMatchObject({name: CLICK, context: {productId: 'boot-1'}});
   });
+
+  it.each([
+    ['a log-only action', (session: ReturnType<typeof createSession>) => click(session)],
+    [
+      'a page action',
+      (session: ReturnType<typeof createSession>) =>
+        session.dispatchAction({
+          event: {name: 'productView', context: {productId: 'boot-1'}},
+        } as never),
+    ],
+  ])(
+    'sends %s at once while the token renews, and once more with keepalive, never with a consent given meanwhile, when the endpoint refuses it',
+    async (_, dispatch) => {
+      let renew!: (token: string) => void;
+      const renewAccessToken = vi.fn(() => new Promise<string>((resolve) => (renew = resolve)));
+      let capture = false;
+      const session = createSession({
+        ...baseConfig,
+        navigatorContextProvider: () => ({...baseConfig.navigatorContextProvider(), capture}),
+        renewAccessToken,
+        sessionToRestore: restoredShell(),
+      });
+      const refused = async () => ({success: false as const, error: 'Refused', status: 401});
+      callMock.mockImplementationOnce(refused).mockImplementationOnce(refused);
+      const prompt = session.dispatchAction({name: 'submitPrompt', payload: {prompt: 'boots'}});
+      await vi.waitFor(() => expect(renewAccessToken).toHaveBeenCalledTimes(1));
+
+      const dispatched = dispatch(session);
+      expect(callMock).toHaveBeenCalledTimes(2);
+      capture = true;
+
+      renew('token-2');
+      await vi.waitFor(() => expect(calls).toHaveLength(2));
+      calls.forEach(emptyRun);
+      await Promise.all([prompt, dispatched]);
+
+      const [[sent, sentWith, sentOptions], [resent, resentWith, resentOptions]] =
+        callMock.mock.calls.filter(([request]) => (request as Call['request']).message === null);
+      expect([sentWith, resentWith]).toMatchObject([
+        {accessToken: 'token-1'},
+        {accessToken: 'token-2'},
+      ]);
+      expect([sentOptions, resentOptions]).toEqual([{keepalive: true}, {keepalive: true}]);
+      expect(sent).toMatchObject({context: {capture: false}});
+      expect(resent).toEqual(sent);
+      expect(renewAccessToken).toHaveBeenCalledTimes(1);
+      expect(warned('failed')).toBe(false);
+    }
+  );
 
   it('is sent at once while a turn streams, and the turn is left as it is', async () => {
     const session = createSession({...baseConfig, sessionToRestore: restoredShell()});

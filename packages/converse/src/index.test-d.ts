@@ -66,6 +66,13 @@ test('exposes the request in flight on Session', () => {
   expectTypeOf<SessionRequest['kind']>().toEqualTypeOf<'initialize' | 'prompt' | 'action'>();
 });
 
+// ── POSITIVE: the session takes a function that renews its access token ──
+test('takes an optional renewAccessToken', () => {
+  expectTypeOf<SessionConfig['renewAccessToken']>().toEqualTypeOf<
+    (() => Promise<string>) | undefined
+  >();
+});
+
 // ── POSITIVE: the session takes and exposes its keys ──────────────────────
 test('takes optional session keys and exposes them on Session', () => {
   expectTypeOf<SessionConfig['sessionId']>().toEqualTypeOf<string | undefined>();
