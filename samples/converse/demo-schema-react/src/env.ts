@@ -97,19 +97,10 @@ function resolveOrganizationConfiguration() {
   };
 }
 
-function getOrganizationPlatformEndpoint(
-  organizationId: string,
-  environment: PlatformEnvironment
-): string {
-  const environmentSuffix = environment === 'prod' ? '' : environment;
-  return `https://${organizationId}.org${environmentSuffix}.coveo.com`;
-}
-
 /**
- * The fixed converse path the unified endpoint serves. Since the rework, the
- * Converse client POSTs to `endpoint` verbatim (it no longer appends this
- * path), so the sample builds the full URL itself for every flow (proxy,
- * explicit override, or derived platform host).
+ * The fixed converse path the unified endpoint serves. Converse POSTs to an
+ * `endpoint` verbatim, appending nothing, so the proxy and override flows
+ * need the full URL.
  */
 function getConverseUrl(baseUrl: string, organizationId: string): string {
   const normalizedBase = baseUrl.replace(/\/+$/, '');
@@ -126,20 +117,32 @@ function shouldUseViteProxy() {
   return import.meta.env.DEV;
 }
 
+/**
+ * Where the session sends its requests. Through the Vite proxy or to
+ * `VITE_COVEO_ENDPOINT`, the sample builds the full converse URL; otherwise
+ * it passes the platform environment and lets converse derive the URL.
+ */
+function resolveTransport(
+  organizationId: string,
+  environment: PlatformEnvironment
+): {endpoint: string} | {environment: PlatformEnvironment} {
+  if (shouldUseViteProxy()) {
+    return {endpoint: getConverseUrl(window.location.origin, organizationId)};
+  }
+
+  const endpointOverride = getOptionalEnvValue('VITE_COVEO_ENDPOINT');
+  if (endpointOverride !== undefined) {
+    return {endpoint: getConverseUrl(endpointOverride, organizationId)};
+  }
+
+  return {environment};
+}
+
 export function getSampleConfiguration() {
   const {environment, ...organization} = resolveOrganizationConfiguration();
-  const endpointOverride = getOptionalEnvValue('VITE_COVEO_ENDPOINT');
-  const endpointFromEnvironment = getOrganizationPlatformEndpoint(
-    organization.organizationId,
-    environment
-  );
-
-  const baseUrl = shouldUseViteProxy()
-    ? window.location.origin
-    : (endpointOverride ?? endpointFromEnvironment);
 
   return {
     ...organization,
-    endpoint: getConverseUrl(baseUrl, organization.organizationId),
+    transport: resolveTransport(organization.organizationId, environment),
   };
 }
