@@ -1,7 +1,6 @@
 import {
   buildRecommendationEngine,
   EcommerceDefaultFieldsToInclude,
-  getSampleRecommendationEngineConfiguration,
   loadFieldActions,
   loadRecommendationActions,
   loadSearchConfigurationActions,
@@ -22,6 +21,7 @@ import {buildFakeRecommendationEngine} from '@/vitest-utils/testing-helpers/fixt
 import {getAnalyticsConfig} from './analytics-config';
 import type {RecsBindings} from './atomic-recs-interface';
 import {AtomicRecsInterface} from './atomic-recs-interface';
+import {buildTestRecommendationEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@coveo/headless/recommendation', {spy: true});
 vi.mock('@coveo/headless', {spy: true});
@@ -48,7 +48,7 @@ class TestElement extends LitElement implements InitializableComponent<RecsBindi
 
 describe('atomic-recs-interface', () => {
   const recommendationEngineConfig: RecommendationEngineConfiguration =
-    getSampleRecommendationEngineConfiguration();
+    buildTestRecommendationEngineConfiguration();
 
   const setupElement = async (
     props: {

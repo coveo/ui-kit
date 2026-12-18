@@ -45,7 +45,7 @@ For a detailed breakdown of how to configure an insight engine, please refer to 
 
       await customElements.whenDefined('atomic-insight-interface');
       const insightInterface = document.querySelector('atomic-insight-interface');
-      await insightInterface.initialize(getSampleInsightEngineConfiguration());
+      await insightInterface.initialize(await getSampleInsightEngineConfiguration());
       insightInterface.executeFirstSearch();
     </script>
   </head>
@@ -69,7 +69,7 @@ const {
 } = await import('https://static.cloud.coveo.com/headless/v3/insight/headless.esm.js');
 
 export const insightEngine = buildInsightEngine({
-  configuration: getSampleInsightEngineConfiguration(),
+  configuration: await getSampleInsightEngineConfiguration(),
 });
 
 ```

@@ -2,7 +2,6 @@ import {
   type CommerceEngine,
   defineBreadcrumbManager,
   defineProductList,
-  getSampleCommerceEngineConfiguration,
   type InferHydratedState,
   type InferStaticState,
 } from '../../commerce.index.js';
@@ -10,9 +9,10 @@ import type {ComponentProps} from 'react';
 import {describe, expectTypeOf, it} from 'vitest';
 import {defineCommerceEngine} from './commerce-engine.js';
 import {buildProviderWithDefinition} from './index.js';
+import {buildTestCommerceEngineConfiguration} from '../__tests__/sample-engine-configuration.js';
 
 const {listingEngineDefinition, standaloneEngineDefinition} = defineCommerceEngine({
-  configuration: getSampleCommerceEngineConfiguration(),
+  configuration: buildTestCommerceEngineConfiguration(),
   controllers: {productList: defineProductList()},
 });
 
@@ -41,7 +41,7 @@ describe('buildProviderWithDefinition', () => {
 
   it('should take the static state as typed by a framework that types the data its server sends', () => {
     const {searchEngineDefinition} = defineCommerceEngine({
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: buildTestCommerceEngineConfiguration(),
       controllers: {breadcrumbManager: defineBreadcrumbManager()},
     });
     const SearchProvider = buildProviderWithDefinition(searchEngineDefinition);

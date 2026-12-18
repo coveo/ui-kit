@@ -3,7 +3,7 @@ import {
   buildCommerceEngine,
   type CommerceEngine,
 } from '../../../../app/commerce-engine/commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
+import {buildSampleCommerceEngineConfiguration} from '../../../../app/commerce-engine/commerce-engine-configuration.js';
 import type {FacetType} from '../../../../features/commerce/facets/facet-set/interfaces/common.js';
 import type {
   AnyFacetRequest,
@@ -18,6 +18,7 @@ import type {
 import type {FacetValueState} from '../../../../features/facets/facet-api/value.js';
 import type {FacetValueRequest} from '../../../../features/facets/facet-set/interfaces/request.js';
 import type {NumericRangeRequest} from '../../../../features/facets/range-facets/numeric-facet-set/interfaces/request.js';
+import {testSampleCredentials} from '../../../../test/sample-credentials.js';
 import {buildProductListing} from '../../product-listing/headless-product-listing.js';
 import {buildSearch} from '../../search/headless-search.js';
 import type {
@@ -351,7 +352,7 @@ async function runFlow(
       async (options) =>
         ({ok: true, json: async () => respond(options, shape)}) as unknown as Response
     );
-  const configuration = getSampleCommerceEngineConfiguration();
+  const configuration = buildSampleCommerceEngineConfiguration(testSampleCredentials);
   const solution = build(
     buildCommerceEngine({
       configuration: {...configuration, analytics: {...configuration.analytics, enabled: false}},

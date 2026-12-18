@@ -1,4 +1,4 @@
-import {getSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
+import {buildSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
 import {buildCommerceEngine} from '@coveo/headless-src/app/commerce-engine/commerce-engine.js';
 import type {GeneratedFacetControllers} from '@coveo/headless-src/controllers/commerce/core/facets/generator/headless-commerce-facet-generator.js';
 import {buildProductListing} from '@coveo/headless-src/controllers/commerce/product-listing/headless-product-listing.js';
@@ -20,6 +20,7 @@ import type {MockedCommerceEngine} from '@coveo/headless-src/test/mock-engine-v2
 import {buildMockSSRCommerceEngine} from '../../../test/mock-ssr-engine.js';
 import {buildMockFacetSearch} from '@coveo/headless-src/test/mock-facet-search.js';
 import {buildFetchProductListingResponse} from '@coveo/headless-src/test/mock-product-listing.js';
+import {testSampleCredentials} from '@coveo/headless-src/test/sample-credentials.js';
 import {buildMockCommerceBuildContext} from '../../../test/mock-ssr-build-context.js';
 import {SolutionType} from '../../types/controller-constants.js';
 import {
@@ -129,7 +130,7 @@ describe('SSR FacetGenerator', () => {
     'should notify its subscribers of the facets that a $solutionType response adds',
     ({solutionType, buildResponseAction}) => {
       const commerceEngine = buildCommerceEngine({
-        configuration: getSampleCommerceEngineConfiguration(),
+        configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
       });
       const subscribedFacetGenerator = buildFacetGenerator(commerceEngine, {
         props: {solutionType, enableResults: {listing: false, search: false}},

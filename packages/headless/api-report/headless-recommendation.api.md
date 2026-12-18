@@ -1639,7 +1639,7 @@ interface GetRecommendationsThunkReturn {
 }
 
 // @public
-export function getSampleRecommendationEngineConfiguration(): RecommendationEngineConfiguration;
+export function getSampleRecommendationEngineConfiguration(): Promise<RecommendationEngineConfiguration>;
 
 // @public (undocumented)
 export interface HighlightKeyword {

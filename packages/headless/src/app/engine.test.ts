@@ -3,9 +3,9 @@ import * as Store from '../app/store.js';
 import {updateAnalyticsConfiguration} from '../features/configuration/configuration-actions.js';
 import {buildMockNavigatorContextProvider} from '../test/mock-navigator-context-provider.js';
 import {buildMockThunkExtraArguments} from '../test/mock-thunk-extra-arguments.js';
+import {testSampleCredentials} from '../test/sample-credentials.js';
 import {configuration} from './common-reducers.js';
 import {buildEngine, type CoreEngine, type EngineOptions} from './engine.js';
-import {getSampleEngineConfiguration} from './engine-configuration.js';
 
 vi.mock(import('pino'), async (importOriginal) => {
   const mod = await importOriginal(); // type is inferred
@@ -168,7 +168,7 @@ describe('engine', () => {
     beforeEach(() => {
       const temporaryEngine = buildEngine(
         {
-          configuration: getSampleEngineConfiguration(),
+          configuration: {...testSampleCredentials},
           reducers: {testReducer},
         },
         buildMockThunkExtraArguments()
@@ -182,7 +182,7 @@ describe('engine', () => {
       beforeEach(() => {
         resumedEngine = buildEngine(
           {
-            configuration: getSampleEngineConfiguration(),
+            configuration: {...testSampleCredentials},
             preloadedState,
             reducers,
           },
@@ -201,7 +201,7 @@ describe('engine', () => {
       beforeEach(() => {
         resumedEngine = buildEngine(
           {
-            configuration: getSampleEngineConfiguration(),
+            configuration: {...testSampleCredentials},
             preloadedState,
             reducers: {},
           },

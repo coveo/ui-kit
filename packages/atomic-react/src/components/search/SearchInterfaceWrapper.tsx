@@ -42,20 +42,18 @@ const DefaultProps: Required<Pick<WrapperProps, 'onReady' | 'localization'>> = {
  * @returns
  */
 export const SearchInterfaceWrapper = (props: React.PropsWithChildren<WrapperProps>) => {
-  const mergedProps = {...DefaultProps, ...props};
-  if (!mergedProps.engine) {
-    mergedProps.engine = buildSearchEngine({
-      configuration: getSampleSearchEngineConfiguration(),
-    });
-  }
-  const {engine, localization, onReady, ...allOtherProps} = mergedProps;
+  const {engine, localization, onReady, ...allOtherProps} = {...DefaultProps, ...props};
   const searchInterfaceRef = useRef<React.ElementRef<typeof AtomicSearchInterface>>(null);
   let initialization: Promise<void> | null = null;
 
   useEffect(() => {
     const searchInterfaceAtomic = searchInterfaceRef.current!;
     if (!initialization) {
-      initialization = searchInterfaceAtomic.initializeWithSearchEngine(engine);
+      initialization = engine
+        ? searchInterfaceAtomic.initializeWithSearchEngine(engine)
+        : getSampleSearchEngineConfiguration().then((configuration) =>
+            searchInterfaceAtomic.initializeWithSearchEngine(buildSearchEngine({configuration}))
+          );
       initialization.then(() => {
         localization(searchInterfaceAtomic.i18n);
         onReady(searchInterfaceAtomic.executeFirstSearch.bind(searchInterfaceAtomic));

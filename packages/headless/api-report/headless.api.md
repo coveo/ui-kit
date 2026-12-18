@@ -2704,7 +2704,7 @@ function getHighlightedSuggestion(suggestion: string, options: SuggestionHighlig
 export function getOrganizationEndpoint(organizationId: string, environment?: PlatformEnvironment, endpointType?: 'admin' | 'analytics' | 'platform'): string;
 
 // @public
-export function getSampleSearchEngineConfiguration(): SearchEngineConfiguration;
+export function getSampleSearchEngineConfiguration(): Promise<SearchEngineConfiguration>;
 
 // @public (undocumented)
 export function getSearchApiBaseUrl(organizationId: string, environment?: PlatformEnvironment): string;

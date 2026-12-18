@@ -20,8 +20,8 @@ import {
   AtomicSortDropdown,
   AtomicSortExpression,
 } from '@coveo/atomic-react';
+import type {SearchEngine} from '@coveo/headless';
 import type {CSSProperties} from 'react';
-import {engine} from './engine';
 
 // Template for the instant-results dropdown (just the title link).
 const InstantResultTemplate = () => <AtomicResultLink />;
@@ -78,7 +78,7 @@ const resultTemplate = () => (
   </div>
 );
 
-export const App = () => (
+export const App = ({engine}: {engine: SearchEngine}) => (
   <div className="app">
     <header className="app-header">
       <div className="brand">

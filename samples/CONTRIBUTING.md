@@ -103,13 +103,22 @@ Samples carry the `@coveo/ui-kit-sample-*` name from the start (matching the `--
 All samples connect to the `searchuisamples` organization using the public sample access token. No authentication flow, no environment variables to configure.
 
 ```typescript
-// Headless Search - uses embedded sample token
-import {getSampleSearchEngineConfiguration} from '@coveo/headless';
+// Headless Search
+import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
 
-// Headless Commerce - uses explicit public sample token
-import {buildCommerceEngine} from '@coveo/headless/commerce';
-// accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457', organizationId: 'searchuisamples'
+const searchEngine = buildSearchEngine({
+  configuration: await getSampleSearchEngineConfiguration(),
+});
+
+// Headless Commerce
+import {buildCommerceEngine, getSampleCommerceEngineConfiguration} from '@coveo/headless/commerce';
+
+const commerceEngine = buildCommerceEngine({
+  configuration: await getSampleCommerceEngineConfiguration(),
+});
 ```
+
+The getters are async: they fetch the public sample organization ID and API key at runtime, so a sample keeps working when the sample API key is rotated. Await them where the engine is created (for example, in an async init function or a React effect).
 
 For **search** samples, set the search hub to `BarcaKnowledge` (for example, `search.searchHub = 'BarcaKnowledge'` in Headless, or the `search-hub` attribute in Atomic). It returns richer, more relevant results than the default hub.
 

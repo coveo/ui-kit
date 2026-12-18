@@ -38,7 +38,7 @@ export const wrapInSearchInterface = ({
       canvasElement.querySelector<AtomicSearchInterface>('atomic-search-interface')!;
     await step('Render the Search Interface', async () => {
       await searchInterface.initialize({
-        ...getSampleSearchEngineConfiguration(),
+        ...(await getSampleSearchEngineConfiguration()),
         ...config,
       });
     });

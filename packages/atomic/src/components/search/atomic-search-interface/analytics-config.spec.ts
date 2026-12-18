@@ -1,8 +1,9 @@
 /* oxlint-disable @typescript-eslint/no-explicit-any -- <> */
-import {getSampleSearchEngineConfiguration, type SearchEngineConfiguration} from '@coveo/headless';
+import type {SearchEngineConfiguration} from '@coveo/headless';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {getAnalyticsConfig} from './analytics-config';
 import {createSearchStore} from './store';
+import {buildTestSearchEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@/src/global/environment', () => ({
   getAtomicVersion: vi.fn(() => '0.0.0'),
@@ -17,12 +18,12 @@ describe('analyticsConfig', () => {
   };
 
   const getLegacyConfig = (): SearchEngineConfiguration => ({
-    ...getSampleSearchEngineConfiguration(),
+    ...buildTestSearchEngineConfiguration(),
     analytics: {analyticsMode: 'legacy'},
   });
 
   const getConfigWithCustomAnalyticsClientMiddleware = (): SearchEngineConfiguration => ({
-    ...getSampleSearchEngineConfiguration(),
+    ...buildTestSearchEngineConfiguration(),
     analytics: {
       analyticsMode: 'legacy',
       analyticsClientMiddleware: (_: string, payload: any) => {
@@ -41,7 +42,7 @@ describe('analyticsConfig', () => {
     ({analyticsMode}) => {
       setReferrer('foo');
       config = {
-        ...getSampleSearchEngineConfiguration(),
+        ...buildTestSearchEngineConfiguration(),
         analytics: {analyticsMode, trackingId: 'tracking-id'},
       };
 

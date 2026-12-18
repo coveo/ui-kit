@@ -26,7 +26,7 @@ import {
 } from '@coveo/headless-ssr/react/commerce';
 
 const config = {
-  configuration: getSampleCommerceEngineConfiguration(),
+  configuration: await getSampleCommerceEngineConfiguration(),
   controllers: {
     summary: defineSummary(),
     productList: defineProductList(),

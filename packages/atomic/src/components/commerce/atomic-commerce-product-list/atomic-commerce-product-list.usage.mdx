@@ -67,9 +67,9 @@ For example,
 ```html
 <script type="module">
   const {
-    getSampleSearchEngineConfiguration
-  } = await import('https://static.cloud.coveo.com/headless/v3/headless.esm.js');
-  const {context, ...restOfConfiguration} = getSampleCommerceEngineConfiguration();
+    getSampleCommerceEngineConfiguration
+  } = await import('https://static.cloud.coveo.com/headless/v3/commerce/headless.esm.js');
+  const {context, ...restOfConfiguration} = await getSampleCommerceEngineConfiguration();
 
   const configuration = {
     context: {

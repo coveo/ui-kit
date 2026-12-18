@@ -17,7 +17,7 @@
  * // are per-request data: they are passed to `fetchStaticState()`, not to the configuration.
  * export const {listingEngineDefinition, searchEngineDefinition, standaloneEngineDefinition} =
  *   defineCommerceEngine({
- *     configuration: getSampleCommerceEngineConfiguration(),
+ *     configuration: await getSampleCommerceEngineConfiguration(),
  *     controllers: {
  *       productList: defineProductList(),
  *       pagination: definePagination(),

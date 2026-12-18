@@ -1,6 +1,8 @@
 import {expect, type Request, test as base} from '@playwright/test';
 
 const isCommerceApiCall = (url: URL) => url.pathname.includes('/commerce/v2/');
+const isSampleConfiguration = (url: URL) =>
+  url.href === 'https://static.cloud.coveo.com/sample-config/v1/sample-config.json';
 const isAnalyticsEvent = (url: URL) =>
   /^\/rest\/organizations\/[^/]+\/events\/v1/.test(url.pathname);
 
@@ -20,7 +22,8 @@ interface Network {
  * This fixture keeps the browser off the network. It fails the test when a Commerce API call reaches
  * another host or does not succeed against the mock: Headless leaves the server-rendered state in
  * place when a request fails, so assertions would keep passing against stale data. It answers the
- * analytics events itself, and drops every other external request, such as the product images.
+ * analytics events itself, lets the browser load the sample configuration that the engine
+ * configuration reads at runtime, and drops every other external request, such as the product images.
  */
 export const test = base.extend<{network: Network}>({
   network: [
@@ -29,7 +32,7 @@ export const test = base.extend<{network: Network}>({
       const analyticsEvents: Request[] = [];
 
       await page.route(
-        (url) => url.hostname !== 'localhost',
+        (url) => url.hostname !== 'localhost' && !isSampleConfiguration(url),
         async (route) => {
           const request = route.request();
           const url = new URL(request.url());

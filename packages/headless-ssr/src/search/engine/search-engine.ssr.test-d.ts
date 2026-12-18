@@ -1,5 +1,4 @@
 import {describe, expectTypeOf, it} from 'vitest';
-import {getSampleSearchEngineConfiguration} from '@coveo/headless-src/app/search-engine/search-engine-configuration.js';
 import type {Controller} from '@coveo/headless-src/controllers/controller/headless-controller.js';
 import type {ContextPayload} from '@coveo/headless-src/features/context/context-state.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
@@ -22,6 +21,8 @@ import type {
   SearchEngineOptions,
 } from '../../index.js';
 import {defineSearchEngine} from './search-engine.ssr.js';
+import {buildSampleSearchEngineConfiguration} from '@coveo/headless-src/app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '@coveo/headless-src/test/sample-credentials.js';
 
 const controllers = {
   searchBox: defineSearchBox(),
@@ -31,7 +32,7 @@ const controllers = {
 // Types the customer relies on for IntelliSense: everything below is inferred from the controllers
 // of the definition, with no annotation on the customer's side.
 const {searchEngineDefinition, standaloneEngineDefinition} = defineSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: buildSampleSearchEngineConfiguration(testSampleCredentials),
   controllers,
 });
 
@@ -49,7 +50,7 @@ describe('defineSearchEngine', () => {
   });
 
   it('should take the navigator context per request, not on the definition', () => {
-    const options = {configuration: getSampleSearchEngineConfiguration()};
+    const options = {configuration: buildSampleSearchEngineConfiguration(testSampleCredentials)};
     const withProvider = {...options, navigatorContextProvider: () => buildMockNavigatorContext()};
     defineSearchEngine({...options, controllers: {}});
     // @ts-expect-error: a navigatorContextProvider spread from shared options.
@@ -66,7 +67,9 @@ describe('defineSearchEngine', () => {
   });
 
   it('should accept options typed with the SearchEngineOptions of the sub-package', () => {
-    const options: SearchEngineOptions = {configuration: getSampleSearchEngineConfiguration()};
+    const options: SearchEngineOptions = {
+      configuration: buildSampleSearchEngineConfiguration(testSampleCredentials),
+    };
     defineSearchEngine({...options, controllers: {searchBox: defineSearchBox()}});
   });
 
@@ -116,7 +119,7 @@ describe('the static and hydrated states of a search engine definition', () => {
 
   it('should type each controller state as the server sends it, with no functions', () => {
     const {searchEngineDefinition: definition} = defineSearchEngine({
-      configuration: getSampleSearchEngineConfiguration(),
+      configuration: buildSampleSearchEngineConfiguration(testSampleCredentials),
       controllers: {
         breadcrumbManager: defineBreadcrumbManager(),
         automaticFacetGenerator: defineAutomaticFacetGenerator({options: {}}),
@@ -148,7 +151,7 @@ describe('the static and hydrated states of a search engine definition', () => {
 describe('SearchEngineDefinitionOptions', () => {
   it('should check a configuration kept apart from the definition, with no type argument', () => {
     const config = {
-      configuration: getSampleSearchEngineConfiguration(),
+      configuration: buildSampleSearchEngineConfiguration(testSampleCredentials),
       controllers: {searchBox: defineSearchBox()},
     } satisfies SearchEngineDefinitionOptions;
     const {searchEngineDefinition: definition} = defineSearchEngine(config);

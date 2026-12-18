@@ -1,3 +1,4 @@
+import {getSampleSearchEngineConfiguration} from '@coveo/headless';
 import type {Meta, StoryObj} from '@storybook/web-components-vite';
 import {getStorybookHelpers} from '@wc-toolkit/storybook-helpers';
 import {html} from 'lit';
@@ -109,6 +110,7 @@ const meta: Meta = {
     ) as NodeListOf<AtomicSearchInterface>;
 
     const initPromises: Promise<void>[] = [];
+    const {organizationId, accessToken} = await getSampleSearchEngineConfiguration();
 
     searchInterfaces1.forEach((searchInterface1) => {
       initPromises.push(
@@ -126,9 +128,8 @@ const meta: Meta = {
     searchInterfaces2.forEach((searchInterface2) => {
       initPromises.push(
         searchInterface2.initialize({
-          // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-          accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
-          organizationId: 'searchuisamples',
+          accessToken,
+          organizationId,
           analytics: {
             analyticsMode: 'legacy',
           },

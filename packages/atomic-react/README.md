@@ -25,7 +25,7 @@ import '@coveo/atomic/themes/coveo.css';
 import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
 
 const engine = buildSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
 });
 
 export const App = () => (

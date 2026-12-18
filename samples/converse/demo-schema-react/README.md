@@ -59,8 +59,8 @@ To point the sample at your own organization, copy `.env.example` to `.env.local
 set `VITE_COVEO_ORGANIZATION_ID`, and run `pnpm dev:local`. With no
 `VITE_COVEO_ORGANIZATION_ID` set, `pnpm dev:local` falls back to the public
 `searchuisamples` organization — the same org and intentionally-public API key
-the other samples use through `getSampleSearchEngineConfiguration()` — which has
-the commerce agent enabled. Setting an organization opts out of those defaults
+the other samples use through `getSampleSearchEngineConfiguration()`, fetched from
+the Coveo CDN when the app starts — which has the commerce agent enabled. Setting an organization opts out of those defaults
 **as a bundle**: the agent configuration id, tracking id, locale, and platform environment all belong to
 `searchuisamples`, so they are not mixed into another organization's
 configuration. Set the ones you need alongside it: `VITE_COVEO_AGENT_CONFIGURATION_ID`,

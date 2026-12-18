@@ -15,8 +15,8 @@ global with sharing class InsightController {
   @AuraEnabled(cacheable=true)
   public static String getHeadlessConfiguration(String recordId) {
     /**
-     * The SampleInsightTokenProvider returns a static sample configuration with
-     * hardcoded demo credentials for the Coveo sample organization.
+     * The SampleInsightTokenProvider returns the configuration of the Coveo sample
+     * organization, fetched from the Coveo CDN.
      * To switch to the real Insight Token Provider, replace the following line by:
      * `return InsightTokenProvider.getHeadlessConfiguration(recordId);`
      */
