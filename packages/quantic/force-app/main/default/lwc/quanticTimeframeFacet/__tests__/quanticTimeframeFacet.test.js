@@ -35,6 +35,7 @@ const selectors = {
   placeholder: 'c-quantic-placeholder',
   datePicker: '[data-testid="facet__date-picker"]',
   facetValue: 'c-quantic-facet-value',
+  facetValueContainer: '.facet__value-container',
   clearSelectionButton: '[data-testid="clear-selection-button"]',
   facetBody: '[data-testid="facet__body"]',
   facetCollapseToggle: 'lightning-button-icon',
@@ -149,6 +150,13 @@ const createTestComponent = buildCreateTestComponent(
 
 // @ts-ignore
 mockHeadlessLoader.registerToStore = functionsMocks.registerToStore;
+
+async function rerenderWithNewFacetState() {
+  const facetController = functionsMocks.buildDateFacet.mock.results[0].value;
+  facetController.state = {...facetController.state};
+  functionsMocks.dateFacetStateSubscriber.mock.calls[0][0]();
+  await flushPromises();
+}
 
 function prepareHeadlessState() {
   // @ts-ignore
@@ -535,31 +543,63 @@ describe('c-quantic-timeframe-facet', () => {
         });
       });
 
-      it('should call the controller function toggleSingleSelect when clicked', async () => {
-        const element = createTestComponent({
-          ...defaultOptions,
+      describe('when two facet values share the same label', () => {
+        const firstRange = {
+          start: '2025-01-01T00:00:00Z',
+          end: '2025-01-02T00:00:00Z',
+          numberOfResults: 10,
+        };
+        const secondRange = {
+          start: '2025-01-01T12:00:00Z',
+          end: '2025-01-02T12:00:00Z',
+          numberOfResults: 4,
+        };
+
+        beforeEach(() => {
+          facetState = {
+            ...initialFacetState,
+            values: [firstRange, secondRange],
+          };
         });
-        const selectedIndex = 0;
-        await flushPromises();
 
-        const facetValueElement = element.shadowRoot.querySelector(
-          selectors.facetValue
-        );
-        const selection = exampleFacetValues[selectedIndex];
-        facetValueElement.dispatchEvent(
-          new CustomEvent('quantic__selectvalue', {
-            bubbles: true,
-            detail: {
-              value: `${exampleStartDate} - ${exampleEndDate}`,
-            },
-          })
-        );
-        await flushPromises();
+        async function clickSecondFacetValue() {
+          const element = createTestComponent({
+            ...defaultOptions,
+          });
+          await flushPromises();
+          const facetValueElements = element.shadowRoot.querySelectorAll(
+            selectors.facetValue
+          );
+          expect(facetValueElements[1].item.label).toBe(
+            facetValueElements[0].item.label
+          );
+          facetValueElements[1].shadowRoot
+            .querySelector(selectors.facetValueContainer)
+            .click();
+          await flushPromises();
+          return facetValueElements;
+        }
 
-        expect(functionsMocks.toggleSingleSelect).toHaveBeenCalledTimes(1);
-        expect(functionsMocks.toggleSingleSelect).toHaveBeenCalledWith(
-          expect.objectContaining(selection)
-        );
+        it('should call the controller function toggleSingleSelect with the clicked value', async () => {
+          await clickSecondFacetValue();
+
+          expect(functionsMocks.toggleSingleSelect).toHaveBeenCalledTimes(1);
+          expect(functionsMocks.toggleSingleSelect).toHaveBeenCalledWith(
+            expect.objectContaining(secondRange)
+          );
+        });
+
+        it('should set the focus back on the clicked value after the facet renders again', async () => {
+          const facetValueElements = await clickSecondFacetValue();
+          const setFocusSpies = Array.from(facetValueElements).map(
+            (facetValueElement) => jest.spyOn(facetValueElement, 'setFocus')
+          );
+
+          await rerenderWithNewFacetState();
+
+          expect(setFocusSpies[1]).toHaveBeenCalledTimes(1);
+          expect(setFocusSpies[0]).not.toHaveBeenCalled();
+        });
       });
 
       describe('when the facet has active values', () => {

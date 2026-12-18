@@ -515,32 +515,40 @@ export default class QuanticCategoryFacet extends LightningElement {
   }
 
   /**
-   * @param {CustomEvent<{value: string}>} evt
+   * @param {CustomEvent<{item: CategoryFacetValue}>} evt
    */
   onSelectValue(evt) {
-    const item = this.getItemFromValue(evt.detail.value);
-
-    if (item && this.isFacetSearchActive) {
-      this.facet.facetSearch.select({
-        displayValue: item.value,
-        rawValue: item.value,
-        count: item.numberOfResults,
-        path: item.path,
-      });
-    } else {
-      // @ts-ignore
-      this.facet.toggleSelect(item);
-    }
+    const item = this.findFacetValue(
+      [...this.values, ...this.nonActiveParents],
+      evt.detail.item
+    );
+    // @ts-ignore
+    this.facet.toggleSelect(item);
     this.clearInput();
     this.keepFocusInFacet('facetValue');
   }
 
-  getItemFromValue(value) {
-    const facetValues = [...this.values, ...this.nonActiveParents];
-    return (
-      (this.isFacetSearchActive ? this.facetSearchResults : facetValues)
-        // @ts-ignore
-        .find((item) => this.remoteGetValueCaption(item) === value)
+  /**
+   * @param {CustomEvent<{item: CategoryFacetValue}>} evt
+   */
+  onSelectSearchResult(evt) {
+    const item = this.findFacetValue(this.facetSearchResults, evt.detail.item);
+    this.facet.facetSearch.select({
+      displayValue: item.value,
+      rawValue: item.value,
+      count: item.numberOfResults,
+      path: item.path,
+    });
+    this.clearInput();
+    this.keepFocusInFacet('facetValue');
+  }
+
+  findFacetValue(facetValues, selected) {
+    return facetValues.find(
+      (item) =>
+        item.value === selected.value &&
+        item.path.length === selected.path.length &&
+        item.path.every((segment, index) => segment === selected.path[index])
     );
   }
 
