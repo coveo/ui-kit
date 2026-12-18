@@ -23,7 +23,7 @@ With npm, put `--` before the options so that npm passes them to the CLI; `pnpm 
 | `--template-version <version>` | Headless or Atomic version (or npm dist-tag) to scaffold. Defaults to `latest`. |
 | `-h`, `--help`                 | Show usage and the list of available templates.                                 |
 
-Samples are versioned in lockstep with the library they build on, so `--template-version 4.1.0` scaffolds the sample built against that Headless or Atomic version.
+Samples are versioned in lockstep with the library they build on, so `--template-version 4.1.0` scaffolds the sample built against that Headless or Atomic version. Atomic React and Atomic Angular samples follow their wrapper package instead, so pass the `@coveo/atomic-react` or `@coveo/atomic-angular` version for those templates.
 
 ## Project metadata
 

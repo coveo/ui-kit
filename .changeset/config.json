@@ -20,6 +20,11 @@
       "@coveo/ui-kit-sample-atomic-commerce-react"
     ],
     [
+      "@coveo/atomic-angular",
+      "@coveo/ui-kit-sample-atomic-search-angular",
+      "@coveo/ui-kit-sample-atomic-commerce-angular"
+    ],
+    [
       "@coveo/headless",
       "@coveo/headless-ssr",
       "@coveo/ui-kit-sample-headless-search-vite",

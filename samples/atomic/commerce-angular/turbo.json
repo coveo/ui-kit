@@ -1,0 +1,8 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "check:package": {
+      "outputs": ["publish/**"]
+    }
+  }
+}
