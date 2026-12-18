@@ -3,8 +3,6 @@ import dayjs, {type QUnitType} from 'dayjs';
 import quarterOfYear from 'dayjs/plugin/quarterOfYear.js';
 import {assertDateAboveAPIMinimum, formatDateForSearchApi} from './date-format.js';
 
-dayjs.extend(quarterOfYear);
-
 /**
  * The period to set the date relative to.
  */
@@ -87,6 +85,7 @@ export function serializeRelativeDate(relativeDate: RelativeDate) {
 }
 
 function relativeToAbsoluteDate(relativeDate: RelativeDate) {
+  dayjs.extend(quarterOfYear);
   const {period, amount, unit} = relativeDate;
   switch (period) {
     case 'past':
