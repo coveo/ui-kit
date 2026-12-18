@@ -3,6 +3,8 @@ import {
   isSuccessResponse,
   readActionInFlightConflict,
   readCatalogNotSupported,
+  readErrorCode,
+  readRejectionBody,
   isTransientStatus,
   transformError,
   type ActionInFlightConflict,
@@ -79,19 +81,26 @@ const createCallUnifiedEndpoint = (): UnifiedEndpointClient['call'] => {
       }
 
       if (!isSuccessResponse(response)) {
-        const conflict = await readActionInFlightConflict(response);
+        const {status} = response;
+        const body = await readRejectionBody(response);
+        const errorCode = readErrorCode(body);
+        const rejection = {
+          success: false as const,
+          status,
+          ...(errorCode !== undefined && {errorCode}),
+        };
+        const conflict = readActionInFlightConflict(status, body);
         if (conflict) {
-          return {success: false, error: ACTION_IN_FLIGHT_ERROR, conflict, status: response.status};
+          return {...rejection, error: ACTION_IN_FLIGHT_ERROR, conflict};
         }
-        const catalogNotSupported = await readCatalogNotSupported(response);
+        const catalogNotSupported = readCatalogNotSupported(status, body);
         if (catalogNotSupported) {
-          return {success: false, error: catalogNotSupported, status: response.status};
+          return {...rejection, error: catalogNotSupported};
         }
         return {
-          success: false,
+          ...rejection,
           error: transformError(response),
-          status: response.status,
-          ...(isTransientStatus(response.status) && {transient: true as const}),
+          ...(isTransientStatus(status) && {transient: true as const}),
         };
       }
 
@@ -152,6 +161,8 @@ type UnifiedEndpointClientResult =
       conflict?: ActionInFlightConflict;
       /** The HTTP status, when the endpoint answered with an error. */
       status?: number;
+      /** The `errorCode` of that answer's JSON body, when it has a non-empty string one. */
+      errorCode?: string;
       /** Set when the request was never sent, such as for a configuration error. */
       unsent?: true;
       /** Set for a network error, a `429`, `502`, `503` or `504`. */

@@ -2,11 +2,11 @@
   {
     "name": "@coveo/converse - main",
     "path": "dist/index.js",
-    "limit": "15.6 kB"
+    "limit": "16.5 kB"
   },
   {
     "name": "@coveo/converse - private",
     "path": "dist/private.js",
-    "limit": "15.6 kB"
+    "limit": "16.5 kB"
   }
 ]
