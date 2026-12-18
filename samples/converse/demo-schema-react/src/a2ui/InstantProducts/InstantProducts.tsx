@@ -31,9 +31,9 @@ type InstantProduct = InstantProductsState['products'][number];
 /** Opens the product's page in the app, or, when the app has none, its web page in a new tab. */
 function useOpenProduct() {
   const pages = useContext(ProductPagesContext);
-  return (product: InstantProduct, price: number | undefined) => {
+  return (product: InstantProduct) => {
     if (pages) {
-      pages.open(linkedProduct(product, price));
+      pages.open(linkedProduct(product));
     } else if (product.clickUri) {
       window.open(product.clickUri, '_blank', 'noopener,noreferrer');
     }
@@ -200,7 +200,7 @@ function ProductRow({
       className={`${styles.row} ${active ? styles.active : ''}`}
       role="option"
       aria-selected={active}
-      onClick={() => openProduct(product, price)}
+      onClick={() => openProduct(product)}
     >
       {image ? (
         <img className={styles.image} src={image} alt="" loading="lazy" />

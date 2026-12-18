@@ -46,6 +46,7 @@ export function A2UIProductCard(props: A2UIProductCardProps) {
           name: ec_name,
           brand: ec_brand,
           price: ec_price,
+          originalPrice,
           imageUrl: ec_image,
           clickUri,
         }),

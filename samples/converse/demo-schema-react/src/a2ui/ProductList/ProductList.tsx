@@ -44,7 +44,7 @@ function ProductCard({product: listed, position, context}: ProductCardProps) {
     analyticsRef: product.analyticsRef,
   };
   const productLink = useProductLink();
-  const link = productLink(linkedProduct(product, shown.price), safeHref(product.clickUri), () =>
+  const link = productLink(linkedProduct(product), safeHref(product.clickUri), () =>
     analytics.productClick(shown, position)
   );
   const renderActions = useContext(ProductCardActionsContext);

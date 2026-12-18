@@ -62,7 +62,7 @@ export const ProductSummary = createComponentImplementation(
     const link =
       product &&
       shown &&
-      productLink(linkedProduct(product, price), safeHref(product.clickUri), () =>
+      productLink(linkedProduct(product), safeHref(product.clickUri), () =>
         analytics.productClick(shown, 1)
       );
     const actions =

@@ -1,5 +1,6 @@
 import {createContext, useContext, type MouseEvent} from 'react';
 import type {BadgePlacement, Product, ProductChild} from '@coveo/converse-schema';
+import {resolveDisplayedPrice} from '../context/displayed-price.js';
 import {openHandlers} from './analytics-actions.js';
 
 /** What a product's link shows of the product, which its page shows too. */
@@ -27,33 +28,21 @@ export interface LinkedProduct {
   variantCount?: number;
 }
 
-/** The price a product shows: its promotion, when below its price. */
-function shownPrice({ec_price: price, ec_promo_price: promo}: ProductChild) {
-  return promo !== undefined && (price === undefined || promo < price) ? promo : price;
-}
-
 /**
- * What a link shows of a product: `price` is the price the component shows. Every field is set,
- * `undefined` when the product has none, so that keeping it replaces what was kept for the
- * product (see `ProductPages.keep`).
+ * What a link shows of a product, with the price that `resolveDisplayedPrice` resolves. Every
+ * field is set, `undefined` when the product has none, so that keeping it replaces what was kept
+ * for the product (see `ProductPages.keep`).
  */
-export function linkedProduct(
-  product: Product | ProductChild,
-  price: number | undefined
-): LinkedProduct {
+export function linkedProduct(product: Product | ProductChild): LinkedProduct {
   const group = 'children' in product ? product : undefined;
-  const variants = group?.children?.length
-    ? group.children.map((child) => linkedProduct(child, shownPrice(child)))
-    : undefined;
+  const variants = group?.children?.length ? group.children.map(linkedProduct) : undefined;
+  const {price, originalPrice} = resolveDisplayedPrice(product);
   return {
     productId: product.permanentid,
     name: product.ec_name,
     brand: product.ec_brand,
     price,
-    originalPrice:
-      price !== undefined && product.ec_price !== undefined && price < product.ec_price
-        ? product.ec_price
-        : undefined,
+    originalPrice,
     imageUrl: product.ec_images?.[0],
     description: product.ec_description ?? product.ec_shortdesc,
     clickUri: product.clickUri,
