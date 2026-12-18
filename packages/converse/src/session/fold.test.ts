@@ -262,6 +262,18 @@ describe('fold event metadata', () => {
       turnOpeningActions: {bar: [], other: ['selectAction']},
     });
   });
+
+  it('keeps a __proto__ entry of the replacing metadata as an entry, not a prototype', () => {
+    const turn = foldActivities(createTurn('t1', {}), [
+      barSnapshot({k: 1}),
+      barSnapshot(JSON.parse('{"__proto__": {"injected": true}}')),
+    ]);
+    const metadata = turn.response.activities[0].metadata!;
+
+    expect(Object.getPrototypeOf(metadata)).toBe(Object.prototype);
+    expect(Object.hasOwn(metadata, '__proto__')).toBe(true);
+    expect(metadata).not.toHaveProperty('injected');
+  });
 });
 
 describe('fold surface derivation', () => {

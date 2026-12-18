@@ -240,12 +240,13 @@ function mergeActivityMetadata(
   if (!previous || !next) {
     return next ?? previous;
   }
-  const merged: Record<string, unknown> = {...previous};
-  for (const [key, value] of Object.entries(next)) {
-    const prior = merged[key];
-    merged[key] = isRecord(prior) && isRecord(value) ? {...prior, ...value} : value;
-  }
-  return merged;
+  return Object.fromEntries([
+    ...Object.entries(previous),
+    ...Object.entries(next).map(([key, value]) => {
+      const prior = Object.hasOwn(previous, key) ? previous[key] : undefined;
+      return [key, isRecord(prior) && isRecord(value) ? {...prior, ...value} : value];
+    }),
+  ]);
 }
 
 /**
