@@ -376,10 +376,11 @@ describe('CartButton page actions', () => {
 
     expect(link.getAttribute('href')).toBe('/?product=kayak');
     expect(navigates).toBe(false);
-    expect(pages.open).toHaveBeenCalledWith({
+    expect(pages.open.mock.calls[0]?.[0]).toStrictEqual({
       productId: 'kayak',
       name: 'Kayak',
       price: 500,
+      originalPrice: undefined,
       imageUrl: 'https://example.com/kayak.png',
       clickUri: 'https://example.com/kayak',
     });

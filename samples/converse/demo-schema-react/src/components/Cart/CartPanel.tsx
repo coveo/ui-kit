@@ -36,7 +36,9 @@ function CartLineItem({line, pending, onFocus, onCartChange}: CartLineItemProps)
     {
       productId,
       name,
+      // A line shows its price alone, so a regular price an earlier link kept does not stay.
       price: unitPrice,
+      originalPrice: undefined,
       imageUrl: imageUrl ?? undefined,
       clickUri: clickUri ?? undefined,
     },
