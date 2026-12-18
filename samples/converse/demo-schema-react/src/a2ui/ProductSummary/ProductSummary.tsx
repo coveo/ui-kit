@@ -7,6 +7,7 @@ import {linkedProduct, useProductLink} from '../product-link.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
 import {safeHref} from '../safe-href.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
+import {resolveDisplayedPrice} from '../../context/displayed-price.js';
 import styles from './ProductSummary.module.css';
 
 function resolveProductImage(product: Product): string | null {
@@ -15,14 +16,6 @@ function resolveProductImage(product: Product): string | null {
     return images[0];
   }
   return null;
-}
-
-function resolvePrice(product: Product): number | undefined {
-  const {ec_price: price, ec_promo_price: promoPrice} = product;
-  if (promoPrice === undefined) {
-    return price;
-  }
-  return price === undefined || promoPrice < price ? promoPrice : price;
 }
 
 /**
@@ -57,7 +50,7 @@ export const ProductSummary = createComponentImplementation(
     const {categoryLabel, product} = props;
     const name = product?.ec_name ?? categoryLabel;
     const imageUrl = product ? resolveProductImage(product) : null;
-    const price = product ? resolvePrice(product) : undefined;
+    const price = product ? resolveDisplayedPrice(product).price : undefined;
     const shown: AnalyticsProduct | undefined = product
       ? {
           productId: product.permanentid,
@@ -69,7 +62,7 @@ export const ProductSummary = createComponentImplementation(
     const link =
       product &&
       shown &&
-      productLink(linkedProduct(product, price), safeHref(product.clickUri), () =>
+      productLink(linkedProduct(product), safeHref(product.clickUri), () =>
         analytics.productClick(shown, 1)
       );
     const actions =

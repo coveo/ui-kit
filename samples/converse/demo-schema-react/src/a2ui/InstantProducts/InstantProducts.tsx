@@ -7,6 +7,7 @@ import {
   ASIDE_LISTBOX_ID,
 } from '../../components/SuggestionsDropdown/index.js';
 import {useMediaQuery} from '../../hooks/use-media-query.js';
+import {resolveDisplayedPrice} from '../../context/displayed-price.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import {useSearchBoxQuery} from '../SearchBox/search-box-context.js';
 import {ProductChildren} from '../ProductChildren/ProductChildren.js';
@@ -30,9 +31,9 @@ type InstantProduct = InstantProductsState['products'][number];
 /** Opens the product's page in the app, or, when the app has none, its web page in a new tab. */
 function useOpenProduct() {
   const pages = useContext(ProductPagesContext);
-  return (product: InstantProduct, price: number | undefined) => {
+  return (product: InstantProduct) => {
     if (pages) {
-      pages.open(linkedProduct(product, price));
+      pages.open(linkedProduct(product));
     } else if (product.clickUri) {
       window.open(product.clickUri, '_blank', 'noopener,noreferrer');
     }
@@ -192,14 +193,14 @@ function ProductRow({
   const [product, promote] = usePromotedProduct(listed);
   const openProduct = useOpenProduct();
   const image = product.ec_images?.[0];
-  const price = product.ec_promo_price ?? product.ec_price;
+  const {price} = resolveDisplayedPrice(product);
   return (
     <div
       id={optionId}
       className={`${styles.row} ${active ? styles.active : ''}`}
       role="option"
       aria-selected={active}
-      onClick={() => openProduct(product, price)}
+      onClick={() => openProduct(product)}
     >
       {image ? (
         <img className={styles.image} src={image} alt="" loading="lazy" />

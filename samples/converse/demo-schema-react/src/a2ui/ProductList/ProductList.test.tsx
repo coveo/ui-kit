@@ -4,6 +4,7 @@ import {afterEach, describe, expect, it} from 'vitest';
 import {renderProductCardCartActions} from '../../cart/AddToCartControl/product-card-cart-actions.js';
 import {CartProvider} from '../../cart/CartProvider.js';
 import {createFakeCartStore, type FakeCartStore} from '../../test/fake-cart-store.js';
+import {expectDisplayedPrices, PRICE_CASES} from '../../test/price-cases.js';
 import {mountSurface} from '../mount-surface.harness.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
 
@@ -71,6 +72,13 @@ describe('ProductList', () => {
       expect.objectContaining({productId: 'wax', name: 'wax', unitPrice: 4.5}),
       1
     );
+  });
+
+  it.each(PRICE_CASES)('shows the displayed price for $case', async (priceCase) => {
+    mountGrid([{...LEASH, ...priceCase.prices}], createFakeCartStore());
+
+    const card = (await screen.findByText('Leash')).closest('article')!;
+    expectDisplayedPrices(card, priceCase);
   });
 
   it('renders no control for a product without a price', async () => {

@@ -3,6 +3,7 @@ import {useState, useRef, useEffect, useCallback} from 'react';
 import {createComponentImplementation} from '@a2ui/react';
 import type {Product} from '@coveo/converse-schema';
 import {ProductCarouselPropsSchema} from '@coveo/converse-schema/zod3';
+import {resolveDisplayedPrice} from '../../context/displayed-price.js';
 import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {A2UIProductCard} from '../ProductCard/ProductCard.js';
 import {linkedProduct} from '../product-link.js';
@@ -86,10 +87,11 @@ export const ProductCarousel = createComponentImplementation(
             aria-label={heading || 'Products'}
           >
             {products.map((product: Product, index: number) => {
+              const {price, originalPrice} = resolveDisplayedPrice(product);
               const shown: AnalyticsProduct = {
                 productId: product.permanentid,
                 name: product.ec_name,
-                price: product.ec_promo_price ?? product.ec_price,
+                price,
                 analyticsRef: product.analyticsRef,
               };
               return (
@@ -97,10 +99,11 @@ export const ProductCarousel = createComponentImplementation(
                   <A2UIProductCard
                     ec_name={product.ec_name}
                     ec_brand={product.ec_brand}
-                    ec_price={shown.price}
+                    ec_price={price}
+                    originalPrice={originalPrice}
                     ec_image={product.ec_images?.[0]}
                     ec_product_id={product.permanentid}
-                    linked={linkedProduct(product, shown.price)}
+                    linked={linkedProduct(product)}
                     clickUri={product.clickUri}
                     onOpen={() => analytics.productClick(shown, index + 1)}
                     onCartChange={(change) => analytics.updateCart(shown, change)}
