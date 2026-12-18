@@ -98,6 +98,27 @@ describe('fold Turn/TurnResponse shape', () => {
       });
     });
 
+    it('keeps the HTTP status of a rejected run while a later action folds into it', () => {
+      const rejected = {
+        status: 'error' as const,
+        error: 'HTTP 419: ',
+        reason: 'failed' as const,
+        httpStatus: 419,
+      };
+      const snapshot = activity({
+        type: 'ACTIVITY_SNAPSHOT',
+        messageId: 'a1',
+        activityType: 'a2ui-surface',
+        content: {messages: []},
+      });
+
+      const turn = foldActivities({...createTurn('t1', {prompt: 'hi'}), ...rejected}, [snapshot]);
+      const initialization = foldInitialization({activities: [], ...rejected}, snapshot);
+
+      expect(turn).toMatchObject(rejected);
+      expect(initialization).toMatchObject(rejected);
+    });
+
     it('carries reason and errorCode into the initialization', () => {
       const initialization = foldInitialization(
         {activities: [], status: 'streaming'},

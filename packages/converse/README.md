@@ -136,7 +136,7 @@ The concrete `contracts` type passed to `createSession` carries through to the `
 
 The session opens itself: `createSession` sends an `initialize` action a microtask after it returns, so a listener subscribed in the same task sees it start. The endpoint answers with the session's shell, such as its search box, as an ordinary surface.
 
-- While `initialize` is in flight, `session.request` is `{kind: 'initialize'}`. Its run is recorded as `session.initialization` (`activities`, `status`, `error`, `reason`, `errorCode`), never as a turn.
+- While `initialize` is in flight, `session.request` is `{kind: 'initialize'}`. Its run is recorded as `session.initialization` (`activities`, `status`, `error`, `reason`, `errorCode`, `httpStatus`), never as a turn.
 - Unless `initialize` is `false`, `createSession` throws when the contracts don't declare `SessionShell`. `retryInitialization()` throws in that case too. Contracts that declare `SessionShell` open the session, whether or not `SessionShell` declares an `initialize` action.
 - When the `initialize` the session sends itself fails with a network error or a `429`, `502`, `503` or `504`, the session retries it, up to 3 attempts within 5 seconds. One sent by `retryInitialization()` isn't retried.
 - Once it has failed, `initialization.status` is `'error'`. The first prompt still opens the session, and `retryInitialization()` sends `initialize` again.
@@ -192,7 +192,7 @@ The endpoint can answer some actions beside the conversation, such as instant pr
 - Its answer may only update the data model of nodes the session already holds; anything else, such as a new surface, is dropped with a warning in development. Its writes reach `session.a2uiMessages` and `session.state`, but no run records them: a later recorded write to the same path replaces them, and `serialize()` leaves them out.
 - It is sent once, never retried. It sets no `actionError` and changes no turn.
 - `session.concurrentRequests` lists the concurrent actions whose latest dispatch from their node awaits its answer (`component`, `name`, `surfaceId`, `sourceComponentId`). A dispatch answered from the cache is never listed.
-- `session.concurrentFailures` lists those whose latest dispatch failed, with `message` and, when the endpoint sent one, `errorCode`. An entry stays until the node dispatches that action again.
+- `session.concurrentFailures` lists those whose latest dispatch failed, with `message` and, when the endpoint sent them, `errorCode` and `httpStatus`. An entry stays until the node dispatches that action again.
 - Once a concurrent dispatch's promise resolves, read its outcome from these lists: it **failed** when `concurrentFailures` lists its node's action, a later dispatch is **awaited** when `concurrentRequests` lists it, and its answer was **applied** otherwise. If the endpoint stops announcing the action as concurrent, its next dispatch is sent as the session's request, and its outcome follows `request` and `actionError` instead.
 
 #### Log-only actions
@@ -267,7 +267,7 @@ If it gives up, a prompt's turn becomes `'error'`, an action that opens a turn f
 
 ### Failed actions
 
-`session.actionError` reports the last component action that failed (`message`, `errorCode?`, `component`, `name`, `surfaceId`, `sourceComponentId`), so you can show the failure next to the block it came from. It is set when an action that opens no turn is rejected, streams `RUN_ERROR`, ends without a terminal event, or can't be built. An action that opens a turn fails its turn instead, and sets `actionError` only when it gives up on a conflict. Surface updates streamed before the failure stay.
+`session.actionError` reports the last component action that failed (`message`, `errorCode?`, `httpStatus?`, `component`, `name`, `surfaceId`, `sourceComponentId`), so you can show the failure next to the block it came from. It is set when an action that opens no turn is rejected, streams `RUN_ERROR`, ends without a terminal event, or can't be built. An action that opens a turn fails its turn instead, and sets `actionError` only when it gives up on a conflict. Surface updates streamed before the failure stay.
 
 `actionError` stays set until the session sends its next prompt or non-concurrent action, `retry` included. A concurrent action reports its failure in `concurrentFailures` instead.
 
@@ -283,7 +283,8 @@ interface Turn {
   status: 'streaming' | 'complete' | 'error';
   error?: string; // set when status is 'error'
   reason?: 'cancelled' | 'failed'; // set when status is 'error'
-  errorCode?: string; // the endpoint's RUN_ERROR code, when it sent one
+  errorCode?: string; // the code of the endpoint's RUN_ERROR or rejection, when it sent one
+  httpStatus?: number; // the HTTP status of a rejection before streaming
 }
 
 interface TurnResponse {
@@ -297,7 +298,7 @@ Read `turn.input.prompt`, `turn.response.surfaces` to know where to draw the tur
 
 ### Stopped and failed turns
 
-An errored turn, and an errored `session.initialization`, says why in `reason`: `'cancelled'` when `cancel()` stopped it, `'failed'` otherwise (a `RUN_ERROR`, a rejected or broken request, a stream that ended early, or a run restored while it was streaming). A `RUN_ERROR` also sets `errorCode`, such as `AGENT:INTERNAL_ERROR`, `AGENT:UPSTREAM_TIMEOUT`, `AGENT:RESPONSE_SIZE_EXCEEDED` or `AGENT:INCOMPLETE_AGENT_RESPONSE`. Pick the text to show from these rather than from `error`, which is written for developers:
+An errored turn, and an errored `session.initialization`, says why in `reason`: `'cancelled'` when `cancel()` stopped it, `'failed'` otherwise (a `RUN_ERROR`, a rejected or broken request, a stream that ended early, or a run restored while it was streaming). A `RUN_ERROR` also sets `errorCode`, such as `AGENT:INTERNAL_ERROR`, `AGENT:UPSTREAM_TIMEOUT`, `AGENT:RESPONSE_SIZE_EXCEEDED` or `AGENT:INCOMPLETE_AGENT_RESPONSE`. A request the endpoint rejects before streaming sets `httpStatus`, such as `401` or `419` for an access token it refused, and `errorCode` when its JSON body has one. When the session resends the request after a conflict or a transient failure, they are its last attempt's. A network error, a broken stream and a request never sent set neither. Pick the text to show from these rather than from `error`, which is written for developers:
 
 ```tsx
 import type {Session, Turn} from '@coveo/converse';
@@ -320,7 +321,7 @@ function TurnError({turn, session}: {turn: Turn; session: Session}) {
 }
 ```
 
-`retry(turnId)` sends the turn's prompt, or the action that opened it, again. It applies only to the last turn, only when its `status` is `'error'`, and is withheld while a request is in flight. It clears the turn's `error`, `reason`, `errorCode` and response.
+`retry(turnId)` sends the turn's prompt, or the action that opened it, again. It applies only to the last turn, only when its `status` is `'error'`, and is withheld while a request is in flight. It clears the turn's `error`, `reason`, `errorCode`, `httpStatus` and response.
 
 ## Surfaces and the renderer stream
 

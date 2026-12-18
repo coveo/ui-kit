@@ -56,8 +56,8 @@ const nonStreamingStatus: fc.Arbitrary<TurnStatus> = fc.constantFrom<TurnStatus>
 
 /**
  * Generates a single arbitrary Turn with the given `id`. A `status: 'error'`
- * turn carries an `error` string, a `reason` and maybe an `errorCode`; other statuses omit them. The optional agent
- * facet is present about half the time.
+ * turn carries an `error` string, a `reason` and maybe an `errorCode` and an `httpStatus`; other
+ * statuses omit them. The optional agent facet is present about half the time.
  */
 function turnArbitrary(id: string): fc.Arbitrary<Turn> {
   return fc
@@ -75,8 +75,9 @@ function turnArbitrary(id: string): fc.Arbitrary<Turn> {
       error: fc.string({maxLength: 20}),
       reason: fc.constantFrom('cancelled' as const, 'failed' as const),
       errorCode: fc.option(fc.string({minLength: 1, maxLength: 20}), {nil: undefined}),
+      httpStatus: fc.option(fc.integer({min: 400, max: 599}), {nil: undefined}),
     })
-    .map(({status, prompt, activities, agent, error, reason, errorCode}) => {
+    .map(({status, prompt, activities, agent, error, reason, errorCode, httpStatus}) => {
       const turn: Turn = {
         id,
         input: prompt === undefined ? {} : {prompt},
@@ -92,6 +93,9 @@ function turnArbitrary(id: string): fc.Arbitrary<Turn> {
         turn.reason = reason;
         if (reason === 'failed' && errorCode !== undefined) {
           turn.errorCode = errorCode;
+        }
+        if (reason === 'failed' && httpStatus !== undefined) {
+          turn.httpStatus = httpStatus;
         }
       }
       return turn;
@@ -132,7 +136,7 @@ const sessionStateArbitrary: fc.Arbitrary<SessionStoreState<Turn>> = fc
   });
 
 describe('serialize/restore round-trip', () => {
-  it('preserves every turn id/input/status/error/reason/errorCode across a round-trip', () => {
+  it('preserves every turn id/input/status/error/reason/errorCode/httpStatus across a round-trip', () => {
     fc.assert(
       fc.property(sessionStateArbitrary, (original) => {
         const restored = restoreSession(serializeSession(original, CATALOG_ID), {
@@ -148,6 +152,7 @@ describe('serialize/restore round-trip', () => {
           expect(roundTripped.error).toBe(turn.error);
           expect(roundTripped.reason).toBe(turn.reason);
           expect(roundTripped.errorCode).toBe(turn.errorCode);
+          expect(roundTripped.httpStatus).toBe(turn.httpStatus);
         });
       }),
       {numRuns: NUM_RUNS}
