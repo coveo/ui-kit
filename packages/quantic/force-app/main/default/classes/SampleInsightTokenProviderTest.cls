@@ -2,13 +2,10 @@
 private class SampleInsightTokenProviderTest {
   @IsTest
   static void shouldReturnStringifiedConfiguration() {
-    Test.setMock(
-      HttpCalloutMock.class,
-      new MockSampleOrganizationConfigurationResponse()
-    );
+    Test.setMock(HttpCalloutMock.class, new MockSampleConfigurationResponse());
     Test.startTest();
     System.assertEquals(
-      MockSampleOrganizationConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
+      MockSampleConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
       SampleInsightTokenProvider.getHeadlessConfiguration('')
     );
     Test.stopTest();
@@ -16,13 +13,10 @@ private class SampleInsightTokenProviderTest {
 
   @IsTest
   static void shouldReturnStringifiedConfigurationWithNoArgs() {
-    Test.setMock(
-      HttpCalloutMock.class,
-      new MockSampleOrganizationConfigurationResponse()
-    );
+    Test.setMock(HttpCalloutMock.class, new MockSampleConfigurationResponse());
     Test.startTest();
     System.assertEquals(
-      MockSampleOrganizationConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
+      MockSampleConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
       SampleInsightTokenProvider.getHeadlessConfiguration()
     );
     Test.stopTest();
@@ -32,7 +26,7 @@ private class SampleInsightTokenProviderTest {
   static void shouldThrowWhenTheConfigurationCannotBeFetched() {
     Test.setMock(
       HttpCalloutMock.class,
-      new MockSampleOrganizationConfigurationResponse(404, 'Not Found')
+      new MockSampleConfigurationResponse(404, 'Not Found')
     );
     Test.startTest();
     try {
