@@ -15,7 +15,7 @@ import {
 
 export const config = {
   configuration: {
-    ...getSampleSearchEngineConfiguration(),
+    ...(await getSampleSearchEngineConfiguration()),
     analytics: {
       analyticsMode: 'next',
       trackingId: 'sports-ui-samples',

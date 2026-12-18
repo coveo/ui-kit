@@ -76,7 +76,7 @@ import {
 
 const engineDefinition = defineCommerceEngine({
   configuration: {
-    ...getSampleCommerceEngineConfiguration(),
+    ...(await getSampleCommerceEngineConfiguration()),
     context: {
       language: 'en',
       country: 'US',

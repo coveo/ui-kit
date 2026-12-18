@@ -21,7 +21,7 @@
  *
  * const config = {
  *   configuration: {
- *     ...getSampleCommerceEngineConfiguration(),
+ *     ...(await getSampleCommerceEngineConfiguration()),
  *     context: {
  *       language: 'en',
  *       country: 'US',

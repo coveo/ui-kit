@@ -1,7 +1,7 @@
 import {loadCaseContextActions} from '@coveo/headless/insight';
 import './load-atomic.js';
 import './nav.js';
-import {insightCredentials} from './sample-credentials.js';
+import {getInsightCredentials} from './sample-credentials.js';
 
 const SAMPLE_CASE_ID = '1234';
 
@@ -9,7 +9,7 @@ await customElements.whenDefined('atomic-insight-interface');
 await customElements.whenDefined('atomic-insight-layout');
 
 const insightInterface = document.querySelector('atomic-insight-interface');
-await insightInterface.initialize(insightCredentials);
+await insightInterface.initialize(await getInsightCredentials());
 
 const {setCaseId} = loadCaseContextActions(insightInterface.engine);
 insightInterface.engine.dispatch(setCaseId(SAMPLE_CASE_ID));

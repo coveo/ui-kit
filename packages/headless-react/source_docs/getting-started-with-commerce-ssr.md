@@ -69,7 +69,7 @@ import {
 
 export const engineDefinition = defineCommerceEngine({
   configuration: {
-    ...getSampleCommerceEngineConfiguration(),
+    ...(await getSampleCommerceEngineConfiguration()),
   },
   controllers: {
     summary: defineSummary(),

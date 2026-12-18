@@ -43,7 +43,7 @@ export const wrapInInsightInterface = (
     );
     await step('Render the Insight Interface', async () => {
       await insightInterface!.initialize({
-        ...getSampleInsightEngineConfiguration(),
+        ...(await getSampleInsightEngineConfiguration()),
         ...config,
       });
     });

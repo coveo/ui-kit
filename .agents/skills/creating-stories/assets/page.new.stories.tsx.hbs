@@ -10,7 +10,7 @@ async function initialize{{interfaceType}}Interface(canvasElement: HTMLElement) 
   const {{interfaceVar}}Interface = canvasElement.querySelector(
     '{{interfaceTag}}'
   );
-  await {{interfaceVar}}Interface!.initialize({{engineConfig}}());
+  await {{interfaceVar}}Interface!.initialize(await {{engineConfig}}());
 }
 
 const mock{{apiClass}} = new Mock{{apiClass}}();

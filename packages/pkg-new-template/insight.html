@@ -10,15 +10,17 @@
       defineCustomElements();
     </script>
     <script type="module">
+      import {getSampleSearchEngineConfiguration} from '@coveo/headless';
       import {loadCaseContextActions} from '@coveo/headless/insight';
 
       await customElements.whenDefined('atomic-insight-interface');
       const insightInterface = document.querySelector('atomic-insight-interface');
 
+      const {organizationId, accessToken} = await getSampleSearchEngineConfiguration();
       await insightInterface.initialize({
         insightId: 'fc2ee6e0-8bda-4883-bfc6-ffc1b0ce34c7',
-        accessToken: 'xx9446b04d-45d4-44a6-880c-22c6c04573ff',
-        organizationId: 'searchuisamples',
+        accessToken,
+        organizationId,
       });
 
       const engine = insightInterface.engine;

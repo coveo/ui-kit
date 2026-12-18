@@ -34,7 +34,7 @@ export const wrapInCommerceRecommendationInterface = (
       );
     const engine = buildCommerceEngine({
       configuration: {
-        ...getSampleCommerceEngineConfiguration(),
+        ...(await getSampleCommerceEngineConfiguration()),
         ...engineConfig,
       },
     });

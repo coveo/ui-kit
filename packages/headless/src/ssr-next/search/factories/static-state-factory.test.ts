@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {getSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import {defineMockSearchControllerReadingPageFacts} from '../../../test/mock-ssr-controller-definitions.js';
 import {defineContext} from '../controllers/context/headless-context.ssr.js';
@@ -8,6 +8,8 @@ import type {FetchStaticStateParameters} from '../types/engine.js';
 import {buildFactory} from './build-factory.js';
 import {fetchStaticStateFactory} from './static-state-factory.js';
 
+import {buildSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('./build-factory.js');
 
 describe('fetchStaticStateFactory', () => {
@@ -16,7 +18,7 @@ describe('fetchStaticStateFactory', () => {
     context: defineContext(),
     customController: defineMockSearchControllerReadingPageFacts(),
   };
-  const options = {configuration: getSampleSearchEngineConfiguration()};
+  const options = {configuration: buildSampleSearchEngineConfiguration(testSampleCredentials)};
   const searchAction = {type: 'search/executeSearch/fulfilled'};
   const pageFacts: FetchStaticStateParameters<typeof controllerDefinitions> = {
     navigatorContext: buildMockNavigatorContext(),

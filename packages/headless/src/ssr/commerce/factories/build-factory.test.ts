@@ -3,7 +3,7 @@ import {CommerceAPIClient} from '../../../api/commerce/commerce-api-client.js';
 import type {PreprocessRequest} from '../../../api/preprocess-request.js';
 import type {CommerceEngineOptions} from '../../../app/commerce-engine/commerce-engine.js';
 import * as commerceEngine from '../../../app/commerce-engine/commerce-engine.js';
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {buildLogger} from '../../../app/logger.js';
 import {buildMockNavigatorContextProvider} from '../../../test/mock-navigator-context-provider.js';
 import {defineCart} from '../controllers/cart/headless-cart.ssr.js';
@@ -13,6 +13,8 @@ import {defineSearchBox} from '../controllers/search-box/headless-search-box.ssr
 import {SolutionType} from '../types/controller-constants.js';
 import {buildFactory} from './build-factory.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('../../../app/logger.js');
 vi.mock('../../../api/commerce/commerce-api-client.js', {spy: true});
 
@@ -23,7 +25,7 @@ describe('buildFactory', () => {
   };
 
   const mockEngineOptions: CommerceEngineOptions = {
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
     navigatorContextProvider: buildMockNavigatorContextProvider(),
   };
 
@@ -49,7 +51,7 @@ describe('buildFactory', () => {
 
   it('should warn if navigatorContextProvider is missing', async () => {
     const factory = buildFactory(mockEmptyDefinition, {
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
     });
     const build = factory(SolutionType.listing);
 
@@ -283,7 +285,10 @@ describe('buildFactory', () => {
       // value and pass even if the shared configuration were mutated.
       const definitionToken = 'definition-token';
       const freshOptions: CommerceEngineOptions = {
-        configuration: {...getSampleCommerceEngineConfiguration(), accessToken: definitionToken},
+        configuration: {
+          ...buildSampleCommerceEngineConfiguration(testSampleCredentials),
+          accessToken: definitionToken,
+        },
         navigatorContextProvider: buildMockNavigatorContextProvider(),
       };
       const factory = buildFactory(mockEmptyDefinition, freshOptions);
@@ -454,7 +459,7 @@ describe('buildFactory', () => {
 
     it('should NOT warn when only a per-request navigator context is provided (no definition provider)', async () => {
       const optionsWithoutProvider: CommerceEngineOptions = {
-        configuration: getSampleCommerceEngineConfiguration(),
+        configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
       };
       const factory = buildFactory(mockEmptyDefinition, optionsWithoutProvider);
       const build = factory(SolutionType.listing);
@@ -466,7 +471,7 @@ describe('buildFactory', () => {
 
     it('should warn when neither a definition provider nor a per-request navigator context is available', async () => {
       const optionsWithoutProvider: CommerceEngineOptions = {
-        configuration: getSampleCommerceEngineConfiguration(),
+        configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
       };
       const factory = buildFactory(mockEmptyDefinition, optionsWithoutProvider);
       const build = factory(SolutionType.listing);

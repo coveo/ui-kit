@@ -8,6 +8,8 @@ import {
   type AnalyticsConfiguration,
   type EngineConfiguration,
   engineConfigurationDefinitions,
+  fetchSampleCredentials,
+  type SampleCredentials,
 } from '../engine-configuration.js';
 
 /**
@@ -69,10 +71,21 @@ export const commerceEngineConfigurationSchema = new Schema<CommerceEngineConfig
   proxyBaseUrl: new StringValue({required: false, url: true}),
 });
 
-export function getSampleCommerceEngineConfiguration(): CommerceEngineConfiguration {
+/**
+ * Creates a sample commerce engine configuration. The organization ID and API key are fetched from the
+ * Coveo CDN on every call, so the configuration keeps working when the sample API key is rotated.
+ *
+ * @returns A promise that resolves to the sample commerce engine configuration.
+ */
+export async function getSampleCommerceEngineConfiguration(): Promise<CommerceEngineConfiguration> {
+  return buildSampleCommerceEngineConfiguration(await fetchSampleCredentials());
+}
+
+export function buildSampleCommerceEngineConfiguration(
+  credentials: SampleCredentials
+): CommerceEngineConfiguration {
   return {
-    // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-    accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
+    ...credentials,
     analytics: {
       trackingId: 'sports-ui-samples',
     },
@@ -112,6 +125,5 @@ export function getSampleCommerceEngineConfiguration(): CommerceEngineConfigurat
         },
       ],
     },
-    organizationId: 'searchuisamples',
   };
 }

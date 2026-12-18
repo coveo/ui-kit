@@ -11,8 +11,9 @@ import {
   type EngineOptions,
   linkAnalyticsConfigurationCopy,
 } from './engine.js';
-import {type EngineConfiguration, getSampleEngineConfiguration} from './engine-configuration.js';
+import {type EngineConfiguration} from './engine-configuration.js';
 
+import {testSampleCredentials} from '../test/sample-credentials.js';
 vi.mock(import('pino'), async (importOriginal) => {
   const mod = await importOriginal(); // type is inferred
   return {
@@ -172,7 +173,7 @@ describe('engine', () => {
     beforeEach(() => {
       const temporaryEngine = buildEngine(
         {
-          configuration: getSampleEngineConfiguration(),
+          configuration: {...testSampleCredentials},
           reducers: {testReducer},
         },
         buildMockThunkExtraArguments()
@@ -186,7 +187,7 @@ describe('engine', () => {
       beforeEach(() => {
         resumedEngine = buildEngine(
           {
-            configuration: getSampleEngineConfiguration(),
+            configuration: {...testSampleCredentials},
             preloadedState,
             reducers,
           },
@@ -203,14 +204,14 @@ describe('engine', () => {
     it('should use the configured environment over the preloaded one', () => {
       const hipaaEngine = buildEngine(
         {
-          configuration: {...getSampleEngineConfiguration(), environment: 'hipaa'},
+          configuration: {...testSampleCredentials, environment: 'hipaa'},
           reducers,
         },
         buildMockThunkExtraArguments()
       );
       const resumedEngine = buildEngine(
         {
-          configuration: {...getSampleEngineConfiguration(), environment: undefined},
+          configuration: {...testSampleCredentials, environment: undefined},
           preloadedState: hipaaEngine.state,
           reducers,
         },
@@ -225,7 +226,7 @@ describe('engine', () => {
       beforeEach(() => {
         resumedEngine = buildEngine(
           {
-            configuration: getSampleEngineConfiguration(),
+            configuration: {...testSampleCredentials},
             preloadedState,
             reducers: {},
           },

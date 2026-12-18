@@ -1,9 +1,6 @@
 import type {MockInstance} from 'vitest';
 import {PlatformClient, type PlatformClientCallError} from '../api/platform-client.js';
-import {
-  buildSearchEngine,
-  getSampleSearchEngineConfiguration,
-} from '../app/search-engine/search-engine.js';
+import {buildSearchEngine} from '../app/search-engine/search-engine.js';
 import {
   buildCoreSearchBox,
   type SearchBoxOptions,
@@ -80,9 +77,11 @@ import {
 } from '../features/sort-criteria/sort-criteria-analytics-actions.js';
 import {clearMicrotaskQueue} from '../test/unit-test-utils.js';
 
+import {buildSampleSearchEngineConfiguration} from '../app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '../test/sample-credentials.js';
 const nextSearchEngine = buildSearchEngine({
   configuration: {
-    ...getSampleSearchEngineConfiguration(),
+    ...buildSampleSearchEngineConfiguration(testSampleCredentials),
     analytics: {
       analyticsMode: 'next',
       trackingId: 'alex',
@@ -92,7 +91,7 @@ const nextSearchEngine = buildSearchEngine({
 
 const legacySearchEngine = buildSearchEngine({
   configuration: {
-    ...getSampleSearchEngineConfiguration(),
+    ...buildSampleSearchEngineConfiguration(testSampleCredentials),
   },
 });
 

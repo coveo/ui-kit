@@ -7,14 +7,14 @@ import {
   loadSearchAnalyticsActions,
 } from 'https://static.cloud.coveo.com/headless/v3/headless.esm.js';
 
-const coveoHeadlessRga = () => {
+const coveoHeadlessRga = async () => {
   const SUBMIT_BUTTON_ID = 'fetch-answer';
   const QUERY_INPUT_ID = 'query-input';
   const RESPONSE_DIV_ID = 'response';
 
   const searchEngine = buildSearchEngine({
     configuration: {
-      ...getSampleSearchEngineConfiguration(),
+      ...(await getSampleSearchEngineConfiguration()),
       search: {
         pipeline: 'genqatest',
       },
@@ -38,13 +38,15 @@ const coveoHeadlessRga = () => {
       `;
   }); // callout[This function is executed every time that the state of `rgaController` is updated.]
 
-  document.getElementById(SUBMIT_BUTTON_ID).addEventListener('click', () => {
+  const submitButton = document.getElementById(SUBMIT_BUTTON_ID);
+  submitButton.addEventListener('click', () => {
     const queryInput = document.getElementById(QUERY_INPUT_ID);
     const query = queryInput.value; // callout[The example configuration will only respond to the query 'how to resolve netflix connection with tivo']
     if (!query) return;
     searchEngine.dispatch(updateQuery({q: query}));
     searchEngine.dispatch(executeSearch(logSearchboxSubmit()));
   });
+  submitButton.disabled = false; // callout[The button is disabled in the HTML until the sample configuration is fetched and the engine is ready.]
 
   searchEngine.dispatch(executeSearch(logInterfaceLoad()));
 };

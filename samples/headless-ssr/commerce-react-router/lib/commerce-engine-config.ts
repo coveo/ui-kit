@@ -34,7 +34,7 @@ export default {
    */
   //loggerOptions: {level: 'debug'},
   configuration: {
-    ...getSampleCommerceEngineConfiguration(),
+    ...(await getSampleCommerceEngineConfiguration()),
     accessToken: await getAccessToken(true),
   },
   controllers: {

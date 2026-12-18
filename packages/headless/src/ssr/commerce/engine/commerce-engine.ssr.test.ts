@@ -1,4 +1,3 @@
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
 import {buildLogger} from '../../../app/logger.js';
 import {defineCart} from '../controllers/cart/headless-cart.ssr.js';
 import {defineDidYouMean} from '../controllers/did-you-mean/headless-did-you-mean.ssr.js';
@@ -8,6 +7,8 @@ import {defineSummary} from '../controllers/summary/headless-core-summary.ssr.js
 import type {CommerceEngineDefinitionOptions} from '../factories/build-factory.js';
 import {defineCommerceEngine} from './commerce-engine.ssr.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('../../../app/logger.js', async (importOriginal) => {
   const original = await importOriginal<typeof import('../../../app/logger.js')>();
   return {
@@ -35,7 +36,7 @@ describe('Commerce Engine SSR', () => {
   beforeEach(() => {
     definitionOptions = {
       configuration: {
-        ...getSampleCommerceEngineConfiguration(),
+        ...buildSampleCommerceEngineConfiguration(testSampleCredentials),
       },
       loggerOptions: {level: 'silent'},
       controllers: {
@@ -71,7 +72,7 @@ describe('Commerce Engine SSR', () => {
 
     it('#getAccessToken should return the access token', () => {
       expect(standaloneEngineDefinition.getAccessToken()).toBe(
-        getSampleCommerceEngineConfiguration().accessToken
+        buildSampleCommerceEngineConfiguration(testSampleCredentials).accessToken
       );
     });
 
@@ -95,7 +96,7 @@ describe('Commerce Engine SSR', () => {
 
     it('#getAccessToken should return the access token', () => {
       expect(listingEngineDefinition.getAccessToken()).toBe(
-        getSampleCommerceEngineConfiguration().accessToken
+        buildSampleCommerceEngineConfiguration(testSampleCredentials).accessToken
       );
     });
 
@@ -120,7 +121,7 @@ describe('Commerce Engine SSR', () => {
 
     it('#getAccessToken should return the access token', () => {
       expect(searchEngineDefinition.getAccessToken()).toBe(
-        getSampleCommerceEngineConfiguration().accessToken
+        buildSampleCommerceEngineConfiguration(testSampleCredentials).accessToken
       );
     });
 
@@ -155,7 +156,7 @@ describe('Commerce Engine SSR', () => {
 
     it('#getAccessToken should return the access token', () => {
       expect(recommendationEngineDefinition.getAccessToken()).toBe(
-        getSampleCommerceEngineConfiguration().accessToken
+        buildSampleCommerceEngineConfiguration(testSampleCredentials).accessToken
       );
     });
 

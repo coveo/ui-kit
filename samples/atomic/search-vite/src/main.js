@@ -13,7 +13,7 @@ defineCustomElements();
 // configuration with your own `{organizationId, accessToken}` and hub/pipeline.
 const engine = buildSearchEngine({
   configuration: {
-    ...getSampleSearchEngineConfiguration(),
+    ...(await getSampleSearchEngineConfiguration()),
     search: {
       searchHub: 'BarcaKnowledge',
     },

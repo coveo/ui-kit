@@ -7,13 +7,15 @@ import {
   buildRecommendationEngine,
   type RecommendationEngine,
 } from '../../app/recommendation-engine/recommendation-engine.js';
-import {getSampleRecommendationEngineConfiguration} from '../../app/recommendation-engine/recommendation-engine-configuration.js';
+
 import {buildMockRaw} from '../../test/mock-raw.js';
 import {buildMockResult} from '../../test/mock-result.js';
 import {buildMockSearchResponse} from '../../test/mock-search-response.js';
 import {getRecommendations} from './recommendation-actions.js';
 import {logRecommendationOpen} from './recommendation-analytics-actions.js';
 
+import {buildSampleRecommendationEngineConfiguration} from '../../app/recommendation-engine/recommendation-engine-configuration.js';
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 describe('recommendation request and click in a browser', () => {
   const navigatorContext: NavigatorContext = {
     clientId: '11111111-1111-4111-8111-111111111111',
@@ -49,7 +51,7 @@ describe('recommendation request and click in a browser', () => {
     vi.stubGlobal('fetch', fetchMock);
     engine = buildRecommendationEngine({
       configuration: {
-        ...getSampleRecommendationEngineConfiguration(),
+        ...buildSampleRecommendationEngineConfiguration(testSampleCredentials),
         analytics: {analyticsMode: 'next', trackingId: 'some-tracking-id'},
       },
       navigatorContextProvider: () => navigatorContext,

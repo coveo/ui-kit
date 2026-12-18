@@ -1,13 +1,14 @@
-import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
+import {buildSearchEngine} from '@coveo/headless';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {SafeStorage, StorageItems} from './local-storage-utils';
+import {buildTestSearchEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 describe('Safe local storage', () => {
   let storage: SafeStorage;
 
   beforeEach(() => {
     buildSearchEngine({
-      configuration: getSampleSearchEngineConfiguration(),
+      configuration: buildTestSearchEngineConfiguration(),
     });
     storage = new SafeStorage();
   });

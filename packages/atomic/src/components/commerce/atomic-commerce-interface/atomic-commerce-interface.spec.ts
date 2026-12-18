@@ -5,7 +5,6 @@ import {
   buildSearch,
   type CommerceEngineConfiguration,
   type ContextActionCreators,
-  getSampleCommerceEngineConfiguration,
   type LogLevel,
   loadConfigurationActions,
   loadContextActions,
@@ -46,6 +45,7 @@ import {getAnalyticsConfig} from './analytics-config';
 import {AtomicCommerceInterface, type CommerceBindings} from './atomic-commerce-interface';
 import {createCommerceStore} from './store';
 import './atomic-commerce-interface';
+import {buildTestCommerceEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@coveo/headless/commerce', {spy: true});
 vi.mock('@/src/utils/init-queue', {spy: true});
@@ -68,7 +68,7 @@ class TestElement extends LitElement implements InitializableComponent<CommerceB
 }
 
 describe('atomic-commerce-interface', () => {
-  const commerceEngineConfig: CommerceEngineConfiguration = getSampleCommerceEngineConfiguration();
+  const commerceEngineConfig: CommerceEngineConfiguration = buildTestCommerceEngineConfiguration();
 
   let mockProductListingSummary: ReturnType<typeof buildFakeSummary<ProductListingSummaryState>>;
   let mockSearchSummary: ReturnType<typeof buildFakeSummary<SearchSummaryState>>;

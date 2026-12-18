@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {buildLogger} from '../../../app/logger.js';
 import {buildMockCommerceContext} from '../../../test/mock-context.js';
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
@@ -7,6 +7,8 @@ import {augmentPreprocessRequestWithForwardedFor} from '../../common/augment-pre
 import type {CommonBuildConfig} from '../types/build.js';
 import {augmentCommerceEngineOptions} from './engine-wiring.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('../../common/augment-preprocess-request.js');
 vi.mock('../../../app/logger.js');
 
@@ -15,7 +17,7 @@ type BuildConfigWithout = Omit<CommonBuildConfig, 'navigatorContext'>;
 
 describe('#augmentCommerceEngineOptions', () => {
   const sampleCommerceConfig = {
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
   };
 
   const mockLogger = {

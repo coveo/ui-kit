@@ -1,4 +1,7 @@
-import {PUBLIC_SAMPLE_CONFIGURATION} from './public-sample-configuration.js';
+import {
+  fetchPublicSampleAccessToken,
+  PUBLIC_SAMPLE_CONFIGURATION,
+} from './public-sample-configuration.js';
 
 type RequiredEnvKey =
   | 'VITE_COVEO_ORGANIZATION_ID'
@@ -45,6 +48,19 @@ function getOptionalEnvValue(key: string): string | undefined {
   return trimmed.length ? trimmed : undefined;
 }
 
+let publicSampleAccessToken = '';
+
+/**
+ * Fetches the API key of the public sample organization from the Coveo CDN, for
+ * {@link getSampleConfiguration} to use. Await it before the app starts. It fetches nothing
+ * when `VITE_COVEO_ORGANIZATION_ID` is set, since the public organization is then not used.
+ */
+export async function loadSampleConfiguration(): Promise<void> {
+  if (getOptionalEnvValue('VITE_COVEO_ORGANIZATION_ID') === undefined) {
+    publicSampleAccessToken = await fetchPublicSampleAccessToken();
+  }
+}
+
 function resolvePlatformEnvironment(): PlatformEnvironment {
   const candidate = getOptionalEnvValue('VITE_COVEO_PLATFORM_ENVIRONMENT');
   if (candidate === 'prod' || candidate === 'dev' || candidate === 'stg' || candidate === 'hipaa') {
@@ -74,7 +90,7 @@ function resolveOrganizationConfiguration() {
   if (organizationId === undefined) {
     return {
       organizationId: PUBLIC_SAMPLE_CONFIGURATION.VITE_COVEO_ORGANIZATION_ID,
-      accessToken: PUBLIC_SAMPLE_CONFIGURATION.VITE_COVEO_ACCESS_TOKEN,
+      accessToken: publicSampleAccessToken,
       agentConfigurationId: PUBLIC_SAMPLE_CONFIGURATION.VITE_COVEO_AGENT_CONFIGURATION_ID,
       trackingId: PUBLIC_SAMPLE_CONFIGURATION.VITE_COVEO_TRACKING_ID,
       language: PUBLIC_SAMPLE_CONFIGURATION.VITE_COVEO_LANGUAGE,

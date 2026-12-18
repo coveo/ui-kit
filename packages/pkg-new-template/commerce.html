@@ -15,7 +15,7 @@
         getSampleCommerceEngineConfiguration,
       } from '@coveo/headless/commerce';
 
-      const {context, ...rest} = getSampleCommerceEngineConfiguration();
+      const {context, ...rest} = await getSampleCommerceEngineConfiguration();
       const engine = buildCommerceEngine({
         configuration: {
           ...rest,

@@ -1,16 +1,26 @@
 import {describe, expect, it, vi, afterEach} from 'vitest';
 import {PUBLIC_SAMPLE_CONFIGURATION} from './public-sample-configuration.js';
 
+const fetchSampleConfiguration = vi.fn(async () =>
+  Response.json({organizationId: 'searchuisamples', accessToken: 'xx-test-access-token'})
+);
+
 const load = async (env: Record<string, string | undefined>) => {
   vi.resetModules();
   vi.stubGlobal('window', {location: {origin: 'http://localhost:5173'}});
+  vi.stubGlobal('fetch', fetchSampleConfiguration);
   vi.stubEnv('DEV', false as never);
   for (const [k, v] of Object.entries(env)) vi.stubEnv(k, v as string);
-  const {getSampleConfiguration} = await import('./env.js');
+  const {getSampleConfiguration, loadSampleConfiguration} = await import('./env.js');
+  await loadSampleConfiguration();
   return getSampleConfiguration();
 };
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  fetchSampleConfiguration.mockClear();
+});
 
 /**
  * The public sample configuration applies as a bundle, keyed on the organization being
@@ -59,7 +69,7 @@ describe('public sample configuration is a bundle', () => {
 
   it('IGNORES a stray access token', async () => {
     const c = await load({VITE_COVEO_ACCESS_TOKEN: 'not-the-public-key'});
-    expect(c.accessToken).toBe('xx564559b1-0045-48e1-953c-3addd1ee4457');
+    expect(c.accessToken).toBe('xx-test-access-token');
   });
 
   it('still honours transport settings without an organization (dev:agent-gateway)', async () => {
@@ -85,6 +95,36 @@ describe('public sample configuration is a bundle', () => {
     expect(c).toMatchObject({language: 'fr', country: 'CA', currency: 'CAD'});
     expect(c.accessToken).toBe('');
     expect(c.endpoint).toContain('https://myorg.orgdev.coveo.com');
+    expect(fetchSampleConfiguration).not.toHaveBeenCalled();
+  });
+});
+
+describe('the public API key', () => {
+  it('is fetched from the CDN at runtime', async () => {
+    await load({});
+    expect(fetchSampleConfiguration).toHaveBeenCalledWith(
+      'https://static.cloud.coveo.com/sample-config/v1/sample-config.json',
+      {cache: 'no-cache'}
+    );
+  });
+
+  it('fails to load when the CDN does not answer', async () => {
+    fetchSampleConfiguration.mockResolvedValueOnce(new Response(null, {status: 503}));
+    await expect(load({})).rejects.toThrow('HTTP 503');
+  });
+
+  it('fails to load when the CDN file is for another organization', async () => {
+    fetchSampleConfiguration.mockResolvedValueOnce(
+      Response.json({organizationId: 'someone-elses', accessToken: 'xx-test-access-token'})
+    );
+    await expect(load({})).rejects.toThrow('someone-elses');
+  });
+
+  it('fails to load when the CDN file holds no API key', async () => {
+    fetchSampleConfiguration.mockResolvedValueOnce(
+      Response.json({organizationId: 'searchuisamples'})
+    );
+    await expect(load({})).rejects.toThrow('no API key');
   });
 });
 

@@ -43,7 +43,7 @@ export const wrapInCommerceInterface = ({
       'atomic-commerce-interface'
     )!;
     await commerceInterface.initialize({
-      ...getSampleCommerceEngineConfiguration(),
+      ...(await getSampleCommerceEngineConfiguration()),
       ...engineConfig,
     });
     if (skipFirstRequest) {

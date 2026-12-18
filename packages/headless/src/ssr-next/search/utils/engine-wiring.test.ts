@@ -1,12 +1,14 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {linkAnalyticsConfigurationCopy} from '../../../app/engine.js';
 import {buildLogger} from '../../../app/logger.js';
-import {getSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import {augmentPreprocessRequestWithForwardedFor} from '../../common/augment-preprocess-request.js';
 import type {BuildConfig} from '../types/build.js';
 import {augmentSearchEngineOptions} from './engine-wiring.js';
 
+import {buildSampleSearchEngineConfiguration} from '../../../app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('../../common/augment-preprocess-request.js');
 vi.mock('../../../app/logger.js');
 vi.mock('../../../app/engine.js', {spy: true});
@@ -16,7 +18,7 @@ type BuildConfigWithout = Omit<BuildConfig, 'navigatorContext'>;
 
 describe('#augmentSearchEngineOptions', () => {
   const sampleSearchConfig = {
-    configuration: getSampleSearchEngineConfiguration(),
+    configuration: buildSampleSearchEngineConfiguration(testSampleCredentials),
   };
 
   const mockLogger = {

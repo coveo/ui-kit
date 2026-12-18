@@ -1,20 +1,21 @@
-import {buildCommerceEngine} from '@coveo/headless/commerce';
+import {buildCommerceEngine, getSampleCommerceEngineConfiguration} from '@coveo/headless/commerce';
 import {loadCartItemsFromLocalStorage} from './cart-utils.js';
 
-export const engine = buildCommerceEngine({
-  configuration: {
-    accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
-    organizationId: 'searchuisamples',
-    analytics: {trackingId: 'sports-ui-samples'},
-    context: {
-      language: 'en',
-      country: 'US',
-      currency: 'USD',
-      view: {url: 'https://sports.barca.group'},
+/**
+ * The commerce engine shared by every component. It is set by `initEngine`,
+ * which `main.js` awaits before it loads the components.
+ */
+export let engine;
+
+export async function initEngine() {
+  engine = buildCommerceEngine({
+    configuration: {
+      // The public `searchuisamples` credentials, fetched at runtime so that they keep working when the sample key is rotated.
+      ...(await getSampleCommerceEngineConfiguration()),
+      // Restore the cart saved on the previous visit (see cart-utils.js).
+      cart: {
+        items: loadCartItemsFromLocalStorage() ?? [],
+      },
     },
-    // Restore the cart saved on the previous visit (see cart-utils.js).
-    cart: {
-      items: loadCartItemsFromLocalStorage() ?? [],
-    },
-  },
-});
+  });
+}

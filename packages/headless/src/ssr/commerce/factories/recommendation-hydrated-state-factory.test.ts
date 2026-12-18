@@ -1,15 +1,17 @@
 import {describe, expect, it, vi} from 'vitest';
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {defineRecommendations} from '../controllers/recommendations/headless-recommendations.ssr.js';
 import {SolutionType} from '../types/controller-constants.js';
 import {buildFactory} from './build-factory.js';
 import {hydratedRecommendationStaticStateFactory} from './recommendation-hydrated-state-factory.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('./build-factory.js');
 
 describe('hydratedRecommendationStaticStateFactory', () => {
   const createEngineOptions = () => ({
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
     navigatorContextProvider: vi.fn(),
   });
 

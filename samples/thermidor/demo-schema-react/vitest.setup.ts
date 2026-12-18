@@ -1,3 +1,6 @@
+import {vi} from 'vitest';
+import {loadSampleConfiguration} from './src/env.js';
+
 global.ResizeObserver = class {
   observe() {}
   unobserve() {}
@@ -21,3 +24,9 @@ window.matchMedia ??= (query: string) =>
     removeListener() {},
     dispatchEvent: () => false,
   }) as MediaQueryList;
+
+vi.stubGlobal('fetch', async () =>
+  Response.json({organizationId: 'searchuisamples', accessToken: 'xx-test-access-token'})
+);
+await loadSampleConfiguration();
+vi.unstubAllGlobals();

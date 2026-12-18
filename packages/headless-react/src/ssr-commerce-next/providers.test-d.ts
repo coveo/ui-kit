@@ -1,7 +1,6 @@
 import {
   type CommerceEngine,
   defineProductList,
-  getSampleCommerceEngineConfiguration,
   type InferHydratedState,
   type InferStaticState,
 } from '@coveo/headless/ssr-commerce-next';
@@ -9,9 +8,10 @@ import type {ComponentProps} from 'react';
 import {describe, expectTypeOf, it} from 'vitest';
 import {defineCommerceEngine} from './commerce-engine.js';
 import {buildProviderWithDefinition} from './index.js';
+import {buildTestCommerceEngineConfiguration} from '../__tests__/sample-engine-configuration.js';
 
 const {listingEngineDefinition, standaloneEngineDefinition} = defineCommerceEngine({
-  configuration: getSampleCommerceEngineConfiguration(),
+  configuration: buildTestCommerceEngineConfiguration(),
   controllers: {productList: defineProductList()},
 });
 

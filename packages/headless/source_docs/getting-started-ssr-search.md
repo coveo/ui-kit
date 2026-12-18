@@ -70,7 +70,7 @@ import {
 } from '@coveo/headless/ssr';
 
 const engineDefinition = defineSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
   controllers: {
     resultList: defineResultList(),
   },

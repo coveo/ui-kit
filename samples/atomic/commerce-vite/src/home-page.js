@@ -8,15 +8,16 @@ import {buildEngine} from './engine.js';
 // interface never blocks the other from rendering.
 defineCustomElements();
 
-const engine = buildEngine('https://sports.barca.group');
+const enginePromise = buildEngine('https://sports.barca.group');
 
 // Standalone search box: it only redirects, so it is not executed here.
-customElements.whenDefined('atomic-commerce-interface').then(() => {
-  document.querySelector('atomic-commerce-interface')?.initializeWithEngine(engine);
+customElements.whenDefined('atomic-commerce-interface').then(async () => {
+  document.querySelector('atomic-commerce-interface')?.initializeWithEngine(await enginePromise);
 });
 
 // Product recommendations.
-customElements.whenDefined('atomic-commerce-recommendation-interface').then(() => {
+customElements.whenDefined('atomic-commerce-recommendation-interface').then(async () => {
+  const engine = await enginePromise;
   for (const recommendationInterface of document.querySelectorAll(
     'atomic-commerce-recommendation-interface'
   )) {

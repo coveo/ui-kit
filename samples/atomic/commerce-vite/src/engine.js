@@ -10,8 +10,8 @@ import {buildCommerceEngine, getSampleCommerceEngineConfiguration} from '@coveo/
  * configuration with your own `organizationId`/`accessToken` and your catalog
  * URLs.
  */
-export function buildEngine(viewUrl) {
-  const {context, ...rest} = getSampleCommerceEngineConfiguration();
+export async function buildEngine(viewUrl) {
+  const {context, ...rest} = await getSampleCommerceEngineConfiguration();
   return buildCommerceEngine({
     configuration: {
       ...rest,

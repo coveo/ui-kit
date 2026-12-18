@@ -1,8 +1,4 @@
-import {
-  getSampleSearchEngineConfiguration,
-  type SearchEngine,
-  type SearchEngineDefinitionOptions,
-} from '@coveo/headless/ssr-next';
+import type {SearchEngine, SearchEngineDefinitionOptions} from '@coveo/headless/ssr-next';
 import {render, renderHook} from '@testing-library/react';
 import type {PropsWithChildren} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -10,10 +6,11 @@ import {createMockSearchEngine} from '../__tests__/mock-ssr-engine.js';
 import {defineMockSearchController} from '../__tests__/mock-ssr-controller-definitions.js';
 import {MissingEngineProviderError, UndefinedControllerError} from '../errors.js';
 import {defineSearchEngine} from './search-engine.js';
+import {buildTestSearchEngineConfiguration} from '../__tests__/sample-engine-configuration.js';
 
 describe('defineSearchEngine', () => {
   const definitionOptions = {
-    configuration: getSampleSearchEngineConfiguration(),
+    configuration: buildTestSearchEngineConfiguration(),
     controllers: {searchBox: defineMockSearchController()},
   } satisfies SearchEngineDefinitionOptions<{
     searchBox: ReturnType<typeof defineMockSearchController>;

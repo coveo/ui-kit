@@ -18,7 +18,7 @@
  *
  *  const config = {
  *     configuration: {
- *       ...getSampleSearchEngineConfiguration(),
+ *       ...(await getSampleSearchEngineConfiguration()),
  *       analytics: {
  *         trackingId: 'sports-ui-samples',
  *       },

@@ -1,15 +1,73 @@
 @isTest
 private class SampleCaseAssistTokenProviderTest {
-  // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-  static final String sampleHeadlessConfiguration = '{"accessToken":"xx564559b1-0045-48e1-953c-3addd1ee4457","organizationId":"searchuisamples"}';
-
   @IsTest
   static void shouldReturnStringifiedConfiguration() {
+    Test.setMock(HttpCalloutMock.class, new MockSampleConfigurationResponse());
     Test.startTest();
     System.assertEquals(
-      sampleHeadlessConfiguration,
+      MockSampleConfigurationResponse.SAMPLE_HEADLESS_CONFIGURATION,
       SampleCaseAssistTokenProvider.getHeadlessConfiguration()
     );
+    Test.stopTest();
+  }
+
+  @IsTest
+  static void shouldThrowWhenTheConfigurationCannotBeFetched() {
+    Test.setMock(
+      HttpCalloutMock.class,
+      new MockSampleConfigurationResponse(503, 'Unavailable')
+    );
+    Test.startTest();
+    try {
+      SampleCaseAssistTokenProvider.getHeadlessConfiguration();
+      System.assert(false, 'An exception should have been thrown.');
+    } catch (SampleOrganizationConfiguration.SampleConfigurationException e) {
+      System.assertEquals(
+        'Unable to fetch the sample configuration (HTTP 503).',
+        e.getMessage()
+      );
+    }
+    Test.stopTest();
+  }
+
+  @IsTest
+  static void shouldThrowWhenTheConfigurationHasNoAccessToken() {
+    Test.setMock(
+      HttpCalloutMock.class,
+      new MockSampleConfigurationResponse(
+        200,
+        '{"organizationId":"searchuisamples","accessToken":""}'
+      )
+    );
+    Test.startTest();
+    try {
+      SampleCaseAssistTokenProvider.getHeadlessConfiguration();
+      System.assert(false, 'An exception should have been thrown.');
+    } catch (SampleOrganizationConfiguration.SampleConfigurationException e) {
+      System.assertEquals(
+        'The sample configuration has no accessToken.',
+        e.getMessage()
+      );
+    }
+    Test.stopTest();
+  }
+
+  @IsTest
+  static void shouldThrowWhenTheConfigurationIsNotAnObject() {
+    Test.setMock(
+      HttpCalloutMock.class,
+      new MockSampleConfigurationResponse(200, '[]')
+    );
+    Test.startTest();
+    try {
+      SampleCaseAssistTokenProvider.getHeadlessConfiguration();
+      System.assert(false, 'An exception should have been thrown.');
+    } catch (SampleOrganizationConfiguration.SampleConfigurationException e) {
+      System.assertEquals(
+        'The sample configuration is not a JSON object.',
+        e.getMessage()
+      );
+    }
     Test.stopTest();
   }
 }

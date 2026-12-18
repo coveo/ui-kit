@@ -18,7 +18,7 @@ import {
 } from '@coveo/headless-react/ssr-commerce';
 import {MOCK_API_URL_GLOBAL} from './mock-api-url';
 
-const sampleCommerceEngineConfiguration = getSampleCommerceEngineConfiguration();
+const sampleCommerceEngineConfiguration = await getSampleCommerceEngineConfiguration();
 
 // Used internally in https://github.com/coveo/ui-kit for testing purposes, not
 // needed in your own implementation.

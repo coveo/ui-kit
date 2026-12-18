@@ -1,4 +1,3 @@
-import {getSampleSearchEngineConfiguration} from '@coveo/headless/ssr-next';
 import {render, waitFor} from '@testing-library/react';
 import {Component, type PropsWithChildren} from 'react';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -7,6 +6,7 @@ import {defineMockSearchController} from '../__tests__/mock-ssr-controller-defin
 import {waitForAsyncUpdates} from '../__tests__/test-utils.js';
 import {buildProviderWithDefinition} from './index.js';
 import {defineSearchEngine} from './search-engine.js';
+import {buildTestSearchEngineConfiguration} from '../__tests__/sample-engine-configuration.js';
 
 class ErrorBoundary extends Component<
   PropsWithChildren<{onError: (error: unknown) => void}>,
@@ -30,7 +30,7 @@ class ErrorBoundary extends Component<
 describe('buildProviderWithDefinition', () => {
   const navigatorContext = createMockNavigatorContextProvider()();
   const engineDefinition = defineSearchEngine({
-    configuration: getSampleSearchEngineConfiguration(),
+    configuration: buildTestSearchEngineConfiguration(),
     controllers: {searchBox: defineMockSearchController()},
   });
   const {useEngine, useHydration} = engineDefinition;

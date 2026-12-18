@@ -29,7 +29,7 @@ async function initializeCommerceRecommendationInterface(canvasElement: HTMLElem
   );
   await commerceRecommendationInterface!.initializeWithEngine(
     buildCommerceEngine({
-      configuration: getSampleCommerceEngineConfiguration(),
+      configuration: await getSampleCommerceEngineConfiguration(),
     })
   );
 }

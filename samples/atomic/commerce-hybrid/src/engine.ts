@@ -23,7 +23,7 @@ import {getItems} from './store-cart.js';
  * `organizationId`/`accessToken` and your catalog URLs.
  */
 export async function buildEngine(viewUrl: string) {
-  const {context, ...configuration} = getSampleCommerceEngineConfiguration();
+  const {context, ...configuration} = await getSampleCommerceEngineConfiguration();
 
   return buildCommerceEngine({
     configuration: {

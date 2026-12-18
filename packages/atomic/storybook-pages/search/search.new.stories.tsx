@@ -64,7 +64,7 @@ import '@/src/components/search/atomic-timeframe-facet/atomic-timeframe-facet.js
 async function initializeSearchInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-search-interface');
   const searchInterface = canvasElement.querySelector('atomic-search-interface');
-  await searchInterface!.initialize(getSampleSearchEngineConfiguration());
+  await searchInterface!.initialize(await getSampleSearchEngineConfiguration());
 }
 
 const mockSearchApi = new MockSearchApi();

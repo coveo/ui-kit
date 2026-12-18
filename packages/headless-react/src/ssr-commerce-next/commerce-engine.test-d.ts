@@ -2,18 +2,18 @@ import {
   type CommerceEngine,
   defineProductList,
   defineRecommendations,
-  getSampleCommerceEngineConfiguration,
 } from '@coveo/headless/ssr-commerce-next';
 import type {ComponentProps} from 'react';
 import {describe, expectTypeOf, it} from 'vitest';
 import type {Hydration} from '../ssr-common/types.js';
 import {defineCommerceEngine} from './commerce-engine.js';
 import {buildProviderWithDefinition} from './index.js';
+import {buildTestCommerceEngineConfiguration} from '../__tests__/sample-engine-configuration.js';
 
 // Everything below is inferred from the controllers of the definition, with no annotation on the
 // customer's side.
 const {controllers, useEngine, useHydration, listingEngineDefinition} = defineCommerceEngine({
-  configuration: getSampleCommerceEngineConfiguration(),
+  configuration: buildTestCommerceEngineConfiguration(),
   controllers: {
     productList: defineProductList(),
     popularViewed: defineRecommendations({options: {slotId: 'slot-viewed'}}),

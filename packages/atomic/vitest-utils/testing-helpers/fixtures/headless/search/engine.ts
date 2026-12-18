@@ -1,9 +1,6 @@
-import {
-  getSampleSearchEngineConfiguration,
-  type SearchEngine,
-  type SearchEngineConfiguration,
-} from '@coveo/headless';
+import type {SearchEngine, SearchEngineConfiguration} from '@coveo/headless';
 import {vi} from 'vitest';
+import {buildTestSearchEngineConfiguration} from '../sample-engine-configuration';
 
 export const buildFakeSearchEngine = ({
   implementation,
@@ -75,7 +72,7 @@ export const buildFakeSearchEngine = ({
       },
     },
     configuration: {
-      ...getSampleSearchEngineConfiguration(),
+      ...buildTestSearchEngineConfiguration(),
       organizationId: 'fake-org-id',
       accessToken: 'fake-access-token',
       knowledge: {
@@ -119,7 +116,7 @@ export const buildFakeSearchEngine = ({
       replaceReducer: vi.fn(),
     },
     configuration: {
-      ...getSampleSearchEngineConfiguration(),
+      ...buildTestSearchEngineConfiguration(),
       organizationId: 'fake-org-id',
       accessToken: 'fake-access-token',
       knowledge: {

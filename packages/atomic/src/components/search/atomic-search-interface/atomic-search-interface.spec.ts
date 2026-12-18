@@ -3,7 +3,6 @@ import {
   buildSearchStatus,
   buildUrlManager,
   EcommerceDefaultFieldsToInclude,
-  getSampleSearchEngineConfiguration,
   loadConfigurationActions,
   loadFieldActions,
   loadQueryActions,
@@ -33,6 +32,7 @@ import {getAnalyticsConfig} from './analytics-config';
 import {AtomicSearchInterface, type Bindings} from './atomic-search-interface';
 import './atomic-search-interface';
 import '@/src/components/search/atomic-search-layout/atomic-search-layout';
+import {buildTestSearchEngineConfiguration} from '@/vitest-utils/testing-helpers/fixtures/headless/sample-engine-configuration';
 
 vi.mock('@coveo/headless', {spy: true});
 vi.mock('@/src/components/common/interface/analytics-config', {spy: true});
@@ -55,7 +55,7 @@ class TestElement extends LitElement implements InitializableComponent<Bindings>
 }
 
 describe('atomic-search-interface', () => {
-  const searchEngineConfig: SearchEngineConfiguration = getSampleSearchEngineConfiguration();
+  const searchEngineConfig: SearchEngineConfiguration = buildTestSearchEngineConfiguration();
   let mockUrlManager: UrlManager;
 
   const setupElement = async (

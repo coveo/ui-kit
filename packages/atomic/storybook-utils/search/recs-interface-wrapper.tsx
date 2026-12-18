@@ -41,7 +41,7 @@ export const wrapInRecommendationInterface = ({
     if (!skipInitialization) {
       await step('Render the Recs Interface', async () => {
         await recsInterface!.initialize({
-          ...getSampleRecommendationEngineConfiguration(),
+          ...(await getSampleRecommendationEngineConfiguration()),
           ...config,
         });
       });

@@ -1,5 +1,5 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {getSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+
 import {buildMockNavigatorContext} from '../../../test/mock-navigator-context.js';
 import {defineCart} from '../controllers/cart/headless-cart.ssr.js';
 import {defineContext} from '../controllers/context/headless-context.ssr.js';
@@ -9,6 +9,8 @@ import type {HydrateStaticStateParameters} from '../types/engine.js';
 import {buildFactory} from './build-factory.js';
 import {hydratedStaticStateFactory} from './hydrated-state-factory.js';
 
+import {buildSampleCommerceEngineConfiguration} from '../../../app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '../../../test/sample-credentials.js';
 vi.mock('./build-factory.js');
 
 describe('hydratedStaticStateFactory', () => {
@@ -17,7 +19,7 @@ describe('hydratedStaticStateFactory', () => {
     context: defineContext(),
     cart: defineCart(),
   };
-  const options = {configuration: getSampleCommerceEngineConfiguration()};
+  const options = {configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials)};
 
   const engine = {
     dispatch: vi.fn(),

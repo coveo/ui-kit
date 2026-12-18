@@ -10,8 +10,9 @@ import {interfaceLoad, logInterfaceLoad} from '../../features/analytics/analytic
 import {executeSearch} from '../../features/search/search-actions.js';
 import type {NavigatorContextProvider} from '../navigator-context-provider.js';
 import {buildSearchEngine} from './search-engine.js';
-import {getSampleSearchEngineConfiguration} from './search-engine-configuration.js';
 
+import {buildSampleSearchEngineConfiguration} from './search-engine-configuration.js';
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 describe('search engine with a custom navigatorContextProvider', () => {
   const visitorId = '11111111-2222-4333-8444-555555555555';
   let visitorCookie: string;
@@ -28,7 +29,7 @@ describe('search engine with a custom navigatorContextProvider', () => {
   }
 
   function buildEngine() {
-    const configuration = getSampleSearchEngineConfiguration();
+    const configuration = buildSampleSearchEngineConfiguration(testSampleCredentials);
     configuration.analytics = {...configuration.analytics, enabled: true, analyticsMode: 'next'};
     return buildSearchEngine({configuration, navigatorContextProvider: buildProvider()});
   }

@@ -16,7 +16,7 @@ import {parameters} from '@/storybook-utils/common/common-meta-parameters.js';
 async function initializeSearchInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-search-interface');
   const searchInterface = canvasElement.querySelector('atomic-search-interface');
-  await searchInterface!.initialize(getSampleSearchEngineConfiguration());
+  await searchInterface!.initialize(await getSampleSearchEngineConfiguration());
 }
 
 const mockSearchApi = new MockSearchApi();
