@@ -6,17 +6,14 @@ import {usePageActions} from './page-actions.js';
 
 const session = vi.hoisted(() => ({
   dispatchAction: vi.fn(async () => {}),
-  expired: false,
 }));
 
 vi.mock('./session.js', () => ({
   useSession: () => session,
-  useConversations: () => ({expired: session.expired}),
 }));
 
 beforeEach(() => {
   session.dispatchAction.mockClear();
-  session.expired = false;
 });
 
 const ORDER: PurchaseResult = {
@@ -76,16 +73,5 @@ describe('usePageActions', () => {
         },
       },
     });
-  });
-
-  it('sends nothing from an expired conversation, whose session is gone', () => {
-    session.expired = true;
-    const {productView, updateCart, purchase} = pageActions();
-
-    productView({productId: 'kayak'});
-    updateCart({productId: 'kayak'}, {operation: 'add', quantity: 1});
-    purchase(ORDER);
-
-    expect(session.dispatchAction).not.toHaveBeenCalled();
   });
 });

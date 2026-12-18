@@ -162,7 +162,7 @@ The sample's own pages, the product page and the cart, send the page actions: th
 - **A product page sends `productView` once per visit.** Each move to it, Back and Forward included, is a visit; opening the page already shown is not. A page whose product is not found sends nothing.
 - **A cart action is sent with each change sent to the cart**, before the cart answers, as with a product's add-to-cart control. A press dropped while the line is pending sends nothing.
 - **`purchase` is sent once per order**, when the merchant's API confirms it, with the order it returns. A failed order sends nothing.
-- **The session sends them as log-only actions**, at once, beside a turn that streams, with `keepalive`. The sample sends nothing from an expired conversation, whose session is gone.
+- **The session sends them as log-only actions**, at once, beside a turn that streams, with `keepalive`. An expired conversation sends them too, with its keys: a page action reads nothing from the session (`@coveo/converse` ADR-022).
 
 ## Product page
 

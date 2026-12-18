@@ -1,7 +1,7 @@
 import type {SessionShellAction} from '@coveo/converse-schema';
 import type {CartChange} from '../a2ui/analytics-actions.js';
 import type {PurchaseResult} from '../cart/cart-api.js';
-import {useConversations, useSession} from './session.js';
+import {useSession} from './session.js';
 
 /** A product as one of the sample's own pages shows it. */
 export interface PageProduct {
@@ -17,15 +17,13 @@ export interface PageProduct {
  * schema's `SessionShellAction` and sent with `session.dispatchAction`, which accepts the page
  * actions `@coveo/converse` derives from the same contracts, so a page action that the schema or
  * `@coveo/converse` no longer accepts fails the sample's typecheck. They carry no `analyticsRef`:
- * the event a page action logs is not joined to a turn. An expired conversation sends nothing.
+ * the event a page action logs is not joined to a turn. An expired conversation sends them too,
+ * with its keys: a page action reads nothing from the session (`@coveo/converse` ADR-022).
  */
 export function usePageActions() {
   const session = useSession();
-  const {expired} = useConversations();
   const send = (action: SessionShellAction) => {
-    if (!expired) {
-      void session.dispatchAction(action);
-    }
+    void session.dispatchAction(action);
   };
 
   return {

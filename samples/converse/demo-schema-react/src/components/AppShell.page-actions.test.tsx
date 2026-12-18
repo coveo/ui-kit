@@ -1,4 +1,4 @@
-import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, screen, waitFor, within} from '@testing-library/react';
 import {afterEach, describe, expect, it, vi, type Mock} from 'vitest';
 import {CONVERSE_CATALOG_ID} from '@coveo/converse-schema/zod3';
 import {AppShell} from './AppShell.js';
@@ -18,6 +18,7 @@ import {
   createTestSessionFactory,
   findSearchBox,
   run,
+  shellRun,
   sseResponse,
   type ConverseHandler,
 } from '../test/session.js';
@@ -85,8 +86,11 @@ const handler: ConverseHandler = (request, signal) => {
   return answerShell(request, signal);
 };
 
-function renderApp() {
-  const test = createTestSessionFactory(handler);
+function renderApp({
+  answer = handler,
+  storage = memoryConversationStorage(),
+}: {answer?: ConverseHandler; storage?: ReturnType<typeof memoryConversationStorage>} = {}) {
+  const test = createTestSessionFactory(answer);
   const store = createFakeCartStore({cart: CART});
   store.purchase = vi.fn(async () => {
     store.set({cart: EMPTY_CART});
@@ -95,7 +99,7 @@ function renderApp() {
   render(
     <CartProvider store={store}>
       <ProductCardActionsContext.Provider value={renderProductCardCartActions}>
-        <SessionProvider createSession={test.create} storage={memoryConversationStorage()}>
+        <SessionProvider createSession={test.create} storage={storage}>
           <AppShell />
         </SessionProvider>
       </ProductCardActionsContext.Provider>
@@ -241,6 +245,38 @@ describe('AppShell page actions', () => {
           },
         },
       ])
+    );
+  });
+
+  it("sends purchase from an expired conversation too, with the conversation's keys", async () => {
+    const storage = memoryConversationStorage();
+    renderApp({storage});
+    await ask('wax', 'answer-1');
+    await waitFor(() => expect(storage.load(storage.list()[0]?.id ?? '')?.turns).toHaveLength(1));
+    cleanup();
+
+    const replacedKeys = {conversationSessionId: 'session-2', conversationToken: 'token-2'};
+    const {requests} = renderApp({
+      storage,
+      answer: (request, signal) =>
+        request.action?.name === 'initialize'
+          ? sseResponse(
+              shellRun().map((event) => ('threadId' in event ? {...event, ...replacedKeys} : event))
+            )
+          : handler(request, signal),
+    });
+    await screen.findByText(/This conversation expired/);
+    fireEvent.click(screen.getByRole('button', {name: /^Cart,/}));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', {name: 'Purchase'}));
+    });
+
+    await waitFor(() =>
+      expect(
+        requests
+          .filter(({action}) => action?.name === 'purchase')
+          .map(({conversationSessionId}) => conversationSessionId)
+      ).toEqual(['session-1'])
     );
   });
 
