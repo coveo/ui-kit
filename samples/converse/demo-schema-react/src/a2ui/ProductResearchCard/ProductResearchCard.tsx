@@ -2,6 +2,7 @@ import {useId} from 'react';
 import {ProductResearchCardPropsSchema} from '@coveo/converse-schema/zod3';
 import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {A2UIProductCard} from '../ProductCard/ProductCard.js';
+import {linkedProduct} from '../product-link.js';
 import {A2UISkeleton} from '../Skeleton/Skeleton.js';
 import {createSurfaceView} from '../surface-view.js';
 import {
@@ -71,6 +72,7 @@ export function createProductResearchCard({
                 ec_price={shown.price}
                 ec_image={product.ec_images?.[0]}
                 ec_product_id={product.permanentid}
+                linked={linkedProduct(product, shown.price)}
                 clickUri={product.clickUri}
                 onOpen={() => analytics.productClick(shown, 1)}
                 onCartChange={(change) => analytics.updateCart(shown, change)}

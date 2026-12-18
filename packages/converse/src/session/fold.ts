@@ -414,14 +414,15 @@ export function foldInitialization(
   };
 }
 
-/** The `error`, `reason` and `errorCode` a run carries, without the keys it lacks. */
+/** The `error`, `reason`, `errorCode` and `httpStatus` a run carries, without the keys it lacks. */
 export function runOutcome(
-  run: Pick<Turn, 'error' | 'reason' | 'errorCode'>
-): Pick<Turn, 'error' | 'reason' | 'errorCode'> {
+  run: Pick<Turn, 'error' | 'reason' | 'errorCode' | 'httpStatus'>
+): Pick<Turn, 'error' | 'reason' | 'errorCode' | 'httpStatus'> {
   return {
     ...(run.error === undefined ? {} : {error: run.error}),
     ...(run.reason === undefined ? {} : {reason: run.reason}),
     ...(run.errorCode === undefined ? {} : {errorCode: run.errorCode}),
+    ...(run.httpStatus === undefined ? {} : {httpStatus: run.httpStatus}),
   };
 }
 

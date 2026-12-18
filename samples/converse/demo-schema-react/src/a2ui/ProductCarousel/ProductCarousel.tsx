@@ -4,6 +4,7 @@ import type {Product} from '@coveo/converse-schema';
 import {ProductCarouselPropsSchema} from '@coveo/converse-schema/zod3';
 import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {A2UIProductCard} from '../ProductCard/ProductCard.js';
+import {linkedProduct} from '../product-link.js';
 import {createSurfaceView} from '../surface-view.js';
 import styles from './ProductCarousel.module.css';
 
@@ -96,6 +97,7 @@ export const ProductCarousel = createSurfaceView(
                     ec_price={shown.price}
                     ec_image={product.ec_images?.[0]}
                     ec_product_id={product.permanentid}
+                    linked={linkedProduct(product, shown.price)}
                     clickUri={product.clickUri}
                     onOpen={() => analytics.productClick(shown, index + 1)}
                     onCartChange={(change) => analytics.updateCart(shown, change)}

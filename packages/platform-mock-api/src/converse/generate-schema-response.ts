@@ -422,8 +422,16 @@ function buildLogOnlyResponse(session: SessionKeys) {
   );
 }
 
+// The page actions: an app sends the actions of SessionShell from its own pages, with no surface
+// (converse-schema ADR-033). Agent Gateway only logs them, as it does a log-only action.
+const PAGE_ACTIONS = new Set(['productView', 'updateCart', 'purchase']);
+
+function isPageAction(action: SchemaAction): boolean {
+  return !action.surfaceId && PAGE_ACTIONS.has(action.name);
+}
+
 function isLogOnlyAction(action: SchemaAction): boolean {
-  return LOG_ONLY_ACTIONS.has(action.name);
+  return LOG_ONLY_ACTIONS.has(action.name) || isPageAction(action);
 }
 
 // Agent Gateway answers these beside the turn (Converse ADR-022): they take no turn slot and save
@@ -718,5 +726,6 @@ export {
   isConcurrentAction,
   isInitialize,
   isLogOnlyAction,
+  isPageAction,
 };
 export type {SchemaAction, SessionKeys};

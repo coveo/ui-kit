@@ -21,6 +21,18 @@ export const RestoredSurfacesContext = createContext(false);
 export const ExpiredConversationContext = createContext(false);
 
 /**
+ * Whether one of the app's own pages, such as a product's page, covers the surfaces drawn below,
+ * which then leave the browser history to that page.
+ */
+export const CoveredSurfacesContext = createContext(false);
+
+/**
+ * Whether the browser's address shows one of the app's own pages that cover the surfaces drawn
+ * below, read as Back or Forward moves to it, before that page shows.
+ */
+export const CoveringAddressContext = createContext<() => boolean>(() => false);
+
+/**
  * The nodes of one block that show the failure of their own actions, so the block shows only the
  * failures of the others.
  */

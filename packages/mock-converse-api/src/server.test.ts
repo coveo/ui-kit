@@ -996,6 +996,41 @@ describe('createMockConverseServer', () => {
       expect((await prompt.completed).statusCode).toBe(200);
     });
 
+    it('answers the page actions, sent with no surface, with an empty run beside a turn in flight', async () => {
+      await startServer();
+      const keys = sessionKeys(await initialize());
+      const prompt = await streamingSchemaRequest({message: 'hello', ...keys});
+      const pageActions = [
+        {name: 'productView', context: {productId: 'wetsuit-1', name: 'Wetsuit', price: 199}},
+        {
+          name: 'updateCart',
+          context: {productId: 'wetsuit-1', quantity: 1, operation: 'add'},
+        },
+        {
+          name: 'purchase',
+          context: {
+            products: [{productId: 'wetsuit-1', quantity: 1}],
+            transaction: {id: 'order-1', revenue: 199},
+          },
+        },
+      ];
+
+      for (const action of pageActions) {
+        const answer = await postSchema({message: null, ...keys, action});
+
+        expect(answer.statusCode).toBe(200);
+        const events = parseEvents(answer.body);
+        expect(events.map(({event}) => event)).toEqual([
+          'turn_started',
+          'RUN_STARTED',
+          'RUN_FINISHED',
+          'turn_complete',
+        ]);
+        expect(sessionKeys(events)).toEqual(keys);
+      }
+      expect((await prompt.completed).statusCode).toBe(200);
+    });
+
     it('answers fetchSuggestions beside another request, and another request beside it', async () => {
       await startServer();
       const opened = await initialize();
