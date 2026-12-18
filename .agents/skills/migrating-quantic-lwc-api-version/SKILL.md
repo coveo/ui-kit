@@ -77,7 +77,7 @@ For each row marked "affected" or "behavior to guard", add a Jest test to the co
 
 - Test only the behavior of the Quantic components, not how Salesforce works on its side. Don't assert what the LWC engine or compiler does by itself (that a comment node is rendered, that `connectedCallback` runs again), how LWS or Lightning Locker distort APIs, or how base `lightning-*` components, Experience Builder or the platform render. Assert what the Quantic component does as a result: which element gets focus, how many items it displays, whether it updates after a search.
 - Test the observable behavior the version changes, not the version itself: focus order, the number of rendered items, updated values after a search, attributes set on slotted content.
-- Add a short comment above the `describe` saying what the test checks. Name the gate (for example `// From LWC API version 60, ...`) only for a regression test; for a smoke check, say it checks that the component still works at the new version.
+- Let the `describe` and `test` names say what the test checks, without a comment above them and without the apiVersion. The changelog row, not the test, links the test to the version change.
 - Collect `pageerror` events and expect none, since many versioned regressions surface as thrown errors.
 - Follow the suite's existing mocks and use cases (search and insight).
 
