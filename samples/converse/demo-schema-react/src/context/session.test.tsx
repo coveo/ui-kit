@@ -482,11 +482,11 @@ describe('SessionProvider conversations', () => {
 });
 
 describe('SessionProvider saving', () => {
-  it('saves a turn whose end starts a queued suggestion, once the suggestion ends', async () => {
+  it('saves a turn whose end starts a queued recent-query edit, once the edit ends', async () => {
     const tab = browser().tab();
     let release = () => {};
     const {create} = createTestSessionFactory((request, signal) =>
-      request.action?.name === 'fetchSuggestions'
+      request.action?.name === 'removeRecentQuery'
         ? new Promise<Response>((resolve) => {
             release = () => resolve(answerShell(request, signal));
           })
@@ -501,11 +501,11 @@ describe('SessionProvider saving', () => {
         prompting = request?.kind === 'prompt';
         if (ended) {
           void session.dispatchAction({
-            name: 'fetchSuggestions',
+            name: 'removeRecentQuery',
             surfaceId: SHELL_SURFACE_ID,
             sourceComponentId: 'query_suggestions',
             timestamp: new Date().toISOString(),
-            context: {query: 'su'},
+            context: {query: 'surfboards'},
           });
         }
       });
@@ -525,7 +525,7 @@ describe('SessionProvider saving', () => {
 
     await ask(session!, 'surfboards');
     await waitFor(() =>
-      expect(session!.getSnapshot().request).toMatchObject({name: 'fetchSuggestions'})
+      expect(session!.getSnapshot().request).toMatchObject({name: 'removeRecentQuery'})
     );
     await act(async () => release());
     await waitFor(() => expect(session!.getSnapshot().request).toBeUndefined());
