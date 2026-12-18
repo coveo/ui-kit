@@ -22,8 +22,7 @@
     "@coveo/atomic-angular": "workspace:*",
     "@coveo/headless": "workspace:*",
     "rxjs": "catalog:",
-    "tslib": "catalog:",
-    "zone.js": "catalog:"
+    "tslib": "catalog:"
   },
   "devDependencies": {
     "@angular/build": "catalog:",

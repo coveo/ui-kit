@@ -7,9 +7,14 @@ test.describe('smoke test', () => {
   });
 
   test.describe('search', () => {
-    test('should load', async ({page}) => {
+    test('should load and search without zone.js', async ({page}) => {
       // Visit the specified URL
       await page.goto('http://localhost:4200/atomic-search-angular');
+
+      // The sample runs with zoneless change detection. This checks that the wrapped search
+      // interface loads and searches without zone.js; Atomic renders the results itself, so it
+      // doesn't check that Angular refreshed one of its own views.
+      expect(await page.evaluate(() => 'Zone' in window)).toBe(false);
 
       // Check if the search box exists and interact with it
       const searchBox = page.locator('atomic-search-box');
@@ -42,16 +47,30 @@ test.describe('smoke test', () => {
   });
 
   test.describe('commerce', () => {
-    test('should load', async ({page}) => {
+    test('should load and search without zone.js', async ({page}) => {
       // Visit the specified URL
       await page.goto('http://localhost:4200/atomic-commerce-angular');
+      expect(await page.evaluate(() => 'Zone' in window)).toBe(false);
 
       // Check if the search box exists and interact with it
       const searchBox = page.locator('atomic-commerce-search-box');
       await expect(searchBox).toBeVisible();
+      // Wait for the first products, so the typed query isn't wiped by the first response.
+      await expect(
+        page.locator('atomic-commerce-product-list atomic-product').first()
+      ).toBeVisible();
+
+      // Only submitting the typed query sends a search request for it.
+      const searchForPants = page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname.endsWith('/commerce/v2/search') &&
+          response.request().postDataJSON()?.query === 'pants' &&
+          response.ok()
+      );
       const textArea = searchBox.locator('textarea[part="textarea"]');
       await textArea.fill('pants');
       await textArea.press('Enter');
+      await searchForPants;
 
       // Check if the facet is visible
       const facet = page.locator('atomic-commerce-facet').first();

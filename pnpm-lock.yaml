@@ -1504,9 +1504,6 @@ importers:
       tslib:
         specifier: 'catalog:'
         version: 2.9.1
-      zone.js:
-        specifier: 'catalog:'
-        version: 0.15.1
     devDependencies:
       '@angular/build':
         specifier: 'catalog:'
