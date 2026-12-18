@@ -1,5 +1,4 @@
 import {useContext, useEffect, useMemo, useRef, useState} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import type {FetchInstantProductsPayload, InstantProductsState} from '@coveo/converse-schema';
 import {InstantProductsPropsSchema} from '@coveo/converse-schema/zod3';
 import {
@@ -15,6 +14,7 @@ import {InstantProductsSkeleton} from '../Skeleton/Skeleton.js';
 import {useDispatchOutcome, useIsConcurrent, type NodeAction} from '../session-request.js';
 import {linkedProduct, ProductPagesContext} from '../product-link.js';
 import styles from './InstantProducts.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 /** The viewports wide enough to show products beside the suggestions. */
 export const PRODUCTS_PANEL_MEDIA_QUERY = '(min-width: 640px)';
@@ -58,22 +58,18 @@ function useShowProductsPanel(): boolean {
  * query's products failed, the panel says there are none until the highlight moves or the query is
  * sent again.
  */
-export const InstantProducts = createComponentImplementation(
+export const InstantProducts = createSurfaceView(
   {name: 'InstantProducts', schema: InstantProductsPropsSchema},
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch, surface, componentId}) => {
     const {highlightedQuery, submitted} = useSearchBoxQuery();
     const showProducts = useShowProductsPanel();
-    const surfaceId = context.dataContext.surface?.id;
-    const nodeId = context.componentModel.id;
+    const surfaceId = surface?.id;
     const fetchProducts = useMemo<NodeAction | undefined>(
       () =>
         surfaceId === undefined
           ? undefined
-          : {surfaceId, sourceComponentId: nodeId, name: 'fetchInstantProducts'},
-      [surfaceId, nodeId]
+          : {surfaceId, sourceComponentId: componentId, name: 'fetchInstantProducts'},
+      [surfaceId, componentId]
     );
     const concurrent = useIsConcurrent(fetchProducts);
     const active = concurrent && showProducts && !submitted && highlightedQuery !== '';
@@ -103,7 +99,7 @@ export const InstantProducts = createComponentImplementation(
         setFailedQuery(undefined);
         const epoch = ++outcomeEpoch.current;
         void dispatchOutcome(fetchProducts, () =>
-          context.dispatchAction({event: {name: 'fetchInstantProducts', context: payload}})
+          dispatch({event: {name: 'fetchInstantProducts', context: payload}})
         ).then((outcome) => {
           if (outcome === 'failed' && epoch === outcomeEpoch.current) {
             setFailedQuery(query);
@@ -111,7 +107,7 @@ export const InstantProducts = createComponentImplementation(
         });
       }, INSTANT_PRODUCTS_SETTLE_MS);
       return () => clearTimeout(settled);
-    }, [active, context, dispatchOutcome, fetchProducts, highlightedQuery]);
+    }, [active, dispatch, dispatchOutcome, fetchProducts, highlightedQuery]);
 
     if (!active) {
       return null;

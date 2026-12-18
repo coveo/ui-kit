@@ -1,8 +1,8 @@
-import {createComponentImplementation} from '@a2ui/react';
 import {componentId} from '@a2ui/web_core/v1_0';
 import {CommerceSearchPropsSchema} from '@coveo/converse-schema/zod3';
 import styles from './CommerceSearch.module.css';
 import {useSearchHistory} from './use-search-history.js';
+import {createSurfaceView} from '../surface-view.js';
 
 /**
  * A2-UI component for the `commerce-search` surface root.
@@ -12,7 +12,7 @@ import {useSearchHistory} from './use-search-history.js';
  * ids, which is how `@a2ui/react` knows to build their child nodes. An absent slot renders an
  * empty cell. Browser back and forward restore the searches the surface went through.
  */
-export const CommerceSearch = createComponentImplementation(
+export const CommerceSearch = createSurfaceView(
   {
     name: 'CommerceSearch',
     schema: CommerceSearchPropsSchema.extend({
@@ -20,8 +20,8 @@ export const CommerceSearch = createComponentImplementation(
       mainChild: componentId().optional(),
     }),
   },
-  ({props, buildChild, context}) => {
-    useSearchHistory(context);
+  ({props, buildChild, dispatch, surface}) => {
+    useSearchHistory(surface, surface?.dataModel, dispatch);
     const {sidebarChild, mainChild} = props;
 
     return (

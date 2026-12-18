@@ -1,26 +1,23 @@
-import {createComponentImplementation} from '@a2ui/react';
 import type {ActionItem, NextActionsBarAction} from '@coveo/converse-schema';
 import {NextActionsBarPropsSchema} from '@coveo/converse-schema/zod3';
 import styles from './NextActionsBar.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 /**
- * A2-UI component for the `next-actions-bar`. The generic binder resolves `suggestedActions` from
- * `NextActionsBarPropsSchema`; selecting one dispatches through `context.dispatchAction`:
+ * A2-UI component for the `next-actions-bar`. The surface resolves `suggestedActions` from
+ * `NextActionsBarPropsSchema`; selecting one dispatches through the surface:
  *
  * - a `followup` or `search` item dispatches `selectAction {text, type}`;
  * - a `searchOption` item dispatches `selectSearchOption {optionId, text}`. The gateway keeps the
  *   search saved under `optionId` and opens it as a new commerce-search surface; the text is what
  *   the shopper selected.
  */
-export const NextActionsBar = createComponentImplementation(
+export const NextActionsBar = createSurfaceView(
   {
     name: 'NextActionsBar',
     schema: NextActionsBarPropsSchema,
   },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch}) => {
     const actions = props.suggestedActions ?? [];
 
     if (actions.length === 0) {
@@ -37,7 +34,7 @@ export const NextActionsBar = createComponentImplementation(
               },
             }
           : {event: {name: 'selectAction', context: {text: action.text, type: action.type}}};
-      context.dispatchAction(nextActionsBarAction);
+      dispatch(nextActionsBarAction);
     };
 
     return (

@@ -1,6 +1,4 @@
-import {createComponentImplementation} from '@a2ui/react';
 import {useContext} from 'react';
-import type {ComponentContext} from '@a2ui/web_core';
 import type {Product} from '@coveo/converse-schema';
 import {ProductListPropsSchema} from '@coveo/converse-schema/zod3';
 import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
@@ -11,6 +9,7 @@ import {ProductChildren} from '../ProductChildren/ProductChildren.js';
 import {usePromotedProduct} from '../ProductChildren/use-promoted-product.js';
 import {productListTarget, resultsFocusTarget} from '../results-focus.js';
 import {safeHref} from '../safe-href.js';
+import {createSurfaceView, type SurfaceViewProps} from '../surface-view.js';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
 import styles from './ProductList.module.css';
 
@@ -26,15 +25,15 @@ interface ProductCardProps {
   product: Product;
   /** The product's position in the list, counted from 1. */
   position: number;
-  context: Pick<ComponentContext, 'dispatchAction'>;
+  dispatch: SurfaceViewProps<unknown>['dispatch'];
 }
 
-function ProductCard({product: listed, position, context}: ProductCardProps) {
+function ProductCard({product: listed, position, dispatch}: ProductCardProps) {
   const [product, promote] = usePromotedProduct(listed);
   const imageUrl = resolveProductImage(product);
   const {ec_name: name, ec_brand: brand, ec_price: price, ec_promo_price: promoPrice} = product;
   const hasPromo = promoPrice !== undefined && price !== undefined && promoPrice < price;
-  const analytics = useAnalyticsActions(context);
+  const analytics = useAnalyticsActions(dispatch);
   const shown: AnalyticsProduct = {
     productId: product.permanentid,
     name,
@@ -109,12 +108,9 @@ function ProductCard({product: listed, position, context}: ProductCardProps) {
  * While a gesture is in flight, an optimistic control already shows the new choice (page 3) while
  * this grid still holds the previous results (page 2); the surface lock dims the grid meanwhile.
  */
-export const ProductList = createComponentImplementation(
+export const ProductList = createSurfaceView(
   {name: 'ProductList', schema: ProductListPropsSchema},
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch}) => {
     const products = props.products;
 
     if (products === undefined) {
@@ -143,7 +139,7 @@ export const ProductList = createComponentImplementation(
               key={product.permanentid}
               product={product}
               position={index + 1}
-              context={context}
+              dispatch={dispatch}
             />
           ))}
         </div>

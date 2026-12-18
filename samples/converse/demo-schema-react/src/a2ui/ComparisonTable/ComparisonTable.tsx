@@ -1,9 +1,9 @@
 import {useContext} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import type {ComparisonAttribute, ComparisonProduct} from '@coveo/converse-schema';
 import {ComparisonTablePropsSchema} from '@coveo/converse-schema/zod3';
 import {useAnalyticsActions} from '../analytics-actions.js';
 import {ProductCardActionsContext} from '../ProductCard/product-card-actions.js';
+import {createSurfaceView} from '../surface-view.js';
 import {
   DEFAULT_MAX_LINKS,
   RelatedDocumentList,
@@ -23,9 +23,7 @@ export interface ComparisonTableOptions {
 }
 
 const comparisonTableApi = {name: 'ComparisonTable', schema: ComparisonTablePropsSchema};
-type ComparisonTableRender = Parameters<
-  typeof createComponentImplementation<typeof comparisonTableApi>
->[1];
+type ComparisonTableRender = Parameters<typeof createSurfaceView<typeof comparisonTableApi>>[1];
 
 function ComparisonProductHeader({product}: {product: ComparisonProduct}) {
   const renderActions = useContext(ProductCardActionsContext);
@@ -65,11 +63,8 @@ function ComparisonProductHeader({product}: {product: ComparisonProduct}) {
  */
 const renderComparisonTable =
   (linkLimit: number): ComparisonTableRender =>
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
-    const analytics = useAnalyticsActions(context);
+  ({props, dispatch}) => {
+    const analytics = useAnalyticsActions(dispatch);
     const heading = props.heading ?? '';
     const summary = props.summary ?? '';
     const products = props.products ?? [];
@@ -177,8 +172,5 @@ const renderComparisonTable =
   };
 
 export function createComparisonTable({maxLinks = DEFAULT_MAX_LINKS}: ComparisonTableOptions = {}) {
-  return createComponentImplementation(
-    comparisonTableApi,
-    renderComparisonTable(toLinkLimit(maxLinks))
-  );
+  return createSurfaceView(comparisonTableApi, renderComparisonTable(toLinkLimit(maxLinks)));
 }

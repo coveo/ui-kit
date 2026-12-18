@@ -1,20 +1,17 @@
 import {useOptimistic, useRef} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import type {PaginationAction} from '@coveo/converse-schema';
 import {PaginationPropsSchema} from '@coveo/converse-schema/zod3';
 import {useGesture} from '../session-request.js';
 import {usePageChangeFocus} from '../use-page-change-focus.js';
 import styles from './Pagination.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 const NUMBER_OF_PAGES = 5;
 
 /** A2-UI component for the `pagination` controls. */
-export const Pagination = createComponentImplementation(
+export const Pagination = createSurfaceView(
   {name: 'Pagination', schema: PaginationPropsSchema},
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch}) => {
     const {totalPages} = props;
 
     const [heldPage, addOptimisticPage] = useOptimistic(props.page);
@@ -52,7 +49,7 @@ export const Pagination = createComponentImplementation(
           markPageChange();
           addOptimisticPage(newPage);
         },
-        () => context.dispatchAction(selectPageAction)
+        () => dispatch(selectPageAction)
       );
     };
 

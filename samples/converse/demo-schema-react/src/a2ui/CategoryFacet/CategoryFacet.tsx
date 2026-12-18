@@ -1,5 +1,4 @@
 import {useId} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import {type CategoryFacetAction, CategoryFacetPropsSchema} from '@coveo/converse-schema/zod3';
 import {HighlightedText} from '../../components/HighlightedText/HighlightedText.js';
 import {FacetSearchMoreMatches} from '../FacetSearchMoreMatches/FacetSearchMoreMatches.js';
@@ -7,6 +6,7 @@ import {ChevronLeftIcon, SearchIcon} from '../icons/index.js';
 import {useOptimisticFacetSearch} from '../use-optimistic-facet-search.js';
 import {useOptimisticCategoryFacet} from './use-optimistic-category-facet.js';
 import styles from './CategoryFacet.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 const ALL_CATEGORIES_LABEL = 'All Categories';
 const PATH_SEPARATOR = '/';
@@ -34,19 +34,16 @@ const ellipsePath = (path: string[]): string[] =>
  * only the facet value list), while descending, clearing the selected path and selecting an
  * ancestor rebuild the result set, so each carries `invalidates: ['results']`.
  */
-export const CategoryFacet = createComponentImplementation(
+export const CategoryFacet = createSurfaceView(
   {
     name: 'CategoryFacet',
     schema: CategoryFacetPropsSchema,
   },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch: dispatchAction}) => {
+    const dispatch = (action: CategoryFacetAction) => dispatchAction(action);
     const labelId = useId();
     const searchInputId = useId();
 
-    const dispatch = (action: CategoryFacetAction) => context.dispatchAction(action);
     const search = useOptimisticFacetSearch(props.facetSearch?.query ?? '', dispatch);
     const optimisticFacet = useOptimisticCategoryFacet(props, dispatch);
 
