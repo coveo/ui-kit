@@ -28,6 +28,7 @@ function turn(
     ...(overrides.error !== undefined ? {error: overrides.error} : {}),
     ...(overrides.reason !== undefined ? {reason: overrides.reason} : {}),
     ...(overrides.errorCode !== undefined ? {errorCode: overrides.errorCode} : {}),
+    ...(overrides.httpStatus !== undefined ? {httpStatus: overrides.httpStatus} : {}),
   };
 }
 
@@ -284,7 +285,7 @@ describe('restoreSession', () => {
     ]);
   });
 
-  it('round-trips the reason and errorCode of errored turns and the initialization', () => {
+  it('round-trips the reason, errorCode and httpStatus of errored turns and the initialization', () => {
     const failed = turn({
       id: 't1',
       status: 'error',
@@ -293,16 +294,25 @@ describe('restoreSession', () => {
       errorCode: 'AGENT:UPSTREAM_TIMEOUT',
     });
     const cancelled = turn({id: 't2', status: 'error', error: 'Cancelled', reason: 'cancelled'});
+    const rejected = turn({
+      id: 't3',
+      status: 'error',
+      error: 'HTTP 419: ',
+      reason: 'failed',
+      errorCode: 'TOKEN_EXPIRED',
+      httpStatus: 419,
+    });
     const initialization = {
       activities: [],
       status: 'error' as const,
-      error: 'late',
+      error: 'Server error',
       reason: 'failed' as const,
-      errorCode: 'AGENT:UPSTREAM_TIMEOUT',
+      errorCode: 'AGENT:UNAVAILABLE',
+      httpStatus: 503,
     };
 
     const serialized = serializeSession(
-      state({turns: [failed, cancelled], initialization}),
+      state({turns: [failed, cancelled, rejected], initialization}),
       CATALOG_ID
     );
     const restored = restoreSession(serialized, {catalogId: CATALOG_ID});
@@ -311,9 +321,15 @@ describe('restoreSession', () => {
       reason: 'failed',
       errorCode: 'AGENT:UPSTREAM_TIMEOUT',
     });
+    expect(serialized.turns[0]).not.toHaveProperty('httpStatus');
     expect(serialized.turns[1]).toMatchObject({reason: 'cancelled'});
     expect(serialized.turns[1]).not.toHaveProperty('errorCode');
-    expect(restored.turns).toEqual([failed, cancelled]);
+    expect(serialized.turns[2]).toMatchObject({errorCode: 'TOKEN_EXPIRED', httpStatus: 419});
+    expect(serialized.initialization).toMatchObject({
+      errorCode: 'AGENT:UNAVAILABLE',
+      httpStatus: 503,
+    });
+    expect(restored.turns).toEqual([failed, cancelled, rejected]);
     expect(restored.initialization).toEqual(initialization);
   });
 

@@ -168,7 +168,7 @@ export type ComponentActionNames<TComponents extends ContractsSchema = Contracts
  *
  * @remarks
  * - Type a page action with your contract package's type for the actions of `SessionShell`, such
- *   as `@coveo/converse-schema`'s `SessionShellAction`. `PageAction` is the type the session
+ *   as `@coveo/converse-schema`'s `SessionShellAction`, or with `PageAction`, the type the session
  *   derives from your contracts to check it.
  * - A page action only logs: the session sends it at once, with no surface, and applies nothing
  *   from its answer.
@@ -176,10 +176,6 @@ export type ComponentActionNames<TComponents extends ContractsSchema = Contracts
  *   It is `never`, so that no page action type-checks, when the contracts declare no
  *   `SessionShell`, or when their type doesn't expose its actions, as for the structural
  *   {@link ContractsSchema}.
- * - While the contracts declare `initialize` on `SessionShell`, the contract package's type
- *   includes it, and a value of that type passes only where TypeScript has narrowed it from its
- *   initializer: not as a function parameter, imported or in a function declaration. Type those
- *   with `PageAction`.
  *
  * @example
  * ```ts

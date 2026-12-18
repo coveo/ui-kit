@@ -1,6 +1,7 @@
 import {useContext} from 'react';
 import {formatConfiguredPrice as formatPrice} from '../../context/format-configured-price.js';
-import {openHandlers, type CartChange} from '../analytics-actions.js';
+import type {CartChange} from '../analytics-actions.js';
+import {useProductLink, type LinkedProduct} from '../product-link.js';
 import {ProductCardActionsContext} from './product-card-actions.js';
 import styles from './ProductCard.module.css';
 
@@ -10,6 +11,8 @@ interface A2UIProductCardProps {
   ec_price?: number;
   ec_image?: string;
   ec_product_id?: string;
+  /** The product as its page shows it; by default, what the card shows of it. */
+  linked?: LinkedProduct;
   clickUri?: string;
   /** Called when the shopper opens the product's link, before it navigates. */
   onOpen?: () => void;
@@ -18,9 +21,33 @@ interface A2UIProductCardProps {
 }
 
 export function A2UIProductCard(props: A2UIProductCardProps) {
-  const {ec_name, ec_brand, ec_price, ec_image, ec_product_id, clickUri, onOpen, onCartChange} =
-    props;
+  const {
+    ec_name,
+    ec_brand,
+    ec_price,
+    ec_image,
+    ec_product_id,
+    linked,
+    clickUri,
+    onOpen,
+    onCartChange,
+  } = props;
   const renderActions = useContext(ProductCardActionsContext);
+  const productLink = useProductLink();
+  const link = productLink(
+    ec_product_id === undefined
+      ? undefined
+      : (linked ?? {
+          productId: ec_product_id,
+          name: ec_name,
+          brand: ec_brand,
+          price: ec_price,
+          imageUrl: ec_image,
+          clickUri,
+        }),
+    clickUri,
+    onOpen
+  );
   const actions =
     renderActions && ec_product_id
       ? renderActions({
@@ -39,14 +66,8 @@ export function A2UIProductCard(props: A2UIProductCardProps) {
         <img className={styles.image} src={ec_image} alt={ec_name ?? 'Product'} loading="lazy" />
       )}
       <div className={styles.content}>
-        {clickUri ? (
-          <a
-            className={styles.name}
-            href={clickUri}
-            target="_blank"
-            rel="noopener noreferrer"
-            {...(onOpen && openHandlers(onOpen))}
-          >
+        {link ? (
+          <a className={styles.name} {...link}>
             {ec_name}
           </a>
         ) : (

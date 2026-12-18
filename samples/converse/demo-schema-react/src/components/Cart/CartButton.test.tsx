@@ -1,5 +1,7 @@
 import {act, fireEvent, render, screen, within} from '@testing-library/react';
+import type {ComponentProps} from 'react';
 import {afterEach, describe, expect, it, vi} from 'vitest';
+import {ProductPagesContext, type ProductPages} from '../../a2ui/product-link.js';
 import type {PurchaseResult} from '../../cart/cart-api.js';
 import {CartProvider} from '../../cart/CartProvider.js';
 import {EMPTY_CART, type CartStore} from '../../cart/cart-store.js';
@@ -26,7 +28,10 @@ const PURCHASE: PurchaseResult = {
   cart: CART,
 };
 
-function renderCart(initial: Parameters<typeof createFakeCartStore>[0] = {}) {
+function renderCart(
+  initial: Parameters<typeof createFakeCartStore>[0] = {},
+  {pages = null, ...props}: ComponentProps<typeof CartButton> & {pages?: ProductPages | null} = {}
+) {
   const store = createFakeCartStore({cart: CART, ...initial});
   const purchase = vi.fn<CartStore['purchase']>(async () => {
     store.set({cart: EMPTY_CART});
@@ -34,10 +39,12 @@ function renderCart(initial: Parameters<typeof createFakeCartStore>[0] = {}) {
   });
   store.purchase = purchase;
   render(
-    <CartProvider store={store}>
-      <button type="button">Outside</button>
-      <CartButton />
-    </CartProvider>
+    <ProductPagesContext.Provider value={pages}>
+      <CartProvider store={store}>
+        <button type="button">Outside</button>
+        <CartButton {...props} />
+      </CartProvider>
+    </ProductPagesContext.Provider>
   );
   return {store, purchase, set: store.set};
 }
@@ -305,5 +312,80 @@ describe('CartPanel', () => {
 
     act(() => vi.advanceTimersByTime(5000));
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('CartButton page actions', () => {
+  const KAYAK = {productId: 'kayak', name: 'Kayak', price: 500};
+
+  it('reports each change a line sends to the cart, as it is sent', () => {
+    const onCartChange = vi.fn();
+    const {store} = renderCart({}, {onCartChange});
+    openCart();
+
+    fireEvent.click(screen.getByRole('button', {name: 'Add one Kayak'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Remove one Kayak'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Remove Kayak from the cart'}));
+
+    expect(onCartChange.mock.calls).toEqual([
+      [KAYAK, {operation: 'add', quantity: 1}],
+      [KAYAK, {operation: 'remove', quantity: 1}],
+      [KAYAK, {operation: 'remove', quantity: 2}],
+    ]);
+    expect(store.add).toHaveBeenCalledOnce();
+    expect(store.remove).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports no change for a press dropped while the line is pending', () => {
+    const onCartChange = vi.fn();
+    renderCart({pendingProductIds: new Set(['kayak'])}, {onCartChange});
+    openCart();
+
+    for (const name of ['Add one Kayak', 'Remove one Kayak', 'Remove Kayak from the cart']) {
+      fireEvent.click(screen.getByRole('button', {name}));
+    }
+
+    expect(onCartChange).not.toHaveBeenCalled();
+  });
+
+  it('reports the order once the merchant confirms it, and nothing when it fails', async () => {
+    const onOrderPlaced = vi.fn();
+    const {purchase} = renderCart({}, {onOrderPlaced});
+    purchase.mockRejectedValueOnce(new Error('declined'));
+    openCart();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', {name: 'Purchase'}));
+    });
+    expect(onOrderPlaced).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', {name: 'Purchase'}));
+    });
+    expect(onOrderPlaced.mock.calls).toEqual([[PURCHASE]]);
+  });
+
+  it("opens a line's product page in the app when the app has product pages", () => {
+    const pages = {href: (id: string) => `/?product=${id}`, keep: vi.fn(), open: vi.fn()};
+    renderCart({}, {pages});
+    const panel = openCart();
+    const [kayak, paddle] = within(panel).getAllByRole('listitem');
+    const link = within(kayak).getByRole('link', {name: 'Kayak'});
+
+    const navigates = fireEvent.click(link);
+
+    expect(link.getAttribute('href')).toBe('/?product=kayak');
+    expect(navigates).toBe(false);
+    expect(pages.open.mock.calls[0]?.[0]).toStrictEqual({
+      productId: 'kayak',
+      name: 'Kayak',
+      price: 500,
+      originalPrice: undefined,
+      imageUrl: 'https://example.com/kayak.png',
+      clickUri: 'https://example.com/kayak',
+    });
+    expect(within(paddle).getByRole('link', {name: 'Paddle'}).getAttribute('href')).toBe(
+      '/?product=paddle'
+    );
   });
 });

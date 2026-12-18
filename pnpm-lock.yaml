@@ -46,8 +46,8 @@ catalogs:
       specifier: 0.18.5
       version: 0.18.5
     '@coveo/converse-schema':
-      specifier: 1.0.0-beta.66
-      version: 1.0.0-beta.66
+      specifier: 1.0.0-beta.67
+      version: 1.0.0-beta.67
     '@coveo/relay-event-types':
       specifier: 23.1.0
       version: 23.1.0
@@ -1084,7 +1084,7 @@ importers:
     devDependencies:
       '@coveo/converse-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.66(zod@3.25.76)
+        version: 1.0.0-beta.67(zod@3.25.76)
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
@@ -1726,7 +1726,7 @@ importers:
         version: link:../../../packages/converse
       '@coveo/converse-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.66(zod@3.25.76)
+        version: 1.0.0-beta.67(zod@3.25.76)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1775,7 +1775,7 @@ importers:
         version: link:../../../packages/converse
       '@coveo/converse-schema':
         specifier: 'catalog:'
-        version: 1.0.0-beta.66(zod@3.25.76)
+        version: 1.0.0-beta.67(zod@3.25.76)
       dompurify:
         specifier: 'catalog:'
         version: 3.5.0
@@ -3479,8 +3479,8 @@ packages:
   '@colordx/core@5.8.0':
     resolution: {integrity: sha512-cG0QJAO6VkaRUlIb0zOzX9gfJgs1pjoOL9gZ/PK1kfvBs0GCkADu5oQh6gPxXgQnZ3gV575h+lQRC0NlMDTclA==}
 
-  '@coveo/converse-schema@1.0.0-beta.66':
-    resolution: {integrity: sha512-dlitlzgL+j45oyiaVqVS1Km3/0n0B9gwXHGk7s2jNklRCtXV4NEGBe6EHWo/FAxTmf63TC5sb7G+XkzEiemjSA==}
+  '@coveo/converse-schema@1.0.0-beta.67':
+    resolution: {integrity: sha512-6WyzlB4g53IfrVQp2b78QslDZPUqGD5N/YEss5uFw8OfI/yIiuJ0+wovdZIuq86lAMpZRgEYcsKh9fh9OOTIKw==}
     engines: {node: '>=22.14.0'}
     peerDependencies:
       zod: ^3.25 || ^4.4.3
@@ -17641,7 +17641,7 @@ snapshots:
 
   '@colordx/core@5.8.0': {}
 
-  '@coveo/converse-schema@1.0.0-beta.66(zod@3.25.76)':
+  '@coveo/converse-schema@1.0.0-beta.67(zod@3.25.76)':
     dependencies:
       zod: 3.25.76
 
