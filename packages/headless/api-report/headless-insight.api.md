@@ -1774,6 +1774,11 @@ export interface FacetValueRequest extends BaseFacetValueRequest {
 export type FacetValueState = 'idle' | 'selected' | 'excluded';
 
 // @public (undocumented)
+interface FetchInterfacePayload {
+    insightId: string;
+}
+
+// @public (undocumented)
 interface FetchInterfaceThunkReturn {
     // Warning: (ae-forgotten-export) The symbol "GetInsightInterfaceConfigResponse" needs to be exported by the entry point insight.index.d.ts
     response: GetInsightInterfaceConfigResponse;
@@ -2718,8 +2723,9 @@ interface InsightInterface_2 {
 // @public
 export interface InsightInterfaceActionCreators {
     // Warning: (ae-forgotten-export) The symbol "FetchInterfaceThunkReturn" needs to be exported by the entry point insight.index.d.ts
+    // Warning: (ae-forgotten-export) The symbol "FetchInterfacePayload" needs to be exported by the entry point insight.index.d.ts
     // Warning: (ae-forgotten-export) The symbol "StateNeededByFetchInterface" needs to be exported by the entry point insight.index.d.ts
-    fetch(): AsyncThunkAction<FetchInterfaceThunkReturn, void, AsyncThunkInsightOptions<StateNeededByFetchInterface>>;
+    fetch(): AsyncThunkAction<FetchInterfaceThunkReturn, FetchInterfacePayload | void, AsyncThunkInsightOptions<StateNeededByFetchInterface>>;
 }
 
 // @public (undocumented)

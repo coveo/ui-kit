@@ -9,7 +9,6 @@ import {
   type UpdateSearchConfigurationActionCreatorPayload,
   updateSearchConfiguration,
 } from '../../features/configuration/configuration-actions.js';
-import {setInsightConfiguration} from '../../features/insight-configuration/insight-configuration-actions.js';
 import {insightConfigurationReducer as insightConfiguration} from '../../features/insight-configuration/insight-configuration-slice.js';
 import {generatedAnswerInsightAnalyticsClient} from '../../features/generated-answer/generated-answer-insight-analytics-actions.js';
 import {fetchInterface} from '../../features/insight-interface/insight-interface-actions.js';
@@ -133,12 +132,7 @@ export function buildInsightEngine(options: InsightEngineOptions): InsightEngine
   const {insightId} = options.configuration;
   const search = getUpdateSearchConfigurationPayload(options.configuration);
 
-  engine.dispatch(
-    setInsightConfiguration({
-      insightId,
-    })
-  );
-  engine.dispatch(fetchInterface());
+  engine.dispatch(fetchInterface({insightId}));
 
   if (search) {
     engine.dispatch(updateSearchConfiguration(search));

@@ -1,4 +1,4 @@
-import {setInsightConfiguration} from './insight-configuration-actions.js';
+import {fetchInterface} from '../insight-interface/insight-interface-actions.js';
 import {insightConfigurationReducer} from './insight-configuration-slice.js';
 import {
   getInsightConfigurationInitialState,
@@ -18,13 +18,21 @@ describe('insight configuration slice', () => {
     );
   });
 
-  it('should allow to set the insight configuration', () => {
-    const testId = 'foo';
+  it('should set the insight id when fetching the interface of an insight configuration', () => {
     const modifiedState = insightConfigurationReducer(
       state,
-      setInsightConfiguration({insightId: testId})
+      fetchInterface.pending('some-request-id', {insightId: 'foo'})
     );
 
-    expect(modifiedState.insightId).toEqual(testId);
+    expect(modifiedState.insightId).toBe('foo');
+  });
+
+  it('should keep the insight id when fetching the interface without an insight id', () => {
+    const modifiedState = insightConfigurationReducer(
+      {insightId: 'foo'},
+      fetchInterface.pending('some-request-id')
+    );
+
+    expect(modifiedState.insightId).toBe('foo');
   });
 });
