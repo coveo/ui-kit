@@ -304,6 +304,63 @@ describe('createSession lifecycle', () => {
       ).toThrow('navigatorContextProvider');
     });
 
+    it.each<[string, unknown]>([
+      ['an unknown name', 'production'],
+      ['a name in the wrong case', 'PROD'],
+      ['empty', ''],
+      ['an array', ['prod']],
+      ['a String object', new String('prod')],
+    ])('throws when environment is %s', (_, environment) => {
+      expect(() => createSession({...baseConfig, environment: environment as never})).toThrow(
+        'environment'
+      );
+    });
+
+    it.each([
+      ['a prompt', baseConfig.contracts, {name: 'submitPrompt', payload: {prompt: 'find shoes'}}],
+      [
+        'a page action',
+        z.discriminatedUnion('component', [
+          z.strictObject({
+            component: z.literal('SessionShell'),
+            actions: z
+              .strictObject({
+                productView: z.strictObject({payload: z.strictObject({productId: z.string()})}),
+              })
+              .optional(),
+          }),
+          PaginationSchema,
+        ]) as unknown as ContractsSchema,
+        {event: {name: 'productView', context: {productId: 'boot-1'}}},
+      ],
+    ])(
+      'sends %s to the converse URL of the configured environment',
+      async (_, contracts, action) => {
+        const {createUnifiedEndpointClient} = await vi.importActual<
+          typeof import('@/src/internal/api/unified/unified-endpoint-client.js')
+        >('@/src/internal/api/unified/unified-endpoint-client.js');
+        const fetchMock = vi.fn(async () => new Response(new ReadableStream(), {status: 200}));
+        vi.stubGlobal('fetch', fetchMock);
+        callMock.mockImplementationOnce((request, configuration, options) =>
+          createUnifiedEndpointClient().call(request as never, configuration as never, options)
+        );
+        const session = createSession({...baseConfig, contracts, environment: 'stg'});
+
+        try {
+          void session.dispatchAction(action as never);
+          await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+
+          expect(fetchMock.mock.calls[0]).toEqual([
+            'https://org-1.orgstg.coveo.com/api/preview/organizations/org-1/converse',
+            expect.anything(),
+          ]);
+        } finally {
+          session.cancel();
+          vi.unstubAllGlobals();
+        }
+      }
+    );
+
     it('sends the catalog ID, trimmed, as the renderer capabilities with the request', async () => {
       const catalogId = 'https://schema.converse.coveo.com/a2-ui/v1.3/catalog.json';
       const session = createSession({...baseConfig, catalogId: ` ${catalogId}\n`});

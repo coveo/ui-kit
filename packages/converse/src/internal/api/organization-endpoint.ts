@@ -1,4 +1,4 @@
-type PlatformEnvironment = 'prod' | 'dev' | 'stg' | 'hipaa';
+export type PlatformEnvironment = 'prod' | 'dev' | 'stg' | 'hipaa';
 
 type PlatformEndpointType = 'admin' | 'analytics' | 'platform';
 

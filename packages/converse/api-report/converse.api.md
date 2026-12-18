@@ -297,6 +297,7 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
     commerceContextProvider?: CommerceContextProvider;
     contracts: TContracts;
     endpoint?: string;
+    environment?: 'prod' | 'dev' | 'stg' | 'hipaa';
     initialize?: boolean;
     navigatorContextProvider: NavigatorContextProvider;
     organizationId: string;

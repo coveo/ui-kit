@@ -178,9 +178,17 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
   contracts: TContracts;
   /**
    * The unique identifier of the Coveo organization. The session derives the converse URL from
-   * it, unless `endpoint` is set.
+   * it and `environment`, unless `endpoint` is set.
    */
   organizationId: string;
+  /**
+   * The Coveo environment of the organization, which picks the host of the derived converse URL.
+   * The session ignores it when `endpoint` is set. The converse API has no consumers on `hipaa`
+   * yet.
+   *
+   * @defaultValue 'prod'
+   */
+  environment?: 'prod' | 'dev' | 'stg' | 'hipaa';
   /**
    * The token that authenticates every request, sent as a bearer token. A request without one
    * fails without being sent.
@@ -215,9 +223,9 @@ export interface SessionConfig<TContracts extends ContractsSchema = ContractsSch
   renewAccessToken?: () => Promise<string>;
   /**
    * The full converse URL, to override the derived one. When set, the session sends every request
-   * to it as is, appending nothing.
+   * to it as is, appending nothing, and ignores `environment`.
    *
-   * @defaultValue The Coveo converse URL of `organizationId`.
+   * @defaultValue The Coveo converse URL of `organizationId` in `environment`.
    */
   endpoint?: string;
   /**
@@ -770,6 +778,7 @@ const LOCALE_KEYS = ['language', 'country', 'currency'] as const;
  *
  * - `agentConfigurationId`, `trackingId` or `catalogId` is missing or blank.
  * - `navigatorContextProvider` isn't a function.
+ * - `environment` isn't `prod`, `dev`, `stg` or `hipaa`.
  * - `sessionId` isn't a UUID, `sessionToken` is blank or set without `sessionId`, or `sessionId`
  *   and `sessionToRestore` are both set.
  * - `sessionToRestore` has a `version` this client doesn't support, or a `catalogId` other than
@@ -868,7 +877,15 @@ function withConsentOf(
   return withdrawn;
 }
 
-function validateSessionKeys({sessionId, sessionToken, sessionToRestore}: SessionRuntimeConfig) {
+function validateSessionConfig({
+  sessionId,
+  sessionToken,
+  sessionToRestore,
+  environment,
+}: SessionRuntimeConfig) {
+  if (environment !== undefined && !['prod', 'dev', 'stg', 'hipaa'].includes(environment)) {
+    throw new Error('A session requires a prod, dev, stg or hipaa environment.');
+  }
   if (sessionId !== undefined && !UUID.test(sessionId)) {
     throw new Error('A session requires its sessionId to be a UUID.');
   }
@@ -917,7 +934,7 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
   if (typeof config.navigatorContextProvider !== 'function') {
     throw new Error('A session requires a navigatorContextProvider.');
   }
-  validateSessionKeys(config);
+  validateSessionConfig(config);
   requireNonBlank(config, ['catalogId'], 'A session');
   const catalogId = config.catalogId.trim();
   if (config.initialize !== false) {
@@ -1507,7 +1524,12 @@ export function createSessionRuntime<TContracts extends ContractsSchema>(
               lastSent = request;
               const attempt = await client.call(
                 request,
-                {organizationId: config.organizationId, accessToken, endpoint: config.endpoint},
+                {
+                  organizationId: config.organizationId,
+                  environment: config.environment,
+                  accessToken,
+                  endpoint: config.endpoint,
+                },
                 {signal: abortController.signal}
               );
               if (mayHaveReservedSessionId(attempt)) {
