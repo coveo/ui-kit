@@ -1,6 +1,7 @@
 import {useId} from 'react';
 import {type NumericFacetAction, NumericFacetPropsSchema} from '@coveo/converse-schema/zod3';
 import {formatFieldNumber} from '../../context/format-configured-price.js';
+import {useSessionBusy} from '../session-request.js';
 import {useOptimisticNumericFacet} from './use-optimistic-numeric-facet.js';
 import styles from './NumericFacet.module.css';
 import {createSurfaceView} from '../surface-view.js';
@@ -22,6 +23,7 @@ export const NumericFacet = createSurfaceView(
     const endId = useId();
 
     const optimisticFacet = useOptimisticNumericFacet(props, dispatch);
+    const busy = useSessionBusy();
 
     const {displayName, domain} = props;
     const {hasActiveValues} = optimisticFacet;
@@ -39,7 +41,12 @@ export const NumericFacet = createSurfaceView(
             {displayName}
           </h3>
           {hasActiveValues && (
-            <button className={styles.clearButton} type="button" onClick={optimisticFacet.clear}>
+            <button
+              className={styles.clearButton}
+              type="button"
+              disabled={busy}
+              onClick={optimisticFacet.clear}
+            >
               Clear
             </button>
           )}
@@ -56,6 +63,7 @@ export const NumericFacet = createSurfaceView(
                     className={`${styles.value} ${isSelected ? styles.selected : ''}`}
                     type="button"
                     aria-pressed={isSelected}
+                    disabled={busy}
                     onClick={() => optimisticFacet.toggleSingleSelect(value.start, value.end)}
                   >
                     <span className={styles.valueLabel}>
@@ -106,7 +114,7 @@ export const NumericFacet = createSurfaceView(
                 onChange={(event) => optimisticFacet.setCustomEnd(event.target.value)}
               />
             </label>
-            <button className={styles.applyButton} type="submit">
+            <button className={styles.applyButton} type="submit" disabled={busy}>
               Apply
             </button>
           </fieldset>

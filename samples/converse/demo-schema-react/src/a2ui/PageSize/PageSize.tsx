@@ -1,7 +1,7 @@
 import {useId, useOptimistic, useRef} from 'react';
 import type {PageSizeAction} from '@coveo/converse-schema';
 import {PageSizePropsSchema} from '@coveo/converse-schema/zod3';
-import {useGesture} from '../session-request.js';
+import {useGesture, useSessionBusy} from '../session-request.js';
 import {usePageChangeFocus} from '../use-page-change-focus.js';
 import styles from './PageSize.module.css';
 import {createSurfaceView} from '../surface-view.js';
@@ -16,6 +16,7 @@ export const PageSize = createSurfaceView(
 
     const [pageSize, addOptimisticPageSize] = useOptimistic(props.pageSize);
     const startGesture = useGesture();
+    const busy = useSessionBusy();
     const container = useRef<HTMLDivElement>(null);
     const markPageChange = usePageChangeFocus(container, 'PageSize', 'setPageSize');
 
@@ -53,6 +54,7 @@ export const PageSize = createSurfaceView(
           id={selectId}
           className={styles.select}
           value={currentPageSize ?? ''}
+          disabled={busy}
           onChange={handleChange}
         >
           {options.map((size) => (

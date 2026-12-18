@@ -1,6 +1,6 @@
 import {type RefObject, useLayoutEffect, useRef} from 'react';
 import {focusNearestResults} from './results-focus.js';
-import {useSurfaceLocked} from './session-request.js';
+import {useSessionBusy} from './session-request.js';
 
 interface PendingRemoval {
   index: number;
@@ -12,19 +12,19 @@ interface PendingRemoval {
  * breadbox does: focus moves to the button now at the removed one's position (in the breadbox, the
  * next value or the clear-all button), or to the results once `section` has no buttons left, or is
  * gone. A button that is still rendered gets focus back. Focus elsewhere on the page is left alone,
- * including focus the shopper moves while the removal is answered. It waits for the surface to
- * unlock: a locked surface's buttons are disabled and can't take focus.
+ * including focus the shopper moves while the removal is answered. It waits for the session to be
+ * free: until then the buttons are disabled and can't take focus.
  */
 export function useRemovalFocus(
   section: RefObject<HTMLElement | null>,
   renderedValues: unknown
 ): (index: number) => void {
   const pending = useRef<PendingRemoval | null>(null);
-  const locked = useSurfaceLocked();
+  const busy = useSessionBusy();
 
   useLayoutEffect(() => {
     const removal = pending.current;
-    if (!removal || locked) {
+    if (!removal || busy) {
       return;
     }
     pending.current = null;
@@ -38,7 +38,7 @@ export function useRemovalFocus(
     } else {
       focusNearestResults(removal.container);
     }
-  }, [renderedValues, locked, section]);
+  }, [renderedValues, busy, section]);
 
   return (index: number) => {
     const current = section.current;

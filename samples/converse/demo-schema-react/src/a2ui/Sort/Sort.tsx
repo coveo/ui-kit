@@ -1,6 +1,6 @@
 import {useId, useOptimistic} from 'react';
 import {SortPropsSchema, type SortAction, type SortCriterion} from '@coveo/converse-schema/zod3';
-import {useGesture} from '../session-request.js';
+import {useGesture, useSessionBusy} from '../session-request.js';
 import styles from './Sort.module.css';
 import {createSurfaceView} from '../surface-view.js';
 
@@ -23,6 +23,7 @@ export const Sort = createSurfaceView(
 
     const [appliedSort, addOptimisticSort] = useOptimistic(props.appliedSort);
     const startGesture = useGesture();
+    const busy = useSessionBusy();
 
     const handleSortChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
       const selectedIndex = Number(event.target.value);
@@ -52,6 +53,7 @@ export const Sort = createSurfaceView(
           id={selectId}
           className={styles.select}
           value={selectedIndex >= 0 ? selectedIndex : 0}
+          disabled={busy}
           onChange={handleSortChange}
         >
           {availableSorts.map((sort, index) => (
