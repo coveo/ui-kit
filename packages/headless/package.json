@@ -10,7 +10,8 @@
     "directory": "packages/headless"
   },
   "files": [
-    "dist/"
+    "dist/",
+    "!dist/**/*.stats.json"
   ],
   "type": "module",
   "main": "./dist/cjs/headless.cjs",
