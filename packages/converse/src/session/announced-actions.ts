@@ -98,6 +98,22 @@ function readConcurrentActions(
   );
 }
 
+const ANNOUNCEMENT_READERS: ReadonlyMap<string, (entry: unknown) => unknown> = new Map<
+  string,
+  (entry: unknown) => unknown
+>([
+  ['turnOpeningActions', readActionNames],
+  ['concurrentActions', readConcurrentActions],
+]);
+
+/**
+ * The reader of a surface's entry under the metadata `key`, which gives `undefined` for a malformed
+ * entry; `undefined` when `key` holds no announcement.
+ */
+export function announcementReader(key: string): ((entry: unknown) => unknown) | undefined {
+  return ANNOUNCEMENT_READERS.get(key);
+}
+
 /** `undefined` when the action is not concurrent. */
 export function concurrentAction(
   activities: readonly Activity[],
