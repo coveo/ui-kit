@@ -1,0 +1,19 @@
+{
+  "knownDifferences": [
+    {
+      "reason": "The mock announces productClick, updateCart and documentClick as log-only, as Converse ADR-021 describes. Agent Gateway answers productClick and updateCart as ordinary actions and announces no action as log-only yet, pending the backend team's analytics work.",
+      "difference": "onlyMock",
+      "kind": "concurrentActions",
+      "actionsByComponent": {
+        "ProductList": ["productClick", "updateCart"],
+        "ProductCarousel": ["productClick", "updateCart"],
+        "ProductSummary": ["productClick", "updateCart"],
+        "ProductResearchCard": ["productClick", "updateCart", "documentClick"],
+        "ComparisonTable": ["documentClick"]
+      },
+      "policy": {
+        "logOnly": true
+      }
+    }
+  ]
+}
