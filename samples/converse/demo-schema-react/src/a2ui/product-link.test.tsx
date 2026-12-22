@@ -4,6 +4,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import {renderProductCardCartActions} from '../cart/AddToCartControl/product-card-cart-actions.js';
 import {CartProvider} from '../cart/CartProvider.js';
 import {createFakeCartStore} from '../test/fake-cart-store.js';
+import {PRICE_CASES} from '../test/price-cases.js';
 import {mountSurface, type MountSurfaceConfig} from './mount-surface.harness.js';
 import {ProductCardActionsContext} from './ProductCard/product-card-actions.js';
 import {linkedProduct, ProductPagesContext, type ProductPages} from './product-link.js';
@@ -172,7 +173,7 @@ describe('linkedProduct', () => {
   };
 
   it("keeps the product's rating, availability, deepest category, color and badges", () => {
-    expect(linkedProduct(WETSUIT, 200)).toEqual({
+    expect(linkedProduct(WETSUIT)).toEqual({
       productId: 'wetsuit-black',
       name: 'Wetsuit',
       price: 200,
@@ -194,13 +195,10 @@ describe('linkedProduct', () => {
       ec_images: ['https://example.com/red.png'],
     };
 
-    const linked = linkedProduct(
-      {...WETSUIT, children: [WETSUIT, red], totalNumberOfChildren: 5},
-      200
-    );
+    const linked = linkedProduct({...WETSUIT, children: [WETSUIT, red], totalNumberOfChildren: 5});
 
     expect(linked.variants).toEqual([
-      linkedProduct(WETSUIT, 200),
+      linkedProduct(WETSUIT),
       expect.objectContaining({
         productId: 'wetsuit-red',
         color: 'Red',
@@ -211,11 +209,27 @@ describe('linkedProduct', () => {
     expect(linked.variantCount).toBe(5);
   });
 
+  describe.each(PRICE_CASES)('with $case', ({prices, price, originalPrice}) => {
+    const priced = {...WETSUIT, ec_price: undefined, ...prices} as typeof WETSUIT;
+
+    it('keeps the price the product shows', () => {
+      expect(linkedProduct(priced)).toMatchObject({price, originalPrice});
+    });
+
+    it('keeps the price a variant shows', () => {
+      const linked = linkedProduct({...WETSUIT, children: [priced]});
+
+      expect(linked.variants?.[0]).toMatchObject({price, originalPrice});
+    });
+  });
+
   it('sets every field, undefined when the product has none, so that keeping it replaces what was kept', () => {
-    const linked = linkedProduct(
-      {permanentid: 'leash', analyticsRef: 'djE.bGVhc2g', ec_name: 'Leash', additionalFields: {}},
-      undefined
-    );
+    const linked = linkedProduct({
+      permanentid: 'leash',
+      analyticsRef: 'djE.bGVhc2g',
+      ec_name: 'Leash',
+      additionalFields: {},
+    });
 
     expect(Object.keys(linked).sort()).toEqual(
       [

@@ -4,6 +4,7 @@ import {afterEach, describe, expect, it} from 'vitest';
 import {mountSurface} from '../../a2ui/mount-surface.harness.js';
 import {ProductCardActionsContext} from '../../a2ui/ProductCard/product-card-actions.js';
 import {createFakeCartStore, type FakeCartStore} from '../../test/fake-cart-store.js';
+import {PRICE_CASES} from '../../test/price-cases.js';
 import {CartProvider} from '../CartProvider.js';
 import {renderProductCardCartActions} from './product-card-cart-actions.js';
 
@@ -14,7 +15,6 @@ const WETSUIT = {
   ec_name: 'ThermoFlex Winter Wetsuit',
   ec_brand: 'Rip Curl',
   ec_price: 449.99,
-  ec_promo_price: 399.99,
   ec_images: ['https://example.com/wetsuit.webp', 'https://example.com/wetsuit-back.webp'],
   clickUri: 'https://example.com/products/wetsuit',
   additionalFields: {},
@@ -25,7 +25,7 @@ const WETSUIT_LINE = {
   name: 'ThermoFlex Winter Wetsuit',
   imageUrl: 'https://example.com/wetsuit.webp',
   clickUri: 'https://example.com/products/wetsuit',
-  unitPrice: 399.99,
+  unitPrice: 449.99,
 };
 
 function cartWrapper(store: FakeCartStore) {
@@ -54,7 +54,7 @@ function mountCarousel(store: FakeCartStore, products: unknown[]) {
 }
 
 describe('add to cart from product cards', () => {
-  it('adds a carousel product with its promo price, first image and page', async () => {
+  it('adds a carousel product with its price, first image and page', async () => {
     const store = createFakeCartStore();
     mountCarousel(store, [WETSUIT]);
 
@@ -65,6 +65,21 @@ describe('add to cart from product cards', () => {
 
     expect(store.add).toHaveBeenCalledWith(WETSUIT_LINE, 1);
   });
+
+  it.each(PRICE_CASES)(
+    'adds a product at its displayed price for $case',
+    async ({prices, price}) => {
+      const store = createFakeCartStore();
+      const {ec_price: _price, ...wetsuit} = WETSUIT;
+      mountCarousel(store, [{...wetsuit, ...prices}]);
+
+      fireEvent.click(
+        await screen.findByRole('button', {name: 'Add to cart, ThermoFlex Winter Wetsuit'})
+      );
+
+      expect(store.add.mock.calls[0][0]).toMatchObject({unitPrice: price});
+    }
+  );
 
   it('adds the product of a research card', async () => {
     const store = createFakeCartStore();

@@ -3,6 +3,7 @@ import {screen, cleanup, waitFor} from '@testing-library/react';
 import {mountSurface} from '../mount-surface.harness.js';
 import type {ConverseCatalogOptions} from '../components.js';
 import {formatDocumentSize} from '../RelatedDocuments/RelatedDocumentList.js';
+import {expectDisplayedPrices, PRICE_CASES} from '../../test/price-cases.js';
 
 /**
  * ProductResearchCard is a `createComponentImplementation` implementation driven by the generic binder,
@@ -93,12 +94,17 @@ describe('ProductResearchCard', () => {
       'https://example.com/wetsuit.webp'
     );
     expect(screen.queryByText('Rip Curl')).not.toBeNull();
-    // Prefers the promo price over the regular price.
-    expect(screen.queryByText('$399.99')).not.toBeNull();
-    expect(screen.queryByText('$449.99')).toBeNull();
     expect(screen.queryByRole('img', {name: 'Rated 3.6 out of 5'})).not.toBeNull();
     expect(screen.queryByText(SUMMARY)).not.toBeNull();
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(BULLETS);
+  });
+
+  it.each(PRICE_CASES)('shows the displayed price for $case', async (priceCase) => {
+    const {ec_price: _price, ec_promo_price: _promoPrice, ...product} = PRODUCT;
+    mountResearchCard({...product, ...priceCase.prices});
+
+    const card = await screen.findByRole('article', {name: /^Product research/});
+    expectDisplayedPrices(card, priceCase);
   });
 
   it('rounds the rating to one decimal and drops a trailing zero', async () => {

@@ -69,11 +69,18 @@ a.name::after {
   color: var(--color-text-muted);
 }
 
+.pricing {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
 .price {
   font-size: var(--font-size-md);
   font-weight: 700;
   color: var(--color-text-primary);
-  margin-top: auto;
 }
 
 .actions {
