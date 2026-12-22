@@ -27,7 +27,7 @@ import type {A2uiMessage, DiscoveredSurface} from '@coveo/converse';
 import {turnSurfacesTarget} from './results-focus.js';
 import {TurnFailedContext} from './ProgressBlock/ProgressBlock.js';
 import {A2UISkeleton} from './Skeleton/Skeleton.js';
-import {useReportedActionError, useSurfaceLocked} from './session-request.js';
+import {useReportedActionError, useSessionBusy, useSurfaceLocked} from './session-request.js';
 import {
   ActionErrorMessage,
   ActionErrorNotesContext,
@@ -231,23 +231,37 @@ export function TurnSurfaces({surfaces, latest, isStreaming, expired = false}: T
   const interactive = latest && !restored;
   const surfaceIds = useMemo(() => surfaces.map((surface) => surface.surfaceId), [surfaces]);
   const locked = useSurfaceLocked() && interactive;
+  const busy = useSessionBusy() && interactive;
   // The turn that streams is disabled without dimming, so its content arrives at full strength.
   const dimmed = locked && !isStreaming;
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
 
-  // Disabling the fieldset drops focus to the body, so the control the shopper used gets it back.
+  const disabledControl = useRef<HTMLElement | null>(null);
+
+  // Disabling a control drops focus to the body. While the session is busy, remember the last used
+  // control once a request disables it; when the session is free, give it focus back if it is
+  // still the last used control and nothing else has focus. A blocking request can follow another
+  // before the session shows as free, so the lock is watched too.
   useEffect(() => {
     const control = lastUsedControl;
+    if (busy) {
+      if (control && fieldsetRef.current?.contains(control) && control.matches(':disabled')) {
+        disabledControl.current = control;
+      }
+      return;
+    }
+    const disabled = disabledControl.current;
+    disabledControl.current = null;
     if (
-      !locked &&
-      control &&
-      fieldsetRef.current?.contains(control) &&
+      disabled &&
+      disabled === control &&
+      fieldsetRef.current?.contains(disabled) &&
       document.activeElement === document.body
     ) {
       // Without `preventScroll`, the page would jump back to a follow-up chip once its answer ends.
-      control.focus({preventScroll: true});
+      disabled.focus({preventScroll: true});
     }
-  }, [locked]);
+  }, [busy, locked]);
 
   if (surfaceIds.length === 0) {
     return null;

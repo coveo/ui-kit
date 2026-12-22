@@ -3,6 +3,7 @@ import {type CategoryFacetAction, CategoryFacetPropsSchema} from '@coveo/convers
 import {HighlightedText} from '../../components/HighlightedText/HighlightedText.js';
 import {FacetSearchMoreMatches} from '../FacetSearchMoreMatches/FacetSearchMoreMatches.js';
 import {ChevronLeftIcon, SearchIcon} from '../icons/index.js';
+import {useSessionBusy} from '../session-request.js';
 import {useOptimisticFacetSearch} from '../use-optimistic-facet-search.js';
 import {useOptimisticCategoryFacet} from './use-optimistic-category-facet.js';
 import styles from './CategoryFacet.module.css';
@@ -46,6 +47,7 @@ export const CategoryFacet = createSurfaceView(
 
     const search = useOptimisticFacetSearch(props.facetSearch?.query ?? '', dispatch);
     const optimisticFacet = useOptimisticCategoryFacet(props, dispatch);
+    const busy = useSessionBusy();
 
     const {displayName, facetSearch, canShowMoreValues, canShowLessValues} = props;
     const {ancestry = [], selected, children = []} = optimisticFacet.values;
@@ -113,6 +115,7 @@ export const CategoryFacet = createSurfaceView(
                       data-testid={`facet-search-result-${result.path.join('/')}`}
                       aria-label={`${result.value} (${result.numberOfResults}) under ${parentLabel}`}
                       onClick={() => optimisticFacet.descendInto(result)}
+                      disabled={busy}
                     >
                       <span className={styles.searchResultValue}>
                         <span className={styles.valueLabel}>
@@ -144,6 +147,7 @@ export const CategoryFacet = createSurfaceView(
               <FacetSearchMoreMatches
                 query={searchQuery}
                 testId={`facet-search-show-more-${props.field}`}
+                disabled={busy}
                 onShowMore={() => dispatch({event: {name: 'showMoreSearchResults', context: {}}})}
               />
             )}
@@ -158,6 +162,7 @@ export const CategoryFacet = createSurfaceView(
                     className={styles.backLink}
                     style={indentStyle(0)}
                     onClick={() => optimisticFacet.clearPath()}
+                    disabled={busy}
                   >
                     <ChevronLeftIcon className={styles.chevron} />
                     <span className={styles.valueLabel}>{ALL_CATEGORIES_LABEL}</span>
@@ -172,6 +177,7 @@ export const CategoryFacet = createSurfaceView(
                     className={styles.backLink}
                     style={indentStyle(0)}
                     onClick={() => optimisticFacet.selectAncestor(parent.path)}
+                    disabled={busy}
                   >
                     <ChevronLeftIcon className={styles.chevron} />
                     <span className={styles.valueLabel}>{parent.value}</span>
@@ -200,6 +206,7 @@ export const CategoryFacet = createSurfaceView(
                     className={styles.value}
                     style={indentStyle(selected ? 2 : 0)}
                     onClick={() => optimisticFacet.descendInto(child)}
+                    disabled={busy}
                   >
                     <span className={styles.valueLabel}>{child.value}</span>
                     <span className={styles.count}>({child.numberOfResults})</span>
@@ -214,6 +221,7 @@ export const CategoryFacet = createSurfaceView(
                 className={styles.showValuesButton}
                 data-testid={`facet-show-less-${props.field}`}
                 onClick={() => dispatch({event: {name: 'showLessValues', context: {}}})}
+                disabled={busy}
               >
                 - Show less
               </button>
@@ -224,6 +232,7 @@ export const CategoryFacet = createSurfaceView(
                 className={styles.showValuesButton}
                 data-testid={`facet-show-more-${props.field}`}
                 onClick={() => dispatch({event: {name: 'showMoreValues', context: {}}})}
+                disabled={busy}
               >
                 + Show more
               </button>

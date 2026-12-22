@@ -114,15 +114,58 @@ const WITH_GROUPED_LIST = [
   },
 ] as unknown as A2uiMessage[];
 
+/** The page size select beside a facet whose search shows results. */
+const WITH_FACET_SEARCH = [
+  ...surfaceMessages(SURFACE_ID),
+  {
+    version: '1.0',
+    updateComponents: {
+      surfaceId: SURFACE_ID,
+      components: [
+        {id: ROOT_COMPONENT_ID, component: 'LayoutStack', children: ['page_size', 'color']},
+        {id: 'page_size', component: 'PageSize', pageSize: {'@path': '/state/root/pageSize'}},
+        {
+          id: 'color',
+          component: 'RegularFacet',
+          field: 'ec_color',
+          displayName: 'Color',
+          hasActiveValues: false,
+          canShowMoreValues: false,
+          canShowLessValues: false,
+          values: [],
+          facetSearch: {'@path': '/state/color/facetSearch'},
+        },
+      ],
+    },
+  },
+  {
+    version: '1.0',
+    updateDataModel: {
+      surfaceId: SURFACE_ID,
+      path: '/state/color/facetSearch',
+      value: {query: 'bl', canShowMoreResults: false, results: []},
+    },
+  },
+] as unknown as A2uiMessage[];
+
 const MESSAGES = surfaceMessages(SURFACE_ID);
 
 /** A session whose request in flight locks the surface, or that is idle. */
 const LOCKED = requestSnapshot({kind: 'prompt', turnId: 'turn'});
 const UNLOCKED = requestSnapshot(undefined);
+/** A facet search, which holds the session without locking the surface. */
+const SEARCHING = requestSnapshot({
+  kind: 'action',
+  component: 'RegularFacet',
+  name: 'search',
+  surfaceId: SURFACE_ID,
+  sourceComponentId: 'facet',
+  turnId: 'turn',
+});
 
-function lockedSource(locked: boolean) {
+function lockedSource(locked: boolean, searching = false) {
   return {
-    getSnapshot: () => (locked ? LOCKED : UNLOCKED),
+    getSnapshot: () => (locked ? LOCKED : searching ? SEARCHING : UNLOCKED),
     subscribe: () => () => {},
   };
 }
@@ -134,18 +177,20 @@ const loading = (surfaceId: string) => [
 function Turn({
   interactive,
   locked = false,
+  searching = false,
   isStreaming = false,
   cart = createFakeCartStore(),
   messages = MESSAGES,
 }: {
   interactive: boolean;
   locked?: boolean;
+  searching?: boolean;
   isStreaming?: boolean;
   cart?: FakeCartStore;
   messages?: A2uiMessage[];
 }) {
   return (
-    <SessionRequestProvider value={lockedSource(locked)}>
+    <SessionRequestProvider value={lockedSource(locked, searching)}>
       <CartProvider store={cart}>
         <ProductCardActionsContext.Provider value={renderProductCardCartActions}>
           <ConverseA2UIStream catalog={CATALOG} messages={messages} onAction={ignoreAction}>
@@ -301,6 +346,64 @@ describe('TurnSurfaces while a request is in flight', () => {
 
     expect(document.activeElement).toBe(select);
     expect(focus).toHaveBeenCalledWith({preventScroll: true});
+  });
+
+  it('disables a control without locking the turn during a facet search, then gives focus back', async () => {
+    const {rerender} = renderTurnSurfaces(true);
+    await waitFor(() => expect(isDisabled(pageSizeSelect())).toBe(false));
+    const select = pageSizeSelect() as HTMLSelectElement;
+    select.focus();
+    select.blur();
+
+    rerender(<Turn interactive searching />);
+    expect(isDisabled(select)).toBe(true);
+    expect(turnFieldset()?.disabled).toBe(false);
+    expect(turnFieldset()?.hasAttribute('aria-busy')).toBe(false);
+
+    rerender(<Turn interactive />);
+    expect(document.activeElement).toBe(select);
+  });
+
+  it('leaves the focus on the body when the control the shopper left was never disabled', async () => {
+    const cart = createFakeCartStore();
+    const {rerender} = render(<Turn interactive cart={cart} messages={WITH_PRODUCTS} />);
+    const link = await screen.findByRole('link', {name: 'Wetsuit'});
+    link.focus();
+    link.blur();
+
+    rerender(<Turn interactive searching cart={cart} messages={WITH_PRODUCTS} />);
+    rerender(<Turn interactive cart={cart} messages={WITH_PRODUCTS} />);
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('leaves the focus on the body when the shopper pressed another control during the request', async () => {
+    const {rerender} = render(<Turn interactive messages={WITH_FACET_SEARCH} />);
+    await waitFor(() => expect(isDisabled(pageSizeSelect())).toBe(false));
+    const select = pageSizeSelect() as HTMLSelectElement;
+    select.focus();
+    select.blur();
+
+    rerender(<Turn interactive searching messages={WITH_FACET_SEARCH} />);
+    // Safari records the press of a button without focusing it.
+    fireEvent.pointerDown(screen.getByRole('button', {name: 'Clear Color search'}));
+    rerender(<Turn interactive messages={WITH_FACET_SEARCH} />);
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('gives focus back to the facet search field when a blocking request follows the search', async () => {
+    const {rerender} = render(<Turn interactive messages={WITH_FACET_SEARCH} />);
+    const field = await screen.findByRole('textbox', {name: 'Search Color'});
+    field.focus();
+
+    rerender(<Turn interactive searching messages={WITH_FACET_SEARCH} />);
+    // A browser drops the focus of a control its fieldset disables; jsdom keeps it.
+    field.blur();
+    rerender(<Turn interactive locked messages={WITH_FACET_SEARCH} />);
+    rerender(<Turn interactive messages={WITH_FACET_SEARCH} />);
+
+    expect(document.activeElement).toBe(field);
   });
 
   it('gives focus back to a control pressed without receiving focus', async () => {

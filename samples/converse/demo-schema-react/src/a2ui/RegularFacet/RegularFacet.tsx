@@ -2,6 +2,7 @@ import {type RegularFacetAction, RegularFacetPropsSchema} from '@coveo/converse-
 import {HighlightedText} from '../../components/HighlightedText/HighlightedText.js';
 import {FacetSearchMoreMatches} from '../FacetSearchMoreMatches/FacetSearchMoreMatches.js';
 import {SearchIcon} from '../icons/index.js';
+import {useSessionBusy} from '../session-request.js';
 import {useOptimisticFacetSearch} from '../use-optimistic-facet-search.js';
 import {useOptimisticRegularFacet} from './use-optimistic-regular-facet.js';
 import styles from './RegularFacet.module.css';
@@ -26,6 +27,7 @@ export const RegularFacet = createSurfaceView(
     const dispatch = (action: RegularFacetAction) => dispatchAction(action);
     const search = useOptimisticFacetSearch(props.facetSearch?.query ?? '', dispatch);
     const optimisticFacet = useOptimisticRegularFacet(props, dispatch);
+    const busy = useSessionBusy();
 
     const {displayName, hasActiveValues, canShowMoreValues, canShowLessValues} = props;
     const facetSearch = props.facetSearch ?? {query: '', results: [], canShowMoreResults: false};
@@ -46,6 +48,7 @@ export const RegularFacet = createSurfaceView(
             className={styles.checkbox}
             data-testid={testId}
             checked={isSelected}
+            disabled={busy}
             onChange={() => optimisticFacet.toggleSelect(value, numberOfResults)}
           />
           <span className={styles.valueLabel}>
@@ -69,6 +72,7 @@ export const RegularFacet = createSurfaceView(
               type="button"
               className={styles.clearButton}
               onClick={optimisticFacet.clearAll}
+              disabled={busy}
               aria-label={`Clear ${displayName} selections`}
             >
               Clear
@@ -121,6 +125,7 @@ export const RegularFacet = createSurfaceView(
               <FacetSearchMoreMatches
                 query={facetSearch.query ?? ''}
                 testId={`facet-search-show-more-${props.field}`}
+                disabled={busy}
                 onShowMore={() => dispatch({event: {name: 'showMoreSearchResults', context: {}}})}
               />
             )}
@@ -144,6 +149,7 @@ export const RegularFacet = createSurfaceView(
                 className={styles.showValuesButton}
                 data-testid={`facet-show-less-${props.field}`}
                 onClick={() => dispatch({event: {name: 'showLessValues', context: {}}})}
+                disabled={busy}
               >
                 - Show less
               </button>
@@ -154,6 +160,7 @@ export const RegularFacet = createSurfaceView(
                 className={styles.showValuesButton}
                 data-testid={`facet-show-more-${props.field}`}
                 onClick={() => dispatch({event: {name: 'showMoreValues', context: {}}})}
+                disabled={busy}
               >
                 + Show more
               </button>

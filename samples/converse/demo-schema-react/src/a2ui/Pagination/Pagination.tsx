@@ -1,7 +1,7 @@
 import {useOptimistic, useRef} from 'react';
 import type {PaginationAction} from '@coveo/converse-schema';
 import {PaginationPropsSchema} from '@coveo/converse-schema/zod3';
-import {useGesture} from '../session-request.js';
+import {useGesture, useSessionBusy} from '../session-request.js';
 import {usePageChangeFocus} from '../use-page-change-focus.js';
 import styles from './Pagination.module.css';
 import {createSurfaceView} from '../surface-view.js';
@@ -16,6 +16,7 @@ export const Pagination = createSurfaceView(
 
     const [heldPage, addOptimisticPage] = useOptimistic(props.page);
     const startGesture = useGesture();
+    const busy = useSessionBusy();
     const navigation = useRef<HTMLElement>(null);
     const markPageChange = usePageChangeFocus(navigation, 'Pagination', 'selectPage');
 
@@ -58,7 +59,7 @@ export const Pagination = createSurfaceView(
         <button
           className={styles.navButton}
           onClick={() => handlePageChange(page - 1)}
-          disabled={page <= 0}
+          disabled={busy || page <= 0}
           aria-label="Previous page"
           type="button"
         >
@@ -73,6 +74,7 @@ export const Pagination = createSurfaceView(
               onClick={() => handlePageChange(i)}
               aria-label={`Page ${i + 1}`}
               aria-current={i === page ? 'page' : undefined}
+              disabled={busy}
               type="button"
             >
               {i + 1}
@@ -83,7 +85,7 @@ export const Pagination = createSurfaceView(
         <button
           className={styles.navButton}
           onClick={() => handlePageChange(page + 1)}
-          disabled={page >= totalPages - 1}
+          disabled={busy || page >= totalPages - 1}
           aria-label="Next page"
           type="button"
         >

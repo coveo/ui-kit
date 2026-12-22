@@ -27,6 +27,16 @@
   opacity: 0.55;
 }
 
+/* One disabled look for the controls of a turn that is not locked; a locked turn dims whole. */
+.surfaces:enabled :is(button, input, select):disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.surfaces:enabled label:has(:disabled) {
+  cursor: not-allowed;
+}
+
 .readOnly :is(button, input, select):disabled,
 .readOnly label:has(:disabled) {
   pointer-events: none;

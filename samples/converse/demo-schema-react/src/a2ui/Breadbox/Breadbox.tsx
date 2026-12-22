@@ -4,6 +4,7 @@ import {CloseIcon} from '../icons/index.js';
 import {breadboxValues} from './breadbox-values.js';
 import {useOptimisticBreadbox} from './use-optimistic-breadbox.js';
 import {useRemovalFocus} from '../use-removal-focus.js';
+import {useSessionBusy} from '../session-request.js';
 import styles from './Breadbox.module.css';
 import {createSurfaceView} from '../surface-view.js';
 
@@ -23,6 +24,7 @@ export const Breadbox = createSurfaceView(
     const {facets, deselect, clearAll} = useOptimisticBreadbox(props, dispatch);
     const section = useRef<HTMLElement>(null);
     const keepFocusAfterRemoving = useRemovalFocus(section, facets);
+    const busy = useSessionBusy();
 
     if (facets.length === 0) {
       return null;
@@ -50,6 +52,7 @@ export const Breadbox = createSurfaceView(
                   className={styles.breadcrumb}
                   title={title}
                   aria-label={`Remove filter on ${title}`}
+                  disabled={busy}
                   onClick={() => {
                     keepFocusAfterRemoving(index);
                     deselect(value.payload);
@@ -67,6 +70,7 @@ export const Breadbox = createSurfaceView(
               type="button"
               className={styles.clearAll}
               aria-label="Clear all filters"
+              disabled={busy}
               onClick={() => {
                 keepFocusAfterRemoving(breadcrumbs.length);
                 clearAll();
