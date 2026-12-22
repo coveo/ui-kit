@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // SSM parameter holding the shared Turborepo remote-cache token.
-const SSM_PARAMETER_NAME = '/turborepo/token';
+const SSM_PARAMETER_NAME = '/turborepo/read-token';
 
 const runCommandAndReturnText = (command) =>
   new Promise((resolve, reject) => {
