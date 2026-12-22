@@ -2,6 +2,28 @@
 
 The releases up to 0.13.0 were published as `@coveo/thermidor`.
 
+## 0.17.0
+
+### Minor Changes
+
+- [#9476](https://github.com/coveo/ui-kit/pull/9476) [`8fbace4`](https://github.com/coveo/ui-kit/commit/8fbace4a81b0e2e58ebe41d784efcf0e4ee00ca8) - Tell why the endpoint rejected a request before streaming: a failed `Turn`, `SessionInitialization`, `ActionError` and `ConcurrentFailure` carry the HTTP status of the rejection as `httpStatus`, such as `401` or `419` for an access token the endpoint refused.
+  
+  - `errorCode` now also holds the `errorCode` of the rejection's JSON body, as it holds a `RUN_ERROR`'s code.
+  - `httpStatus` is absent for a network error, a `RUN_ERROR`, a stream that breaks and a request never sent. A request sent again after a conflict or a transient failure reports its last attempt.
+  - `error` messages are unchanged.
+  - `serialize()` keeps a turn's and the initialization's `httpStatus`. The serialized `version` stays 8: an earlier snapshot, which has none, restores as before.
+
+- [#9477](https://github.com/coveo/ui-kit/pull/9477) [`f9b0342`](https://github.com/coveo/ui-kit/commit/f9b034260c00cca72fbdd29bc89eb408b2632bc0) - Renew an expired access token on a live session with the new `renewAccessToken` option of `createSession` and `createPrivateSession`.
+  
+  - Before a request, the session renews a JWT that expires within 60 seconds. Log-only and page actions are sent at once instead, so they survive a navigation.
+  - When the endpoint rejects a request's token with a `401` or `419` before streaming, the session renews it and sends the request once more, so the turn, `initialize` or action doesn't fail.
+  - The new token must belong to the same caller: the endpoint refuses another caller's token with a `403`, which is never renewed.
+  - The session now reads `accessToken` once, when it is created, so a getter on the configuration no longer replaces the token: use `renewAccessToken`.
+
+### Patch Changes
+
+- [#9479](https://github.com/coveo/ui-kit/pull/9479) [`ddf0839`](https://github.com/coveo/ui-kit/commit/ddf0839d7514f4deb74a6aa7a23b3e8abdb677fd) - The README and the reference documentation of `PageAction` no longer limit `@coveo/converse-schema`'s `SessionShellAction` to a value TypeScript has narrowed: from `@coveo/converse-schema` 1.0.0-beta.67, it type-checks wherever it is passed to `dispatchAction`. The README installs `@coveo/converse-schema@1.0.0-beta.67`.
+
 ## 0.16.0
 
 ### Minor Changes
