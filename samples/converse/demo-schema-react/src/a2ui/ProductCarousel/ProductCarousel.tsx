@@ -1,11 +1,11 @@
 import {useState, useRef, useEffect, useCallback} from 'react';
 
-import {createComponentImplementation} from '@a2ui/react';
 import type {Product} from '@coveo/converse-schema';
 import {ProductCarouselPropsSchema} from '@coveo/converse-schema/zod3';
 import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {A2UIProductCard} from '../ProductCard/ProductCard.js';
 import {linkedProduct} from '../product-link.js';
+import {createSurfaceView} from '../surface-view.js';
 import styles from './ProductCarousel.module.css';
 
 /**
@@ -15,17 +15,14 @@ import styles from './ProductCarousel.module.css';
  * through `ProductCardActionsContext`. Opening a product sends `productClick`, and a cart change
  * from a card `updateCart`, each with the product's `analyticsRef`.
  */
-export const ProductCarousel = createComponentImplementation(
+export const ProductCarousel = createSurfaceView(
   {
     name: 'ProductCarousel',
     schema: ProductCarouselPropsSchema,
   },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
+  ({props, dispatch}) => {
     const products = props.products ?? [];
-    const analytics = useAnalyticsActions(context);
+    const analytics = useAnalyticsActions(dispatch);
     const heading = props.heading ?? '';
     const trackRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);

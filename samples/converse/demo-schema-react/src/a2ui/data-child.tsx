@@ -55,9 +55,9 @@ export function DataChild({id}: {id: string}) {
   if (!context || !implementation || !('render' in implementation)) {
     return null;
   }
-  // TODO(a2ui-react context): `render` and `context` are deprecated in @a2ui/react 0.16. Draw the
-  // child through its implementation's `view({node, buildChild})` once the slots are child
-  // references the renderer resolves into nodes.
+  // `render` and `context` are deprecated since @a2ui/react 0.16, but `view` takes a node, and the
+  // renderer resolves nodes only for the child references in a component's props, which these
+  // slots are not yet. The child keeps its `render`, drawn with a `ComponentContext` built here.
   const Render = (implementation as ReactComponentImplementation).render;
   return <Render context={context} buildChild={NO_CHILDREN} />;
 }

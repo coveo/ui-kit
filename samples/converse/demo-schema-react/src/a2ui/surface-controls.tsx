@@ -1,6 +1,7 @@
 import {createContext, useContext, useLayoutEffect, type ReactNode} from 'react';
-import {useA2uiSurface, type ReactComponentImplementation} from '@a2ui/react';
+import {useA2uiSurface} from '@a2ui/react';
 import {useComponentActionError} from './session-request.js';
+import type {SurfaceViewImplementation} from './surface-view.js';
 import styles from './surfaces.module.css';
 
 /**
@@ -86,13 +87,8 @@ export function ActionErrorMessage({message}: {message: string}) {
 }
 
 /** Says, next to a node, that the last action it dispatched failed. */
-function ComponentActionErrorNote({
-  surfaceId,
-  componentId,
-}: {
-  surfaceId: string;
-  componentId: string;
-}) {
+function ComponentActionErrorNote({componentId}: {componentId: string}) {
+  const surfaceId = useA2uiSurface()?.id ?? '';
   const notes = useContext(ActionErrorNotesContext);
   // Layout, so the block never draws the same failure for a paint.
   useLayoutEffect(() => notes?.add(componentId), [notes, componentId]);
@@ -100,13 +96,7 @@ function ComponentActionErrorNote({
   return message === undefined ? null : <ActionErrorMessage message={message} />;
 }
 
-/** {@link ComponentActionErrorNote} for a node drawn through its `view`, on the surface it is in. */
-function ViewActionErrorNote({componentId}: {componentId: string}) {
-  const surfaceId = useA2uiSurface()?.id ?? '';
-  return <ComponentActionErrorNote surfaceId={surfaceId} componentId={componentId} />;
-}
-
-function SurfaceControls({children}: {children: ReactNode}) {
+function SurfaceControls({componentId, children}: {componentId: string; children: ReactNode}) {
   const earlier = useContext(EarlierTurnContext);
   return (
     <fieldset
@@ -116,6 +106,7 @@ function SurfaceControls({children}: {children: ReactNode}) {
       role="none"
     >
       {children}
+      <ComponentActionErrorNote componentId={componentId} />
     </fieldset>
   );
 }
@@ -126,31 +117,9 @@ function SurfaceControls({children}: {children: ReactNode}) {
  * after it. Other controls, such as opening a product or adding it to the cart, change nothing on
  * the surface, since their analytics actions only log, and stay enabled.
  *
- * A surface draws a component through its `view`, and falls back to its `render` without one, so
- * both are wrapped.
+ * The frame wraps both the component's `view`, which a surface draws, and its `render`, which a
+ * bundle slot draws.
  */
-export function actsOnSurface(
-  component: ReactComponentImplementation
-): ReactComponentImplementation {
-  const {render: Render, view: View} = component;
-  return {
-    ...component,
-    render: (props) => (
-      <SurfaceControls>
-        <Render {...props} />
-        <ComponentActionErrorNote
-          surfaceId={props.context.dataContext.surface?.id ?? ''}
-          componentId={props.context.componentModel.id}
-        />
-      </SurfaceControls>
-    ),
-    ...(View && {
-      view: (props) => (
-        <SurfaceControls>
-          <View {...props} />
-          <ViewActionErrorNote componentId={props.node.componentId} />
-        </SurfaceControls>
-      ),
-    }),
-  };
+export function actsOnSurface(component: SurfaceViewImplementation): SurfaceViewImplementation {
+  return component.framed(SurfaceControls);
 }

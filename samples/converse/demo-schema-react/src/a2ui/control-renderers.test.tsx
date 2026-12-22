@@ -356,6 +356,8 @@ describe('Sort', () => {
     await waitFor(() =>
       expect(lastAction()).toMatchObject({
         name: 'selectSort',
+        surfaceId: 'test-surface',
+        sourceComponentId: 'root',
         context: {sort: {sortCriteria: 'fields', fields: [{field: 'ec_price', direction: 'asc'}]}},
       })
     );

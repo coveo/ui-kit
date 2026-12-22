@@ -1,10 +1,10 @@
 import {useId} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import {ProductResearchCardPropsSchema} from '@coveo/converse-schema/zod3';
 import {useAnalyticsActions, type AnalyticsProduct} from '../analytics-actions.js';
 import {A2UIProductCard} from '../ProductCard/ProductCard.js';
 import {linkedProduct} from '../product-link.js';
 import {A2UISkeleton} from '../Skeleton/Skeleton.js';
+import {createSurfaceView} from '../surface-view.js';
 import {
   DEFAULT_MAX_LINKS,
   RelatedDocumentList,
@@ -39,18 +39,15 @@ export function createProductResearchCard({
 }: ProductResearchCardOptions = {}) {
   const linkLimit = toLinkLimit(maxLinks);
 
-  return createComponentImplementation(
+  return createSurfaceView(
     {
       name: 'ProductResearchCard',
       schema: ProductResearchCardPropsSchema,
     },
-    // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-    // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-    // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-    ({props, context}) => {
+    ({props, dispatch}) => {
       const {product, summary, bullets, relatedDocuments} = props;
       const documentsHeadingId = useId();
-      const analytics = useAnalyticsActions(context);
+      const analytics = useAnalyticsActions(dispatch);
       if (product === undefined || summary === undefined || bullets === undefined) {
         return <A2UISkeleton componentType="ProductResearchCard" />;
       }

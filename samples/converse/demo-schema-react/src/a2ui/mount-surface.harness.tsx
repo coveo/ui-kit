@@ -22,7 +22,7 @@ import {A2UISurface, ConverseA2UIStream} from './surfaces.js';
  *     surface data model.
  *   - `children` are additional component nodes the root mounts by id via `buildChild`.
  *   - `dataModel` are `updateDataModel` writes (`{ path, value }`) that resolve the bindings.
- *   - actions dispatched through `context.dispatchAction` reach the session's handler as the
+ *   - actions a component dispatches to its surface reach the session's handler as the
  *     message processor's `{ name, surfaceId, sourceComponentId, context, timestamp }` payload;
  *     tests assert them via `lastAction()` / `actions`.
  */

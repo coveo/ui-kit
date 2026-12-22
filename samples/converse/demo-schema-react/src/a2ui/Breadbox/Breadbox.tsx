@@ -1,11 +1,11 @@
 import {useRef} from 'react';
-import {createComponentImplementation} from '@a2ui/react';
 import {type BreadboxAction, BreadboxPropsSchema} from '@coveo/converse-schema/zod3';
 import {CloseIcon} from '../icons/index.js';
 import {breadboxValues} from './breadbox-values.js';
 import {useOptimisticBreadbox} from './use-optimistic-breadbox.js';
 import {useRemovalFocus} from '../use-removal-focus.js';
 import styles from './Breadbox.module.css';
+import {createSurfaceView} from '../surface-view.js';
 
 /**
  * A2-UI component for the `breadbox`, laid out like the Atomic commerce breadbox: a "Filters:"
@@ -13,16 +13,13 @@ import styles from './Breadbox.module.css';
  * is active. Removals are optimistic: the value leaves the breadbox at once while the facets and
  * the results catch up with the response.
  */
-export const Breadbox = createComponentImplementation(
+export const Breadbox = createSurfaceView(
   {
     name: 'Breadbox',
     schema: BreadboxPropsSchema,
   },
-  // TODO(a2ui-react context): `context` is deprecated in @a2ui/react 0.16. Build this through
-  // `view({node, buildChild})` (or a shared helper): props from `useNodeView`, and dispatch with
-  // `useA2uiSurface()?.dispatchAction(action, node.componentId)`.
-  ({props, context}) => {
-    const dispatch = (action: BreadboxAction) => context.dispatchAction(action);
+  ({props, dispatch: dispatchAction}) => {
+    const dispatch = (action: BreadboxAction) => dispatchAction(action);
     const {facets, deselect, clearAll} = useOptimisticBreadbox(props, dispatch);
     const section = useRef<HTMLElement>(null);
     const keepFocusAfterRemoving = useRemovalFocus(section, facets);
