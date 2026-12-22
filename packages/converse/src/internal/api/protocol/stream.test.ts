@@ -69,4 +69,35 @@ describe('readEventStream()', () => {
 
     expect(onError).toHaveBeenCalledTimes(1);
   });
+
+  it('should reject with AbortError and leave no unhandled rejection when the abort errors the stream mid-read', async () => {
+    const controller = new AbortController();
+    // Like a fetch body sharing the signal: the abort errors the stream before
+    // readEventStream's own abort listener cancels its reader.
+    const stream = new ReadableStream<Uint8Array>({
+      start(streamController) {
+        controller.signal.addEventListener('abort', () =>
+          streamController.error(new DOMException('This operation was aborted', 'AbortError'))
+        );
+        streamController.enqueue(new TextEncoder().encode('data: first\n\n'));
+      },
+    });
+    const unhandledRejection = vi.fn();
+    process.on('unhandledRejection', unhandledRejection);
+
+    try {
+      await expect(
+        readEventStream({
+          stream,
+          onEvent: () => controller.abort(),
+          signal: controller.signal,
+        })
+      ).rejects.toMatchObject({name: 'AbortError'});
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(unhandledRejection).not.toHaveBeenCalled();
+    } finally {
+      process.off('unhandledRejection', unhandledRejection);
+    }
+  });
 });
