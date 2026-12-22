@@ -9,6 +9,7 @@
  * page actions of `SessionShell` (ADR-022), which name no surface.
  */
 
+import type {PlatformEnvironment} from '@/src/internal/api/organization-endpoint.js';
 import {rejectionOf} from '@/src/internal/api/protocol/error-handling.js';
 import {readEventStream} from '@/src/internal/api/protocol/stream.js';
 import {parseSSEEvent} from '@/src/internal/api/protocol/sse-parser.js';
@@ -49,6 +50,7 @@ export interface ConcurrentActionsOptions {
   config: {
     contracts: ContractsSchema;
     organizationId: string;
+    environment?: PlatformEnvironment;
     endpoint?: string;
   };
   /** The navigator context and its locale; throws when the locale is missing or blank. */
@@ -347,7 +349,12 @@ export function createConcurrentActions({
       }
       return client.call(
         request,
-        {organizationId: config.organizationId, accessToken, endpoint: config.endpoint},
+        {
+          organizationId: config.organizationId,
+          environment: config.environment,
+          accessToken,
+          endpoint: config.endpoint,
+        },
         callOptions
       );
     }, tokenOptions);
