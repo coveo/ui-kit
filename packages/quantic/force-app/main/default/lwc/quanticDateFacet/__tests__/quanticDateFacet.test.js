@@ -28,6 +28,7 @@ const selectors = {
   facetBody: '[data-testid="facet__body"]',
   facetCollapseToggle: 'lightning-button-icon',
   facetValue: 'c-quantic-facet-value',
+  facetValueContainer: '.facet__value-container',
 };
 
 const exampleStartDate = '2025-1-1';
@@ -103,6 +104,13 @@ const functionsMocks = {
 
 // @ts-ignore
 mockHeadlessLoader.registerToStore = functionsMocks.registerToStore;
+
+async function rerenderWithNewFacetState() {
+  const facetController = functionsMocks.buildDateFacet.mock.results[0].value;
+  facetController.state = {...facetController.state};
+  functionsMocks.facetStateSubscriber.mock.calls[0][0]();
+  await flushPromises();
+}
 
 function prepareHeadlessState() {
   // @ts-ignore
@@ -389,6 +397,63 @@ describe('c-quantic-date-facet', () => {
         expect(facetValueElements.length).toBe(expectedFacetValues.length);
         expectedFacetValues.forEach((facetValue, index) => {
           expect(facetValueElements[index].item).toEqual(facetValue);
+        });
+      });
+
+      describe('when two facet values share the same label', () => {
+        const firstValue = {
+          start: '2025/01/01@00:00:00',
+          end: '2025/01/02@00:00:00',
+          numberOfResults: 10,
+        };
+        const secondValue = {
+          start: '2025/01/02@00:00:00',
+          end: '2025/01/03@00:00:00',
+          numberOfResults: 4,
+        };
+
+        beforeEach(() => {
+          facetState = {
+            ...initialFacetState,
+            values: [firstValue, secondValue],
+          };
+        });
+
+        async function clickSecondFacetValue() {
+          const element = createTestComponent({
+            ...defaultOptions,
+            formattingFunction: () => 'Same label',
+          });
+          await flushPromises();
+          const facetValueElements = element.shadowRoot.querySelectorAll(
+            selectors.facetValue
+          );
+          facetValueElements[1].shadowRoot
+            .querySelector(selectors.facetValueContainer)
+            .click();
+          await flushPromises();
+          return facetValueElements;
+        }
+
+        it('should call the controller function toggleSelect with the clicked value', async () => {
+          await clickSecondFacetValue();
+
+          expect(functionsMocks.toggleSelect).toHaveBeenCalledTimes(1);
+          expect(functionsMocks.toggleSelect).toHaveBeenCalledWith(
+            expect.objectContaining(secondValue)
+          );
+        });
+
+        it('should set the focus back on the clicked value after the facet renders again', async () => {
+          const facetValueElements = await clickSecondFacetValue();
+          const setFocusSpies = Array.from(facetValueElements).map(
+            (facetValueElement) => jest.spyOn(facetValueElement, 'setFocus')
+          );
+
+          await rerenderWithNewFacetState();
+
+          expect(setFocusSpies[1]).toHaveBeenCalledTimes(1);
+          expect(setFocusSpies[0]).not.toHaveBeenCalled();
         });
       });
 

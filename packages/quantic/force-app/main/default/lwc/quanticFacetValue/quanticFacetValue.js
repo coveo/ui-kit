@@ -119,7 +119,7 @@ export default class QuanticFacetValue extends LightningElement {
     this.dispatchEvent(
       new CustomEvent('quantic__selectvalue', {
         detail: {
-          value: this.formattedFacetValue,
+          item: this.item,
         },
       })
     );
@@ -134,7 +134,7 @@ export default class QuanticFacetValue extends LightningElement {
       this.dispatchEvent(
         new CustomEvent('quantic__selectvalue', {
           detail: {
-            value: this.formattedFacetValue,
+            item: this.item,
           },
         })
       );
