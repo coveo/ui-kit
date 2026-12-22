@@ -1,8 +1,6 @@
 import dayjs, {type ConfigType} from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
 
-dayjs.extend(customParseFormat);
-
 /**
  * The date format supported by the Search API.
  */
@@ -12,6 +10,7 @@ const API_DATE_MINIMUM = '1401-01-01';
 export type AbsoluteDate = string | number | Date;
 
 export function parseDate(date: ConfigType, format?: string) {
+  dayjs.extend(customParseFormat);
   const parsedDate = dayjs(date, format);
   if (!parsedDate.isValid() && !format) {
     return dayjs(date, API_DATE_FORMAT);

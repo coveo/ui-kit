@@ -5,9 +5,6 @@ import utc from 'dayjs/plugin/utc.js';
 import type {PlatformEnvironment} from '../../utils/url-utils.js';
 import type {CoveoFramework} from '../../utils/version.js';
 
-dayjs.extend(utc);
-dayjs.extend(timezone);
-
 export interface CoreConfigurationState<Analytics extends CoreAnalyticsState = CoreAnalyticsState> {
   /**
    * The access token to use to authenticate requests against the Coveo endpoints. Typically, this will be an API key or search token that grants the privileges to execute queries and push usage analytics data in the target Coveo organization.
@@ -181,12 +178,18 @@ interface KnowledgeState {
   debugAgentSession?: boolean;
 }
 
+function guessTimezone() {
+  dayjs.extend(utc);
+  dayjs.extend(timezone);
+  return dayjs.tz.guess();
+}
+
 export const getConfigurationInitialState: () => ConfigurationState = () => ({
   organizationId: '',
   accessToken: '',
   search: {
     locale: 'en-US',
-    timezone: dayjs.tz.guess(),
+    timezone: guessTimezone(),
     authenticationProviders: [],
   },
   analytics: {
