@@ -1,7 +1,7 @@
 import {act, render, renderHook} from '@testing-library/react';
 import type {ReactNode} from 'react';
 import {describe, expect, it, vi} from 'vitest';
-import type {ActionError, SessionRequest} from '@coveo/converse';
+import type {ActionError, SessionRequest, SessionSnapshot} from '@coveo/converse';
 import {
   hasFailed,
   isBlocking,
@@ -12,8 +12,8 @@ import {
   useComponentActionError,
   useDispatchOutcome,
   useLatestWhenFree,
-  type SurfaceAction,
   type QuerySubmitter,
+  type SurfaceAction,
   type SessionRequestSource,
 } from './session-request.js';
 import {requestSnapshot} from '../test/fake-session-requests.js';
@@ -29,7 +29,6 @@ function fakeSession(concurrent: readonly SurfaceAction[] = []) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    cancel: vi.fn(),
     dispatchAction: vi.fn(async () => {}),
   };
   const setRequest = (next: SessionRequest | undefined, actionError?: ActionError) => {
@@ -41,10 +40,10 @@ function fakeSession(concurrent: readonly SurfaceAction[] = []) {
   return {session: session as SessionRequestSource & QuerySubmitter, setRequest};
 }
 
-const SUGGESTION: SessionRequest = {
+const SHELL_ACTION: SessionRequest = {
   kind: 'action',
   component: 'QuerySuggestions',
-  name: 'fetchSuggestions',
+  name: 'removeRecentQuery',
   surfaceId: 'shell',
   sourceComponentId: 'query_suggestions',
 };
@@ -56,9 +55,9 @@ function withSession(session: SessionRequestSource) {
 }
 
 describe('isBlocking', () => {
-  it('keeps the surfaces usable while suggestions are fetched', () => {
-    expect(isBlocking(SUGGESTION)).toBe(false);
-    expect(isBlocking({...SUGGESTION, component: 'NextActionsBar'})).toBe(true);
+  it('keeps the surfaces usable while a facet is searched', () => {
+    expect(isBlocking({...SHELL_ACTION, component: 'RegularFacet', name: 'search'})).toBe(false);
+    expect(isBlocking({...SHELL_ACTION, component: 'NextActionsBar'})).toBe(true);
     expect(isBlocking({kind: 'initialize'})).toBe(true);
   });
 
@@ -77,8 +76,8 @@ describe('isBlocking', () => {
   });
 
   it('keeps the surfaces usable while recent queries are removed or cleared', () => {
-    expect(isBlocking({...SUGGESTION, name: 'removeRecentQuery'})).toBe(false);
-    expect(isBlocking({...SUGGESTION, name: 'clearRecentQueries'})).toBe(false);
+    expect(isBlocking({...SHELL_ACTION, name: 'removeRecentQuery'})).toBe(false);
+    expect(isBlocking({...SHELL_ACTION, name: 'clearRecentQueries'})).toBe(false);
   });
 });
 
@@ -104,22 +103,9 @@ describe('isConcurrentInFlight and hasFailed', () => {
     const failure = {...listed, message: 'Refused'};
     const concurrentFailure = {...requestSnapshot(undefined), concurrentFailures: [failure]};
 
-    expect(hasFailed(concurrentFailure, suggestions, true)).toBe(true);
-    expect(hasFailed(concurrentFailure, {...suggestions, sourceComponentId: 'other'}, true)).toBe(
-      false
-    );
-    expect(hasFailed(concurrentFailure, suggestions, false)).toBe(false);
-  });
-
-  it("reads an ordinary dispatch's failure from actionError only", () => {
-    const ordinaryFailure = requestSnapshot(undefined, {...listed, message: 'Refused'});
-
-    expect(hasFailed(ordinaryFailure, suggestions, false)).toBe(true);
-    expect(hasFailed(ordinaryFailure, {...suggestions, name: 'removeRecentQuery'}, false)).toBe(
-      false
-    );
-    expect(hasFailed(ordinaryFailure, suggestions, true)).toBe(false);
-    expect(hasFailed(requestSnapshot(undefined), suggestions, false)).toBe(false);
+    expect(hasFailed(concurrentFailure, suggestions)).toBe(true);
+    expect(hasFailed(concurrentFailure, {...suggestions, sourceComponentId: 'other'})).toBe(false);
+    expect(hasFailed(requestSnapshot(undefined, failure), suggestions)).toBe(false);
   });
 });
 
@@ -142,10 +128,10 @@ const failedPageChange: ActionError = {
   sourceComponentId: 'pagination',
 };
 
-const failedSuggestion: ActionError = {
+const failedRecentQueryEdit: ActionError = {
   message: 'Bad gateway',
   component: 'QuerySuggestions',
-  name: 'fetchSuggestions',
+  name: 'removeRecentQuery',
   surfaceId: 'shell',
   sourceComponentId: 'query_suggestions',
 };
@@ -159,8 +145,8 @@ describe('useActionError', () => {
     expect(actionErrorOn('another-block', failedPageChange)).toBeUndefined();
   });
 
-  it('does not report a failed suggestion', () => {
-    expect(actionErrorOn('shell', failedSuggestion)).toBeUndefined();
+  it('does not report a failed recent-query edit', () => {
+    expect(actionErrorOn('shell', failedRecentQueryEdit)).toBeUndefined();
   });
 
   it('does not report a failed analytics action', () => {
@@ -188,23 +174,17 @@ describe('useComponentActionError', () => {
     expect(actionErrorAt('another-block', 'pagination', failedPageChange)).toBeUndefined();
   });
 
-  it('does not report a failed suggestion', () => {
-    expect(actionErrorAt('shell', 'query_suggestions', failedSuggestion)).toBeUndefined();
+  it('does not report a failed recent-query edit', () => {
+    expect(actionErrorAt('shell', 'query_suggestions', failedRecentQueryEdit)).toBeUndefined();
   });
 });
 
 describe('useLatestWhenFree', () => {
-  function mount(
-    initial: string,
-    {
-      concurrent,
-      sessionConcurrent = [],
-    }: {concurrent?: SurfaceAction; sessionConcurrent?: readonly SurfaceAction[]} = {}
-  ) {
-    const {session, setRequest} = fakeSession(sessionConcurrent);
+  function mount(initial: string) {
+    const {session, setRequest} = fakeSession();
     const send = vi.fn();
     function Consumer({value}: {value: string}) {
-      useLatestWhenFree(value, send, concurrent);
+      useLatestWhenFree(value, send);
       return null;
     }
     const view = render(
@@ -244,47 +224,9 @@ describe('useLatestWhenFree', () => {
     expect(view.send.mock.calls).toEqual([['kay']]);
   });
 
-  it('sends each value at once while the session is busy when the session sends the action concurrently', () => {
-    const view = mount('', {
-      concurrent: {surfaceId: 'shell', name: 'fetchSuggestions'},
-      sessionConcurrent: [{surfaceId: 'shell', name: 'fetchSuggestions'}],
-    });
-    view.setRequest({kind: 'prompt', turnId: 'turn'});
-
-    view.change('k');
-    view.change('ka');
-
-    expect(view.send.mock.calls).toEqual([['k'], ['ka']]);
-  });
-
-  it('holds values back while the session is busy when the session does not send the action concurrently', () => {
-    const view = mount('', {concurrent: {surfaceId: 'shell', name: 'fetchSuggestions'}});
-    view.setRequest({kind: 'prompt', turnId: 'turn'});
-
-    view.change('k');
-    expect(view.send).not.toHaveBeenCalled();
-
-    view.setRequest(undefined);
-    expect(view.send.mock.calls).toEqual([['k']]);
-  });
-
-  it('holds values back while the session is busy when the session sends the action concurrently from another surface only', () => {
-    const view = mount('', {
-      concurrent: {surfaceId: 'shell', name: 'fetchSuggestions'},
-      sessionConcurrent: [{surfaceId: 'other', name: 'fetchSuggestions'}],
-    });
-    view.setRequest({kind: 'prompt', turnId: 'turn'});
-
-    view.change('k');
-    expect(view.send).not.toHaveBeenCalled();
-
-    view.setRequest(undefined);
-    expect(view.send.mock.calls).toEqual([['k']]);
-  });
-
   it('does not send the value last sent again', () => {
     const view = mount('surf');
-    view.setRequest(SUGGESTION);
+    view.setRequest({kind: 'prompt', turnId: 'turn'});
     view.setRequest(undefined);
     view.change('surf');
 
@@ -324,40 +266,19 @@ describe('submitQuery', () => {
 
     await submitQuery(session, 'kayaks');
 
-    expect(session.cancel).not.toHaveBeenCalled();
     expect(session.dispatchAction).toHaveBeenCalledWith({
       name: 'submitPrompt',
       payload: {prompt: 'kayaks'},
     });
   });
 
-  it('cancels a suggestion in flight and sends the prompt once the session is free', async () => {
+  it('waits for a facet search in flight, then sends the prompt', async () => {
     const {session, setRequest} = fakeSession();
-    setRequest(SUGGESTION);
+    setRequest({...SHELL_ACTION, component: 'RegularFacet', name: 'search'});
 
     const submitted = submitQuery(session, 'kayaks');
     await Promise.resolve();
 
-    expect(session.cancel).toHaveBeenCalledOnce();
-    expect(session.dispatchAction).not.toHaveBeenCalled();
-
-    setRequest(undefined);
-    await submitted;
-
-    expect(session.dispatchAction).toHaveBeenCalledWith({
-      name: 'submitPrompt',
-      payload: {prompt: 'kayaks'},
-    });
-  });
-
-  it('waits for a facet search in flight without cancelling it', async () => {
-    const {session, setRequest} = fakeSession();
-    setRequest({...SUGGESTION, component: 'RegularFacet', name: 'search'});
-
-    const submitted = submitQuery(session, 'kayaks');
-    await Promise.resolve();
-
-    expect(session.cancel).not.toHaveBeenCalled();
     expect(session.dispatchAction).not.toHaveBeenCalled();
 
     setRequest(undefined);
@@ -377,28 +298,32 @@ describe('useDispatchOutcome', () => {
     name: 'fetchSuggestions',
   };
 
-  it('reads an ordinary dispatch as failed when actionError names it as it resolves', async () => {
-    const {session, setRequest} = fakeSession();
-    const {result} = renderHook(() => useDispatchOutcome(), {wrapper: withSession(session)});
+  const listed = {component: 'QuerySuggestions', ...suggestions};
 
-    const failed = result.current(suggestions, () =>
-      setRequest(undefined, {...SUGGESTION, message: 'Boom'})
-    );
-    await expect(failed).resolves.toBe('failed');
-
-    const applied = result.current(suggestions, () => setRequest(undefined));
-    await expect(applied).resolves.toBe('applied');
-  });
-
-  it('reads a concurrent dispatch as superseded while a later one is in flight', async () => {
+  function outcomeOf(snapshot: Partial<SessionSnapshot>) {
     const {session} = fakeSession([suggestions]);
     const {result} = renderHook(() => useDispatchOutcome(), {wrapper: withSession(session)});
-    const snapshot = {
-      ...session.getSnapshot(),
-      concurrentRequests: [{...SUGGESTION, component: 'QuerySuggestions'}],
-    };
-    session.getSnapshot = () => snapshot;
+    session.getSnapshot = () => ({...requestSnapshot(undefined), ...snapshot});
+    return result.current(suggestions, () => {});
+  }
 
-    await expect(result.current(suggestions, () => {})).resolves.toBe('superseded');
+  it('reads a dispatch as superseded while a later one is in flight', async () => {
+    await expect(outcomeOf({concurrentRequests: [listed]})).resolves.toBe('superseded');
+  });
+
+  it('reads a dispatch as failed when concurrentFailures lists it, and as applied otherwise', async () => {
+    await expect(outcomeOf({concurrentFailures: [{...listed, message: 'Boom'}]})).resolves.toBe(
+      'failed'
+    );
+    await expect(outcomeOf({actionError: {...listed, message: 'Boom'}})).resolves.toBe('applied');
+  });
+
+  it('sends nothing once the session no longer announces the action', async () => {
+    const {session} = fakeSession();
+    const {result} = renderHook(() => useDispatchOutcome(), {wrapper: withSession(session)});
+    const dispatch = vi.fn();
+
+    await expect(result.current(suggestions, dispatch)).resolves.toBe('skipped');
+    expect(dispatch).not.toHaveBeenCalled();
   });
 });

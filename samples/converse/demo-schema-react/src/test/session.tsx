@@ -63,11 +63,11 @@ export function run(messages: readonly object[], metadata?: Record<string, unkno
 
 /**
  * The run a producer answers `initialize` with: the session shell and the session's keys, with the
- * AG-UI `metadata` given.
+ * AG-UI `metadata` given, if any: by default, one announcing `fetchSuggestions` as concurrent.
  */
 export function shellRun(
   surfaceId = SHELL_SURFACE_ID,
-  metadata?: Record<string, unknown>
+  metadata: Record<string, unknown> | null = concurrentSuggestions(surfaceId)
 ): object[] {
   return run(
     [
@@ -93,7 +93,7 @@ export function shellRun(
         },
       },
     ],
-    metadata
+    metadata ?? undefined
   );
 }
 
@@ -105,12 +105,16 @@ function concurrentSuggestions(surfaceId = SHELL_SURFACE_ID): Record<string, unk
 export const INSTANT_PRODUCTS_ID = 'instant_products';
 
 /**
- * The session shell with `InstantProducts` beside `QuerySuggestions`, announcing
- * `fetchInstantProducts` as concurrent and cached, as the producer does.
+ * The session shell with `InstantProducts` beside `QuerySuggestions`, announcing the
+ * `concurrentActions` given: by default `fetchSuggestions`, and `fetchInstantProducts` cached, as
+ * the producer does.
  */
 function instantProductsShellRun(
   surfaceId = SHELL_SURFACE_ID,
-  announced: Record<string, unknown> | null = {}
+  concurrentActions: Record<string, unknown> = {
+    fetchSuggestions: {},
+    fetchInstantProducts: {cache: {ttlMs: 60_000}},
+  }
 ): object[] {
   return run(
     [
@@ -150,13 +154,7 @@ function instantProductsShellRun(
         },
       },
     ],
-    announced === null
-      ? undefined
-      : {
-          concurrentActions: {
-            [surfaceId]: {fetchInstantProducts: {cache: {ttlMs: 60_000}}, ...announced},
-          },
-        }
+    {concurrentActions: {[surfaceId]: concurrentActions}}
   );
 }
 
@@ -216,21 +214,13 @@ export function suggestionsRun(
 }
 
 /**
- * Answers `initialize` with the shell, and `fetchSuggestions` with two completions that extend its
- * query, `<query> boards` and `<query> wax`, or none for an empty query. Anything else gets an empty
- * run.
+ * Answers `initialize` with the shell, which announces `fetchSuggestions` as concurrent, and
+ * `fetchSuggestions` with two completions that extend its query, `<query> boards` and
+ * `<query> wax`, or none for an empty query. Anything else gets an empty run.
  */
 export const answerShell: ConverseHandler = (request) => {
   if (request.action?.name === 'initialize') {
     return sseResponse(shellRun());
-  }
-  return answerSuggestions(request);
-};
-
-/** Answers as {@link answerShell}, with the shell announcing `fetchSuggestions` as concurrent. */
-export const answerConcurrentSuggestionsShell: ConverseHandler = (request) => {
-  if (request.action?.name === 'initialize') {
-    return sseResponse(shellRun(SHELL_SURFACE_ID, concurrentSuggestions()));
   }
   return answerSuggestions(request);
 };
@@ -317,21 +307,10 @@ export const answerInstantProductsShell: ConverseHandler = (request) => {
 };
 
 /**
- * Answers as {@link answerInstantProductsShell}, with the shell announcing nothing as concurrent,
- * so it shows no products.
+ * Answers as {@link answerInstantProductsShell}, with the shell announcing only `fetchSuggestions`
+ * as concurrent, so it shows no products.
  */
 export const answerUnannouncedInstantProductsShell: ConverseHandler = (request, signal) => {
-  if (request.action?.name === 'initialize') {
-    return sseResponse(instantProductsShellRun(SHELL_SURFACE_ID, null));
-  }
-  return answerInstantProductsShell(request, signal);
-};
-
-/**
- * Answers as {@link answerInstantProductsShell}, with the shell also announcing `fetchSuggestions`
- * as concurrent.
- */
-export const answerConcurrentInstantProductsShell: ConverseHandler = (request, signal) => {
   if (request.action?.name === 'initialize') {
     return sseResponse(instantProductsShellRun(SHELL_SURFACE_ID, {fetchSuggestions: {}}));
   }

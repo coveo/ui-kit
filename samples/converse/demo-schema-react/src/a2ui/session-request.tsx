@@ -59,23 +59,20 @@ const ANALYTICS_ACTIONS = {
   ProductSummary: ['productClick', 'updateCart'],
 } satisfies ComponentActionNames<typeof ComponentContractsSchema>;
 
-/**
- * Facet searches, typing in the search box, recent-query edits and analytics actions keep the
- * surface usable.
- */
+/** Facet searches, recent-query edits and analytics actions keep the surface usable. */
 const NON_BLOCKING_ACTIONS: ComponentActionNames<typeof ComponentContractsSchema> = {
   CategoryFacet: ['clearSearch', 'search', 'showMoreSearchResults'],
-  QuerySuggestions: ['fetchSuggestions', 'clearRecentQueries', 'removeRecentQuery'],
+  QuerySuggestions: ['clearRecentQueries', 'removeRecentQuery'],
   RegularFacet: ['clearSearch', 'search', 'showMoreSearchResults'],
   ...ANALYTICS_ACTIONS,
 };
 
 /**
- * A failed suggestion or recent-query edit only leaves the search box as it was, and a failed
- * analytics action changes nothing the shopper sees.
+ * A failed recent-query edit only leaves the search box as it was, and a failed analytics action
+ * changes nothing the shopper sees.
  */
 const SILENT_FAILURES: ComponentActionNames<typeof ComponentContractsSchema> = {
-  QuerySuggestions: ['fetchSuggestions', 'clearRecentQueries', 'removeRecentQuery'],
+  QuerySuggestions: ['clearRecentQueries', 'removeRecentQuery'],
   ...ANALYTICS_ACTIONS,
 };
 
@@ -94,7 +91,10 @@ export function isBlocking(request: SessionRequest | undefined): boolean {
   );
 }
 
-/** The last failed action, while the session still reports it. A failed suggestion is not reported. */
+/**
+ * The last failed action, while the session still reports it. A failed recent-query edit is not
+ * reported.
+ */
 export function useReportedActionError(): ActionError | undefined {
   const source = useContext(SessionRequestContext);
   return useSyncExternalStore(
@@ -109,7 +109,7 @@ export function useReportedActionError(): ActionError | undefined {
 
 /**
  * Why the last action dispatched from `surfaceId` failed, while the session still reports it. A
- * failed suggestion is not reported.
+ * failed recent-query edit is not reported.
  */
 export function useActionError(surfaceId: string): string | undefined {
   const actionError = useReportedActionError();
@@ -118,7 +118,7 @@ export function useActionError(surfaceId: string): string | undefined {
 
 /**
  * Why the last action dispatched from the node `componentId` of `surfaceId` failed, while the
- * session still reports it. A failed suggestion is not reported.
+ * session still reports it. A failed recent-query edit is not reported.
  */
 export function useComponentActionError(
   surfaceId: string,
@@ -145,7 +145,7 @@ export function useActionFailed(): (component: string, name: string) => boolean 
   );
 }
 
-/** An action that `useLatestWhenFree` sends from a surface. */
+/** An action sent from a surface. */
 export interface SurfaceAction {
   surfaceId: string;
   name: string;
@@ -156,21 +156,12 @@ export interface SurfaceAction {
  * withholds a dispatch made while another request is in flight, so a value that changes meanwhile
  * replaces the one waiting. A falsy value is never sent, and lets the next value be sent even when
  * it repeats the last one.
- *
- * When the session sends `concurrent`'s action from its surface at once, whatever is in flight
- * (`session.isConcurrent`), the value is sent at once.
  */
-export function useLatestWhenFree<T>(
-  value: T,
-  send: (value: NonNullable<T>) => void,
-  concurrent?: SurfaceAction
-): void {
+export function useLatestWhenFree<T>(value: T, send: (value: NonNullable<T>) => void): void {
   const source = useContext(SessionRequestContext);
   const lastSent = useRef<T | undefined>(undefined);
   const latestSend = useRef(send);
   latestSend.current = send;
-  const surfaceId = concurrent?.surfaceId;
-  const concurrentName = concurrent?.name;
 
   useEffect(() => {
     if (!value) {
@@ -178,20 +169,14 @@ export function useLatestWhenFree<T>(
       return;
     }
     const flush = () => {
-      const snapshot = source.getSnapshot();
-      const free =
-        snapshot.request === undefined ||
-        (surfaceId !== undefined &&
-          concurrentName !== undefined &&
-          source.isConcurrent?.({surfaceId, name: concurrentName}) === true);
-      if (free && value !== lastSent.current) {
+      if (source.getSnapshot().request === undefined && value !== lastSent.current) {
         lastSent.current = value;
         latestSend.current(value as NonNullable<T>);
       }
     };
     flush();
     return source.subscribe(flush);
-  }, [source, value, surfaceId, concurrentName]);
+  }, [source, value]);
 }
 
 /** An action dispatched from a node. */
@@ -218,22 +203,11 @@ export function isConcurrentInFlight(snapshot: SessionSnapshot, action: NodeActi
 }
 
 /**
- * Whether the session reports the failure of `action`, on the path its dispatch took: `concurrent`
- * when `session.isConcurrent` said so just before it was dispatched. A concurrent action reports
- * the failure of its node's latest dispatch in `concurrentFailures`, kept until the node dispatches
- * it again; an action sent as the session's request reports it in `actionError`, cleared once
- * anything else is sent. Each path reads only its own, so a failure left on the other path, before
- * the producer's announcement changed, does not count.
+ * Whether the session reports the failure of the latest dispatch of the concurrent `action`, in
+ * `concurrentFailures`, kept until its node dispatches it again.
  */
-export function hasFailed(
-  snapshot: SessionSnapshot,
-  action: NodeAction,
-  concurrent: boolean
-): boolean {
-  const {actionError, concurrentFailures} = snapshot;
-  return concurrent
-    ? concurrentFailures.some((failure) => sameNodeAction(failure, action))
-    : actionError !== undefined && sameNodeAction(actionError, action);
+export function hasFailed(snapshot: SessionSnapshot, action: NodeAction): boolean {
+  return snapshot.concurrentFailures.some((failure) => sameNodeAction(failure, action));
 }
 
 /** Whether the latest dispatch of `action` awaits its answer beside the session's request. */
@@ -254,9 +228,9 @@ export function useConcurrentInFlight(action: NodeAction | undefined): boolean {
 /**
  * How a dispatch ended: `applied` when its answer was applied, `failed` when the session reports its
  * failure, `superseded` when a later dispatch of its node action is in flight, which brings the
- * answer to read.
+ * answer to read, and `skipped` when it was not sent, the session no longer announcing the action.
  */
-export type DispatchOutcome = 'applied' | 'failed' | 'superseded';
+export type DispatchOutcome = 'applied' | 'failed' | 'superseded' | 'skipped';
 
 /** Whether the session sends `action` beside its request (`session.isConcurrent`), as it changes. */
 export function useIsConcurrent(action: SurfaceAction | undefined): boolean {
@@ -273,13 +247,12 @@ export function useIsConcurrent(action: SurfaceAction | undefined): boolean {
 }
 
 /**
- * Dispatches `action` with `dispatch`, and resolves with how it ended once it resolves, on the path
- * it takes: concurrently when `session.isConcurrent` says so, as the session's request otherwise.
+ * Dispatches the concurrent `action` with `dispatch`, and resolves with how it ended once it
+ * resolves, read from its node's latest dispatch in `concurrentRequests` and `concurrentFailures`.
  *
- * A concurrent dispatch reads its node's latest dispatch in `concurrentRequests` and
- * `concurrentFailures`. An ordinary one is best effort: it failed when `actionError` names it as it
- * resolves, so a failure that another dispatch cleared meanwhile reads as applied, and so does a
- * dispatch cancelled for a prompt.
+ * The announcement is read again just before sending: the caller read it when it rendered, and the
+ * producer may have withdrawn it since, which would make the action the session's request. A source
+ * without `isConcurrent`, such as the idle one, announces nothing.
  */
 export function useDispatchOutcome(): (
   action: NodeAction,
@@ -288,27 +261,22 @@ export function useDispatchOutcome(): (
   const source = useContext(SessionRequestContext);
   return useCallback(
     async (action, dispatch) => {
-      const concurrent = source.isConcurrent?.(action) === true;
+      if (source.isConcurrent?.(action) !== true) {
+        return 'skipped';
+      }
       await dispatch();
       const snapshot = source.getSnapshot();
-      if (concurrent && isConcurrentInFlight(snapshot, action)) {
+      if (isConcurrentInFlight(snapshot, action)) {
         return 'superseded';
       }
-      return hasFailed(snapshot, action, concurrent) ? 'failed' : 'applied';
+      return hasFailed(snapshot, action) ? 'failed' : 'applied';
     },
     [source]
   );
 }
 
 /** What {@link submitQuery} needs from the session. */
-export type QuerySubmitter = Pick<
-  Session,
-  'getSnapshot' | 'subscribe' | 'cancel' | 'dispatchAction'
->;
-
-function isFetchSuggestions(request: SessionRequest | undefined): boolean {
-  return request?.kind === 'action' && request.name === 'fetchSuggestions';
-}
+export type QuerySubmitter = Pick<Session, 'getSnapshot' | 'subscribe' | 'dispatchAction'>;
 
 function whenFree(session: QuerySubmitter): Promise<void> {
   return new Promise((resolve) => {
@@ -331,18 +299,12 @@ export function retire(session: object): void {
 }
 
 /**
- * Sends `prompt` once the session is free, first cancelling a suggestion in flight so that it never
- * holds the submit back. Only a producer that does not announce `fetchSuggestions` as concurrent
- * makes a suggestion the session's request; its cancelled request may still hold the producer's
- * turn slot, and the session's conflict retry absorbs the prompt's `409`. A session retired
- * meanwhile gets nothing.
+ * Sends `prompt` once the session is free. Suggestions are answered beside the session's request,
+ * so only a request such as a facet search holds the prompt back. A session retired meanwhile gets
+ * nothing.
  */
 export async function submitQuery(session: QuerySubmitter, prompt: string): Promise<void> {
-  const {request} = session.getSnapshot();
-  if (request) {
-    if (isFetchSuggestions(request)) {
-      session.cancel();
-    }
+  if (session.getSnapshot().request) {
     await whenFree(session);
     if (retiredSessions.has(session)) {
       return;

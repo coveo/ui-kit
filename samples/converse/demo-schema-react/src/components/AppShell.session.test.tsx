@@ -92,14 +92,12 @@ describe('AppShell with the session shell', () => {
     expect((await findSearchBox()).disabled).toBe(false);
   });
 
-  it('cancels a suggestion in flight to send the submitted prompt', async () => {
+  it('sends the submitted prompt beside a suggestion in flight, without aborting it', async () => {
+    let aborted = false;
     const {requests} = renderApp((request, signal) => {
       if (request.action?.name === 'fetchSuggestions') {
-        return new Promise<Response>((_resolve, reject) =>
-          signal?.addEventListener('abort', () =>
-            reject(new DOMException('The request was aborted.', 'AbortError'))
-          )
-        );
+        signal?.addEventListener('abort', () => (aborted = true));
+        return new Promise<Response>(() => {});
       }
       return answerPrompts(request, signal);
     });
@@ -113,6 +111,7 @@ describe('AppShell with the session shell', () => {
 
     await waitFor(() => expect(requests.at(-1)?.message).toBe('kayaks'));
     await screen.findByLabelText('A2-UI surface answer-1');
+    expect(aborted).toBe(false);
   });
 
   it('keeps an expired conversation readable, its turns mounted, and sends it nothing', async () => {
