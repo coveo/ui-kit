@@ -98,6 +98,8 @@ CI's "Validate DTS API surface" job runs `pnpm run check:api` in every affected 
 1. From the repository root, run `pnpm exec turbo run update:api --filter=...<package name>`, for example `--filter=...@coveo/atomic`. Turbo builds first, and the `...` prefix also updates every package that depends on yours, since a change often shows in their reports too: a new Atomic component prop changes `atomic.api.md`, `atomic-components.api.md` and Atomic Angular's report. To update one package only, build it and run `pnpm run update:api` in its folder (`packages/atomic-angular/projects/atomic-angular` for Atomic Angular).
 2. Review the diff of every `api-report/` folder and commit it with your change.
 
+The job also runs in the merge queue, against everything already merged and queued ahead. When it fails there, or on a pull request that passed before, after another pull request that changes an API merged, rebase on the base branch, rerun step 1 and commit the updated reports.
+
 The report also flags what review should question, next to the declaration concerned:
 
 - `(undocumented)`: an export or member with no TSDoc comment.
