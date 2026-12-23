@@ -1,4 +1,7 @@
+import type {MockInstance} from 'vitest';
+import {InsightAPIClient} from '../../api/service/insight/insight-api-client.js';
 import * as InsightInterfaceActions from '../../features/insight-interface/insight-interface-actions.js';
+import {loadInsightInterfaceActions} from '../../features/insight-interface/insight-interface-actions-loader.js';
 import * as ConfigurationActions from '../../features/configuration/configuration-actions.js';
 import {generatedAnswerInsightAnalyticsClient} from '../../features/generated-answer/generated-answer-insight-analytics-actions.js';
 import {nextAnalyticsUsageWithServiceFeatureWarning} from '../engine.js';
@@ -24,6 +27,7 @@ function getSampleInsightEngineConfiguration(): InsightEngineConfiguration {
 describe('buildInsightEngine', () => {
   let options: InsightEngineOptions;
   let engine: InsightEngine;
+  let getInterfaceSpy: MockInstance<InsightAPIClient['getInterface']> | undefined;
 
   function initEngine() {
     engine = buildInsightEngine(options);
@@ -44,6 +48,8 @@ describe('buildInsightEngine', () => {
   });
 
   afterEach(() => {
+    getInterfaceSpy?.mockRestore();
+    getInterfaceSpy = undefined;
     vi.clearAllMocks();
   });
 
@@ -167,8 +173,29 @@ describe('buildInsightEngine', () => {
     });
   });
 
-  it('should dispatch the fetchInterface action', () => {
+  it('should dispatch the fetchInterface action with the insight id', () => {
     expect(fetchInterfaceSpy).toHaveBeenCalledTimes(1);
+    expect(fetchInterfaceSpy).toHaveBeenCalledWith({insightId: 'sample-insight-id'});
+  });
+
+  it('should set the insight id in the state as soon as the engine is built', () => {
+    expect(engine.state.insightConfiguration.insightId).toBe('sample-insight-id');
+  });
+
+  it('should request the interface of the configured insight id, and of the same one when fetched again', async () => {
+    getInterfaceSpy = vi
+      .spyOn(InsightAPIClient.prototype, 'getInterface')
+      .mockResolvedValue({success: {searchHub: 'some-hub', contextFields: {}}});
+    initEngine();
+
+    await engine.dispatch(loadInsightInterfaceActions(engine).fetch());
+
+    expect(getInterfaceSpy).toHaveBeenCalledTimes(2);
+    expect(getInterfaceSpy.mock.calls.map(([request]) => request.insightId)).toEqual([
+      'sample-insight-id',
+      'sample-insight-id',
+    ]);
+    expect(engine.state.searchHub).toBe('some-hub');
   });
 
   it('exposes an #executeFirstSearch method', () => {
