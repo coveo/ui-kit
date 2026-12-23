@@ -101,6 +101,8 @@ const selectors = {
   generatedAnswerDisclaimer: '[data-testid="generated-answer__disclaimer"]',
   generatedAnswerNoAnswerCard:
     '[data-testid="generated-answer__no-answer-card"]',
+  generatedAnswerNoAnswerHeader:
+    '[data-testid="generated-answer__no-answer-header"]',
   generatedAnswerNoAnswerMessage:
     '[data-testid="generated-answer__no-answer-message"]',
   generatedAnswerThread: 'c-quantic-generated-answer-thread',
@@ -1244,6 +1246,38 @@ describe('c-quantic-generated-answer', () => {
             expect(generatedAnswerCard).toBeNull();
             expect(generatedAnswerCardNoAnswer).not.toBeNull();
           });
+
+          it('should display the cannot answer card with the padding of the generated answer card', async () => {
+            const element = createTestComponent(
+              defaultOptions,
+              exampleAssignedElements
+            );
+            await flushPromises();
+
+            const noAnswerCard = element.shadowRoot.querySelector(
+              selectors.generatedAnswerNoAnswerCard
+            );
+            const noAnswerHeader = element.shadowRoot.querySelector(
+              selectors.generatedAnswerNoAnswerHeader
+            );
+            const noAnswerMessage = element.shadowRoot.querySelector(
+              selectors.generatedAnswerNoAnswerMessage
+            );
+
+            expect(noAnswerCard.classList).toContain('slds-p-around_none');
+            expect([...noAnswerHeader.classList]).toEqual(
+              expect.arrayContaining([
+                'slds-p-horizontal_large',
+                'slds-p-vertical_small',
+              ])
+            );
+            expect([...noAnswerMessage.classList]).toEqual(
+              expect.arrayContaining([
+                'slds-p-horizontal_large',
+                'slds-p-vertical_medium',
+              ])
+            );
+          });
         });
 
         describe('when no results are returned', () => {
@@ -1406,6 +1440,35 @@ describe('c-quantic-generated-answer', () => {
             expect(generatedAnswerCardNoAnswer).not.toBeNull();
             expect(generatedAnswerCardNoAnswerMessage.textContent).toBe(
               'No generated answer available.'
+            );
+          });
+
+          it('should display the cannot answer card with the padding of the generated answer card', async () => {
+            const element = createTestComponent();
+            await flushPromises();
+
+            const noAnswerCard = element.shadowRoot.querySelector(
+              selectors.generatedAnswerNoAnswerCard
+            );
+            const noAnswerHeader = element.shadowRoot.querySelector(
+              selectors.generatedAnswerNoAnswerHeader
+            );
+            const noAnswerMessage = element.shadowRoot.querySelector(
+              selectors.generatedAnswerNoAnswerMessage
+            );
+
+            expect(noAnswerCard.classList).toContain('slds-p-around_none');
+            expect([...noAnswerHeader.classList]).toEqual(
+              expect.arrayContaining([
+                'slds-p-horizontal_large',
+                'slds-p-vertical_small',
+              ])
+            );
+            expect([...noAnswerMessage.classList]).toEqual(
+              expect.arrayContaining([
+                'slds-p-horizontal_large',
+                'slds-p-vertical_medium',
+              ])
             );
           });
         });
