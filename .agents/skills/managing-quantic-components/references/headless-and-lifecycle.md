@@ -30,7 +30,7 @@ To create a new Lightning Web Component bundle, run from `packages/quantic`:
 sf lightning generate component --type lwc --name <componentName> --output-dir force-app/main/default/lwc
 ```
 
-> **Never create the component files manually.** The `sf` command ensures new components always use the latest configured version. Manually created `.js-meta.xml` files risk using an outdated version.
+> The `sf` command stamps the CLI's own API version in the `.js-meta.xml` file, which can be newer than the project's. Set `apiVersion` to `sourceApiVersion` from `sfdx-project.json` (or run `pnpm run lint:fix`), since `pnpm run lint:check` fails on any other value.
 
 ---
 

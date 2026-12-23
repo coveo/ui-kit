@@ -1,5 +1,6 @@
 import {testSearch, testInsight, expect} from './fixture';
 import {useCaseTestCases} from '../../../../../../playwright/utils/useCase';
+import {result as exampleResult} from '../../../../../playgroundComponents/main/lwc/exampleQuanticResultQuickview/result';
 
 const fixtures = {
   search: testSearch as typeof testSearch,
@@ -37,6 +38,51 @@ useCaseTestCases.forEach((useCase) => {
           'dewalt 20v cordless drill'
         );
         await expect(resultQuickview.quickviewFooter).toBeVisible();
+      });
+    });
+
+    test.describe('when the quickview is open', () => {
+      test.beforeEach(async ({resultQuickview, search}) => {
+        await search.mockQuickviewResponse(
+          '<html><body><div>dewalt 20v cordless drill</div></body></html>'
+        );
+        await expect(resultQuickview.quickviewButton).not.toBeDisabled();
+        const htmlResponsePromise = search.waitForQuickviewResponse();
+        await resultQuickview.quickviewButton.click();
+        await htmlResponsePromise;
+        await expect(resultQuickview.quickviewDialog).toBeVisible();
+      });
+
+      test('should set the result id on the slotted footer content', async ({
+        resultQuickview,
+      }) => {
+        await expect(resultQuickview.quickviewFooterContent).toHaveAttribute(
+          'data-id',
+          exampleResult.uniqueId
+        );
+      });
+
+      test('should move the focus to the result link when pressing Shift+Tab on the close button', async ({
+        resultQuickview,
+        page,
+      }) => {
+        const pageErrors: Error[] = [];
+        page.on('pageerror', (error) => pageErrors.push(error));
+
+        await resultQuickview.closeButton.focus();
+        await page.keyboard.press('Shift+Tab');
+
+        await expect(resultQuickview.headerResultLink).toBeFocused();
+        await expect(resultQuickview.quickviewDialog).toBeVisible();
+        expect(pageErrors).toEqual([]);
+      });
+
+      test('should move the focus back to the close button when the focus reaches the backdrop', async ({
+        resultQuickview,
+      }) => {
+        await resultQuickview.backdrop.focus();
+
+        await expect(resultQuickview.closeButton).toBeFocused();
       });
     });
 

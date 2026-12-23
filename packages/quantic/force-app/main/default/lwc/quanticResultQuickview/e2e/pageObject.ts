@@ -21,6 +21,28 @@ export class ResultQuickviewObject {
     return this.page.locator('slot[name="footer"]');
   }
 
+  get quickviewFooterContent(): Locator {
+    return this.page.locator('c-quantic-result-quickview div[slot="footer"]');
+  }
+
+  get quickviewDialog(): Locator {
+    // Not getByRole: on the search example page, the quickview is outside a
+    // result list, so the modal a11y handler sets aria-hidden on its branch.
+    return this.page.locator('c-quantic-result-quickview section[role="dialog"]');
+  }
+
+  get closeButton(): Locator {
+    return this.page.getByTestId('quickview-modal__close-button');
+  }
+
+  get headerResultLink(): Locator {
+    return this.quickviewDialog.locator('c-quantic-result-link a');
+  }
+
+  get backdrop(): Locator {
+    return this.page.locator('c-quantic-result-quickview .slds-backdrop_open');
+  }
+
   async receivedEvents(): Promise<Array<string>> {
     return this.page.locator('.event__received').allTextContents();
   }

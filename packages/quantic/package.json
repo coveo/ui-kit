@@ -25,9 +25,11 @@
   "scripts": {
     "lint:check:eslint": "eslint force-app/main/default/lwc/ force-app/playgroundComponents/main/lwc/",
     "lint:check:prettier": "prettier \"force-app/{,**}/*.{js,cls,trigger}\" --check",
+    "lint:check:api-version": "node scripts/lint/check-api-version.mjs",
     "lint:check": "turbo run lint:check:all",
     "lint:fix:eslint": "eslint --fix force-app/main/default/lwc/ force-app/playgroundComponents/main/lwc/",
     "lint:fix:prettier": "prettier \"force-app/{,**}/*.{js,cls,trigger}\" --write",
+    "lint:fix:api-version": "node scripts/lint/check-api-version.mjs --fix",
     "lint:fix": "turbo run lint:fix:all",
     "build:staticresources": "node build-static-resources.js",
     "dev": "node ../../utils/ci/rm-rf.mjs .localdevserver && pnpm run build:staticresources && pnpm run dev:sfdx",
