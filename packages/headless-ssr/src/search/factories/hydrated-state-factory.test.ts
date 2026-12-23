@@ -1,5 +1,4 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {getSampleSearchEngineConfiguration} from '@coveo/headless-src/app/search-engine/search-engine-configuration.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import {defineContext} from '../controllers/context/headless-context.ssr.js';
 import {defineSearchParameterManager} from '../controllers/search-parameter-manager/headless-search-parameter-manager.ssr.js';
@@ -7,6 +6,8 @@ import type {SearchCompletedAction} from '../types/build.js';
 import type {HydrateStaticStateParameters} from '../types/engine.js';
 import {buildFactory} from './build-factory.js';
 import {hydratedStaticStateFactory} from './hydrated-state-factory.js';
+import {buildSampleSearchEngineConfiguration} from '@coveo/headless-src/app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '@coveo/headless-src/test/sample-credentials.js';
 
 vi.mock('./build-factory.js');
 
@@ -15,7 +16,7 @@ describe('hydratedStaticStateFactory', () => {
     parameterManager: defineSearchParameterManager(),
     context: defineContext(),
   };
-  const options = {configuration: getSampleSearchEngineConfiguration()};
+  const options = {configuration: buildSampleSearchEngineConfiguration(testSampleCredentials)};
   const searchActions = [
     {type: 'search/executeSearch/fulfilled'},
     {type: 'search/executeSearch/fulfilled'},

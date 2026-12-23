@@ -1,7 +1,4 @@
-import {
-  type CommerceEngineConfiguration,
-  getSampleCommerceEngineConfiguration,
-} from '@coveo/headless/commerce';
+import {getSampleCommerceEngineConfiguration} from '@coveo/headless/commerce';
 import type {Meta, StoryObj as Story} from '@storybook/web-components-vite';
 import {html} from 'lit';
 import {listingResponses, MockCommerceApi} from '@coveo/platform-mock-api/commerce';
@@ -38,22 +35,19 @@ import '@/src/components/commerce/atomic-product-text/atomic-product-text.js';
 
 const mockCommerceApi = new MockCommerceApi();
 
-const {context, ...restOfConfiguration} = getSampleCommerceEngineConfiguration();
-
-const productListingEngineConfiguration: CommerceEngineConfiguration = {
-  context: {
-    ...context,
-    view: {
-      url: `${context.view.url}/browse/promotions/ui-kit-testing`,
-    },
-  },
-  ...restOfConfiguration,
-};
-
 async function initializeCommerceInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-commerce-interface');
   const commerceInterface = canvasElement.querySelector('atomic-commerce-interface');
-  await commerceInterface!.initialize(productListingEngineConfiguration);
+  const {context, ...restOfConfiguration} = await getSampleCommerceEngineConfiguration();
+  await commerceInterface!.initialize({
+    context: {
+      ...context,
+      view: {
+        url: `${context.view.url}/browse/promotions/ui-kit-testing`,
+      },
+    },
+    ...restOfConfiguration,
+  });
 }
 
 const meta: Meta = {

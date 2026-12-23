@@ -2,6 +2,7 @@ import {
   buildSearchEngine,
   getSampleSearchEngineConfiguration,
   type SearchEngine,
+  type SearchEngineConfiguration,
 } from '../app/search-engine/search-engine.js';
 import {
   buildCategoryFacet,
@@ -18,10 +19,14 @@ describe('category field suggestions', () => {
   let engine: SearchEngine;
   const field = 'geographicalhierarchy';
   const unrelatedFacetField = 'author';
+  let sampleConfiguration: SearchEngineConfiguration;
+  beforeAll(async () => {
+    sampleConfiguration = await getSampleSearchEngineConfiguration();
+  });
   beforeEach(() => {
     engine = buildSearchEngine({
       configuration: {
-        ...getSampleSearchEngineConfiguration(),
+        ...sampleConfiguration,
         analytics: {enabled: false},
       },
       loggerOptions: {level: 'silent'},

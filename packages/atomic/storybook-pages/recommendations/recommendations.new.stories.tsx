@@ -22,9 +22,7 @@ import '@/src/components/search/atomic-result-text/atomic-result-text.js';
 async function initializeRecsInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-recs-interface');
   const recsInterface = canvasElement.querySelector('atomic-recs-interface');
-  await recsInterface!.initialize({
-    ...getSampleRecommendationEngineConfiguration(),
-  });
+  await recsInterface!.initialize(await getSampleRecommendationEngineConfiguration());
 }
 
 const mockRecommendationApi = new MockRecommendationApi();

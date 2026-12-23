@@ -21,7 +21,7 @@ describe.skip('commerce', () => {
   let engine: CommerceEngine;
 
   beforeAll(async () => {
-    configuration = getSampleCommerceEngineConfiguration();
+    configuration = await getSampleCommerceEngineConfiguration();
     engine = buildCommerceEngine({
       configuration: {
         ...configuration,

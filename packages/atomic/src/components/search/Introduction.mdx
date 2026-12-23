@@ -44,7 +44,7 @@ For a detailed breakdown of how to configure a Search engine, please refer to th
 
         await customElements.whenDefined('atomic-search-interface');
         const searchInterface = document.querySelector('atomic-search-interface');
-        await searchInterface.initialize(getSampleSearchEngineConfiguration());
+        await searchInterface.initialize(await getSampleSearchEngineConfiguration());
         searchInterface.executeFirstSearch();
       </script>
   </head>
@@ -68,7 +68,7 @@ const {
 
 
 export const searchEngine = buildSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
 });
 ```
 ```html

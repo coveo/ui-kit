@@ -4,7 +4,8 @@ import {
   type RecommendationEngine,
   type RecommendationEngineOptions,
 } from './recommendation-engine.js';
-import {getSampleRecommendationEngineConfiguration} from './recommendation-engine-configuration.js';
+import {buildSampleRecommendationEngineConfiguration} from './recommendation-engine-configuration.js';
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 
 describe('buildRecommendationEngine', () => {
   let options: RecommendationEngineOptions;
@@ -16,7 +17,7 @@ describe('buildRecommendationEngine', () => {
 
   beforeEach(() => {
     options = {
-      configuration: getSampleRecommendationEngineConfiguration(),
+      configuration: buildSampleRecommendationEngineConfiguration(testSampleCredentials),
       loggerOptions: {level: 'silent'},
     };
 

@@ -1,5 +1,4 @@
 import type {Mock, MockInstance} from 'vitest';
-import {getSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
 import type {NavigatorContext} from '@coveo/headless-src/app/navigator-context-provider.js';
 import {
   buildProductListing,
@@ -27,6 +26,8 @@ import type {CommerceControllerDefinitionsMap} from '../types/engine.js';
 import type {CommerceHydratedState} from '../types/hydrate-static-state.js';
 import * as buildFactory from './build-factory.js';
 import {fetchStaticStateFactory} from './static-state-factory.js';
+import {buildSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '@coveo/headless-src/test/sample-credentials.js';
 
 vi.mock('../utils/controller-wiring.js');
 vi.mock('@coveo/headless-src/controllers/commerce/product-listing/headless-product-listing.js');
@@ -42,7 +43,7 @@ describe('fetchStaticStateFactory', () => {
   const mockedExecuteFirstSearch = vi.fn();
   const mockEngine = buildMockSSRCommerceEngine(buildMockCommerceState());
   const mockEngineOptions = {
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
   };
 
   const definition = {

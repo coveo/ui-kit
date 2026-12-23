@@ -24,7 +24,7 @@ import {
 } from '@coveo/headless-ssr';
 
 export const {searchEngineDefinition} = defineSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
   controllers: {searchBox: defineSearchBox()},
 });
 

@@ -43,7 +43,7 @@ const mockCommerceApi = new MockCommerceApi();
 async function initializeCommerceInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-commerce-interface');
   const commerceInterface = canvasElement.querySelector('atomic-commerce-interface');
-  await commerceInterface!.initialize(getSampleCommerceEngineConfiguration());
+  await commerceInterface!.initialize(await getSampleCommerceEngineConfiguration());
 }
 
 const meta: Meta = {

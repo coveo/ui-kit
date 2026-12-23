@@ -53,7 +53,7 @@ For a detailed breakdown of how to configure a commerce engine, please refer to 
           'Example': {href: 'index.html', label: 'Home', resourceUrl: `${siteRoot}/search`},
         };
 
-        const {context, ...restOfConfiguration} = getSampleCommerceEngineConfiguration();
+        const {context, ...restOfConfiguration} = await getSampleCommerceEngineConfiguration();
 
         let viewUrl = siteConfig[document.title]?.resourceUrl;
         if (!viewUrl) {
@@ -104,7 +104,7 @@ const siteConfig = {
   'Example': {href: 'index.html', label: 'Home', resourceUrl: `${siteRoot}/search`},
 };
 
-const {context, ...restOfConfiguration} = getSampleCommerceEngineConfiguration();
+const {context, ...restOfConfiguration} = await getSampleCommerceEngineConfiguration();
 
 let viewUrl = siteConfig[document.title]?.resourceUrl;
 if (!viewUrl) {

@@ -3,7 +3,8 @@ import * as ConfigurationActions from '../../features/configuration/configuratio
 import {generatedAnswerAnalyticsClient} from '../../features/generated-answer/generated-answer-analytics-actions.js';
 import {setSearchHub} from '../../features/search-hub/search-hub-actions.js';
 import {buildSearchEngine, type SearchEngine, type SearchEngineOptions} from './search-engine.js';
-import {getSampleSearchEngineConfiguration} from './search-engine-configuration.js';
+import {buildSampleSearchEngineConfiguration} from './search-engine-configuration.js';
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 
 const updateSearchConfigurationSpy = vi.spyOn(ConfigurationActions, 'updateSearchConfiguration');
 
@@ -18,7 +19,7 @@ describe('searchEngine', () => {
 
     beforeEach(() => {
       options = {
-        configuration: getSampleSearchEngineConfiguration(),
+        configuration: buildSampleSearchEngineConfiguration(testSampleCredentials),
         loggerOptions: {level: 'silent'},
       };
 

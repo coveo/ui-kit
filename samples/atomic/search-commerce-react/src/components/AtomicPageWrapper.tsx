@@ -39,10 +39,11 @@ import {
   getSampleSearchEngineConfiguration,
   loadAdvancedSearchQueryActions,
   type Result,
+  type SearchEngine,
   type SearchEngineConfiguration,
 } from '@coveo/headless';
 import type React from 'react';
-import {type FunctionComponent, useMemo} from 'react';
+import {type FunctionComponent, useEffect, useState} from 'react';
 
 type Sample = 'service' | 'electronics';
 
@@ -71,7 +72,7 @@ function getElectronicsConfiguration(): SearchEngineConfiguration {
   };
 }
 
-function getConfigurationForSample(sample: Sample) {
+async function getConfigurationForSample(sample: Sample) {
   switch (sample) {
     case 'service':
       return getSampleSearchEngineConfiguration();
@@ -81,18 +82,32 @@ function getConfigurationForSample(sample: Sample) {
 }
 
 export const AtomicPageWrapper: FunctionComponent<Props> = ({sample, options = {}, children}) => {
-  const engine = useMemo(
-    () =>
-      buildSearchEngine({
-        configuration: {
-          ...getConfigurationForSample(sample),
-          analytics: {
-            analyticsMode: 'legacy',
-          },
-        },
-      }),
-    [sample]
-  );
+  const [engine, setEngine] = useState<SearchEngine>();
+
+  useEffect(() => {
+    let ignore = false;
+    getConfigurationForSample(sample).then((configuration) => {
+      if (!ignore) {
+        setEngine(
+          buildSearchEngine({
+            configuration: {
+              ...configuration,
+              analytics: {
+                analyticsMode: 'legacy',
+              },
+            },
+          })
+        );
+      }
+    });
+    return () => {
+      ignore = true;
+    };
+  }, [sample]);
+
+  if (!engine) {
+    return null;
+  }
 
   if (options.advancedQuery) {
     const action = loadAdvancedSearchQueryActions(engine).updateAdvancedSearchQueries({

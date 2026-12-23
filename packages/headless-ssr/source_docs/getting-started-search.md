@@ -50,7 +50,7 @@ import {
 } from '@coveo/headless-ssr';
 
 export const {searchEngineDefinition} = defineSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
   controllers: {
     searchBox: defineSearchBox(),
     resultList: defineResultList(),
@@ -62,7 +62,7 @@ export type SearchStaticState = InferStaticState<typeof searchEngineDefinition>;
 export type SearchHydratedState = InferHydratedState<typeof searchEngineDefinition>;
 ```
 
-`getSampleSearchEngineConfiguration()` returns the public Coveo sample credentials.
+`getSampleSearchEngineConfiguration()` fetches the public Coveo sample credentials from the Coveo CDN.
 For production, replace it with your own organization ID and a [search token](https://docs.coveo.com/en/56/):
 
 ```ts

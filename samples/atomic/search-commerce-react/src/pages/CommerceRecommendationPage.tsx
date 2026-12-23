@@ -15,17 +15,14 @@ import {
   AtomicProductSectionVisual,
   AtomicProductText,
 } from '@coveo/atomic-react/commerce';
-import {buildCommerceEngine, getSampleCommerceEngineConfiguration} from '@coveo/headless/commerce';
-import {useMemo} from 'react';
+import {useSampleCommerceEngine} from '../hooks/useSampleCommerceEngine';
 
 export const CommerceRecommendationPage = () => {
-  const engine = useMemo(
-    () =>
-      buildCommerceEngine({
-        configuration: getSampleCommerceEngineConfiguration(),
-      }),
-    []
-  );
+  const engine = useSampleCommerceEngine();
+
+  if (!engine) {
+    return null;
+  }
 
   return (
     <>

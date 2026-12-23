@@ -1,15 +1,15 @@
 import {nextAnalyticsUsageWithServiceFeatureWarning} from '../engine.js';
-import {getSampleEngineConfiguration} from '../engine-configuration.js';
 import {
   buildCaseAssistEngine,
   type CaseAssistEngine,
   type CaseAssistEngineOptions,
 } from './case-assist-engine.js';
 import type {CaseAssistEngineConfiguration} from './case-assist-engine-configuration.js';
+import {testSampleCredentials} from '../../test/sample-credentials.js';
 
 function getSampleCaseAssistEngineConfiguration(): CaseAssistEngineConfiguration {
   return {
-    ...getSampleEngineConfiguration(),
+    ...testSampleCredentials,
     caseAssistId: 'sample-case-assist-id',
     locale: 'fr-CA',
   };

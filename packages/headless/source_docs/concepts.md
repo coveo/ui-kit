@@ -58,7 +58,7 @@ For testing purposes, you can pass the sample configuration for the engine build
 import {buildSearchEngine, getSampleSearchEngineConfiguration} from '@coveo/headless';
 
 export const headlessEngine = buildSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
 });
 ```
 
@@ -71,7 +71,7 @@ import {
 } from '@coveo/headless/recommendation';
 
 export const recommendationEngine = buildRecommendationEngine({
-  configuration: getSampleRecommendationEngineConfiguration(),
+  configuration: await getSampleRecommendationEngineConfiguration(),
 });
 ```
 

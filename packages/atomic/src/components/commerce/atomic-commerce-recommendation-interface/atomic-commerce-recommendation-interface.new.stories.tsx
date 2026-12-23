@@ -38,7 +38,9 @@ async function initializeCommerceRecommendationInterface(canvasElement: HTMLElem
     'atomic-commerce-recommendation-interface'
   );
   await commerceRecommendationInterface!.initializeWithEngine(
-    buildCommerceEngine({configuration: getSampleCommerceEngineConfiguration()})
+    buildCommerceEngine({
+      configuration: await getSampleCommerceEngineConfiguration(),
+    })
   );
 }
 const meta: Meta = {

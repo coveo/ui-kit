@@ -1,3 +1,6 @@
+import {vi} from 'vitest';
+import {loadSampleConfiguration} from './src/env.js';
+
 global.ResizeObserver = class {
   observe() {}
   unobserve() {}
@@ -22,6 +25,11 @@ window.matchMedia ??= (query: string) =>
     dispatchEvent: () => false,
   }) as MediaQueryList;
 
+vi.stubGlobal('fetch', async () =>
+  Response.json({organizationId: 'searchuisamples', accessToken: 'xx-test-access-token'})
+);
+await loadSampleConfiguration();
+vi.unstubAllGlobals();
 // A product's link changes the address to show the product's page; each test starts on the
 // conversation. Some tests stub `window` with an object that has no history.
 afterEach(() => {

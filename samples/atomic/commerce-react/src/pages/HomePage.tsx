@@ -8,12 +8,15 @@ import {
   AtomicCommerceSearchBoxRecentQueries,
   AtomicLayoutSection,
 } from '@coveo/atomic-react/commerce';
-import {useMemo} from 'react';
-import {buildEngine} from '../engine';
+import {useEngine} from '../engine';
 import {ProductTemplate} from './ProductTemplate';
 
 export const HomePage = () => {
-  const engine = useMemo(() => buildEngine('https://sports.barca.group'), []);
+  const engine = useEngine('https://sports.barca.group');
+
+  if (!engine) {
+    return null;
+  }
 
   return (
     <div className="home">

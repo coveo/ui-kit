@@ -20,7 +20,7 @@ const searchApiHarness = new MockSearchApi();
 async function initializeSearchInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-search-interface');
   const searchInterface = canvasElement.querySelector('atomic-search-interface');
-  await searchInterface!.initialize(getSampleSearchEngineConfiguration());
+  await searchInterface!.initialize(await getSampleSearchEngineConfiguration());
 }
 
 const {events, args, argTypes, template} = getStorybookHelpers('atomic-search-interface', {

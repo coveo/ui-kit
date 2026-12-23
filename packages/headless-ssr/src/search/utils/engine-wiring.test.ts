@@ -1,10 +1,11 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {buildLogger} from '@coveo/headless-src/app/logger.js';
-import {getSampleSearchEngineConfiguration} from '@coveo/headless-src/app/search-engine/search-engine-configuration.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import {augmentPreprocessRequestWithForwardedFor} from '../../common/augment-preprocess-request.js';
 import type {BuildConfig} from '../types/build.js';
 import {augmentSearchEngineOptions} from './engine-wiring.js';
+import {buildSampleSearchEngineConfiguration} from '@coveo/headless-src/app/search-engine/search-engine-configuration.js';
+import {testSampleCredentials} from '@coveo/headless-src/test/sample-credentials.js';
 
 vi.mock('../../common/augment-preprocess-request.js');
 vi.mock('@coveo/headless-src/app/logger.js');
@@ -14,7 +15,7 @@ type BuildConfigWithout = Omit<BuildConfig, 'navigatorContext'>;
 
 describe('#augmentSearchEngineOptions', () => {
   const sampleSearchConfig = {
-    configuration: getSampleSearchEngineConfiguration(),
+    configuration: buildSampleSearchEngineConfiguration(testSampleCredentials),
   };
 
   const mockLogger = {

@@ -54,7 +54,7 @@ import '@/src/components/common/atomic-timeframe/atomic-timeframe.js';
 async function initializeInsightInterface(canvasElement: HTMLElement) {
   await customElements.whenDefined('atomic-insight-interface');
   const insightInterface = canvasElement.querySelector('atomic-insight-interface');
-  await insightInterface!.initialize(getSampleInsightEngineConfiguration());
+  await insightInterface!.initialize(await getSampleInsightEngineConfiguration());
 }
 
 const mockInsightApi = new MockInsightApi();

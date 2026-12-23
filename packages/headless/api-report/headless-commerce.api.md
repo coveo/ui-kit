@@ -2908,8 +2908,8 @@ function getHighlightedSuggestion(suggestion: string, options: SuggestionHighlig
 // @public
 export function getOrganizationEndpoint(organizationId: string, environment?: PlatformEnvironment, endpointType?: 'admin' | 'analytics' | 'platform'): string;
 
-// @public (undocumented)
-export function getSampleCommerceEngineConfiguration(): CommerceEngineConfiguration;
+// @public
+export function getSampleCommerceEngineConfiguration(): Promise<CommerceEngineConfiguration>;
 
 // @public (undocumented)
 export interface HighlightKeyword {

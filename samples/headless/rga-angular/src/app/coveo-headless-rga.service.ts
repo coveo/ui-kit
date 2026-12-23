@@ -14,12 +14,13 @@ import {
 export class CoveoHeadlessRGAService {
   private _engine?: SearchEngine;
 
-  initEngine() {
+  async initEngine() {
     if (this._engine) return this._engine;
 
-    this._engine = buildSearchEngine({
+    const configuration = await getSampleSearchEngineConfiguration();
+    this._engine ??= buildSearchEngine({
       configuration: {
-        ...getSampleSearchEngineConfiguration(),
+        ...configuration,
         search: {
           pipeline: 'genqatest',
         },

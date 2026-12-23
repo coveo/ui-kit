@@ -2345,7 +2345,7 @@ interface GetInsightInterfaceConfigResponse {
 export function getOrganizationEndpoint(organizationId: string, environment?: PlatformEnvironment, endpointType?: 'admin' | 'analytics' | 'platform'): string;
 
 // @public
-export function getSampleInsightEngineConfiguration(): InsightEngineConfiguration;
+export function getSampleInsightEngineConfiguration(): Promise<InsightEngineConfiguration>;
 
 // @public (undocumented)
 export interface HighlightKeyword {

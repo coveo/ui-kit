@@ -6,7 +6,7 @@
  * import { buildRecommendationList, buildRecommendationEngine, getSampleRecommendationEngineConfiguration } from '@coveo/headless/recommendation';
  *
  * const engine = buildRecommendationEngine({
- *    configuration: getSampleRecommendationEngineConfiguration()
+ *    configuration: await getSampleRecommendationEngineConfiguration()
  * });
  *
  * const recommendationList = buildRecommendationList(engine);

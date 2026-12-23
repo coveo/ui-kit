@@ -42,20 +42,20 @@ const DefaultProps: Required<Pick<WrapperProps, 'onReady' | 'localization'>> = {
  * @returns
  */
 export const RecsInterfaceWrapper = (props: React.PropsWithChildren<WrapperProps>) => {
-  const mergedProps = {...DefaultProps, ...props};
-  if (!mergedProps.engine) {
-    mergedProps.engine = buildRecommendationEngine({
-      configuration: getSampleRecommendationEngineConfiguration(),
-    });
-  }
-  const {engine, localization, onReady, ...allOtherProps} = mergedProps;
+  const {engine, localization, onReady, ...allOtherProps} = {...DefaultProps, ...props};
   const recsInterfaceRef = useRef<React.ElementRef<typeof AtomicRecsInterface>>(null);
   let initialization: Promise<void> | null = null;
 
   useEffect(() => {
     const recsInterfaceAtomic = recsInterfaceRef.current!;
     if (!initialization) {
-      initialization = recsInterfaceAtomic.initializeWithRecommendationEngine(engine);
+      initialization = engine
+        ? recsInterfaceAtomic.initializeWithRecommendationEngine(engine)
+        : getSampleRecommendationEngineConfiguration().then((configuration) =>
+            recsInterfaceAtomic.initializeWithRecommendationEngine(
+              buildRecommendationEngine({configuration})
+            )
+          );
       initialization.then(() => {
         localization(recsInterfaceAtomic.i18n);
         onReady(recsInterfaceAtomic.getRecommendations.bind(recsInterfaceAtomic));

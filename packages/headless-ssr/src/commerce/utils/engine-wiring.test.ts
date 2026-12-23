@@ -1,11 +1,12 @@
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {getSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
 import {buildLogger} from '@coveo/headless-src/app/logger.js';
 import {buildMockCommerceContext} from '@coveo/headless-src/test/mock-context.js';
 import {buildMockNavigatorContext} from '@coveo/headless-src/test/mock-navigator-context.js';
 import {augmentPreprocessRequestWithForwardedFor} from '../../common/augment-preprocess-request.js';
 import type {CommonBuildConfig} from '../types/build.js';
 import {augmentCommerceEngineOptions} from './engine-wiring.js';
+import {buildSampleCommerceEngineConfiguration} from '@coveo/headless-src/app/commerce-engine/commerce-engine-configuration.js';
+import {testSampleCredentials} from '@coveo/headless-src/test/sample-credentials.js';
 
 vi.mock('../../common/augment-preprocess-request.js');
 vi.mock('@coveo/headless-src/app/logger.js');
@@ -15,7 +16,7 @@ type BuildConfigWithout = Omit<CommonBuildConfig, 'navigatorContext'>;
 
 describe('#augmentCommerceEngineOptions', () => {
   const sampleCommerceConfig = {
-    configuration: getSampleCommerceEngineConfiguration(),
+    configuration: buildSampleCommerceEngineConfiguration(testSampleCredentials),
   };
 
   const mockLogger = {

@@ -35,8 +35,8 @@ export class CoveoSearchComponent implements OnInit, OnDestroy {
   private unsubscribers: Array<() => void> = [];
   private headless = inject(CoveoHeadlessRGAService);
 
-  ngOnInit(): void {
-    this.headless.initEngine();
+  async ngOnInit(): Promise<void> {
+    await this.headless.initEngine();
     this.searchBox = this.headless.buildSearchBox();
     this.generatedAnswer = this.headless.buildGeneratedAnswer();
 

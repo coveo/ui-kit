@@ -15,6 +15,7 @@
     "force-app/main/default/lwc/*",
     "!force-app/main/default/lwc/testUtils",
     "force-app/main/default/cspTrustedSites/*",
+    "force-app/main/default/remoteSiteSettings/*",
     "force-app/main/default/staticresources/*",
     "scripts/npm",
     "docs/out/quantic-docs.json",

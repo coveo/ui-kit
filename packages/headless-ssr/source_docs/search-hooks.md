@@ -31,7 +31,7 @@ export const {
   useHydration,
   controllers: {useSearchBox, useResultList, useAuthorFacet, useParameterManager, useSearchContext},
 } = defineSearchEngine({
-  configuration: getSampleSearchEngineConfiguration(),
+  configuration: await getSampleSearchEngineConfiguration(),
   controllers: {
     searchBox: defineSearchBox(),
     resultList: defineResultList(),

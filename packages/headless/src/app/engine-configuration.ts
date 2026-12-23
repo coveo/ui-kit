@@ -257,10 +257,43 @@ export const engineConfigurationDefinitions: SchemaDefinition<EngineConfiguratio
   }),
 };
 
-export function getSampleEngineConfiguration(): EngineConfiguration {
-  return {
-    organizationId: 'searchuisamples',
-    // This API key is intentionally public — it belongs to a sample organization used for samples/docs.
-    accessToken: 'xx564559b1-0045-48e1-953c-3addd1ee4457',
-  };
+const sampleConfigUrl = 'https://static.cloud.coveo.com/sample-config/v1/sample-config.json';
+
+/**
+ * The organization ID and public API key of the Coveo sample organization.
+ */
+export interface SampleCredentials {
+  organizationId: string;
+  accessToken: string;
+}
+
+/**
+ * Fetches the organization ID and current public API key of the Coveo sample organization from the
+ * Coveo CDN. The key can be rotated without a release, so it is fetched on every call.
+ *
+ * @returns The credentials of the sample organization.
+ */
+export async function fetchSampleCredentials(): Promise<SampleCredentials> {
+  const response = await fetch(sampleConfigUrl, {cache: 'no-cache'});
+  if (!response.ok) {
+    throw new Error(`Unable to fetch the sample configuration (HTTP ${response.status}).`);
+  }
+  const config: unknown = await response.json();
+  if (!isSampleCredentials(config)) {
+    throw new Error('The sample configuration does not hold an organization ID and an API key.');
+  }
+  return {organizationId: config.organizationId, accessToken: config.accessToken};
+}
+
+function isSampleCredentials(config: unknown): config is SampleCredentials {
+  if (typeof config !== 'object' || config === null) {
+    return false;
+  }
+  const {organizationId, accessToken} = config as Record<string, unknown>;
+  return (
+    typeof organizationId === 'string' &&
+    organizationId !== '' &&
+    typeof accessToken === 'string' &&
+    accessToken !== ''
+  );
 }
