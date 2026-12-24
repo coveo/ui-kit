@@ -11,7 +11,7 @@ Developer creates PR with a changeset file
   → Team merges the "Version Packages" PR
   → changesets/action detects no pending changesets → runs `pnpm run release`
   → Packages are published to npm, git tags are created
-  → Post-publish jobs run (Quantic promotion, typedoc, docs notification, CDN deploy)
+  → Post-publish jobs run (Quantic promotion, typedoc, CDN deploy)
 ```
 
 ## Adding a changeset
@@ -65,7 +65,7 @@ After a successful publish, the CD workflow force-pushes the current `main` HEAD
 git push origin HEAD:refs/heads/release/v3 --force
 ```
 
-This branch acts as a bookmark pointing to the latest released commit. Downstream jobs (Quantic production promotion, typedoc generation, docs notification) check out `release/v3` so they operate on the exact code that was just published.
+This branch acts as a bookmark pointing to the latest released commit. Downstream jobs (Quantic production promotion, typedoc generation) check out `release/v3` so they operate on the exact code that was just published.
 
 ## Post-publish jobs
 
@@ -76,7 +76,6 @@ All post-publish jobs are gated on `published == 'true'` from the changesets ste
 | `quantic-prod`           | Promotes the Quantic SFDX package to production (requires the "Quantic Production" environment approval) |
 | `typedoc-headless`       | Builds and uploads Headless API reference docs                                                           |
 | `typedoc-headless-react` | Builds and uploads Headless React API reference docs                                                     |
-| `docs-prod`              | Notifies the docs system of a new release (requires the "Docs Production" environment approval)          |
 
 ## CDN deployment
 
