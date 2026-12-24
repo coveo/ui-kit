@@ -21,7 +21,7 @@ Developer creates PR with a changeset file
   → Team merges the version PR
   → changesets/action detects no pending changesets → runs `pnpm run release`
   → Packages are published to npm, git tags are created
-  → On v3: post-publish jobs run (Quantic promotion, typedoc, docs notification, CDN deploy)
+  → On v3: post-publish jobs run (Quantic promotion, typedoc, CDN deploy)
 ```
 
 ## Adding a changeset
@@ -80,7 +80,7 @@ git tag -f release/v3
 git push origin refs/tags/release/v3 --force
 ```
 
-The tag marks the latest 3.x release. Downstream jobs (Quantic production promotion, typedoc generation, docs notification) check out `release/v3` so they operate on the exact code that was just published. `main` does not move it.
+The tag marks the latest 3.x release. Downstream jobs (Quantic production promotion, typedoc generation) check out `release/v3` so they operate on the exact code that was just published. `main` does not move it.
 
 ## Post-publish jobs
 
@@ -91,13 +91,12 @@ The post-publish jobs run on `v3`. They are gated on `published == 'true'` from 
 | `quantic-prod`           | Promotes the Quantic SFDX package to production (requires the "Quantic Production" environment approval) |
 | `typedoc-headless`       | Builds and uploads Headless API reference docs                                                           |
 | `typedoc-headless-react` | Builds and uploads Headless React API reference docs (v3 only: see below)                                |
-| `docs-prod`              | Notifies the docs system of a new release (requires the "Docs Production" environment approval)          |
 
 `sentry-create-ui` uploads the create-ui source maps to Sentry when a release publishes create-ui. It runs on `v3` until GA.
 
 ## Retiring `@coveo/headless-react`
 
-`@coveo/headless-react` has no v4 version: its React bindings of server-side rendering move to `@coveo/headless-ssr` (`@coveo/headless-ssr/react` and `@coveo/headless-ssr/react/commerce`). `main` no longer has the package, its changesets or its TypeDoc build, and the docs notification no longer sends `headless_react_version`. `v3` keeps it, so the 2.x line still releases from `v3` until GA. When `v3` is merged into `main`, keep `main`'s deletion of `packages/headless-react` and drop the `@coveo/headless-react` lines from the changesets it brings: Changesets throws on a changeset that names a package outside the workspace.
+`@coveo/headless-react` has no v4 version: its React bindings of server-side rendering move to `@coveo/headless-ssr` (`@coveo/headless-ssr/react` and `@coveo/headless-ssr/react/commerce`). `main` no longer has the package, its changesets or its TypeDoc build. `v3` keeps it, so the 2.x line still releases from `v3` until GA. When `v3` is merged into `main`, keep `main`'s deletion of `packages/headless-react` and drop the `@coveo/headless-react` lines from the changesets it brings: Changesets throws on a changeset that names a package outside the workspace.
 
 At the v4 GA, after the last `v3` release of `@coveo/headless-react`, deprecate every version on npm. This is a manual step, run by someone with publish rights on the package:
 
