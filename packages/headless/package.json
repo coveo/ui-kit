@@ -77,7 +77,7 @@
     "coveo.analytics": "workspace:*",
     "dayjs": "catalog:",
     "exponential-backoff": "catalog:",
-    "fast-equals": "6.4.3",
+    "fast-equals": "6.4.4",
     "headers-polyfill": "5.0.1",
     "navigator.sendbeacon": "0.0.20",
     "pino": "10.4.0",
