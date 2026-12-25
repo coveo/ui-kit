@@ -1,7 +1,6 @@
 @import '../quanticGeneratedAnswer.css';
 
 .generated-answer__answer {
-  overflow: hidden;
   position: relative;
 }
 
@@ -15,12 +14,12 @@
 
 .generated-answer__answer--collapsed {
   max-height: var(--maxHeight, 250px);
+  overflow-y: clip;
 }
 
 .generated-answer__answer--expanded {
   max-height: 100%;
   margin-bottom: var(--slds-g-spacing-4, 1rem);
-  overflow: visible;
 }
 
 .generated-answer__collapse-generating-message {
