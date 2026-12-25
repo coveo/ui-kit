@@ -5,7 +5,7 @@
   </template>
   <template lwc:else>
     <template lwc:if={hasResults}>
-      <div class="slds-float_right" data-testid="results-per-page">
+      <div class="slds-grid slds-grid_align-end slds-wrap" data-testid="results-per-page">
         <template for:each={choicesObjects} for:item="choice">
           <c-quantic-number-button
             key={choice.value}
