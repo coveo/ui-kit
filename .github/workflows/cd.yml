@@ -35,13 +35,13 @@ jobs:
       publishedPackages: ${{ steps.changesets.outputs['published-packages'] }}
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
       - name: Generate a token
         id: generate-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
           app-id: ${{ secrets.RELEASER_APP_ID }}
           private-key: ${{ secrets.RELEASER_PRIVATE_KEY }}
@@ -90,7 +90,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -103,7 +103,7 @@ jobs:
         working-directory: packages/create-ui
         run: echo "version=$(jq -r '.version' package.json)" >> "$GITHUB_OUTPUT"
       - name: Upload source maps
-        uses: step-security/getsentry-action-release@29b3cd3ba6037bc74216eb5a0ce9639941d15917 # v3.7.2
+        uses: step-security/getsentry-action-release@b20d74c3cde10a2b196dcd8bde7336ee1f195636 # v3.9.1
         with:
           release: create-ui@${{ steps.create-ui-version.outputs.version }}
           sourcemaps: packages/create-ui/dist
@@ -120,7 +120,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -131,7 +131,7 @@ jobs:
 
       - uses: ./.github/actions/setup
       - name: Update Chromatic baseline
-        uses: chromaui/action@2bf39c5491a49e013e1be4f110a28999b2057601 # v18.17.0
+        uses: chromaui/action@eebcb78905f6b78acdca530daa021bce5502cb90 # v18.19.1
         with:
           autoAcceptChanges: true
           branchName: ${{ github.ref_name }}
