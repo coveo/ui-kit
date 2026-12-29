@@ -2,7 +2,7 @@ import LOCALE from '@salesforce/i18n/locale';
 import inclusionFilter from '@salesforce/label/c.quantic_InclusionFilter';
 import inclusionFilter_plural from '@salesforce/label/c.quantic_InclusionFilter_plural';
 import inclusionFilter_zero from '@salesforce/label/c.quantic_InclusionFilter_zero';
-import {I18nUtils} from 'c/quanticUtils';
+import {I18nUtils, warnDeprecationOnce} from 'c/quanticUtils';
 import {LightningElement, api} from 'lwc';
 
 /**
@@ -11,9 +11,26 @@ import {LightningElement, api} from 'lwc';
  * @property {number} numberOfResults
  */
 
+// A class instance, not a plain object: Locker copies a plain event detail property by property, which would read `value` on every event.
+class SelectValueDetail {
+  constructor(item, caption) {
+    this.item = item;
+    Object.defineProperty(this, 'value', {
+      enumerable: true,
+      get() {
+        warnDeprecationOnce(
+          'c-quantic-facet-value.quantic__selectvalue.value',
+          'The "detail.value" of the quantic__selectvalue event of c-quantic-facet-value is the displayed caption of the facet value and will be removed in the next major version. Read "detail.item", the clicked facet value, instead.'
+        );
+        return caption;
+      },
+    });
+  }
+}
+
 /**
  * The `QuanticFacetValue` component is used by a facet component to display a formatted facet value and the number of results with that value.
- * @fires CustomEvent#quantic__selectvalue
+ * @fires CustomEvent#quantic__selectvalue - Sent when the value is selected. `detail.item` is the clicked facet value. `detail.value`, its displayed caption, is deprecated: read `detail.item` instead.
  * @category Search
  * @category Insight Panel
  * @example
@@ -111,6 +128,10 @@ export default class QuanticFacetValue extends LightningElement {
     );
   }
 
+  get selectValueDetail() {
+    return new SelectValueDetail(this.item, this.formattedFacetValue);
+  }
+
   /**
    * @param {InputEvent} evt
    */
@@ -118,9 +139,7 @@ export default class QuanticFacetValue extends LightningElement {
     evt.preventDefault();
     this.dispatchEvent(
       new CustomEvent('quantic__selectvalue', {
-        detail: {
-          value: this.formattedFacetValue,
-        },
+        detail: this.selectValueDetail,
       })
     );
   }
@@ -133,9 +152,7 @@ export default class QuanticFacetValue extends LightningElement {
       evt.preventDefault();
       this.dispatchEvent(
         new CustomEvent('quantic__selectvalue', {
-          detail: {
-            value: this.formattedFacetValue,
-          },
+          detail: this.selectValueDetail,
         })
       );
     }

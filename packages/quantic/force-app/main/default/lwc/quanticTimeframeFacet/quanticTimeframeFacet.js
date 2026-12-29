@@ -63,9 +63,16 @@ import {api, LightningElement, track} from 'lwc';
  * @typedef FocusTarget
  * @type {object}
  * @property {'facetValue' | 'facetHeader' | 'applyButton'} type
- * @property {string} [value]
+ * @property {DateFacetValue} [value]
  * @property {number} [index]
  */
+
+/**
+ * @param {DateFacetValue} value
+ * @param {DateFacetValue} otherValue
+ */
+const isSameRange = (value, otherValue) =>
+  value.start === otherValue.start && value.end === otherValue.end;
 
 /**
  * The `QuanticTimeframeFacet` component displays dates as relative ranges.
@@ -643,17 +650,17 @@ export default class QuanticTimeframeFacet extends LightningElement {
   };
 
   /**
-   * @param {CustomEvent<{value: string}>} evt
+   * @param {CustomEvent<{item: DateFacetValue}>} evt
    */
   onSelectValue(evt) {
-    const item = this.formattedValues.find(
-      (value) => value.label === evt.detail.value
+    const item = this.formattedValues.find((value) =>
+      isSameRange(value, evt.detail.item)
     );
     this.facet.toggleSingleSelect(item);
     this.focusShouldBeInFacet = true;
     this.focusTarget = {
       type: 'facetValue',
-      value: evt.detail.value,
+      value: item,
     };
   }
 
@@ -833,8 +840,8 @@ export default class QuanticTimeframeFacet extends LightningElement {
       this.setFocusOnApplyButton();
     } else if (this.focusTarget.type === 'facetValue') {
       if (this.focusTarget.value) {
-        const facetValueIndex = this.formattedValues.findIndex(
-          (value) => value.label === this.focusTarget.value
+        const facetValueIndex = this.formattedValues.findIndex((value) =>
+          isSameRange(value, this.focusTarget.value)
         );
         this.focusTarget.index = facetValueIndex >= 0 ? facetValueIndex : 0;
         this.setFocusOnFacetValue();

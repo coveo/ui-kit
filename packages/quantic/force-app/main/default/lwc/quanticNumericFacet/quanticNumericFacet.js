@@ -40,9 +40,16 @@ import {LightningElement, track, api} from 'lwc';
  * @typedef FocusTarget
  * @type {object}
  * @property {'facetValue' | 'facetHeader' | 'applyButton'} type
- * @property {string} [value]
+ * @property {NumericFacetValue} [value]
  * @property {number} [index]
  */
+
+/**
+ * @param {NumericFacetValue} value
+ * @param {NumericFacetValue} otherValue
+ */
+const isSameRange = (value, otherValue) =>
+  value.start === otherValue.start && value.end === otherValue.end;
 
 /**
  * The `QuanticNumericFacet` component displays facet values as numeric ranges.
@@ -499,11 +506,11 @@ export default class QuanticNumericFacet extends LightningElement {
   }
 
   /**
-   * @param {CustomEvent<{value: string}>} evt
+   * @param {CustomEvent<{item: NumericFacetValue}>} evt
    */
   onSelectValue(evt) {
-    const item = this.values.find(
-      (value) => this.formattingFunction(value) === evt.detail.value
+    const item = this.values.find((value) =>
+      isSameRange(value, evt.detail.item)
     );
     if (this.isDisplayAsLink) {
       this.facet.toggleSingleSelect(item);
@@ -513,7 +520,7 @@ export default class QuanticNumericFacet extends LightningElement {
     this.focusShouldBeInFacet = true;
     this.focusTarget = {
       type: 'facetValue',
-      value: evt.detail.value,
+      value: item,
     };
   }
 
@@ -639,8 +646,8 @@ export default class QuanticNumericFacet extends LightningElement {
       this.setFocusOnApplyButton();
     } else if (this.focusTarget.type === 'facetValue') {
       if (this.focusTarget.value) {
-        const facetValueIndex = this.values.findIndex(
-          (value) => this.formattingFunction(value) === this.focusTarget.value
+        const facetValueIndex = this.values.findIndex((value) =>
+          isSameRange(value, this.focusTarget.value)
         );
         this.focusTarget.index = facetValueIndex >= 0 ? facetValueIndex : 0;
         this.setFocusOnFacetValue();

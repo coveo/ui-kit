@@ -3,14 +3,31 @@ import inLabel from '@salesforce/label/c.quantic_InLabel';
 import inclusionFilter from '@salesforce/label/c.quantic_InclusionFilter';
 import inclusionFilter_plural from '@salesforce/label/c.quantic_InclusionFilter_plural';
 import inclusionFilter_zero from '@salesforce/label/c.quantic_InclusionFilter_zero';
-import {I18nUtils} from 'c/quanticUtils';
+import {I18nUtils, warnDeprecationOnce} from 'c/quanticUtils';
 import {api, LightningElement} from 'lwc';
 
 /** @typedef {import("coveo").CategoryFacetValue} CategoryFacetValue */
 
+// A class instance, not a plain object: Locker copies a plain event detail property by property, which would read `value` on every event.
+class SelectValueDetail {
+  constructor(item, caption) {
+    this.item = item;
+    Object.defineProperty(this, 'value', {
+      enumerable: true,
+      get() {
+        warnDeprecationOnce(
+          'c-quantic-category-facet-value.quantic__selectvalue.value',
+          'The "detail.value" of the quantic__selectvalue event of c-quantic-category-facet-value is the displayed caption of the facet value and will be removed in the next major version. Read "detail.item", the clicked facet value, instead.'
+        );
+        return caption;
+      },
+    });
+  }
+}
+
 /**
  * The `QuanticCategoryFacetValue` component is used by a `QuanticCategoryFacet` component to display a formatted facet value, path to that value and the number of results with that value.
- * @fires CustomEvent#quantic__selectvalue
+ * @fires CustomEvent#quantic__selectvalue - Sent when the value is selected. `detail.item` is the clicked facet value. `detail.value`, its displayed caption, is deprecated: read `detail.item` instead.
  * @category Search
  * @category Insight Panel
  * @example
@@ -107,6 +124,10 @@ export default class QuanticCategoryFacetValue extends LightningElement {
     return `${this.labels.inLabel} ${this.item.localizedPath}`;
   }
 
+  get selectValueDetail() {
+    return new SelectValueDetail(this.item, this.facetValue);
+  }
+
   /**
    * @param {Event} evt
    */
@@ -114,9 +135,7 @@ export default class QuanticCategoryFacetValue extends LightningElement {
     evt.preventDefault();
     this.dispatchEvent(
       new CustomEvent('quantic__selectvalue', {
-        detail: {
-          value: this.facetValue,
-        },
+        detail: this.selectValueDetail,
       })
     );
   }
@@ -129,9 +148,7 @@ export default class QuanticCategoryFacetValue extends LightningElement {
       evt.preventDefault();
       this.dispatchEvent(
         new CustomEvent('quantic__selectvalue', {
-          detail: {
-            value: this.facetValue,
-          },
+          detail: this.selectValueDetail,
         })
       );
     }

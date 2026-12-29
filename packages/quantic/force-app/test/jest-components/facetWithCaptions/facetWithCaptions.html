@@ -1,0 +1,18 @@
+<template>
+  <c-quantic-facet
+    engine-id={engineId}
+    field={field}
+    facet-id={facetId}
+    label={label}
+    no-search={noSearch}
+  >
+    <template for:each={captions} for:item="caption">
+      <c-quantic-facet-caption
+        key={caption.value}
+        slot="captions"
+        value={caption.value}
+        caption={caption.caption}
+      ></c-quantic-facet-caption>
+    </template>
+  </c-quantic-facet>
+</template>

@@ -534,10 +534,8 @@ export default class QuanticFacet extends LightningElement {
     return this.facet?.state?.facetSearch?.values ?? [];
   }
 
-  getItemFromValue(value) {
-    return (
-      this.isFacetSearchActive ? this.facetSearchResults : this.values
-    ).find((item) => this.getValueCaption(item) === value);
+  findFacetValue(facetValues, selected) {
+    return facetValues.find((item) => item.value === selected.value);
   }
 
   getValueCaption(item) {
@@ -552,25 +550,33 @@ export default class QuanticFacet extends LightningElement {
   }
 
   /**
-   * @param {CustomEvent<{value: string}>} evt
+   * @param {CustomEvent<{item: FacetValue}>} evt
    */
   onSelectValue(evt) {
-    const item = this.getItemFromValue(evt.detail.value);
+    const item = this.findFacetValue(this.values, evt.detail.item);
+    this.onSelectClickHandler(item);
+    this.keepFocusOnFacetValue(item);
+  }
 
-    if (item && this.isFacetSearchActive) {
-      const specificSearchResult = {
-        displayValue: item.value,
-        rawValue: item.value,
-        count: item.numberOfResults,
-      };
-      if (this.isDisplayAsLink) {
-        this.facet.facetSearch.singleSelect(specificSearchResult);
-      } else {
-        this.facet.facetSearch.select(specificSearchResult);
-      }
+  /**
+   * @param {CustomEvent<{item: FacetValue}>} evt
+   */
+  onSelectSearchResult(evt) {
+    const item = this.findFacetValue(this.facetSearchResults, evt.detail.item);
+    const specificSearchResult = {
+      displayValue: item.value,
+      rawValue: item.value,
+      count: item.numberOfResults,
+    };
+    if (this.isDisplayAsLink) {
+      this.facet.facetSearch.singleSelect(specificSearchResult);
     } else {
-      this.onSelectClickHandler(item);
+      this.facet.facetSearch.select(specificSearchResult);
     }
+    this.keepFocusOnFacetValue(item);
+  }
+
+  keepFocusOnFacetValue(item) {
     this.clearInput();
     this.focusShouldBeInFacet = true;
     this.focusTarget = {
