@@ -69,7 +69,7 @@
                     <template lwc:if={hasSearchResults}>
                       <template for:each={facetSearchResults} for:item="result">
                         <c-quantic-facet-value
-                          onquantic__selectvalue={onSelectValue}
+                          onquantic__selectvalue={onSelectSearchResult}
                           key={result.value}
                           item={result}
                           is-checked={result.checked}

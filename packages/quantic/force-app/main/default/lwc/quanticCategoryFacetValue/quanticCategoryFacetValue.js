@@ -10,6 +10,7 @@ import {api, LightningElement} from 'lwc';
 
 /**
  * The `QuanticCategoryFacetValue` component is used by a `QuanticCategoryFacet` component to display a formatted facet value, path to that value and the number of results with that value.
+ * When the value is selected, it dispatches the `quantic__selectvalue` event. Its `detail.item` is the selected facet value. Its `detail.value` is the displayed caption of that value: it is deprecated and will be removed in the next major version, use `detail.item` instead, because two values can share the same caption.
  * @fires CustomEvent#quantic__selectvalue
  * @category Search
  * @category Insight Panel
@@ -115,6 +116,7 @@ export default class QuanticCategoryFacetValue extends LightningElement {
     this.dispatchEvent(
       new CustomEvent('quantic__selectvalue', {
         detail: {
+          item: this.item,
           value: this.facetValue,
         },
       })
@@ -130,6 +132,7 @@ export default class QuanticCategoryFacetValue extends LightningElement {
       this.dispatchEvent(
         new CustomEvent('quantic__selectvalue', {
           detail: {
+            item: this.item,
             value: this.facetValue,
           },
         })
