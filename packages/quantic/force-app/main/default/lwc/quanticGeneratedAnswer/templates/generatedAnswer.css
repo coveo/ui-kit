@@ -14,7 +14,7 @@
 
 .generated-answer__answer--collapsed {
   max-height: var(--maxHeight, 250px);
-  overflow-y: clip;
+  overflow: hidden;
 }
 
 .generated-answer__answer--expanded {
