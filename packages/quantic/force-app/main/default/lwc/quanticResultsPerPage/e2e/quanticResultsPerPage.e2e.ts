@@ -19,6 +19,7 @@ useCaseTestCases.forEach((useCase) => {
     test.describe('with default options', () => {
       test('should load as expected', async ({resultsPerPage}) => {
         await test.expect(resultsPerPage.component).toBeVisible();
+        await test.expect(resultsPerPage.host).toBeVisible();
         test
           .expect(await resultsPerPage.allResultsPerPageOptionsButtons.count())
           .toBe(defaultChoices.length);

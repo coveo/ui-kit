@@ -14,6 +14,10 @@ export class ResultsPerPageObject {
     this.page = page;
   }
 
+  get host(): Locator {
+    return this.page.locator(resultsPerPageElementsSelectors.component);
+  }
+
   get component(): Locator {
     return this.page.getByTestId(
       resultsPerPageElementsSelectors.resultsPerPageTestId
