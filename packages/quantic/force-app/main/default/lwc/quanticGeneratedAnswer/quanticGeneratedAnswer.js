@@ -554,6 +554,13 @@ export default class QuanticGeneratedAnswer extends LightningElement {
     return this.state?.cannotAnswer && this.searchStatusState?.hasResults;
   }
 
+  get shouldDisplayNoAnswerCard() {
+    return (
+      this.cannotAnswer &&
+      (this.isManualAnswerGeneration || this.hasCustomNoAnswerMessage)
+    );
+  }
+
   get isLoading() {
     return this.state?.isLoading;
   }
