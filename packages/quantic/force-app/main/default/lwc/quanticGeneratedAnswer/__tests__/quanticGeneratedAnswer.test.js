@@ -892,6 +892,47 @@ describe('c-quantic-generated-answer', () => {
         expect(generatedAnswerCollapseToggle).not.toBeNull();
       });
 
+      it('should not collapse the no answer message when a collapsed answer is followed by a query with no answer', async () => {
+        const element = createTestComponent(
+          {...defaultOptions, collapsible: true},
+          exampleAssignedElements
+        );
+        await flushPromises();
+        element.shadowRoot
+          .querySelector(selectors.generatedAnswerBodyComponent)
+          .dispatchEvent(
+            new CustomEvent('quantic__answercontentupdated', {
+              detail: {height: defaultAnswerHeight + 100},
+            })
+          );
+        await flushPromises();
+
+        const generatedAnswerController =
+          functionsMocks.buildGeneratedAnswer.mock.results[0].value;
+        const searchStatusController =
+          functionsMocks.buildSearchStatus.mock.results[0].value;
+        generatedAnswerController.state = {
+          ...generatedAnswerState,
+          answer: '',
+          citations: [],
+          cannotAnswer: true,
+        };
+        searchStatusController.state = {
+          ...initialSearchStatusState,
+          hasResults: true,
+        };
+        functionsMocks.generatedAnswerStateSubscriber.mock.calls[0][0]();
+        functionsMocks.searchStatusStateSubscriber.mock.calls[0][0]();
+        await flushPromises();
+
+        const noAnswerMessageContent = element.shadowRoot.querySelector(
+          `${selectors.generatedAnswerNoAnswerMessage} > div`
+        );
+        expect(noAnswerMessageContent.classList).not.toContain(
+          'generated-answer__answer--collapsed'
+        );
+      });
+
       it('should display the generated answer disclaimer', async () => {
         const element = createTestComponent();
         await flushPromises();
