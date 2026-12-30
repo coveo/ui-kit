@@ -11,7 +11,8 @@
   white-space: nowrap;
 }
 
-.breadcrumb-manager__more-button {
+.breadcrumb-manager__more-button,
+.breadcrumb-manager__clear-all-button {
   line-height: var(--lwc-lineHeightText, 1.5);
 }
 
@@ -21,8 +22,4 @@
 
 .breadcrumb__container {
   min-width: 0;
-}
-
-.breadcrumb-manager__clear-button a {
-  white-space: nowrap;
 }
