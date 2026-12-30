@@ -23,7 +23,3 @@
 .breadcrumb__container {
   min-width: 0;
 }
-
-.breadcrumb-manager__clear-all-column a {
-  white-space: nowrap;
-}
