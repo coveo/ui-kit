@@ -1,3 +1,5 @@
+import {atomicMajor} from './atomic-major.js';
+
 const relativeStaticImports = (code: string) =>
   [...code.matchAll(/\b(?:from|import)\s*["']\.\/([^"']+)["']/g)].map(([, file]) => file);
 
@@ -11,7 +13,7 @@ export const startupFiles = async (entry: string) => {
   while (pending.length > 0) {
     const file = pending.pop()!;
     if (!files.has(file)) {
-      const code = await (await fetch(`/atomic/v3/${file}`)).text();
+      const code = await (await fetch(`/atomic/v${atomicMajor}/${file}`)).text();
       files.set(file, code);
       pending.push(...relativeStaticImports(code));
     }

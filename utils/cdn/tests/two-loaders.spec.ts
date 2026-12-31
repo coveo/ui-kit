@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import {atomicMajor} from './atomic-major.js';
 import {serveCdnAsIs, stopServingCdnAsIs} from './serve-cdn-as-is.js';
 
 interface RecordedPage extends Window {
@@ -7,10 +8,10 @@ interface RecordedPage extends Window {
   litElementVersions?: string[];
 }
 
-const scriptTag = '<script type="module" src="/atomic/v3/atomic.esm.js"></script>';
+const scriptTag = `<script type="module" src="/atomic/v${atomicMajor}/atomic.esm.js"></script>`;
 
 const loaderCallFrom = (file: string) => `<script type="module">
-  import {defineCustomElements} from '/atomic/v3/${file}';
+  import {defineCustomElements} from '/atomic/v${atomicMajor}/${file}';
   defineCustomElements();
 </script>`;
 

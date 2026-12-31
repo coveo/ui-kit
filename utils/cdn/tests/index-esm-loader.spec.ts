@@ -1,4 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {atomicMajor} from './atomic-major.js';
 import {serveCdnAsIs, stopServingCdnAsIs} from './serve-cdn-as-is.js';
 import {startupFiles} from './startup-files.js';
 
@@ -11,8 +12,8 @@ const gzippedSize = async (code: string) => {
 
 describe('CDN index.esm.js', () => {
   it('should export the loader of index.js itself', async () => {
-    const index = await import('../dist/proda/StaticCDN/atomic/v3/index.js');
-    const indexEsm = await import('../dist/proda/StaticCDN/atomic/v3/index.esm.js');
+    const index = await import(`../dist/proda/StaticCDN/atomic/v${atomicMajor}/index.js`);
+    const indexEsm = await import(`../dist/proda/StaticCDN/atomic/v${atomicMajor}/index.esm.js`);
 
     expect(indexEsm.defineCustomElements).toBe(index.defineCustomElements);
   });
@@ -57,7 +58,7 @@ describe('CDN index.esm.js', () => {
 
     it('should start downloading Headless as soon as it runs', async () => {
       const frame = document.createElement('iframe');
-      frame.srcdoc = `<!doctype html><script type="module">import '/atomic/v3/index.esm.js';</script>`;
+      frame.srcdoc = `<!doctype html><script type="module">import '/atomic/v${atomicMajor}/index.esm.js';</script>`;
       const loaded = new Promise((resolve) =>
         frame.addEventListener('load', resolve, {once: true})
       );

@@ -1,4 +1,5 @@
 import {describe, expect, it} from 'vitest';
+import {atomicMajor} from './atomic-major.js';
 
 const SEMVER_REGEX = /^\d+\.\d+\.\d+/;
 const BUNDLER_INTERNALS_REGEX = /^__(?:webpack|rspack)_/;
@@ -18,13 +19,13 @@ function publicExports(mod: Record<string, unknown>) {
 
 describe('CDN exports checks', () => {
   it.each(['index', 'index.esm', 'atomic.esm'])('did %s exports changed?', async (file) => {
-    const module = await import(`../dist/proda/StaticCDN/atomic/v3/${file}.js`);
+    const module = await import(`../dist/proda/StaticCDN/atomic/v${atomicMajor}/${file}.js`);
     expect(publicExports(module)).toMatchSnapshot();
   });
 
   it('does index.esm export everything index exports?', async () => {
-    const index = await import('../dist/proda/StaticCDN/atomic/v3/index.js');
-    const indexEsm = await import('../dist/proda/StaticCDN/atomic/v3/index.esm.js');
+    const index = await import(`../dist/proda/StaticCDN/atomic/v${atomicMajor}/index.js`);
+    const indexEsm = await import(`../dist/proda/StaticCDN/atomic/v${atomicMajor}/index.esm.js`);
     expect(Object.keys(indexEsm)).toEqual(expect.arrayContaining(Object.keys(index)));
   });
 });

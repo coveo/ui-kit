@@ -1,16 +1,20 @@
-import {existsSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {playwright} from '@vitest/browser-playwright';
 import {defineConfig} from 'vitest/config';
 
 const staticCdnDir = join(import.meta.dirname, 'dist/proda/StaticCDN');
+const atomicPackageJsonPath = join(import.meta.dirname, '../../packages/atomic/package.json');
+// `deploy-local-cdn.mjs` names the folder after Atomic's version, so a major bump moves it.
+const atomicMajor = JSON.parse(readFileSync(atomicPackageJsonPath, 'utf8')).version.split('.')[0];
+const atomicChunkPattern = new RegExp(`^/atomic/v${atomicMajor}/([^/]+\\.js)$`);
 const atomicEntryFiles = new Set(['atomic.esm.js', 'index.js', 'index.esm.js']);
 
 const isCdnFile = (url) => /^\/(atomic|headless|bueno)\/v[\d.]+\//.test(url.pathname);
 
 const isAtomicChunk = (url) => {
-  const match = url.pathname.match(/^\/atomic\/v3\/([^/]+\.js)$/);
+  const match = url.pathname.match(atomicChunkPattern);
   return match !== null && !atomicEntryFiles.has(match[1]);
 };
 
