@@ -1,4 +1,3 @@
-export * from '@coveo/atomic-legacy/item-decorators';
 export type {i18n} from 'i18next';
 
 import type * as _Components from './components/index.js';
@@ -22,6 +21,7 @@ export {
 } from './components/common/suggestions/suggestions-utils';
 export type {RecsBindings} from './components/recommendations/atomic-recs-interface/atomic-recs-interface';
 export type {Bindings} from './components/search/atomic-search-interface/atomic-search-interface';
+export {productContext, resultContext} from './utils/deprecated-item-context';
 export {
   fetchBindings as initializeBindings,
   MissingInterfaceParentError,
