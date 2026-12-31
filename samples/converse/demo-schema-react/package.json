@@ -16,8 +16,8 @@
     "e2e:watch": "playwright test --ui"
   },
   "dependencies": {
-    "@a2ui/react": "0.17.0",
-    "@a2ui/web_core": "0.17.0",
+    "@a2ui/react": "0.17.3",
+    "@a2ui/web_core": "0.19.1",
     "@coveo/converse": "workspace:*",
     "@coveo/converse-schema": "catalog:",
     "dompurify": "catalog:",
