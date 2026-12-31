@@ -119,8 +119,8 @@ Chosen option: A, on top of ADR 0003. `index.esm.js` re-exports the loader throu
   - `index.esm.js` loads 60.6 kB at startup, 49.1 kB of it `atomic-shared`. A page with Atomic components needs that chunk anyway.
   - The CDN has its own `bindLogDocumentOpenOnResult`. Its event wiring must be kept in step with the npm helper's, and an event that fires before Headless has loaded is handled once it has. If Headless fails to load, the helper logs one error and drops those events.
 - **Neutral:**
-  - The npm entry points don't change. The npm package gains the two CDN-only modules, which no entry point imports, as it already has `cdn.js`.
-  - ui-kit-cd's pointer files don't change, and neither do `atomic.esm.js` and `index.js`.
+  - The npm entry points don't change. The npm package gains CDN-only modules, which no entry point imports, as it already has `cdn.js`.
+  - ui-kit-cd's pointer files don't change, and neither does `atomic.esm.js`. `index.js` only gains its deprecation notice, in the v3 follow-up below.
 
 ## Implementation and Follow-up
 
@@ -136,7 +136,7 @@ Chosen option: A, on top of ADR 0003. `index.esm.js` re-exports the loader throu
   - The two-loader test loads the script tag plus a loader call through each file, in both orders, and loader calls through both files. It fails if a tag is defined twice.
   - Another CDN test checks that loading `index.esm.js` alone requests Headless.
   - Unit tests cover the CDN helper, including an event that fires before Headless has loaded.
-- **v3 follow-up.** Once this export is live on the CDN, deprecate `index.js` as a public address. `index.esm.js` no longer imports `index.js`, so the notice can live in a CDN-only source for `index.js` that warns and re-exports the loader.
+- **v3 follow-up.** This export has been live on the CDN since Atomic 3.68.0, so `index.js` is now deprecated as a public address. `index.esm.js` doesn't import `index.js`, so the notice lives in `src/cdn-deprecated-index.ts`, a CDN-only source for `index.js` that warns and re-exports the loader.
 - **v4.**
   - The `index.js` pointer file is removed, and the file can go too. Customers get one entry point.
   - The npm main entry re-exports `defineCustomElements` (KIT-6287). Its cost for apps built with esbuild is tracked in #9040 and is outside this decision.
