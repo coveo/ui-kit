@@ -223,6 +223,20 @@ const MyPage = () => {
 };
 ```
 
+## Atomic elements outside Atomic React components
+
+Each Atomic React component registers its own Atomic element, and the elements it renders, when the code that uses it loads. An Atomic tag that your app writes only as HTML, such as a lowercase tag in JSX or markup inserted with `innerHTML`, isn't registered unless something else registers it. A component rendered only in a lazy-loaded route doesn't register the tag for the other routes. While an interface initializes, it waits for every Atomic tag inside it, so one unregistered tag leaves the page without results. In JSX, use the Atomic React component, such as `<AtomicText />` rather than `<atomic-text>`. For inserted markup, or a tag without an Atomic React component, import the tag's entry point:
+
+```tsx
+import '@coveo/atomic/components/atomic-text';
+```
+
+On a page that also loads Atomic from the CDN, such as for a site header or a Coveo hosted search page, import the entry points of the header's or the hosted page's tags in the code that your app loads first. Once your app has registered its own components, the CDN can't register most of the others. Don't call `defineCustomElements` instead: it races with the CDN's loader, and the page can stay without results.
+
+Then check a production build: Vite's development server registers every element that Atomic React wraps, so a missing import may not show there.
+
+Keep `@coveo/atomic` at the exact version that `@coveo/atomic-react` depends on, so that only one copy is installed.
+
 ## Localization (i18n)
 
 The Atomic React search interface component exposes an optional `localization` option, which takes a callback function that lets you handle [localization](https://docs.coveo.com/en/atomic/latest/usage/atomic-localization/).

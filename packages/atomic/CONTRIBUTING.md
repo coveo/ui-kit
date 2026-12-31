@@ -311,7 +311,7 @@ pnpm --filter=@coveo/atomic exec playwright test src/components/commerce/atomic-
 
 When creating or migrating Lit components, **you MUST place the component directory directly under the use-case folder** (e.g., `insight/`, `search/`, `commerce/`).
 
-The `scripts/generate-lit-exports.mjs` script only scans **first-level directories** to auto-generate the `index.ts` and `lazy-index.ts` exports. Components in nested subdirectories will **NOT be registered** as custom elements.
+The `scripts/generate-lit-exports.mjs` script only scans **first-level directories** to auto-generate the `index.ts` and `lazy-index.ts` exports and the component's entry point, `src/entry-points/<tag-name>.ts`, published as `@coveo/atomic/components/<tag-name>`. Components in nested subdirectories will **NOT be registered** as custom elements.
 
 **✅ CORRECT structure:**
 
@@ -329,10 +329,10 @@ src/components/insight/smart-snippets/atomic-insight-smart-snippet-suggestions/
 
 **What happens if you use the wrong structure:**
 
-1. The component will not be exported in `index.ts` or `lazy-index.ts`
+1. The component will not be exported in `index.ts` or `lazy-index.ts`, and will have no entry point
 2. The custom element will never be registered with the browser
 3. The parent interface (e.g., `atomic-insight-interface`) will hang indefinitely during initialization, waiting for the component to be defined
-4. Search results will not load and no console errors will appear (making this very hard to debug)
+4. Search results will not load. The only sign is a console warning, after 5 seconds, that names the tag and suggests importing an entry point that doesn't exist for this component
 
 ## Development
 

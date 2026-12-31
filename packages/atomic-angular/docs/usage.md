@@ -14,7 +14,7 @@ Use `atomic-commerce-angular` for a commerce app. With npm, put `--` before the 
 
 ## Standalone and NgModule apps
 
-`AtomicAngularModule` declares an Angular component for every Atomic element. In a standalone component, Angular's default, add it to the component's `imports`:
+`AtomicAngularModule` declares an Angular component for every public Atomic element. In a standalone component, Angular's default, add it to the component's `imports`:
 
 ```ts
 import {Component} from '@angular/core';
@@ -254,13 +254,15 @@ The default Coveo theme is optional. Add it to the `styles` option in `angular.j
 "styles": ["node_modules/@coveo/atomic/dist/themes/coveo.css", "src/styles.css"]
 ```
 
-## Atomic elements outside Angular templates
+## Atomic elements without an Angular component
 
-Each wrapper component registers its own Atomic element, and the elements it renders. An Atomic tag that doesn't appear in an Angular template, such as one inserted through `innerHTML` or created with `document.createElement`, isn't registered unless something else registers it. Import its entry point, for example in the component that inserts the markup:
+Each wrapper component registers its own Atomic element, and the elements it renders. Any other Atomic tag isn't registered unless something else registers it: one inserted through `innerHTML`, one created with `document.createElement`, or one that a template accepts only because of `CUSTOM_ELEMENTS_SCHEMA`, such as `atomic-insight-tabs`, which has no Angular component. While an interface initializes, it waits for every Atomic tag inside it, so one unregistered tag leaves the page without results. Import the tag's entry point, for example in the component that inserts the markup:
 
 ```ts
 import '@coveo/atomic/components/atomic-text';
 ```
+
+Then check a production build: a development server, `ng serve` or Nx's, registers nearly every Atomic element, so a missing import may not show there.
 
 ## pnpm and other strict package managers
 
@@ -272,10 +274,10 @@ npm view @coveo/atomic-angular@<version> dependencies
 
 ## Bundlers
 
-We recommend building Atomic Angular apps with [Nx's Angular Rspack builder](https://www.npmjs.com/package/@nx/angular-rspack) (`@nx/angular-rspack`). Nx still labels it [experimental](https://nx.dev/docs/technologies/angular/angular-rspack/introduction).
+We recommend building Atomic Angular apps with [Nx's Angular Rspack builder](https://www.npmjs.com/package/@nx/angular-rspack) (`@nx/angular-rspack`). Nx still labels it [experimental and not yet production ready](https://nx.dev/docs/technologies/angular/angular-rspack/introduction).
 
 The builder doesn't need an Nx workspace: it reads an `rspack.config` file that calls [`createConfig`](https://nx.dev/docs/kb/create-config) with the options of your `angular.json` build target, and `rspack build` runs it. Nx's [conversion generator](https://nx.dev/docs/kb/migrate-from-webpack) only converts apps that use Angular's webpack-based builder.
 
-Angular CLI's default builder (`@angular/build:application`) uses esbuild. It bundles only the Atomic components your templates use, unless your app imports a value from `@coveo/atomic`, such as `initializeBindings` in a custom component. Then the app loads and registers nearly every Atomic component, whether or not your templates use it: about 1.3 MB more JavaScript on a small page. Such an app can move to Nx's Angular Rspack builder or keep the default builder and its larger bundle. Type-only imports from `@coveo/atomic` don't have this effect.
+Angular CLI's default builder (`@angular/build:application`) uses esbuild. It bundles only the Atomic components your templates use, unless your app imports a value from `@coveo/atomic`, such as `initializeBindings` in a custom component. Then the app loads and registers nearly every Atomic component, whether or not your templates use it: about 1.3 MB more JavaScript on a small page. Move such an app to Nx's Angular Rspack builder. Type-only imports from `@coveo/atomic` don't have this effect.
 
 Don't switch to Angular's webpack-based `browser` builder (`@angular-devkit/build-angular:browser`) instead: Angular CLI deprecates it.

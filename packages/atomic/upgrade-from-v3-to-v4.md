@@ -1,6 +1,8 @@
 # Upgrade from v3 to v4
 
-[Atomic](https://docs.coveo.com/en/atomic/latest/) v4 removes the members that v3 deprecated. Each v3 deprecation logs a warning through the engine logger, which names the replacement, so you can find and fix your uses before you upgrade.
+[Atomic](https://docs.coveo.com/en/atomic/latest/) v4 removes the members that v3 deprecated. Most v3 deprecations log a warning that names the replacement, so you can find and fix your uses before you upgrade. The warnings go through the engine logger, or through `console` where the code can run without an engine, such as the loader. Some members log nothing, such as the `JSX` type and the `atomic/dateInputApply` event, so also search your code for the names in the "Removals" tables.
+
+On a page that loads Atomic from the CDN, move every Atomic address from `v3` to `v4` at the same time: the script, the themes and `index.esm.js`. Two versions of Atomic on the same page can keep components from registering.
 
 > [!IMPORTANT]
 >
@@ -34,7 +36,7 @@ npm build (`dist/esm` and `dist/cjs`): ES2021. CDN bundles, Atomic React and Ato
 
 ES2024 everywhere.
 
-If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
+If your project parses or re-bundles Atomic, make sure that its tools accept ES2024. For example, webpack 4 can't parse class fields, so move to one of the bundlers that "`defineCustomElements` and esbuild" recommends. Stencil before 4.28 can't parse class static blocks, so if your Stencil components import from `@coveo/atomic`, update Stencil to 4.28 or later before you upgrade Atomic. If you transpile `node_modules` for older browsers, make sure that your transpiler handles ES2024 syntax.
 
 ### Angular 22 <!-- KIT-6127 -->
 
@@ -484,19 +486,43 @@ import {defineCustomElements, initializeBindings} from '@coveo/atomic';
 
 Build your app with a bundler that drops the unused imports:
 
-- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which requires Angular 20 or later and which Nx still labels experimental. Angular CLI's default builder (`@angular/build:application`) avoids the cost only when your app imports nothing but types from `@coveo/atomic`. An app that needs a value, such as `initializeBindings` in a custom component, has two choices: move to Nx's builder, or keep Angular CLI's builder and its larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
+- **Angular apps:** Nx's Angular Rspack builder (`@nx/angular-rspack`), which Nx still labels experimental and not yet production ready. With Angular CLI's default builder (`@angular/build:application`), an app that imports a value from `@coveo/atomic`, such as `initializeBindings` in a custom component, gets the larger bundle. Don't switch to Angular's webpack-based `browser` builder, which Angular CLI deprecates.
 - **React apps and apps without a wrapper:** Vite or Rsbuild.
 
-#### Classes imported from `@coveo/atomic/components` with esbuild <!-- KIT-6159 -->
+#### `export * from '@coveo/atomic'` in a one-file bundle <!-- KIT-6865 -->
 
-With esbuild, which Angular CLI's default builder runs, importing one class from `@coveo/atomic/components`, as Atomic Angular does, also bundled and registered many components that the app didn't use. esbuild now keeps only the components your app uses, so a component that your app inserts only as HTML, such as through `innerHTML`, is no longer registered unless you import it. This doesn't apply to an app that also imports a value from `@coveo/atomic`: see "`defineCustomElements` and esbuild".
+`@coveo/atomic` now also exports `defineCustomElements`, which can load every component. When your code keeps everything the package exports, as `export * from '@coveo/atomic'` does, a bundle written as one file now holds all of Atomic. A library of custom components that Rollup or Vite builds as `iife` grows from about 0.4 MB to 2.6 MB. Rollup's file also registers every component when it loads. On a page that loads Atomic from the CDN, it then either stops with an error, or its components replace the CDN's and show translation keys instead of text.
+
+**Atomic Version 3**
+
+```ts
+export * from '@coveo/atomic';
+```
+
+**Atomic Version 4**
+
+```ts
+export {fetchResultContext, initializeBindings} from '@coveo/atomic';
+```
+
+Export only the names you use. Do the same when your code passes all of `import * as atomic from '@coveo/atomic'` to something else, or when another `export *` of the same file has its own `defineCustomElements`, `atomicVersion` or `headlessVersion`: the two names now clash. TypeScript (TS2308), Rspack, Vite and Rollup report an error, while webpack only warns, and the name is undefined when the page runs. Bundles split into several files aren't affected: they load a component only when `defineCustomElements` needs it.
+
+#### Classes imported from `@coveo/atomic/components` <!-- KIT-6159 -->
+
+In v3, importing one class from `@coveo/atomic/components` could also bundle and register many components that the app didn't use:
+
+- With esbuild, which Angular CLI's default builder runs: any import, such as those of Atomic Angular.
+- With webpack and Rspack: a dynamic import that reads a class, such as `const {AtomicSearchInterface} = await import('@coveo/atomic/components')`.
+
+A production build now keeps only the components your app uses, so a tag that none of them renders is no longer registered unless you import it: one that your app or its page writes as HTML, such as through `innerHTML`, or one that an Angular template accepts only because of `CUSTOM_ELEMENTS_SCHEMA`, such as `atomic-insight-tabs`, which has no Angular component. With esbuild, an app that also imports a value from `@coveo/atomic` can still register many of them, as "`defineCustomElements` and esbuild" explains, but not all: `atomic-insight-tabs`, for example, still needs its import.
 
 **Atomic Version 3**
 
 ```ts
 import {AtomicSearchInterface} from '@coveo/atomic/components';
 
-container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+const searchInterface = new AtomicSearchInterface();
+searchInterface.innerHTML = '<atomic-text value="no-results"></atomic-text>';
 ```
 
 **Atomic Version 4**
@@ -505,18 +531,28 @@ container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
 import {AtomicSearchInterface} from '@coveo/atomic/components';
 import '@coveo/atomic/components/atomic-text';
 
-container.innerHTML = '<atomic-text value="no-results"></atomic-text>';
+const searchInterface = new AtomicSearchInterface();
+searchInterface.innerHTML = '<atomic-text value="no-results"></atomic-text>';
 ```
 
-Import the entry point of each tag that no Atomic Angular or Atomic React component renders. Apps built with webpack, Rspack or Vite already needed it. In an app that uses Atomic Angular or Atomic React, add `@coveo/atomic` to the app's dependencies at the exact version that the wrapper depends on, so that only one copy gets installed.
+Import the entry point of each tag that no Atomic Angular or Atomic React component renders, even when the page also loads Atomic from the CDN. That includes the tags that your app doesn't write, such as those of a site header or of a Coveo hosted search page that the app embeds. These imports register components since Atomic 3.68.0, so you can add them before you upgrade. Apps built with Vite, or that only import the classes statically with webpack or Rspack, already had to register these tags.
 
-#### Atomic React components with Next.js or esbuild <!-- KIT-6160 -->
+If you miss one, the page shows no results, and after 5 seconds a console warning names the tag and the import to add. In a result or product template, or when your app inserts it later, the tag only stays empty, without a warning. Check a production build: a development server, such as `ng serve`, Nx's or Vite's, can register every component, so a missing import may not show there.
 
-Atomic React now ships one module per component, each importing its component from `@coveo/atomic/components/<tag>`. With Next.js, whether it builds with Turbopack or webpack, and with esbuild in an app that imports a value from `@coveo/atomic`, such as `initializeBindings`, importing Atomic React components also bundled and registered many Atomic components that the app didn't render. The page now registers only the components that your app renders, so a tag that your app writes only as HTML, such as a lowercase tag in JSX, is no longer registered unless you import it.
+In an app that uses Atomic Angular or Atomic React, add `@coveo/atomic` to the app's dependencies at the exact version that the wrapper depends on, so that only one copy gets installed.
+
+#### Atomic tags written as HTML in an Atomic React app <!-- KIT-6160 -->
+
+Atomic React now ships one module per component, each importing its component from `@coveo/atomic/components/<tag>`, so a page registers a component when it loads the code that renders its Atomic React component. In v3, a page could also register:
+
+- With Next.js, whether it builds with Turbopack or webpack, and with esbuild: many components that your app doesn't render.
+- With any bundler: the components that only another part of your app renders, such as a lazy-loaded route or another page of the same build.
+
+A tag that your app writes only as HTML, such as a lowercase tag in JSX, is no longer registered that way. Neither is a tag that something else on the page writes, such as a site header that loads Atomic from the CDN, or a Coveo hosted search page that your app embeds.
 
 **Atomic Version 3**
 
-```tsx
+```jsx
 import {AtomicSearchBox} from '@coveo/atomic-react';
 
 <>
@@ -527,7 +563,7 @@ import {AtomicSearchBox} from '@coveo/atomic-react';
 
 **Atomic Version 4**
 
-```tsx
+```jsx
 import {AtomicQuerySummary, AtomicSearchBox} from '@coveo/atomic-react';
 
 <>
@@ -536,7 +572,54 @@ import {AtomicQuerySummary, AtomicSearchBox} from '@coveo/atomic-react';
 </>;
 ```
 
-Render the Atomic React component of each Atomic component. For a tag that your app inserts as HTML, such as through `innerHTML`, import its entry point, `@coveo/atomic/components/<tag>`. Apps built with Vite, Rspack or webpack outside Next.js already needed it. To import an entry point, add `@coveo/atomic` to your app's dependencies at the exact version that Atomic React depends on, so that only one copy gets installed.
+Render the Atomic React component of each Atomic component. For a tag that has none, or that your app inserts as HTML, such as through `innerHTML`, import its entry point, `@coveo/atomic/components/<tag>`, in the code that writes the tag, even when the page also loads Atomic from the CDN. These imports register components since Atomic 3.68.0, so you can add them before you upgrade.
+
+For the tags that something else writes, import the entry points in the code that your app loads first, the one of their interface included. Once your app has registered its own components, the CDN can't register most of the others: the console says `Failed to register` and names each tag. A component that someone adds to the hosted search page later needs its entry point too. Don't call `defineCustomElements` instead: it races with the CDN's loader, and the page can stay without results.
+
+If you miss one, the page shows no results, and after 5 seconds a console warning names the tag and the import to add. In a result or product template, or when your app inserts it later, the tag only stays empty, without a warning. Check a production build: Vite's development server registers every component that Atomic React wraps, so a missing import may not show there.
+
+To import an entry point, add `@coveo/atomic` to your app's dependencies at the exact version that Atomic React depends on, so that only one copy gets installed.
+
+#### `@coveo/atomic/components` in `shared` and `external` lists <!-- KIT-6160 -->
+
+Atomic React now imports each component from `@coveo/atomic/components/<tag>` instead of `@coveo/atomic/components`. A bundler setting that lists `@coveo/atomic/components` by its exact name no longer covers these imports, so the page loads a second copy of Atomic. It then shows no results, and the console says that a name, such as `atomic-component-error`, has already been used. This concerns:
+
+- Module Federation apps that render Atomic React components and list `@coveo/atomic/components` in `shared`.
+- Libraries that bundle Atomic React and list `@coveo/atomic/components` in `external`.
+
+**Atomic Version 3**
+
+```js
+new ModuleFederationPlugin({
+  shared: {
+    '@coveo/atomic': {singleton: true},
+    '@coveo/atomic/components': {singleton: true},
+    '@coveo/headless': {singleton: true},
+    // ...
+  },
+});
+```
+
+**Atomic Version 4**
+
+```js
+new ModuleFederationPlugin({
+  shared: {
+    '@coveo/atomic': {singleton: true},
+    '@coveo/atomic-react': {singleton: true},
+    '@coveo/headless': {singleton: true},
+    // ...
+  },
+});
+```
+
+In `shared` or `external`, list every Atomic entry point that your code imports, such as `@coveo/atomic-react`, `@coveo/atomic-react/commerce` or `@coveo/atomic/components/atomic-text`. In `external`, the pattern `/^@coveo\//` covers them all. This works on v3 too, so you can change it before you upgrade.
+
+With Module Federation, that list is enough only when all the apps of the page import the same Atomic entry points. It isn't when, for example, one app renders search components and another commerce components, or when one uses Atomic React and another Atomic Angular, which imports classes from `@coveo/atomic/components`. In that case, let only the host bring Atomic: list these entry points in `shared`, import them all in the host, and set `import: false` on them in the other apps. This works on v3 too.
+
+An import map that lists `@coveo/atomic/components` by its exact name has the same gap: the browser can't resolve the imports of Atomic React, and the app doesn't start. Add an entry for each `@coveo/atomic/components/<tag>` that points to `dist/esm/entry-points/<tag>.js` in the package.
+
+In tests, a mock of `@coveo/atomic/components`, such as with `vi.mock`, no longer replaces the components behind Atomic React. Mock `@coveo/atomic-react` instead, which works on v3 too.
 
 #### `defineCustomElements` arguments <!-- KIT-6386 -->
 
@@ -562,7 +645,7 @@ Call it without arguments or with `document` to watch the whole page, or pass th
 
 #### Atomic components in a Stencil element's shadow root <!-- KIT-6386 -->
 
-The autoloader no longer finds the Atomic components that a Stencil element renders in its shadow root through the element's `hydrated` class. Register each such shadow root once, after it exists.
+The autoloader no longer finds the Atomic components that a Stencil element renders in its shadow root through the element's `hydrated` class. Register each such shadow root once, after it exists, with the copy of Atomic that the page loads.
 
 **Atomic Version 3**
 
@@ -578,13 +661,15 @@ export class MyPager {
 **Atomic Version 4**
 
 ```tsx
-import {defineCustomElements} from '@coveo/atomic/loader';
+// In the folder that the page loads Atomic from.
+const atomicLoader = 'https://static.cloud.coveo.com/atomic/v4/index.esm.js';
 
 @Component({tag: 'my-pager', shadow: true})
 export class MyPager {
   @Element() private host!: HTMLElement;
 
-  componentDidLoad() {
+  async componentDidLoad() {
+    const {defineCustomElements} = await import(/* webpackIgnore: true */ atomicLoader);
     defineCustomElements(this.host.shadowRoot!);
   }
 
@@ -594,7 +679,11 @@ export class MyPager {
 }
 ```
 
-From the page instead, register it once the element has loaded: `await element.componentOnReady(); defineCustomElements(element.shadowRoot!);`. Importing the components that the element renders from `@coveo/atomic/components` registers them without any root.
+The `webpackIgnore` comment is for apps that bundle the library with webpack, Rspack or Rsbuild. Without it, they look for that address among their own modules, and the import fails.
+
+From the page instead, register it once the element has loaded: `await element.componentOnReady(); defineCustomElements(element.shadowRoot!);`. In an app that bundles Atomic from npm, import the entry point of each component that the element renders, such as `@coveo/atomic/components/atomic-text`, in the app.
+
+Don't import `@coveo/atomic/loader` in the Stencil library: Stencil either leaves an import that the browser can't resolve, or bundles a second copy of Atomic, whose components can't register next to the page's.
 
 ### Search box suggestions
 
@@ -808,15 +897,15 @@ searchInterface.disableAnalytics = !consentGiven;
 | `productContext` <!-- KIT-6866 -->                                                                                                                        | `fetchProductContext` from `@coveo/atomic`, which takes the same element and returns the same promise                                                                                                                                                                                                |
 | `createStyleElement` and `createScriptElement` in the bindings of `atomic-search-interface` <!-- KIT-6386 -->                                             | `document.createElement`, then set the `nonce` yourself                                                                                                                                                                                                                                              |
 | Waiting for the `componentOnReady()` of Stencil elements in `initialize()`, in `updateComplete` and in the `atomic-format-*` components <!-- KIT-6386 --> | None: Atomic's own components are all Lit. If one of your Stencil components must be ready before the interface's first request, await its `componentOnReady()` before you send that request. Add an `atomic-format-*` component to a Stencil parent once the parent's `componentOnReady()` resolves |
-| The `@stencil/core` dependency of `@coveo/atomic` <!-- KIT-6386 -->                                                                                       | None: Atomic and its types no longer use it. If your project builds Stencil components, add `@stencil/core` to its own dependencies                                                                                                                                                                  |
+| The `@stencil/core` dependency of `@coveo/atomic` <!-- KIT-6386 -->                                                                                       | None: Atomic and its types no longer use it. If your project builds Stencil components, add `@stencil/core` to its own dependencies, at 4.28 or later if they import from `@coveo/atomic`                                                                                                            |
 
 ### Loader
 
 | Removed                                                                                                                                 | Replacement                                                                                                                                                                                                                                                                                          |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The Stencil loader arguments of `defineCustomElements`: `(window)`, `(window, options)` and `(window, options, root)` <!-- KIT-6386 --> | `defineCustomElements(root)`, or `defineCustomElements()` to watch the whole page, as "`defineCustomElements` arguments" shows                                                                                                                                                                       |
-| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class <!-- KIT-6386 -->               | `defineCustomElements(shadowRoot)`, called with that element's shadow root in its `componentWillLoad()` or `componentDidLoad()`                                                                                                                                                                      |
-| `applyPolyfills` and `setNonce`, from `@coveo/atomic/loader` and the CDN `index.js` and `index.esm.js` <!-- KIT-6866 -->                | None: neither does anything in v3, where `applyPolyfills` throws and `setNonce` only logs a warning. Delete the calls                                                                                                                                                                                |
+| Loading the Atomic components in the shadow root of a Stencil element when it gets the `hydrated` class <!-- KIT-6386 -->               | `defineCustomElements(shadowRoot)`, called with that element's shadow root in its `componentWillLoad()` or `componentDidLoad()`, as "Atomic components in a Stencil element's shadow root" shows                                                                                                     |
+| `applyPolyfills` and `setNonce`, from `@coveo/atomic/loader` and the CDN `index.js` and `index.esm.js` <!-- KIT-6866 -->                | None: neither does anything in v3, where `applyPolyfills` throws and `setNonce` only logs a warning. Delete the imports and the calls                                                                                                                                                                |
 | The CDN `index.js` address, such as `https://static.cloud.coveo.com/atomic/v3/index.js`, which has no v4 counterpart <!-- KIT-6287 -->  | `index.esm.js` in the same folder, such as `https://static.cloud.coveo.com/atomic/v4/index.esm.js`, which exports `defineCustomElements`, `atomicVersion` and `headlessVersion` as `index.js` did. The v3 `index.esm.js` has exported them since Atomic 3.68.0, so you can switch before you upgrade |
 
 ### Types

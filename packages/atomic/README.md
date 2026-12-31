@@ -48,17 +48,17 @@ cp -r node_modules/@coveo/atomic/dist/assets public/assets
 
 ## Entry points
 
-| Entry point                           | Exports                                                                        |
-| ------------------------------------- | ------------------------------------------------------------------------------ |
-| `@coveo/atomic`                       | `defineCustomElements`, types and utilities, such as `initializeBindings`      |
-| `@coveo/atomic/loader`                | `defineCustomElements` and the version constants                               |
-| `@coveo/atomic/components`            | Every component class                                                          |
-| `@coveo/atomic/components/<tag-name>` | Registers one component, with the components it renders, and exports its class |
-| `@coveo/atomic/themes/*`              | The sample Coveo themes                                                        |
-| `@coveo/atomic/assets/*`              | The SVG icons                                                                  |
-| `@coveo/atomic/lang/*`                | The localization files                                                         |
+| Entry point                           | Exports                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `@coveo/atomic`                       | `defineCustomElements`, the version constants, types and utilities, such as `initializeBindings` |
+| `@coveo/atomic/loader`                | `defineCustomElements` and the version constants                                                 |
+| `@coveo/atomic/components`            | Every component class                                                                            |
+| `@coveo/atomic/components/<tag-name>` | Registers one component, with the components it renders, and exports its class                   |
+| `@coveo/atomic/themes/*`              | The sample Coveo themes                                                                          |
+| `@coveo/atomic/assets/*`              | The SVG icons                                                                                    |
+| `@coveo/atomic/lang/*`                | The localization files                                                                           |
 
-To register only the components you use, import their entry points instead of calling `defineCustomElements`, for example `import '@coveo/atomic/components/atomic-search-box';`. Every Atomic tag inside an interface must be registered before `initialize()` resolves. The components of Atomic React and Atomic Angular register the tag they wrap; register raw tags yourself. An app that uses one of those wrappers and imports these entry points needs `@coveo/atomic` at the exact version the wrapper depends on, so that only one copy is installed.
+To register only the components you use, import their entry points instead of calling `defineCustomElements`, for example `import '@coveo/atomic/components/atomic-search-box';`. Import them before you call `initialize()`: while it initializes, an interface waits for every Atomic tag inside it, so one unregistered tag leaves the page without results. When the page's HTML already holds the facets of an `atomic-facet-manager`, they show grouped by type, in the order of these imports. The components of Atomic React and Atomic Angular register the tag they wrap; register raw tags yourself. An app that uses one of those wrappers and imports these entry points needs `@coveo/atomic` at the exact version the wrapper depends on, so that only one copy is installed.
 
 ## Bundlers
 

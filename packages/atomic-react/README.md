@@ -58,7 +58,7 @@ Build Atomic React apps with [Vite](https://vite.dev/) or [Rsbuild](https://rsbu
 ## Documentation
 
 - [Atomic documentation](https://docs.coveo.com/en/atomic/latest/)
-- [Atomic React usage notes](https://github.com/coveo/ui-kit/blob/main/packages/atomic-react/docs/usage.md): result templates, styling and localization
+- [Atomic React usage notes](https://github.com/coveo/ui-kit/blob/main/packages/atomic-react/docs/usage.md): result templates, styling, Atomic tags written as HTML and localization
 - [Upgrade from v3 to v4](https://github.com/coveo/ui-kit/blob/main/packages/atomic/upgrade-from-v3-to-v4.md)
 - [Samples](https://github.com/coveo/ui-kit/tree/main/samples/atomic)
 

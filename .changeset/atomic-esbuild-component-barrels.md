@@ -1,7 +1,13 @@
 ---
 '@coveo/atomic': major
+'@coveo/atomic-angular': major
 ---
 
-With esbuild, which Angular CLI's default builder runs, importing a class from `@coveo/atomic/components`, as Atomic Angular does, no longer bundles and registers many components that your app doesn't use. esbuild now keeps only the components your app uses, as webpack, Rspack and Vite already did, unless your app also imports a value from `@coveo/atomic`, such as `initializeBindings`. A component that your app inserts only as HTML, such as through `innerHTML`, is no longer registered unless you import its entry point, `@coveo/atomic/components/<tag>`.
+Importing a class from `@coveo/atomic/components` no longer bundles and registers many components that your app doesn't use:
 
-See the upgrade guide, "Classes imported from `@coveo/atomic/components` with esbuild".
+- With esbuild, which Angular CLI's default builder runs, for any import, such as those of Atomic Angular. When it splits the code, as Angular CLI does, an app that also imports a value from `@coveo/atomic`, such as `initializeBindings`, can still register many of the others.
+- With webpack and Rspack, for a dynamic import that reads a class, such as `const {AtomicSearchInterface} = await import('@coveo/atomic/components')`.
+
+A tag that no Atomic Angular component or imported class renders is no longer registered unless you import its entry point, `@coveo/atomic/components/<tag>`: one that your app or its page writes as HTML, such as through `innerHTML`, or one that an Angular template accepts only because of `CUSTOM_ELEMENTS_SCHEMA`.
+
+See the upgrade guide, "Classes imported from `@coveo/atomic/components`".
